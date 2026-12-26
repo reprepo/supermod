@@ -32,8 +32,8 @@ macro HuoneenTila(kartta, musiikki, kappale, main, plmt, setup)
     dw $0000, $0000, <main>, <plmt>, $0000, <setup>
 endmacro
 
-; Valinta: kolme esinettä jalustoilla (BR_Valinta = 1). Esine valitaan seisomalla sen jalustalla: pelkkä kosketus
-; valitsisi vahingossa, kun pelaaja hyppii huoneen läpi.
+; Valinta: kolme esinettä jalustoilla (BR_Valinta = 1). Esine valitaan seisomalla hetki paikallaan sen jalustalla: pelkkä
+; kosketus valitsisi vahingossa, kun pelaaja hyppii huoneen läpi.
 !Valinta_X1 = 14
 !Valinta_X2 = 18
 !Valinta_X3 = 22
@@ -255,6 +255,9 @@ Lista_Valinta_Katoaa:
 EsiOhje_Valinta:
     LDA.L BR_Valittu
     BNE .katoaa
+    LDA.B DP_Controller1Input
+    BIT.W #$0300                ; vasen tai oikea: pelaaja on menossa yli
+    BNE .poissa
     LDA.W SamusYPosition
     CLC
     ADC.W SamusYRadius
@@ -535,6 +538,7 @@ Huone_Valo_Tulos:
 !Nimi_VRAM = $5800+(13*$20)     ; juuri esineiden yläpuolella
 !Nimi_Nosto = 2                 ; pikseliä ylöspäin
 !Nimi_Leveys = 7
+!Nimi_Tyhja = $184E             ; tyhjän BG3-kerroksen oma laatta
 
 Huone_ValintaNimet:
     LDA.L BR_Valinta
@@ -542,7 +546,7 @@ Huone_ValintaNimet:
     RTL
   .on:
     LDX.W #$003E
-    LDA.W #!Tulos_Tyhja
+    LDA.W #!Nimi_Tyhja
   .tyhjenna:
     STA.L Huone_NimiRivi,X
     DEX
@@ -618,7 +622,7 @@ Huone_ValintaNimet:
     RTS
 
 ; Viestien fontti, paletti 6: huone-efektien paletti, joka on hallissa vapaa, joten väri asetetaan itse valkoiseksi
-' ' = !Tulos_Tyhja
+' ' = !Nimi_Tyhja
 'A' = $38E0
 'B' = $38E1
 'C' = $38E2
