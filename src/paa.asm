@@ -12,3 +12,4 @@ incsrc "perusta.asm"  ; RAM-lohkon nollaus käynnistyksessä
 incsrc "kulku.asm"    ; kierroksen kulku: pomot, ovet, kyvyt, kuolema
 incsrc "valikko.asm"  ; valikko, kello, tulosten näyttö
 incsrc "huoneet.asm"  ; uudet huoneet
+incsrc "v2.asm"       ; vaikeutetut pomot

@@ -3,10 +3,10 @@
 
 ; --- RAM -------------------------------------------------------------------
 ; Tavallinen peli ei käytä aluetta $7F:FA02-FFFF pelin eikä valikoiden aikana (vain lopputekstit kirjoittavat siihen).
-; perusta.asm nollaa alueen $7F:FB00-FDFF käynnistyksessä ja soft resetissä. Osoitteet ovat pitkiä: LDA.L BR_Tila.
+; perusta.asm nollaa alueen $7F:FB00-FFFF käynnistyksessä ja soft resetissä. Osoitteet ovat pitkiä: LDA.L BR_Tila.
 
 !BR_RAM_Alku = $7FFB00
-!BR_RAM_Koko = $0300
+!BR_RAM_Koko = $0500
 
 ; Yhteiset: osien välinen rajapinta. Kaikki 16-bittisiä.
 BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
@@ -36,6 +36,19 @@ Huone_Laskuri    = $7FFD02  ; valon ajastin
 Huone_ValoTaulu  = $7FFD20  ; 32 sanaa: värikomponentti -> himmennetty
 Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 väriä
 
+; Vaikeutetut pomot (v2.asm): $7FFE00-FFFF
+BR_Vaikea        = $7FFE00  ; 1 = boss rush vaikeutetuilla pomoilla. Kirjoittaa valikko.
+V2_Valinta       = $7FFE02  ; valikossa valittu: 0 = NORMAL, 1 = HARD
+V2_Pimea         = $7FFE04  ; ruutuja, jotka huone on vielä musta
+V2_ValoTaso      = $7FFE06  ; 0 = taistelun valo, 1 = raivovaiheen valo
+V2_Hiljaisuus    = $7FFE08  ; ruutuja, kunnes V2_Kappale alkaa
+V2_Kappale       = $7FFE0A
+V2_Vaihe         = $7FFE0C  ; pomon vaihe: 0 = ei vielä herännyt, 1 = taistelu, 2 = raivo, 3 = kuollut
+V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä
+V2_Hyokkays      = $7FFE10  ; viimeksi valittu hyökkäys
+V2_OsumaRuutu    = $7FFE12  ; ruutu, jolla Samukseen viimeksi osui
+V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
+
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
 !Huone_OviY = $008B
@@ -55,7 +68,7 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 !ROM_Valikko_B8_Alku  = $B88100
 !ROM_Valikko_B8_Loppu = $B89FFF
 !ROM_Valikko_82_Alku  = $82F70F
-!ROM_Valikko_82_Loppu = $82FBFF
+!ROM_Valikko_82_Loppu = $82FA7F
 
 ; Kulku
 !ROM_Kulku_B8_Alku    = $B8A000
@@ -65,7 +78,7 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 !ROM_Kulku_83_Alku    = $83D000  ; ovien otsikot
 !ROM_Kulku_83_Loppu   = $83FFFF
 !ROM_Kulku_84_Alku    = $84F800  ; PLM:t
-!ROM_Kulku_84_Loppu   = $84FFFF
+!ROM_Kulku_84_Loppu   = $84FDFF
 !ROM_Kulku_85_Alku    = $859643  ; viestiruutu
 !ROM_Kulku_85_Loppu   = $859FFF
 !ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
@@ -85,4 +98,16 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
 !ROM_Huoneet_CE_Loppu = $CEFFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:A000-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Vaikeutetut pomot
+!ROM_V2_82_Alku       = $82FA80  ; valikon kytkin
+!ROM_V2_82_Loppu      = $82FBFF
+!ROM_V2_84_Alku       = $84FE00  ; lattian lohkot
+!ROM_V2_84_Loppu      = $84FFFF
+!ROM_V2_85_Alku       = $85A000  ; JSL:llä kutsuttava koodi
+!ROM_V2_85_Loppu      = $85BFFF
+!ROM_V2_86_Alku       = $86F4A6  ; ammukset
+!ROM_V2_86_Loppu      = $86FFFF
+!ROM_V2_AA_Alku       = $AAF7D3  ; Bomb Torizon käskylistat
+!ROM_V2_AA_Loppu      = $AAFFFF
+
+; Jakamatta: $80:CD8E-FFBF, $85:C000-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).

@@ -81,6 +81,7 @@ BR_MuokkaaValikko:
     DEX
     DEX
     BPL -
+    JSR V2_ValikonTeksti
     LDX.W #$07FE                                ; korvattu käsky
     RTS
 
@@ -97,6 +98,7 @@ BR_MuokkaaValikko:
     dw $001B,$0010,$003B,$003B,$000F,$003A,$0010,$003B,$0031
 
 BR_ValikonNuolet:
+    JSR V2_ValikonVaihto
     LDX.W #BR_ValikonNuolet_edellinen
     LDA.B DP_Controller1New
     BIT.W #$0800
@@ -135,6 +137,7 @@ BR_ValikonOsoitin:
 
 ; Kierroksen alustaa BR_AloitaPeli, kun valikko on häipynyt.
 BR_ValitseBossRush:
+    JSR V2_OtaKayttoon
     LDA.W #$0001
     STA.L BR_Tila
     JMP GameOptionsMenu_StartGame_fadeScreen
