@@ -1,7 +1,7 @@
 """Uudet huoneet pelissä: lataus, hallin vaiheet, ovet ja valo."""
 import unittest
 
-from huoneapu import HuonePeli, huoneet
+from huoneapu import PELAAMINEN, HuonePeli, huoneet
 
 
 def lue_kartta(nimi):
@@ -101,6 +101,55 @@ class Huoneet(unittest.TestCase):
                 self.peli.aja(1)
                 nahdyt.add(self.peli.lue("Huone_ValoNyt"))
             self.assertEqual(nahdyt, {3: {13}, 4: {11, 7, 8}, 8: {11}}[voitot])
+
+    def tauko(self):
+        self.peli.paina("start", pohjassa=8)
+        self.peli.aja_pelitilaan(0x0F, enintaan=200)    # karttaruutu
+        self.peli.aja(60)
+        self.peli.paina("start", pohjassa=8)
+        self.peli.aja_pelitilaan(PELAAMINEN, enintaan=300)
+
+    def xray(self):
+        self.peli.kirjoita("SelectedHUDItem", 5)
+        self.peli.aja(5)
+        self.peli.aja(50, "b")
+        self.assertEqual(self.peli.lue("TimeIsFrozenFlag"), 1)
+        self.peli.aja(60)
+        self.assertEqual(self.peli.lue("TimeIsFrozenFlag"), 0)
+
+    def power_bomb(self):
+        for _ in range(2):
+            self.peli.paina("alas", pohjassa=6, jalkeen=20)
+        self.peli.kirjoita("SelectedHUDItem", 3)
+        self.peli.aja(5)
+        self.peli.paina("x", pohjassa=6)
+        self.assertEqual(self.peli.lue("PowerBombs"), 9)
+        self.peli.aja(440)
+
+    def test_tauko_xray_ja_power_bomb_eivat_sotke_muuttuvaa_valoa(self):
+        for ovi, voitot, valmis in (("Ovi_HuoneTulos", 9, 16), ("Ovi_HuoneHalli", 4, 11)):
+            self.peli.mene(ovi, voitot)
+            for nimi in ("CollectedItems", "EquippedItems"):
+                self.peli.kirjoita(nimi, 0xF104)                    # mukana Morph Ball ja X-Ray
+            self.peli.kirjoita("PowerBombs", 10)
+            self.peli.kirjoita("MaxPowerBombs", 10)
+            if voitot == 9:
+                self.peli.aja_kunnes(lambda: self.peli.lue("Huone_ValoNyt") >= 6, 300, "oikea")
+            else:
+                self.peli.aja(12, "oikea")
+                self.peli.aja_kunnes(lambda: self.peli.lue("Huone_ValoNyt") == 7, 300)
+            self.peli.aja(1)
+            kesken = self.peli.tallenna()
+            for tehoste in (self.tauko, self.xray, self.power_bomb):
+                with self.subTest(ovi, tehoste=tehoste.__name__):
+                    self.peli.lataa(kesken)
+                    tehoste()
+                    self.peli.aja_kunnes(lambda: self.peli.lue("Huone_ValoNyt") == valmis, 300)
+                    self.peli.aja(2)
+                    varit = [int.from_bytes(self.peli.lue_tavut("Huone_Varit", 96)[k:k + 2], "little") for k in range(0, 96, 2)]
+                    odotettu = b"".join(sum(((v >> s & 31) * valmis // 16) << s for s in (0, 5, 10)).to_bytes(2, "little")
+                                        for v in varit)
+                    self.assertEqual(self.peli.lue_tavut(self.peli.osoite("Palettes") + 0x80, 96), odotettu)
 
 
 if __name__ == "__main__":
