@@ -94,35 +94,6 @@ endmacro
   .loppu:
 warnpc !ROM_Kulku_8F_Loppu+1
 
-; Kuollut Draygon laskeutuu huoneen keskelle. Alkuperäinen peli laskee suunnan väärin, jos paikka on negatiivinen eli Draygon
-; kuolee vasemman reunan ulkopuolella: se ajelehtii loputtomasti poispäin, eikä voittoa kirjata.
-org Function_DraygonBody_DeathSequence_DriftToDeathSpot_noFoam      ; LDA.W Enemy_XPosition : LSR : LSR
-    JSR.W BR_DraygoninX
-    NOP #2
-org Function_DraygonBody_DeathSequence_DriftToDeathSpot_noFoam+$11  ; LDA.W Enemy_YPosition : LSR : LSR
-    JSR.W BR_DraygoninY
-    NOP #2
-
-org !ROM_Kulku_A5_Alku
-; Palauttavat A = koordinaatti / 4. Boss rushissa reunan ulkopuoli lasketaan reunaksi.
-BR_DraygoninX:
-    LDA.W Enemy_XPosition
-    BRA +
-BR_DraygoninY:
-    LDA.W Enemy_YPosition
-+   BPL .jaa
-    PHA
-    LDA.L BR_Tila
-    CMP.W #$0001                ; C = boss rush
-    PLA
-    BCC .jaa
-    LDA.W #$0000
-  .jaa:
-    LSR
-    LSR
-    RTS
-warnpc !ROM_Kulku_A5_Loppu+1
-
 org $A9C592                 ; Mother Brainin sateenkaarisäde, energia loppuu: CLC : LDA.W #$0000
     JSL BR_SateenLoppu
 

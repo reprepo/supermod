@@ -90,8 +90,6 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - **asar 1.81:** disassembly rakentuu sillä tavulleen alkuperäiseksi. Versio 1.91 ei kokoa sitä.
 - **Kierroksen tila:** oma muuttujalohko RAMissa: tila päällä/pois, pomon numero ja kello.
 - **Pomon kuolema:** Kraid, Phantoon, Draygon, Crocomire ja Spore Spawn kirjoittavat voittolippunsa suoraan, muut yhteisen rutiinin kautta. Siksi modi lukee lippua (`SRAMMirror_Boss`) joka ruudulla, eikä jokaista pomoa tarvitse muuttaa.
-- **Draygonin kuolema:** alkuperäisessä pelissä Draygon ajelehtii loputtomasti pois, jos se kuolee vasemman reunan ulkopuolella, eikä
-  voittoa kirjata. Boss rushissa reunan ulkopuoli lasketaan reunaksi, joten kuolinkohtaus menee aina loppuun.
 - **Ovet:** ovien kohde vaihdetaan ajon aikana vain boss rush -tilassa. Tavallinen peli pysyy ennallaan samassa ROMissa.
 - **Aloitus:** uuden pelin latausrutiini (`GameState_6…`, pankki $82) ohjataan aloituskammioon.
 - **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
@@ -200,8 +198,8 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 
 ### Toteutus
 
-Bomb Torizo ja Spore Spawn ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
-tavoittelee samaa tuntumaa. Arvio pimeydestä ja Spore Spawnista puuttuu.
+Bomb Torizo, Spore Spawn, Phantoon ja Draygon ovat tehty, ja Golden Torizo odottaa tasapainotusta. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
+tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
@@ -213,9 +211,15 @@ tavoittelee samaa tuntumaa. Arvio pimeydestä ja Spore Spawnista puuttuu.
   piikit pysyvät myös kirkkaina: Bomb Torizolla ne ovat himmentymättömässä paletissa, Spore Spawnilla paletti ohitetaan (`V2_Kirkkaat`).
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
   pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
+- **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
+  aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
+  alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
 - **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Vasen ylätykki
   pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
   yhtä aikaa, koska useammasta peli hidastuu enemmän kuin alkuperäisessä.
+- **Golden Torizo:** pomo nappaa edestä tulevan ohjuksen ja heittää sen takaisin. Kädet ylhäällä häneen tehoaa kaikki, ja selkään
+  osuu aina. Seuraavat neljä sekuntia hän ei nappaa vaan loikkaa, joten ohjuksia ei voi hyödyntää loputtomasti. Yläkertaan lentää
+  hakeutuva ohjus jo ennen raivoa.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
 
