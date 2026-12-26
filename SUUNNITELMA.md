@@ -198,6 +198,17 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
 | 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
 
+### Crocomiren luuranko (käyttäjän idea 27.12.2026)
+
+Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
+
+- Kun pomo on sulanut ja Samus on poistumassa vasemmalta, luuranko tulee seinän läpi ja taistelu jatkuu. Se tulee myös silloin, kun
+  pelaaja yrittää kattoluukusta.
+- Ensin koko luuranko lyö ja ryntää. Kun se hajoaa, pää irtoaa, lentää ja pyörii.
+- Pää ampuu tähdättyjä lasereita: se pysähtyy, silmä välähtää ja suora laser lähtee Samusta kohti. Pyörivää sädettä ei ole.
+- Koko luuranko on heikko kohta, joten kuntoa on enemmän. Siihen tehoavat ohjukset, superohjukset ja ladattu säde.
+- Vasen ovi ja kattoluukku ovat lukossa, kunnes pää on tuhottu. Voitto ja kello siirtyvät samaan hetkeen.
+
 ### Toteutus
 
 Bomb Torizo ja Spore Spawn ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
