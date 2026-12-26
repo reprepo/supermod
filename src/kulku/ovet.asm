@@ -159,13 +159,7 @@ BR_OviKohde:
     RTL
 
   .halli:
-    LDA.L BR_Valinta
-    CMP.W #$0001
-    BNE +
-  .kiinni:                  ; täällä jalustan valinta on tekemättä
-    SEC
-    RTL
-+   LDA.L BR_Pomo
+    LDA.L BR_Pomo
     CMP.W #!BR_Pomoja-1
     BNE .pomoon
     LDA.L BR_OviSuunta
@@ -188,6 +182,10 @@ BR_OviKohde:
     STA.L BR_PaikkaY
     LDA.L BR_PomoOvet,X
     CLC
+    RTL
+
+  .kiinni:
+    SEC
     RTL
 
 
