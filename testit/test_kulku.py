@@ -4,9 +4,9 @@ import unittest
 from ajuri import Peli, rakenna
 from kierros import (AMMUKSET, ARVONNAT, ASEITA, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, ICE, KRAID, KYVYT,
                      MOTHER_BRAIN, PLASMA, POMOT, SPACE_JUMP, SPORE_SPAWN, TILA, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
-                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_ohjaus,
-                     pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra, taustan_vinous, tila,
-                     valikosta_ceresiin, valitse)
+                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_funktiota,
+                     odota_ohjaus, pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra,
+                     taustan_vinous, tila, valikosta_ceresiin, valitse)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 0, "MaxSuperMissiles": 0,
@@ -313,6 +313,16 @@ class Kierros(unittest.TestCase):
             tulokset.append((peli.lue("Missiles"), peli.lue("CollectedItems")))
         self.assertEqual(tulokset[0], (7, POMOT[GOLDEN_TORIZO][1]))
         self.assertNotEqual(tulokset[1], tulokset[0], "huijaus toimii yhä tavallisessa pelissä")
+
+    def test_draygonin_kuolema_vasemman_reunan_takana_ei_jaa_kesken(self):
+        peli = aloita_kierros(DRAYGON)
+        self.assertTrue(kulje(peli, "oikea"))
+        odota_funktiota(peli, "DraygonBody_function", "Function_DraygonBody_FightIntro_Dance")
+        peli.kirjoita("DraygonBody_functionTimer", 0x4CE)       # alkutanssin loppuun
+        siirra(peli, 0x80, 0x1B0)
+        ammu_kunnes(peli, lambda: peli.lue("Enemy_health") == 0)
+        self.assertGreaterEqual(peli.lue("Enemy_XPosition"), 0x8000, "kuoli reunan ulkopuolella")
+        peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > DRAYGON, 2500)
 
     def test_rinkat_pudottavat_ohjuksia_vain_kun_ne_ovat_vahissa(self):
         """Mother Brainin lasi vaatii ohjuksia, joten kierros jäisi muuten jumiin."""
