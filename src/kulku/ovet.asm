@@ -40,8 +40,12 @@ BR_BombTorizonOvi:
 BR_SininenOvi:
     LDA.L BR_Tila
     BEQ .tavallinen
+    LDA.L BR_Valinta
+    CMP.W #$0001
+    BEQ .lukossa            ; hallin valinta on tekemättä
     JSL BR_OnkoPomoKesken
     BCC .tavallinen
+  .lukossa:
     LDA.W #$0000
     STA.W PLM_IDs,Y
     LDA.W #$0057            ; sama kumahdus kuin pelin omista lukituista ovista
@@ -185,7 +189,7 @@ BR_OviKohde:
     RTL
 
 
-; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu.
+; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu. Silloin X = BR_Pomo * 2.
 BR_OnkoPomoKesken:
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
@@ -285,15 +289,10 @@ BR_KaannaSamus:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
+    JSL BR_TeeValinta
     JSL BR_KykyViesti
-    LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja
-    BCS .paluu
-    ASL
-    TAX
-    LDA.L BR_PomoHuoneet,X
-    CMP.W RoomPointer
-    BNE .paluu
+    JSL BR_OnkoPomoKesken
+    BCC .paluu
     LDA.L BR_PomoBitit,X
     PHA
     LDA.L BR_PomoAlueet,X

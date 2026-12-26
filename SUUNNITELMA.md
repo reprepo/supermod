@@ -1,6 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 26.12.2026. Tila: vaiheet 1–3 on tehty ja uudet huoneet, valikko, kello ja tulokset ovat pelissä. Seuraavaksi pelitesti ja tasapaino.
+Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Julkaisusta puuttuvat käyttäjän pelitesti ja
+tasapaino. V2:n kaksi ensimmäistä pomoa tehdään omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -9,8 +10,10 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
-- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Mikään ei täyty kierroksen aikana uudestaan:
-  lisää saa vain pomojen tavallisista pudotuksista.
+- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain pomojen
+  tavallisista pudotuksista ja hallin valinnasta.
+- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
+  tai yhden puuttuvan kyvyn. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
@@ -25,7 +28,7 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 1. Pelaaja valitsee valikosta boss rushin.
 2. Kierros alkaa uudesta aloituskammiosta. Kello käynnistyy ensimmäisestä ovesta.
 3. Pomo voitetaan, ja ovi vie välihalliin.
-4. Välihalli antaa seuraavan pomon kyvyt ja aseet. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
+4. Välihalli antaa seuraavan pomon kyvyt ja aseet, paitsi puuttuviksi arvottuja kykyjä. Joka toisessa hallissa on valinta. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
 5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
 6. Kuolema: Game Over, ja kierros alkaa alusta. Kierrosta ei voi tallentaa eikä jatkaa.
 
@@ -48,6 +51,25 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
 | 9 | Ridley | Screw Attack |
 | 10 | Mother Brain | X-Ray |
 
+### Hallin valinta
+
+| Valinta | Ennen pomoa | Puuttuva kyky on arvottu näistä |
+|---|---|---|
+| 1 | 3 Kraid | Hi-Jump, Spazer |
+| 2 | 5 Phantoon | Varia, Speed Booster, Ice, Wave, Grapple (arvotaan jo ennen pomoa 4) |
+| 3 | 7 Draygon | Ei uutta arvontaa |
+| 4 | 9 Ridley | Space Jump, Spring Ball, Plasma, Screw Attack (arvotaan jo ennen pomoa 8) |
+
+- Täydennyksen ottajalta kyky puuttuu yhä, ja se voi tulla tarjolle seuraavassa valinnassa. Jos puuttuvia on useita, tarjottava
+  kyky arvotaan niistä. Ovi eteenpäin aukeaa vasta valinnan jälkeen.
+- Jos mitään ei puutu ennen Draygonia, tarjolla on yksi valinnan 4 kyvyistä etuajassa. Etuajassa otettu ei enää puutu eikä tule
+  uudestaan, ja ottamatta jätetty tulee normaalisti vuorollaan.
+- Energia menee vain tavallisiin tankkeihin, ja kaikki rajoittuu maksimiin.
+- Nämä eivät puutu koskaan: Morph, Bombs, Charge, Gravity, X-Ray, superohjukset ja power bombit. Gravity suojaa kuumuudelta Golden
+  Torizon ja Ridleyn huoneissa, joten Varia saa puuttua. Vaikka kaikki muut puuttuisivat, jokaisesta huoneesta pääsee ulos.
+- Plasma korvaa Spazerin, eikä puuttuvaa Spazeria sen jälkeen tarjota. Jos Plasma puuttuu, Spazer jää.
+- Jokainen kierros arpoo kyvyt uudestaan.
+
 Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomoista mukana ovat vain yllä luetellut.
 
 ### Uudet huoneet
@@ -55,7 +77,7 @@ Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomois
 | Huone | Tarkoitus | Tunnelma |
 |---|---|---|
 | Aloituskammio | Kierroksen alku | Hiljainen Chozo-huone, yksi valo |
-| Välihalli | Lepo pomojen välissä | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
+| Välihalli | Lepo pomojen välissä, joka toisella kerralla valinta | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
 | Viimeinen käytävä | Ennen Mother Brainia | Pitkä, lähes pimeä, ei vihollisia |
 | Tuloshuone | Aika ja lopetus | Valo palaa |
 
@@ -96,14 +118,23 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
 - Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
   tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
+- Arvonta ja valinta ovat tiedostossa `src/kulku/valinta.asm`, ja puuttuvien kykyjen luettelot sen taulukossa `BR_Arvonnat`. Kyvyt
+  annetaan ja puuttuva arvotaan, kun Samus lähtee pomon huoneesta. Satunnaisuus tulee pelin satunnaisluvusta sillä hetkellä. Testit
+  lukitsevat arvonnan muuttujalla `BR_ArvontaLukko`.
+- Jalusta valitsee, kun Samus on seissyt sen päällä 12 ruutua ilman vasemmalle tai oikealle ohjaamista. Pelkkä kosketus valitsi
+  kokeissa usein vahingossa, kun huoneen läpi hypittiin. Jalusta kutsuu rutiinia `BR_Valitse`, joka vain merkitsee valinnan.
+  Vaikutus tulee saman ruudun lopussa.
 - Aseen saamisen ratkaisee sen maksimi: kun se on 0, `BR_AnnaAseet` antaa aseen täytenä ja lisää sen HUDiin. Pomojen pudotusten
   arvonta ohittaa itsestään aseen, jonka määrä ja maksimi ovat 0.
 - Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
-  puolivälissä. Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
+  puolivälissä, tai jo ennen jalustoja, jos hallissa on valinta. Puuttuvaa kykyä ei mainita, ja jalustalta otetusta kerrotaan heti.
+  Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
 - Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
   sininen, koska superohjuksia ei siellä vielä ole. Pomohuoneiden siniset ovet aukeavat vasta voiton jälkeen.
   Bomb Torizon ovi sulkeutuu heti: alkuperäisen viiveen aikana Samus ehtisi palata oviaukkoon ja jäisi oven sisään.
+- Crocomiren happoaltaissa on askelmat (`BR_CrocomirenAskelmat`), jotta niistä pääsee tavallisella hypyllä ilman Hi-Jumpia.
+  Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump.
 - Golden Torizon A+B+X+Y-huijaus ei toimi boss rushissa.
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi
@@ -123,19 +154,45 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch julkaistu |
+| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, hallin valinta, tasapaino | V1 on valmis ja patch julkaistu |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 
 ## Riskit
 
-- **Tasapaino:** energia ja ammukset eivät täyty, joten kymmenen pomon kierros voi olla liian vaikea tai liian helppo. Selviää
-  vain pelaamalla.
+- **Tasapaino:** energiaa ja ammuksia saa vain pudotuksista ja hallin valinnasta, ja osa kyvyistä puuttuu satunnaisesti. Kymmenen
+  pomon kierros voi siis olla liian vaikea tai liian helppo. Selviää vain pelaamalla.
 
-## V2 ja V3 lyhyesti
+## V2: vaikeutetut pomot
 
-- **V2:** valikkoon kytkin "vaikeutetut pomot". Jokaiselle pomolle vähintään yksi uusi hyökkäys ja muuttunut käytös, ei pelkkää lisäkestoa. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
-- **V3:** avoin. Ideoidaan, kun V2 on pelattu.
+Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
+
+- Vaikeus on "hyvin vaikea", eli se on tehty Super Metroidin osaajille.
+- Jokainen pomo saa uusia hyökkäyksiä, nopeamman ja arvaamattomamman käytöksen, raivovaiheen taistelun lopussa ja muuttuvan areenan.
+  Ei pelkkää lisäkestoa.
+- Jokaisella hyökkäyksellä on ennakkomerkki.
+- Kauhu lisääntyy vaikeammissa pomoissa. Keinot ovat yhä valo, hiljaisuus, ääni ja odotus, ei veri.
+- Ensin tehdään kokeeksi Bomb Torizo ja Spore Spawn, ja loput vasta, kun käyttäjä on arvioinut ne.
+- V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
+
+Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+
+| # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
+|---|---|---|---|---|
+| 1 | Bomb Torizo | Pallot jäävät miinoiksi, alastulosta lähtee paineaalto | Juoksee päin | Lattia murenee |
+| 2 | Spore Spawn | Piikkiviuhka kuoren auetessa, suunta vaihtuu kesken heilahduksen | Itiöt hakeutuvat Samukseen | Lattialle kasvaa piikkejä |
+| 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
+| 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Lattia murenee takana |
+| 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
+| 6 | Botwoon | Harhautus väärästä reiästä, happovana | Ei palaa reikiin | Vesivirta vetää |
+| 7 | Draygon | Syöksy suoraan alas, lima jää esteeksi | Limasade | Tykit korjautuvat ja ampuvat ristiin |
+| 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
+| 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
+| 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
+
+## V3
+
+Avoin. Ideoidaan, kun V2 on pelattu.
 
 ## Avoimet kysymykset
 

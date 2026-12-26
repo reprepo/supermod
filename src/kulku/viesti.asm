@@ -3,16 +3,20 @@
 
 !Viesti_KammioX = $00A0     ; viesti tulee, kun Samus on kulkenut tähän asti
 !Viesti_HalliX  = $0100     ; hallin puoliväli
+!Viesti_ValintaX = $00A0    ; ennen jalustoja, kun hallissa on valinta
 !Viesti_ViidenPaikka = $0180  ; viiden nimen ruutu alkaa BG3-kartan riviltä 12
 !Viesti_Viive   = 30        ; ruutuja ennen kuin nappi kelpaa, ettei juokseva pelaaja sulje viestiä vahingossa
 
-org BR_PomokorjauksetLoppu
+org BR_ValintaLoppu
 
 ; Joka ruudulla boss rushissa. Viesti näytetään kerran jokaista pomoa kohti.
 BR_KykyViesti:
     LDA.W GameState
     CMP.W #$0008            ; pelirutiini pyörii myös tauon häivytyksissä, ja viesti pysäyttäisi pelin pimeään kuvaan
-    BNE .paluu
+    BEQ +
+    RTL
++   LDA.L BR_ViestiKyky
+    BNE .valittu
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
     BCS .paluu
@@ -26,6 +30,10 @@ BR_KykyViesti:
     LDY.W #!Viesti_HalliX
     CMP.W #Huone_Halli
     BNE .paluu
+    LDA.L BR_Valinta
+    CMP.W #$0001
+    BNE .huone
+    LDY.W #!Viesti_ValintaX
   .huone:
     CPY.W SamusXPosition
     BCS .paluu
@@ -36,17 +44,81 @@ BR_KykyViesti:
     ASL
     TAX
     LDA.L BR_ViestiListat,X
-    BEQ .paluu              ; tälle pomolle ei tule uutta
+    TAX
+    LDY.W #$0000
+  .kyvyt:
+    LDA.L BR_ViestiListat&$FF0000,X
+    BEQ .lopeta
+    PHX
+    PHA
+    CMP.W #!Kykyja+1
+    BCS .kerrotaan          ; aseet eivät koskaan puutu
+    JSR BR_OnkoPuuttuva
+    BCS .ohi
+    LDA.B $01,S
+    JSR BR_OnkoValittu      ; saatiin jo etuajassa
+    BCS .ohi
+  .kerrotaan:
+    LDA.B $01,S
+    JSR .lisaa
+  .ohi:
+    PLA
+    PLX
+    INX
+    INX
+    BRA .kyvyt
+  .valittu:                 ; jalustalta otettu kyky
+    LDY.W #$0000
+    JSR .lisaa
+    LDA.W #$0000
+    STA.L BR_ViestiKyky
+  .lopeta:
+    TYX
+    BEQ .paluu              ; ei mitään kerrottavaa
+    LDA.W #$0000
+    STA.L BR_ViestiLista,X
     JSL BR_NaytaViesti
   .paluu:
     RTL
+
+  .lisaa:                   ; A = numero, Y = paikka viestin listalla
+    ASL
+    TAX
+    LDA.L BR_KykyNimet,X
+    TYX
+    STA.L BR_ViestiLista,X
+    INY
+    INY
+    RTS
+
+; Pelin omien viestien nimirivit pankissa $85. 1-16 ovat kyvyt, 17 superohjukset ja 18 power bombit.
+BR_KykyNimet:
+    dw 0, MessageTilemaps_morphingBall, MessageTilemaps_bomb, MessageTilemaps_chargeBeam, MessageTilemaps_hiJumpBoots
+    dw MessageTilemaps_spazer, MessageTilemaps_variaSuit, MessageTilemaps_speedBooster, MessageTilemaps_iceBeam
+    dw MessageTilemaps_waveBeam, MessageTilemaps_grapplingBeam, MessageTilemaps_gravitySuit, MessageTilemaps_spaceJump
+    dw MessageTilemaps_springBall, MessageTilemaps_plasmaBeam, MessageTilemaps_screwAttack, MessageTilemaps_xrayScope
+    dw MessageTilemaps_superMissile, MessageTilemaps_powerBomb
+
+; Pomon uudet kyvyt ja aseet, enintään viisi, samat kuin pomot.asm:n taulukoissa.
+BR_ViestiListat:
+    dw .1, .2, .3, .4, .5, .6, .7, .8, .9, .10
+  .1:  dw 1, 2, 0
+  .2:  dw 3, 0
+  .3:  dw 4, 5, 17, 0
+  .4:  dw 6, 7, 8, 9, 18, 0
+  .5:  dw 10, 0
+  .6:  dw 11, 0
+  .7:  dw 0
+  .8:  dw 12, 13, 14, 0
+  .9:  dw 15, 0
+  .10: dw 16, 0
 
 warnpc !ROM_Kulku_B8_Loppu+1
 
 
 org !ROM_Kulku_85_Alku
 
-; A = nimilista tässä pankissa. Palaa vasta, kun viesti on suljettu. Vaiheet ovat samat kuin rutiinissa MessageBox_Routine.
+; Näyttää nimet listalta BR_ViestiLista. Palaa vasta, kun viesti on suljettu. Vaiheet ovat samat kuin rutiinissa MessageBox_Routine.
 BR_NaytaViesti:
     PHP
     PHB
@@ -54,12 +126,10 @@ BR_NaytaViesti:
     PHY
     PHK
     PLB
-    PHA
     JSL Cancel_Sound_Effects
     JSR.W Initialise_PPU_for_MessageBoxes
     JSR.W Clear_MessageBox_BG3Tilemap
     REP #$30
-    PLY
     JSR.W BR_KirjoitaViesti
     LDA.B DP_Temp34
     PHA
@@ -85,7 +155,7 @@ BR_NaytaViesti:
     PLP
     RTL
 
-; Y = nimilista. Kirjoittaa ruudun laatat ja palauttaa koon $09:ssä ja paikan BG3-kartalla $34:ssä.
+; Kirjoittaa ruudun laatat ja palauttaa koon $09:ssä ja paikan BG3-kartalla $34:ssä.
 BR_KirjoitaViesti:
     LDA.W #$0070
     STA.W MessageBoxAnim_BottomHalf
@@ -101,8 +171,13 @@ BR_KirjoitaViesti:
     BPL .nollaa
     LDX.W #$0000
     JSR.W .reuna
+    LDY.W #$0000
   .nimet:
-    LDA.W $0000,Y
+    PHX
+    TYX
+    LDA.L BR_ViestiLista,X
+    PLX
+    CMP.W #$0000
     BEQ .loppu
     INY
     INY
@@ -209,22 +284,5 @@ BR_OdotaNappia:
     REP #$30
     PLX
     RTS
-
-; Pomon uudet kyvyt ja aseet samassa järjestyksessä kuin pomot.asm:n taulukot, enintään viisi. Osoittavat pelin viestien nimiriveihin.
-BR_ViestiListat85:
-  .1:  dw MessageTilemaps_morphingBall, MessageTilemaps_bomb, 0
-  .2:  dw MessageTilemaps_chargeBeam, 0
-  .3:  dw MessageTilemaps_hiJumpBoots, MessageTilemaps_spazer, MessageTilemaps_superMissile, 0
-  .4:  dw MessageTilemaps_variaSuit, MessageTilemaps_speedBooster, MessageTilemaps_iceBeam, MessageTilemaps_waveBeam
-       dw MessageTilemaps_powerBomb, 0
-  .5:  dw MessageTilemaps_grapplingBeam, 0
-  .6:  dw MessageTilemaps_gravitySuit, 0
-  .8:  dw MessageTilemaps_spaceJump, MessageTilemaps_springBall, MessageTilemaps_plasmaBeam, 0
-  .9:  dw MessageTilemaps_screwAttack, 0
-  .10: dw MessageTilemaps_xrayScope, 0
-
-BR_ViestiListat:
-    dw BR_ViestiListat85_1, BR_ViestiListat85_2, BR_ViestiListat85_3, BR_ViestiListat85_4, BR_ViestiListat85_5
-    dw BR_ViestiListat85_6, 0, BR_ViestiListat85_8, BR_ViestiListat85_9, BR_ViestiListat85_10
 
 warnpc !ROM_Kulku_85_Loppu+1

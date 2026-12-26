@@ -2,9 +2,11 @@
 import unittest
 
 from ajuri import Peli, rakenna
-from kierros import (ASEITA, CROCOMIRE, GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, SPORE_SPAWN, TILA, aloita_kierros,
-                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, odota_ohjaus, pakon_merkit, poistu,
-                     pomoajat, pomon_aseet, pomon_huone, siirra, tila, valikosta_ceresiin)
+from kierros import (AMMUKSET, ARVONNAT, ASEITA, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, ICE, KRAID, KYVYT,
+                     MOTHER_BRAIN, PLASMA, POMOT, SPACE_JUMP, SPORE_SPAWN, TILA, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
+                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_ohjaus,
+                     pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra, tila, valikosta_ceresiin,
+                     valitse)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 0, "MaxSuperMissiles": 0,
@@ -41,23 +43,21 @@ def valittavat(peli):
     raise AssertionError(kohdat)
 
 
-def pomon_kyvyt(numero):
-    _, esineet, sateet = POMOT[numero]
-    return dict(zip(KYVYT, (esineet, esineet, sateet, sateet)))
-
-
 class Pomot(unittest.TestCase):
     """Jokainen pomo erikseen: ovi sen huoneeseen, voitto ja matka seuraavan huoneen ovelle."""
 
     def kulje_pomon_yli(self, numero):
+        puuttuu = {CROCOMIRE: (VARIA,), GOLDEN_TORIZO: (PLASMA,)}.get(numero, ())
+        arvotaan = {SPORE_SPAWN: HI_JUMP, KRAID: ICE, DRAYGON: SPACE_JUMP}.get(numero)
         peli = aloita_kierros(numero)
+        merkitse_puuttuviksi(peli, *puuttuu)
         for nimi, arvo in kulutettu(numero).items():
             peli.kirjoita(nimi, arvo)
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         self.assertTrue(kulje(peli, "oikea"))
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero))
         self.assertEqual(tila(peli), pomon_tila(numero))
-        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero))
+        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero, puuttuu))
         self.assertEqual(peli.lue("PoseXDirection", 1), 4 if numero == MOTHER_BRAIN else 8)
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
 
@@ -68,6 +68,7 @@ class Pomot(unittest.TestCase):
         self.assertEqual(pakon_merkit(peli), set(), "pako ei saa alkaa")
         for nimi in ("SuperMissiles", "PowerBombs"):
             peli.kirjoita(nimi, kulutettu(numero)[nimi])
+        peli.kirjoita("BR_ArvontaLukko", arvotaan or 0)
         self.assertTrue(poistu(peli, numero), peli.tilanne())
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         ajat = pomoajat(peli)
@@ -81,9 +82,18 @@ class Pomot(unittest.TestCase):
             self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos"))
             return
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
-        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero + 1))
-
+        puuttuu += (arvotaan,) if arvotaan else ()
+        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero + 1, puuttuu))
+        self.assertEqual(peli.lue("BR_Valinta"), int(numero + 1 in VALINNAT))
         self.tarkista_aseet_hallissa(peli, numero)
+        if numero + 1 in VALINNAT:
+            if puuttuu:
+                self.assertEqual(peli.lue("BR_ValintaKyky"), puuttuu[0])
+                valitse(peli, UUSI_KYKY)
+                self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero + 1))
+            else:
+                self.assertIn(peli.lue("BR_ValintaKyky"), ARVONNAT[GOLDEN_TORIZO], "yksi myöhempi kyky etuajassa")
+                valitse(peli, AMMUKSET)
 
         for nimi, arvo in kulutettu(numero + 1).items():
             peli.kirjoita(nimi, arvo)
@@ -297,6 +307,7 @@ class Kierros(unittest.TestCase):
         peli.kirjoita("EquippedItems", 0x1004)                 # Hi-Jump pois päältä
         kulje(peli, "oikea")
         kaada(peli, KRAID)
+        peli.kirjoita("BR_ArvontaLukko", GRAPPLE)              # puuttuva kyky, joka ei vielä kuulu tähän
         peli.kirjoita("SamusXPosition", 0x1D0)                 # oikean oven viereen
         peli.kirjoita("SamusYPosition", 0x18B)
         peli.aja(120)

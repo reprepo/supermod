@@ -46,6 +46,47 @@ BR_VaratankitTauolla:
     RTS
 warnpc !ROM_Kulku_82_Loppu+1
 
+org RoomState_Crocomire_0+$18   ; Crocomiren huoneen alustus: dw RTS_8F91F6
+    dw BR_CrocomirenAskelmat
+
+org !ROM_Kulku_8F_Alku
+; Crocomiren happoaltaista pääsee alkuperäisessä huoneessa pois vain Hi-Jumpilla tai seinähypyllä. Boss rushissa Hi-Jump voi
+; puuttua, joten altaisiin lisätään huoneen omista kivilaatoista askelmat: mikään nousu ei ole yli kolmea laattaa. Rivin 12
+; kielekkeet ovat aaltoilevan hapon pinnan tasalla. DB = $8F.
+BR_CrocomirenAskelmat:
+    LDA.L BR_Tila
+    BEQ .paluu
+    LDY.W #.loppu-.laatat-4
+  .laatta:
+    LDX.W .laatat,Y
+    LDA.W .laatat+2,Y
+    STA.L LevelData,X
+    DEY
+    DEY
+    DEY
+    DEY
+    BPL .laatta
+  .paluu:
+    RTS
+
+macro BR_Laatta(x, y, laatta)
+    dw 2*((<y>*128)+<x>), <laatta>
+endmacro
+
+  .laatat:
+    %BR_Laatta(4, 12, $8102)        ; länsialtaan rako 1: kieleke oven puolella
+    %BR_Laatta(11, 12, $8122)       ; rako 2: kieleke pylväässä
+    %BR_Laatta(13, 14, $8101)       ; raot 3 ja 4 ovat kapeita, joten niissä nousee pohja
+    %BR_Laatta(14, 14, $8100)
+    %BR_Laatta(15, 14, $8101)
+    %BR_Laatta(16, 14, $8100)
+    %BR_Laatta(17, 14, $8101)
+    %BR_Laatta(95, 12, $8121)       ; itäallas: kieleke sillan pään alla
+    %BR_Laatta(96, 12, $8120)
+    %BR_Laatta(97, 12, $8102)
+  .loppu:
+warnpc !ROM_Kulku_8F_Loppu+1
+
 org $A9C592                 ; Mother Brainin sateenkaarisäde, energia loppuu: CLC : LDA.W #$0000
     JSL BR_SateenLoppu
 
