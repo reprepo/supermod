@@ -1,0 +1,263 @@
+"""Ajaa rakennettua peliä snes9x-ytimellä ilman ikkunaa: napit, muisti, tilatallennukset ja kuvakaappaukset.
+
+    from ajuri import Peli
+    peli = Peli()                         # rakentaa modin ja käynnistää sen
+    peli.aloita_peli()                    # valikoiden läpi tavalliseen peliin
+    peli.aja(60, "oikea", "b")            # 60 ruutua napit pohjassa
+    peli.lue("Energy"); peli.kirjoita("Energy", 99)
+    tila = peli.tallenna(); peli.lataa(tila)
+    peli.kuva("/tmp/kuva.png")
+
+Osoite on joko nimi (disassemblyn tai modin symboli, myös "Enemy.health") tai 24-bittinen luku.
+"""
+import ctypes as C
+import functools
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tyokalut"))
+import rakenna  # noqa: E402
+
+YDIN = rakenna.PAAKOPIO / "Emulator core/snes9x_libretro.so"
+NAPIT = {"b": 0, "y": 1, "select": 2, "start": 3, "ylos": 4, "alas": 5,
+         "vasen": 6, "oikea": 7, "a": 8, "x": 9, "l": 10, "r": 11}
+
+ENV_PIKSELIMUOTO = 10
+PIKSELIMUOTO_RGB565 = 2
+MUISTI_SRAM, MUISTI_WRAM, MUISTI_VRAM = 0, 2, 3
+
+ENV_CB = C.CFUNCTYPE(C.c_bool, C.c_uint, C.c_void_p)
+VIDEO_CB = C.CFUNCTYPE(None, C.c_void_p, C.c_uint, C.c_uint, C.c_size_t)
+AANI_CB = C.CFUNCTYPE(None, C.c_int16, C.c_int16)
+AANIERA_CB = C.CFUNCTYPE(C.c_size_t, C.c_void_p, C.c_size_t)
+KYSELY_CB = C.CFUNCTYPE(None)
+NAPPI_CB = C.CFUNCTYPE(C.c_int16, C.c_uint, C.c_uint, C.c_uint, C.c_uint)
+
+
+class PeliTiedot(C.Structure):
+    _fields_ = [("polku", C.c_char_p), ("data", C.c_void_p), ("koko", C.c_size_t), ("meta", C.c_char_p)]
+
+
+@functools.cache
+def rakennettu_modi():
+    """Rakentaa modin kerran testiajoa kohti, jotta testit eivät aja vanhaa ROMia."""
+    rakenna.rakenna()
+    return rakenna.ROM
+
+
+@functools.cache
+def alkuperaiset_symbolit():
+    rakennettu_modi()
+    return rakenna.lue_symbolit(rakenna.ALKUP_SYM)
+
+
+@functools.cache
+def symbolit():
+    return alkuperaiset_symbolit() | rakenna.lue_symbolit(rakenna.SYM)
+
+
+class _Ydin:
+    """Ytimessä on yhteinen tila koko prosessille, joten siitä on vain yksi kopio."""
+
+    def __init__(self):
+        self.kuva = None
+        self.napit = frozenset()
+        self.lib = lib = C.CDLL(str(YDIN))
+        lib.retro_load_game.restype = C.c_bool
+        lib.retro_get_memory_data.restype = C.c_void_p
+        lib.retro_get_memory_size.restype = C.c_size_t
+        lib.retro_serialize_size.restype = C.c_size_t
+        lib.retro_serialize.restype = C.c_bool
+        lib.retro_serialize.argtypes = lib.retro_unserialize.argtypes = [C.c_void_p, C.c_size_t]
+        lib.retro_unserialize.restype = C.c_bool
+        # Viitteet pidetään tallessa, ettei roskienkeruu vapauta takaisinkutsuja.
+        self.kutsut = {
+            "environment": ENV_CB(self._ymparisto),
+            "video_refresh": VIDEO_CB(self._video),
+            "audio_sample": AANI_CB(lambda v, o: None),
+            "audio_sample_batch": AANIERA_CB(lambda data, maara: maara),
+            "input_poll": KYSELY_CB(lambda: None),
+            "input_state": NAPPI_CB(lambda portti, laite, indeksi, nappi: portti == 0 and nappi in self.napit),
+        }
+        for nimi, kutsu in self.kutsut.items():
+            getattr(lib, f"retro_set_{nimi}")(kutsu)
+        lib.retro_init()
+
+    def _ymparisto(self, komento, data):
+        if komento == ENV_PIKSELIMUOTO:
+            return C.cast(data, C.POINTER(C.c_uint))[0] == PIKSELIMUOTO_RGB565
+        return False
+
+    def _video(self, data, leveys, korkeus, rivi):
+        if data:
+            self.kuva = (C.string_at(data, rivi * korkeus), leveys, korkeus, rivi)
+
+
+@functools.cache
+def _ydin():
+    return _Ydin()
+
+
+class Peli:
+    """Yksi käynnistetty peli. Kerralla voi olla käytössä vain yksi: uusi korvaa edellisen."""
+
+    _nykyinen = None
+
+    def __init__(self, rom=None):
+        polku = Path(rom) if rom else rakennettu_modi()
+        self.symbolit = symbolit() if polku == rakenna.ROM else alkuperaiset_symbolit()
+        self.ydin = _ydin()
+        lib = self.ydin.lib
+        if Peli._nykyinen:
+            lib.retro_unload_game()
+            Peli._nykyinen = None
+        self._rom = polku.read_bytes()
+        tiedot = PeliTiedot(str(polku).encode(), C.cast(C.c_char_p(self._rom), C.c_void_p), len(self._rom), None)
+        if not lib.retro_load_game(C.byref(tiedot)):
+            raise RuntimeError(f"Ydin ei lataa ROMia {polku}")
+        Peli._nykyinen = self
+        self.ydin.kuva = None
+        self.ruutu = 0
+        self._muistit = {}
+        for tunnus in (MUISTI_SRAM, MUISTI_WRAM, MUISTI_VRAM):
+            koko = lib.retro_get_memory_size(tunnus)
+            self._muistit[tunnus] = (C.c_uint8 * koko).from_address(lib.retro_get_memory_data(tunnus))
+        # Edellisen pelin tallennukset eivät saa näkyä uudessa.
+        sram = self._muistit[MUISTI_SRAM]
+        C.memset(sram, 0xFF, len(sram))
+
+    def _tarkista(self):
+        if Peli._nykyinen is not self:
+            raise RuntimeError("Tämä peli on korvattu uudemmalla Peli-oliolla.")
+
+    # --- ajo ---
+
+    def aja(self, ruutuja=1, *napit):
+        """Ajaa ruutuja annetut napit pohjassa."""
+        self._tarkista()
+        self.ydin.napit = frozenset(NAPIT[n] for n in napit)
+        for _ in range(ruutuja):
+            self.ydin.lib.retro_run()
+        self.ruutu += ruutuja
+
+    def paina(self, *napit, pohjassa=4, jalkeen=4):
+        """Painaa nappeja kerran ja päästää ne."""
+        self.aja(pohjassa, *napit)
+        self.aja(jalkeen)
+
+    def aja_kunnes(self, ehto, enintaan=3600, *hakkaa):
+        """Ajaa, kunnes ehto() on tosi, ja painaa samalla toistuvasti nappeja hakkaa. Palauttaa kuluneet ruudut."""
+        alku = self.ruutu
+        while not ehto():
+            kulunut = self.ruutu - alku
+            if kulunut >= enintaan:
+                raise TimeoutError(f"Ehto ei täyttynyt {enintaan} ruudussa ({self.tilanne()})")
+            self.aja(1, *(hakkaa if kulunut % 16 < 4 else ()))
+        return self.ruutu - alku
+
+    def aja_pelitilaan(self, *tilat, enintaan=3600, hakkaa=()):
+        """Ajaa, kunnes GameState on jokin annetuista."""
+        return self.aja_kunnes(lambda: self.lue("GameState") in tilat, enintaan, *hakkaa)
+
+    def aloita_peli(self):
+        """Valikoiden läpi uuteen tavalliseen peliin Zebesin pinnalle, ilman introa ja Ceresiä."""
+        self.aja_pelitilaan(4, hakkaa=("start",))   # tallennuspaikan valinta
+        self.aja_pelitilaan(2, hakkaa=("a",))       # asetusvalikko
+        self.aja_kunnes(lambda: self.lue("GameOptionsMenuIndex") == 3)
+        self.kirjoita("SRAMMirror_LoadingGameState", 5)
+        self.aja_pelitilaan(8, hakkaa=("start",))   # pelaaminen
+
+    def tilanne(self):
+        return (f"ruutu {self.ruutu}, GameState ${self.lue('GameState'):02X}, "
+                f"huone ${self.lue('RoomPointer'):04X}, energia {self.lue('Energy')}")
+
+    # --- muisti ---
+
+    def osoite(self, paikka):
+        return self.symbolit[paikka] if isinstance(paikka, str) else paikka
+
+    def _kohta(self, paikka, tavuja):
+        self._tarkista()
+        osoite = self.osoite(paikka)
+        pankki, siirto = osoite >> 16, osoite & 0xFFFF
+        if pankki in (0x7E, 0x7F):
+            muisti, kohta = self._muistit[MUISTI_WRAM], osoite - 0x7E0000
+        elif siirto < 0x2000 and pankki & 0x7F < 0x40:
+            muisti, kohta = self._muistit[MUISTI_WRAM], siirto
+        elif pankki == 0x70 and siirto < 0x2000:
+            muisti, kohta = self._muistit[MUISTI_SRAM], siirto
+        else:
+            raise ValueError(f"${osoite:06X} ei ole RAMia")
+        if kohta + tavuja > len(muisti):
+            raise ValueError(f"${osoite:06X} + {tavuja} menee muistin yli")
+        return muisti, kohta
+
+    def lue(self, paikka, tavuja=2):
+        return int.from_bytes(self.lue_tavut(paikka, tavuja), "little")
+
+    def lue_tavut(self, paikka, tavuja):
+        muisti, kohta = self._kohta(paikka, tavuja)
+        return bytes(muisti[kohta:kohta + tavuja])
+
+    def kirjoita(self, paikka, arvo, tavuja=2):
+        self.kirjoita_tavut(paikka, arvo.to_bytes(tavuja, "little"))
+
+    def kirjoita_tavut(self, paikka, tavut):
+        muisti, kohta = self._kohta(paikka, len(tavut))
+        muisti[kohta:kohta + len(tavut)] = tavut
+
+    def vram(self):
+        self._tarkista()
+        return bytes(self._muistit[MUISTI_VRAM])
+
+    # --- tilat ja kuvat ---
+
+    def tallenna(self):
+        """Palauttaa tilatallennuksen. Se käy vain samalla ROMilla."""
+        self._tarkista()
+        puskuri = C.create_string_buffer(self.ydin.lib.retro_serialize_size())
+        if not self.ydin.lib.retro_serialize(puskuri, len(puskuri)):
+            raise RuntimeError("Tilan tallennus epäonnistui")
+        return puskuri.raw
+
+    def lataa(self, tila):
+        self._tarkista()
+        if not self.ydin.lib.retro_unserialize(tila, len(tila)):
+            raise RuntimeError("Tilan lataus epäonnistui")
+
+    def kuva(self, polku=None):
+        """Viimeisin ruutu Pillow-kuvana. Jos polku on annettu, tallentaa sen myös tiedostoon."""
+        self._tarkista()
+        if not self.ydin.kuva:
+            raise RuntimeError("Yhtään ruutua ei ole vielä piirretty")
+        data, leveys, korkeus, rivi = self.ydin.kuva
+        kuva = Image.frombytes("RGB", (leveys, korkeus), data, "raw", "BGR;16", rivi)
+        if polku:
+            kuva.save(polku)
+        return kuva
+
+
+def _komentorivi():
+    import argparse
+    parseri = argparse.ArgumentParser(description="Käynnistää modin ilman ikkunaa ja tallentaa kuvakaappauksen.")
+    parseri.add_argument("kuva", help="PNG-tiedosto väliaikaiskansioon, ei repoon")
+    parseri.add_argument("--missa", choices=("alku", "valikko", "asetukset", "peli"), default="peli")
+    parseri.add_argument("--ruutuja", type=int, default=300, help="ajettavat ruudut ennen kuvaa (oletus 300)")
+    valinnat = parseri.parse_args()
+    peli = Peli()
+    if valinnat.missa == "valikko":
+        peli.aja_pelitilaan(4, hakkaa=("start",))
+    elif valinnat.missa == "asetukset":
+        peli.aja_pelitilaan(4, hakkaa=("start",))
+        peli.aja_pelitilaan(2, hakkaa=("a",))
+    elif valinnat.missa == "peli":
+        peli.aloita_peli()
+    peli.aja(valinnat.ruutuja)
+    peli.kuva(valinnat.kuva)
+    print(f"{valinnat.kuva}: {peli.tilanne()}")
+
+
+if __name__ == "__main__":
+    _komentorivi()

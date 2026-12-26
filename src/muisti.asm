@@ -1,0 +1,61 @@
+; Modin muisti: RAM-muuttujat ja vapaan ROM-tilan jako.
+; Jokainen osa muokkaa vain omaa lohkoaan, niin haarat eivät mene ristiin.
+
+; --- RAM -------------------------------------------------------------------
+; Tavallinen peli ei käytä aluetta $7F:FA02-FFFF pelin eikä valikoiden aikana (vain lopputekstit kirjoittavat siihen).
+; perusta.asm nollaa alueen $7F:FB00-FDFF käynnistyksessä ja soft resetissä. Osoitteet ovat pitkiä: LDA.L BR_Tila.
+
+!BR_RAM_Alku = $7FFB00
+!BR_RAM_Koko = $0300
+
+; Yhteiset: osien välinen rajapinta. Kaikki 16-bittisiä.
+BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
+BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
+BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
+BR_Valmis    = $7FFB06  ; 1 = kierros voitettu, tulokset saa näyttää. Kirjoittaa kulku.
+
+; Kulku: $7FFB10-FBFF
+
+; Valikko, kello ja tulokset: $7FFC00-FCFF
+
+; Huoneet: $7FFD00-FDFF
+
+; --- Vapaa ROM-tila --------------------------------------------------------
+; Käyttö: org !ROM_x_Alku ... koodi ... warnpc !ROM_x_Loppu+1
+; Pankissa $B8 (kokonaan tyhjä) on JSL:llä kutsuttava koodi. Muut lohkot ovat dataa tai JSR-koodia, jonka on oltava pelin pankissa.
+
+; Perusta
+!ROM_Perusta_B8_Alku  = $B88000
+!ROM_Perusta_B8_Loppu = $B880FF
+
+; Valikko, kello ja tulokset
+!ROM_Valikko_B8_Alku  = $B88100
+!ROM_Valikko_B8_Loppu = $B89FFF
+!ROM_Valikko_82_Alku  = $82F70F
+!ROM_Valikko_82_Loppu = $82FBFF
+
+; Kulku
+!ROM_Kulku_B8_Alku    = $B8A000
+!ROM_Kulku_B8_Loppu   = $B8DFFF
+!ROM_Kulku_82_Alku    = $82FC00
+!ROM_Kulku_82_Loppu   = $82FFFF
+!ROM_Kulku_83_Alku    = $83D000  ; ovien otsikot
+!ROM_Kulku_83_Loppu   = $83FFFF
+!ROM_Kulku_84_Alku    = $84F800  ; PLM:t
+!ROM_Kulku_84_Loppu   = $84FFFF
+!ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
+!ROM_Kulku_8F_Loppu   = $8FFFFF
+
+; Huoneet
+!ROM_Huoneet_B8_Alku  = $B8E000
+!ROM_Huoneet_B8_Loppu = $B8FFFF
+!ROM_Huoneet_83_Alku  = $83AD66  ; ovien otsikot ja FX
+!ROM_Huoneet_83_Loppu = $83CFFF
+!ROM_Huoneet_84_Alku  = $84EFD3  ; PLM:t
+!ROM_Huoneet_84_Loppu = $84F7FF
+!ROM_Huoneet_8F_Alku  = $8FE99B  ; huoneiden otsikot
+!ROM_Huoneet_8F_Loppu = $8FF7FF
+!ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
+!ROM_Huoneet_CE_Loppu = $CEFFFF
+
+; Jakamatta: $80:CD8E-FFBF, $85:9643-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).

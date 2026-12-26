@@ -1,6 +1,6 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 26.12.2026. Tila: suunnitelma, modin koodia ei ole vielä kirjoitettu.
+Päivitetty 26.12.2026. Tila: vaihe 1 (pohja) on tehty.
 
 ## Päätetyt asiat
 
@@ -69,7 +69,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|
-| 1. Pohja | Rakennusskripti, BPS ja automaattitesti snes9x-ytimellä | Tyhjä modi rakentuu ja peli käynnistyy testissä |
+| 1. Pohja (tehty) | Rakennusskripti, BPS ja automaattitesti snes9x-ytimellä | Tyhjä modi rakentuu ja peli käynnistyy testissä |
 | 2. Pienin versio | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
@@ -83,7 +83,6 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 - **Bomb Torizo:** herää normaalisti, kun Bombs poimitaan. Boss rushissa pelaajalla on ne jo, joten herätys vaatii muutoksen.
 - **Crocomire ja Draygon:** kuolinkohtaukset muuttavat huonetta. Oven saa avata vasta niiden jälkeen.
 - **Ammusten loppuminen:** Charge Beam on käytössä toisesta pomosta alkaen, mutta Mother Brainin lasi vaatii ohjuksia. On varmistettava, että huoneen viholliset pudottavat niitä riittävästi, ettei kierros jää jumiin.
-- **Automaattitesti:** snes9x-ydin on käännetty, mutta sitä ei ole vielä kokeiltu.
 
 ## V2 ja V3 lyhyesti
 
