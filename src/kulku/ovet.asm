@@ -192,6 +192,8 @@ BR_KaannaSamus:
     PHX
     PHY
     JSL Cancel_SpeedBoosting
+    STZ.W SamusBoostTimer                   ; edellinen ei nollaa tätä shinesparkista, ja puku jäisi siniseksi
+    JSL LoadSamusSuitPalette
     STZ.W SamusXBaseSpeed
     STZ.W SamusXBaseSubSpeed
     STZ.W SamusXExtraRunSpeed
