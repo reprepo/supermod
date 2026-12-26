@@ -1,4 +1,4 @@
-; Boss rushin valinta valikosta, kello ja tulosten näyttö.
+; Boss rushin valinta valikosta, taukovalikko, kello ja tulosten näyttö.
 ;
 ; Valikko asettaa BR_Tilan. Kello käy, kun BR_KelloKay = 1. Tulokset näkyvät, kun BR_Valmis = 2.
 
@@ -141,7 +141,52 @@ BR_ValitseBossRush:
     STA.L BR_Tila
     JMP GameOptionsMenu_StartGame_fadeScreen
 
+; === Tauko: vain SAMUS-sivu =================================================
+; Boss rushissa ei ole karttaa, joten Start avaa suoraan kykysivun. L ja R painikkeineen puuttuvat.
+
+!Tauko_TyhjaLaatta = $2801      ; painikerivin tausta
+!Tauko_Painikkeet  = PauseMenuTilemap+(25*$40)    ; taulukon rivit 25 ja 26, jotka peli lähettää joka ruudulla
+!Tauko_Leveys      = 10         ; L ja MAP sarakkeissa 1-10, SAMUS ja R sarakkeissa 21-30
+
+BR_LataaTauko:
+    JSR ContinueInitializingPauseMenu           ; korvattu käsky
+    LDA.L BR_Tila
+    BEQ .valmis
+    JSR EquipmentScreen_SetupReserveMode_and_DetermineInitialSelect
+    JSL EquipmentScreen_TransferBG1Tilemap
+    LDA.W #$0001
+    STA.W PauseMenu_MenuIndex                   ; sivu, jota tauko pyörittää
+    STA.W PauseMenu_MenuMode                    ; sivu, joka näkyy kuvan pimetessä
+    INC
+    STA.W PauseMenu_ButtonLabelMode
+    STZ.W PauseMenu_ShoulderButtonPressedHighlight  ; ettei tavallisessa pelissä painettu L tai R välähdä poistuttaessa
+    LDX.W #(!Tauko_Leveys*2)-2
+    LDA.W #!Tauko_TyhjaLaatta
+-   STA.L !Tauko_Painikkeet+(1*2),X
+    STA.L !Tauko_Painikkeet+$40+(1*2),X
+    STA.L !Tauko_Painikkeet+(21*2),X
+    STA.L !Tauko_Painikkeet+$40+(21*2),X
+    DEX
+    DEX
+    BPL -
+    JSR Update_PauseMenu_L_R_Start_VRAMTilemap
+  .valmis:
+    RTS
+
+BR_SivunVaihto:
+    LDA.L BR_Tila
+    BNE .ohita
+    JMP Handle_PauseScreen_L_R_Input            ; korvattu käsky
+  .ohita:
+    PLA                                         ; myöskään painikkeiden vilkkuvia kehyksiä ei piirretä
+    RTS
+
 warnpc !ROM_Valikko_82_Loppu+1
+
+org GameState_D_Pausing_LoadingPauseScreen+$3D  ; $828D2C: JSR ContinueInitializingPauseMenu
+    JSR BR_LataaTauko
+org Handle_PauseScreen_L_R                      ; $82A505: JSR Handle_PauseScreen_L_R_Input
+    JSR BR_SivunVaihto
 
 ; === Kello ja tulokset ======================================================
 
