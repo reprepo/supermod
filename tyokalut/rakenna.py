@@ -70,15 +70,21 @@ def tee_alkuperaiset_nimet():
     finally:
         valiaikainen.unlink(missing_ok=True)
     rivit = [f"{nimi.replace('.', '_')} = ${osoite:06X}" for nimi, osoite in lue_symbolit(ALKUP_SYM).items()]
-    ALKUP_ASM.write_text("\n".join(rivit) + "\n", encoding="utf-8")
+    # Valmis nimi vasta lopuksi: keskeytyneestä kirjoituksesta jäänyt vajaa tiedosto rikkoisi kaikki seuraavat rakennukset.
+    kesken = ALKUP_ASM.with_suffix(".kesken")
+    kesken.write_text("\n".join(rivit) + "\n", encoding="utf-8")
+    kesken.replace(ALKUP_ASM)
 
 
 def rakenna():
+    for vanha in (ROM, BPS, SYM):       # ennen tarkistuksia: epäonnistunut rakennus ei saa jättää vanhaa tulosta
+        vanha.unlink(missing_ok=True)
+    for tarvittava in (ALKUP_ROM, ASAR, DISASSEMBLY / "src/main.asm", FLIPS):
+        if not tarvittava.is_file():
+            raise RakennusVirhe(f"Tiedosto puuttuu: {tarvittava}")
     if sha1(ALKUP_ROM) != ALKUP_SHA1:
         raise RakennusVirhe(f"Väärä alkuperäinen ROM: {ALKUP_ROM}")
     GENEROITU.mkdir(parents=True, exist_ok=True)
-    for vanha in (ROM, BPS, SYM):
-        vanha.unlink(missing_ok=True)
     tee_alkuperaiset_nimet()
 
     huoneet = REPO / "tyokalut/huoneet.py"
@@ -92,13 +98,15 @@ def rakenna():
     tuloste = aja(ASAR, "--symbols=wla", f"--symbols-path={SYM}", f"-I{GENEROITU}", f"-I{REPO / 'src'}",
                   REPO / "src/paa.asm", tyo)
 
-    aja(FLIPS, "--create", "--bps", ALKUP_ROM, tyo, BPS)
+    tyo_bps = RAKENNUS / "kesken.bps"
+    aja(FLIPS, "--create", "--bps", ALKUP_ROM, tyo, tyo_bps)
     tarkistus = RAKENNUS / "tarkistus.sfc"
-    aja(FLIPS, "--apply", BPS, ALKUP_ROM, tarkistus)
+    aja(FLIPS, "--apply", tyo_bps, ALKUP_ROM, tarkistus)
     sama = sha1(tarkistus) == sha1(tyo)
     tarkistus.unlink()
     if not sama:
         raise RakennusVirhe("BPS-patch ei tuota samaa ROMia kuin rakennus.")
+    tyo_bps.replace(BPS)
     tyo.replace(ROM)
     return tuloste
 
