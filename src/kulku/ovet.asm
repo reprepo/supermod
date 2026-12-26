@@ -44,6 +44,8 @@ BR_SininenOvi:
     BCC .tavallinen
     LDA.W #$0000
     STA.W PLM_IDs,Y
+    LDA.W #$0057            ; sama kumahdus kuin pelin omista lukituista ovista
+    JSL QueueSound_Lib2_Max1
     RTS
   .tavallinen:
     LDX.W ProjectileIndex   ; korvattu käsky
