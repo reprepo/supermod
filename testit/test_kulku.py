@@ -3,7 +3,7 @@ import unittest
 
 from ajuri import MUISTI_SRAM, Peli, rakenna
 from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, huone, kaada,
-                     kulje, poistu, pomon_huone, siirra, tila, valikkoon)
+                     kokonaisaika, kulje, poistu, pomoajat, pomon_huone, siirra, tila, valikkoon)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 50, "MaxSuperMissiles": 50,
@@ -39,6 +39,10 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("TimerStatus"), 0, "pakokello ei saa käynnistyä")
         self.assertTrue(poistu(peli, numero), peli.tilanne())
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
+        ajat = pomoajat(peli)
+        self.assertGreater(ajat[numero], 0)
+        self.assertEqual(ajat[numero], kokonaisaika(peli), "koko aika kuuluu tälle pomolle, myös matka ovelle")
+        self.assertEqual(sum(ajat), ajat[numero])
         self.assertIn(peli.lue("SamusXPosition"), range(0x20, 0x31), "Samus on vasemman oven sisäpuolella")
         self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
         self.assertEqual(peli.lue("PoseXDirection", 1), 8, "Samus katsoo oikealle, pois suljetusta ovesta")

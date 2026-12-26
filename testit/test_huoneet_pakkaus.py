@@ -9,7 +9,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tyokalut"))
 import huoneet  # noqa: E402
 import rakenna  # noqa: E402
-from huoneet_kuva import lue, tiedostokohta  # noqa: E402
+from huoneet_kuva import Laatasto, lue, tiedostokohta  # noqa: E402
 from huoneet_pakkaus import pakkaa, pura  # noqa: E402
 
 
@@ -129,6 +129,15 @@ class Kartat(unittest.TestCase):
     def test_repon_kartat_kaantyvat(self):
         nimet = [k.nimi for k in huoneet.kartat(huoneet.KARTAT)]
         self.assertEqual(nimet, ["aloitus", "halli_1", "halli_2", "halli_3", "halli_4", "kaytava", "tulos"])
+
+    def test_tausta_ei_peita_samusta(self):
+        """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle."""
+        rom = rakenna.ALKUP_ROM.read_bytes()
+        for kartta in huoneet.kartat(huoneet.KARTAT):
+            taulu = Laatasto(rom, kartta.laatasto).taulu
+            etummaiset = {f"{s & 0x3FF:X}" for rivi in kartta.tausta or () for s, _ in rivi
+                          if any(taulu[(s & 0x3FF) * 8 + k] & 0x20 for k in (1, 3, 5, 7))}
+            self.assertEqual(etummaiset, set(), kartta.nimi)
 
 
 if __name__ == "__main__":
