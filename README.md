@@ -15,7 +15,8 @@ Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eik�
 - **Kyvyt ja aseet kertyvät matkalla.** Ennen jokaista pomoa Samuksella on ne kyvyt ja aseet, jotka hänellä siinä vaiheessa peliä
   yleensä olisi: superohjukset tulevat ennen Kraidia ja power bombit ennen Crocomirea. Uudet kerrotaan ennen taistelua.
 - **Kaikkia kykyjä ei saa ilmaiseksi.** Osa arvotaan joka kierroksella puuttumaan. Pomojen 2, 4, 6 ja 8 jälkeen saat valita yhden
-  kolmesta: energiaa (750), ammuksia (50 ohjusta ja 25 superohjusta) tai puuttuvan kyvyn. Jokaisen pomon voi voittaa ilman niitä.
+  kolmesta: energiaa (750), ammuksia (50 ohjusta ja 25 superohjusta, ennen Kraidia 100 ohjusta) tai puuttuvan kyvyn. Jokaisen
+  pomon voi voittaa ilman niitä.
 - **Energia ja ammukset eivät täyty pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
   kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä pomotaisteluissa putoaa, ja hallin valinnasta.
 - **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
