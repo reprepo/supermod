@@ -40,8 +40,12 @@ BR_BombTorizonOvi:
 BR_SininenOvi:
     LDA.L BR_Tila
     BEQ .tavallinen
+    LDA.L BR_Valinta
+    CMP.W #$0001
+    BEQ .lukossa            ; hallin valinta on tekemättä
     JSL BR_OnkoPomoKesken
     BCC .tavallinen
+  .lukossa:
     LDA.W #$0000
     STA.W PLM_IDs,Y
     LDA.W #$0057            ; sama kumahdus kuin pelin omista lukituista ovista
@@ -285,6 +289,7 @@ BR_KaannaSamus:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
+    JSL BR_TeeValinta
     JSL BR_KykyViesti
     JSL BR_OnkoPomoKesken
     BCC .paluu

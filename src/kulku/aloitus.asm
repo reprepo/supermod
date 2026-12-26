@@ -61,6 +61,12 @@ BR_AlustaKierros:
     STA.L BR_Valmis
     STA.L BR_PaikkaX
     STA.L BR_ViestiNahty
+    LDX.W #BR_ValintaMuistiLoppu-BR_Valinta-2
+  .valinta:                 ; uusi kierros arpoo puuttuvat kyvyt uudestaan
+    STA.L BR_Valinta,X
+    DEX
+    DEX
+    BPL .valinta
     STZ.W IGTFrames
     STZ.W IGTSeconds
     STZ.W IGTMinutes
@@ -93,62 +99,6 @@ BR_AlustaKierros:
     STA.L SRAMMirror_LoadingGameState
     PLX
     PLP
-    RTL
-
-
-; Antaa vuorossa olevan pomon kyvyt ja aseet. Pelaajan pois kytkemät kyvyt pysyvät pois, uudet kytketään päälle.
-BR_AnnaKyvyt:
-    LDA.L BR_Pomo
-    ASL
-    TAX
-    LDA.W CollectedItems
-    EOR.W #$FFFF
-    AND.L BR_PomoKyvyt,X    ; uudet
-    ORA.W EquippedItems
-    STA.W EquippedItems
-    LDA.L BR_PomoKyvyt,X
-    STA.W CollectedItems
-    LDA.W CollectedBeams
-    EOR.W #$FFFF
-    AND.L BR_PomoSateet,X
-    ORA.W EquippedBeams
-    AND.L BR_PomoSateet,X   ; korvattu säde pois
-    STA.W EquippedBeams
-    LDA.L BR_PomoSateet,X
-    STA.W CollectedBeams
-    LDA.L BR_PomoKyvyt,X
-    BIT.W #!Grapple
-    BEQ .eiGrapplea
-    JSL AddGrappleToHUDTilemap  ; X säilyy
-  .eiGrapplea:
-    LDA.L BR_PomoKyvyt,X
-    BIT.W #!XRay
-    BEQ .eiXRayta
-    JSL AddXrayToHUDTilemap
-  .eiXRayta:                ; jatkuu suoraan aseisiin
-
-; Antaa vuorossa olevaan pomoon mennessä saadut aseet. Uusi ase tulee kerran täytenä: maksimi kertoo, onko se jo saatu.
-BR_AnnaAseet:
-    LDA.L BR_Pomo
-    CMP.W #!BR_SuperohjuksetPomo
-    BCC .eiSuperohjuksia
-    LDA.W MaxSuperMissiles
-    BNE .eiSuperohjuksia
-    LDA.W #!BR_AseitaTaynna
-    STA.W SuperMissiles
-    STA.W MaxSuperMissiles
-    JSL AddSuperMissilesToHUDTilemap
-  .eiSuperohjuksia:
-    LDA.L BR_Pomo
-    CMP.W #!BR_PowerBombitPomo
-    BCC .paluu
-    LDA.W MaxPowerBombs
-    BNE .paluu
-    LDA.W #!BR_AseitaTaynna
-    STA.W PowerBombs
-    STA.W MaxPowerBombs
-    JSL AddPowerBombsToHUDTilemap
-  .paluu:
     RTL
 
 

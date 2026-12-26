@@ -9,8 +9,10 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
-- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Mikään ei täyty kierroksen aikana uudestaan:
-  lisää saa vain pomojen tavallisista pudotuksista.
+- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain pomojen
+  tavallisista pudotuksista ja hallin valinnasta.
+- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
+  tai yhden puuttuvan kyvyn. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
@@ -25,7 +27,7 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 1. Pelaaja valitsee valikosta boss rushin.
 2. Kierros alkaa uudesta aloituskammiosta. Kello käynnistyy ensimmäisestä ovesta.
 3. Pomo voitetaan, ja ovi vie välihalliin.
-4. Välihalli antaa seuraavan pomon kyvyt ja aseet. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
+4. Välihalli antaa seuraavan pomon kyvyt ja aseet, paitsi puuttuviksi arvottuja kykyjä. Joka toisessa hallissa on valinta. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
 5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
 6. Kuolema: Game Over, ja kierros alkaa alusta. Kierrosta ei voi tallentaa eikä jatkaa.
 
@@ -47,6 +49,25 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
 | 8 | Golden Torizo | Space Jump, Plasma (Spazerin tilalle), Spring Ball |
 | 9 | Ridley | Screw Attack |
 | 10 | Mother Brain | X-Ray |
+
+### Hallin valinta
+
+| Valinta | Ennen pomoa | Puuttuva kyky on arvottu näistä |
+|---|---|---|
+| 1 | 3 Kraid | Hi-Jump, Spazer |
+| 2 | 5 Phantoon | Varia, Speed Booster, Ice, Wave, Grapple (arvotaan jo ennen pomoa 4) |
+| 3 | 7 Draygon | Ei uutta arvontaa |
+| 4 | 9 Ridley | Space Jump, Spring Ball, Plasma, Screw Attack (arvotaan jo ennen pomoa 8) |
+
+- Täydennyksen ottajalta kyky puuttuu yhä, ja se voi tulla tarjolle seuraavassa valinnassa. Jos puuttuvia on useita, tarjottava
+  kyky arvotaan niistä. Ovi eteenpäin aukeaa vasta valinnan jälkeen.
+- Jos mitään ei puutu ennen Draygonia, tarjolla on yksi valinnan 4 kyvyistä etuajassa. Etuajassa otettu ei enää puutu eikä tule
+  uudestaan, ja ottamatta jätetty tulee normaalisti vuorollaan.
+- Energia menee vain tavallisiin tankkeihin, ja kaikki rajoittuu maksimiin.
+- Nämä eivät puutu koskaan: Morph, Bombs, Charge, Gravity, X-Ray, superohjukset ja power bombit. Gravity suojaa kuumuudelta Golden
+  Torizon ja Ridleyn huoneissa, joten Varia saa puuttua. Vaikka kaikki muut puuttuisivat, jokaisesta huoneesta pääsee ulos.
+- Plasma korvaa Spazerin, eikä puuttuvaa Spazeria sen jälkeen tarjota. Jos Plasma puuttuu, Spazer jää.
+- Jokainen kierros arpoo kyvyt uudestaan.
 
 Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomoista mukana ovat vain yllä luetellut.
 
@@ -96,10 +117,17 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
 - Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
   tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
+- Arvonta ja valinta ovat tiedostossa `src/kulku/valinta.asm`, ja puuttuvien kykyjen luettelot sen taulukossa `BR_Arvonnat`. Kyvyt
+  annetaan ja puuttuva arvotaan, kun Samus lähtee pomon huoneesta. Satunnaisuus tulee pelin satunnaisluvusta sillä hetkellä. Testit
+  lukitsevat arvonnan muuttujalla `BR_ArvontaLukko`.
+- Jalusta valitsee, kun Samus on seissyt sen päällä 12 ruutua ilman vasemmalle tai oikealle ohjaamista. Pelkkä kosketus valitsi
+  kokeissa usein vahingossa, kun huoneen läpi hypittiin. Jalusta kutsuu rutiinia `BR_Valitse`, joka vain merkitsee valinnan.
+  Vaikutus tulee saman ruudun lopussa.
 - Aseen saamisen ratkaisee sen maksimi: kun se on 0, `BR_AnnaAseet` antaa aseen täytenä ja lisää sen HUDiin. Pomojen pudotusten
   arvonta ohittaa itsestään aseen, jonka määrä ja maksimi ovat 0.
 - Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
-  puolivälissä. Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
+  puolivälissä, tai jo ennen jalustoja, jos hallissa on valinta. Puuttuvaa kykyä ei mainita, ja jalustalta otetusta kerrotaan heti.
+  Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
 - Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
   sininen, koska superohjuksia ei siellä vielä ole. Pomohuoneiden siniset ovet aukeavat vasta voiton jälkeen.

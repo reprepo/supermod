@@ -19,6 +19,24 @@ BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli las
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
 BR_ViestiNahty = $7FFB16 ; monennenko pomon kyvyt on jo kerrottu, 1-10. 0 = ei minkään
+; Hallin valinta. Kulku kirjoittaa ennen kuin halli latautuu, huoneet lukee ja kutsuu kosketuksesta BR_Valitse, A = 1-3.
+BR_Valinta     = $7FFB18 ; 0 = tässä hallissa ei ole valintaa, 1 = jalustat odottavat, 2 = valinta on tehty
+BR_ValintaKyky = $7FFB1A ; jalustalla oleva kyky, 0 = ei mitään tarjottavaa. 1 Morph, 2 Bombs, 3 Charge, 4 Hi-Jump, 5 Spazer,
+                         ; 6 Varia, 7 Speed, 8 Ice, 9 Wave, 10 Grapple, 11 Gravity, 12 Space Jump, 13 Spring Ball, 14 Plasma,
+                         ; 15 Screw Attack, 16 X-Ray
+BR_Valittu     = $7FFB1C ; 0 = ei mitään, 1 = energia, 2 = ammukset, 3 = kyky
+; Vain kulku:
+BR_Annettu        = $7FFB1E ; monennenko pomon kyvyt on jo annettu, 1-10. 0 = ei minkään
+BR_PuuttuuEsineet = $7FFB20 ; puuttuviksi arvotut kyvyt: bitit kuin CollectedItems
+BR_PuuttuuSateet  = $7FFB22 ; ja CollectedBeams
+BR_ValitutEsineet = $7FFB24 ; jalustalta otetut kyvyt
+BR_ValitutSateet  = $7FFB26
+BR_ViestiKyky     = $7FFB28 ; juuri otettu kyky, josta viesti on vielä näyttämättä
+BR_Ehdokkaita     = $7FFB2A ; arvonnan ehdokkaiden määrä
+BR_ValintaMuistiLoppu = $7FFB2C ; uusi kierros nollaa tähän asti
+BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonnan aina, kun se on ehdolla. 0 = satunnainen
+BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
+BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0
 
 ; Valikko, kello ja tulokset: $7FFC00-FCFF
 BR_KelloRuudut   = $7FFC00  ; 0-59
@@ -35,6 +53,7 @@ Huone_ValoNyt    = $7FFD00  ; paletissa oleva kirkkaus, 0-16
 Huone_Laskuri    = $7FFD02  ; valon ajastin
 Huone_ValoTaulu  = $7FFD20  ; 32 sanaa: värikomponentti -> himmennetty
 Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 väriä
+Huone_NimiRivi   = $7FFDC0  ; valintajalustojen nimet, 32 laattaa
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
