@@ -135,6 +135,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Bomb Torizon ovi sulkeutuu heti: alkuperäisen viiveen aikana Samus ehtisi palata oviaukkoon ja jäisi oven sisään.
 - Crocomiren happoaltaissa on askelmat (`BR_CrocomirenAskelmat`), jotta niistä pääsee tavallisella hypyllä ilman Hi-Jumpia.
   Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump.
+- Boss rushissa kamera tasataan ennen oven siirtymää myös sivusuunnassa (`BR_TasaaKamera`). Peli tasaa sen vain oven suuntaan nähden
+  poikittain, ja modin ovet ovat sivuovia, mutta Crocomiren kattoluukusta poistutaan ylös kamera kesken ruudun. Ilman tasausta
+  taustan siirtymä jäi vinoon ja kaikki seuraavat huoneet piirtyivät väärin, erityisesti kun ovea tai lohkoa ammuttiin.
 - Golden Torizon A+B+X+Y-huijaus ei toimi boss rushissa.
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi

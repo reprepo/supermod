@@ -1,4 +1,6 @@
 """Apufunktiot boss rushin testeihin: kierroksen aloitus, ovet ja pomojen kaataminen."""
+import struct
+
 from ajuri import Peli
 
 # Pomot järjestyksessä ja kyvyt, joilla niitä vastaan mennään: (huone, CollectedItems, CollectedBeams)
@@ -159,6 +161,32 @@ def mene_ovesta(peli, ovi):
     peli.kirjoita("GameState", 9)
     peli.aja(5)
     peli.aja_pelitilaan(8, enintaan=900)
+
+
+def taustan_vinous(peli):
+    """Taustan siirtymien jäännökset ruudun leveydestä ja korkeudesta. Muu kuin nolla piirtää laatat väärään kohtaan."""
+    return [peli.lue(nimi) & 0xFF for nimi in ("BG1XOffset", "BG1YOffset")]
+
+
+def vaarat_laatat(peli):
+    """Montako ruudulla näkyvää BG1:n laattaa eroaa huoneen kenttädatasta."""
+    def sanat(paikka, maara):
+        return struct.unpack(f"<{maara}H", peli.lue_tavut(paikka, 2 * maara))
+    leveys = peli.lue("RoomWidthBlocks")
+    kentta, taulu = sanat("LevelData", leveys * peli.lue("RoomHeightBlocks")), sanat("TileTable", 0x1000)
+    kartta = struct.unpack("<2048H", peli.vram()[0xA000:0xB000])
+    vasen, yla = peli.lue("Layer1XPosition"), peli.lue("Layer1YPosition")
+    siirto_x, siirto_y = peli.lue("BG1XOffset"), peli.lue("BG1YOffset")
+    vaaria = 0
+    for y in range(yla + 40, yla + 216, 8):                         # HUDin alta ruudun alareunaan
+        for x in range(vasen + 8, vasen + 248, 8):
+            lohko = kentta[y // 16 * leveys + x // 16]
+            peili_x, peili_y = lohko >> 10 & 1, lohko >> 11 & 1
+            neljannes = (y // 8 % 2 ^ peili_y) * 2 + (x // 8 % 2 ^ peili_x)
+            odotettu = taulu[(lohko & 0x3FF) * 4 + neljannes] ^ peili_x << 14 ^ peili_y << 15
+            sarake, rivi = (x + siirto_x) // 8 % 64, (y + siirto_y) // 8 % 32
+            vaaria += kartta[sarake // 32 * 1024 + rivi * 32 + sarake % 32] != odotettu
+    return vaaria
 
 
 def kulje(peli, suunta, enintaan=900, hyppien=False):
