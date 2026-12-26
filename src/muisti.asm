@@ -15,6 +15,9 @@ BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
 BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
 
 ; Kulku: $7FFB10-FBFF
+BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli laskee sen itse
+BR_PaikkaY   = $7FFB12
+BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
 
 ; Valikko, kello ja tulokset: $7FFC00-FCFF
 BR_KelloRuudut   = $7FFC00  ; 0-59
@@ -51,6 +54,8 @@ BR_AikaRivi      = $7FFC10  ; tulosten aikarivin laatat, 48 tavua
 !ROM_Kulku_84_Loppu   = $84FFFF
 !ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
 !ROM_Kulku_8F_Loppu   = $8FFFFF
+!ROM_Kulku_94_Alku    = $94B19F  ; ovien törmäykset
+!ROM_Kulku_94_Loppu   = $94C7FF
 
 ; Huoneet
 !ROM_Huoneet_B8_Alku  = $B8E000
