@@ -26,7 +26,9 @@ BR_KelloSekunnit = $7FFC02  ; 0-59
 BR_KelloMinuutit = $7FFC04  ; 0-99
 BR_TulosAika     = $7FFC06  ; ruutuja tulosten näyttämisen alusta
 BR_TulosLoppu    = $7FFC08  ; 1 = tuloksista poistutaan, kuva pimenee
-BR_AikaRivi      = $7FFC10  ; tulosten aikarivin laatat, 48 tavua
+BR_KelloPomo     = $7FFC0A  ; pomo, jonka aikaan kello lisää: BR_Pomo hetkellä, jolloin kello käynnistyi
+BR_PomoAjat      = $7FFC10  ; 10 pomoa: minuutit (0-99) ja ruudut (0-3599), yhteensä 40 tavua
+BR_TulosAjat     = $7FFC40  ; tulosten aikojen laatat: kokonaisaika ja 10 pomoa, 8 laattaa kukin, 176 tavua
 
 ; Huoneet: $7FFD00-FDFF
 Huone_ValoNyt    = $7FFD00  ; paletissa oleva kirkkaus, 0-16

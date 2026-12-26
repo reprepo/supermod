@@ -64,6 +64,22 @@ def tila(peli, nimet=TILA):
     return {nimi: peli.lue(nimi) for nimi in nimet}
 
 
+def kello(peli):
+    """Kokonaisaika: minuutit, sekunnit ja ruudut."""
+    return tuple(peli.lue(f"BR_Kello{osa}") for osa in ("Minuutit", "Sekunnit", "Ruudut"))
+
+
+def pomoajat(peli):
+    """Pomojen ajat ruutuina."""
+    alku = peli.osoite("BR_PomoAjat")
+    return [peli.lue(alku + 4 * numero) * 3600 + peli.lue(alku + 4 * numero + 2) for numero in range(len(POMOT))]
+
+
+def kokonaisaika(peli):
+    minuutit, sekunnit, ruudut = kello(peli)
+    return (minuutit * 60 + sekunnit) * 60 + ruudut
+
+
 def kulje(peli, suunta, enintaan=900, hyppien=False):
     """Kävelee ja ampuu, kunnes ovi vie seuraavaan huoneeseen. Palauttaa False, jos ovi ei aukea."""
     lahto = peli.lue("RoomPointer")

@@ -72,7 +72,10 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä, myös tauolla.
 - `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
-- Tulokset piirretään BG3-kerrokselle laattariveille 6–17, sarakkeille 4–27. Sen alla huoneen kuuluu olla tumma.
+- Pomon aika on kellon kulku siitä, kun ovi hänen huoneeseensa aukeaa, siihen, kun kello pysähtyy hänen jälkeensä: yleensä
+  poistumisovella, viimeisellä pomolla voittoon. Pomojen ajat laskevat ruudulleen yhteen kokonaisajan.
+- Tulokset piirretään BG3-kerrokselle laattariveille 6–19, sarakkeille 4–25: kokonaisaika, kymmenen pomon ajat ja PRESS START.
+  Tyhjät laatat ovat läpinäkyviä. Huoneessa kuuluu olla tekstin takana tumma tausta. Parasta aikaa ei tallenneta V1:ssä.
 
 ### Kulku ja pomot
 

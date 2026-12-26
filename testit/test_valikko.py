@@ -2,7 +2,7 @@
 import unittest
 
 from ajuri import MUISTI_SRAM, Peli
-from kierros import huone, odota_ohjaus
+from kierros import huone, kello, kokonaisaika, odota_ohjaus, pomoajat
 
 
 def asetusvalikko():
@@ -30,17 +30,13 @@ def aseta_kello(peli, minuutit, sekunnit, ruudut):
     peli.kirjoita("BR_KelloRuudut", ruudut)
 
 
-def kello(peli):
-    return tuple(peli.lue(f"BR_Kello{osa}") for osa in ("Minuutit", "Sekunnit", "Ruudut"))
-
-
 def laatat(tavut):
     return [int.from_bytes(tavut[i:i + 2], "little") for i in range(0, len(tavut), 2)]
 
 
 def teksti(tavut):
     """HUDin ja viestien laatat tekstinä."""
-    merkit = {0x0F: " ", 0x70: ":", 0x71: ".", 0x72: "/", 0x09: "0"}
+    merkit = {0x0F: " ", 0x0E: " ", 0x70: ":", 0x71: ".", 0x72: "/", 0x09: "0"}
     merkit |= {n: str(n + 1) for n in range(9)} | {0xE0 + n: chr(65 + n) for n in range(26)}
     return "".join(merkit.get(laatta & 0x3FF, "#") for laatta in laatat(tavut))
 
@@ -53,6 +49,11 @@ def bg3(peli, rivi):
     """BG3-kerroksen rivi näytönohjaimen muistista."""
     alku = (0x5800 + rivi * 0x20) * 2
     return teksti(peli.vram()[alku:alku + 64])
+
+
+def tulosrivi(peli, rivi):
+    """Tulosten rivi sarakkeista 4-25: 14 merkkiä tekstiä ja 8 merkkiä aikaa."""
+    return bg3(peli, rivi)[4:26]
 
 
 class Valikko(unittest.TestCase):
@@ -146,6 +147,20 @@ class Kello(unittest.TestCase):
         peli.aja(300)
         self.assertEqual(kello(peli), (99, 59, 59))
 
+    def test_pomojen_ajat_laskevat_yhteen_kokonaisajan(self):
+        peli = boss_rush()
+        odotetut = [0] * 10
+        for numero, (ennen_voittoa, voiton_jalkeen) in enumerate(((100, 50), (3700, 20), (1, 1))):
+            peli.kirjoita("BR_KelloKay", 1)
+            peli.aja(ennen_voittoa)
+            peli.kirjoita("BR_Pomo", numero + 1)    # voitto: kello käy vielä ovelle asti
+            peli.aja(voiton_jalkeen)
+            peli.kirjoita("BR_KelloKay", 0)
+            peli.aja(10)
+            odotetut[numero] = ennen_voittoa + voiton_jalkeen
+        self.assertEqual(pomoajat(peli), odotetut)
+        self.assertEqual(kokonaisaika(peli), sum(odotetut))
+
     def test_hud_nayttaa_pomon_ja_ajan(self):
         peli = boss_rush()
         peli.kirjoita("BR_Pomo", 2)
@@ -216,8 +231,10 @@ class GameOver(unittest.TestCase):
             aseta_kello(peli, *aika)
             self.assertEqual(self.rivit(peli), [odotus, "(START OVER)"])
         self.assertEqual(kello(peli), aika)
+        peli.kirjoita_tavut("BR_PomoAjat", bytes(range(40)))
         peli.aja_pelitilaan(8, hakkaa=("a",))
         self.assertEqual(kello(peli), (0, 0, 0))
+        self.assertEqual(pomoajat(peli), [0] * 10)
 
     def test_tavallisen_pelin_tekstit_sailyvat(self):
         peli = Peli()
@@ -237,23 +254,41 @@ class Tulokset(unittest.TestCase):
 
     def test_tulokset_odottavat_valoa_ja_kello_seisoo(self):
         peli = self.tulokset()
-        self.assertNotIn("CLEAR TIME", bg3(peli, 10))
+        self.assertNotIn("CLEAR TIME", bg3(peli, 6))
         peli.kirjoita("BR_Valmis", 2)
         peli.aja(10)
-        self.assertEqual(bg3(peli, 10).strip("# "), "CLEAR TIME")
-        self.assertEqual(bg3(peli, 12).strip("# "), "20:52.68")
-        self.assertNotIn("PRESS START", bg3(peli, 17))
-        sarake = bg3(peli, 12).index(".")
+        self.assertEqual(tulosrivi(peli, 6), " CLEAR TIME   20:52.68")
+        self.assertNotIn("PRESS START", bg3(peli, 19))
         aseta_kello(peli, 4, 38, 33)
         peli.aja(4)
-        self.assertEqual(bg3(peli, 12).strip("# "), "4:38.55")
-        self.assertEqual(bg3(peli, 12).index("."), sarake)
+        self.assertEqual(tulosrivi(peli, 6), " CLEAR TIME    4:38.55")
         peli.aja(80)
-        self.assertEqual(bg3(peli, 17).strip("# "), "PRESS START")
+        self.assertEqual(tulosrivi(peli, 19).rstrip(), "   PRESS START")
         # Teksti myös näkyy, vaikka hallin oma efekti käyttäisi samaa kerrosta.
-        rivi = peli.kuva().convert("RGB").crop((80, 80, 160, 88))
+        rivi = peli.kuva().convert("RGB").crop((40, 48, 120, 56))
         oranssit = [vari for _, vari in rivi.getcolors() if vari[0] > 200 and 130 < vari[1] < 210 and vari[2] < 40]
         self.assertTrue(oranssit)
+
+    def test_lista_nayttaa_jokaisen_pomon_ajan(self):
+        peli = self.tulokset()
+        for numero in range(10):                    # minuutit 0, 2, 4, ... ja ruudut 0, 397, 794, ...
+            peli.kirjoita_tavut(peli.osoite("BR_PomoAjat") + 4 * numero,
+                                (2 * numero).to_bytes(2, "little") + (397 * numero).to_bytes(2, "little"))
+        peli.kirjoita("BR_Valmis", 2)
+        peli.aja(10)
+        self.assertEqual([tulosrivi(peli, r) for r in range(7, 19)], [
+            " " * 22,
+            " BOMB TORIZO   0:00.00",
+            " SPORE SPAWN   2:06.61",
+            " KRAID         4:13.23",
+            " CROCOMIRE     6:19.85",
+            " PHANTOON      8:26.46",
+            " BOTWOON      10:33.08",
+            " DRAYGON      12:39.70",
+            " GOLDEN TORIZO14:46.31",
+            " RIDLEY       16:52.93",
+            " MOTHER BRAIN 18:59.55",
+            " " * 22])
 
     def test_start_kelpaa_vasta_kun_teksti_nakyy(self):
         peli = self.tulokset()
