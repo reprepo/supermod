@@ -80,6 +80,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   tiedostossa `src/kulku/pomokorjaukset.asm`.
 - Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Halli` → … → Ridley → `Huone_Halli` → `Huone_Kaytava` → Mother Brain → `Huone_Tulos`.
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
+- Uudet kyvyt kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
+  puolivälissä. Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
+  uutta, joten ei viestiäkään.
 - Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
   sininen, jotta pois pääsee ilman superohjuksia.
 - Golden Torizon A+B+X+Y-huijaus ei toimi boss rushissa.

@@ -94,4 +94,5 @@ BR_RinkaPudotus:
     LDA.W #$0003
     RTL
 
+BR_PomokorjauksetLoppu:
 warnpc !ROM_Kulku_B8_Loppu+1

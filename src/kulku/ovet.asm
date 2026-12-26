@@ -177,16 +177,45 @@ BR_KorjaaPaikka:
     STA.W SamusPreviousYPosition
     LDA.W #$0000
     STA.L BR_PaikkaX
+    JSR BR_KaannaSamus
   .paluu:
     LDA.W SamusXPosition    ; korvatut käskyt
     AND.W #$00F0
     RTL
 
 
+; Samus seisoo selkä ovelle, josta hän tuli: ruudun oikealla puoliskolla hän katsoo vasemmalle, muuten oikealle.
+; Asento vaihdetaan samalla tavalla kuin pelin omassa puvun poiminnassa (VariaSuitPickup_Stage3).
+BR_KaannaSamus:
+    PHX
+    PHY
+    JSL Cancel_SpeedBoosting
+    STZ.W SamusXBaseSpeed
+    STZ.W SamusXBaseSubSpeed
+    LDY.W #$0001            ; seisoo, oikealle
+    LDA.W SamusXPosition
+    BIT.W #$0080
+    BEQ +
+    INY                     ; seisoo, vasemmalle
++   STY.W Pose
+    JSL InitializeSamusPose_1
+    JSL Set_Samus_AnimationFrame_if_PoseChanged
+    LDA.W Pose
+    STA.W PreviousPose
+    STA.W LastDifferentPose
+    LDA.W PoseXDirection
+    STA.W PreviousPoseXDirection
+    STA.W LastDifferentPoseXDirection
+    PLY
+    PLX
+    RTS
+
+
 ; Joka ruudulla pelin aikana: huomaa voiton pomon voittolipusta.
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
+    JSL BR_KykyViesti
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
     BCS .paluu

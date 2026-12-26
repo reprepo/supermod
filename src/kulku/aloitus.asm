@@ -60,6 +60,7 @@ BR_AlustaKierros:
     STA.L BR_KelloKay
     STA.L BR_Valmis
     STA.L BR_PaikkaX
+    STA.L BR_ViestiNahty
     STZ.W IGTFrames
     STZ.W IGTSeconds
     STZ.W IGTMinutes

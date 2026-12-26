@@ -18,6 +18,7 @@ BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja 
 BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli laskee sen itse
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
+BR_ViestiNahty = $7FFB16 ; monennenko pomon kyvyt on jo kerrottu, 1-10. 0 = ei minkään
 
 ; Valikko, kello ja tulokset: $7FFC00-FCFF
 BR_KelloRuudut   = $7FFC00  ; 0-59
@@ -65,6 +66,8 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 !ROM_Kulku_83_Loppu   = $83FFFF
 !ROM_Kulku_84_Alku    = $84F800  ; PLM:t
 !ROM_Kulku_84_Loppu   = $84FFFF
+!ROM_Kulku_85_Alku    = $859643  ; viestiruutu
+!ROM_Kulku_85_Loppu   = $859FFF
 !ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
 !ROM_Kulku_8F_Loppu   = $8FFFFF
 !ROM_Kulku_94_Alku    = $94B19F  ; ovien törmäykset
@@ -82,4 +85,4 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
 !ROM_Huoneet_CE_Loppu = $CEFFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:9643-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-FFBF, $85:A000-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).

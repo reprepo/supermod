@@ -29,6 +29,7 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero))
         self.assertEqual(tila(peli), ALKUTILA | KULUTETTU)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero))
+        self.assertEqual(peli.lue("PoseXDirection", 1), 4 if numero == MOTHER_BRAIN else 8)
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
 
         kaada(peli, numero)
@@ -40,6 +41,7 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         self.assertIn(peli.lue("SamusXPosition"), range(0x20, 0x31), "Samus on vasemman oven sisäpuolella")
         self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
+        self.assertEqual(peli.lue("PoseXDirection", 1), 8, "Samus katsoo oikealle, pois suljetusta ovesta")
         if numero == MOTHER_BRAIN:
             self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos"))
             return
@@ -48,8 +50,10 @@ class Pomot(unittest.TestCase):
 
         for nimi, arvo in KULUTETTU.items():
             peli.kirjoita(nimi, arvo)
+        self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 1)
         self.assertFalse(kulje(peli, "vasen", 150), "hallin vasen ovi ei saa aueta")
         self.assertTrue(kulje(peli, "oikea"))
+        self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 2, "halli kertoo uudet kyvyt")
         if numero + 1 == MOTHER_BRAIN:
             self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
             self.assertEqual(peli.lue("BR_KelloKay"), 0)
@@ -70,6 +74,40 @@ class Kierros(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
         self.assertEqual(tila(peli), ALKUTILA)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
+
+    def test_viesti_kertoo_uudet_kyvyt_kerran(self):
+        odotetut = (["MORPHING BALL", "BOMB"], ["CHARGE BEAM"], ["HI-JUMP BOOTS", "SPAZER"],
+                    ["VARIA SUIT", "SPEED BOOSTER", "ICE BEAM", "WAVE BEAM"], ["GRAPPLING BEAM"], ["GRAVITY SUIT"], [],
+                    ["SPACE JUMP", "SPRING BALL", "PLASMA BEAM"], ["SCREW ATTACK"], ["X-RAY SCOPE"])
+        peli = aloita_kierros()
+        alku = peli.tallenna()
+        for numero, nimet in enumerate(odotetut):
+            with self.subTest(pomo=POMOT[numero][0]):
+                peli.lataa(alku)
+                peli.kirjoita("BR_Pomo", numero)
+                peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
+                peli.aja(5)                                    # HUDin pomonumero vaihtuu
+                ennen = peli.vram()[0xB000:0xB800]
+                peli.aja(60, "oikea")
+                self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 1)
+                self.assertEqual(self.viestin_rivit(peli), nimet)
+                paikka = peli.lue("SamusXPosition")
+                peli.aja(60, "oikea")                          # pohjassa oleva nappi ei sulje viestiä
+                if nimet:
+                    self.assertEqual(peli.lue("SamusXPosition"), paikka)
+                peli.paina("a")
+                peli.aja(90)
+                self.assertEqual(peli.vram()[0xB000:0xB800], ennen, "HUD ja kerros 3 palautuvat")
+                peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
+                peli.aja(20, "oikea")
+                self.assertEqual(self.viestin_rivit(peli), [], "viesti tulee vain kerran")
+
+    @staticmethod
+    def viestin_rivit(peli):
+        laatat = peli.lue_tavut("MessageBoxTilemap", 0x180)[::2]
+        merkit = "".join("-" if x == 0xCF else chr(x - 0xE0 + 65) if 0xE0 <= x < 0xFA else " " for x in laatat)
+        rivit = [merkit[i:i + 32].strip() for i in range(0, len(merkit), 32)]
+        return [rivi for rivi in rivit if rivi]
 
     def test_pomoa_ei_voi_jattaa_kesken(self):
         peli = aloita_kierros(KRAID)
@@ -96,11 +134,16 @@ class Kierros(unittest.TestCase):
         for boss_rush in (1, 0):
             peli = aloita_kierros(GOLDEN_TORIZO)
             peli.kirjoita("Missiles", 7)
+            peli.kirjoita("BR_ViestiNahty", GOLDEN_TORIZO + 1)  # kykyviesti ei pysäytä matkaa
             siirra(peli, 0xD0, 0x8B)
-            while peli.lue("GameState") == 8:
+            for _ in range(200):
+                if peli.lue("GameState") != 8:
+                    break
                 peli.aja(1, "oikea", *(("x",) if peli.ruutu % 8 < 4 else ()))
             peli.kirjoita("BR_Tila", boss_rush)
-            while peli.lue("GameState") != 8:
+            for _ in range(600):
+                if peli.lue("GameState") == 8:
+                    break
                 peli.aja(1, "a", "b", "x", "y")
             self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, GOLDEN_TORIZO))
             tulokset.append((peli.lue("Missiles"), peli.lue("CollectedItems")))
