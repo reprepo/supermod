@@ -100,8 +100,11 @@ V2_BT_Alastulo:
     LDA.L BR_Vaikea
     BEQ .tavallinen
     LDA.W AreaIndex                     ; sama käsky on Golden Torizolla
-    BNE .tavallinen
+    BNE .kultainen
     JSL V2_BT_Tomahdys
+    BRA .tavallinen
+  .kultainen:
+    JSL V2_GT_Tomahdys
   .tavallinen:
     PHY
     LDY.W #EnemyProjectile_TorizoLandingDustCloud_RightFoot

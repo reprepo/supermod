@@ -87,7 +87,32 @@
 !V2_DR_Vahinko      = 4
 
 ; --- Golden Torizo ---
-!V2_GT_Vahinko      = 4
+; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
+!V2_GT_Vahinko      = 5         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
+!V2_GT_Kunto        = 18000
+!V2_GT_RaivoRaja    = 8000
+!V2_GT_Valo         = 10
+!V2_GT_RaivoValo    = 5
+!V2_GT_RaivonHiljaisuus = 170
+!V2_GT_NopeusMaski  = $0003     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
+!V2_GT_RaivoNopeusMaski = $0001
+!V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
+!V2_GT_SateidenMatka = $0070    ; silmäsäteet vain, kun Samus on näin lähellä
+
+!V2_GT_HypynNousu   = $0540
+!V2_GT_HypynPainovoima = $0028
+!V2_GT_HypynNopein  = $0400
+!V2_GT_LohkojaKerralla = 8      ; lattian lohkoja (28) rikki yhtä aikaa. Varoitus ja piikkien kesto ovat samat kuin Bomb Torizolla
+!V2_GT_AaltoVahinko = 80        ; liike on sama kuin Bomb Torizolla
+
+!V2_GT_NappausVali  = 240       ; ruutuja nappauksesta, ennen kuin seuraava ohjus napataan
+!V2_GT_Ohjuksia     = 2         ; enintään ilmassa, kun pomo ottaa uuden itse
+!V2_GT_OhjusVahinko = 200       ; räjähdys
+!V2_GT_OhjuksenVaroitus = 60    ; huone on pimeänä, kun pomo nostaa oman ohjuksen
+!V2_GT_OhjuksenAika = 240       ; hakeutuva ohjus räjähtää tämän jälkeen
+!V2_GT_OhjuksenSytytys = 12     ; ja kun Samus on näin lähellä
+!V2_GT_OhjuksenKaannos = $0018
+!V2_GT_OhjuksenNopein = $0280
 
 ; --- Ridley ---
 !V2_RI_Vahinko      = 4
