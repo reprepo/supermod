@@ -1,1 +1,537 @@
 ; Boss rushin valinta valikosta, kello ja tulosten näyttö.
+;
+; Valikko asettaa BR_Tilan. Kello käy, kun BR_KelloKay = 1. Tulokset näkyvät, kun BR_Valmis = 2.
+
+; === Asetusvalikko: uusi rivi BOSS RUSH =====================================
+; Sisäiset numerot 0-4 ovat samat kuin alkuperäisessä, koska peli käyttää niitä
+; muuallakin; BOSS RUSH on numero 5, ja nuolten järjestys tulee taulukoista.
+
+!Valinta_BossRush = 5
+
+org GameOptionsMenu_1_LoadingOptionsMenu+$AA    ; $82ECBB: LDX #$07FE ennen kartan kopiointia
+    JSR BR_MuokkaaValikko
+
+org GameOptionsMenu_3_OptionsMenu+$03           ; $82ED45: ylös ja alas
+    JMP BR_ValikonNuolet
+
+org GameOptionsMenu_3_OptionsMenu_actiate+$0C   ; $82ED9A: JSR (.pointers,X)
+    JSR (BR_ValikonToiminnot,X)
+
+org PreInstruction_MenuSelectionMissile_pointers+$04    ; osoittimen paikat
+    dw BR_ValikonOsoitin, BR_ValikonOsoitin
+org PreInstruction_MenuSelectionMissile_pointers+$16
+    dw BR_ValikonOsoitin
+
+; Kielirivit ovat siirtyneet kaksi laattaa alas.
+org Set_Language_Text_Option_Highlight+$05
+    LDX.W #$0308
+org Set_Language_Text_Option_Highlight+$11
+    LDX.W #$0348
+org Set_Language_Text_Option_Highlight+$1D
+    LDX.W #$03C8
+org Set_Language_Text_Option_Highlight+$29
+    LDX.W #$0408
+org Set_Language_Text_Option_Highlight+$37
+    LDX.W #$0308
+org Set_Language_Text_Option_Highlight+$43
+    LDX.W #$0348
+org Set_Language_Text_Option_Highlight+$4F
+    LDX.W #$03C8
+org Set_Language_Text_Option_Highlight+$5B
+    LDX.W #$0408
+
+org GameOptionsMenu_4_StartGame_checkLoadingState       ; $82EEC3: LDA.L SRAMMirror_LoadingGameState
+    JSR BR_AloitusTila
+    NOP
+
+org !ROM_Valikko_82_Alku
+
+BR_MuokkaaValikko:
+    LDA.W #$0000
+    STA.L BR_Tila
+    LDY.W #$0000
+  .rivi:
+    LDX.W .siirrot,Y
+    BMI .teksti
+    PHY
+    LDA.W .siirrot+2,Y
+    TAY
+    LDA.W #$0020
+    STA.B DP_Temp12
+    PHB
+    PEA.W GameOptionsTilemap_Options>>8&$FF00
+    PLB
+    PLB
+  .laatta:
+    LDA.W GameOptionsTilemap_Options,X
+    STA.W GameOptionsTilemap_Options,Y
+    INX
+    INX
+    INY
+    INY
+    DEC.B DP_Temp12
+    BNE .laatta
+    PLB
+    PLY
+    INY
+    INY
+    INY
+    INY
+    BRA .rivi
+  .teksti:
+    LDX.W #.bossRushLoppu-.bossRush-2
+-   LDA.W .bossRush,X
+    STA.L GameOptionsTilemap_Options+(8*$40)+8,X
+    LDA.W .bossRushLoppu,X
+    STA.L GameOptionsTilemap_Options+(9*$40)+8,X
+    DEX
+    DEX
+    BPL -
+    LDX.W #$07FE                                ; korvattu käsky
+    RTS
+
+  .siirrot:     ; lähde, kohde; rivi 3 on tyhjä
+    dw  6*$40, 5*$40,   7*$40, 6*$40,   3*$40, 7*$40    ; START GAME   6 -> 5
+    dw 18*$40,19*$40,  17*$40,18*$40,   3*$40,17*$40    ; CONTROLLER  17 -> 18
+    dw 13*$40,15*$40,  14*$40,16*$40                    ; JAPANESE    13 -> 15
+    dw 10*$40,12*$40,  11*$40,13*$40                    ; ENGLISH     10 -> 12
+    dw  3*$40,10*$40,   3*$40,11*$40,   3*$40,14*$40    ; SPECIAL pysyy rivillä 21
+    dw $FFFF
+  .bossRush:    ; valikon fontin merkit ovat kahden laatan korkuisia
+    dw $000B,$0000,$002B,$002B,$000F,$000D,$002D,$002B,$0021
+  .bossRushLoppu:
+    dw $001B,$0010,$003B,$003B,$000F,$003A,$0010,$003B,$0031
+
+BR_ValikonNuolet:
+    LDX.W #BR_ValikonNuolet_edellinen
+    LDA.B DP_Controller1New
+    BIT.W #$0800
+    BNE .siirra
+    LDX.W #BR_ValikonNuolet_seuraava
+    BIT.W #$0400
+    BEQ .valmis
+  .siirra:
+    PHX
+    LDA.W #$0037
+    JSL QueueSound_Lib1_Max6
+    PLA
+    CLC
+    ADC.W MenuOptionIndex
+    TAX
+    LDA.W $0000,X
+    AND.W #$00FF
+    STA.W MenuOptionIndex
+  .valmis:
+    JMP GameOptionsMenu_3_OptionsMenu_checkB
+  .seuraava:
+    db 5,2,3,4,0,1
+  .edellinen:
+    db 4,5,1,2,3,0
+
+BR_ValikonToiminnot:
+    dw GameOptionsMenu_StartGame
+    dw GameOptionsMenu_OptionsMenu_ToggleLanguageText
+    dw GameOptionsMenu_OptionsMenu_ToggleLanguageText
+    dw Start_GameOptionsMenu_DissolveTransition
+    dw Start_GameOptionsMenu_DissolveTransition
+    dw BR_ValitseBossRush
+
+BR_ValikonOsoitin:
+    dw $0018,$0030, $0018,$0068, $0018,$0080, $0018,$0098, $0018,$00B0, $0018,$0048
+
+BR_ValitseBossRush:
+    LDA.W #$0001
+    STA.L BR_Tila
+    LDA.W #$0000
+    STA.L BR_KelloRuudut
+    STA.L BR_KelloSekunnit
+    STA.L BR_KelloMinuutit
+    STA.L BR_KelloKay
+    STA.L BR_Valmis
+    STA.L BR_TulosAika
+    STA.L BR_TulosLoppu
+    JMP GameOptionsMenu_StartGame_fadeScreen
+
+; Palauttaa A:ssa pelitilan, johon asetusvalikosta siirrytään. Boss rush ohittaa intron ja kartan.
+BR_AloitusTila:
+    LDA.L BR_Tila
+    BNE .bossRush
+    LDA.L SRAMMirror_LoadingGameState
+    RTS
+  .bossRush:
+    LDA.W #$0005
+    STA.L SRAMMirror_LoadingGameState
+    LDA.W #$0006
+    RTS
+
+warnpc !ROM_Valikko_82_Loppu+1
+
+; === Tallennus ==============================================================
+; Boss rushia ei voi tallentaa, eikä se saa muuttaa pelaajan tallennuksia.
+
+org SaveToSRAM                                  ; PHP : REP #$30 : PHB
+    JML BR_TallennaJosSaa
+
+; === Kello ja tulokset ======================================================
+
+!Laatta_Tyhja        = $2C0F
+!Laatta_Kaksoispiste = $70      ; pelin käyttämättömiä BG3-laattoja
+!Laatta_Piste        = $71
+!Laatta_Kauttaviiva  = $72
+!Pal_Himmea          = $1400    ; sama sävy kuin valitsemattomilla aseilla
+!Pal_Kirkas          = $0C00
+!HUD_Kello           = HUDTilemap_Row3Minimap
+
+org GameState_8_MainGameplay_skipProcessing     ; $828BA0: JSL HandleHUDTilemap_PausedAndRunning
+    JSL BR_PeliRuutu
+org GameState_F_Paused_MapAndItemScreens+$0E    ; $8290F6: sama kutsu tauolla
+    JSL BR_TaukoRuutu
+
+; Numeroiden tyyliin piirretyt merkit, joita pelin fontissa ei ole
+; Tuloksissa Start vie alkuun, ei taukovalikkoon.
+org PauseCheck+$12                              ; $90EA57: LDA.W AreaIndex : CMP.W #$0006
+    JSL BR_OnkoTaukoKielletty
+    NOP
+    NOP
+
+org Tiles_Standard_BG3+(!Laatta_Kaksoispiste*$10)
+    db $FF,$FF,$FF,$C7,$EF,$D7,$FF,$C7,$EF,$D7,$FF,$C7,$FF,$FF,$FF,$FF
+org Tiles_Standard_BG3+(!Laatta_Piste*$10)
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$C7,$EF,$D7,$FF,$C7
+org Tiles_Standard_BG3+(!Laatta_Kauttaviiva*$10)
+    db $FF,$F8,$FD,$F2,$FB,$E4,$F7,$C9,$EF,$93,$DF,$A7,$FF,$8F,$FF,$FF
+
+org !ROM_Valikko_B8_Alku
+
+BR_TallennaJosSaa:
+    PHP
+    REP #$30
+    PHA
+    LDA.L BR_Tila
+    BNE .eiTallenneta
+    PLA
+    PHB
+    JML SaveToSRAM+$04
+  .eiTallenneta:
+    PLA
+    PLP
+    CLC
+    RTL
+
+BR_PeliRuutu:
+    LDA.L BR_Tila
+    BEQ .valmis
+    PHB
+    PHK
+    PLB
+    JSR BR_LaskeAikaa
+    JSR BR_PiirraKello
+    LDA.L BR_Valmis
+    CMP.W #$0002
+    BNE .eiTuloksia
+    JSR BR_Tulokset
+  .eiTuloksia:
+    PLB
+  .valmis:
+    JML HandleHUDTilemap_PausedAndRunning
+
+BR_TaukoRuutu:
+    LDA.L BR_Tila
+    BEQ .valmis
+    PHB
+    PHK
+    PLB
+    JSR BR_PiirraKello
+    PLB
+  .valmis:
+    JML HandleHUDTilemap_PausedAndRunning
+
+BR_LaskeAikaa:
+    LDA.L BR_Valmis
+    BNE .valmis
+    LDA.L BR_KelloKay
+    BEQ .valmis
+    LDA.L BR_KelloRuudut
+    INC
+    STA.L BR_KelloRuudut
+    CMP.W #60
+    BCC .valmis
+    LDA.W #$0000
+    STA.L BR_KelloRuudut
+    LDA.L BR_KelloSekunnit
+    INC
+    STA.L BR_KelloSekunnit
+    CMP.W #60
+    BCC .valmis
+    LDA.W #$0000
+    STA.L BR_KelloSekunnit
+    LDA.L BR_KelloMinuutit
+    INC
+    STA.L BR_KelloMinuutit
+    CMP.W #100
+    BCC .valmis
+    LDA.W #99                                   ; kello jää lukemaan 99:59.98
+    STA.L BR_KelloMinuutit
+    LDA.W #59
+    STA.L BR_KelloSekunnit
+    STA.L BR_KelloRuudut
+  .valmis:
+    RTS
+
+; Pikkukartan paikalla: BOSS, monesko pomo ja kello. Pomojen huoneista ei ole karttaa.
+BR_PiirraKello:
+    LDX.W #$000A
+  .tyhjenna:
+    LDA.W BR_HUD_Boss,X
+    STA.L HUDTilemap_Row1Minimap,X
+    LDA.W BR_HUD_Numero,X
+    STA.L HUDTilemap_Row2Minimap,X
+    LDA.W #!Laatta_Tyhja
+    STA.L HUDTilemap_Row3Minimap,X
+    DEX
+    DEX
+    BPL .tyhjenna
+    LDA.W #BR_HUD_Ylarivi>>16                   ; kartan yläreunan pisteviiva on kerroksen ylimmällä rivillä
+    STA.B DP_Temp14
+    LDX.W #BR_HUD_Ylarivi
+    LDA.W #$581A
+    LDY.W #12
+    JSR BR_JonotaRivi
+
+    LDA.L BR_Pomo
+    INC
+    CMP.W #11
+    BCC +
+    LDA.W #10
++   JSR BR_NumerotIlmanNollaa
+    STA.L HUDTilemap_Row2Minimap
+    TYA
+    STA.L HUDTilemap_Row2Minimap+2
+
+    LDA.L BR_KelloMinuutit
+    JSR BR_NumerotIlmanNollaa
+    STA.L !HUD_Kello
+    TYA
+    STA.L !HUD_Kello+2
+    LDA.W #$2C00|!Laatta_Kaksoispiste
+    STA.L !HUD_Kello+4
+    LDA.L BR_KelloSekunnit
+    JSR BR_Numerot
+    STA.L !HUD_Kello+6
+    TYA
+    STA.L !HUD_Kello+8
+
+    LDA.L BR_KelloKay
+    BNE .valmis
+    LDX.W #$0008                                ; pysähtynyt kello on himmeä
+  .himmenna:
+    LDA.L !HUD_Kello,X
+    CMP.W #!Laatta_Tyhja
+    BEQ +
+    EOR.W #!Pal_Kirkas^!Pal_Himmea
+    STA.L !HUD_Kello,X
++   DEX
+    DEX
+    BPL .himmenna
+  .valmis:
+    RTS
+
+; A = 0-99. Palauttaa kymmenten laatan A:ssa ja ykkösten laatan Y:ssä.
+BR_Numerot:
+    LDX.W #$0000
+  .kymmenet:
+    CMP.W #10
+    BCC .ykkoset
+    SBC.W #10
+    INX
+    INX
+    BRA .kymmenet
+  .ykkoset:
+    ASL
+    TAY
+    LDA.W .laatat,Y
+    TAY
+    LDA.W .laatat,X
+    RTS
+  .laatat:
+    dw $2C09,$2C00,$2C01,$2C02,$2C03,$2C04,$2C05,$2C06,$2C07,$2C08
+
+; Kuten BR_Numerot, mutta alle kymmenen näkyy ilman etunollaa.
+BR_NumerotIlmanNollaa:
+    JSR BR_Numerot
+    CMP.W BR_Numerot_laatat
+    BNE +
+    LDA.W #!Laatta_Tyhja
++   RTS
+
+; Lisää VRAM-jonoon siirron. X = lähde, DP_Temp14 = lähteen pankki, A = VRAM-osoite, Y = tavuja.
+BR_JonotaRivi:
+    STA.B DP_Temp12
+    PHX
+    LDX.W VRAMWriteStack
+    PLA
+    STA.B VRAMWrite_src,X
+    LDA.B DP_Temp14
+    STA.B VRAMWrite_src+2,X
+    LDA.B DP_Temp12
+    STA.B VRAMWrite_dest,X
+    TYA
+    STA.B VRAMWrite_size,X
+    TXA
+    CLC
+    ADC.W #$0007
+    STA.W VRAMWriteStack
+    RTS
+
+; Palauttaa Z = 1, kun taukoa ei sallita.
+BR_OnkoTaukoKielletty:
+    LDA.L BR_Valmis
+    BEQ .tavallinen
+    LDA.W #$0000
+    RTL
+  .tavallinen:
+    LDA.W AreaIndex                             ; korvatut käskyt
+    CMP.W #$0006
+    RTL
+
+; --- Tulokset ---------------------------------------------------------------
+; Musta tekstipaneeli BG3-kerroksella. Huoneessa ei saa olla BG3-efektiä (vesi, sumu, sade): se käyttää samaa kerrosta.
+; Rivit lähetetään joka ruudulla, joten huoneen lataus tai välissä käynyt muu piirto ei jätä paneelia vajaaksi.
+
+!Tulos_Leveys  = 24                             ; laattoja
+!Tulos_Riveja  = 15
+!Tulos_VRAM    = $5800+(5*$20)+4                ; rivi 5, sarake 4
+!Tulos_Viive   = 60                             ; ruutuja ennen kuin Start näkyy ja kelpaa
+!Tulos_AikaPos = BR_AikaRivi+(8*2)
+
+BR_Tulokset:
+    LDA.L BR_TulosLoppu
+    BNE .pimenna
+    LDA.L BR_TulosAika
+    CMP.W #!Tulos_Viive
+    BCS .odotaNappia
+    INC
+    STA.L BR_TulosAika
+    BRA .piirra
+  .odotaNappia:
+    LDA.B DP_Controller1New
+    BIT.W #$1080                                ; Start tai A
+    BEQ .piirra
+    LDA.W #$0001
+    STA.L BR_TulosLoppu
+    STA.W ScreenFadeDelay
+    STA.W ScreenFadeCounter
+    LDA.W #$0038
+    JSL QueueSound_Lib1_Max6
+  .piirra:
+    JMP BR_PiirraTulokset
+  .pimenna:
+    JSL HandleFadingOut
+    LDA.B DP_Brightness
+    AND.W #$0080
+    BEQ .piirra
+    JML SoftReset
+
+BR_PiirraTulokset:
+    LDX.W #(!Tulos_Leveys*2)-2
+-   LDA.W BR_TulosTekstit_aika,X
+    STA.L BR_AikaRivi,X
+    DEX
+    DEX
+    BPL -
+    LDA.L BR_KelloMinuutit
+    JSR BR_Numerot
+    STA.L !Tulos_AikaPos
+    TYA
+    STA.L !Tulos_AikaPos+2
+    LDA.W #$2C00|!Laatta_Kaksoispiste
+    STA.L !Tulos_AikaPos+4
+    LDA.L BR_KelloSekunnit
+    JSR BR_Numerot
+    STA.L !Tulos_AikaPos+6
+    TYA
+    STA.L !Tulos_AikaPos+8
+    LDA.W #$2C00|!Laatta_Piste
+    STA.L !Tulos_AikaPos+10
+    LDA.L BR_KelloRuudut
+    TAX
+    LDA.W BR_Sadasosat,X
+    AND.W #$00FF
+    JSR BR_Numerot
+    STA.L !Tulos_AikaPos+12
+    TYA
+    STA.L !Tulos_AikaPos+14
+
+    LDA.W #!Tulos_VRAM
+    STA.B DP_Temp16
+    LDY.W #$0000
+  .rivi:
+    PHY
+    LDA.W #$00B8
+    STA.B DP_Temp14
+    LDX.W #BR_TulosTekstit_tyhja
+    CPY.W #4
+    BNE +
+    LDX.W #BR_TulosTekstit_otsikko
++   CPY.W #6
+    BNE +
+    LDA.W #$007F
+    STA.B DP_Temp14
+    LDX.W #BR_AikaRivi
++   CPY.W #13
+    BNE +
+    LDA.L BR_TulosAika
+    CMP.W #!Tulos_Viive
+    BCC +
+    LDX.W #BR_TulosTekstit_nappi
++   LDA.B DP_Temp16
+    LDY.W #!Tulos_Leveys*2
+    JSR BR_JonotaRivi
+    LDA.B DP_Temp16
+    CLC
+    ADC.W #$0020
+    STA.B DP_Temp16
+    PLY
+    INY
+    CPY.W #!Tulos_Riveja
+    BCC .rivi
+    RTS
+
+; Ruudut 0-59 sekunnin sadasosina
+BR_Sadasosat:
+!i = 0
+while !i < 60
+    db !i*100/60
+    !i #= !i+1
+endif
+
+; Viestien fontti, paletti 7 (oranssi)
+' ' = $3C0F
+'A' = $3CE0
+'B' = $3CE1
+'C' = $3CE2
+'E' = $3CE4
+'I' = $3CE8
+'L' = $3CEB
+'M' = $3CEC
+'O' = $3CEE
+'P' = $3CEF
+'R' = $3CF1
+'S' = $3CF2
+'T' = $3CF3
+BR_TulosTekstit:
+  .tyhja:   dw "                        "
+  .otsikko: dw "       CLEAR TIME       "
+  .aika:    dw "                        "
+  .nappi:   dw "      PRESS START       "
+
+; HUDin pikkukartan sarakkeet 26-31
+BR_HUD_Ylarivi:
+    dw "      "
+BR_HUD_Boss:
+    dw "BOSS  "
+BR_HUD_Numero:
+    dw "  ",$2C00|!Laatta_Kauttaviiva,$2C00,$2C09," "
+cleartable
+
+warnpc !ROM_Valikko_B8_Loppu+1

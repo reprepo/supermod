@@ -12,11 +12,17 @@
 BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
 BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
-BR_Valmis    = $7FFB06  ; 1 = kierros voitettu, tulokset saa näyttää. Kirjoittaa kulku.
+BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
 
 ; Kulku: $7FFB10-FBFF
 
 ; Valikko, kello ja tulokset: $7FFC00-FCFF
+BR_KelloRuudut   = $7FFC00  ; 0-59
+BR_KelloSekunnit = $7FFC02  ; 0-59
+BR_KelloMinuutit = $7FFC04  ; 0-99
+BR_TulosAika     = $7FFC06  ; ruutuja tulosten näyttämisen alusta
+BR_TulosLoppu    = $7FFC08  ; 1 = tuloksista poistutaan, kuva pimenee
+BR_AikaRivi      = $7FFC10  ; tulosten aikarivin laatat, 48 tavua
 
 ; Huoneet: $7FFD00-FDFF
 
