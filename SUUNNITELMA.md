@@ -91,6 +91,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   tiedostossa `src/kulku/pomokorjaukset.asm`.
 - Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Halli` → … → Ridley → `Huone_Halli` → `Huone_Kaytava` → Mother Brain → `Huone_Tulos`.
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
+- Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
+  tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
 - Uudet kyvyt kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
   puolivälissä. Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
