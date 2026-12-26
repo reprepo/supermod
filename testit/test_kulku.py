@@ -1,9 +1,9 @@
 """Boss rushin kulku: ovien kohteet, kyvyt, energian ja ammusten säilyminen, kuolema ja tavallinen peli."""
 import unittest
 
-from ajuri import MUISTI_SRAM, Peli, rakenna
+from ajuri import Peli, rakenna
 from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, ceresiin, huone,
-                     kaada, kokonaisaika, kulje, pakon_merkit, poistu, pomoajat, pomon_huone, siirra, tila, valikkoon,
+                     kaada, kokonaisaika, kulje, mene_ovesta, pakon_merkit, poistu, pomoajat, pomon_huone, siirra, tila,
                      valikosta_ceresiin)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
@@ -124,13 +124,9 @@ class Kierros(unittest.TestCase):
     def test_shinespark_loppuu_oveen_kun_samus_kaannetaan(self):
         """Käytävästä Mother Brainin huoneeseen tullaan eri suunnasta, joten Samus asetetaan seisomaan."""
         peli = aloita_kierros(MOTHER_BRAIN)
-        peli.kirjoita("DoorPointer", huone(peli, "Ovi_HuoneKaytava"))
-        peli.kirjoita("DoorTransitionFunction", huone(peli, "DoorTransitionFunction_HandleElevator"))
         peli.kirjoita("BR_PaikkaX", 0x30)
         peli.kirjoita("BR_PaikkaY", 0x8B)
-        peli.kirjoita("GameState", 9)
-        peli.aja(5)
-        peli.aja_pelitilaan(8)
+        mene_ovesta(peli, "Ovi_HuoneKaytava")
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
         siirra(peli, 0x3A0, 0x8B, askel=8)
         for _ in range(3):
@@ -228,7 +224,7 @@ class Kierros(unittest.TestCase):
 
     def test_kuolemasta_kierros_alkaa_alusta(self):
         peli = aloita_kierros(4)
-        sram = bytes(peli._muistit[MUISTI_SRAM])
+        sram = peli.sram()
         kulje(peli, "oikea")
         peli.kirjoita("HyperBeam", 0x8000)                     # kuin kuolema Mother Brainin lopussa
         peli.kirjoita("ReserveEnergy", 0)
@@ -243,7 +239,7 @@ class Kierros(unittest.TestCase):
         self.assertEqual(peli.lue_tavut("SRAMMirror_Boss", 8), bytes(8))
         self.assertEqual(tila(peli), ALKUTILA)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
-        self.assertEqual(bytes(peli._muistit[MUISTI_SRAM]), sram, "kierros ei saa koskea tallennuksiin")
+        self.assertEqual(peli.sram(), sram, "kierros ei saa koskea tallennuksiin")
 
 
 class TavallinenPeli(unittest.TestCase):
@@ -275,14 +271,14 @@ class TavallinenPeli(unittest.TestCase):
     def test_tallennus_toimii(self):
         """Tavallisen pelin intro tallentaa pelin Ceresin alussa, ja tallennus löytyy valikosta."""
         peli = Peli()
-        valikkoon(peli)
-        ennen = bytes(peli._muistit[MUISTI_SRAM])
+        peli.asetusvalikkoon()
+        ennen = peli.sram()
         valikosta_ceresiin(peli)
-        modin = bytes(peli._muistit[MUISTI_SRAM])
+        modin = peli.sram()
         self.assertNotEqual(modin, ennen)
         alkuperainen = Peli(rakenna.ALKUP_ROM)
         alkuperainen.alkuun(ceresiin)            # ei riipu modista, joten ajetaan vain kerran
-        self.assertEqual(modin, bytes(alkuperainen._muistit[MUISTI_SRAM]))
+        self.assertEqual(modin, alkuperainen.sram())
 
 
 if __name__ == "__main__":

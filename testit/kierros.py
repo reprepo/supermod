@@ -22,13 +22,6 @@ def huone(peli, nimi):
     return peli.osoite(nimi) & 0xFFFF
 
 
-def valikkoon(peli):
-    """Ajaa tyhjän tallennuspaikan asetusvalikkoon."""
-    peli.aja_pelitilaan(4, hakkaa=("start",))
-    peli.aja_pelitilaan(2, hakkaa=("a",))
-    peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == 3)
-
-
 def odota_ohjaus(peli):
     """Odottaa, että Samusta voi ohjata (aloituksen musiikki on ohi)."""
     x = peli.lue("SamusXPosition")
@@ -43,7 +36,7 @@ def samus_ohjattavissa(peli):
 
 def kierros_valikosta(peli):
     """Valitsee asetusvalikosta BOSS RUSHin. Samus on aloituskammiossa ja häntä voi ohjata."""
-    valikkoon(peli)
+    peli.asetusvalikkoon()
     peli.aja(8)
     peli.paina("alas")
     peli.paina("a")
@@ -58,7 +51,7 @@ def valikosta_ceresiin(peli):
 
 
 def ceresiin(peli):
-    valikkoon(peli)
+    peli.asetusvalikkoon()
     valikosta_ceresiin(peli)
 
 
@@ -102,6 +95,15 @@ def pomoajat(peli):
 def kokonaisaika(peli):
     minuutit, sekunnit, ruudut = kello(peli)
     return (minuutit * 60 + sekunnit) * 60 + ruudut
+
+
+def mene_ovesta(peli, ovi):
+    """Siirtyy suoraan ovesta (nimi tai osoite), olipa Samus missä tahansa. Samus voi jäädä uuden huoneen ulkopuolelle."""
+    peli.kirjoita("DoorPointer", peli.osoite(ovi) & 0xFFFF)
+    aseta_funktio(peli, "DoorTransitionFunction", "DoorTransitionFunction_HandleElevator")
+    peli.kirjoita("GameState", 9)
+    peli.aja(5)
+    peli.aja_pelitilaan(8, enintaan=900)
 
 
 def kulje(peli, suunta, enintaan=900, hyppien=False):
