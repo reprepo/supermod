@@ -119,9 +119,11 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 
 Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perustelut: `SUUNNITELMA.md`):
 
-- Energia ja ammukset eivät täyty pomojen välissä itsestään. Lisää saa pomojen tavallisista pudotuksista ja hallin valinnasta.
+- Energia ja ammukset eivät täyty pomojen välissä itsestään. Lisää saa taistelun aikaisista pudotuksista ja hallin valinnasta.
+  Kuolleet pomot eivät pudota mitään.
 - Osa kyvyistä puuttuu satunnaisesti: joka kierroksella arvotaan yksi ennen pomoja 3, 4 ja 8. Pomojen 2, 4, 6 ja 8 jälkeen hallissa
-  saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta tai puuttuvan kyvyn. Ennen Draygonia kyky voi tulla etuajassa.
+  saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta (ensimmäisessä hallissa 100 ohjusta) tai puuttuvan kyvyn. Ennen
+  Draygonia kyky voi tulla etuajassa.
   Ovi aukeaa vasta valinnan jälkeen, ja jalustalla on seistävä 0,2 sekuntia, jotta läpi hyppivä ei valitse vahingossa.
 - Crocomiren kattoluukkuun tarvitaan Hi-Jump. Se voi puuttua, mutta vasemmalle ovelle ja pois happoaltaista pääsee ilmankin.
 - Kuolemasta koko kierros alkaa alusta, eikä kierrosta voi tallentaa.

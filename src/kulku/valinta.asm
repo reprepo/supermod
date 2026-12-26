@@ -4,6 +4,8 @@
 
 !Valinta_Energiaa      = 750
 !Valinta_Ohjuksia      = 50
+!Valinta_OhjuksiaAlussa = 100    ; ensimmäinen halli, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
+!Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa
 !Valinta_Superohjuksia = 25
 
 org BR_PomokorjauksetLoppu
@@ -353,9 +355,14 @@ BR_TeeValinta:
     RTL
 
   .ammukset:
-    LDA.W Missiles
+    LDX.W #!Valinta_Ohjuksia
+    LDA.L BR_Pomo
+    CMP.W #!Valinta_EkaHalli
+    BNE +
+    LDX.W #!Valinta_OhjuksiaAlussa
++   TXA
     CLC
-    ADC.W #!Valinta_Ohjuksia
+    ADC.W Missiles
     CMP.W MaxMissiles
     BCC +
     LDA.W MaxMissiles

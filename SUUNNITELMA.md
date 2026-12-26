@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
 Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Julkaisusta puuttuvat käyttäjän pelitesti ja
-tasapaino. V2:n kaksi ensimmäistä pomoa tehdään omassa haarassaan.
+tasapaino. V2:n vaikeutetut versiot tehdään kaikista kymmenestä pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -10,10 +10,11 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
-- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain pomojen
-  tavallisista pudotuksista ja hallin valinnasta.
+- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain taistelun
+  aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja hallin valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
 - Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
-  tai yhden puuttuvan kyvyn. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
+  tai yhden puuttuvan kyvyn. Ensimmäisessä hallissa ammuksia saa 100 ohjusta, koska superohjukset tulevat Kraidiin joka
+  tapauksessa täytenä. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
@@ -89,6 +90,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - **asar 1.81:** disassembly rakentuu sillä tavulleen alkuperäiseksi. Versio 1.91 ei kokoa sitä.
 - **Kierroksen tila:** oma muuttujalohko RAMissa: tila päällä/pois, pomon numero ja kello.
 - **Pomon kuolema:** Kraid, Phantoon, Draygon, Crocomire ja Spore Spawn kirjoittavat voittolippunsa suoraan, muut yhteisen rutiinin kautta. Siksi modi lukee lippua (`SRAMMirror_Boss`) joka ruudulla, eikä jokaista pomoa tarvitse muuttaa.
+- **Draygonin kuolema:** alkuperäisessä pelissä Draygon ajelehtii loputtomasti pois, jos se kuolee vasemman reunan ulkopuolella, eikä
+  voittoa kirjata. Boss rushissa reunan ulkopuoli lasketaan reunaksi, joten kuolinkohtaus menee aina loppuun.
 - **Ovet:** ovien kohde vaihdetaan ajon aikana vain boss rush -tilassa. Tavallinen peli pysyy ennallaan samassa ROMissa.
 - **Aloitus:** uuden pelin latausrutiini (`GameState_6…`, pankki $82) ohjataan aloituskammioon.
 - **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
@@ -135,6 +138,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Bomb Torizon ovi sulkeutuu heti: alkuperäisen viiveen aikana Samus ehtisi palata oviaukkoon ja jäisi oven sisään.
 - Crocomiren happoaltaissa on askelmat (`BR_CrocomirenAskelmat`), jotta niistä pääsee tavallisella hypyllä ilman Hi-Jumpia.
   Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump.
+- Boss rushissa kamera tasataan ennen oven siirtymää myös sivusuunnassa (`BR_TasaaKamera`). Peli tasaa sen vain oven suuntaan nähden
+  poikittain, ja modin ovet ovat sivuovia, mutta Crocomiren kattoluukusta poistutaan ylös kamera kesken ruudun. Ilman tasausta
+  taustan siirtymä jäi vinoon ja kaikki seuraavat huoneet piirtyivät väärin, erityisesti kun ovea tai lohkoa ammuttiin.
 - Golden Torizon A+B+X+Y-huijaus ei toimi boss rushissa.
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi
@@ -160,7 +166,7 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## Riskit
 
-- **Tasapaino:** energiaa ja ammuksia saa vain pudotuksista ja hallin valinnasta, ja osa kyvyistä puuttuu satunnaisesti. Kymmenen
+- **Tasapaino:** energiaa ja ammuksia saa vain taistelun aikaisista pudotuksista ja hallin valinnasta, ja osa kyvyistä puuttuu satunnaisesti. Kymmenen
   pomon kierros voi siis olla liian vaikea tai liian helppo. Selviää vain pelaamalla.
 
 ## V2: vaikeutetut pomot
@@ -172,10 +178,12 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
   Ei pelkkää lisäkestoa.
 - Jokaisella hyökkäyksellä on ennakkomerkki.
 - Kauhu lisääntyy vaikeammissa pomoissa. Keinot ovat yhä valo, hiljaisuus, ääni ja odotus, ei veri.
-- Ensin tehdään kokeeksi Bomb Torizo ja Spore Spawn, ja loput vasta, kun käyttäjä on arvioinut ne.
+- Vaikeutettu versio tehdään jokaisesta pomosta. Käyttäjä on arvioinut Bomb Torizon vaikeustason hyväksi.
+- Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
+  Mother Brain.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
-Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
