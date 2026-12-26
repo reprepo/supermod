@@ -30,7 +30,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 
 - Rakennus: `/home/reino/dev/supermod/tools/venv/bin/python tyokalut/rakenna.py`
   → `rakennus/supermod.sfc`, `supermod.bps` (tarkistettu: tuottaa saman ROMin) ja `supermod.sym`
-- Kaikki testit: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit`
+- Kaikki testit rinnakkain: `/home/reino/dev/supermod/tools/venv/bin/python testit/aja.py`
 - Kuvakaappaus: `/home/reino/dev/supermod/tools/venv/bin/python testit/ajuri.py <kuva.png> --missa peli --ruutuja 300`
   (`--missa`: `alku`, `valikko`, `asetukset` tai `peli`). Muut tilanteet: oma skripti luokalla `Peli`, ohje `testit/ajuri.py`:n alussa.
 - Kuvat kaikista uusista huoneista ja hallin vaiheista: `/home/reino/dev/supermod/tools/venv/bin/python testit/huoneapu.py <kansio>`
@@ -51,6 +51,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>`, jos se on olemassa |
+| `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
 
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
@@ -71,9 +72,11 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 
 ### Testit
 
-- Yksi testitiedosto: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit -p test_pohja.py`
-- Yksi testi: lisää edelliseen `-k <osa testin nimestä>`.
-- Koko sarja: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit`
+- Yksi testitiedosto: `/home/reino/dev/supermod/tools/venv/bin/python testit/aja.py test_pohja`
+- Yksi luokka tai testi: anna tiedoston sijaan osa nimestä, joka on muotoa `test_valikko.Kello.test_minuutti_vaihtuu_ja_katto_pitaa`.
+- Koko sarja: `/home/reino/dev/supermod/tools/venv/bin/python testit/aja.py`
+- Modi rakennetaan kerran, ja jokainen testi ajetaan omassa prosessissaan, enintään 8 kerralla (`--rinnan <N>`). Sarja ei voi olla
+  nopeampi kuin sen hitain testi, joten jaa yli 15 sekunnin testi osiin.
 - Testit rakentavat modin itse, joten erillistä rakennusta ei tarvita. Älä aja kahta testiajoa yhtä aikaa samassa työpuussa.
 - Koko sarja ajetaan vain merge-vuorolla: `tiimi vuoro ota "<istunnon nimi>" --odota 9`
 - Tyyppitarkistus: ei ole.
