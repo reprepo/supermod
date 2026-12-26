@@ -1,0 +1,67 @@
+"""Rakennusskriptin virhetilanteet. Ajetaan väliaikaisessa kansiossa, joten työpuun rakennus säilyy."""
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import ajuri  # noqa: F401  (lisää tyokalut-kansion polkuun)
+import rakenna
+
+
+class Rakennus(unittest.TestCase):
+    def setUp(self):
+        kansio = tempfile.TemporaryDirectory()
+        self.addCleanup(kansio.cleanup)
+        self.kansio = Path(kansio.name)
+        polut = {nimi: self.kansio / getattr(rakenna, nimi).relative_to(rakenna.RAKENNUS)
+                 for nimi in ("GENEROITU", "ROM", "BPS", "SYM", "ALKUP_SYM", "ALKUP_ASM")}
+        self.vaihda(RAKENNUS=self.kansio, **polut)
+
+    def vaihda(self, **arvot):
+        vaihto = mock.patch.multiple(rakenna, **arvot)
+        vaihto.start()
+        self.addCleanup(vaihto.stop)
+
+    def epaonnistu(self, viesti):
+        """Rakennus kertoo virheen, eikä mitään jaettavaksi kelpaavaa jää jäljelle."""
+        for vanha in (rakenna.ROM, rakenna.BPS):
+            vanha.write_bytes(b"vanha")
+        with self.assertRaisesRegex(rakenna.RakennusVirhe, viesti):
+            rakenna.rakenna()
+        self.assertFalse(rakenna.ROM.exists())
+        self.assertFalse(rakenna.BPS.exists())
+
+    def test_puuttuva_tiedosto_kerrotaan(self):
+        for nimi in ("ALKUP_ROM", "ASAR", "FLIPS"):
+            with self.subTest(nimi), mock.patch.object(rakenna, nimi, self.kansio / "olematon"):
+                self.epaonnistu("puuttuu: .*olematon")
+
+    def test_vaara_rom_ei_jata_vanhaa_tulosta(self):
+        vaara = self.kansio / "vaara.sfc"
+        vaara.write_bytes(bytes(1024))
+        self.vaihda(ALKUP_ROM=vaara)
+        self.epaonnistu("Väärä alkuperäinen ROM")
+
+    def test_viallinen_bps_ei_jaa_valmiin_nimelle(self):
+        flips = self.kansio / "flips"
+        flips.write_text('#!/bin/sh\nif [ "$1" = --create ]; then echo roska > "$5"; else cp "$3" "$4"; fi\n')
+        flips.chmod(0o755)
+        self.vaihda(FLIPS=flips)
+        self.epaonnistu("BPS-patch ei tuota samaa")
+
+    def test_keskeytynyt_nimien_kirjoitus_ei_jaa_valimuistiin(self):
+        rakenna.GENEROITU.mkdir()
+        aito = Path.write_text
+
+        def katkeaa(polku, teksti, **muut):
+            aito(polku, teksti[:len(teksti) // 2], **muut)
+            raise KeyboardInterrupt
+
+        with mock.patch.object(Path, "write_text", katkeaa), self.assertRaises(KeyboardInterrupt):
+            rakenna.tee_alkuperaiset_nimet()
+        rakenna.tee_alkuperaiset_nimet()
+        self.assertIn("RoomHeader_Kraid = ", rakenna.ALKUP_ASM.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

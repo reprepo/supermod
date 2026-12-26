@@ -28,6 +28,9 @@ Alussa ovat asetukset, sitten osiot missä tahansa järjestyksessä. `#` rivin a
   Taustassa ei saa olla etummaisia laattoja, koska ne peittävät Samuksen: tyhjä musta on 80, ei 81.
 - `[leimaukset]`: `[tausta] x y nimi [h]`.
 
+Jätä jokaisen tason yläpuolelle vähintään kolme tyhjää laattaa. Kahden laatan korkuiseen koloon Samus mahtuu vain kyykyssä,
+eikä hän pääse sieltä kävellen pois. Yhden laatan kolo on vain pallolle.
+
 HUD peittää rivit 0-1, eivätkä rivit 14-15 näy yhden ruudun korkuisessa huoneessa: näkyvissä ovat rivit 2-13.
 
 ## Uuden kartan käyttöönotto
