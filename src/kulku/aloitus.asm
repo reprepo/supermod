@@ -119,11 +119,8 @@ BR_AnnaKyvyt:
     LDA.L BR_PomoKyvyt,X
     BIT.W #!Grapple
     BEQ .eiGrapplea
-    JSL AddGrappleToHUDTilemap
+    JSL AddGrappleToHUDTilemap  ; X säilyy
   .eiGrapplea:
-    LDA.L BR_Pomo
-    ASL
-    TAX
     LDA.L BR_PomoKyvyt,X
     BIT.W #!XRay
     BEQ .eiXRayta
