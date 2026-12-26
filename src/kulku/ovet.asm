@@ -187,6 +187,7 @@ BR_KorjaaPaikka:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
+    JSL BR_KykyViesti
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
     BCS .paluu
