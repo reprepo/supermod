@@ -353,12 +353,8 @@ BR_PiirraKello:
     LDY.W #12
     JSR BR_JonotaRivi
 
-    LDA.L BR_Pomo
-    INC
-    CMP.W #11
-    BCC +
-    LDA.W #10
-+   JSR BR_NumerotIlmanNollaa
+    JSR BR_PomonNumero
+    JSR BR_NumerotIlmanNollaa
     STA.L HUDTilemap_Row2Minimap
     TYA
     STA.L HUDTilemap_Row2Minimap+2
@@ -379,6 +375,15 @@ BR_PiirraKello:
     LDA.L BR_KelloKay
     BEQ BR_HimmennaKello
     RTS
+
+; Palauttaa A = vuorossa olevan pomon numero 1-10, voiton jälkeen yhä 10.
+BR_PomonNumero:
+    LDA.L BR_Pomo
+    INC
+    CMP.W #!Tulos_Pomoja+1
+    BCC +
+    LDA.W #!Tulos_Pomoja
++   RTS
 
 ; Himmeä kello ei käy. Muuttaa juuri piirretyn kirkkaan kellon paletin.
 BR_HimmennaKello:
@@ -724,12 +729,8 @@ BR_GameOverTekstit:
     DEX
     BPL -
 
-    LDA.L BR_Pomo
-    INC
-    CMP.W #11
-    BCC +
-    LDA.W #10
-+   JSR BR_PienetNumerot
+    JSR BR_PomonNumero
+    JSR BR_PienetNumerot
     CMP.W #$0060
     BEQ .yksiNumero
     STA.L !GO_Rivi+(7*2)
