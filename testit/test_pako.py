@@ -3,18 +3,25 @@
 Kuolinkohtaus käynnistetään suoraan toisesta vaiheesta. Koko taistelu on testissä test_kulku.Pomot.test_10_MotherBrain."""
 import unittest
 
+from ajuri import Peli
 from kierros import (MOTHER_BRAIN, aloita_kierros, aseta_funktio, huone, kulje, mother_brainin_toiseen_vaiheeseen,
                      pakon_merkit, poistu)
 
 KAIKKI = {"teksti", "järistys", "punainen vilkku", "musiikki", "kello", "tapahtuma"}
 
 
+def toinen_vaihe_alkaa(peli):
+    """Alku testeille: kierros on Mother Brainin luona, ja ensimmäinen vaihe on ohi."""
+    aloita_kierros(MOTHER_BRAIN, peli)
+    assert kulje(peli, "oikea")
+    mother_brainin_toiseen_vaiheeseen(peli)
+
+
 class Pako(unittest.TestCase):
     def kuolema(self, boss_rush):
         """Kuolinkohtaus alusta kaksi sekuntia oven räjähdyksen yli. Palauttaa pelin ja kaikki matkalla nähdyt pakomerkit."""
-        peli = aloita_kierros(MOTHER_BRAIN)
-        self.assertTrue(kulje(peli, "oikea"))
-        mother_brainin_toiseen_vaiheeseen(peli)
+        peli = Peli()
+        peli.alkuun(toinen_vaihe_alkaa)
         self.assertEqual(pakon_merkit(peli), set())
         peli.kirjoita("BR_Tila", boss_rush)
         aseta_funktio(peli, "MotherBrainBody_function", "Function_MBBody_Phase3_DeathSequence_MoveToBackOfRoom")
