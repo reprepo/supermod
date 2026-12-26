@@ -1,6 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
 Päivitetty 26.12.2026. Tila: vaiheet 1–3 on tehty ja uudet huoneet, valikko, kello ja tulokset ovat pelissä. Seuraavaksi pelitesti ja tasapaino.
+Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
 
@@ -20,7 +21,7 @@ Päivitetty 26.12.2026. Tila: vaiheet 1–3 on tehty ja uudet huoneet, valikko, 
 3. Pomo voitetaan, ja ovi vie välihalliin.
 4. Välihalli antaa seuraavan pomon kyvyt. Se ei täytä energiaa eikä ammuksia. Kello on pysähdyksissä.
 5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
-6. Kuolema: Game Over ja takaisin alkuun. Kierrosta ei voi tallentaa eikä jatkaa.
+6. Kuolema: Game Over, ja kierros alkaa alusta. Kierrosta ei voi tallentaa eikä jatkaa.
 
 ### Pomot ja varusteet
 
@@ -67,13 +68,15 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 
 ### Valikko, kello ja tulokset
 
-- Valikko: OPTION MODE -ruudun rivi BOSS RUSH kirjoittaa `BR_Tila`n. Ruudun avaaminen nollaa sen aina.
+- Valikko: OPTION MODE -ruudun rivi BOSS RUSH kirjoittaa `BR_Tila`n. Ruudun avaaminen nollaa sen aina. Boss rushin voi aloittaa
+  myös tallennuspaikasta, jossa on jo peli, eikä tallennus muutu.
 - Kello laskee ruutuja pelin pääsilmukassa, kun `BR_KelloKay` = 1. Se seisoo tauolla ja huoneen vaihtuessa, kuten pelin oma aika.
 - HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä, myös tauolla.
 - `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
 - Boss rushissa Start avaa suoraan taukovalikon SAMUS-sivun. Karttaa ei ole, joten L ja R eivät tee mitään ja niiden painikkeet
   puuttuvat. Tavallisen pelin taukovalikko on ennallaan.
+- Game Over kertoo, monesko pomo oli vuorossa ja paljonko kello näytti. YES aloittaa kierroksen alusta, NO vie alkuruutuun.
 - Pomon aika on kellon kulku siitä, kun ovi hänen huoneeseensa aukeaa, siihen, kun kello pysähtyy hänen jälkeensä: yleensä
   poistumisovella, viimeisellä pomolla voittoon. Pomojen ajat laskevat ruudulleen yhteen kokonaisajan.
 - Tulokset piirretään BG3-kerrokselle laattariveille 6–19, sarakkeille 4–26: kokonaisaika, kymmenen pomon ajat ja PRESS START.
@@ -105,7 +108,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 | 1. Pohja (tehty) | Rakennusskripti, BPS ja automaattitesti snes9x-ytimellä | Tyhjä modi rakentuu ja peli käynnistyy testissä |
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
-| 4. Huoneet | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
+| 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
 | 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
@@ -122,4 +125,5 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## Avoimet kysymykset
 
-Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
+- Missä valmis BPS-patch jaetaan pelaajille? README sanoo toistaiseksi, ettei patchia ole vielä jaossa.
+- Varatankkien mukanaolo on oletus, jonka voi muuttaa.

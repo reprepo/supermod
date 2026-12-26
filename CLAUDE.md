@@ -42,17 +42,20 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 
 | Polku | Sisältö |
 |---|---|
+| `README.md` | Julkinen esittely ja käyttöohje pelaajalle |
 | `src/paa.asm` | Juuritiedosto: vain `incsrc`-rivit |
 | `src/muisti.asm` | Modin RAM-muuttujat, osien välinen rajapinta ja vapaan ROM-tilan jako. Kukin osa muokkaa vain omaa lohkoaan |
 | `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
-| `src/kulku.asm` | Kierroksen kulku: pomot, ovet, kyvyt, kuolema |
-| `src/valikko.asm` | Valikko, kello, tulosten näyttö |
+| `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
+| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `viesti.asm` (uudet kyvyt) |
+| `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta ja valo |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>`, jos se on olemassa |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
+| `testit/kierros.py`, `testit/huoneapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin |
 
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
   (`Enemy_health`). Testeissä nimet ovat alkuperäisessä muodossa: `peli.lue("Enemy.health")`.
@@ -115,6 +118,8 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Kuolemasta koko kierros alkaa alusta, eikä kierrosta voi tallentaa.
 - Kyvyt annetaan pomoittain, ja Plasma tulee Spazerin tilalle.
 - Ceres-aseman Ridley ja pakokohtaus puuttuvat.
+- Boss rushissa Mother Brainin sateenkaarisäde jättää yhden energian, hänen huoneensa Rinkat pudottavat ohjuksia, kun ne ovat
+  vähissä, Golden Torizon A+B+X+Y-huijaus ei toimi ja tauko avaa vain SAMUS-sivun.
 - V2:n (vaikeutetut pomot) ja V3:n asioita ei tuoda V1:een.
 
 ### Sudenkuopat
