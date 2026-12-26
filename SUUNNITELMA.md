@@ -90,6 +90,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - **asar 1.81:** disassembly rakentuu sillä tavulleen alkuperäiseksi. Versio 1.91 ei kokoa sitä.
 - **Kierroksen tila:** oma muuttujalohko RAMissa: tila päällä/pois, pomon numero ja kello.
 - **Pomon kuolema:** Kraid, Phantoon, Draygon, Crocomire ja Spore Spawn kirjoittavat voittolippunsa suoraan, muut yhteisen rutiinin kautta. Siksi modi lukee lippua (`SRAMMirror_Boss`) joka ruudulla, eikä jokaista pomoa tarvitse muuttaa.
+- **Draygonin kuolema:** alkuperäisessä pelissä Draygon ajelehtii loputtomasti pois, jos se kuolee vasemman reunan ulkopuolella, eikä
+  voittoa kirjata. Boss rushissa reunan ulkopuoli lasketaan reunaksi, joten kuolinkohtaus menee aina loppuun.
 - **Ovet:** ovien kohde vaihdetaan ajon aikana vain boss rush -tilassa. Tavallinen peli pysyy ennallaan samassa ROMissa.
 - **Aloitus:** uuden pelin latausrutiini (`GameState_6…`, pankki $82) ohjataan aloituskammioon.
 - **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
