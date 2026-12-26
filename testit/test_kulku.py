@@ -267,14 +267,16 @@ class Kierros(unittest.TestCase):
                 luukku = peli.osoite("LevelData") + 2 * (y * peli.lue("RoomWidthBlocks") + x)
                 peli.aja_kunnes(lambda: peli.lue(luukku) >> 12 == 0xC, 120)     # ovi sulkeutuu Samuksen perässä
                 peli.aja(20)
-                kiinni = peli.lue(luukku)
+                kiinni, kumahti = peli.lue(luukku), False
                 for _ in range(8):                          # hypystä voi ampua alas
                     peli.aja(12, "a")
                     peli.aja(4, *napit)
-                    peli.aja(4, *napit, "x")
-                    peli.aja(30, *napit)
+                    for ruutu in range(34):
+                        peli.aja(1, *napit, *(("x",) if ruutu < 4 else ()))
+                        kumahti |= 0x57 in peli.lue_tavut("APU_SoundQueueLib2", 16)
                 self.assertEqual(peli.lue("BR_Pomo"), numero)
                 self.assertEqual(peli.lue(luukku), kiinni)
+                self.assertTrue(kumahti, "lukittu ovi vastaa samalla äänellä kuin pelin omat")
 
     def test_kraidin_oikea_ovi_vie_halliin_ja_pois_kytketty_kyky_pysyy_poissa(self):
         peli = aloita_kierros(KRAID)
