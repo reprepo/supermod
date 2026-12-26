@@ -173,15 +173,36 @@ def kaada_crocomire(peli):
     peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > CROCOMIRE)
 
 
+def mother_brainin_toiseen_vaiheeseen(peli):
+    """Lasi rikki ja ensimmäinen vaihe loppuun."""
+    siirra(peli, 0xD0, 0x8B, askel=8)
+    peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
+    peli.kirjoita(peli.osoite("Enemy_health") + 0x40, 0)
+    odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
+
+
+def pakon_merkit(peli):
+    """Mitkä merkit Zebesin itsetuhosta näkyvät juuri nyt."""
+    vilkut = {peli.osoite("PaletteFXObjects_Tourian" + nimi) & 0xFFFF for nimi in (
+        "8_ShutterRedFlashing", "10_BackgroundRedFlashing", "20_GeneralLevelRedFlashing", "40_RedFlashingArkanoidBlocksRedOrbs")}
+    tekstit = {peli.osoite("Function_MBBody_Phase3_DeathSequence_" + nimi) & 0xFFFF for nimi in (
+        "SpawnTimeBombSetSubtitle", "TypeOutZebesEscapeText")}
+    varit = peli.osoite("PaletteFXObject_IDs")
+    merkit = {"teksti": peli.lue("MotherBrainBody_function") in tekstit,
+              "järistys": peli.lue("EarthquakeTimer") >= 0x8000,                    # ei lopu itsestään
+              "punainen vilkku": any(peli.lue(varit + k) in vilkut for k in range(0, 16, 2)),
+              "musiikki": peli.lue("MusicTrackIndex") == 7,
+              "kello": peli.lue("TimerStatus") != 0,
+              "tapahtuma": bool(peli.lue("SRAMMirror_Event") & 1 << 0x0E)}
+    return {nimi for nimi, nakyy in merkit.items() if nakyy}
+
+
 def mother_brainin_sateeseen(peli):
     """Lasi rikki ja toinen vaihe loppuun, kunnes sateenkaarisäde laukeaa.
 
     Sitä ennen Mother Brain voi arvonnasta riippuen vielä osua muilla hyökkäyksillä."""
     paan_kunto = peli.osoite("Enemy_health") + 0x40
-    siirra(peli, 0xD0, 0x8B, askel=8)
-    peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
-    peli.kirjoita(paan_kunto, 0)
-    odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
+    mother_brainin_toiseen_vaiheeseen(peli)
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1)
     peli.kirjoita("Energy", 1499)
