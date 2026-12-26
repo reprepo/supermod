@@ -110,7 +110,10 @@ def merkitse_puuttuviksi(peli, *kyvyt):
     peli.kirjoita("BR_PuuttuuEsineet", esineet)
     peli.kirjoita("BR_PuuttuuSateet", sateet)
     for nimi in KYVYT:
-        peli.kirjoita(nimi, peli.lue(nimi) & ~(esineet if nimi.endswith("Items") else sateet))
+        arvo = peli.lue(nimi) & ~(esineet if nimi.endswith("Items") else sateet)
+        if PLASMA in kyvyt and SPAZER not in kyvyt and nimi.endswith("Beams") and peli.lue("BR_Pomo") >= GOLDEN_TORIZO:
+            arvo |= KYKY[SPAZER][2]                                 # Plasma ei ole korvannut Spazeria
+        peli.kirjoita(nimi, arvo)
 
 
 def valitse(peli, mita):

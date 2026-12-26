@@ -23,6 +23,27 @@ def viesti(peli):
     return [rivi for rivi in (merkit[i:i + 32].strip() for i in range(0, len(merkit), 32)) if rivi]
 
 
+def ylita_happoaltaat(peli):
+    """Crocomiren huoneen lopusta vasemmalle ovelle: volttihyppy kapealta pylväältä seuraavalle, ei siirtoja."""
+    def kavele(x):
+        for _ in range(400):
+            ero = peli.lue("SamusXPosition") - x
+            if abs(ero) <= 2 and peli.lue("SamusYDirection") == 0:
+                peli.aja(8)
+                return
+            peli.aja(1, *(("vasen",) if ero > 2 else ("oikea",) if ero < -2 else ()))
+        raise AssertionError("pylvääseen ei osuttu: " + peli.tilanne())
+
+    for pylvas, seuraava in ((0x12F, 0xFC), (0xFB, 0xCC), (0xCB, 0x7C), (0x7B, 0)):
+        kavele(pylvas)
+        peli.aja(4, "vasen")
+        for ruutu in range(40):
+            if ruutu > 10 and peli.lue("SamusYDirection") == 0:
+                break
+            peli.aja(1, "a", *(("vasen",) if peli.lue("SamusXPosition") > seuraava else ()))
+    assert kulje(peli, "vasen"), peli.tilanne()
+
+
 class Ovella:
     """Samus seisoo voitetun Phantoonin huoneen oven edessä. Huone esittää vuorotellen jokaista pomoa: modi tunnistaa sen
     RoomPointerista, joten hallin saa auki minkä tahansa pomon jälkeen ilman uutta taistelua."""
@@ -144,9 +165,9 @@ class Arvonta(unittest.TestCase):
             peli.aja_pelitilaan(0x0F)
             peli.aja(10)
             sivut.append(peli.lue_tavut("EquipmentScreenBG1Tilemap", 0x800))
-        erot = [int.from_bytes(sivut[1][k:k + 2], "little") for k in range(0, 0x800, 2) if sivut[0][k:k + 2] != sivut[1][k:k + 2]]
-        self.assertGreater(len(erot), 4)
-        self.assertEqual(len(set(erot)), 1, "puuttuvan kyvyn rivillä on pelkkää tyhjää laattaa")
+        rivi = slice(0x275 * 2, 0x27E * 2)                     # Hi-Jumpin nimi
+        self.assertNotIn(0, sivut[0][rivi][::2], "nimi näkyy, kun kyky on")
+        self.assertEqual(sivut[1][rivi], bytes(18), "puuttuvan kyvyn rivi on tyhjä")
 
 
 class Valinta(unittest.TestCase):
@@ -233,17 +254,13 @@ class PahinTapaus(unittest.TestCase):
         peli = aloita_kierros(numero)
         merkitse_puuttuviksi(peli, *KAIKKI)
         self.assertTrue(kulje(peli, "oikea"))
-        kaada(peli, numero)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero, KAIKKI))
+        kaada(peli, numero)
         peli.aja(200)
-        if numero == CROCOMIRE:                                # pitkiä hyppyjä happoaltaiden yli, ei siirtoa ovelle
-            for ruutu in range(3000):
-                if peli.lue("GameState") != 8:
-                    break
-                peli.kirjoita("Energy", 1499)
-                peli.aja(1, "vasen", *(("x",) if ruutu % 8 < 4 else ()), *(("a",) if ruutu % 200 < 133 else ()))
-            self.assertNotEqual(peli.lue("GameState"), 8, peli.tilanne())
-            peli.aja_pelitilaan(8)
+        if numero == CROCOMIRE:
+            energia = peli.lue("Energy")
+            ylita_happoaltaat(peli)
+            self.assertEqual(peli.lue("Energy"), energia, "Samus ei käy hapossa")
         else:
             self.assertTrue(poistu(peli, numero), peli.tilanne())
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos" if numero == MOTHER_BRAIN else "Huone_Halli"))
