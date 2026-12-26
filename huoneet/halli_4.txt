@@ -43,6 +43,6 @@ ARRRRRRRARRRRRRRARRRRRRRARRRRRRR
 19 11 sailio_rikki
 9 11 juuri_lattia
 13 11 juuri_lattia
-22 11 oksat
+24 11 oksat
 15 5 juuri_katto
 29 5 juuri_katto

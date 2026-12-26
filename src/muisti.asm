@@ -41,6 +41,7 @@ Huone_ValoNyt    = $7FFD00  ; paletissa oleva kirkkaus, 0-16
 Huone_Laskuri    = $7FFD02  ; valon ajastin
 Huone_ValoTaulu  = $7FFD20  ; 32 sanaa: värikomponentti -> himmennetty
 Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 väriä
+Huone_NimiRivi   = $7FFDC0  ; valintajalustojen nimet, 32 laattaa
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
