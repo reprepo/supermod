@@ -6,8 +6,6 @@
 ; Sisäiset numerot 0-4 ovat samat kuin alkuperäisessä, koska peli käyttää niitä
 ; muuallakin; BOSS RUSH on numero 5, ja nuolten järjestys tulee taulukoista.
 
-!Valinta_BossRush = 5
-
 org GameOptionsMenu_1_LoadingOptionsMenu+$AA    ; $82ECBB: LDX #$07FE ennen kartan kopiointia
     JSR BR_MuokkaaValikko
 
@@ -210,13 +208,13 @@ org GameOverMenu_Index1_Initialise+$8F          ; $819233: STZ.W Enemy.instList 
     NOP
     NOP
 
-; Numeroiden tyyliin piirretyt merkit, joita pelin fontissa ei ole
 ; Tuloksissa Start vie alkuun, ei taukovalikkoon.
 org PauseCheck+$12                              ; $90EA57: LDA.W AreaIndex : CMP.W #$0006
     JSL BR_OnkoTaukoKielletty
     NOP
     NOP
 
+; Numeroiden tyyliin piirretyt merkit, joita pelin fontissa ei ole
 org Tiles_Standard_BG3+(!Laatta_Kaksoispiste*$10)
     db $FF,$FF,$FF,$C7,$EF,$D7,$FF,$C7,$EF,$D7,$FF,$C7,$FF,$FF,$FF,$FF
 org Tiles_Standard_BG3+(!Laatta_Piste*$10)
