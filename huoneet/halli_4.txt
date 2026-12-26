@@ -10,7 +10,7 @@ _ 154|155h|164|165|155|154h kiintea
 b 14C|14Ch|13B|13Bh|16C|16Ch kiintea
 
 # Irronneet paneelit: kulmat ( ) { }, reunat < > ^ ~, sisus on mustaa
-; 81
+; 80
 ( 2F7
 ^ 2BC
 ) 2F5

@@ -13,7 +13,7 @@ m 3AF kiintea
 M 3AFh kiintea
 L 38F kiintea
 # Tausta: tummansininen kuviotiili
-, 81
+, 80
 x 31E|31F
 y 33E|33F
 | 344
