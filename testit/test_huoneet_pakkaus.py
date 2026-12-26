@@ -1,0 +1,135 @@
+"""Huonepakkaaja ja tekstikartat ilman peliä."""
+import random
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tyokalut"))
+import huoneet  # noqa: E402
+import rakenna  # noqa: E402
+from huoneet_kuva import lue, tiedostokohta  # noqa: E402
+from huoneet_pakkaus import pakkaa, pura  # noqa: E402
+
+
+class Pakkaus(unittest.TestCase):
+    def tarkista(self, data):
+        pakattu = pakkaa(data)
+        purettu, luettu = pura(pakattu)
+        self.assertEqual(purettu, bytes(data))
+        self.assertEqual(luettu, len(pakattu))
+        return pakattu
+
+    def test_jokainen_komento(self):
+        sekalaista = bytes(random.Random(1).randrange(256) for _ in range(300))
+        self.tarkista(b"")
+        self.tarkista(b"\x05")
+        self.assertLessEqual(len(self.tarkista(b"\x07" * 1024)), 4)
+        self.assertLessEqual(len(self.tarkista(b"\x07" * 1025)), 6)
+        self.assertLessEqual(len(self.tarkista(b"\x12\x34" * 300)), 5)
+        self.assertLessEqual(len(self.tarkista(bytes(range(200)))), 4)
+        self.assertLess(len(self.tarkista(sekalaista * 2)), 320)             # kopio yli 255 tavun takaa
+        self.assertLess(len(self.tarkista(sekalaista[:100] * 2)), 120)       # kopio läheltä
+
+    def test_satunnainen_data(self):
+        arpa = random.Random(2)
+        for _ in range(60):
+            kirjaimet = arpa.choice((2, 5, 256))
+            self.tarkista(bytes(arpa.randrange(kirjaimet) for _ in range(arpa.randrange(1, 2500))))
+
+    def test_pelin_omat_kentat(self):
+        rom = rakenna.ALKUP_ROM.read_bytes()
+        rakenna.GENEROITU.mkdir(parents=True, exist_ok=True)
+        rakenna.tee_alkuperaiset_nimet()
+        symbolit = rakenna.lue_symbolit(rakenna.ALKUP_SYM)
+        tilat = sorted({o for n, o in symbolit.items() if n.startswith("RoomState_") and n.endswith("levelData")})[::25]
+        self.assertGreater(len(tilat), 5)
+        for tila in tilat:
+            purettu, luettu = pura(rom, tiedostokohta(lue(rom, tila, 3)))
+            self.assertLessEqual(len(self.tarkista(purettu)), luettu)
+
+
+KARTTA = """merkisto _merkit.txt
+koko 1 1
+laatasto 4
+ovi oikea 6 1
+
+[kartta]
+{etuala}
+
+[leimaukset]
+2 3 pari
+5 3 pari h
+"""
+MERKIT = """[merkit]
+. FF
+X 121|122 kiintea
+/ 1A6hv rinne 12
+
+[leimat]
+pari:
+/ 10/kiintea
+. 11/rinne/05
+"""
+
+
+class Kartat(unittest.TestCase):
+    def setUp(self):
+        self._kansio = tempfile.TemporaryDirectory()
+        self.addCleanup(self._kansio.cleanup)
+        self.kansio = Path(self._kansio.name)
+
+    def lue(self, teksti, merkit=MERKIT):
+        (self.kansio / "_merkit.txt").write_text(merkit, encoding="utf-8")
+        (self.kansio / "koe.txt").write_text(teksti, encoding="utf-8")
+        return huoneet.lue_kartta(self.kansio / "koe.txt")
+
+    def kartta(self, rivit=None):
+        rivit = rivit or ["X" * 16] * 2 + ["." * 16] * 11 + ["X" * 16] * 3
+        return self.lue(KARTTA.format(etuala="\n".join(rivit)), MERKIT.replace("/ 10/", ". 10/"))
+
+    def test_laatat_vuorottelevat_ja_leimat_peilautuvat(self):
+        kartta = self.kartta()
+        self.assertEqual([s for s, _ in kartta.etuala[0][:4]], [0x8121, 0x8122, 0x8121, 0x8122])
+        self.assertEqual(kartta.etuala[3][3], (0x8010, 0))
+        self.assertEqual(kartta.etuala[4][3], (0x1011, 0x05))
+        self.assertEqual(kartta.etuala[3][5], (0x8410, 0))
+        self.assertEqual(kartta.etuala[4][5], (0x1411, 0x45))     # rinteen BTS peilautuu laatan mukana
+
+    def test_ovi(self):
+        kartta = self.kartta()
+        self.assertEqual([r[15] for r in kartta.etuala[6:10]],
+                         [(0x9040, 1), (0x9060, 1), (0x9860, 1), (0x9840, 1)])
+        self.assertEqual([r[14] for r in kartta.etuala[6:10]],
+                         [(0xC00C, 0x40), (0xD02C, 0xFF), (0xD82C, 0xFE), (0xD80C, 0xFD)])
+
+    def test_data(self):
+        kartta = self.kartta()
+        data = kartta.data()
+        self.assertEqual(len(data), 2 + 256 * 3)
+        self.assertEqual(data[:4], b"\x00\x02\x21\x81")
+
+    def test_pohja_ja_oma_merkki_korvaavat(self):
+        self.kartta()
+        (self.kansio / "toinen.txt").write_text("pohja koe.txt\nlaatasto 5\n[merkit]\nX 130 kiintea\n", encoding="utf-8")
+        toinen = huoneet.lue_kartta(self.kansio / "toinen.txt")
+        self.assertEqual((toinen.laatasto, toinen.etuala[0][0][0]), (5, 0x8130))
+
+    def test_virheista_kerrotaan_rivi(self):
+        hyva = ["X" * 16] * 2 + ["." * 16] * 11 + ["X" * 16] * 3
+        for rivit, viesti in (
+            (hyva[:-1], "15 riviä"),
+            (hyva[:-1] + ["X" * 15], "15 merkkiä"),
+            (hyva[:-1] + ["X" * 15 + "?"], "koe.txt:22: merkkiä '\\?'"),
+        ):
+            with self.subTest(viesti), self.assertRaisesRegex(huoneet.Karttavirhe, viesti):
+                self.kartta(rivit)
+
+    def test_repon_kartat_kaantyvat(self):
+        nimet = [k.nimi for k in huoneet.kartat(huoneet.KARTAT)]
+        self.assertEqual(nimet, ["aloitus", "halli_1", "halli_2", "halli_3", "halli_4", "kaytava", "tulos"])
+
+
+if __name__ == "__main__":
+    unittest.main()

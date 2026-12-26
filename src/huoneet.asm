@@ -18,6 +18,8 @@
 !Huone_AlkuSamusX = $0010       ; ruudun keskeltä
 
 !Valo_Taysi = 16
+!Tulos_Musiikki = $0C          ; Craterian teema: ladataan oven aikana, soitetaan vasta, kun valo palaa
+!Tulos_Kappale = 5
 !Valo_Koko = $0060              ; paletit 4-6 tavuina
 !Valo_Siirto = $0080            ; paletin 4 kohta palettimuistissa
 !EiVihollisia = EnemyPopulations_CrateriaMap
@@ -73,7 +75,7 @@ org !ROM_Huoneet_8F_Alku
 Huone_Aloitus:
     %HuoneenOtsikko(Aloitus, aloitus, $F0, $02, Ovet_Aloitus)
     dw Use_StatePointer_inX
-    %HuoneenTila(aloitus, $24, 3, MainASM_Aloitus, PLM_EiMitaan, SetupASM_Aloitus)
+    %HuoneenTila(aloitus, $00, 0, $0000, PLM_EiMitaan, SetupASM_Aloitus)
 
 Huone_Halli:
     %HuoneenOtsikko(Halli, halli_1, $F1, $04, Ovet_Halli)
@@ -81,11 +83,11 @@ Huone_Halli:
 Tila_Halli_1:
     %HuoneenTila(halli_1, $30, 6, $0000, PLM_VasenOviKiinni, SetupASM_Halli)
 Tila_Halli_2:
-    %HuoneenTila(halli_2, $30, 5, MainASM_Halli_Valkynta, PLM_VasenOviKiinni, SetupASM_Halli)
+    %HuoneenTila(halli_2, $30, 6, MainASM_Halli_Valkynta, PLM_VasenOviKiinni, SetupASM_Halli)
 Tila_Halli_3:
-    %HuoneenTila(halli_3, $30, 3, $0000, PLM_VasenOviKiinni, SetupASM_Halli)
+    %HuoneenTila(halli_3, $30, 5, $0000, PLM_VasenOviKiinni, SetupASM_Halli)
 Tila_Halli_4:
-    %HuoneenTila(halli_4, $00, 0, MainASM_Halli_Hengitys, PLM_VasenOviKiinni, SetupASM_HalliHiljaa)
+    %HuoneenTila(halli_4, $00, 0, $0000, PLM_VasenOviKiinni, SetupASM_HalliHiljaa)
 
 Huone_Kaytava:
     %HuoneenOtsikko(Kaytava, kaytava, $F2, $07, Ovet_Kaytava)
@@ -95,7 +97,7 @@ Huone_Kaytava:
 Huone_Tulos:
     %HuoneenOtsikko(Tulos, tulos, $F3, $0C, Ovet_Tulos)
     dw Use_StatePointer_inX
-    %HuoneenTila(tulos, $0C, 5, MainASM_Tulos, PLM_VasenOviKiinni, SetupASM_Tulos)
+    %HuoneenTila(tulos, !Tulos_Musiikki, 0, MainASM_Tulos, PLM_VasenOviKiinni, SetupASM_Tulos)
 
 ; Ovilistat: järjestys on kartan ovi-rivien ovinumero.
 Ovet_Aloitus:
@@ -123,7 +125,8 @@ TilanValinta_Halli:
     dw Tila_Halli_1, Tila_Halli_2, Tila_Halli_3, Tila_Halli_4
 
 SetupASM_Aloitus:
-    LDA.W #7
+    JSR HiljennaMusiikki
+    LDA.W #5
     BRA AsetaValo
 
 SetupASM_HalliHiljaa:
@@ -134,11 +137,12 @@ SetupASM_Halli:
 
 SetupASM_Kaytava:
     JSR HiljennaMusiikki
-    LDA.W #14
+    LDA.W #10
     BRA AsetaValo
 
 SetupASM_Tulos:
-    LDA.W #2
+    JSR HiljennaMusiikki
+    LDA.W #4
 AsetaValo:
     JSL Huone_AlustaValo
     RTS
@@ -148,16 +152,8 @@ HiljennaMusiikki:
     JSL QueueMusicDataOrTrack_8FrameDelay
     RTS
 
-MainASM_Aloitus:
-    JSL Huone_Valo_Aloitus
-    RTS
-
 MainASM_Halli_Valkynta:
     JSL Huone_Valo_Valkynta
-    RTS
-
-MainASM_Halli_Hengitys:
-    JSL Huone_Valo_Hengitys
     RTS
 
 MainASM_Kaytava:
@@ -203,7 +199,7 @@ Huone_HallinValo:
     RTL
 
   .valot:                       ; voitot 0-9
-    db 16, 16,15, 14,12, 16,14,12, 11,8
+    db 16, 16,14, 13,11, 15,13,11, 11,8
 
 ; Ottaa laataston värit talteen ja asettaa huoneen alkukirkkauden A (0-16) ennen häivytystä.
 Huone_AlustaValo:
@@ -293,42 +289,19 @@ Huone_HimmennaVari:
     PLX
     RTS
 
-; Kasvattaa huoneen ruutulaskuria ja palauttaa sen A:ssa.
-Huone_Laske:
-    LDA.L Huone_Laskuri
-    INC
-    STA.L Huone_Laskuri
-    RTS
-
-; Aloituskammio: patsaan valo lepattaa hitaasti.
-Huone_Valo_Aloitus:
-    JSR Huone_Laske
-    LSR #4
-    AND.W #$0007
-    TAX
-    LDA.L .portaat,X
-    AND.W #$00FF
-    JSR Huone_AsetaKirkkaus
-    RTL
-
-  .portaat:
-    db 7,7,8,8,7,7,6,6
-
-; Halli, voitot 3-4: virta pätkii noin neljän sekunnin välein, 3 voitolla puolet harvemmin.
+; Halli 4 voitolla: virta pätkii noin neljän sekunnin välein, juuri ennen kuin se katkeaa. 3 voitolla valo on tasainen.
+; Enintään kaksi himmennystä peräkkäin: nopeampi välkyntä olisi vaarallista valoherkille.
 Huone_Valo_Valkynta:
-    JSR Huone_Laske
-    STA.B DP_Temp12
     LDA.L !Huone_Voitot
     CMP.W #4
-    LDA.B DP_Temp12
-    BCS .tihea
-    AND.W #$01FF
-    BRA +
-  .tihea:
+    BNE .tasainen
+    LDA.L Huone_Laskuri
+    INC
     AND.W #$00FF
-+   SEC
+    STA.L Huone_Laskuri
+    SEC
     SBC.W #$00C0
-    CMP.W #$0020
+    CMP.W #18
     BCS .tasainen
     LSR
     TAX
@@ -342,29 +315,11 @@ Huone_Valo_Valkynta:
     RTL
 
   .katkot:                      ; kirkkaus kahden ruudun välein
-    db 8,5,5,10,12,12,12,12,12,9,4,3,3,5,8,11
+    db 7,7,7, 11,11,11,11, 8,8
 
-; Halli, voitot 8-9: valo nousee ja laskee hitaasti kuin huone hengittäisi.
-Huone_Valo_Hengitys:
-    JSR Huone_Laske
-    LSR #4
-    AND.W #$000F
-    TAX
-    LDA.L .portaat,X
-    AND.W #$00FF
-    STA.B DP_Temp12
-    JSL Huone_HallinValo
-    SEC
-    SBC.B DP_Temp12
-    JSR Huone_AsetaKirkkaus
-    RTL
-
-  .portaat:
-    db 0,0,0,1,1,2,3,3,4,4,4,3,3,2,1,1
-
-; Viimeinen käytävä: valo sammuu Samuksen edetessä, porras joka neljännesruudulla.
+; Viimeinen käytävä: valo sammuu kameran edetessä, 10 -> 7 -> 5 -> 3.
 Huone_Valo_Kaytava:
-    LDA.W SamusXPosition
+    LDA.W Layer1XPosition
     ASL
     ASL
     XBA
@@ -375,22 +330,33 @@ Huone_Valo_Kaytava:
     JSR Huone_AsetaKirkkaus
     RTL
 
-  .portaat:
-    db 14,14,13,12, 11,10,9,8, 7,6,5,4, 3,3,2,2
+  .portaat:                     ; kameran x 64 pikselin välein, enintään 768
+    db 10,9,8,8, 7,7,6,6, 5,5,4,4, 3,3,3,3
 
-; Tuloshuone: valo palaa hitaasti sekunnin pimeyden jälkeen ja jää päälle.
+; Tuloshuone: kun Samus on huoneen keskellä, valo palaa kahdessa sekunnissa ja jää päälle. Huone_ValoNyt = 16 kertoo,
+; että tulokset saa näyttää.
 Huone_Valo_Tulos:
     LDA.L Huone_ValoNyt
     CMP.W #!Valo_Taysi
     BCS .valmis
-    JSR Huone_Laske
-    SEC
-    SBC.W #60
+    LDA.L Huone_Laskuri
+    BNE .nousee
+    LDA.W SamusXPosition
+    CMP.W #$0070
     BCC .valmis
-    LSR #3
-    CLC
-    ADC.W #2
+    LDA.W #!Tulos_Kappale
+    JSL QueueMusicDataOrTrack_8FrameDelay
+    LDA.W #$0000
+  .nousee:
+    INC
+    CMP.W #10
+    BCC .odota
+    LDA.L Huone_ValoNyt
+    INC
     JSR Huone_AsetaKirkkaus
+    LDA.W #1
+  .odota:
+    STA.L Huone_Laskuri
   .valmis:
     RTL
 warnpc !ROM_Huoneet_B8_Loppu+1

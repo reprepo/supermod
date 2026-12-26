@@ -33,6 +33,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 - Kaikki testit: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit`
 - Kuvakaappaus: `/home/reino/dev/supermod/tools/venv/bin/python testit/ajuri.py <kuva.png> --missa peli --ruutuja 300`
   (`--missa`: `alku`, `valikko`, `asetukset` tai `peli`). Muut tilanteet: oma skripti luokalla `Peli`, ohje `testit/ajuri.py`:n alussa.
+- Kuvat kaikista uusista huoneista ja hallin vaiheista: `/home/reino/dev/supermod/tools/venv/bin/python testit/huoneapu.py <kansio>`
 - ROMin tarkistus: `sha1sum "/home/reino/dev/supermod/ROM/Super Metroid (Japan, USA) (En,Ja).sfc"`
   → `da957f0d63d14cb441d215462904c4fa8519c613`
 - Pelaaminen: `"/home/reino/dev/supermod/Emulator core/snes9x" <rakennettu.sfc>`
@@ -46,7 +47,9 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
 | `src/kulku.asm` | Kierroksen kulku: pomot, ovet, kyvyt, kuolema |
 | `src/valikko.asm` | Valikko, kello, tulosten näyttö |
-| `src/huoneet.asm` | Uudet huoneet |
+| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta ja valo |
+| `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
+| `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>`, jos se on olemassa |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
 

@@ -20,7 +20,7 @@ BR_Valmis    = $7FFB06  ; 1 = kierros voitettu, tulokset saa näyttää. Kirjoit
 
 ; Huoneet: $7FFD00-FDFF
 Huone_ValoNyt    = $7FFD00  ; paletissa oleva kirkkaus, 0-16
-Huone_Laskuri    = $7FFD02  ; ruutuja huoneessa
+Huone_Laskuri    = $7FFD02  ; valon ajastin
 Huone_ValoTaulu  = $7FFD20  ; 32 sanaa: värikomponentti -> himmennetty
 Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 väriä
 

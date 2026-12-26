@@ -4,18 +4,25 @@ koko 1 1
 laatasto 2
 ovi vasen 6 0
 
+[merkit]
+# Näyttötaulun ohut kehys (ilmaa)
+H 37F
+V 37E
+N 35D
+n 37D
+
 [kartta]
 0000000000000000
 0000000000000000
 K--K--K--K--K--K
-I..............I
-i..............i
-KK.............K
-...............S
-...............i
-...............i
-...............S
-KKK............K
+IV............VI
+iV............Vi
+KK............VK
+..............VS
+..............Vi
+..............Vi
+..............VS
+KKKHHHHHHHHHHHnK
 II.............I
 KKK........KKKKI
 ________________
@@ -26,13 +33,13 @@ ________________
 ,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,
 xyxyxyxyxyxyxyxy
-yxyxyxyxyxyxyxyx
-xyxyxyxyxyxyxyxy
-yxyxyxyxyxyxyxyx
-xyxyxyxyxyxyxyxy
-yxyxyxyxyxyxyxyx
-xyxyxyxyxyxyxyxy
-yxyxyxyxyxyxyxyx
+yx,,,,,,,,,,,,yx
+xy,,,,,,,,,,,,xy
+yx,,,,,,,,,,,,yx
+xy,,,,,,,,,,,,xy
+yx,,,,,,,,,,,,yx
+xy,,,,,,,,,,,,xy
+yx,,,,,,,,,,,,yx
 xyxyxyxyxyxyxyxy
 yxyxyxyxyxyxyxyx
 xyxyxyxyxyxyxyxy
