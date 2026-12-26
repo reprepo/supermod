@@ -7,11 +7,11 @@ import sys
 from pathlib import Path
 
 from ajuri import Peli
-from kierros import samus_ohjattavissa
+from kierros import mene_ovesta, samus_ohjattavissa
 
 import huoneet  # noqa: F401  (ajuri lisää tyokalut-kansion polkuun)
 
-PELAAMINEN, OVISIIRTYMA = 8, 9
+PELAAMINEN = 8
 OVI_X, OVI_Y = 0x30, 0x8B           # samat kuin !Huone_OviX ja !Huone_OviY
 ALKU_X, ALKU_Y = 0x90, 0xBB         # !Huone_AlkuSamusX ruudun keskeltä ja !Huone_AlkuSamusY
 RAM_OVI = 0x7E1E80                  # pankin $83 alku peilaa RAMia, joten ovi voi olla täällä
@@ -25,21 +25,15 @@ class HuonePeli(Peli):
         self.alkuun(samus_ohjattavissa)
         self._lahto = self.tallenna()
 
-    def huone(self):
-        return self.lue("RoomPointer")
-
     def on_huoneessa(self, nimi):
-        return self.huone() == self.osoite(nimi) & 0xFFFF and self.lue("GameState") == PELAAMINEN
+        return self.lue("RoomPointer") == self.osoite(nimi) & 0xFFFF and self.lue("GameState") == PELAAMINEN
 
-    def mene(self, ovi, voitot=0, x=OVI_X, y=OVI_Y):
+    def mene(self, ovi, voitot=0, x=OVI_X, y=OVI_Y, ram_ovi=b""):
         """Menee ovesta (nimi tai osoite) ja asettaa Samuksen huoneen sisälle."""
         self.lataa(self._lahto)
+        self.kirjoita_tavut(RAM_OVI, ram_ovi)
         self.kirjoita("BR_Pomo", voitot)
-        self.kirjoita("DoorPointer", self.osoite(ovi) & 0xFFFF)
-        self.kirjoita("DoorTransitionFunction", self.osoite("DoorTransitionFunction_HandleElevator") & 0xFFFF)
-        self.kirjoita("GameState", OVISIIRTYMA)
-        self.aja(5)
-        self.aja_pelitilaan(PELAAMINEN, enintaan=900)
+        mene_ovesta(self, ovi)
         # Lähtöpaikka ei ole oikea ovi, joten Samus jäisi huoneen ulkopuolelle.
         self.kirjoita("SamusXPosition", x)
         self.kirjoita("SamusYPosition", y)
@@ -48,18 +42,10 @@ class HuonePeli(Peli):
     def mene_aloitukseen(self):
         """Aloituskammioon ei vie yksikään ovi, joten ovi tehdään RAMiin."""
         kohde = self.osoite("Huone_Aloitus") & 0xFFFF
-        self.lataa(self._lahto)
-        ovi = struct.pack("<H6BHH", kohde, 0, 0, 0, 0, 0, 0, 0x8000, 0)
-        self._lahto, vanha = self._ovi_ramiin(ovi), self._lahto
-        self.mene(RAM_OVI, 0, ALKU_X, ALKU_Y)
-        self._lahto = vanha
-
-    def _ovi_ramiin(self, ovi):
-        self.kirjoita_tavut(RAM_OVI, ovi)
-        return self.tallenna()
+        self.mene(RAM_OVI, 0, ALKU_X, ALKU_Y, struct.pack("<H6BHH", kohde, 0, 0, 0, 0, 0, 0, 0x8000, 0))
 
     def kulje_oikealle(self, huone, enintaan=2400):
-        """Kävelee, hyppii ja ampuu oikealle, kunnes Samus on annetussa huoneessa. Palauttaa kuluneet ruudut."""
+        """Kävelee, hyppii ja ampuu oikealle, kunnes Samus on annetussa huoneessa."""
         alku = self.ruutu
         while not self.on_huoneessa(huone):
             if self.ruutu - alku > enintaan:
@@ -68,7 +54,6 @@ class HuonePeli(Peli):
             self.aja(6, "oikea")
             self.aja(14, "oikea", "a")
             self.aja(6, "oikea")
-        return self.ruutu - alku
 
     def kavele_oikealle(self, x, enintaan=900):
         """Kävelee (ei hypi) oikealle, kunnes Samuksen x on vähintään annettu."""

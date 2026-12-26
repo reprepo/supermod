@@ -1,13 +1,13 @@
 """Boss rushin valinta valikosta, kello, tallennuksen esto ja tulosten näyttö."""
 import unittest
 
-from ajuri import MUISTI_SRAM, Peli
-from kierros import aloita_kierros, huone, kello, kierros_valikosta, kokonaisaika, pomoajat, valikkoon
+from ajuri import Peli
+from kierros import aloita_kierros, huone, kello, kierros_valikosta, kokonaisaika, pomoajat
 
 
 def asetusvalikko():
     peli = Peli()
-    valikkoon(peli)
+    peli.asetusvalikkoon()
     peli.aja(8)
     return peli
 
@@ -193,10 +193,10 @@ class Tallennus(unittest.TestCase):
             peli = Peli()
             peli.alkuun(Peli.aloita_peli)
             peli.kirjoita("BR_Tila", boss_rush_paalla)
-            ennen = bytes(peli._muistit[MUISTI_SRAM])
+            ennen = peli.sram()
             peli.kirjoita("GameState", 0x21)        # siirtymä Ceresistä: kuva pimenee ja peli tallennetaan
             peli.aja_pelitilaan(0x22)
-            self.assertEqual(bytes(peli._muistit[MUISTI_SRAM]) == ennen, bool(boss_rush_paalla))
+            self.assertEqual(peli.sram() == ennen, bool(boss_rush_paalla))
 
 
 class GameOver(unittest.TestCase):
