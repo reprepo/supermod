@@ -117,7 +117,7 @@ class Pomot(unittest.TestCase):
         for nimi in ("SuperMissiles", "PowerBombs"):
             with self.subTest(ase=nimi):
                 self.assertEqual(peli.lue("Max" + nimi), nyt[nimi])
-                if ennen[nimi]:                                # pomon pudotuksista voi tulla muutama lisää
+                if ennen[nimi]:                                # taistelun pudotuksista voi tulla muutama lisää
                     self.assertIn(peli.lue(nimi), range(KULUTETTU[nimi], ASEITA))
                 else:
                     self.assertEqual(peli.lue(nimi), nyt[nimi])
@@ -143,32 +143,6 @@ class Kierros(unittest.TestCase):
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
         self.assertEqual(hudin_aseet(peli), {"SuperMissiles": False, "PowerBombs": False})
         self.assertEqual(valittavat(peli), [1, 0])
-
-    def test_pudotuksista_ei_saa_asetta_jota_ei_ole(self):
-        """Spore Spawn pudottaa paljon tavaraa. Kun superohjukset on saatu, niitä putoaa siitäkin."""
-        SUPEROHJUS, POWER_BOMB = 5, 3
-        peli = aloita_kierros(SPORE_SPAWN)
-        self.assertTrue(kulje(peli, "oikea"))
-        alku = peli.tallenna()
-        pudotus = huone(peli, "EnemyProjectile_EnemyDeathPickup")
-        nahdyt = {}
-        for maksimi in (0, ASEITA):
-            peli.lataa(alku)
-            peli.kirjoita("MaxSuperMissiles", maksimi)
-            peli.kirjoita("MaxPowerBombs", maksimi)
-            kaada(peli, SPORE_SPAWN)
-            nahdyt[maksimi] = set()
-            for _ in range(400):
-                peli.kirjoita("Energy", 1000)
-                peli.kirjoita("Missiles", 100)
-                peli.aja(1)
-                nahdyt[maksimi] |= {peli.lue(peli.osoite("EnemyProjectile_Var0") + i) // 2 for i in range(0, 36, 2)
-                                    if peli.lue(peli.osoite("EnemyProjectile_ID") + i) == pudotus}
-            if not maksimi:
-                self.assertEqual((peli.lue("SuperMissiles"), peli.lue("PowerBombs")), (0, 0))
-        self.assertTrue(nahdyt[0], "jotain putoaa")
-        self.assertFalse(nahdyt[0] & {SUPEROHJUS, POWER_BOMB}, nahdyt)
-        self.assertTrue(nahdyt[ASEITA] & {SUPEROHJUS, POWER_BOMB}, nahdyt)
 
     def test_viesti_kertoo_uudet_kyvyt_kerran(self):
         odotetut = (["MORPHING BALL", "BOMB"], ["CHARGE BEAM"], ["HI-JUMP BOOTS", "SPAZER", "SUPER MISSILE"],

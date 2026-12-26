@@ -10,8 +10,8 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
-- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain pomojen
-  tavallisista pudotuksista ja hallin valinnasta.
+- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain taistelun
+  aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja hallin valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
 - Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
   tai yhden puuttuvan kyvyn. Ensimmäisessä hallissa ammuksia saa 100 ohjusta, koska superohjukset tulevat Kraidiin joka
   tapauksessa täytenä. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
@@ -164,7 +164,7 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## Riskit
 
-- **Tasapaino:** energiaa ja ammuksia saa vain pudotuksista ja hallin valinnasta, ja osa kyvyistä puuttuu satunnaisesti. Kymmenen
+- **Tasapaino:** energiaa ja ammuksia saa vain taistelun aikaisista pudotuksista ja hallin valinnasta, ja osa kyvyistä puuttuu satunnaisesti. Kymmenen
   pomon kierros voi siis olla liian vaikea tai liian helppo. Selviää vain pelaamalla.
 
 ## V2: vaikeutetut pomot

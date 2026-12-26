@@ -18,7 +18,8 @@ Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eik�
   kolmesta: energiaa (750), ammuksia (50 ohjusta ja 25 superohjusta, ennen Kraidia 100 ohjusta) tai puuttuvan kyvyn. Jokaisen
   pomon voi voittaa ilman niitä.
 - **Energia ja ammukset eivät täyty pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
-  kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä pomotaisteluissa putoaa, ja hallin valinnasta.
+  kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä taistelun aikana putoaa esimerkiksi ammutuista
+  liekeistä, ja hallin valinnasta. Kuollut pomo ei pudota mitään.
 - **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
 - **Uusia huoneita:** aloituskammio, pomojen välinen halli, joka pimenee ja rapistuu voittojen myötä, käytävä ennen Mother Brainia
   ja tuloshuone.
