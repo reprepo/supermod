@@ -47,7 +47,7 @@ BR_AlustaKierros:
     DEX
     DEX
     BPL .esineet
-    LDA.W #$4000            ; Spore Spawnin huoneen vihreä ovi ($2E) on sininen: superohjukset voivat olla lopussa
+    LDA.W #$4000            ; Spore Spawnin huoneen vihreä ovi ($2E) on sininen: superohjuksia ei vielä ole
     STA.L SRAMMirror_Doors+4
     LDA.W #$0000
     LDX.W #$06FE
@@ -81,11 +81,12 @@ BR_AlustaKierros:
     LDA.W #230
     STA.W Missiles
     STA.W MaxMissiles
-    LDA.W #50
-    STA.W SuperMissiles
-    STA.W MaxSuperMissiles
-    STA.W PowerBombs
-    STA.W MaxPowerBombs
+    STZ.W SuperMissiles     ; nämä antaa BR_AnnaAseet myöhemmin
+    STZ.W MaxSuperMissiles
+    STZ.W PowerBombs
+    STZ.W MaxPowerBombs
+    STZ.W SelectedHUDItem
+    STZ.W AutoCancelHUDItemIndex
     JSL BR_NollaaKello
     JSL BR_AnnaKyvyt
     LDA.W #$0005            ; ei Ceresiä eikä laskeutumista
@@ -95,7 +96,7 @@ BR_AlustaKierros:
     RTL
 
 
-; Antaa vuorossa olevan pomon kyvyt. Pelaajan pois kytkemät kyvyt pysyvät pois, uudet kytketään päälle.
+; Antaa vuorossa olevan pomon kyvyt ja aseet. Pelaajan pois kytkemät kyvyt pysyvät pois, uudet kytketään päälle.
 BR_AnnaKyvyt:
     LDA.L BR_Pomo
     ASL
@@ -127,7 +128,30 @@ BR_AnnaKyvyt:
     BIT.W #!XRay
     BEQ .eiXRayta
     JSL AddXrayToHUDTilemap
-  .eiXRayta:
+  .eiXRayta:                ; jatkuu suoraan aseisiin
+
+; Antaa vuorossa olevaan pomoon mennessä saadut aseet. Uusi ase tulee kerran täytenä: maksimi kertoo, onko se jo saatu.
+BR_AnnaAseet:
+    LDA.L BR_Pomo
+    CMP.W #!BR_SuperohjuksetPomo
+    BCC .eiSuperohjuksia
+    LDA.W MaxSuperMissiles
+    BNE .eiSuperohjuksia
+    LDA.W #!BR_AseitaTaynna
+    STA.W SuperMissiles
+    STA.W MaxSuperMissiles
+    JSL AddSuperMissilesToHUDTilemap
+  .eiSuperohjuksia:
+    LDA.L BR_Pomo
+    CMP.W #!BR_PowerBombitPomo
+    BCC .paluu
+    LDA.W MaxPowerBombs
+    BNE .paluu
+    LDA.W #!BR_AseitaTaynna
+    STA.W PowerBombs
+    STA.W MaxPowerBombs
+    JSL AddPowerBombsToHUDTilemap
+  .paluu:
     RTL
 
 

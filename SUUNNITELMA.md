@@ -6,8 +6,11 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 ## Päätetyt asiat
 
 - **V1:** perus boss rush. **V2:** vaikeutetut pomot, valinnaisina. **V3:** jotain uutta, päätetään V2:n jälkeen.
-- Kyvyt annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa.
-- Energia ja ammukset ovat alusta asti maksimissa, eivätkä ne täyty kierroksen aikana. Lisää saa vain pomojen tavallisista pudotuksista.
+- Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
+  bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
+  Kraidin jälkeen.
+- Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Mikään ei täyty kierroksen aikana uudestaan:
+  lisää saa vain pomojen tavallisista pudotuksista.
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
@@ -22,22 +25,22 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 1. Pelaaja valitsee valikosta boss rushin.
 2. Kierros alkaa uudesta aloituskammiosta. Kello käynnistyy ensimmäisestä ovesta.
 3. Pomo voitetaan, ja ovi vie välihalliin.
-4. Välihalli antaa seuraavan pomon kyvyt. Se ei täytä energiaa eikä ammuksia. Kello on pysähdyksissä.
+4. Välihalli antaa seuraavan pomon kyvyt ja aseet. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
 5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
 6. Kuolema: Game Over, ja kierros alkaa alusta. Kierrosta ei voi tallentaa eikä jatkaa.
 
 ### Pomot ja varusteet
 
-**Alussa:** 14 energiatankkia (1499), 4 varatankkia (400), 230 ohjusta, 50 superohjusta ja 50 power bombia, kaikki täynnä. Määrät siirtyvät sellaisinaan pomolta toiselle.
+**Alussa:** 14 energiatankkia (1499), 4 varatankkia (400), 230 ohjusta, kaikki täynnä. Superohjuksia ja power bombeja ei ole, eivätkä ne näy HUDissa. Niitä tulee 50 kumpaakin alla olevan taulukon mukaan. Määrät siirtyvät sellaisinaan pomolta toiselle.
 
-Kyvyt kertyvät, eli jokainen rivi lisätään edellisiin:
+Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
 
-| # | Pomo | Uudet kyvyt |
+| # | Pomo | Uudet kyvyt ja aseet |
 |---|---|---|
 | 1 | Bomb Torizo | Morph Ball, Bombs |
 | 2 | Spore Spawn | Charge Beam |
-| 3 | Kraid | Hi-Jump, Spazer |
-| 4 | Crocomire | Varia, Speed Booster, Ice, Wave |
+| 3 | Kraid | Hi-Jump, Spazer, 50 superohjusta |
+| 4 | Crocomire | Varia, Speed Booster, Ice, Wave, 50 power bombia |
 | 5 | Phantoon | Grapple |
 | 6 | Botwoon | Gravity |
 | 7 | Draygon | Ei uutta |
@@ -93,11 +96,13 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
 - Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
   tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
-- Uudet kyvyt kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
+- Aseen saamisen ratkaisee sen maksimi: kun se on 0, `BR_AnnaAseet` antaa aseen täytenä ja lisää sen HUDiin. Pomojen pudotusten
+  arvonta ohittaa itsestään aseen, jonka määrä ja maksimi ovat 0.
+- Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
   puolivälissä. Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
 - Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
-  sininen, jotta pois pääsee ilman superohjuksia. Pomohuoneiden siniset ovet aukeavat vasta voiton jälkeen.
+  sininen, koska superohjuksia ei siellä vielä ole. Pomohuoneiden siniset ovet aukeavat vasta voiton jälkeen.
 - Golden Torizon A+B+X+Y-huijaus ei toimi boss rushissa.
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi

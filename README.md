@@ -12,10 +12,10 @@ Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eik�
 
 - **Kymmenen pomoa** tässä järjestyksessä: Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Botwoon, Draygon, Golden Torizo,
   Ridley ja Mother Brain.
-- **Kyvyt kertyvät matkalla.** Ennen jokaista pomoa Samuksella on ne kyvyt, jotka hänellä siinä vaiheessa peliä yleensä olisi.
-  Uudet kyvyt kerrotaan ennen taistelua.
-- **Energia ja ammukset eivät täyty pomojen välissä.** Alussa kaikki on täynnä, ja sen jälkeen lisää saa vain siitä, mitä
-  pomotaisteluissa putoaa.
+- **Kyvyt ja aseet kertyvät matkalla.** Ennen jokaista pomoa Samuksella on ne kyvyt ja aseet, jotka hänellä siinä vaiheessa peliä
+  yleensä olisi: superohjukset tulevat ennen Kraidia ja power bombit ennen Crocomirea. Uudet kerrotaan ennen taistelua.
+- **Energia ja ammukset eivät täyty pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
+  kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä pomotaisteluissa putoaa.
 - **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
 - **Uusia huoneita:** aloituskammio, pomojen välinen halli, joka pimenee ja rapistuu voittojen myötä, käytävä ennen Mother Brainia
   ja tuloshuone.

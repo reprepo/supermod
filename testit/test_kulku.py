@@ -2,15 +2,43 @@
 import unittest
 
 from ajuri import Peli, rakenna
-from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, SPORE_SPAWN, TILA, aloita_kierros, ammu_kunnes, ceresiin,
-                     huone, kaada, kokonaisaika, kulje, mene_ovesta, pakon_merkit, poistu, pomoajat, pomon_huone, siirra, tila,
-                     valikosta_ceresiin)
+from kierros import (ASEITA, CROCOMIRE, GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, SPORE_SPAWN, TILA, aloita_kierros,
+                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, odota_ohjaus, pakon_merkit, poistu,
+                     pomoajat, pomon_aseet, pomon_huone, siirra, tila, valikosta_ceresiin)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
-            "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 50, "MaxSuperMissiles": 50,
-            "PowerBombs": 50, "MaxPowerBombs": 50}
+            "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 0, "MaxSuperMissiles": 0,
+            "PowerBombs": 0, "MaxPowerBombs": 0}
 # Tunnistettavat arvot: täyttö tai nollaus näkyisi heti.
 KULUTETTU = {"Energy": 1234, "ReserveEnergy": 123, "Missiles": 101, "SuperMissiles": 22, "PowerBombs": 13}
+
+
+def kulutettu(numero):
+    """Kulutetut määrät pomon luona. Ase, jota ei vielä ole, on nollassa."""
+    return {nimi: arvo if pomon_aseet(numero).get(nimi, arvo) else 0 for nimi, arvo in KULUTETTU.items()}
+
+
+def pomon_tila(numero):
+    return ALKUTILA | pomon_aseet(numero) | kulutettu(numero)
+
+
+def hudin_aseet(peli):
+    """Mitkä aseet näkyvät HUDissa: kuvake piirtyy tyhjän laatan päälle, ja sen alla on kaksi numeroa."""
+    vram = peli.vram()
+    laatta = lambda siirto: int.from_bytes(vram[0xB040 + siirto:0xB042 + siirto], "little") & 0x3FF
+    return {nimi: laatta(kuvake) != 0x0F and laatta(numerot) != 0x0F
+            for nimi, kuvake, numerot in (("SuperMissiles", 0x1C, 0x9C), ("PowerBombs", 0x22, 0xA2))}
+
+
+def valittavat(peli):
+    """Mitkä HUDin kohdat valintanappi käy läpi yhdellä kierroksella."""
+    kohdat = []
+    for _ in range(7):
+        peli.paina("select", pohjassa=2, jalkeen=3)
+        kohdat.append(peli.lue("SelectedHUDItem"))
+        if kohdat[-1] == 0:
+            return kohdat
+    raise AssertionError(kohdat)
 
 
 def pomon_kyvyt(numero):
@@ -23,12 +51,12 @@ class Pomot(unittest.TestCase):
 
     def kulje_pomon_yli(self, numero):
         peli = aloita_kierros(numero)
-        for nimi, arvo in KULUTETTU.items():
+        for nimi, arvo in kulutettu(numero).items():
             peli.kirjoita(nimi, arvo)
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         self.assertTrue(kulje(peli, "oikea"))
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero))
-        self.assertEqual(tila(peli), ALKUTILA | KULUTETTU)
+        self.assertEqual(tila(peli), pomon_tila(numero))
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero))
         self.assertEqual(peli.lue("PoseXDirection", 1), 4 if numero == MOTHER_BRAIN else 8)
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
@@ -38,6 +66,8 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("BR_Valmis"), int(numero == MOTHER_BRAIN))
         self.assertEqual(peli.lue("BR_KelloKay"), int(numero != MOTHER_BRAIN))
         self.assertEqual(pakon_merkit(peli), set(), "pako ei saa alkaa")
+        for nimi in ("SuperMissiles", "PowerBombs"):
+            peli.kirjoita(nimi, kulutettu(numero)[nimi])
         self.assertTrue(poistu(peli, numero), peli.tilanne())
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         ajat = pomoajat(peli)
@@ -53,7 +83,9 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero + 1))
 
-        for nimi, arvo in KULUTETTU.items():
+        self.tarkista_aseet_hallissa(peli, numero)
+
+        for nimi, arvo in kulutettu(numero + 1).items():
             peli.kirjoita(nimi, arvo)
         self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 1)
         self.assertFalse(kulje(peli, "vasen", 150), "hallin vasen ovi ei saa aueta")
@@ -66,7 +98,26 @@ class Pomot(unittest.TestCase):
             self.assertTrue(kulje(peli, "oikea", 1500))
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero + 1))
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
-        self.assertEqual(tila(peli), ALKUTILA | KULUTETTU)
+        self.assertEqual(tila(peli), pomon_tila(numero + 1))
+
+    def tarkista_aseet_hallissa(self, peli, numero):
+        """Uusi ase on täynnä, vanha ei ole täyttynyt, ja se, jota ei vielä ole, puuttuu kokonaan."""
+        ennen, nyt = pomon_aseet(numero), pomon_aseet(numero + 1)
+        for nimi in ("SuperMissiles", "PowerBombs"):
+            with self.subTest(ase=nimi):
+                self.assertEqual(peli.lue("Max" + nimi), nyt[nimi])
+                if ennen[nimi]:                                # pomon pudotuksista voi tulla muutama lisää
+                    self.assertIn(peli.lue(nimi), range(KULUTETTU[nimi], ASEITA))
+                else:
+                    self.assertEqual(peli.lue(nimi), nyt[nimi])
+        if numero + 1 <= KRAID:                                # myöhemmin alkaneella kierroksella vanhat kuvakkeet puuttuvat
+            peli.aja(2)
+            self.assertEqual(hudin_aseet(peli), {nimi: nyt[nimi] > 0 for nimi in ("SuperMissiles", "PowerBombs")})
+            self.assertEqual(valittavat(peli), [1, 2, 0] if numero + 1 == KRAID else [1, 0])
+        elif numero + 1 == CROCOMIRE:
+            peli.aja(2)
+            self.assertTrue(hudin_aseet(peli)["PowerBombs"])
+            self.assertEqual(valittavat(peli), [1, 2, 3, 0])
 
 
 for _numero, (_nimi, *_) in enumerate(POMOT):
@@ -79,10 +130,38 @@ class Kierros(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
         self.assertEqual(tila(peli), ALKUTILA)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
+        self.assertEqual(hudin_aseet(peli), {"SuperMissiles": False, "PowerBombs": False})
+        self.assertEqual(valittavat(peli), [1, 0])
+
+    def test_pudotuksista_ei_saa_asetta_jota_ei_ole(self):
+        """Spore Spawn pudottaa paljon tavaraa. Kun superohjukset on saatu, niitä putoaa siitäkin."""
+        SUPEROHJUS, POWER_BOMB = 5, 3
+        peli = aloita_kierros(SPORE_SPAWN)
+        self.assertTrue(kulje(peli, "oikea"))
+        alku = peli.tallenna()
+        pudotus = huone(peli, "EnemyProjectile_EnemyDeathPickup")
+        nahdyt = {}
+        for maksimi in (0, ASEITA):
+            peli.lataa(alku)
+            peli.kirjoita("MaxSuperMissiles", maksimi)
+            peli.kirjoita("MaxPowerBombs", maksimi)
+            kaada(peli, SPORE_SPAWN)
+            nahdyt[maksimi] = set()
+            for _ in range(400):
+                peli.kirjoita("Energy", 1000)
+                peli.kirjoita("Missiles", 100)
+                peli.aja(1)
+                nahdyt[maksimi] |= {peli.lue(peli.osoite("EnemyProjectile_Var0") + i) // 2 for i in range(0, 36, 2)
+                                    if peli.lue(peli.osoite("EnemyProjectile_ID") + i) == pudotus}
+            if not maksimi:
+                self.assertEqual((peli.lue("SuperMissiles"), peli.lue("PowerBombs")), (0, 0))
+        self.assertTrue(nahdyt[0], "jotain putoaa")
+        self.assertFalse(nahdyt[0] & {SUPEROHJUS, POWER_BOMB}, nahdyt)
+        self.assertTrue(nahdyt[ASEITA] & {SUPEROHJUS, POWER_BOMB}, nahdyt)
 
     def test_viesti_kertoo_uudet_kyvyt_kerran(self):
-        odotetut = (["MORPHING BALL", "BOMB"], ["CHARGE BEAM"], ["HI-JUMP BOOTS", "SPAZER"],
-                    ["VARIA SUIT", "SPEED BOOSTER", "ICE BEAM", "WAVE BEAM"], ["GRAPPLING BEAM"], ["GRAVITY SUIT"], [],
+        odotetut = (["MORPHING BALL", "BOMB"], ["CHARGE BEAM"], ["HI-JUMP BOOTS", "SPAZER", "SUPER MISSILE"],
+                    ["VARIA SUIT", "SPEED BOOSTER", "ICE BEAM", "WAVE BEAM", "POWER BOMB"], ["GRAPPLING BEAM"], ["GRAVITY SUIT"], [],
                     ["SPACE JUMP", "SPRING BALL", "PLASMA BEAM"], ["SCREW ATTACK"], ["X-RAY SCOPE"])
         peli = aloita_kierros()
         alku = peli.tallenna()
@@ -96,6 +175,8 @@ class Kierros(unittest.TestCase):
                 peli.aja(60, "oikea")
                 self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 1)
                 self.assertEqual(self.viestin_rivit(peli), nimet)
+                if nimet:
+                    self.tarkista_reunat(peli, len(nimet))
                 paikka = peli.lue("SamusXPosition")
                 peli.aja(60, "oikea")                          # pohjassa oleva nappi ei sulje viestiä
                 if nimet:
@@ -152,6 +233,14 @@ class Kierros(unittest.TestCase):
         self.assertEqual(peli.lue_tavut(peli.osoite("Palettes") + 0x180, 32), puku, "puvun omat värit palaavat")
         peli.aja(20, "vasen")
         self.assertLess(peli.lue("SamusXPosition"), paikka, "Samus tottelee heti")
+
+    def tarkista_reunat(self, peli, nimia):
+        """Ruudun ylä- ja alareuna ovat näyttömuistissa heti nimien ylä- ja alapuolella."""
+        alku = 0xB000 + 2 * (0x1C0 if nimia < 3 else 0x1A0 if nimia < 5 else 0x180)
+        vram = peli.vram()
+        yla, ala = (vram[alku + 0x40 * rivi:alku + 0x40 * (rivi + 1)] for rivi in (0, nimia + 1))
+        self.assertGreater(len(set(yla[::2])), 1, "rivillä on muutakin kuin tyhjää")
+        self.assertEqual(ala, yla)
 
     @staticmethod
     def viestin_rivit(peli):
@@ -248,6 +337,10 @@ class Kierros(unittest.TestCase):
         peli = aloita_kierros(4)
         sram = peli.sram()
         kulje(peli, "oikea")
+        for siirto in (0x1C, 0x22):                            # aseiden kuvakkeet HUDissa
+            peli.kirjoita(peli.osoite("HUDTilemap") + siirto, 0x3434)
+        peli.kirjoita("SelectedHUDItem", 3)
+        peli.kirjoita("AutoCancelHUDItemIndex", 3)
         peli.kirjoita("HyperBeam", 0x8000)                     # kuin kuolema Mother Brainin lopussa
         peli.kirjoita("ReserveEnergy", 0)
         peli.kirjoita("Energy", 0)
@@ -262,6 +355,10 @@ class Kierros(unittest.TestCase):
         self.assertEqual(tila(peli), ALKUTILA)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
         self.assertEqual(peli.sram(), sram, "kierros ei saa koskea tallennuksiin")
+        self.assertEqual((peli.lue("SelectedHUDItem"), peli.lue("AutoCancelHUDItemIndex")), (0, 0))
+        self.assertEqual(hudin_aseet(peli), {"SuperMissiles": False, "PowerBombs": False})
+        odota_ohjaus(peli)
+        self.assertEqual(valittavat(peli), [1, 0])
 
 
 class TavallinenPeli(unittest.TestCase):

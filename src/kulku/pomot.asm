@@ -35,6 +35,12 @@
 !S4  = !S3|!Ice|!Wave
 !S8  = !Charge|!Ice|!Wave|!Plasma       ; Plasma tulee Spazerin tilalle
 
+; Aseet, jotka saadaan kesken kierroksen: monennelleko pomolle ne tulevat ensi kertaa (BR_Pomo), ja montako niitä on täynnä.
+; Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa Kraidin jälkeen.
+!BR_SuperohjuksetPomo = 2               ; Kraid
+!BR_PowerBombitPomo   = 3               ; Crocomire
+!BR_AseitaTaynna      = 50
+
 org !ROM_Kulku_B8_Alku
 
 ;      Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Botwoon, Draygon, Golden Torizo, Ridley, Mother Brain
