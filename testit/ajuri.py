@@ -12,6 +12,7 @@ Osoite on joko nimi (disassemblyn tai modin symboli, myös "Enemy.health") tai 2
 """
 import ctypes as C
 import functools
+import os
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tyokalut"))
 import rakenna  # noqa: E402
 
+VALMIIKSI_RAKENNETTU = "SUPERMOD_RAKENNETTU"  # aja.py asettaa tämän: se on rakentanut modin juuri ennen testejä
 YDIN = rakenna.PAAKOPIO / "Emulator core/snes9x_libretro.so"
 NAPIT = {"b": 0, "y": 1, "select": 2, "start": 3, "ylos": 4, "alas": 5,
          "vasen": 6, "oikea": 7, "a": 8, "x": 9, "l": 10, "r": 11}
@@ -43,7 +45,8 @@ class PeliTiedot(C.Structure):
 @functools.cache
 def rakennettu_modi():
     """Rakentaa modin kerran testiajoa kohti, jotta testit eivät aja vanhaa ROMia."""
-    rakenna.rakenna()
+    if not os.environ.get(VALMIIKSI_RAKENNETTU):
+        rakenna.rakenna()
     return rakenna.ROM
 
 
