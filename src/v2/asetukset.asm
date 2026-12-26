@@ -84,7 +84,44 @@
 !V2_BO_Vahinko      = 4
 
 ; --- Draygon ---
-!V2_DR_Vahinko      = 4
+!V2_DR_Vahinko      = 5         ; osuma ja hännänisku vievät tavallisena 40 ja tykki 32, kun Gravity Suit on päällä
+; Tavallisena: kunto 6000. Vain ohjukset, ladattu säde ja Grapple rikotussa tykissä tehoavat.
+!V2_DR_Kunto        = 7000
+!V2_DR_RaivoRaja    = 2600
+!V2_DR_Valo         = 9
+!V2_DR_RaivoValo    = 4
+!V2_DR_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu alkutanssin ajaksi
+
+!V2_DR_SyoksyKiihtyvyys = $0030 ; kaarisyöksyn nopeus vähintään. Tavallisena $0018, ja jokainen osuma lisää 8
+!V2_DR_LimaNopeus   = $8000     ; limahyökkäyksen vaakanopeus: 1 + tämä/65536 pikseliä, tavallisena 1
+
+!V2_DR_SyoksyAikaisin = 2       ; syöksy suoraan alas voi tulla näin monennella hyökkäyksellä edellisestä
+!V2_DR_SyoksyVarma  = 4         ; ja tulee viimeistään tällä
+!V2_DR_SyoksyVaroitus = 80      ; huone on pimeä ja kuplat näyttävät paikan ennen syöksyä
+!V2_DR_RaivoVaroitus = 60
+!V2_DR_SyoksyLukko  = 28        ; paikka seuraa Samusta, kunnes syöksyyn on näin monta ruutua
+!V2_DR_PutoamisAlku = $0300
+!V2_DR_PutoamisKiihtyvyys = $0028
+!V2_DR_PutoamisNopein = $0900
+!V2_DR_PohjallaAika = 50        ; Draygon jää pohjalle ammuttavaksi
+!V2_DR_Nousu        = 5         ; pikseliä ruudussa
+!V2_DR_RoiskeNopeus = 2         ; tömähdys roiskauttaa neljä limaa
+
+!V2_DR_AmmuksiaEnintaan = 6     ; tykit, lima ja sade yhteensä. Tätä useammasta peli hidastuu
+!V2_DR_LattiaLimoja = 3         ; enintään lattialla
+!V2_DR_LimanAika    = 480
+
+!V2_DR_SadeVali     = 420       ; raivossa: sateiden väli
+!V2_DR_Pisaroita    = 6
+!V2_DR_PisaraVali   = 16
+!V2_DR_PisaraOdottaa = 30       ; pisara roikkuu katossa ennen putoamista
+!V2_DR_PisaraNopeus = 2
+!V2_DR_RaivonHiljaisuus = 150
+
+!V2_DR_TuliVali     = 170       ; vasen ja yksi oikea tykki ampuvat yhtä aikaa
+!V2_DR_RaivoTuliVali = 120
+!V2_DR_KorjausAika  = 900       ; rikottu tykki korjautuu
+!V2_DR_KorjausVaroitus = 90
 
 ; --- Golden Torizo ---
 ; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
