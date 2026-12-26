@@ -46,15 +46,10 @@ warnpc !ROM_Huoneet_CE_Loppu+1
 ; --- Ovet ja FX ---------------------------------------------------------------
 org !ROM_Huoneet_83_Alku
 
-; Sisääntulot, suunta 4 = oikealle ja ovi sulkeutuu perässä
-Ovi_HuoneHalli:     %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
-Ovi_HuoneKaytava:   %Ovi(Huone_Kaytava, 4, $01, $06, 0, 0)
+; Suunta 4 = oikealle ja ovi sulkeutuu perässä
+Ovi_HuoneHalli:   %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
+Ovi_HuoneKaytava: %Ovi(Huone_Kaytava, 4, $01, $06, 0, 0)
 Ovi_HuoneTulos:   %Ovi(Huone_Tulos, 4, $01, $06, 0, 0)
-
-; Ulosmenot. Boss rushissa kulku.asm valitsee kohteen itse; nämä ovat vain kelvollisia oletuksia.
-Ovi_AloitusUlos: %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
-Ovi_HalliUlos:   %Ovi(Huone_Kaytava, 4, $01, $06, 0, 0)
-Ovi_KaytavaUlos: %Ovi(Huone_Tulos, 4, $01, $06, 0, 0)
 
 FX_EiMitaan:
     dw $FFFF
@@ -90,13 +85,14 @@ Huone_Tulos:
     dw Use_StatePointer_inX
     %HuoneenTila(tulos, !Tulos_Musiikki, 0, MainASM_Tulos, PLM_VasenOviKiinni, SetupASM_Tulos)
 
-; Ovilistat: järjestys on kartan ovi-rivien ovinumero.
+; Ovilistat: järjestys on kartan ovi-rivien ovinumero. Boss rushissa kulku/ovet.asm valitsee kohteen itse, ja listasta
+; käytetään vain suuntaa.
 Ovet_Aloitus:
-    dw Ovi_AloitusUlos
+    dw Ovi_HuoneHalli
 Ovet_Halli:
-    dw Ovi_HalliUlos, Ovi_HalliUlos
+    dw Ovi_HuoneKaytava, Ovi_HuoneKaytava
 Ovet_Kaytava:
-    dw Ovi_KaytavaUlos, Ovi_KaytavaUlos
+    dw Ovi_HuoneTulos, Ovi_HuoneTulos
 Ovet_Tulos:
     dw Ovi_HuoneTulos
 Ovet_Loppu:
