@@ -18,6 +18,13 @@ org $A2B98B                 ; Rinka tuhoutuu Mother Brainin huoneessa: LDY.W #En
     JSL BR_RinkaPudotus
     NOP #2
 
+org Random_Drop_Routine+$08 ; pudotuksen arvonta: LDA.L EnemyProjectileData_KilledEnemyIndex,X : AND.W #$7FFF : STA.W Temp_neverRead0E2A
+    JSL BR_OnkoPomoKuollut  ; ohitettua arvoa peli ei lue mistään
+    BCC +
+    JMP.W Random_Drop_Routine_returnNothing
+    NOP
++
+
 org $82DB7B                 ; energia loppui, automaattiset varatankit: LDA.W ReserveEnergy
     JSR BR_VaratankitTauolla
 
@@ -86,6 +93,35 @@ endmacro
     %BR_Laatta(97, 12, $8102)
   .loppu:
 warnpc !ROM_Kulku_8F_Loppu+1
+
+; Kuollut Draygon laskeutuu huoneen keskelle. Alkuperäinen peli laskee suunnan väärin, jos paikka on negatiivinen eli Draygon
+; kuolee vasemman reunan ulkopuolella: se ajelehtii loputtomasti poispäin, eikä voittoa kirjata.
+org Function_DraygonBody_DeathSequence_DriftToDeathSpot_noFoam      ; LDA.W Enemy_XPosition : LSR : LSR
+    JSR.W BR_DraygoninX
+    NOP #2
+org Function_DraygonBody_DeathSequence_DriftToDeathSpot_noFoam+$11  ; LDA.W Enemy_YPosition : LSR : LSR
+    JSR.W BR_DraygoninY
+    NOP #2
+
+org !ROM_Kulku_A5_Alku
+; Palauttavat A = koordinaatti / 4. Boss rushissa reunan ulkopuoli lasketaan reunaksi.
+BR_DraygoninX:
+    LDA.W Enemy_XPosition
+    BRA +
+BR_DraygoninY:
+    LDA.W Enemy_YPosition
++   BPL .jaa
+    PHA
+    LDA.L BR_Tila
+    CMP.W #$0001                ; C = boss rush
+    PLA
+    BCC .jaa
+    LDA.W #$0000
+  .jaa:
+    LSR
+    LSR
+    RTS
+warnpc !ROM_Kulku_A5_Loppu+1
 
 org $A9C592                 ; Mother Brainin sateenkaarisäde, energia loppuu: CLC : LDA.W #$0000
     JSL BR_SateenLoppu
@@ -184,6 +220,41 @@ BR_SateenLoppu:
     LDA.W #$0000
     CLC
     RTL
+
+; Kuollut pomo ei pudota mitään, eivät myöskään sen jälkeen hajoavat ammukset ja apurit. Taistelun aikana kaikki putoaa kuten
+; alkuperäisessä. Pomo on kuollut viimeisestä osumasta alkaen, vaikka voitto kirjataan vasta kuolinkohtauksen jälkeen.
+; Palauttaa C = 1, kun mitään ei saa pudota. X säilyy.
+!BR_MBKolmasVaihe = 4
+BR_OnkoPomoKuollut:
+    LDA.L BR_Tila
+    BEQ .elossa
+    PHX
+    JSL BR_OnkoPomoKesken
+    PLX
+    BCC .kuollut            ; voitto on jo kirjattu
+    LDA.W RoomPointer
+    CMP.W #RoomHeader_Crocomire
+    BEQ .crocomire
+    CMP.W #RoomHeader_MotherBrain
+    BEQ .motherBrain
+    LDA.W Enemy_health
+    BEQ .kuollut
+  .elossa:
+    CLC
+    RTL
+  .crocomire:               ; sillä ei ole kuntoa
+    LDA.W Crocomire_deathSequenceIndex
+    BEQ .elossa
+  .kuollut:
+    SEC
+    RTL
+  .motherBrain:             ; pään kunto käy nollassa myös vaiheiden välissä
+    LDA.L MotherBrainBody_form
+    CMP.W #!BR_MBKolmasVaihe
+    BNE .elossa
+    LDA.W Enemy_health+$40
+    BEQ .kuollut
+    BRA .elossa
 
 BR_PomokorjauksetLoppu:
 warnpc !ROM_Kulku_B8_Loppu+1
