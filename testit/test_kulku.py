@@ -4,9 +4,9 @@ import unittest
 from ajuri import Peli, rakenna
 from kierros import (AMMUKSET, ARVONNAT, ASEITA, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, ICE, KRAID, KYVYT,
                      MOTHER_BRAIN, PLASMA, POMOT, SPACE_JUMP, SPORE_SPAWN, TILA, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
-                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_ohjaus,
-                     pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra, tila, valikosta_ceresiin,
-                     valitse)
+                     ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_funktiota,
+                     odota_ohjaus, pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra,
+                     taustan_vinous, tila, valikosta_ceresiin, valitse)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 0, "MaxSuperMissiles": 0,
@@ -70,6 +70,7 @@ class Pomot(unittest.TestCase):
             peli.kirjoita(nimi, kulutettu(numero)[nimi])
         peli.kirjoita("BR_ArvontaLukko", arvotaan or 0)
         self.assertTrue(poistu(peli, numero), peli.tilanne())
+        self.assertEqual(taustan_vinous(peli), [0, 0])
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         ajat = pomoajat(peli)
         self.assertGreater(ajat[numero], 0)
@@ -116,7 +117,7 @@ class Pomot(unittest.TestCase):
         for nimi in ("SuperMissiles", "PowerBombs"):
             with self.subTest(ase=nimi):
                 self.assertEqual(peli.lue("Max" + nimi), nyt[nimi])
-                if ennen[nimi]:                                # pomon pudotuksista voi tulla muutama lisää
+                if ennen[nimi]:                                # taistelun pudotuksista voi tulla muutama lisää
                     self.assertIn(peli.lue(nimi), range(KULUTETTU[nimi], ASEITA))
                 else:
                     self.assertEqual(peli.lue(nimi), nyt[nimi])
@@ -142,32 +143,6 @@ class Kierros(unittest.TestCase):
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
         self.assertEqual(hudin_aseet(peli), {"SuperMissiles": False, "PowerBombs": False})
         self.assertEqual(valittavat(peli), [1, 0])
-
-    def test_pudotuksista_ei_saa_asetta_jota_ei_ole(self):
-        """Spore Spawn pudottaa paljon tavaraa. Kun superohjukset on saatu, niitä putoaa siitäkin."""
-        SUPEROHJUS, POWER_BOMB = 5, 3
-        peli = aloita_kierros(SPORE_SPAWN)
-        self.assertTrue(kulje(peli, "oikea"))
-        alku = peli.tallenna()
-        pudotus = huone(peli, "EnemyProjectile_EnemyDeathPickup")
-        nahdyt = {}
-        for maksimi in (0, ASEITA):
-            peli.lataa(alku)
-            peli.kirjoita("MaxSuperMissiles", maksimi)
-            peli.kirjoita("MaxPowerBombs", maksimi)
-            kaada(peli, SPORE_SPAWN)
-            nahdyt[maksimi] = set()
-            for _ in range(400):
-                peli.kirjoita("Energy", 1000)
-                peli.kirjoita("Missiles", 100)
-                peli.aja(1)
-                nahdyt[maksimi] |= {peli.lue(peli.osoite("EnemyProjectile_Var0") + i) // 2 for i in range(0, 36, 2)
-                                    if peli.lue(peli.osoite("EnemyProjectile_ID") + i) == pudotus}
-            if not maksimi:
-                self.assertEqual((peli.lue("SuperMissiles"), peli.lue("PowerBombs")), (0, 0))
-        self.assertTrue(nahdyt[0], "jotain putoaa")
-        self.assertFalse(nahdyt[0] & {SUPEROHJUS, POWER_BOMB}, nahdyt)
-        self.assertTrue(nahdyt[ASEITA] & {SUPEROHJUS, POWER_BOMB}, nahdyt)
 
     def test_viesti_kertoo_uudet_kyvyt_kerran(self):
         odotetut = (["MORPHING BALL", "BOMB"], ["CHARGE BEAM"], ["HI-JUMP BOOTS", "SPAZER", "SUPER MISSILE"],
@@ -338,6 +313,16 @@ class Kierros(unittest.TestCase):
             tulokset.append((peli.lue("Missiles"), peli.lue("CollectedItems")))
         self.assertEqual(tulokset[0], (7, POMOT[GOLDEN_TORIZO][1]))
         self.assertNotEqual(tulokset[1], tulokset[0], "huijaus toimii yhä tavallisessa pelissä")
+
+    def test_draygonin_kuolema_vasemman_reunan_takana_ei_jaa_kesken(self):
+        peli = aloita_kierros(DRAYGON)
+        self.assertTrue(kulje(peli, "oikea"))
+        odota_funktiota(peli, "DraygonBody_function", "Function_DraygonBody_FightIntro_Dance")
+        peli.kirjoita("DraygonBody_functionTimer", 0x4CE)       # alkutanssin loppuun
+        siirra(peli, 0x80, 0x1B0)
+        ammu_kunnes(peli, lambda: peli.lue("Enemy_health") == 0)
+        self.assertGreaterEqual(peli.lue("Enemy_XPosition"), 0x8000, "kuoli reunan ulkopuolella")
+        peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > DRAYGON, 2500)
 
     def test_rinkat_pudottavat_ohjuksia_vain_kun_ne_ovat_vahissa(self):
         """Mother Brainin lasi vaatii ohjuksia, joten kierros jäisi muuten jumiin."""

@@ -9,6 +9,10 @@ org $82DE06                 ; Load_Destination_RoomCRE_Bitset: LDA.W $0008,X : A
     JSL BR_CRE
     NOP #2
 
+org $82E315                 ; DoorTransitionFunction_ScrollScreenToAlignment: LDA.W DoorDirection : BIT.W #$0002
+    JSL BR_TasaaKamera
+    NOP #2
+
 org $82E6A2                 ; oven siirtymän loppu: LDA.W SamusXPosition : AND.W #$00F0
     JSL BR_KorjaaPaikka
     NOP #2
@@ -221,6 +225,23 @@ BR_CRE:
   .tavallinen:
     LDA.W $0008,X
     AND.W #$00FF
+    RTL
+
+
+; Peli tasaa kameran ennen oven siirtymää vain oven suuntaan nähden poikittain: sivuovella pystysuunnassa. Boss rushin ovet ovat
+; sivuovia, mutta Crocomiren kattoluukusta poistutaan ylös, jolloin kamera voi olla sivusuunnassa kesken ruudun. Silloin taustan
+; siirtymä BG1XOffset jäisi vinoon, ja laatat piirtyisivät väärään kohtaan kaikissa seuraavissa huoneissa.
+; Palauttaa Z = 0, kun kameraa siirretään sivusuunnassa (.vertical).
+BR_TasaaKamera:
+    LDA.L BR_Tila
+    BEQ .tavallinen
+    LDA.W Layer1XPosition
+    AND.W #$00FF
+    BNE .paluu
+  .tavallinen:
+    LDA.W DoorDirection     ; korvatut käskyt
+    BIT.W #$0002
+  .paluu:
     RTL
 
 
