@@ -191,7 +191,7 @@ BR_OviKohde:
     RTL
 
 
-; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu.
+; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu. Silloin X = BR_Pomo * 2.
 BR_OnkoPomoKesken:
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
@@ -293,14 +293,8 @@ BR_Ruutu:
     BEQ .paluu
     JSL BR_TeeValinta
     JSL BR_KykyViesti
-    LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja
-    BCS .paluu
-    ASL
-    TAX
-    LDA.L BR_PomoHuoneet,X
-    CMP.W RoomPointer
-    BNE .paluu
+    JSL BR_OnkoPomoKesken
+    BCC .paluu
     LDA.L BR_PomoBitit,X
     PHA
     LDA.L BR_PomoAlueet,X
