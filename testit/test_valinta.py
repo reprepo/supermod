@@ -1,6 +1,7 @@
 """Hallin valinta joka toisen pomon jälkeen ja puuttuvien kykyjen arvonta."""
 import unittest
 
+from ajuri import Peli
 from huoneapu import hyppaa_jalustalle
 from kierros import (AMMUKSET, ARVONNAT, CROCOMIRE, DRAYGON, ENERGIA, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, KRAID, KYKY, KYVYT,
                      MOTHER_BRAIN, PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VARIA,
@@ -45,20 +46,37 @@ def ylita_happoaltaat(peli):
     assert kulje(peli, "vasen"), peli.tilanne()
 
 
+def phantoonin_oviaukossa(peli):
+    """Alku testeille: Phantoon on voitettu, ja Samus seisoo avatun oven aukossa muutaman ruudun päässä siirtymästä."""
+    aloita_kierros(PHANTOON, peli)
+    kulje(peli, "oikea")
+    kaada(peli, PHANTOON)
+    peli.aja(200)
+    siirra(peli, 0x38, 0x8B)
+    luukku = peli.osoite("LevelData") + 2 * (6 * peli.lue("RoomWidthBlocks") + 1)
+    peli.aja(3, "vasen")
+    for ruutu in range(400):
+        if peli.lue(luukku) >> 12 == 0:
+            break
+        peli.aja(1, *(("x",) if ruutu % 8 < 4 else ()), *(("a",) if ruutu % 60 < 30 else ()))
+    else:
+        raise AssertionError("ovi ei auennut: " + peli.tilanne())
+    siirra(peli, 0x18, 0x8B)
+    peli.aja(20)
+
+
 class Ovella:
-    """Samus seisoo voitetun Phantoonin huoneen oven edessä. Huone esittää vuorotellen jokaista pomoa: modi tunnistaa sen
-    RoomPointerista, joten hallin saa auki minkä tahansa pomon jälkeen ilman uutta taistelua."""
+    """Samus seisoo voitetun Phantoonin huoneen oviaukossa. Huone esittää vuorotellen jokaista pomoa: modi tunnistaa sen
+    RoomPointerista, joten halliin pääsee minkä tahansa pomon jälkeen ilman uutta taistelua."""
 
     def __init__(self):
-        self.peli = aloita_kierros(PHANTOON)
-        kulje(self.peli, "oikea")
-        kaada(self.peli, PHANTOON)
-        self.peli.aja(200)
-        siirra(self.peli, 0x38, 0x8B)
+        self.peli = Peli()
+        self.peli.alkuun(phantoonin_oviaukossa)
         self.alku = self.peli.tallenna()
 
     def halliin(self, pomo, puuttuu=(), lukko=0, viive=0, perille=True, **muisti):
-        """Halli ennen annettua pomoa (BR_Pomo). puuttuu = jo aiemmin puuttuneet kyvyt."""
+        """Halli ennen annettua pomoa (BR_Pomo). puuttuu = jo aiemmin puuttuneet kyvyt. viive = ruutuja ennen lähtöä: jokainen
+        antaa arvontaan eri satunnaisluvun."""
         peli = self.peli
         peli.lataa(self.alku)
         peli.aja(viive)
@@ -66,13 +84,13 @@ class Ovella:
         merkitse_puuttuviksi(peli, *puuttuu)
         for nimi, arvo in {**pomon_aseet(pomo - 1), "BR_Pomo": pomo, "BR_ArvontaLukko": lukko, **muisti}.items():
             peli.kirjoita(nimi, arvo)
-        for ruutu in range(400):
+        for _ in range(20):
             if peli.lue("GameState") != 8:
                 break
             peli.kirjoita("RoomPointer", pomon_huone(peli, pomo - 1))
-            peli.aja(1, "vasen", *(("x",) if ruutu % 8 < 4 else ()), *(("a",) if ruutu % 60 < 30 else ()))
+            peli.aja(1, "vasen")
         else:
-            raise AssertionError("ovi ei auennut: " + peli.tilanne())
+            raise AssertionError("ovi ei vienyt halliin: " + peli.tilanne())
         if perille:
             peli.aja_pelitilaan(8)
             assert peli.lue("RoomPointer") == huone(peli, "Huone_Halli")
@@ -101,7 +119,7 @@ class Arvonta(unittest.TestCase):
         for pomo, puuttuu, odotetut in tapaukset:
             with self.subTest(pomo=pomo, puuttuu=puuttuu):
                 tarjotut = set()
-                for viive in range(25 if len(odotetut) > 1 else 3):
+                for viive in range(25):
                     peli = ovella.halliin(pomo, puuttuu, viive=viive, perille=False)
                     self.assertEqual(peli.lue("BR_Valinta"), 1)
                     self.assertEqual(peli.lue("BR_Valittu"), 0)
