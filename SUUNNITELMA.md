@@ -72,7 +72,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä, myös tauolla.
 - `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
-- Tulokset piirretään BG3-kerrokselle laattariveille 6–20, sarakkeille 4–27. Sen alla huoneen kuuluu olla tumma.
+- Tulokset piirretään BG3-kerrokselle laattariveille 6–17, sarakkeille 4–27. Sen alla huoneen kuuluu olla tumma.
 
 ### Väliaikaista vaiheissa 2–3
 
