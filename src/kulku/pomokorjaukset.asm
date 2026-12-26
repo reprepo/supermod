@@ -18,6 +18,9 @@ org $A2B98B                 ; Rinka tuhoutuu Mother Brainin huoneessa: LDY.W #En
     JSL BR_RinkaPudotus
     NOP #2
 
+org $A9C592                 ; Mother Brainin sateenkaarisäde, energia loppuu: CLC : LDA.W #$0000
+    JSL BR_SateenLoppu
+
 org BR_OvetLoppu
 
 ; Z = huijausnäppäimet ovat pohjassa. Boss rushissa aina ei: varusteet tulevat vain kierroksesta.
@@ -92,6 +95,25 @@ BR_RinkaPudotus:
   .poly:
     LDY.W #EnemyProjectile_MiscDust
     LDA.W #$0003
+    RTL
+
+; Säde vie noin 300 energiaa, eikä sitä voi väistää. Energia ei täyty kierroksen aikana, joten säde jättää boss rushissa yhden
+; energian. Automaattiset varatankit saavat silti laueta kuten alkuperäisessä. Palauttaa A = energia säteen jälkeen, C = 0.
+BR_SateenLoppu:
+    LDA.L BR_Tila
+    BEQ .nolla
+    LDA.W ReserveTankMode
+    BIT.W #$0001
+    BEQ .yksi
+    LDA.W ReserveEnergy
+    BNE .nolla
+  .yksi:
+    LDA.W #$0001
+    CLC
+    RTL
+  .nolla:
+    LDA.W #$0000
+    CLC
     RTL
 
 BR_PomokorjauksetLoppu:
