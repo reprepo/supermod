@@ -12,7 +12,7 @@
 BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
 BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
-BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kirjoittaa kulku), 2 = tulokset saa näyttää (kirjoittaa tuloshuone).
+BR_Valmis    = $7FFB06  ; 1 = kierros voitettu, tulokset saa näyttää. Kirjoittaa kulku.
 
 ; Kulku: $7FFB10-FBFF
 
