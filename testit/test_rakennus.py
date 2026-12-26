@@ -1,4 +1,5 @@
 """Rakennusskriptin virhetilanteet. Ajetaan väliaikaisessa kansiossa, joten työpuun rakennus säilyy."""
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,6 +7,9 @@ from unittest import mock
 
 import ajuri  # noqa: F401  (lisää tyokalut-kansion polkuun)
 import rakenna
+
+
+OIKEAT_NIMET = rakenna.ALKUP_SYM, rakenna.ALKUP_ASM
 
 
 class Rakennus(unittest.TestCase):
@@ -43,6 +47,10 @@ class Rakennus(unittest.TestCase):
         self.epaonnistu("Väärä alkuperäinen ROM")
 
     def test_viallinen_bps_ei_jaa_valmiin_nimelle(self):
+        rakenna.GENEROITU.mkdir()
+        for oikea, oma in zip(OIKEAT_NIMET, (rakenna.ALKUP_SYM, rakenna.ALKUP_ASM)):
+            if oikea.exists():                      # nimien kokoaminen kestää, eikä se ole tässä tutkittavana
+                shutil.copyfile(oikea, oma)
         flips = self.kansio / "flips"
         flips.write_text('#!/bin/sh\nif [ "$1" = --create ]; then echo roska > "$5"; else cp "$3" "$4"; fi\n')
         flips.chmod(0o755)
