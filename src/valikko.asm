@@ -454,12 +454,11 @@ BR_JonotaRivi:
 ; Palauttaa Z = 1, kun taukoa ei sallita.
 BR_OnkoTaukoKielletty:
     LDA.L BR_Valmis
-    BEQ .tavallinen
-    LDA.W #$0000
-    RTL
-  .tavallinen:
+    CMP.W #$0002                                ; tulokset näkyvät
+    BEQ .paluu
     LDA.W AreaIndex                             ; korvatut käskyt
     CMP.W #$0006
+  .paluu:
     RTL
 
 ; --- Tulokset ---------------------------------------------------------------
