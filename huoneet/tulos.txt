@@ -8,7 +8,6 @@ ovi vasen 6 0
 # Näyttötaulun ohut kehys (ilmaa)
 H 37F
 V 37E
-N 35D
 n 37D
 
 [kartta]

@@ -19,13 +19,6 @@ b 14C|14Ch|13B|13Bh|16C|16Ch kiintea
 { 2B7
 ~ 2FC
 } 2B5
-s 2EC
-t 2F3
-u 2F0
-a 2E0
-e 2E1
-c 2E2
-d 2E3
 
 [tausta]
 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

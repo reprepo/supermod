@@ -6,8 +6,6 @@
 ; Sisäiset numerot 0-4 ovat samat kuin alkuperäisessä, koska peli käyttää niitä
 ; muuallakin; BOSS RUSH on numero 5, ja nuolten järjestys tulee taulukoista.
 
-!Valinta_BossRush = 5
-
 org GameOptionsMenu_1_LoadingOptionsMenu+$AA    ; $82ECBB: LDX #$07FE ennen kartan kopiointia
     JSR BR_MuokkaaValikko
 
@@ -210,13 +208,13 @@ org GameOverMenu_Index1_Initialise+$8F          ; $819233: STZ.W Enemy.instList 
     NOP
     NOP
 
-; Numeroiden tyyliin piirretyt merkit, joita pelin fontissa ei ole
 ; Tuloksissa Start vie alkuun, ei taukovalikkoon.
 org PauseCheck+$12                              ; $90EA57: LDA.W AreaIndex : CMP.W #$0006
     JSL BR_OnkoTaukoKielletty
     NOP
     NOP
 
+; Numeroiden tyyliin piirretyt merkit, joita pelin fontissa ei ole
 org Tiles_Standard_BG3+(!Laatta_Kaksoispiste*$10)
     db $FF,$FF,$FF,$C7,$EF,$D7,$FF,$C7,$EF,$D7,$FF,$C7,$FF,$FF,$FF,$FF
 org Tiles_Standard_BG3+(!Laatta_Piste*$10)
@@ -355,12 +353,8 @@ BR_PiirraKello:
     LDY.W #12
     JSR BR_JonotaRivi
 
-    LDA.L BR_Pomo
-    INC
-    CMP.W #11
-    BCC +
-    LDA.W #10
-+   JSR BR_NumerotIlmanNollaa
+    JSR BR_PomonNumero
+    JSR BR_NumerotIlmanNollaa
     STA.L HUDTilemap_Row2Minimap
     TYA
     STA.L HUDTilemap_Row2Minimap+2
@@ -381,6 +375,15 @@ BR_PiirraKello:
     LDA.L BR_KelloKay
     BEQ BR_HimmennaKello
     RTS
+
+; Palauttaa A = vuorossa olevan pomon numero 1-10, voiton jälkeen yhä 10.
+BR_PomonNumero:
+    LDA.L BR_Pomo
+    INC
+    CMP.W #!Tulos_Pomoja+1
+    BCC +
+    LDA.W #!Tulos_Pomoja
++   RTS
 
 ; Himmeä kello ei käy. Muuttaa juuri piirretyn kirkkaan kellon paletin.
 BR_HimmennaKello:
@@ -726,12 +729,8 @@ BR_GameOverTekstit:
     DEX
     BPL -
 
-    LDA.L BR_Pomo
-    INC
-    CMP.W #11
-    BCC +
-    LDA.W #10
-+   JSR BR_PienetNumerot
+    JSR BR_PomonNumero
+    JSR BR_PienetNumerot
     CMP.W #$0060
     BEQ .yksiNumero
     STA.L !GO_Rivi+(7*2)
