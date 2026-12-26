@@ -93,17 +93,6 @@ class Kierros(unittest.TestCase):
         self.assertEqual(tila(peli, KYVYT), KRAIDIN_KYVYT)
         self.assertEqual(bytes(peli._muistit[MUISTI_SRAM]), sram, "kierros ei saa koskea tallennuksiin")
 
-    def test_r_pohjassa_aloittaa_kierroksen(self):
-        peli = Peli()
-        valikkoon(peli)
-        peli.paina("start")
-        for _ in range(900):
-            if peli.lue("GameState") == 8:
-                break
-            peli.aja(1, "r")
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
-        self.assertEqual(peli.lue("BR_Tila"), 1)
-
 
 class TavallinenPeli(unittest.TestCase):
     SEURATTAVAT = ("GameState", "RoomPointer", "DoorPointer", "SamusXPosition", "SamusYPosition", "CREBitset",

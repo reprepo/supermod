@@ -120,4 +120,5 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Poluissa on välilyöntejä ja sulkuja (`Emulator core`, ROMin nimi): laita ne aina lainausmerkkeihin.
 - `.gitignore` ohittaa `.sfc`-tiedostot kaikkialta, mutta ei muuta ROMista purettua dataa eikä kuvakaappauksia: ne kuuluvat
   kansioon `rakennus/` tai istunnon väliaikaiskansioon.
+- Taukovalikosta poistuminen vaatii Startin pitämistä pohjassa noin 12 ruutua, myös alkuperäisessä pelissä.
 - Uuden pelin alussa Samus ei tottele noin 350 ruutuun, vaikka `GameState` on jo 8.

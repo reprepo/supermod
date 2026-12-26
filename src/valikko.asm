@@ -40,10 +40,6 @@ org Set_Language_Text_Option_Highlight+$4F
 org Set_Language_Text_Option_Highlight+$5B
     LDX.W #$0408
 
-org GameOptionsMenu_4_StartGame_checkLoadingState       ; $82EEC3: LDA.L SRAMMirror_LoadingGameState
-    JSR BR_AloitusTila
-    NOP
-
 org !ROM_Valikko_82_Alku
 
 BR_MuokkaaValikko:
@@ -139,38 +135,13 @@ BR_ValikonToiminnot:
 BR_ValikonOsoitin:
     dw $0018,$0030, $0018,$0068, $0018,$0080, $0018,$0098, $0018,$00B0, $0018,$0048
 
+; Kierroksen alustaa BR_AloitaPeli, kun valikko on häipynyt.
 BR_ValitseBossRush:
     LDA.W #$0001
     STA.L BR_Tila
-    LDA.W #$0000
-    STA.L BR_KelloRuudut
-    STA.L BR_KelloSekunnit
-    STA.L BR_KelloMinuutit
-    STA.L BR_KelloKay
-    STA.L BR_Valmis
-    STA.L BR_TulosAika
-    STA.L BR_TulosLoppu
     JMP GameOptionsMenu_StartGame_fadeScreen
 
-; Palauttaa A:ssa pelitilan, johon asetusvalikosta siirrytään. Boss rush ohittaa intron ja kartan.
-BR_AloitusTila:
-    LDA.L BR_Tila
-    BNE .bossRush
-    LDA.L SRAMMirror_LoadingGameState
-    RTS
-  .bossRush:
-    LDA.W #$0005
-    STA.L SRAMMirror_LoadingGameState
-    LDA.W #$0006
-    RTS
-
 warnpc !ROM_Valikko_82_Loppu+1
-
-; === Tallennus ==============================================================
-; Boss rushia ei voi tallentaa, eikä se saa muuttaa pelaajan tallennuksia.
-
-org SaveToSRAM                                  ; PHP : REP #$30 : PHB
-    JML BR_TallennaJosSaa
 
 ; === Kello ja tulokset ======================================================
 
@@ -186,6 +157,12 @@ org GameState_8_MainGameplay_skipProcessing     ; $828BA0: JSL HandleHUDTilemap_
     JSL BR_PeliRuutu
 org GameState_F_Paused_MapAndItemScreens+$0E    ; $8290F6: sama kutsu tauolla
     JSL BR_TaukoRuutu
+
+; Game Over -ruutu kertoo, mihin kierros päättyi.
+org GameOverMenu_Index1_Initialise+$8F          ; $819233: STZ.W Enemy.instList : STZ.W Enemy.instTimer
+    JSL BR_GameOverTekstit
+    NOP
+    NOP
 
 ; Numeroiden tyyliin piirretyt merkit, joita pelin fontissa ei ole
 ; Tuloksissa Start vie alkuun, ei taukovalikkoon.
@@ -203,19 +180,14 @@ org Tiles_Standard_BG3+(!Laatta_Kauttaviiva*$10)
 
 org !ROM_Valikko_B8_Alku
 
-BR_TallennaJosSaa:
-    PHP
-    REP #$30
-    PHA
-    LDA.L BR_Tila
-    BNE .eiTallenneta
-    PLA
-    PHB
-    JML SaveToSRAM+$04
-  .eiTallenneta:
-    PLA
-    PLP
-    CLC
+; BR_AlustaKierros kutsuu tätä jokaisen kierroksen alussa, myös Game Overin jälkeen.
+BR_NollaaKello:
+    LDA.W #$0000
+    STA.L BR_KelloRuudut
+    STA.L BR_KelloSekunnit
+    STA.L BR_KelloMinuutit
+    STA.L BR_TulosAika
+    STA.L BR_TulosLoppu
     RTL
 
 BR_PeliRuutu:
@@ -336,8 +308,8 @@ BR_PiirraKello:
   .valmis:
     RTS
 
-; A = 0-99. Palauttaa kymmenten laatan A:ssa ja ykkösten laatan Y:ssä.
-BR_Numerot:
+; A = 0-99. Palauttaa kymmenet X:ssä ja ykköset Y:ssä, molemmat kerrottuna kahdella.
+BR_JaaNumeroiksi:
     LDX.W #$0000
   .kymmenet:
     CMP.W #10
@@ -349,6 +321,11 @@ BR_Numerot:
   .ykkoset:
     ASL
     TAY
+    RTS
+
+; A = 0-99. Palauttaa kymmenten HUD-laatan A:ssa ja ykkösten laatan Y:ssä.
+BR_Numerot:
+    JSR BR_JaaNumeroiksi
     LDA.W .laatat,Y
     TAY
     LDA.W .laatat,X
@@ -400,9 +377,9 @@ BR_OnkoTaukoKielletty:
 
 !Tulos_Leveys  = 24                             ; laattoja
 !Tulos_Riveja  = 15
-!Tulos_VRAM    = $5800+(5*$20)+4                ; rivi 5, sarake 4
+!Tulos_VRAM    = $5800+(6*$20)+4                ; rivi 6, sarake 4
 !Tulos_Viive   = 60                             ; ruutuja ennen kuin Start näkyy ja kelpaa
-!Tulos_AikaPos = BR_AikaRivi+(8*2)
+!Tulos_AikaPos = BR_AikaRivi+(7*2)
 
 BR_Tulokset:
     LDA.L BR_TulosLoppu
@@ -433,6 +410,14 @@ BR_Tulokset:
     JML SoftReset
 
 BR_PiirraTulokset:
+    SEP #$20                                    ; BG3 näyttää HUDin kartan alaosaa, vaikka huoneella olisi oma efekti
+    LDA.B #$5A
+    STA.B DP_GameplayBG1TilemapAddrSize
+    LDA.B #$04
+    TSB.B DP_MainScreenLayers
+    REP #$20
+    STZ.B DP_BG3XScroll
+    STZ.B DP_BG3YScroll
     LDX.W #(!Tulos_Leveys*2)-2
 -   LDA.W BR_TulosTekstit_aika,X
     STA.L BR_AikaRivi,X
@@ -478,7 +463,7 @@ BR_PiirraTulokset:
     LDA.W #$007F
     STA.B DP_Temp14
     LDX.W #BR_AikaRivi
-+   CPY.W #13
++   CPY.W #11
     BNE +
     LDA.L BR_TulosAika
     CMP.W #!Tulos_Viive
@@ -521,7 +506,7 @@ endif
 'T' = $3CF3
 BR_TulosTekstit:
   .tyhja:   dw "                        "
-  .otsikko: dw "       CLEAR TIME       "
+  .otsikko: dw "      CLEAR TIME        "
   .aika:    dw "                        "
   .nappi:   dw "      PRESS START       "
 
@@ -533,5 +518,97 @@ BR_HUD_Boss:
 BR_HUD_Numero:
     dw "  ",$2C00|!Laatta_Kauttaviiva,$2C00,$2C09," "
 cleartable
+
+; --- Game Over --------------------------------------------------------------
+; Peli on jo piirtänyt omat tekstinsä. Boss rush kirjoittaa kahden rivin päälle.
+
+!GO_Rivi  = MenuTilemap+(14*$40)+(5*2)          ; FIND THE METROID LARVA!
+!GO_Kylla = MenuTilemap+(20*$40)+(11*2)         ; (RETURN TO GAME)
+
+BR_GameOverTekstit:
+    STZ.W Enemy_instList                        ; korvatut käskyt
+    STZ.W Enemy_instTimer
+    LDA.L BR_Tila
+    BNE .bossRush
+    RTL
+  .bossRush:
+    PHB
+    PHK
+    PLB
+    LDX.W #(23*2)-2
+-   LDA.W .rivi,X
+    STA.L !GO_Rivi,X
+    DEX
+    DEX
+    BPL -
+    LDX.W #(16*2)-2
+-   LDA.W .kylla,X
+    STA.L !GO_Kylla,X
+    DEX
+    DEX
+    BPL -
+
+    LDA.L BR_Pomo
+    INC
+    CMP.W #11
+    BCC +
+    LDA.W #10
++   JSR BR_PienetNumerot
+    CMP.W #$0060
+    BEQ .yksiNumero
+    STA.L !GO_Rivi+(7*2)
+    TYA
+    STA.L !GO_Rivi+(8*2)
+    BRA .aika
+  .yksiNumero:
+    TYA
+    STA.L !GO_Rivi+(7*2)
+  .aika:
+    LDA.L BR_KelloMinuutit
+    JSR BR_PienetNumerot
+    CMP.W #$0060
+    BNE +
+    LDA.W #$000F
++   STA.L !GO_Rivi+(16*2)
+    TYA
+    STA.L !GO_Rivi+(17*2)
+    LDA.L BR_KelloSekunnit
+    JSR BR_PienetNumerot
+    STA.L !GO_Rivi+(19*2)
+    TYA
+    STA.L !GO_Rivi+(20*2)
+    PLB
+    RTL
+
+; Valikon pieni fontti
+' ' = $000F
+':' = $008C
+'(' = $008A
+')' = $008B
+'B' = $006B
+'E' = $006E
+'I' = $0072
+'A' = $006A
+'M' = $0076
+'O' = $0078
+'R' = $007B
+'S' = $007C
+'T' = $007D
+'V' = $007F
+  .rivi:  dw "  BOSS     TIME   :    "
+  .kylla: dw "(START OVER)    "
+cleartable
+
+; A = 0-99. Palauttaa valikon pienen fontin kymmenet A:ssa ja ykköset Y:ssä.
+BR_PienetNumerot:
+    JSR BR_JaaNumeroiksi
+    TYA
+    LSR
+    ORA.W #$0060
+    TAY
+    TXA
+    LSR
+    ORA.W #$0060
+    RTS
 
 warnpc !ROM_Valikko_B8_Loppu+1

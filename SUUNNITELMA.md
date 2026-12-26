@@ -65,9 +65,17 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
 - **Huoneet:** kuvataan tekstikarttoina, jotka Python-skripti pakkaa pelin muotoon.
 
+### Valikko, kello ja tulokset
+
+- Valikko: OPTION MODE -ruudun rivi BOSS RUSH kirjoittaa `BR_Tila`n. Ruudun avaaminen nollaa sen aina.
+- Kello laskee ruutuja pelin pääsilmukassa, kun `BR_KelloKay` = 1. Se seisoo tauolla ja huoneen vaihtuessa, kuten pelin oma aika.
+- HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä.
+- `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
+  tulokset tulevat näkyviin. Start tai A vie alkuruutuun.
+- Tulokset piirretään BG3-kerrokselle laattariveille 6–20, sarakkeille 4–27. Sen alla huoneen kuuluu olla tumma.
+
 ### Väliaikaista vaiheissa 2–3
 
-- Kierros valitaan pitämällä R pohjassa pelin alkaessa. Valikko (vaihe 5) korvaa tämän kirjoittamalla `BR_Tila`n.
 - Hallina on Maridian länsitunneli, ja kierros alkaa siitä. Vaiheen 4 huoneet korvaavat sen (`!BR_Halli`, `src/kulku/pomot.asm`).
 - Pomot, niiden järjestys ja kyvyt ovat taulukoissa tiedostossa `src/kulku/pomot.asm`.
 - Testit kaatavat pomon asettamalla sen kuolinrutiinin (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
@@ -80,7 +88,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 | 2. Pienin versio | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
+| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 

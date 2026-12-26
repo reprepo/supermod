@@ -17,14 +17,8 @@ org BR_KoodiAlku
 
 ; Peli alkaa asetusvalikosta. Palauttaa A:ssa pelitilan, johon siirrytään (0 = intro).
 BR_AloitaPeli:
-    LDA.L BR_Tila           ; valikko on voinut valita tilan jo
-    BNE .bossRush
-    ; Väliaikainen valinta, kunnes valikko asettaa BR_Tilan (vaihe 5): R pohjassa pelin alkaessa.
-    LDA.B DP_Controller1Input
-    BIT.W #$0010
+    LDA.L BR_Tila           ; valikko on valinnut tilan
     BEQ .tavallinen
-    LDA.W #$0001
-    STA.L BR_Tila
   .bossRush:
     JSL BR_AlustaKierros
     LDA.W #$0006            ; suoraan pelin lataukseen, ei introa eikä karttaa
@@ -81,6 +75,7 @@ BR_AlustaKierros:
     STA.W MaxSuperMissiles
     STA.W PowerBombs
     STA.W MaxPowerBombs
+    JSL BR_NollaaKello
     JSL BR_AnnaKyvyt
     LDA.W #$0005            ; ei Ceresiä eikä laskeutumista
     STA.L SRAMMirror_LoadingGameState

@@ -1,9 +1,8 @@
 """Boss rushin valinta valikosta, kello, tallennuksen esto ja tulosten näyttö."""
 import unittest
 
-from ajuri import Peli, MUISTI_SRAM
-
-TYHJA = 0x2C0F
+from ajuri import MUISTI_SRAM, Peli
+from kierros import HALLI, odota_ohjaus
 
 
 def asetusvalikko():
@@ -15,18 +14,13 @@ def asetusvalikko():
     return peli
 
 
-def tallennushuoneeseen(peli):
-    """Aloitus Brinstarin tallennushuoneesta: siinä ei ole vihollisia eikä BG3-efektiä."""
-    peli.kirjoita("AreaIndex", 1)
-    peli.kirjoita("LoadStationIndex", 0)
-
-
 def boss_rush():
+    """Kierros alkaa valikosta; Samus on hallissa ja häntä voi ohjata."""
     peli = asetusvalikko()
-    tallennushuoneeseen(peli)
     peli.paina("alas")
     peli.paina("a")
     peli.aja_pelitilaan(8)
+    odota_ohjaus(peli)
     return peli
 
 
@@ -78,7 +72,7 @@ class Valikko(unittest.TestCase):
     def test_boss_rush_ohittaa_intron(self):
         peli = boss_rush()
         self.assertEqual(peli.lue("BR_Tila"), 1)
-        self.assertEqual(peli.lue("RoomPointer"), 0xA184)
+        self.assertEqual(peli.lue("RoomPointer"), HALLI)
 
     def test_start_game_aloittaa_tavallisen_pelin_introsta(self):
         peli = asetusvalikko()
@@ -99,13 +93,16 @@ class Valikko(unittest.TestCase):
     def test_muut_asetukset_toimivat(self):
         peli = asetusvalikko()
         alussa = peli.lue_tavut("GameOptionsMenuTilemap", 0x800)
-        for painallukset, tila in ((4, 7), (5, 8)):  # ohjaimen asetukset, erikoisasetukset
+        # ohjaimen asetuksissa paluu on toiseksi viimeinen rivi, erikoisasetuksissa viimeinen
+        for painallukset, tila, paluu in ((4, 7, 2), (5, 8, 1)):
             for _ in range(painallukset):
                 peli.paina("alas")
             peli.paina("a")
             peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == tila)
             peli.aja(8)
-            peli.paina("ylos")  # viimeinen rivi on paluu
+            for _ in range(paluu):
+                peli.paina("ylos")
+                peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == tila)
             peli.paina("a")
             peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == 3)
             peli.aja(8)
@@ -180,33 +177,46 @@ class Kello(unittest.TestCase):
 
 
 class Tallennus(unittest.TestCase):
-    def tallenna_asemalla(self, peli):
-        """Hyppää tallennusaseman päällä ja vastaa kyllä. Palauttaa, muuttuiko tallennusmuisti."""
-        peli.aja(300)
-        ennen = bytes(peli._muistit[MUISTI_SRAM])
-        tallennuksia = 0
-        for _ in range(4):
-            peli.aja(20, "a")
-            peli.aja(120)
-            peli.paina("a")
-            peli.aja(240)
-            tallennuksia = bytes(peli._muistit[MUISTI_SRAM]) != ennen
-            if tallennuksia:
-                break
-        return tallennuksia
+    def test_vain_tavallinen_peli_tallentaa(self):
+        for boss_rush_paalla in (0, 1):
+            peli = Peli()
+            peli.aloita_peli()
+            peli.kirjoita("BR_Tila", boss_rush_paalla)
+            ennen = bytes(peli._muistit[MUISTI_SRAM])
+            peli.kirjoita("GameState", 0x21)        # siirtymä Ceresistä: kuva pimenee ja peli tallennetaan
+            peli.aja_pelitilaan(0x22)
+            self.assertEqual(bytes(peli._muistit[MUISTI_SRAM]) == ennen, bool(boss_rush_paalla))
 
-    def test_tavallinen_peli_tallentaa(self):
-        peli = asetusvalikko()
-        tallennushuoneeseen(peli)
-        peli.kirjoita("SRAMMirror_LoadingGameState", 5)
-        peli.paina("a")
-        peli.aja_pelitilaan(5)
-        tallennushuoneeseen(peli)
-        peli.aja_pelitilaan(8, hakkaa=("start",))
-        self.assertTrue(self.tallenna_asemalla(peli))
 
-    def test_boss_rush_ei_tallenna(self):
-        self.assertFalse(self.tallenna_asemalla(boss_rush()))
+class GameOver(unittest.TestCase):
+    PIENI = {0x0F: " ", 0x8C: ":", 0x8A: "(", 0x8B: ")", 0x84: "!"} | {
+        0x60 + n: str(n) for n in range(10)} | {0x6A + n: chr(65 + n) for n in range(26)}
+
+    def rivit(self, peli):
+        """Game Over -ruudun tilannerivi ja YES-rivin selite."""
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 0)
+        peli.aja_pelitilaan(0x1A)
+        peli.aja_kunnes(lambda: peli.lue("PauseMenu_MenuIndex") == 4)
+        kartta = peli.lue_tavut("MenuTilemap", 0x800)
+        return ["".join(self.PIENI.get(l & 0x3FF, "#") for l in laatat(kartta[r * 64 + s * 2:r * 64 + 60])).strip()
+                for r, s in ((14, 0), (20, 11))]
+
+    def test_boss_rush_kertoo_mihin_kierros_paattyi(self):
+        for pomo, aika, odotus in ((2, (12, 34, 0), "BOSS 3   TIME 12:34"), (9, (4, 5, 0), "BOSS 10  TIME  4:05")):
+            peli = boss_rush()
+            peli.kirjoita("BR_Pomo", pomo)
+            aseta_kello(peli, *aika)
+            self.assertEqual(self.rivit(peli), [odotus, "(START OVER)"])
+        self.assertEqual(kello(peli), aika)
+        peli.aja_pelitilaan(8, hakkaa=("a",))
+        self.assertEqual(kello(peli), (0, 0, 0))
+
+    def test_tavallisen_pelin_tekstit_sailyvat(self):
+        peli = Peli()
+        peli.aloita_peli()
+        peli.aja(600)
+        self.assertEqual(self.rivit(peli), ["FIND THE METROID LARVA!", "(RETURN TO GAME)"])
 
 
 class Tulokset(unittest.TestCase):
@@ -220,14 +230,18 @@ class Tulokset(unittest.TestCase):
 
     def test_tulokset_odottavat_valoa_ja_kello_seisoo(self):
         peli = self.tulokset()
-        self.assertNotIn("CLEAR TIME", bg3(peli, 9))
+        self.assertNotIn("CLEAR TIME", bg3(peli, 10))
         peli.kirjoita("BR_Valmis", 2)
         peli.aja(10)
-        self.assertEqual(bg3(peli, 9).strip("# "), "CLEAR TIME")
-        self.assertEqual(bg3(peli, 11).strip("# "), "20:52.68")
-        self.assertNotIn("PRESS START", bg3(peli, 18))
+        self.assertEqual(bg3(peli, 10).strip("# "), "CLEAR TIME")
+        self.assertEqual(bg3(peli, 12).strip("# "), "20:52.68")
+        self.assertNotIn("PRESS START", bg3(peli, 17))
         peli.aja(80)
-        self.assertEqual(bg3(peli, 18).strip("# "), "PRESS START")
+        self.assertEqual(bg3(peli, 17).strip("# "), "PRESS START")
+        # Teksti myös näkyy, vaikka hallin oma efekti käyttäisi samaa kerrosta.
+        rivi = peli.kuva().convert("RGB").crop((80, 80, 160, 88))
+        oranssit = [vari for _, vari in rivi.getcolors() if vari[0] > 200 and 130 < vari[1] < 210 and vari[2] < 40]
+        self.assertTrue(oranssit)
 
     def test_start_kelpaa_vasta_kun_teksti_nakyy(self):
         peli = self.tulokset()
