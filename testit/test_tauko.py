@@ -3,7 +3,7 @@ import unittest
 
 from ajuri import Peli, rakenna
 from huoneapu import HuonePeli
-from kierros import POMOT, aloita_kierros, kulje, pomon_huone
+from kierros import POMOT, aloita_kierros, kulje, pomon_huone, samus_ohjattavissa
 
 SAMUS_SIVU = 1                      # PauseMenu_MenuIndex
 TYHJA, EXIT_ALKU = 0x2801, 0x28B8   # painikerivin laattoja
@@ -87,8 +87,7 @@ class TavallinenPeli(unittest.TestCase):
     def sivut(self, rom):
         """Kuvat taukovalikosta: kartta, R:llä SAMUS, L:llä takaisin karttaan ja paluu peliin."""
         peli = Peli(rom)
-        peli.aloita_peli()
-        peli.aja(420)
+        peli.alkuun(samus_ohjattavissa)
         tauolle(peli)
         kuvat, sivut = [peli.kuva().tobytes()], [peli.lue("PauseMenu_MenuIndex")]
         for nappi in ("r", "l"):

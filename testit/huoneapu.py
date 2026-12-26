@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from ajuri import Peli
+from kierros import samus_ohjattavissa
 
 import huoneet  # noqa: F401  (ajuri lisää tyokalut-kansion polkuun)
 
@@ -21,8 +22,7 @@ class HuonePeli(Peli):
 
     def __init__(self):
         super().__init__()
-        self.aloita_peli()
-        self.aja(420)               # Samus nousee aluksesta
+        self.alkuun(samus_ohjattavissa)
         self._lahto = self.tallenna()
 
     def huone(self):

@@ -7,12 +7,15 @@
     peli.lue("Energy"); peli.kirjoita("Energy", 99)
     tila = peli.tallenna(); peli.lataa(tila)
     peli.kuva("/tmp/kuva.png")
+    peli = Peli(); peli.alkuun(Peli.aloita_peli)    # sama kuin aloita_peli(), mutta toisella kerralla tallennuksesta
 
 Osoite on joko nimi (disassemblyn tai modin symboli, myös "Enemy.health") tai 24-bittinen luku.
 """
 import ctypes as C
 import functools
+import hashlib
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -26,7 +29,10 @@ YDIN = rakenna.PAAKOPIO / "Emulator core/snes9x_libretro.so"
 NAPIT = {"b": 0, "y": 1, "select": 2, "start": 3, "ylos": 4, "alas": 5,
          "vasen": 6, "oikea": 7, "a": 8, "x": 9, "l": 10, "r": 11}
 
+ALUT = rakenna.RAKENNUS / "alkutilat"
 ENV_PIKSELIMUOTO = 10
+ENV_KUVA_JA_AANI = 47 | 0x10000
+KUVA, AANI = 1, 2
 PIKSELIMUOTO_RGB565 = 2
 MUISTI_SRAM, MUISTI_WRAM, MUISTI_VRAM = 0, 2, 3
 
@@ -50,15 +56,56 @@ def rakennettu_modi():
     return rakenna.ROM
 
 
+class Symbolit:
+    """Asarin wla-symbolitiedostojen nimet. Tiedostoissa on satojatuhansia rivejä, joten nimi haetaan vasta kysyttäessä.
+
+    Sama nimi: ensimmäinen tiedosto voittaa, ja tiedoston sisällä viimeinen rivi."""
+
+    def __init__(self, *polut):
+        self._sisallot = [b"\n" + Path(polku).read_bytes() for polku in polut]
+        self._loydetyt = {}
+
+    def get(self, nimi, oletus=None):
+        if nimi not in self._loydetyt:
+            self._loydetyt[nimi] = self._hae(nimi)
+        osoite = self._loydetyt[nimi]
+        return oletus if osoite is None else osoite
+
+    def __getitem__(self, nimi):
+        osoite = self.get(nimi)
+        if osoite is None:
+            raise KeyError(nimi)
+        return osoite
+
+    def _hae(self, nimi):
+        rivi = re.compile(rb"\n([0-9A-Fa-f]{2}):([0-9A-Fa-f]{4}) " + re.escape(nimi.encode()) + rb"\r?\n")
+        for sisalto in self._sisallot:
+            loppu = len(sisalto)
+            while (kohta := sisalto.rfind(b" " + nimi.encode(), 0, loppu)) >= 0:
+                if osuma := rivi.match(sisalto, max(0, kohta - 8)):     # "\n80:8000 nimi"
+                    return int(osuma[1] + osuma[2], 16)
+                loppu = kohta
+        return None
+
+
 @functools.cache
 def alkuperaiset_symbolit():
     rakennettu_modi()
-    return rakenna.lue_symbolit(rakenna.ALKUP_SYM)
+    return Symbolit(rakenna.ALKUP_SYM)
 
 
 @functools.cache
 def symbolit():
-    return alkuperaiset_symbolit() | rakenna.lue_symbolit(rakenna.SYM)
+    rakennettu_modi()
+    return Symbolit(rakenna.SYM, rakenna.ALKUP_SYM)
+
+
+@functools.cache
+def _ajon_tiiviste(alun_tiedosto):
+    """Muuttuu, kun ydin tai pelin ohjauskoodi muuttuu: silloin sama ROM voi päätyä eri tilaan."""
+    kansio = Path(__file__).parent
+    return b"".join(hashlib.sha1(Path(tiedosto).read_bytes()).digest()
+                    for tiedosto in (YDIN, kansio / "ajuri.py", kansio / "kierros.py", alun_tiedosto))
 
 
 class _Ydin:
@@ -66,6 +113,7 @@ class _Ydin:
 
     def __init__(self):
         self.kuva = None
+        self.piirra = False                     # ruutu piirretään vain kuvaa varten: se on kolmannes ajan kulusta
         self.napit = frozenset()
         self.lib = lib = C.CDLL(str(YDIN))
         lib.retro_load_game.restype = C.c_bool
@@ -91,10 +139,13 @@ class _Ydin:
     def _ymparisto(self, komento, data):
         if komento == ENV_PIKSELIMUOTO:
             return C.cast(data, C.POINTER(C.c_uint))[0] == PIKSELIMUOTO_RGB565
+        if komento == ENV_KUVA_JA_AANI:
+            C.cast(data, C.POINTER(C.c_int))[0] = AANI | (KUVA if self.piirra else 0)
+            return True
         return False
 
     def _video(self, data, leveys, korkeus, rivi):
-        if data:
+        if data and self.piirra:
             self.kuva = (C.string_at(data, rivi * korkeus), leveys, korkeus, rivi)
 
 
@@ -121,7 +172,7 @@ class Peli:
         if not lib.retro_load_game(C.byref(tiedot)):
             raise RuntimeError(f"Ydin ei lataa ROMia {polku}")
         Peli._nykyinen = self
-        self.ydin.kuva = None
+        self._polku = polku
         self.ruutu = 0
         self._muistit = {}
         for tunnus in (MUISTI_SRAM, MUISTI_WRAM, MUISTI_VRAM):
@@ -171,6 +222,31 @@ class Peli:
         self.aja_kunnes(lambda: self.lue("GameOptionsMenuIndex") == 3)
         self.kirjoita("SRAMMirror_LoadingGameState", 5)
         self.aja_pelitilaan(8, hakkaa=("start",))   # pelaaminen
+
+    def alkuun(self, alku):
+        """Sama kuin alku(peli) juuri käynnistetylle pelille, mutta alku ajetaan vain kerran samaa ROMia kohti.
+
+        Tallennus on sidottu ROMin, ytimen ja ohjauskoodin tiivisteeseen. Käynnistystä ja valikkoa tutkiva testi ei käytä tätä."""
+        if self.ruutu:
+            raise RuntimeError("Alkuun pääsee vain juuri käynnistetystä pelistä.")
+        polku = self._alun_polku(alku)
+        try:
+            tallennus = polku.read_bytes()
+        except FileNotFoundError:
+            alku(self)
+            ALUT.mkdir(parents=True, exist_ok=True)
+            for vanha in ALUT.glob(polku.name.rsplit("-", 1)[0] + "-*"):
+                vanha.unlink(missing_ok=True)
+            kesken = ALUT / f"kesken.{os.getpid()}"         # rinnakkainen testi ei saa nähdä puolikasta tiedostoa
+            kesken.write_bytes(self.ruutu.to_bytes(4, "little") + self.tallenna())
+            kesken.replace(polku)
+        else:
+            self.lataa(tallennus[4:])
+            self.ruutu = int.from_bytes(tallennus[:4], "little")
+
+    def _alun_polku(self, alku):
+        tiiviste = hashlib.sha1(self._rom + _ajon_tiiviste(alku.__code__.co_filename)).hexdigest()
+        return ALUT / f"{alku.__name__}-{self._polku.stem}-{tiiviste}"
 
     def tilanne(self):
         return (f"ruutu {self.ruutu}, GameState ${self.lue('GameState'):02X}, "
@@ -231,10 +307,21 @@ class Peli:
             raise RuntimeError("Tilan lataus epäonnistui")
 
     def kuva(self, polku=None):
-        """Viimeisin ruutu Pillow-kuvana. Jos polku on annettu, tallentaa sen myös tiedostoon."""
+        """Nykyinen tilanne Pillow-kuvana. Jos polku on annettu, tallentaa sen myös tiedostoon.
+
+        Kuva on seuraava ruutu samoilla napeilla. Peli palautetaan sen jälkeen, joten kuva ei vaikuta sen kulkuun."""
         self._tarkista()
+        if not self.ruutu:
+            raise RuntimeError("Yhtään ruutua ei ole vielä ajettu")
+        tila = self.tallenna()
+        self.ydin.kuva, self.ydin.piirra = None, True
+        try:
+            self.ydin.lib.retro_run()
+        finally:
+            self.ydin.piirra = False
+            self.lataa(tila)
         if not self.ydin.kuva:
-            raise RuntimeError("Yhtään ruutua ei ole vielä piirretty")
+            raise RuntimeError("Ydin ei piirtänyt ruutua")
         data, leveys, korkeus, rivi = self.ydin.kuva
         kuva = Image.frombytes("RGB", (leveys, korkeus), data, "raw", "BGR;16", rivi)
         if polku:
