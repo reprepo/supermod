@@ -239,6 +239,8 @@ class Peli:
         try:
             tallennus = polku.read_bytes()
         except FileNotFoundError:
+            tallennus = b""
+        if len(tallennus) != 4 + self.ydin.lib.retro_serialize_size():      # puuttuu tai on jäänyt vajaaksi
             alku(self)
             ALUT.mkdir(parents=True, exist_ok=True)
             for vanha in ALUT.glob(polku.name.rsplit("-", 1)[0] + "-*"):

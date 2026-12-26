@@ -58,6 +58,18 @@ def aja_testi(nimi):
     return lapi, time.monotonic() - alku, f"{ajo.stdout.strip()}\n(paluuarvo {ajo.returncode})"
 
 
+def aja_rinnan(nimet, rinnan):
+    """Antaa jokaisesta testistä (nimi, läpi, kesto, tuloste) valmistumisjärjestyksessä. Keskeytys peruu jonossa olevat."""
+    with ThreadPoolExecutor(rinnan) as ajajat:
+        ajot = {ajajat.submit(aja_testi, nimi): nimi for nimi in nimet}
+        try:
+            for ajo in as_completed(ajot):
+                yield ajot[ajo], *ajo.result()
+        except BaseException:
+            ajajat.shutdown(wait=False, cancel_futures=True)
+            raise
+
+
 def main():
     parseri = argparse.ArgumentParser(description="Ajaa testit rinnakkain.")
     parseri.add_argument("rajaus", nargs="*", help="sana, joka esiintyy testin nimessä (oletus: kaikki testit)")
@@ -72,6 +84,8 @@ def main():
         rakenna.rakenna()
     except rakenna.RakennusVirhe as virhe:
         sys.exit(str(virhe))
+    for kesken in ajuri.ALUT.glob("kesken.*"):      # keskeytetyn ajon jäljiltä
+        kesken.unlink(missing_ok=True)
 
     try:
         kestot = json.loads(KESTOT.read_text(encoding="utf-8"))
@@ -80,14 +94,10 @@ def main():
     nimet.sort(key=lambda nimi: -kestot.get(nimi, float("inf")))
 
     hylatyt = []
-    with ThreadPoolExecutor(max(1, valinnat.rinnan)) as ajajat:
-        ajot = {ajajat.submit(aja_testi, nimi): nimi for nimi in nimet}
-        for ajo in as_completed(ajot):
-            nimi = ajot[ajo]
-            lapi, kestot[nimi], tuloste = ajo.result()
-            print(f"{'ok  ' if lapi else 'VIKA'} {kestot[nimi]:5.1f} s  {nimi}", flush=True)
-            if not lapi:
-                hylatyt.append((nimi, tuloste))
+    for nimi, lapi, kestot[nimi], tuloste in aja_rinnan(nimet, max(1, valinnat.rinnan)):
+        print(f"{'ok  ' if lapi else 'VIKA'} {kestot[nimi]:5.1f} s  {nimi}", flush=True)
+        if not lapi:
+            hylatyt.append((nimi, tuloste))
     KESTOT.write_text(json.dumps(kestot, indent=1, sort_keys=True), encoding="utf-8")
 
     for nimi, tuloste in sorted(hylatyt):
@@ -98,4 +108,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit("Keskeytetty.")
