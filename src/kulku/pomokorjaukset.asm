@@ -18,6 +18,13 @@ org $A2B98B                 ; Rinka tuhoutuu Mother Brainin huoneessa: LDY.W #En
     JSL BR_RinkaPudotus
     NOP #2
 
+org Random_Drop_Routine+$08 ; pudotuksen arvonta: LDA.L EnemyProjectileData_KilledEnemyIndex,X : AND.W #$7FFF : STA.W Temp_neverRead0E2A
+    JSL BR_OnkoPomoKuollut  ; ohitettua arvoa peli ei lue mistään
+    BCC +
+    JMP.W Random_Drop_Routine_returnNothing
+    NOP
++
+
 org $82DB7B                 ; energia loppui, automaattiset varatankit: LDA.W ReserveEnergy
     JSR BR_VaratankitTauolla
 
@@ -184,6 +191,41 @@ BR_SateenLoppu:
     LDA.W #$0000
     CLC
     RTL
+
+; Kuollut pomo ei pudota mitään, eivät myöskään sen jälkeen hajoavat ammukset ja apurit. Taistelun aikana kaikki putoaa kuten
+; alkuperäisessä. Pomo on kuollut viimeisestä osumasta alkaen, vaikka voitto kirjataan vasta kuolinkohtauksen jälkeen.
+; Palauttaa C = 1, kun mitään ei saa pudota. X säilyy.
+!BR_MBKolmasVaihe = 4
+BR_OnkoPomoKuollut:
+    LDA.L BR_Tila
+    BEQ .elossa
+    PHX
+    JSL BR_OnkoPomoKesken
+    PLX
+    BCC .kuollut            ; voitto on jo kirjattu
+    LDA.W RoomPointer
+    CMP.W #RoomHeader_Crocomire
+    BEQ .crocomire
+    CMP.W #RoomHeader_MotherBrain
+    BEQ .motherBrain
+    LDA.W Enemy_health
+    BEQ .kuollut
+  .elossa:
+    CLC
+    RTL
+  .crocomire:               ; sillä ei ole kuntoa
+    LDA.W Crocomire_deathSequenceIndex
+    BEQ .elossa
+  .kuollut:
+    SEC
+    RTL
+  .motherBrain:             ; pään kunto käy nollassa myös vaiheiden välissä
+    LDA.L MotherBrainBody_form
+    CMP.W #!BR_MBKolmasVaihe
+    BNE .elossa
+    LDA.W Enemy_health+$40
+    BEQ .kuollut
+    BRA .elossa
 
 BR_PomokorjauksetLoppu:
 warnpc !ROM_Kulku_B8_Loppu+1
