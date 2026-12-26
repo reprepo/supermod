@@ -25,6 +25,7 @@ Alussa ovat asetukset, sitten osiot missä tahansa järjestyksessä. `#` rivin a
   laatat, jotka vuorottelevat kartalla.
 - `[leimat]`: monen laatan kuviot. `nimi:` ja sen alla rivit muodossa `laatta/tyyppi/BTS`; `.` jättää alla olevan näkyviin.
 - `[kartta]` ja `[tausta]`: ruudukko, yksi merkki laattaa kohti. Tausta on valinnainen.
+  Taustassa ei saa olla etummaisia laattoja, koska ne peittävät Samuksen: tyhjä musta on 80, ei 81.
 - `[leimaukset]`: `[tausta] x y nimi [h]`.
 
 HUD peittää rivit 0-1, eivätkä rivit 14-15 näy yhden ruudun korkuisessa huoneessa: näkyvissä ovat rivit 2-13.
