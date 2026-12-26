@@ -421,7 +421,7 @@ BR_OnkoTaukoKielletty:
 
 !Tulos_Riveja  = 14
 !Tulos_VRAM    = $5800+(6*$20)+4                ; rivi 6, sarake 4
-!Tulos_Teksti  = 14                             ; tekstin leveys laattoina
+!Tulos_Teksti  = 15                             ; tekstin leveys laattoina
 !Tulos_Aika    = 8                              ; ajan leveys: 12:34.56
 !Tulos_Viive   = 60                             ; ruutuja ennen kuin Start näkyy ja kelpaa
 !Tulos_Tyhja   = $2C0E                          ; läpinäkyvä: huone näkyy tekstin välistä
@@ -616,20 +616,20 @@ endif
 'Y' = $3CF8
 'Z' = $3CF9
 BR_TulosTekstit:
-  .tyhja:   dw "              "
-  .otsikko: dw " CLEAR TIME   "
-  .nappi:   dw "   PRESS START"
+  .tyhja:   dw "               "
+  .otsikko: dw " CLEAR TIME    "
+  .nappi:   dw "   PRESS START "
   .pomot:                                       ; samassa järjestyksessä kuin src/kulku/pomot.asm
-    dw " BOMB TORIZO  "
-    dw " SPORE SPAWN  "
-    dw " KRAID        "
-    dw " CROCOMIRE    "
-    dw " PHANTOON     "
-    dw " BOTWOON      "
-    dw " DRAYGON      "
-    dw " GOLDEN TORIZO"
-    dw " RIDLEY       "
-    dw " MOTHER BRAIN "
+    dw " BOMB TORIZO   "
+    dw " SPORE SPAWN   "
+    dw " KRAID         "
+    dw " CROCOMIRE     "
+    dw " PHANTOON      "
+    dw " BOTWOON       "
+    dw " DRAYGON       "
+    dw " GOLDEN TORIZO "
+    dw " RIDLEY        "
+    dw " MOTHER BRAIN  "
 
 BR_TulosRivit:                                  ; teksti, aika (0 = ei aikaa)
     dw BR_TulosTekstit_otsikko, BR_TulosAjat

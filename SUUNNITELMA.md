@@ -74,7 +74,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
 - Pomon aika on kellon kulku siitä, kun ovi hänen huoneeseensa aukeaa, siihen, kun kello pysähtyy hänen jälkeensä: yleensä
   poistumisovella, viimeisellä pomolla voittoon. Pomojen ajat laskevat ruudulleen yhteen kokonaisajan.
-- Tulokset piirretään BG3-kerrokselle laattariveille 6–19, sarakkeille 4–25: kokonaisaika, kymmenen pomon ajat ja PRESS START.
+- Tulokset piirretään BG3-kerrokselle laattariveille 6–19, sarakkeille 4–26: kokonaisaika, kymmenen pomon ajat ja PRESS START.
   Tyhjät laatat ovat läpinäkyviä. Huoneessa kuuluu olla tekstin takana tumma tausta. Parasta aikaa ei tallenneta V1:ssä.
 
 ### Kulku ja pomot

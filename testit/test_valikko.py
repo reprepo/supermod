@@ -52,8 +52,8 @@ def bg3(peli, rivi):
 
 
 def tulosrivi(peli, rivi):
-    """Tulosten rivi sarakkeista 4-25: 14 merkkiä tekstiä ja 8 merkkiä aikaa."""
-    return bg3(peli, rivi)[4:26]
+    """Tulosten rivi sarakkeista 4-26: 15 merkkiä tekstiä ja 8 merkkiä aikaa."""
+    return bg3(peli, rivi)[4:27]
 
 
 class Valikko(unittest.TestCase):
@@ -257,11 +257,11 @@ class Tulokset(unittest.TestCase):
         self.assertNotIn("CLEAR TIME", bg3(peli, 6))
         peli.kirjoita("BR_Valmis", 2)
         peli.aja(10)
-        self.assertEqual(tulosrivi(peli, 6), " CLEAR TIME   20:52.68")
+        self.assertEqual(tulosrivi(peli, 6), " CLEAR TIME    20:52.68")
         self.assertNotIn("PRESS START", bg3(peli, 19))
         aseta_kello(peli, 4, 38, 33)
         peli.aja(4)
-        self.assertEqual(tulosrivi(peli, 6), " CLEAR TIME    4:38.55")
+        self.assertEqual(tulosrivi(peli, 6), " CLEAR TIME     4:38.55")
         peli.aja(80)
         self.assertEqual(tulosrivi(peli, 19).rstrip(), "   PRESS START")
         # Teksti myös näkyy, vaikka hallin oma efekti käyttäisi samaa kerrosta.
@@ -277,18 +277,18 @@ class Tulokset(unittest.TestCase):
         peli.kirjoita("BR_Valmis", 2)
         peli.aja(10)
         self.assertEqual([tulosrivi(peli, r) for r in range(7, 19)], [
-            " " * 22,
-            " BOMB TORIZO   0:00.00",
-            " SPORE SPAWN   2:06.61",
-            " KRAID         4:13.23",
-            " CROCOMIRE     6:19.85",
-            " PHANTOON      8:26.46",
-            " BOTWOON      10:33.08",
-            " DRAYGON      12:39.70",
-            " GOLDEN TORIZO14:46.31",
-            " RIDLEY       16:52.93",
-            " MOTHER BRAIN 18:59.55",
-            " " * 22])
+            " " * 23,
+            " BOMB TORIZO    0:00.00",
+            " SPORE SPAWN    2:06.61",
+            " KRAID          4:13.23",
+            " CROCOMIRE      6:19.85",
+            " PHANTOON       8:26.46",
+            " BOTWOON       10:33.08",
+            " DRAYGON       12:39.70",
+            " GOLDEN TORIZO 14:46.31",
+            " RIDLEY        16:52.93",
+            " MOTHER BRAIN  18:59.55",
+            " " * 23])
 
     def test_start_kelpaa_vasta_kun_teksti_nakyy(self):
         peli = self.tulokset()
