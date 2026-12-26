@@ -84,10 +84,12 @@ class Huoneet(unittest.TestCase):
         self.peli.aja(200)
         self.assertEqual(self.peli.lue("Huone_ValoNyt"), 4)
         self.assertEqual(self.peli.lue("MusicTrackIndex"), 0)
+        self.assertEqual(self.peli.lue("BR_Valmis"), 0)
         self.peli.aja(80, "oikea")
         self.peli.aja(150)
         self.assertEqual(self.peli.lue("Huone_ValoNyt"), 16)
         self.assertEqual(self.peli.lue("MusicTrackIndex"), 5)
+        self.assertEqual(self.peli.lue("BR_Valmis"), 2)     # lupa näyttää tulokset
         # Täysi kirkkaus on laataston oma paletti eikä pyöristetty versio siitä.
         self.assertEqual(self.peli.lue_tavut(self.peli.osoite("Palettes") + 0x80, 0x60), self.peli.lue_tavut("Huone_Varit", 0x60))
 

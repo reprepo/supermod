@@ -12,7 +12,7 @@
 BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
 BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
-BR_Valmis    = $7FFB06  ; 1 = kierros voitettu, tulokset saa näyttää. Kirjoittaa kulku.
+BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kirjoittaa kulku), 2 = tulokset saa näyttää (kirjoittaa tuloshuone).
 
 ; Kulku: $7FFB10-FBFF
 
@@ -23,6 +23,15 @@ Huone_ValoNyt    = $7FFD00  ; paletissa oleva kirkkaus, 0-16
 Huone_Laskuri    = $7FFD02  ; valon ajastin
 Huone_ValoTaulu  = $7FFD20  ; 32 sanaa: värikomponentti -> himmennetty
 Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 väriä
+
+; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
+!Huone_OviX = $0030
+!Huone_OviY = $008B
+; Kierroksen aloituspaikka LoadStations-taulukon muodossa.
+!Huone_AlkuRuutuX = $0000
+!Huone_AlkuRuutuY = $0000
+!Huone_AlkuSamusY = $00BB
+!Huone_AlkuSamusX = $0010       ; ruudun keskeltä
 
 ; --- Vapaa ROM-tila --------------------------------------------------------
 ; Käyttö: org !ROM_x_Alku ... koodi ... warnpc !ROM_x_Loppu+1

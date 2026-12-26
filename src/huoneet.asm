@@ -8,15 +8,6 @@
 
 !Huone_Voitot = BR_Pomo         ; voitettujen pomojen määrä, hallissa 1-9
 
-; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
-!Huone_OviX = $0030
-!Huone_OviY = $008B
-; Kierroksen aloituspaikka LoadStations-taulukon muodossa.
-!Huone_AlkuRuutuX = $0000
-!Huone_AlkuRuutuY = $0000
-!Huone_AlkuSamusY = $00BB
-!Huone_AlkuSamusX = $0010       ; ruudun keskeltä
-
 !Valo_Taysi = 16
 !Tulos_Musiikki = $0C          ; Craterian teema: ladataan oven aikana, soitetaan vasta, kun valo palaa
 !Tulos_Kappale = 5
@@ -225,11 +216,12 @@ Huone_AlustaValo:
     BPL .vari
     RTL
 
-; Vaihtaa kirkkauden kesken pelin. A = kirkkaus 0-16. Laskee paletin vain, kun arvo muuttuu.
+; Vaihtaa kirkkauden kesken pelin. A = kirkkaus 0-16, säilyy. Laskee paletin vain, kun arvo muuttuu.
 Huone_AsetaKirkkaus:
     CMP.L Huone_ValoNyt
     BEQ .valmis
     STA.L Huone_ValoNyt
+    PHA
     JSR Huone_TeeTaulu
     LDX.W #!Valo_Koko-2
   .vari:
@@ -238,6 +230,7 @@ Huone_AsetaKirkkaus:
     DEX
     DEX
     BPL .vari
+    PLA
   .valmis:
     RTS
 
@@ -333,8 +326,8 @@ Huone_Valo_Kaytava:
   .portaat:                     ; kameran x 64 pikselin välein, enintään 768
     db 10,9,8,8, 7,7,6,6, 5,5,4,4, 3,3,3,3
 
-; Tuloshuone: kun Samus on huoneen keskellä, valo palaa kahdessa sekunnissa ja jää päälle. Huone_ValoNyt = 16 kertoo,
-; että tulokset saa näyttää.
+; Tuloshuone: kun Samus on huoneen keskellä, valo palaa kahdessa sekunnissa ja jää päälle.
+; BR_Valmis = 2 kertoo silloin valikko.asm:lle, että tulokset saa näyttää.
 Huone_Valo_Tulos:
     LDA.L Huone_ValoNyt
     CMP.W #!Valo_Taysi
@@ -354,7 +347,11 @@ Huone_Valo_Tulos:
     LDA.L Huone_ValoNyt
     INC
     JSR Huone_AsetaKirkkaus
-    LDA.W #1
+    CMP.W #!Valo_Taysi
+    BNE +
+    LDA.W #2
+    STA.L BR_Valmis
++   LDA.W #1
   .odota:
     STA.L Huone_Laskuri
   .valmis:
