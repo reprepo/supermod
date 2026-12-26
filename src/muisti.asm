@@ -19,6 +19,12 @@ BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli las
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
 BR_ViestiNahty = $7FFB16 ; monennenko pomon kyvyt on jo kerrottu, 1-10. 0 = ei minkään
+; Hallin valinta. Kulku kirjoittaa ennen kuin halli latautuu, huoneet lukee ja kutsuu kosketuksesta BR_Valitse, A = 1-3.
+BR_Valinta     = $7FFB18 ; 0 = tässä hallissa ei ole valintaa, 1 = jalustat odottavat, 2 = valinta on tehty
+BR_ValintaKyky = $7FFB1A ; jalustalla oleva kyky, 0 = ei mitään tarjottavaa. 1 Morph, 2 Bombs, 3 Charge, 4 Hi-Jump, 5 Spazer,
+                         ; 6 Varia, 7 Speed, 8 Ice, 9 Wave, 10 Grapple, 11 Gravity, 12 Space Jump, 13 Spring Ball, 14 Plasma,
+                         ; 15 Screw Attack, 16 X-Ray
+BR_Valittu     = $7FFB1C ; 0 = ei mitään, 1 = energia, 2 = ammukset, 3 = kyky
 
 ; Valikko, kello ja tulokset: $7FFC00-FCFF
 BR_KelloRuudut   = $7FFC00  ; 0-59
