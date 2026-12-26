@@ -1,0 +1,45 @@
+# Tuloshuone: sama Chozo-huone peilikuvana, valaistuna. Keskiosa on tyhjä tulosten tekstille.
+merkisto _chozo.txt
+koko 1 1
+laatasto 2
+ovi vasen 6 0
+
+[kartta]
+0000000000000000
+0000000000000000
+K--K--K--K--K--K
+I..............I
+i..............i
+KK.............K
+...............S
+...............i
+...............i
+...............S
+KKK............K
+II.............I
+KKK........KKKKI
+________________
+0000000000000000
+0000000000000000
+
+[tausta]
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+
+[leimaukset]
+11 9 chozo
+11 9 pallo

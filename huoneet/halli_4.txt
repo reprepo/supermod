@@ -1,0 +1,31 @@
+# Välihalli, voitot 8-9: raunio. Seinät ovat auki, säiliöistä on kasvanut jotain ulos.
+pohja halli_3.txt
+
+[merkit]
+X 125|18A|168|16B|18B|148 kiintea
+= 105|141|11B|105|142|102 kiintea
+P 17A|119|176|177|190|191 kiintea
+p 151|1BC|17A|151|176|177 kiintea
+_ 154|155h|164|165|155|154h kiintea
+b 14C|14Ch|13B|13Bh|16C|16Ch kiintea
+k 2BC|2FC
+s 2EC|2B5|2EC|2EC|2F4|2EF
+a 2B5
+e 2E1|2B5
+c 2E2|2B5
+d 2B5
+1 2EC
+2 2B5
+3 2B5
+t 2F3|2B5|2F3|2F6
+u 2F0|2B5|2F0
+
+[leimaukset]
+11 11 sailio_kasvu
+19 11 sailio_rikki
+9 11 juuri_lattia
+13 11 juuri_lattia
+22 11 oksat
+15 5 juuri_katto
+3 5 juuri_katto
+29 5 juuri_katto

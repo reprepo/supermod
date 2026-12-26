@@ -1,0 +1,53 @@
+# Tourianin laatat (laatasto D): viimeinen käytävä.
+
+[merkit]
+. FF
+0 81 kiintea
+T 2E2 kiintea
+Q 2E0 kiintea
+q 2E4 kiintea
+H 2EB kiintea
+w 2ED kiintea
+W 2EF kiintea
+V 330|356 kiintea
+! 30F
+Y 314 kiintea
+# Tausta
+, 32F
+z 325
+| 344
+[ 345
+] 346
+v 327
+h 347
+j 34C
+J 34E
+f 32C
+F 32E
+u 32A
+U 32B
+y 34A
+Y 34B
+
+[leimat]
+# Pylväs katosta lattiaan ja sen punaiset valot
+pylvas:
+2E0
+2E8
+30F
+30F
+30F
+2E8v
+valo:
+2E6
+valopari:
+2E6 . 2E6
+sammunut:
+331
+putki_punainen:
+2E8
+343
+357
+358
+343
+2E8v
