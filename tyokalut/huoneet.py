@@ -7,6 +7,7 @@ Kartan muoto on kuvattu tiedostossa huoneet/LUEMINUT.md.
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,9 @@ from huoneet_pakkaus import pakkaa
 KARTAT = Path(__file__).resolve().parent.parent / "huoneet"
 RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401)
+LAATASTOJA = 0x1D           # pelin laatastot 00-1C
+OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
+OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,
     "jatkeV": 0x5, "jatkeP": 0xD, "pommitettava": 0xF, "murtuva": 0xB,
@@ -27,10 +31,15 @@ class Karttavirhe(Exception):
 
 
 def _luku(teksti, missa):
-    try:
-        return int(teksti, 16)
-    except ValueError:
-        raise Karttavirhe(f"{missa}: '{teksti}' ei ole heksaluku") from None
+    if not re.fullmatch(r"[0-9A-Fa-f]+", teksti):
+        raise Karttavirhe(f"{missa}: '{teksti}' ei ole heksaluku")
+    return int(teksti, 16)
+
+
+def _kymmenluku(teksti, missa):
+    if not re.fullmatch(r"-?[0-9]+", teksti):
+        raise Karttavirhe(f"{missa}: '{teksti}' ei ole kokonaisluku")
+    return int(teksti)
 
 
 def lue_laatta(teksti, missa="laatta"):
@@ -84,6 +93,7 @@ class Kartta:
         self.leimat = {}
         self.etuala = []
         self.tausta = None
+        self.ovia = 0                        # näin monta ovea huoneen ovilistassa pitää olla
 
     @property
     def laattoja(self):
@@ -103,9 +113,15 @@ class Kartta:
 def _osiot(polku):
     """Tuottaa (osio, rivinumero, rivi). '#' rivin alussa on kommentti, paitsi kartoissa."""
     osio = "asetukset"
-    for n, rivi in enumerate(polku.read_text(encoding="utf-8").splitlines(), 1):
-        if rivi.startswith("[") and rivi.rstrip().endswith("]"):
-            osio = rivi.strip()[1:-1]
+    try:
+        teksti = polku.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise Karttavirhe(f"{polku.name}: tiedosto ei ole UTF-8-muodossa") from None
+    for n, rivi in enumerate(teksti.splitlines(), 1):
+        # Merkistöissä on merkit [ ja ], joten kartan rivi voi näyttää osiolta.
+        nimi = rivi.rstrip()[1:-1] if rivi.startswith("[") and rivi.rstrip().endswith("]") else None
+        if nimi in OSIOT or (nimi is not None and osio not in ("kartta", "tausta")):
+            osio = nimi
         elif osio in ("kartta", "tausta"):
             if rivi:
                 yield osio, n, rivi
@@ -115,6 +131,8 @@ def _osiot(polku):
 
 def lue_kartta(polku):
     polku = Path(polku)
+    if not re.fullmatch(r"[A-Za-z0-9_]+", polku.stem):
+        raise Karttavirhe(f"{polku.name}: nimessä saa olla vain kirjaimia a-z, numeroita ja alaviivoja")
     kartta = Kartta(polku.stem)
     rivit = {}
     leimaukset, ovet = [], []
@@ -123,7 +141,7 @@ def lue_kartta(polku):
         """Myöhemmin luettu voittaa: tiedoston omat rivit korvaavat pohjan ja merkistön rivit."""
         if tiedosto in luettu:
             raise Karttavirhe(f"{tiedosto.name}: tiedosto viittaa itseensä")
-        if not tiedosto.exists():
+        if not tiedosto.is_file():
             raise Karttavirhe(f"{luettu[-1].name if luettu else ''}: tiedostoa {tiedosto.name} ei ole")
         leima, omat = None, {}
         for osio, n, rivi in _osiot(tiedosto):
@@ -133,11 +151,18 @@ def lue_kartta(polku):
                 if sanat[0] in ("merkisto", "pohja") and len(sanat) == 2:
                     lue(tiedosto.parent / sanat[1], (*luettu, tiedosto))
                 elif sanat[0] == "koko" and len(sanat) == 3:
-                    kartta.leveys, kartta.korkeus = int(sanat[1]), int(sanat[2])
+                    kartta.leveys, kartta.korkeus = (_kymmenluku(s, missa) for s in sanat[1:])
+                    if min(kartta.leveys, kartta.korkeus) < 1:
+                        raise Karttavirhe(f"{missa}: koon pitää olla vähintään 1 1")
                 elif sanat[0] == "laatasto" and len(sanat) == 2:
                     kartta.laatasto = _luku(sanat[1], missa)
+                    if kartta.laatasto >= LAATASTOJA:
+                        raise Karttavirhe(f"{missa}: laatastoa {sanat[1]} ei ole, suurin on {LAATASTOJA - 1:X}")
                 elif sanat[0] == "ovi" and len(sanat) == 4 and sanat[1] in ("vasen", "oikea"):
-                    ovet.append((missa, sanat[1], int(sanat[2]), int(sanat[3])))
+                    ylin, numero = (_kymmenluku(s, missa) for s in sanat[2:])
+                    if not 0 <= numero < OVIA:
+                        raise Karttavirhe(f"{missa}: oven numeron pitää olla 0-{OVIA - 1}")
+                    ovet.append((missa, sanat[1], ylin, numero))
                 else:
                     raise Karttavirhe(f"{missa}: tuntematon asetus '{rivi.strip()}'")
             elif osio == "merkit":
@@ -158,7 +183,8 @@ def lue_kartta(polku):
                     kerros, sanat = "tausta", sanat[1:]
                 if len(sanat) not in (3, 4) or (len(sanat) == 4 and sanat[3] != "h"):
                     raise Karttavirhe(f"{missa}: odotettiin '[tausta] x y nimi [h]'")
-                leimaukset.append((missa, kerros, int(sanat[0]), int(sanat[1]), sanat[2], len(sanat) == 4))
+                x, y = (_kymmenluku(s, missa) for s in sanat[:2])
+                leimaukset.append((missa, kerros, x, y, sanat[2], len(sanat) == 4))
             elif osio in ("kartta", "tausta"):
                 omat.setdefault(osio, []).append((missa, rivi))
             else:
@@ -202,6 +228,7 @@ def lue_kartta(polku):
                     raise Karttavirhe(f"{missa}: leima '{nimi}' menee kartan yli")
                 kohde[y + dy][x + dx] = ruutu
 
+    kartta.ovia = max((numero + 1 for *_, numero in ovet), default=0)
     for missa, puoli, rivi, numero in ovet:
         if not 0 <= rivi <= korkeus - 4:
             raise Karttavirhe(f"{missa}: ovi ei mahdu huoneeseen")
@@ -237,6 +264,7 @@ def kaanna(kansio, tulos):
         (tulos / f"{kartta.nimi}.bin").write_bytes(pakattu)
         asm += [f"!Laatasto_{kartta.nimi} = ${kartta.laatasto:02X}",
                 f"!Leveys_{kartta.nimi} = {kartta.leveys}", f"!Korkeus_{kartta.nimi} = {kartta.korkeus}",
+                f"!Ovia_{kartta.nimi} = {kartta.ovia}",
                 f"Kentta_{kartta.nimi}:", f'incbin "{kartta.nimi}.bin" ; {len(pakattu)} tavua']
     (tulos / "huoneet_kentat.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 

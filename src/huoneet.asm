@@ -99,6 +99,16 @@ Ovet_Kaytava:
     dw Ovi_KaytavaUlos, Ovi_KaytavaUlos
 Ovet_Tulos:
     dw Ovi_HuoneTulos
+Ovet_Loppu:
+
+; Kartan oven numero ei saa osoittaa listan yli.
+assert !Ovia_aloitus <= (Ovet_Halli-Ovet_Aloitus)/2, "aloitus.txt: oven numeroa ei ole listassa Ovet_Aloitus"
+assert !Ovia_halli_1 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_1.txt: oven numeroa ei ole listassa Ovet_Halli"
+assert !Ovia_halli_2 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_2.txt: oven numeroa ei ole listassa Ovet_Halli"
+assert !Ovia_halli_3 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_3.txt: oven numeroa ei ole listassa Ovet_Halli"
+assert !Ovia_halli_4 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_4.txt: oven numeroa ei ole listassa Ovet_Halli"
+assert !Ovia_kaytava <= (Ovet_Tulos-Ovet_Kaytava)/2, "kaytava.txt: oven numeroa ei ole listassa Ovet_Kaytava"
+assert !Ovia_tulos <= (Ovet_Loppu-Ovet_Tulos)/2, "tulos.txt: oven numeroa ei ole listassa Ovet_Tulos"
 
 PLM_VasenOviKiinni:
     dw PLMEntries_greyDoorFacingRight : db $01, $06 : dw $9000   ; $90: ei aukea koskaan

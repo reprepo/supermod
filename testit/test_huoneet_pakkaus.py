@@ -126,6 +126,37 @@ class Kartat(unittest.TestCase):
             with self.subTest(viesti), self.assertRaisesRegex(huoneet.Karttavirhe, viesti):
                 self.kartta(rivit)
 
+    def test_vaarista_arvoista_kerrotaan_rivi(self):
+        hyva = KARTTA.format(etuala="\n".join(["X" * 16] * 2 + ["." * 16] * 11 + ["X" * 16] * 3))
+        merkit = MERKIT.replace("/ 10/", ". 10/")
+        for vanha, uusi, viesti in (
+            ("laatasto 4", "laatasto 100", "koe.txt:3: laatastoa 100 ei ole"),      # katkeaisi laatastoksi 0
+            ("laatasto 4", "laatasto 1D", "koe.txt:3: laatastoa 1D ei ole"),
+            ("koko 1 1", "koko a b", "koe.txt:2: 'a' ei ole kokonaisluku"),
+            ("koko 1 1", "koko -1 -1", "koe.txt:2: koon"),
+            ("ovi oikea 6 1", "ovi oikea x 1", "koe.txt:4: 'x' ei ole kokonaisluku"),
+            ("ovi oikea 6 1", "ovi oikea 6 128", "koe.txt:4: oven numeron"),        # peli lukisi sen ovena 0
+            ("ovi oikea 6 1", "ovi oikea 6 -1", "koe.txt:4: oven numeron"),
+            ("2 3 pari", "x 3 pari", "'x' ei ole kokonaisluku"),
+            ("[kartta]", "[merkit]\n. -5\n[kartta]", "'-5' ei ole heksaluku"),
+            ("_merkit.txt", ".", "tiedostoa .* ei ole"),
+        ):
+            with self.subTest(uusi), self.assertRaisesRegex(huoneet.Karttavirhe, viesti):
+                self.lue(hyva.replace(vanha, uusi, 1), merkit)
+
+    def test_tiedoston_nimi_ja_merkisto_tarkistetaan(self):
+        for nimi in ("uusi halli", "uusi-halli", "käytävä"):
+            with self.subTest(nimi), self.assertRaisesRegex(huoneet.Karttavirhe, "nimessä saa olla"):
+                huoneet.lue_kartta(self.kansio / f"{nimi}.txt")
+        (self.kansio / "koe.txt").write_bytes("# käytävä".encode("latin-1"))
+        with self.assertRaisesRegex(huoneet.Karttavirhe, "UTF-8"):
+            huoneet.lue_kartta(self.kansio / "koe.txt")
+
+    def test_kartan_rivi_voi_nayttaa_osiolta(self):
+        kartta = self.lue(KARTTA.format(etuala="\n".join(["[" + "." * 14 + "]"] * 16)),
+                          MERKIT.replace("/ 10/", ". 10/").replace("[leimat]", "[ 19A kiintea\n] 19Ah kiintea\n[leimat]"))
+        self.assertEqual((kartta.etuala[0][0][0], kartta.etuala[0][15][0]), (0x819A, 0x859A))
+
     def test_repon_kartat_kaantyvat(self):
         nimet = [k.nimi for k in huoneet.kartat(huoneet.KARTAT)]
         self.assertEqual(nimet, ["aloitus", "halli_1", "halli_2", "halli_3", "halli_4", "kaytava", "tulos"])
