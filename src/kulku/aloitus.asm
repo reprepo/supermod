@@ -47,6 +47,8 @@ BR_AlustaKierros:
     DEX
     DEX
     BPL .esineet
+    LDA.W #$4000            ; Spore Spawnin huoneen vihreä ovi ($2E) on sininen: superohjukset voivat olla lopussa
+    STA.L SRAMMirror_Doors+4
     LDA.W #$0000
     LDX.W #$06FE
   .kartta:
@@ -128,7 +130,7 @@ BR_AnnaKyvyt:
     RTL
 
 
-; Samuksen aloituspaikka: hallin vasen reuna.
+; Samuksen aloituspaikka: aloituskammio.
 BR_LataaAloituspaikka:
     LDA.L BR_Tila
     BNE .bossRush
@@ -136,9 +138,9 @@ BR_LataaAloituspaikka:
   .bossRush:
     LDA.W #$0001
     STA.W SaveStationLockoutFlag
-    LDA.W #!BR_Halli
+    LDA.W #Huone_Aloitus
     STA.W RoomPointer
-    LDA.W #Ovi_Halliin
+    LDA.W #Ovi_Aloitukseen
     STA.W DoorPointer
     STZ.W DoorBTS
     STZ.W Layer1XPosition
@@ -147,13 +149,13 @@ BR_LataaAloituspaikka:
     STZ.W BG1YOffset
     STZ.B DP_BG1XScroll
     STZ.B DP_BG1YScroll
-    LDA.W #!BR_HalliSamusX
+    LDA.W #$0080+!Huone_AlkuSamusX
     STA.W SamusXPosition
     STA.W SamusPreviousXPosition
-    LDA.W #!BR_HalliSamusY
+    LDA.W #!Huone_AlkuSamusY
     STA.W SamusYPosition
     STA.W SamusPreviousYPosition
-    LDA.L $8F0000+!BR_Halli+1
+    LDA.L Huone_Aloitus+1
     AND.W #$00FF
     STA.W AreaIndex
     STZ.W LoadStationIndex

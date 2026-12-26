@@ -1,10 +1,7 @@
 ; Pomojen järjestys. Uusi pomo: yksi rivi jokaiseen taulukkoon ja oven otsikko.
 ; Taulukoiden indeksi on BR_Pomo * 2.
 
-; Väliaikainen halli vaiheisiin 2-3: Maridian länsitunneli (yksi ruutu, ei vihollisia). Kierros myös alkaa siitä.
-!BR_Halli        = RoomHeader_WestTunnel
-!BR_HalliSamusX  = $0028    ; paikka vasemman oven sisäpuolella
-!BR_HalliSamusY  = $008B
+; Kulku: Huone_Aloitus -> 1. pomo -> Huone_Halli -> 2. pomo -> ... -> Huone_Halli -> Huone_Kaytava -> viimeinen pomo -> Huone_Tulos.
 
 ; Esineiden bitit (CollectedItems)
 !Varia      = $0001
@@ -76,8 +73,8 @@ macro BR_Ovi(huone, suunta, ovix, oviy, ruutux, ruutuy, koodi)
     dw $8000, <koodi>
 endmacro
 
-Ovi_Halliin:
-    %BR_Ovi(!BR_Halli, 4, $01, $06, 0, 0, 0)
+Ovi_Aloitukseen:            ; pelin lataus ottaa huoneen ovesta
+    %BR_Ovi(Huone_Aloitus, 4, $01, $06, 0, 0, 0)
 Ovi_BombTorizo:
     %BR_Ovi(RoomHeader_BombTorizo, 4, $01, $06, 0, 0, 0)
 Ovi_SporeSpawn:

@@ -1,7 +1,18 @@
 """Apufunktiot boss rushin testeihin: kierroksen aloitus, ovet ja pomojen kaataminen."""
 from ajuri import Peli
 
-HALLI = 0xCF54
+# Pomot järjestyksessä ja kyvyt, joilla niitä vastaan mennään: (huone, CollectedItems, CollectedBeams)
+POMOT = (("BombTorizo", 0x1004, 0x0000),        # Morph, Bombs
+         ("SporeSpawn", 0x1004, 0x1000),        # + Charge
+         ("Kraid", 0x1104, 0x1004),             # + Hi-Jump, Spazer
+         ("Crocomire", 0x3105, 0x1007),         # + Varia, Speed, Ice, Wave
+         ("Phantoon", 0x7105, 0x1007),          # + Grapple
+         ("Botwoon", 0x7125, 0x1007),           # + Gravity
+         ("Draygon", 0x7125, 0x1007),
+         ("GoldenTorizo", 0x7327, 0x100B),      # + Space Jump, Spring Ball; Plasma Spazerin tilalle
+         ("Ridley", 0x732F, 0x100B),            # + Screw Attack
+         ("MotherBrain", 0xF32F, 0x100B))       # + X-Ray
+SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 1, 2, 3, 6, 7, 9
 TILA = ("Energy", "MaxEnergy", "ReserveEnergy", "MaxReserveEnergy", "Missiles", "MaxMissiles",
         "SuperMissiles", "MaxSuperMissiles", "PowerBombs", "MaxPowerBombs")
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
@@ -24,14 +35,29 @@ def odota_ohjaus(peli):
     peli.aja_kunnes(lambda: (peli.aja(1, "oikea"), peli.lue("SamusXPosition") != x)[1], 900)
 
 
-def aloita_kierros():
-    """Uusi boss rush -kierros. Samus on hallissa ja häntä voi ohjata."""
+def aloita_kierros(voitettuja=0):
+    """Uusi boss rush -kierros. Samus on aloituskammiossa ja häntä voi ohjata.
+
+    voitettuja > 0: kierros on edennyt niin monen pomon yli, ja kammion ovi vie seuraavaan."""
     peli = Peli()
     valikkoon(peli)
     peli.kirjoita("BR_Tila", 1)
     peli.aja_pelitilaan(8, hakkaa=("start",))
     odota_ohjaus(peli)
+    if voitettuja:
+        _, esineet, sateet = POMOT[voitettuja]
+        peli.kirjoita("BR_Pomo", voitettuja)
+        aseta_kyvyt(peli, esineet, sateet)
     return peli
+
+
+def aseta_kyvyt(peli, esineet, sateet):
+    for nimi, arvo in zip(KYVYT, (esineet, esineet, sateet, sateet)):
+        peli.kirjoita(nimi, arvo)
+
+
+def pomon_huone(peli, numero):
+    return huone(peli, "RoomHeader_" + POMOT[numero][0])
 
 
 def tila(peli, nimet=TILA):
@@ -41,6 +67,8 @@ def tila(peli, nimet=TILA):
 def kulje(peli, suunta, enintaan=900, hyppien=False):
     """Kävelee ja ampuu, kunnes ovi vie seuraavaan huoneeseen. Palauttaa False, jos ovi ei aukea."""
     lahto = peli.lue("RoomPointer")
+    # Uusissa huoneissa ja usean pomon luona ovelle noustaan portaita.
+    hyppien = hyppien or lahto in [peli.symbolit.get(nimi, 0) & 0xFFFF for nimi in ("Huone_Aloitus", "Huone_Halli")]
     for ruutu in range(enintaan):
         if peli.lue("GameState") != 8:
             break
@@ -52,6 +80,37 @@ def kulje(peli, suunta, enintaan=900, hyppien=False):
     return True
 
 
+def poistu(peli, numero):
+    """Kulkee voitetun pomon huoneesta ulos. Vie Samuksen ensin oven lähelle, jos matkalla on happoa tai kuoppa."""
+    if numero == SPORE_SPAWN:                                       # ovi on lattiassa
+        siirra(peli, 0x80, 0x2C0)
+        return kulje(peli, "alas", 1500, hyppien=True)          # hypystä voi ampua alas
+    if numero == CROCOMIRE:
+        siirra(peli, 0x40, 0x80)
+    if numero == GOLDEN_TORIZO:                                     # alakerran ovi on oikealla
+        return kulje(peli, "oikea", 1500, hyppien=True)
+    return kulje(peli, "vasen", 1500, hyppien=True)
+
+
+def kaada(peli, numero):
+    """Kaataa huoneen pomon. Pomon kunto pudotetaan yhteen, ja viimeinen osuma tulee Samuksen ammuksesta."""
+    if numero == KRAID:
+        kaada_kraid(peli)
+    elif numero == CROCOMIRE:
+        kaada_crocomire(peli)
+    elif numero == MOTHER_BRAIN:
+        kaada_mother_brain(peli)
+    else:
+        if numero == GOLDEN_TORIZO:                                 # herää vasta huoneen alakerrassa
+            for x, y in ((0x68, 0x8B), (0x68, 0x130), (0x178, 0x190)):
+                siirra(peli, x, y)
+            peli.aja_kunnes(lambda: peli.lue("Enemy_YPosition") > 0x160)
+        if numero == DRAYGON:                                       # hyökkää vain huoneen pohjalla olevan kimppuun
+            siirra(peli, 0x80, 0x1B0)
+        ohjuksilla = numero != GOLDEN_TORIZO                        # se väistää ohjukset
+        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > numero, ohjuksilla=ohjuksilla)
+
+
 def kaada_kraid(peli):
     # Kraid nousee ensin täyteen kokoon. Kuolema alkaa samasta tilasta kuin viimeisestä osumasta.
     peli.kirjoita("Enemy_health", 1)
@@ -59,24 +118,82 @@ def kaada_kraid(peli):
     odota_funktiota(peli, "Kraid_function", "Function_Kraid_MainLoop_Thinking")
     peli.kirjoita("Enemy_health", 0)
     aseta_funktio(peli, "Kraid_function", "KraidDeath_Initialize")
+    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > KRAID)
 
 
-def kaada_phantoon(peli):
-    odota_funktiota(peli, "Phantoon_function", "Function_Phantoon_Figure8_VulnerableWindow")
-    peli.kirjoita("Enemy_health", 0)
-    peli.kirjoita("Enemy_properties", peli.lue("Enemy_properties") | 0x400)
-    peli.kirjoita("Phantoon_fadeCompleteFlag", 0)
-    aseta_funktio(peli, "Phantoon_function", "Function_Phantoon_DeathSequence_FadingInAndOut")
+def kaada_crocomire(peli):
+    """Työntää Crocomiren sillalle. Se sulaa ja tulee luurankona seinän läpi, kun Samus palaa vasemmalle."""
+    siirra(peli, 0x4C0, 0x9B, enintaan=200)
+    vaihe = lambda: peli.lue("Crocomire_deathSequenceIndex")
+    while vaihe() == 0:
+        peli.kirjoita("Enemy_XPosition", peli.lue("Enemy_XPosition") + 2)
+        peli.aja(1)
+    peli.aja_kunnes(lambda: vaihe() == 0x3E)
+    siirra(peli, 0x260, 0x9B)
+    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > CROCOMIRE)
 
 
-def odota_funktiota(peli, muuttuja, rutiini):
+def kaada_mother_brain(peli):
+    """Lasi rikki, toisen vaiheen loppu, vauvametroidin välikohtaus ja kolmas vaihe Hyper Beamilla."""
+    paan_kunto = peli.osoite("Enemy_health") + 0x40
+    siirra(peli, 0xD0, 0x8B, askel=8)
+    peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
+    peli.kirjoita(paan_kunto, 0)
+    odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
+    peli.kirjoita(paan_kunto, 1)
+    ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1)
+    odota_funktiota(peli, "MotherBrainBody_function", "Function_MBBody_Phase3_Fighting_Main", 12000)
+    assert peli.lue("HyperBeam")
+    peli.kirjoita(paan_kunto, 1)
+    ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1, ohjuksilla=False)
+    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > MOTHER_BRAIN)
+
+
+def siirra(peli, x, y, askel=4, enintaan=600):
+    """Vie Samuksen paikkaan pienin askelin, jotta kamera ja kenttä pysyvät mukana."""
+    for _ in range(enintaan):
+        for nimi, kohde in (("SamusXPosition", x), ("SamusYPosition", y)):
+            nyt = peli.lue(nimi)
+            peli.kirjoita(nimi, nyt + max(-askel, min(askel, kohde - nyt)))
+        if abs(peli.lue("SamusXPosition") - x) <= 1 and abs(peli.lue("SamusYPosition") - y) <= 1:
+            return
+        peli.aja(1)
+
+
+OSUMAKOHDAT = ((0, 0), (0, -20), (0, 20), (-20, 0), (20, 0), (0, -40), (-32, -32), (32, 32), (-32, 0), (32, 0),
+               (-24, -90), (24, -60))
+
+
+def ammu_kunnes(peli, ehto, vihollinen=0, ohjuksilla=True, enintaan=8000):
+    """Ampuu ja ohjaa ammukset viholliseen, jonka kunto on yksi. Samus ei kuole kesken."""
+    def viholliset(nimi):
+        return peli.osoite("Enemy_" + nimi) + 0x40 * vihollinen
+    for ruutu in range(enintaan):
+        if ehto():
+            peli.kirjoita("SelectedHUDItem", 0)
+            return
+        if ruutu % 40 == 0 and peli.lue(viholliset("health")) > 1:
+            peli.kirjoita(viholliset("health"), 1)
+        peli.kirjoita("Energy", 1499)
+        peli.kirjoita("Missiles", 200)
+        peli.kirjoita("SelectedHUDItem", 1 if ohjuksilla else 0)
+        peli.aja(1, *(("x",) if ruutu % 12 < 3 else ()))
+        dx, dy = OSUMAKOHDAT[ruutu // 6 % len(OSUMAKOHDAT)]
+        for ammus in range(0, 10, 2):
+            if peli.lue(peli.osoite("SamusProjectile_Types") + ammus):
+                if not ohjuksilla:                                  # ladattu laukaus: muu ei tehoa Golden Torizoon
+                    tyyppi = peli.osoite("SamusProjectile_Types") + ammus
+                    peli.kirjoita(tyyppi, peli.lue(tyyppi) | 0x10)
+                for suunta, siirto in (("X", dx), ("Y", dy)):
+                    paikka = peli.lue(viholliset(suunta + "Position")) + siirto
+                    peli.kirjoita(peli.osoite(f"SamusProjectile_{suunta}Positions") + ammus, paikka & 0xFFFF)
+    raise AssertionError("pomo ei kaatunut: " + peli.tilanne())
+
+
+def odota_funktiota(peli, muuttuja, rutiini, enintaan=3600):
     kohde = peli.osoite(rutiini) & 0xFFFF
-    peli.aja_kunnes(lambda: peli.lue(muuttuja) == kohde)
+    peli.aja_kunnes(lambda: peli.lue(muuttuja) == kohde, enintaan)
 
 
 def aseta_funktio(peli, muuttuja, rutiini):
     peli.kirjoita(muuttuja, peli.osoite(rutiini) & 0xFFFF)
-
-
-def odota_voitto(peli, voitettuja):
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") == voitettuja)
