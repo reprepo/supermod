@@ -2,25 +2,13 @@
 import unittest
 
 from ajuri import MUISTI_SRAM, Peli
-from kierros import huone, kello, kokonaisaika, odota_ohjaus, pomoajat
+from kierros import aloita_kierros, huone, kello, kierros_valikosta, kokonaisaika, pomoajat, valikkoon
 
 
 def asetusvalikko():
     peli = Peli()
-    peli.aja_pelitilaan(4, hakkaa=("start",))
-    peli.aja_pelitilaan(2, hakkaa=("a",))
-    peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == 3)
+    valikkoon(peli)
     peli.aja(8)
-    return peli
-
-
-def boss_rush():
-    """Kierros alkaa valikosta; Samus on hallissa ja häntä voi ohjata."""
-    peli = asetusvalikko()
-    peli.paina("alas")
-    peli.paina("a")
-    peli.aja_pelitilaan(8)
-    odota_ohjaus(peli)
     return peli
 
 
@@ -71,7 +59,8 @@ class Valikko(unittest.TestCase):
         self.assertEqual(peli.lue("MenuOptionIndex"), 4)
 
     def test_boss_rush_ohittaa_intron(self):
-        peli = boss_rush()
+        peli = Peli()
+        kierros_valikosta(peli)
         self.assertEqual(peli.lue("BR_Tila"), 1)
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
 
@@ -127,7 +116,7 @@ class Kello(unittest.TestCase):
         return laatat(peli.lue_tavut("HUDTilemap_Row3Minimap", 10))[1] & 0x1C00
 
     def test_kello_kay_vain_luvalla(self):
-        peli = boss_rush()
+        peli = aloita_kierros()
         peli.aja(100)
         self.assertEqual(kello(peli), (0, 0, 0))
         peli.kirjoita("BR_KelloKay", 1)
@@ -138,7 +127,7 @@ class Kello(unittest.TestCase):
         self.assertEqual(kello(peli), (0, 11, 40))
 
     def test_minuutti_vaihtuu_ja_katto_pitaa(self):
-        peli = boss_rush()
+        peli = aloita_kierros()
         peli.kirjoita("BR_KelloKay", 1)
         aseta_kello(peli, 60, 59, 59)
         peli.aja(1)
@@ -148,7 +137,7 @@ class Kello(unittest.TestCase):
         self.assertEqual(kello(peli), (99, 59, 59))
 
     def test_pomojen_ajat_laskevat_yhteen_kokonaisajan(self):
-        peli = boss_rush()
+        peli = aloita_kierros()
         odotetut = [0] * 10
         for numero, (ennen_voittoa, voiton_jalkeen) in enumerate(((100, 50), (3700, 20), (1, 1))):
             peli.kirjoita("BR_KelloKay", 1)
@@ -162,7 +151,7 @@ class Kello(unittest.TestCase):
         self.assertEqual(kokonaisaika(peli), sum(odotetut))
 
     def test_hud_nayttaa_pomon_ja_ajan(self):
-        peli = boss_rush()
+        peli = aloita_kierros()
         peli.kirjoita("BR_Pomo", 2)
         aseta_kello(peli, 2, 34, 0)
         peli.aja(2)
@@ -176,7 +165,7 @@ class Kello(unittest.TestCase):
         self.assertEqual(self.kellon_paletti(peli), 0x0C00)
 
     def test_tauko_pysayttaa_kellon(self):
-        peli = boss_rush()
+        peli = aloita_kierros()
         peli.kirjoita("BR_KelloKay", 1)
         peli.paina("start")
         peli.aja_pelitilaan(0x0F)
@@ -192,7 +181,7 @@ class Kello(unittest.TestCase):
 
     def test_tavallisen_pelin_kartta_sailyy(self):
         peli = Peli()
-        peli.aloita_peli()
+        peli.alkuun(Peli.aloita_peli)
         peli.aja(30)
         self.assertNotIn("BOSS", hud(peli, 1))
         self.assertIn("#", hud(peli, 1))
@@ -202,7 +191,7 @@ class Tallennus(unittest.TestCase):
     def test_vain_tavallinen_peli_tallentaa(self):
         for boss_rush_paalla in (0, 1):
             peli = Peli()
-            peli.aloita_peli()
+            peli.alkuun(Peli.aloita_peli)
             peli.kirjoita("BR_Tila", boss_rush_paalla)
             ennen = bytes(peli._muistit[MUISTI_SRAM])
             peli.kirjoita("GameState", 0x21)        # siirtymä Ceresistä: kuva pimenee ja peli tallennetaan
@@ -226,7 +215,7 @@ class GameOver(unittest.TestCase):
 
     def test_boss_rush_kertoo_mihin_kierros_paattyi(self):
         for pomo, aika, odotus in ((2, (12, 34, 0), "BOSS 3   TIME 12:34"), (9, (4, 5, 0), "BOSS 10  TIME  4:05")):
-            peli = boss_rush()
+            peli = aloita_kierros()
             peli.kirjoita("BR_Pomo", pomo)
             aseta_kello(peli, *aika)
             self.assertEqual(self.rivit(peli), [odotus, "(START OVER)"])
@@ -238,14 +227,14 @@ class GameOver(unittest.TestCase):
 
     def test_tavallisen_pelin_tekstit_sailyvat(self):
         peli = Peli()
-        peli.aloita_peli()
+        peli.alkuun(Peli.aloita_peli)
         peli.aja(600)
         self.assertEqual(self.rivit(peli), ["FIND THE METROID LARVA!", "(RETURN TO GAME)"])
 
 
 class Tulokset(unittest.TestCase):
     def tulokset(self):
-        peli = boss_rush()
+        peli = aloita_kierros()
         aseta_kello(peli, 20, 52, 41)
         peli.kirjoita("BR_KelloKay", 1)
         peli.kirjoita("BR_Valmis", 1)

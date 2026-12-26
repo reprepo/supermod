@@ -35,15 +35,39 @@ def odota_ohjaus(peli):
     peli.aja_kunnes(lambda: (peli.aja(1, "oikea"), peli.lue("SamusXPosition") != x)[1], 900)
 
 
+def samus_ohjattavissa(peli):
+    """Tavallinen peli laskeutumispaikalla, kun Samus on noussut aluksesta."""
+    peli.aloita_peli()
+    peli.aja(420)
+
+
+def kierros_valikosta(peli):
+    """Valitsee asetusvalikosta BOSS RUSHin. Samus on aloituskammiossa ja häntä voi ohjata."""
+    valikkoon(peli)
+    peli.aja(8)
+    peli.paina("alas")
+    peli.paina("a")
+    peli.aja_pelitilaan(8)
+    odota_ohjaus(peli)
+
+
+def valikosta_ceresiin(peli):
+    """Tavallinen peli valikosta intron läpi Ceresiin. Peli tallentaa itsensä matkalla."""
+    peli.aja_pelitilaan(0x1E, hakkaa=("start",))
+    peli.aja_pelitilaan(0x1F, 6, 7, 8, enintaan=20000, hakkaa=("start",))
+
+
+def ceresiin(peli):
+    valikkoon(peli)
+    valikosta_ceresiin(peli)
+
+
 def aloita_kierros(voitettuja=0):
     """Uusi boss rush -kierros. Samus on aloituskammiossa ja häntä voi ohjata.
 
     voitettuja > 0: kierros on edennyt niin monen pomon yli, ja kammion ovi vie seuraavaan."""
     peli = Peli()
-    valikkoon(peli)
-    peli.kirjoita("BR_Tila", 1)
-    peli.aja_pelitilaan(8, hakkaa=("start",))
-    odota_ohjaus(peli)
+    peli.alkuun(kierros_valikosta)
     if voitettuja:
         _, esineet, sateet = POMOT[voitettuja]
         peli.kirjoita("BR_Pomo", voitettuja)
@@ -150,7 +174,9 @@ def kaada_crocomire(peli):
 
 
 def mother_brainin_sateeseen(peli):
-    """Lasi rikki ja toinen vaihe loppuun. Mother Brain alkaa ladata sateenkaarisädettä."""
+    """Lasi rikki ja toinen vaihe loppuun, kunnes sateenkaarisäde laukeaa.
+
+    Sitä ennen Mother Brain voi arvonnasta riippuen vielä osua muilla hyökkäyksillä."""
     paan_kunto = peli.osoite("Enemy_health") + 0x40
     siirra(peli, 0xD0, 0x8B, askel=8)
     peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
@@ -158,6 +184,8 @@ def mother_brainin_sateeseen(peli):
     odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1)
+    peli.kirjoita("Energy", 1499)
+    odota_funktiota(peli, "MotherBrainBody_function", "Function_MBBody_Phase2_FiringRainbowBeam_StartFiringRainbowBeam")
 
 
 def kaada_mother_brain(peli):

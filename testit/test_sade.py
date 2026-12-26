@@ -2,7 +2,8 @@
 import unittest
 
 from ajuri import Peli, rakenna
-from kierros import MOTHER_BRAIN, aloita_kierros, aseta_kyvyt, kulje, mother_brainin_sateeseen, viimeistele_mother_brain
+from kierros import (MOTHER_BRAIN, aloita_kierros, aseta_kyvyt, kulje, mother_brainin_sateeseen, samus_ohjattavissa,
+                     viimeistele_mother_brain)
 
 AUTOMAATTI, KASIN = 1, 2
 PELAAMINEN, VARATANKIT = 0x08, 0x1B
@@ -145,10 +146,7 @@ class TavallinenPeli(unittest.TestCase):
     def kuolinruutu(self, rom):
         """Vie Samuksen pelin alusta Mother Brainin huoneeseen ja palauttaa ruudun, jolla säde tappaa."""
         peli = Peli(rom)
-        # Alkuperäisen symboleissa kentän erottaa piste, modin symboleissa alaviiva.
-        peli.symbolit = {nimi.replace(".", "_"): osoite for nimi, osoite in peli.symbolit.items()} | peli.symbolit
-        peli.aloita_peli()
-        peli.aja(420)                                          # Samus nousee aluksesta
+        peli.alkuun(samus_ohjattavissa)
         aseta_kyvyt(peli, 0xF32F, 0x100B)
         for nimi in ("Energy", "MaxEnergy"):
             peli.kirjoita(nimi, 1499)

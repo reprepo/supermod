@@ -2,8 +2,10 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from ajuri import Peli, rakenna, rakennettu_modi
+from ajuri import Peli, Symbolit, rakenna, rakennettu_modi
+from kierros import kierros_valikosta, samus_ohjattavissa
 
 
 class Patch(unittest.TestCase):
@@ -54,6 +56,62 @@ class Ajuri(unittest.TestCase):
         self.assertNotEqual(peli.lue_tavut(0x7E0000, 0x2000), kuva)
         peli.lataa(tila)
         self.assertEqual(peli.lue_tavut(0x7E0000, 0x2000), kuva)
+
+    def test_kuva_ei_vaikuta_pelin_kulkuun(self):
+        tilat = []
+        for kuvia in (False, True):
+            peli = Peli()
+            peli.alkuun(kierros_valikosta)
+            for ruutu in range(300):
+                peli.aja(1, "oikea", *(("x",) if ruutu % 8 < 4 else ()))
+                if kuvia and ruutu % 3 == 0:
+                    peli.kuva()
+            tilat.append(peli.tallenna())
+        self.assertTrue(tilat[0] == tilat[1])
+
+    def test_tallennettu_alku_on_sama_kuin_alusta_ajettu(self):
+        for alku, rom in ((Peli.aloita_peli, None), (samus_ohjattavissa, None), (kierros_valikosta, None),
+                          (Peli.aloita_peli, rakenna.ALKUP_ROM), (samus_ohjattavissa, rakenna.ALKUP_ROM)):
+            with self.subTest(alku.__name__, rom=rom):
+                Peli(rom).alkuun(alku)                          # nyt tallennus on varmasti olemassa
+                ladattu = Peli(rom)
+                ladattu.alkuun(alku)
+                tila, ruutu = ladattu.tallenna(), ladattu.ruutu
+                ajettu = Peli(rom)
+                alku(ajettu)
+                self.assertEqual(ajettu.ruutu, ruutu)
+                self.assertTrue(ajettu.tallenna() == tila)
+
+    def test_vanha_alku_ei_kelpaa_uudelle_romille(self):
+        with tempfile.TemporaryDirectory() as kansio, mock.patch("ajuri.ALUT", Path(kansio) / "alut"):
+            rom = Path(kansio) / "koe.sfc"
+            data = bytearray(rakennettu_modi().read_bytes())
+            rom.write_bytes(data)
+            ajot = []
+
+            def alku(peli):
+                ajot.append(peli)
+                peli.aja(5)
+
+            for _ in range(2):
+                Peli(rom).alkuun(alku)
+            self.assertEqual(len(ajot), 1)
+            data[-1] ^= 1
+            rom.write_bytes(data)
+            Peli(rom).alkuun(alku)
+            self.assertEqual(len(ajot), 2)
+            self.assertEqual(len(list((Path(kansio) / "alut").iterdir())), 1, "vanha tallennus poistetaan")
+
+    def test_nimet_loytyvat_kuten_rakennuksessa(self):
+        rakennettu_modi()
+        for polku in (rakenna.SYM, rakenna.ALKUP_SYM):
+            kaikki, haku = rakenna.lue_symbolit(polku), Symbolit(polku)
+            for nimi in sorted(kaikki)[::max(1, len(kaikki) // 100)]:
+                self.assertEqual(haku[nimi], kaikki[nimi], nimi)
+                self.assertEqual(haku[nimi.replace(".", "_")], kaikki[nimi], nimi)
+        self.assertIsNone(haku.get("Olematon_nimi"))
+        with self.assertRaises(KeyError):
+            haku["Olematon_nimi"]
 
 
 if __name__ == "__main__":

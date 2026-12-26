@@ -2,8 +2,9 @@
 import unittest
 
 from ajuri import MUISTI_SRAM, Peli, rakenna
-from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, huone, kaada,
-                     kokonaisaika, kulje, poistu, pomoajat, pomon_huone, siirra, tila, valikkoon)
+from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, ceresiin, huone,
+                     kaada, kokonaisaika, kulje, poistu, pomoajat, pomon_huone, siirra, tila, valikkoon,
+                     valikosta_ceresiin)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 50, "MaxSuperMissiles": 50,
@@ -252,7 +253,7 @@ class TavallinenPeli(unittest.TestCase):
     def kulku(self, rom):
         """Laskeutumispaikalta ovesta seuraavaan huoneeseen ja takaisin."""
         peli = Peli(rom)
-        peli.aloita_peli()
+        peli.alkuun(Peli.aloita_peli)
         jalki = [tila(peli, self.SEURATTAVAT)]
         peli.aja(240)
         lahto = peli.lue("RoomPointer")
@@ -273,17 +274,15 @@ class TavallinenPeli(unittest.TestCase):
 
     def test_tallennus_toimii(self):
         """Tavallisen pelin intro tallentaa pelin Ceresin alussa, ja tallennus löytyy valikosta."""
-        for rom in (None, rakenna.ALKUP_ROM):
-            peli = Peli(rom)
-            valikkoon(peli)
-            ennen = bytes(peli._muistit[MUISTI_SRAM])
-            peli.aja_pelitilaan(0x1E, hakkaa=("start",))
-            peli.aja_pelitilaan(0x1F, 6, 7, 8, enintaan=20000, hakkaa=("start",))
-            tulos = bytes(peli._muistit[MUISTI_SRAM])
-            self.assertNotEqual(tulos, ennen)
-            if rom is None:
-                modin = tulos
-        self.assertEqual(modin, tulos)
+        peli = Peli()
+        valikkoon(peli)
+        ennen = bytes(peli._muistit[MUISTI_SRAM])
+        valikosta_ceresiin(peli)
+        modin = bytes(peli._muistit[MUISTI_SRAM])
+        self.assertNotEqual(modin, ennen)
+        alkuperainen = Peli(rakenna.ALKUP_ROM)
+        alkuperainen.alkuun(ceresiin)            # ei riipu modista, joten ajetaan vain kerran
+        self.assertEqual(modin, bytes(alkuperainen._muistit[MUISTI_SRAM]))
 
 
 if __name__ == "__main__":
