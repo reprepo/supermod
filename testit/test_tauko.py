@@ -61,6 +61,18 @@ class BossRush(unittest.TestCase):
                 peli.kirjoita("BR_Tila", 1)
                 self.tarkista_tauko(peli)
 
+    def test_voiton_jalkeen_tauko_toimii_tuloksiin_asti(self):
+        peli = HuonePeli()
+        peli.mene("Ovi_HuoneTulos", 9)
+        peli.kirjoita("BR_Tila", 1)
+        peli.kirjoita("BR_Valmis", 1)                   # viimeinen pomo on voitettu, tulokset eivät vielä näy
+        self.tarkista_tauko(peli)
+        peli.kirjoita("BR_Valmis", 2)
+        peli.aja(10)
+        peli.paina("start")
+        peli.aja(30)
+        self.assertEqual(peli.lue("GameState"), 8, "tuloksissa Start ei avaa taukoa")
+
     def test_aloituskammio_ja_kyvyn_vaihto(self):
         peli = aloita_kierros()
         self.tarkista_tauko(peli)
