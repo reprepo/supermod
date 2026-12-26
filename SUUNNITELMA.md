@@ -13,6 +13,9 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kuolemasta koko kierros alkaa alusta.
 - Alkuperäisen kaltainen teema, vähän kauhua. Mukana uusia huoneita.
 - Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla.
+- BPS-patch jaetaan GitHub Releases -sivulla, kun käyttäjä on pelannut kierroksen ja V1 on tasapainotettu. Esiversiota ei tehdä.
+  README:n latauslinkki lisätään julkaisun yhteydessä.
+- Repoon ei tule lisenssiä.
 
 ## V1: kierroksen kulku
 
@@ -88,6 +91,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   tiedostossa `src/kulku/pomokorjaukset.asm`.
 - Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Halli` → … → Ridley → `Huone_Halli` → `Huone_Kaytava` → Mother Brain → `Huone_Tulos`.
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
+- Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
+  tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
 - Uudet kyvyt kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
   puolivälissä. Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
@@ -97,6 +102,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi
   väistää. Automaattiset varatankit laukeavat silti kuten alkuperäisessä. Muut iskut tappavat, ja tavallisessa pelissä myös säde.
+- Jos automaattisten varatankkien pitäisi laueta, kun kuva himmenee taukoon tai kirkastuu siitä, boss rushissa tankeista siirtyy
+  yksi energia ja ne laukeavat vasta tauon jälkeen seuraavasta osumasta. Alkuperäisessä pelissä kuva jää silloin himmeäksi tai
+  mustaksi, tai peli jumittuu.
 - Mother Brainin huoneen Rinkat pudottavat ohjuksia, kun niitä on alle 20 eikä lasi ole vielä rikki. Lasi ja zebetiitit hajoavat vain
   ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä.
 - Testit ampuvat pomon kuoliaaksi, kun sen kunto on pudotettu yhteen (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
@@ -109,7 +117,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
+| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch julkaistu |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 
@@ -125,5 +133,4 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## Avoimet kysymykset
 
-- Missä valmis BPS-patch jaetaan pelaajille? README sanoo toistaiseksi, ettei patchia ole vielä jaossa.
-- Varatankkien mukanaolo on oletus, jonka voi muuttaa.
+Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.

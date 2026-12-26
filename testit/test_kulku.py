@@ -136,6 +136,7 @@ class Kierros(unittest.TestCase):
         for _ in range(3):
             peli.paina("x", jalkeen=20)                        # ovi auki
         siirra(peli, 0x40, 0x8B, askel=8)
+        puku = peli.lue_tavut(peli.osoite("Palettes") + 0x180, 32)
         while peli.lue("SamusBoostTimer") < 0x400:
             peli.aja(1, "oikea", "b")
         peli.paina("alas", pohjassa=6, jalkeen=10)
@@ -152,6 +153,7 @@ class Kierros(unittest.TestCase):
         energia, paikka = peli.lue("Energy"), peli.lue("SamusXPosition")
         peli.aja(30)
         self.assertEqual((peli.lue("Energy"), peli.lue("SamusXPosition")), (energia, paikka))
+        self.assertEqual(peli.lue_tavut(peli.osoite("Palettes") + 0x180, 32), puku, "puvun omat värit palaavat")
         peli.aja(20, "vasen")
         self.assertLess(peli.lue("SamusXPosition"), paikka, "Samus tottelee heti")
 

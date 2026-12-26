@@ -1,4 +1,4 @@
-"""Mother Brainin sateenkaarisäde: boss rushissa se jättää yhden energian, tavallisessa pelissä se tappaa."""
+"""Mother Brainin sateenkaarisäde ja varatankit: boss rushissa säde jättää yhden energian, tavallisessa pelissä se tappaa."""
 import unittest
 
 from ajuri import Peli, rakenna
@@ -54,6 +54,92 @@ class BossRush(unittest.TestCase):
         peli, _ = self.sateeseen(50, 0, AUTOMAATTI)
         peli.kirjoita("Energy", 0)
         peli.aja_pelitilaan(0x13, enintaan=5)
+
+
+class SadeJaTauko(unittest.TestCase):
+    def test_puvut_pois_juuri_ennen_sadetta(self):
+        """Ilman pukuja säde vie kaksi energiaa ruudussa. Tauko osuu säteen alkuun, ja varatankkien tapa vaihtuu tauolla."""
+        peli = aloita_kierros(MOTHER_BRAIN)
+        self.assertTrue(kulje(peli, "oikea"))
+        mother_brainin_sateeseen(peli)
+        vaihe = {nimi: peli.osoite("Function_MBBody_Phase2_FiringRainbowBeam_" + nimi) & 0xFFFF
+                 for nimi in ("StartFiringRainbowBeam", "LowerHead")}
+        peli.aja_kunnes(lambda: peli.lue("MotherBrainBody_function") == vaihe["StartFiringRainbowBeam"])
+        alku = peli.tallenna()
+        for vara, tapa, uusi_tapa in ((0, AUTOMAATTI, AUTOMAATTI), (40, AUTOMAATTI, KASIN), (40, KASIN, AUTOMAATTI)):
+            with self.subTest(vara=vara, tapa=tapa):
+                peli.lataa(alku)
+                for nimi, arvo in (("Energy", 12), ("ReserveEnergy", vara), ("ReserveTankMode", tapa)):
+                    peli.kirjoita(nimi, arvo)
+                peli.paina("start")
+                peli.aja_pelitilaan(0x0F)
+                self.assertGreaterEqual(peli.lue("Energy"), 1)
+                peli.kirjoita("EquippedItems", peli.lue("EquippedItems") & ~0x21)      # Varia ja Gravity
+                peli.kirjoita("ReserveTankMode", uusi_tapa)
+                peli.aja(20)
+                peli.paina("start", pohjassa=12)
+
+                def maassa():
+                    self.assertNotEqual(peli.lue("GameState"), 0x13, "säde tappoi")
+                    return peli.lue("MotherBrainBody_function") == vaihe["LowerHead"]
+
+                peli.aja_kunnes(maassa)
+                self.assertGreaterEqual(peli.lue("Energy"), 1)
+
+
+class VaratankitTauolla(unittest.TestCase):
+    """Energia loppuu, kun kuva himmenee taukoon tai kirkastuu siitä."""
+
+    def osuma(self, peli):
+        peli.kirjoita("ReserveTankMode", AUTOMAATTI)
+        peli.kirjoita("ReserveEnergy", 30)
+        peli.kirjoita("Energy", 0)
+
+    def tarkista(self, peli):
+        """Peli jatkuu täydellä kirkkaudella, ja varatankit laukeavat seuraavasta osumasta."""
+        self.assertEqual((peli.lue("Energy"), peli.lue("ReserveEnergy")), (1, 29))
+        peli.aja_pelitilaan(PELAAMINEN)
+        self.assertEqual(peli.lue("DP_Brightness") & 0xFF, 15)
+        peli.kirjoita("Energy", 0)
+        peli.aja_pelitilaan(VARATANKIT, enintaan=3)
+        peli.aja_pelitilaan(PELAAMINEN)
+        self.assertEqual((peli.lue("Energy"), peli.lue("ReserveEnergy")), (29, 0))
+        self.assertEqual(peli.lue("TimeIsFrozenFlag"), 0)
+
+    def test_himmennyksen_joka_vaiheessa(self):
+        peli = aloita_kierros(MOTHER_BRAIN)
+        peli.aja(60)
+        peli.aja(1, "start")
+        peli.aja_pelitilaan(0x0C)
+        alku = peli.tallenna()
+        for ruutu in (0, 14, 26, 27, 28, 29):                  # viimeisellä ruudulla alkuperäinen peli jumittuu
+            with self.subTest(ruutu=ruutu):
+                peli.lataa(alku)
+                peli.aja(ruutu)
+                self.assertEqual(peli.lue("GameState"), 0x0C)
+                self.osuma(peli)
+                peli.aja_pelitilaan(0x0F)
+                peli.aja(20)
+                peli.paina("start", pohjassa=12)
+                self.tarkista(peli)
+
+    def test_kirkastuksen_joka_vaiheessa(self):
+        peli = aloita_kierros(MOTHER_BRAIN)
+        peli.aja(60)
+        peli.paina("start")
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(20)
+        peli.aja(12, "start")
+        peli.aja_pelitilaan(0x12)
+        alku = peli.tallenna()
+        for ruutu in (0, 1, 14, 29):
+            with self.subTest(ruutu=ruutu):
+                peli.lataa(alku)
+                peli.aja(ruutu)
+                self.assertEqual(peli.lue("GameState"), 0x12)
+                self.osuma(peli)
+                peli.aja(1)
+                self.tarkista(peli)
 
 
 class TavallinenPeli(unittest.TestCase):

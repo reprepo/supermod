@@ -32,12 +32,6 @@ macro HuoneenTila(kartta, musiikki, kappale, main, plmt, setup)
     dw $0000, $0000, <main>, <plmt>, $0000, <setup>
 endmacro
 
-macro Ovi(kohde, suunta, x, y, ruutuX, ruutuY)
-    dw <kohde>
-    db $40, <suunta>, <x>, <y>, <ruutuX>, <ruutuY>    ; $40: alue voi vaihtua, joten kartta tallennetaan ja ladataan
-    dw $8000, $0000
-endmacro
-
 ; --- Pakatut kentät -----------------------------------------------------------
 org !ROM_Huoneet_CE_Alku
 incsrc "huoneet_kentat.asm"
@@ -46,10 +40,10 @@ warnpc !ROM_Huoneet_CE_Loppu+1
 ; --- Ovet ja FX ---------------------------------------------------------------
 org !ROM_Huoneet_83_Alku
 
-; Suunta 4 = oikealle ja ovi sulkeutuu perässä
-Ovi_HuoneHalli:   %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
-Ovi_HuoneKaytava: %Ovi(Huone_Kaytava, 4, $01, $06, 0, 0)
-Ovi_HuoneTulos:   %Ovi(Huone_Tulos, 4, $01, $06, 0, 0)
+; Makro on tiedostossa kulku/pomot.asm. Suunta 4 = oikealle ja ovi sulkeutuu perässä
+Ovi_HuoneHalli:   %BR_Ovi(Huone_Halli, 4, $01, $06, 0, 0, 0)
+Ovi_HuoneKaytava: %BR_Ovi(Huone_Kaytava, 4, $01, $06, 0, 0, 0)
+Ovi_HuoneTulos:   %BR_Ovi(Huone_Tulos, 4, $01, $06, 0, 0, 0)
 
 FX_EiMitaan:
     dw $FFFF
