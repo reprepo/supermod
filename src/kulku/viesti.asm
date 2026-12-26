@@ -9,6 +9,9 @@ org BR_PomokorjauksetLoppu
 
 ; Joka ruudulla boss rushissa. Viesti näytetään kerran jokaista pomoa kohti.
 BR_KykyViesti:
+    LDA.W GameState
+    CMP.W #$0008            ; pelirutiini pyörii myös tauon häivytyksissä, ja viesti pysäyttäisi pelin pimeään kuvaan
+    BNE .paluu
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
     BCS .paluu
