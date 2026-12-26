@@ -46,6 +46,14 @@ BR_AlustaKierros:
     DEX
     DEX
     BPL .tapahtumat
+    LDA.W #$FFFF
+    LDX.W #$003E
+  .esineet:                 ; pomohuoneiden esineet on jo kerätty: ne toisivat ammuksia ja energiaa
+    STA.L SRAMMirror_Items,X
+    DEX
+    DEX
+    BPL .esineet
+    LDA.W #$0000
     LDX.W #$06FE
   .kartta:
     STA.L ExploredMapTiles,X
@@ -114,6 +122,14 @@ BR_AnnaKyvyt:
     BEQ .eiGrapplea
     JSL AddGrappleToHUDTilemap
   .eiGrapplea:
+    LDA.L BR_Pomo
+    ASL
+    TAX
+    LDA.L BR_PomoKyvyt,X
+    BIT.W #!XRay
+    BEQ .eiXRayta
+    JSL AddXrayToHUDTilemap
+  .eiXRayta:
     RTL
 
 

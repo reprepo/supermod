@@ -120,6 +120,10 @@ BR_OviKohde:
     TAX
     LDA.W #$0001
     STA.L BR_KelloKay
+    LDA.L BR_PomoPaikatX,X
+    STA.L BR_PaikkaX
+    LDA.L BR_PomoPaikatY,X
+    STA.L BR_PaikkaY
     LDA.L BR_PomoOvet,X
     CLC
     RTL
@@ -194,5 +198,7 @@ BR_Ruutu:
     STA.L BR_Valmis
   .paluu:
     JML Execute_Room_Main_ASM
+
+BR_OvetLoppu:
 
 warnpc !ROM_Kulku_B8_Loppu+1
