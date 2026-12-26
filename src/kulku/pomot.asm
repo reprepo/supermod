@@ -33,7 +33,7 @@
 !K10 = !K9|!XRay
 !S3  = !Charge|!Spazer
 !S4  = !S3|!Ice|!Wave
-!S8  = !Charge|!Ice|!Wave|!Plasma       ; Plasma tulee Spazerin tilalle
+!S8  = !S4|!Plasma                      ; Plasma tulee Spazerin tilalle: BR_PaivitaKyvyt
 
 ; Aseet, jotka saadaan kesken kierroksen: monennelleko pomolle ne tulevat ensi kertaa (BR_Pomo), ja montako niitä on täynnä.
 ; Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa Kraidin jälkeen.
