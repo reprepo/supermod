@@ -15,7 +15,7 @@ from huoneet_pakkaus import pakkaa
 
 KARTAT = Path(__file__).resolve().parent.parent / "huoneet"
 RUUTU = 16                  # ruudun sivu laattoina
-ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401)
+ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset")
@@ -42,7 +42,7 @@ def _kymmenluku(teksti, missa):
     return int(teksti)
 
 
-def lue_laatta(teksti, missa="laatta"):
+def lue_laatta(teksti, missa):
     """'1A6hv' -> laatan numero ja peilaukset samassa sanassa."""
     ydin = teksti.rstrip("hv")
     peilit = teksti[len(ydin):]
@@ -195,7 +195,7 @@ def lue_kartta(polku):
     if not kartta.leveys or not kartta.korkeus or kartta.laatasto is None:
         raise Karttavirhe(f"{polku.name}: koko tai laatasto puuttuu")
     leveys, korkeus = kartta.laattoja
-    if leveys * korkeus > ENIMMAISLAATAT or kartta.leveys * kartta.korkeus > 50:
+    if leveys * korkeus > ENIMMAISLAATAT:
         raise Karttavirhe(f"{polku.name}: huone on liian suuri pelille")
 
     def ruudukko(osio):
