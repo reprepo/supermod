@@ -47,7 +47,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/muisti.asm` | Modin RAM-muuttujat, osien välinen rajapinta ja vapaan ROM-tilan jako. Kukin osa muokkaa vain omaa lohkoaan |
 | `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
 | `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
-| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `viesti.asm` (uudet kyvyt) |
+| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kykyjen ja aseiden anto, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `viesti.asm` (uudet kyvyt ja aseet) |
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta ja valo |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
@@ -119,7 +119,8 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 
 - Energia ja ammukset eivät täyty pomojen välissä, eivät välihallissakaan. Lisää saa vain pomojen tavallisista pudotuksista.
 - Kuolemasta koko kierros alkaa alusta, eikä kierrosta voi tallentaa.
-- Kyvyt annetaan pomoittain, ja Plasma tulee Spazerin tilalle.
+- Kyvyt ja aseet annetaan pomoittain, ja Plasma tulee Spazerin tilalle. Superohjukset saa vasta Kraidiin ja power bombit vasta
+  Crocomireen: ennen sitä niitä ei ole HUDissa eikä pudotuksissa. Uusi ase tulee kerran täytenä.
 - Ceres-aseman Ridley ja pakokohtaus puuttuvat.
 - Boss rushissa Mother Brainin sateenkaarisäde jättää yhden energian, hänen huoneensa Rinkat pudottavat ohjuksia, kun ne ovat
   vähissä, Golden Torizon A+B+X+Y-huijaus ei toimi ja tauko avaa vain SAMUS-sivun.
