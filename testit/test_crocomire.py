@@ -12,9 +12,9 @@ RAOT = {"länsi 1": (0x58, "vasen"), "länsi 2": (0xA0, "oikea"), "länsi 3": (0
         "itä": (0x680, "vasen")}
 
 
-def voitettu_crocomire(pois=0):
+def voitettu_crocomire(peli, pois=0):
     """Pomo on voitettu, ja Samus seisoo länsialtaan oikealla puolella. pois = puuttuvat kyvyt."""
-    peli = aloita_kierros(CROCOMIRE)
+    aloita_kierros(CROCOMIRE, peli)
     _, esineet, sateet = POMOT[CROCOMIRE]
     aseta_kyvyt(peli, esineet & ~pois, sateet)
     assert kulje(peli, "oikea")
@@ -22,7 +22,10 @@ def voitettu_crocomire(pois=0):
     peli.aja(300)
     siirra(peli, 0x140, 0x80)
     laskeudu(peli)
-    return peli
+
+
+def crocomire_ilman_hyppykykyja(peli):
+    voitettu_crocomire(peli, HI_JUMP | SPEED_BOOSTER)
 
 
 def laskeudu(peli):
@@ -45,7 +48,8 @@ def hyppaa(peli, suunta, kavely=0, ylos=12, pito=45):
 
 class Altaat(unittest.TestCase):
     def test_jokaisesta_altaasta_paasee_hyppaamalla(self):
-        peli = voitettu_crocomire(HI_JUMP | SPEED_BOOSTER)
+        peli = Peli()
+        peli.alkuun(crocomire_ilman_hyppykykyja)
         alku = peli.tallenna()
         for nimi, (x, suunta) in RAOT.items():
             with self.subTest(nimi):
@@ -62,7 +66,8 @@ class Altaat(unittest.TestCase):
                 self.assertTrue(perilla(), (peli.lue("SamusXPosition"), peli.lue("SamusYPosition")))
 
     def test_vasemmalle_ovelle_paasee_koskematta_happoon(self):
-        peli = voitettu_crocomire(HI_JUMP | SPEED_BOOSTER)
+        peli = Peli()
+        peli.alkuun(crocomire_ilman_hyppykykyja)
         energia = peli.lue("Energy")
         for hyppy in ((20, 10, 25), (20, 1, 40), (0, 1, 12)):       # pylväältä pylväälle
             hyppaa(peli, "vasen", *hyppy)
@@ -72,7 +77,8 @@ class Altaat(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
 
     def test_kattoluukusta_paasee_hi_jumpilla(self):
-        peli = voitettu_crocomire()
+        peli = Peli()
+        voitettu_crocomire(peli)
         siirra(peli, 0x384, 0x80)
         laskeudu(peli)
         peli.aja(10, "ylos")

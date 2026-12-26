@@ -9,12 +9,32 @@ AUTOMAATTI, KASIN = 1, 2
 PELAAMINEN, VARATANKIT = 0x08, 0x1B
 
 
-def sateen_alkuun():
-    """Kierros Mother Brainin luona, kun säde on juuri laukeamassa."""
-    peli = aloita_kierros(MOTHER_BRAIN)
+def sade_laukeaa(peli):
+    """Alku testeille: kierros on Mother Brainin luona, ja säde on juuri laukeamassa."""
+    aloita_kierros(MOTHER_BRAIN, peli)
     assert kulje(peli, "oikea")
     mother_brainin_sateeseen(peli)
+
+
+def sateen_alkuun():
+    peli = Peli()
+    peli.alkuun(sade_laukeaa)
     return peli
+
+
+def sade_laukeaa_tavallisessa(peli):
+    """Alku testeille: Samus on viety tavallisen pelin alusta Mother Brainin huoneeseen, ja säde on juuri laukeamassa."""
+    peli.alkuun(samus_ohjattavissa)
+    aseta_kyvyt(peli, 0xF32F, 0x100B)
+    for nimi in ("Energy", "MaxEnergy"):
+        peli.kirjoita(nimi, 1499)
+    for nimi in ("Missiles", "MaxMissiles"):
+        peli.kirjoita(nimi, 230)
+    mene_ovesta(peli, "Door_RinkaShaft_2")
+    peli.kirjoita("SamusXPosition", 0x3D0)
+    peli.kirjoita("SamusYPosition", 0x8B)
+    peli.aja(30)
+    mother_brainin_sateeseen(peli)
 
 
 class BossRush(unittest.TestCase):
@@ -146,19 +166,9 @@ class VaratankitTauolla(unittest.TestCase):
 
 class TavallinenPeli(unittest.TestCase):
     def kuolinruutu(self, rom):
-        """Vie Samuksen pelin alusta Mother Brainin huoneeseen ja palauttaa ruudun, jolla säde tappaa."""
+        """Montako ruutua säteen alusta kuluu Samuksen kuolemaan."""
         peli = Peli(rom)
-        peli.alkuun(samus_ohjattavissa)
-        aseta_kyvyt(peli, 0xF32F, 0x100B)
-        for nimi in ("Energy", "MaxEnergy"):
-            peli.kirjoita(nimi, 1499)
-        for nimi in ("Missiles", "MaxMissiles"):
-            peli.kirjoita(nimi, 230)
-        mene_ovesta(peli, "Door_RinkaShaft_2")
-        peli.kirjoita("SamusXPosition", 0x3D0)
-        peli.kirjoita("SamusYPosition", 0x8B)
-        peli.aja(30)
-        mother_brainin_sateeseen(peli)
+        peli.alkuun(sade_laukeaa_tavallisessa)
         peli.kirjoita("Energy", 50)
         peli.kirjoita("ReserveEnergy", 0)
         return peli.aja_pelitilaan(0x13)

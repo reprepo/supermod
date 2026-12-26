@@ -67,12 +67,12 @@ def ceresiin(peli):
     valikosta_ceresiin(peli)
 
 
-def aloita_kierros(voitettuja=0):
+def aloita_kierros(voitettuja=0, peli=None):
     """Uusi boss rush -kierros. Samus on aloituskammiossa ja häntä voi ohjata.
 
     voitettuja > 0: kierros on edennyt niin monen pomon yli, ja kammion ovi vie seuraavaan.
-    Aseiden kuvakkeet tulevat HUDiin vain oikeasta ovesta."""
-    peli = Peli()
+    Aseiden kuvakkeet tulevat HUDiin vain oikeasta ovesta. peli = juuri käynnistetty peli, oletuksena uusi."""
+    peli = peli or Peli()
     peli.alkuun(kierros_valikosta)
     if voitettuja:
         _, esineet, sateet = POMOT[voitettuja]

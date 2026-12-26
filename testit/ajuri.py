@@ -12,6 +12,7 @@
 Osoite on joko nimi (disassemblyn tai modin symboli, myös "Enemy.health") tai 24-bittinen luku.
 """
 import ctypes as C
+import fcntl
 import functools
 import hashlib
 import os
@@ -236,21 +237,32 @@ class Peli:
         if self.ruutu:
             raise RuntimeError("Alkuun pääsee vain juuri käynnistetystä pelistä.")
         polku = self._alun_polku(alku)
-        try:
-            tallennus = polku.read_bytes()
-        except FileNotFoundError:
-            tallennus = b""
-        if len(tallennus) != 4 + self.ydin.lib.retro_serialize_size():      # puuttuu tai on jäänyt vajaaksi
+        if self._lataa_alku(polku):
+            return
+        nimi = polku.name.rsplit("-", 1)[0]
+        with open(rakenna.RAKENNUS / f"{nimi}.lukko", "w") as lukko:
+            fcntl.flock(lukko, fcntl.LOCK_EX)               # yksi testi tekee alun, muut odottavat sitä
+            if self._lataa_alku(polku):
+                return
             alku(self)
             ALUT.mkdir(parents=True, exist_ok=True)
-            for vanha in ALUT.glob(polku.name.rsplit("-", 1)[0] + "-*"):
+            for vanha in ALUT.glob(nimi + "-*"):
                 vanha.unlink(missing_ok=True)
             kesken = ALUT / f"kesken.{os.getpid()}"         # rinnakkainen testi ei saa nähdä puolikasta tiedostoa
             kesken.write_bytes(self.ruutu.to_bytes(4, "little") + self.tallenna())
             kesken.replace(polku)
-        else:
-            self.lataa(tallennus[4:])
-            self.ruutu = int.from_bytes(tallennus[:4], "little")
+
+    def _lataa_alku(self, polku):
+        """Palauttaa False, jos tallennus puuttuu tai on jäänyt vajaaksi."""
+        try:
+            tallennus = polku.read_bytes()
+        except FileNotFoundError:
+            return False
+        if len(tallennus) != 4 + self.ydin.lib.retro_serialize_size():
+            return False
+        self.lataa(tallennus[4:])
+        self.ruutu = int.from_bytes(tallennus[:4], "little")
+        return True
 
     def _alun_polku(self, alku):
         tiiviste = hashlib.sha1(self._rom + _ajon_tiiviste(alku.__code__.co_filename)).hexdigest()
