@@ -254,6 +254,20 @@ class Kierros(unittest.TestCase):
         kulje(peli, "oikea")
         self.assertFalse(kulje(peli, "vasen", 200))
 
+    def test_samus_ei_jaa_sulkeutuvan_oven_sisaan(self):
+        """Bomb Torizon ovesta tullaan hypyssä ja käännytään heti takaisin: ilmasta mahtuu avoimeen oviaukkoon."""
+        peli = aloita_kierros()
+        alku = peli.tallenna()
+        for viive in (8, 16, 24, 32):
+            with self.subTest(viive=viive):
+                peli.lataa(alku)
+                peli.aja(viive)
+                self.assertTrue(kulje(peli, "oikea"))
+                peli.aja(120, "vasen")
+                ovella = peli.lue("SamusXPosition")
+                peli.aja(40, "oikea")
+                self.assertGreater(peli.lue("SamusXPosition"), ovella + 16)
+
     def test_sininen_ovi_pysyy_kiinni_taistelun_ajan(self):
         """Ovesta ei pääse ennen voittoa, joten sen ei pidä näyttääkään avoimelta."""
         for numero, x, y, napit in ((SPORE_SPAWN, 6, 46, ("alas",)), (GOLDEN_TORIZO, 1, 6, ("vasen",)),
