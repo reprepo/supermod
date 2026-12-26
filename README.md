@@ -3,8 +3,8 @@
 Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, samalla energialla alusta loppuun ja kelloa vastaan.
 Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta.
 
-**Tila:** boss rush on pelattavissa alusta loppuun. Vaikeustasoa vielä hiotaan, eikä valmista patchia ole vielä jaossa.
-Sen voi rakentaa itse, ohje on [alempana](#rakentaminen-itse).
+**Tila:** boss rush on pelattavissa alusta loppuun, mutta vaikeustasoa vielä hiotaan. Kun se on valmis, patch tulee tämän repon
+Releases-sivulle. Sitä ennen modin voi rakentaa itse, ohje on [alempana](#rakentaminen-itse).
 
 Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eikä sitä voi pyytää täältä.
 

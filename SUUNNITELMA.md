@@ -13,6 +13,9 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kuolemasta koko kierros alkaa alusta.
 - Alkuperäisen kaltainen teema, vähän kauhua. Mukana uusia huoneita.
 - Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla.
+- BPS-patch jaetaan GitHub Releases -sivulla, kun käyttäjä on pelannut kierroksen ja V1 on tasapainotettu. Esiversiota ei tehdä.
+  README:n latauslinkki lisätään julkaisun yhteydessä.
+- Repoon ei tule lisenssiä.
 
 ## V1: kierroksen kulku
 
@@ -109,7 +112,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
+| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch julkaistu |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 
@@ -125,5 +128,4 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## Avoimet kysymykset
 
-- Missä valmis BPS-patch jaetaan pelaajille? README sanoo toistaiseksi, ettei patchia ole vielä jaossa.
-- Varatankkien mukanaolo on oletus, jonka voi muuttaa.
+Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
