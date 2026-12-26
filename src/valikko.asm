@@ -382,7 +382,7 @@ BR_OnkoTaukoKielletty:
 ; Rivit lähetetään joka ruudulla, joten huoneen lataus tai välissä käynyt muu piirto ei jätä paneelia vajaaksi.
 
 !Tulos_Leveys  = 24                             ; laattoja
-!Tulos_Riveja  = 15
+!Tulos_Riveja  = 12                             ; riville 17 asti: patsas alkaa riviltä 18
 !Tulos_VRAM    = $5800+(6*$20)+4                ; rivi 6, sarake 4
 !Tulos_Viive   = 60                             ; ruutuja ennen kuin Start näkyy ja kelpaa
 !Tulos_AikaPos = BR_AikaRivi+(7*2)
