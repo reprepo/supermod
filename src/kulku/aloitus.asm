@@ -1,0 +1,183 @@
+; Kierroksen aloitus, kuolema ja tallennuksen esto.
+
+org $82EEC3                 ; GameOptionsMenu_4_StartGame: LDA.L SRAMMirror_LoadingGameState
+    JSL BR_AloitaPeli
+
+org $82805B                 ; pelin lataus: JSL LoadFromLoadStation
+    JSL BR_LataaAloituspaikka
+
+org $818000                 ; SaveToSRAM: PHP : REP #$30 : PHB
+    JML BR_EstaTallennus
+
+org $81915D                 ; Game Over, "jatka peliä": LDA.L SRAMMirror_LoadingGameState
+    JML BR_GameOverJatka
+
+
+org BR_KoodiAlku
+
+; Peli alkaa asetusvalikosta. Palauttaa A:ssa pelitilan, johon siirrytään (0 = intro).
+BR_AloitaPeli:
+    LDA.L BR_Tila           ; valikko on voinut valita tilan jo
+    BNE .bossRush
+    ; Väliaikainen valinta, kunnes valikko asettaa BR_Tilan (vaihe 5): R pohjassa pelin alkaessa.
+    LDA.B DP_Controller1Input
+    BIT.W #$0010
+    BEQ .tavallinen
+    LDA.W #$0001
+    STA.L BR_Tila
+  .bossRush:
+    JSL BR_AlustaKierros
+    LDA.W #$0006            ; suoraan pelin lataukseen, ei introa eikä karttaa
+    RTL
+  .tavallinen:
+    LDA.L SRAMMirror_LoadingGameState
+    RTL
+
+
+; Asettaa kierroksen alkutilan. Näppäinasetukset ja valikon muut valinnat säilyvät.
+BR_AlustaKierros:
+    PHP
+    REP #$30
+    PHX
+    LDA.W #$0000
+    LDX.W #$00EE
+  .tapahtumat:              ; $7ED820-D90F: tapahtumat, pomot, esineet, ovet, asemat
+    STA.L SRAMMirror_Event,X
+    DEX
+    DEX
+    BPL .tapahtumat
+    LDX.W #$06FE
+  .kartta:
+    STA.L ExploredMapTiles,X
+    DEX
+    DEX
+    BPL .kartta
+    STA.L BR_Pomo
+    STA.L BR_KelloKay
+    STA.L BR_Valmis
+    STA.L BR_PaikkaX
+    STZ.W IGTFrames
+    STZ.W IGTSeconds
+    STZ.W IGTMinutes
+    STZ.W IGTHours
+    STZ.W CollectedItems
+    STZ.W EquippedItems
+    STZ.W CollectedBeams
+    STZ.W EquippedBeams
+    STZ.W ReserveMissiles
+    LDA.W #1499
+    STA.W Energy
+    STA.W MaxEnergy
+    LDA.W #400
+    STA.W ReserveEnergy
+    STA.W MaxReserveEnergy
+    LDA.W #$0001            ; varatankit käyttöön automaattisesti
+    STA.W ReserveTankMode
+    LDA.W #230
+    STA.W Missiles
+    STA.W MaxMissiles
+    LDA.W #50
+    STA.W SuperMissiles
+    STA.W MaxSuperMissiles
+    STA.W PowerBombs
+    STA.W MaxPowerBombs
+    JSL BR_AnnaKyvyt
+    LDA.W #$0005            ; ei Ceresiä eikä laskeutumista
+    STA.L SRAMMirror_LoadingGameState
+    PLX
+    PLP
+    RTL
+
+
+; Antaa vuorossa olevan pomon kyvyt. Pelaajan pois kytkemät kyvyt pysyvät pois, uudet kytketään päälle.
+BR_AnnaKyvyt:
+    LDA.L BR_Pomo
+    ASL
+    TAX
+    LDA.W CollectedItems
+    EOR.W #$FFFF
+    AND.L BR_PomoKyvyt,X    ; uudet
+    ORA.W EquippedItems
+    STA.W EquippedItems
+    LDA.L BR_PomoKyvyt,X
+    STA.W CollectedItems
+    LDA.W CollectedBeams
+    EOR.W #$FFFF
+    AND.L BR_PomoSateet,X
+    ORA.W EquippedBeams
+    AND.L BR_PomoSateet,X   ; korvattu säde pois
+    STA.W EquippedBeams
+    LDA.L BR_PomoSateet,X
+    STA.W CollectedBeams
+    LDA.L BR_PomoKyvyt,X
+    BIT.W #!Grapple
+    BEQ .eiGrapplea
+    JSL AddGrappleToHUDTilemap
+  .eiGrapplea:
+    RTL
+
+
+; Samuksen aloituspaikka: hallin vasen reuna.
+BR_LataaAloituspaikka:
+    LDA.L BR_Tila
+    BNE .bossRush
+    JML LoadFromLoadStation
+  .bossRush:
+    LDA.W #$0001
+    STA.W SaveStationLockoutFlag
+    LDA.W #!BR_Halli
+    STA.W RoomPointer
+    LDA.W #Ovi_Halliin
+    STA.W DoorPointer
+    STZ.W DoorBTS
+    STZ.W Layer1XPosition
+    STZ.W BG1XOffset
+    STZ.W Layer1YPosition
+    STZ.W BG1YOffset
+    STZ.B DP_BG1XScroll
+    STZ.B DP_BG1YScroll
+    LDA.W #!BR_HalliSamusX
+    STA.W SamusXPosition
+    STA.W SamusPreviousXPosition
+    LDA.W #!BR_HalliSamusY
+    STA.W SamusYPosition
+    STA.W SamusPreviousYPosition
+    LDA.L $8F0000+!BR_Halli+1
+    AND.W #$00FF
+    STA.W AreaIndex
+    STZ.W LoadStationIndex
+    STZ.W DisableMinimap
+    JSL LoadMirrorOfCurrentAreasMapExplored
+    RTL
+
+
+; Kierrosta ei voi tallentaa, eikä se saa koskea tallennuspaikkaan.
+BR_EstaTallennus:
+    PHP
+    REP #$30
+    PHB
+    PHA
+    LDA.L BR_Tila
+    BNE .esta
+    PLA
+    JML $818004
+  .esta:
+    PLA
+    PLB
+    PLP
+    RTL
+
+
+; Game Over -ruudun "jatka": boss rushissa kierros alkaa alusta.
+BR_GameOverJatka:
+    LDA.L BR_Tila
+    BNE .bossRush
+    LDA.L SRAMMirror_LoadingGameState
+    JML $819161
+  .bossRush:
+    JSL BR_AlustaKierros
+    LDA.W #$0006
+    STA.W GameState
+    JML $81917B             ; RTS
+
+BR_AloitusLoppu:

@@ -65,6 +65,13 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
 - **Huoneet:** kuvataan tekstikarttoina, jotka Python-skripti pakkaa pelin muotoon.
 
+### Väliaikaista vaiheissa 2–3
+
+- Kierros valitaan pitämällä R pohjassa pelin alkaessa. Valikko (vaihe 5) korvaa tämän kirjoittamalla `BR_Tila`n.
+- Hallina on Maridian länsitunneli, ja kierros alkaa siitä. Vaiheen 4 huoneet korvaavat sen (`!BR_Halli`, `src/kulku/pomot.asm`).
+- Pomot, niiden järjestys ja kyvyt ovat taulukoissa tiedostossa `src/kulku/pomot.asm`.
+- Testit kaatavat pomon asettamalla sen kuolinrutiinin (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
+
 ## Vaiheet
 
 | Vaihe | Sisältö | Valmis, kun |
