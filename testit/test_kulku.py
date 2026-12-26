@@ -3,7 +3,7 @@ import unittest
 
 from ajuri import MUISTI_SRAM, Peli, rakenna
 from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, ceresiin, huone,
-                     kaada, kokonaisaika, kulje, poistu, pomoajat, pomon_huone, siirra, tila, valikkoon,
+                     kaada, kokonaisaika, kulje, pakon_merkit, poistu, pomoajat, pomon_huone, siirra, tila, valikkoon,
                      valikosta_ceresiin)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
@@ -37,7 +37,7 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("BR_Pomo"), numero + 1)
         self.assertEqual(peli.lue("BR_Valmis"), int(numero == MOTHER_BRAIN))
         self.assertEqual(peli.lue("BR_KelloKay"), int(numero != MOTHER_BRAIN))
-        self.assertEqual(peli.lue("TimerStatus"), 0, "pakokello ei saa käynnistyä")
+        self.assertEqual(pakon_merkit(peli), set(), "pako ei saa alkaa")
         self.assertTrue(poistu(peli, numero), peli.tilanne())
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         ajat = pomoajat(peli)
