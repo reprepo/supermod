@@ -66,6 +66,10 @@ V2_Vaihe         = $7FFE0C  ; pomon vaihe: 0 = ei vielä herännyt, 1 = taistelu
 V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä
 V2_Hyokkays      = $7FFE10  ; viimeksi valittu hyökkäys
 V2_OsumaRuutu    = $7FFE12  ; ruutu, jolla Samukseen viimeksi osui
+V2_Kirkas        = $7FFE14  ; paletti, joka ei himmene, tavuina paletista 2 laskien. $FFFF = kaikki himmenevät
+V2_Suunta        = $7FFE16  ; Spore Spawn: ruutuja seuraavaan suunnanvaihtoon
+V2_Tauko         = $7FFE18  ; Spore Spawn: ruutuja, jotka pomo vielä tärisee paikallaan ennen suunnanvaihtoa
+V2_ToinenViuhka  = $7FFE1A  ; Spore Spawn: ruutuja raivovaiheen toiseen piikkiviuhkaan
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
@@ -126,6 +130,8 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_V2_85_Loppu      = $85BFFF
 !ROM_V2_86_Alku       = $86F4A6  ; ammukset
 !ROM_V2_86_Loppu      = $86FFFF
+!ROM_V2_A5_Alku       = $A5F95A  ; Spore Spawn
+!ROM_V2_A5_Loppu      = $A5FFFF
 !ROM_V2_AA_Alku       = $AAF7D3  ; Bomb Torizon käskylistat
 !ROM_V2_AA_Loppu      = $AAFFFF
 

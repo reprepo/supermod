@@ -2,10 +2,11 @@
 ; Nopeudet ovat 1/256 pikseliä ruudussa, ajat ruutuja (60 = sekunti). Valo: 16 = tavallinen, 0 = musta.
 
 ; Pomon tekemän vahingon kerroin: osuma, ammukset ja räjähdykset. 1 = sama kuin tavallisessa boss rushissa.
-; Samuksella on koko kierrokseen 1499 energiaa. Bomb Torizon osuma ja pallo vievät tavallisena 8 ja ääniaalto 10.
+; Samuksella on koko kierrokseen 1499 energiaa. Bomb Torizon osuma ja pallo vievät tavallisena 8 ja ääniaalto 10,
+; Spore Spawnin osuma 12 ja itiö 4.
 ; Järjestys: Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Botwoon, Draygon, Golden Torizo, Ridley, Mother Brain
 macro V2_Vahinkokertoimet()
-    dw 6, 1, 1, 1, 1, 1, 1, 1, 1, 1
+    dw 6, 6, 1, 1, 1, 1, 1, 1, 1, 1
 endmacro
 
 ; --- Bomb Torizo ---
@@ -43,3 +44,30 @@ endmacro
 !V2_BT_LohkonVaroitus = 6       ; lohko tärisee ennen piikkejä 12 ruutua x tämä
 !V2_BT_PiikkienAika = 150
 !V2_BT_RaivonHiljaisuus = 170   ; musiikki vaikenee ja huone on musta raivovaiheen alussa
+
+; --- Spore Spawn ---
+; Tavallisena: kunto 960. Ohjus vie 100 ja ladattu laukaus 60, ja osuma tehoaa vain kuoren ollessa auki.
+!V2_SS_Kunto        = 1800
+!V2_SS_RaivoRaja    = 700
+!V2_SS_Valo         = 9         ; huoneen valo taistelussa. Lattian piikit eivät himmene
+!V2_SS_RaivoValo    = 4
+!V2_SS_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu laskeutumisen ajaksi
+
+!V2_SS_Nopeus       = 2         ; heilahduksen nopeus. Tavallisena 1, ja 2 vasta kunnon laskettua alle 400
+!V2_SS_RaivoNopeus  = 3
+!V2_SS_Kiire        = 2         ; kuori kiinni: käskyn ajastin kuluu näin paljon ylimääräistä ruudussa
+!V2_SS_SuuntaVali   = 70        ; suunta vaihtuu aikaisintaan näin monen ruudun päästä
+!V2_SS_SuuntaArpa   = $007F     ; ja sen lisäksi arvottu määrä: 0-127
+!V2_SS_Tauko        = 20        ; pomo tärisee paikallaan ennen suunnanvaihtoa
+
+!V2_SS_PiikkiNopeus = $01C0     ; viuhkan piikki
+!V2_SS_PiikkiVahinko = 8        ; ennen kerrointa
+!V2_SS_ToinenViuhka = 45        ; raivossa toinen viuhka näin monta ruutua ensimmäisen jälkeen
+
+!V2_SS_ItioKiihtyvyys = $0009   ; raivossa itiöt hakeutuvat Samukseen
+!V2_SS_ItioNopein   = $0140
+!V2_SS_ItioAika     = 360
+
+!V2_SS_LattianVaroitus = 6      ; lattiasta työntyvät nuput näkyvät 12 ruutua x tämä ennen piikkejä
+!V2_SS_LattiaPiikit = 160
+!V2_SS_RaivonHiljaisuus = 150

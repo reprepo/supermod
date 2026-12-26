@@ -283,6 +283,8 @@ V2_BT_Alusta:
     STA.L V2_Askeleet
     STA.L V2_Hyokkays
     STA.L V2_Hiljaisuus
+    LDA.W #$FFFF
+    STA.L V2_Kirkas
     LDA.W #!V2_BT_Valo
     LDY.W #!V2_BT_RaivoValo
     JSL V2_ValoAlusta
@@ -609,7 +611,6 @@ V2_BT_MurennaLohko:
     RTS
 
 V2_BT_Loppu85:
-warnpc !ROM_V2_85_Loppu+1
 
 ; === Lattian lohko ===========================================================
 ; Lohko pysyy koko ajan kiinteänä, vain pinta muuttuu piikeiksi. Samus tai pomo ei voi jäädä sen sisään.
@@ -651,7 +652,7 @@ V2_PLM_Kuva_Tarina2: dw $0001,$8C52,$0000
 V2_PLM_Kuva_Muru1:   dw $0001,$8053,$0000
 V2_PLM_Kuva_Muru2:   dw $0001,$8054,$0000
 V2_PLM_Kuva_Piikki:  dw $0001,$A056,$0000
-warnpc !ROM_V2_84_Loppu+1
+V2_BT_Loppu84:
 
 ; === Ammukset ================================================================
 ; Ominaisuudet: $8000 = ammuttavissa, $4000 = ei katoa osumasta, $2000 = ei osu Samukseen, alimmat 12 bittiä = vahinko.
@@ -797,4 +798,4 @@ V2_Aalto_Lista:
     dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_1
     dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_2
     dw Instruction_EnemyProjectile_GotoY, V2_Aalto_Lista
-warnpc !ROM_V2_86_Loppu+1
+V2_BT_Loppu86:

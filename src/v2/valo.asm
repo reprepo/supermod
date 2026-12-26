@@ -3,7 +3,8 @@
 
 !V2_Valo_Koko = $00C0
 
-; A = taistelun kirkkaus, Y = raivovaiheen kirkkaus (0-16). Kutsutaan pomon alustuksessa ennen kuin kuva kirkastuu.
+; A = taistelun kirkkaus, Y = raivovaiheen kirkkaus (0-16), V2_Kirkas = paletti, joka pysyy aina kirkkaana.
+; Kutsutaan pomon alustuksessa ennen kuin kuva kirkastuu.
 V2_ValoAlusta:
     PHX
     PHY
@@ -26,10 +27,18 @@ V2_ValoAlusta:
 
 ; A = kirkkaus, X = kohde taulukossa V2_Varit
 V2_LaskePaletti:
-    STA.B DP_Temp12             ; kerroin
+    STA.B DP_Temp18
     LDY.W #$0000
   .vari:
-    PHX
+    LDA.B DP_Temp18
+    STA.B DP_Temp12             ; kerroin
+    TYA
+    AND.W #$FFE0
+    CMP.L V2_Kirkas
+    BNE +
+    LDA.W #16
+    STA.B DP_Temp12
++   PHX
     TYX
     LDA.L TargetPalettes_BGP2,X
     PLX
@@ -91,7 +100,7 @@ V2_ValoPaalle:
     PLP
     RTL
 
-; Sammuttaa huoneen A ruuduksi. V2_ValoRuutu sytyttää valon.
+; Sammuttaa huoneen A ruuduksi, paitsi paletin V2_Kirkas. V2_ValoRuutu sytyttää valon.
 V2_ValoPois:
     PHP
     REP #$30
@@ -106,6 +115,18 @@ V2_ValoPois:
     PHB
     db $54,$7E,$7E
     PLB
+    LDA.L V2_Kirkas
+    BMI .valmis
+    TAX
+    LDY.W #$0020
+-   LDA.L V2_Varit,X
+    STA.L Palettes+$40,X
+    INX
+    INX
+    DEY
+    DEY
+    BNE -
+  .valmis:
     PLY
     PLX
     PLP
