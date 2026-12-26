@@ -1,8 +1,9 @@
-; Hallin ja aloituskammion viesti uusista kyvyistä: yksi viestiruutu, jossa on kaikki seuraavan pomon uudet kyvyt.
+; Hallin ja aloituskammion viesti uusista kyvyistä: yksi viestiruutu, jossa on kaikki seuraavan pomon uudet kyvyt ja aseet.
 ; Ruutu on pelin oma viestiruutu (pankki $85). Nimet luetaan pelin omista viesteistä. Tavarafanfaaria ei soiteta.
 
 !Viesti_KammioX = $00A0     ; viesti tulee, kun Samus on kulkenut tähän asti
 !Viesti_HalliX  = $0100     ; hallin puoliväli
+!Viesti_ViidenPaikka = $0180  ; viiden nimen ruutu alkaa BG3-kartan riviltä 12
 !Viesti_Viive   = 30        ; ruutuja ennen kuin nappi kelpaa, ettei juokseva pelaaja sulje viestiä vahingossa
 
 org BR_PomokorjauksetLoppu
@@ -60,7 +61,15 @@ BR_NaytaViesti:
     REP #$30
     PLY
     JSR.W BR_KirjoitaViesti
+    LDA.B DP_Temp34
+    PHA
     JSR.W Setup_PPU_for_Active_MessageBox
+    REP #$30
+    PLA
+    CMP.W #!Viesti_ViidenPaikka
+    BNE +
+    JSR.W BR_ViidenAlareuna
++
     JSR.W Play_2_Lag_Frames_of_Music_and_Sound_Effects
     JSR.W Open_MessageBox
     JSR.W BR_OdotaNappia
@@ -123,6 +132,14 @@ BR_KirjoitaViesti:
     PLY
     BRA .nimet
   .loppu:
+    CPX.W #$0180            ; viisi nimeä: pelin laattapuskuri on täynnä, joten alareuna siirretään erikseen
+    BNE .mahtuu
+    STX.B DP_Temp09
+    LDA.W #!Viesti_ViidenPaikka
+    STA.B DP_Temp34
+    RTS
+
+  .mahtuu:
     JSR.W .reuna
     STX.B DP_Temp09
     LDA.W #$01C0            ; 1-2 nimeä: riviltä 14
@@ -145,6 +162,28 @@ BR_KirjoitaViesti:
     CPY.W #$0040
     BNE .reunalaatta
     PLY
+    RTS
+
+; Viiden nimen ruudun alareuna suoraan ROMista seitsemännelle riville.
+BR_ViidenAlareuna:
+    JSR.W Wait_for_Lag_Frame
+    REP #$20
+    LDA.W #$5800+!Viesti_ViidenPaikka+$00C0
+    STA.W $2116
+    LDA.W #$1801
+    STA.W $4310
+    LDA.W #Small_MessageBox_TopBottomBorder_Tilemap
+    STA.W $4312
+    LDA.W #Small_MessageBox_TopBottomBorder_Tilemap>>16
+    STA.W $4314
+    LDA.W #$0040
+    STA.W $4315
+    SEP #$20
+    LDA.B #$80
+    STA.W $2115
+    LDA.B #$02
+    STA.W $420B
+    REP #$30
     RTS
 
 ; Mikä tahansa uusi painallus sulkee viestin.
@@ -171,12 +210,13 @@ BR_OdotaNappia:
     PLX
     RTS
 
-; Pomon uudet kyvyt samassa järjestyksessä kuin pomot.asm:n taulukot, enintään neljä. Osoittavat pelin viestien nimiriveihin.
+; Pomon uudet kyvyt ja aseet samassa järjestyksessä kuin pomot.asm:n taulukot, enintään viisi. Osoittavat pelin viestien nimiriveihin.
 BR_ViestiListat85:
   .1:  dw MessageTilemaps_morphingBall, MessageTilemaps_bomb, 0
   .2:  dw MessageTilemaps_chargeBeam, 0
-  .3:  dw MessageTilemaps_hiJumpBoots, MessageTilemaps_spazer, 0
-  .4:  dw MessageTilemaps_variaSuit, MessageTilemaps_speedBooster, MessageTilemaps_iceBeam, MessageTilemaps_waveBeam, 0
+  .3:  dw MessageTilemaps_hiJumpBoots, MessageTilemaps_spazer, MessageTilemaps_superMissile, 0
+  .4:  dw MessageTilemaps_variaSuit, MessageTilemaps_speedBooster, MessageTilemaps_iceBeam, MessageTilemaps_waveBeam
+       dw MessageTilemaps_powerBomb, 0
   .5:  dw MessageTilemaps_grapplingBeam, 0
   .6:  dw MessageTilemaps_gravitySuit, 0
   .8:  dw MessageTilemaps_spaceJump, MessageTilemaps_springBall, MessageTilemaps_plasmaBeam, 0

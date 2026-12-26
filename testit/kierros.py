@@ -15,6 +15,7 @@ POMOT = (("BombTorizo", 0x1004, 0x0000),        # Morph, Bombs
 SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 1, 2, 3, 6, 7, 9
 TILA = ("Energy", "MaxEnergy", "ReserveEnergy", "MaxReserveEnergy", "Missiles", "MaxMissiles",
         "SuperMissiles", "MaxSuperMissiles", "PowerBombs", "MaxPowerBombs")
+ASEITA = 50                             # superohjusten ja power bombien täysi määrä
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
 
 
@@ -58,14 +59,23 @@ def ceresiin(peli):
 def aloita_kierros(voitettuja=0):
     """Uusi boss rush -kierros. Samus on aloituskammiossa ja häntä voi ohjata.
 
-    voitettuja > 0: kierros on edennyt niin monen pomon yli, ja kammion ovi vie seuraavaan."""
+    voitettuja > 0: kierros on edennyt niin monen pomon yli, ja kammion ovi vie seuraavaan.
+    Aseiden kuvakkeet tulevat HUDiin vain oikeasta ovesta."""
     peli = Peli()
     peli.alkuun(kierros_valikosta)
     if voitettuja:
         _, esineet, sateet = POMOT[voitettuja]
         peli.kirjoita("BR_Pomo", voitettuja)
         aseta_kyvyt(peli, esineet, sateet)
+        for nimi, arvo in pomon_aseet(voitettuja).items():
+            peli.kirjoita(nimi, arvo)
     return peli
+
+
+def pomon_aseet(numero):
+    """Superohjukset ja power bombit täysinä, jos ne on saatu pomoon mennessä, muuten nollina."""
+    superit, bombit = ASEITA * (numero >= KRAID), ASEITA * (numero >= CROCOMIRE)
+    return {"SuperMissiles": superit, "MaxSuperMissiles": superit, "PowerBombs": bombit, "MaxPowerBombs": bombit}
 
 
 def aseta_kyvyt(peli, esineet, sateet):
