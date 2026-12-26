@@ -210,6 +210,21 @@ class Valinta(unittest.TestCase):
                 peli.aja(3)
                 self.assertEqual(tila(peli), odotettu)
 
+    def test_ensimmainen_halli_antaa_enemman_ohjuksia(self):
+        ovella = Ovella()
+        for pomo, ohjuksia, superohjuksia in ((2, 100, 0), (4, 50, 25), (6, 50, 25), (8, 50, 25)):
+            for ennen in (20, 200):
+                with self.subTest(pomo=pomo, ennen=ennen):
+                    peli = ovella.halliin(pomo)
+                    peli.kirjoita("Missiles", ennen)
+                    if superohjuksia:
+                        peli.kirjoita("SuperMissiles", 10)
+                    odotettu = tila(peli)
+                    odotettu["Missiles"] = min(ennen + ohjuksia, 230)
+                    odotettu["SuperMissiles"] += superohjuksia
+                    valitse(peli, AMMUKSET)
+                    self.assertEqual(tila(peli), odotettu)
+
     def test_jokaisen_kyvyn_voi_ottaa(self):
         ovella = Ovella()
         for kyky, (nimi, esine, sade) in KYKY.items():

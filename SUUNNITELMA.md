@@ -13,7 +13,8 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain pomojen
   tavallisista pudotuksista ja hallin valinnasta.
 - Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
-  tai yhden puuttuvan kyvyn. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
+  tai yhden puuttuvan kyvyn. Ensimmäisessä hallissa ammuksia saa 100 ohjusta, koska superohjukset tulevat Kraidiin joka
+  tapauksessa täytenä. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
