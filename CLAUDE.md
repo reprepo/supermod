@@ -47,9 +47,9 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/muisti.asm` | Modin RAM-muuttujat, osien välinen rajapinta ja vapaan ROM-tilan jako. Kukin osa muokkaa vain omaa lohkoaan |
 | `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
 | `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
-| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kykyjen ja aseiden anto, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `viesti.asm` (uudet kyvyt ja aseet) |
+| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `valinta.asm` (kykyjen ja aseiden anto, puuttuvien arvonta, hallin valinta), `viesti.asm` (uudet kyvyt ja aseet) |
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
-| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta ja valo |
+| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta, valintajalustat ja valo |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>` |
@@ -83,6 +83,8 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 - Aloita uusi testi valmiista tilanteesta: `aloita_kierros()` (`testit/kierros.py`), `HuonePeli()` (`testit/huoneapu.py`) tai
   `peli.alkuun(<alkufunktio>)`. Alku ajetaan kerran ja ladataan sitten kansiosta `rakennus/alkutilat`, joka uusiutuu itse, kun ROM
   tai ajuri muuttuu. Vain käynnistystä ja valikkoa tutkiva testi ajaa alun itse.
+- Puuttuvat kyvyt arvotaan, kun Samus lähtee pomon huoneesta. Jos testi riippuu kyvyistä, lukitse arvonta: kirjoita kyvyn numero
+  (`src/muisti.asm`) muuttujaan `BR_ArvontaLukko`.
 - Testit rakentavat modin itse, joten erillistä rakennusta ei tarvita. Älä aja kahta testiajoa yhtä aikaa samassa työpuussa.
 - Koko sarja ajetaan vain merge-vuorolla: `tiimi vuoro ota "<istunnon nimi>" --odota 9`
 - Tyyppitarkistus: ei ole.
@@ -117,7 +119,11 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 
 Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perustelut: `SUUNNITELMA.md`):
 
-- Energia ja ammukset eivät täyty pomojen välissä, eivät välihallissakaan. Lisää saa vain pomojen tavallisista pudotuksista.
+- Energia ja ammukset eivät täyty pomojen välissä itsestään. Lisää saa pomojen tavallisista pudotuksista ja hallin valinnasta.
+- Osa kyvyistä puuttuu satunnaisesti: joka kierroksella arvotaan yksi ennen pomoja 3, 4 ja 8. Pomojen 2, 4, 6 ja 8 jälkeen hallissa
+  saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta tai puuttuvan kyvyn. Ennen Draygonia kyky voi tulla etuajassa.
+  Ovi aukeaa vasta valinnan jälkeen, ja jalustalla on seistävä 0,2 sekuntia, jotta läpi hyppivä ei valitse vahingossa.
+- Crocomiren kattoluukkuun tarvitaan Hi-Jump. Se voi puuttua, mutta vasemmalle ovelle ja pois happoaltaista pääsee ilmankin.
 - Kuolemasta koko kierros alkaa alusta, eikä kierrosta voi tallentaa.
 - Kyvyt ja aseet annetaan pomoittain, ja Plasma tulee Spazerin tilalle. Superohjukset saa vasta Kraidiin ja power bombit vasta
   Crocomireen: ennen sitä niitä ei ole HUDissa eikä pudotuksissa. Uusi ase tulee kerran täytenä.
