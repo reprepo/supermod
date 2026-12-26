@@ -134,7 +134,12 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## V2 ja V3 lyhyesti
 
-- **V2:** valikkoon kytkin "vaikeutetut pomot". Jokaiselle pomolle vähintään yksi uusi hyökkäys ja muuttunut käytös, ei pelkkää lisäkestoa. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+- **V2:** valikkoon kytkin "vaikeutetut pomot". Vaikeus on "hyvin vaikea", eli se on tehty Super Metroidin osaajille.
+  - Jokaiselle pomolle vähintään yksi uusi hyökkäys, nopeampi ja arvaamattomampi käytös, raivovaihe taistelun lopussa ja muuttuva
+    areena. Ei pelkkää lisäkestoa.
+  - Ensin tehdään kaksi pomoa kokeeksi, ja loput vasta, kun käyttäjä on arvioinut ne.
+  - Hyökkäykset ovat vielä päättämättä: käyttäjä valitsee ne ideoista.
+  - Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 - **V3:** avoin. Ideoidaan, kun V2 on pelattu.
 
 ## Avoimet kysymykset
