@@ -100,6 +100,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi
   väistää. Automaattiset varatankit laukeavat silti kuten alkuperäisessä. Muut iskut tappavat, ja tavallisessa pelissä myös säde.
+- Jos automaattisten varatankkien pitäisi laueta, kun kuva himmenee taukoon tai kirkastuu siitä, boss rushissa tankeista siirtyy
+  yksi energia ja ne laukeavat vasta tauon jälkeen seuraavasta osumasta. Alkuperäisessä pelissä kuva jää silloin himmeäksi tai
+  mustaksi, tai peli jumittuu.
 - Mother Brainin huoneen Rinkat pudottavat ohjuksia, kun niitä on alle 20 eikä lasi ole vielä rikki. Lasi ja zebetiitit hajoavat vain
   ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä.
 - Testit ampuvat pomon kuoliaaksi, kun sen kunto on pudotettu yhteen (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.

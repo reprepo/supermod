@@ -18,6 +18,34 @@ org $A2B98B                 ; Rinka tuhoutuu Mother Brainin huoneessa: LDY.W #En
     JSL BR_RinkaPudotus
     NOP #2
 
+org $82DB7B                 ; energia loppui, automaattiset varatankit: LDA.W ReserveEnergy
+    JSR BR_VaratankitTauolla
+
+org !ROM_Kulku_82_Alku
+; Jos varatankit laukeavat, kun kuva himmenee taukoon tai kirkastuu siitä, alkuperäinen peli jättää kuvan himmeäksi tai mustaksi
+; tai jumittuu. Boss rushissa tankeista siirtyy silloin yksi energia, ja ne laukeavat vasta tauon jälkeen seuraavasta osumasta.
+; Palauttaa A = varatankkien energia.
+BR_VaratankitTauolla:
+    LDA.L BR_Tila
+    BEQ .laukaise
+    LDA.W GameState
+    CMP.W #$000C
+    BEQ .siirra
+    CMP.W #$0012
+    BNE .laukaise
+  .siirra:
+    LDA.W ReserveEnergy
+    BEQ .laukaise
+    DEC.W ReserveEnergy
+    LDA.W #$0001
+    STA.W Energy
+    PLA                     ; paluuosoite
+    JMP.W $DBB2             ; .tickGameTime
+  .laukaise:
+    LDA.W ReserveEnergy
+    RTS
+warnpc !ROM_Kulku_82_Loppu+1
+
 org $A9C592                 ; Mother Brainin sateenkaarisäde, energia loppuu: CLC : LDA.W #$0000
     JSL BR_SateenLoppu
 
