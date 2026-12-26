@@ -1,0 +1,95 @@
+# Super Metroid -boss rush -modi: suunnitelma
+
+Päivitetty 26.12.2026. Tila: suunnitelma, modin koodia ei ole vielä kirjoitettu.
+
+## Päätetyt asiat
+
+- **V1:** perus boss rush. **V2:** vaikeutetut pomot, valinnaisina. **V3:** jotain uutta, päätetään V2:n jälkeen.
+- Kyvyt annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa.
+- Energia ja ammukset ovat alusta asti maksimissa, eivätkä ne täyty kierroksen aikana. Lisää saa vain pomojen tavallisista pudotuksista.
+- Mukana kymmenen pomoa alla olevassa järjestyksessä.
+- Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
+- Kuolemasta koko kierros alkaa alusta.
+- Alkuperäisen kaltainen teema, vähän kauhua. Mukana uusia huoneita.
+- Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla.
+
+## V1: kierroksen kulku
+
+1. Pelaaja valitsee valikosta boss rushin.
+2. Kierros alkaa uudesta aloituskammiosta. Kello käynnistyy ensimmäisestä ovesta.
+3. Pomo voitetaan, ja ovi vie välihalliin.
+4. Välihalli antaa seuraavan pomon kyvyt. Se ei täytä energiaa eikä ammuksia. Kello on pysähdyksissä.
+5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
+6. Kuolema: Game Over ja takaisin alkuun. Kierrosta ei voi tallentaa eikä jatkaa.
+
+### Pomot ja varusteet
+
+**Alussa:** 14 energiatankkia (1499), 4 varatankkia (400), 230 ohjusta, 50 superohjusta ja 50 power bombia, kaikki täynnä. Määrät siirtyvät sellaisinaan pomolta toiselle.
+
+Kyvyt kertyvät, eli jokainen rivi lisätään edellisiin:
+
+| # | Pomo | Uudet kyvyt |
+|---|---|---|
+| 1 | Bomb Torizo | Morph Ball, Bombs |
+| 2 | Spore Spawn | Charge Beam |
+| 3 | Kraid | Hi-Jump, Spazer |
+| 4 | Crocomire | Varia, Speed Booster, Ice, Wave |
+| 5 | Phantoon | Grapple |
+| 6 | Botwoon | Gravity |
+| 7 | Draygon | Ei uutta |
+| 8 | Golden Torizo | Space Jump, Plasma (Spazerin tilalle), Spring Ball |
+| 9 | Ridley | Screw Attack |
+| 10 | Mother Brain | X-Ray |
+
+Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomoista mukana ovat vain yllä luetellut.
+
+### Uudet huoneet
+
+| Huone | Tarkoitus | Tunnelma |
+|---|---|---|
+| Aloituskammio | Kierroksen alku | Hiljainen Chozo-huone, yksi valo |
+| Välihalli | Lepo pomojen välissä | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
+| Viimeinen käytävä | Ennen Mother Brainia | Pitkä, lähes pimeä, ei vihollisia |
+| Tuloshuone | Aika ja lopetus | Valo palaa |
+
+Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa käytetään pelin omia laattoja, joten tyyli pysyy alkuperäisenä.
+
+## Tekninen toteutus
+
+- **Rakenne:** asar-patch puhtaan ROMin päälle. Disassembly on lähteenä ja osoitteiden hakemistona, eikä sitä muuteta. Jaettava tiedosto on BPS-patch, ei koskaan ROM.
+- **asar 1.81:** disassembly rakentuu sillä tavulleen alkuperäiseksi. Versio 1.91 ei kokoa sitä.
+- **Kierroksen tila:** oma muuttujalohko RAMissa: tila päällä/pois, pomon numero ja kello.
+- **Pomon kuolema:** Kraid, Phantoon, Draygon, Crocomire ja Spore Spawn kirjoittavat voittolippunsa suoraan, muut yhteisen rutiinin kautta. Siksi modi lukee lippua (`SRAMMirror_Boss`) joka ruudulla, eikä jokaista pomoa tarvitse muuttaa.
+- **Ovet:** ovien kohde vaihdetaan ajon aikana vain boss rush -tilassa. Tavallinen peli pysyy ennallaan samassa ROMissa.
+- **Aloitus:** uuden pelin latausrutiini (`GameState_6…`, pankki $82) ohjataan aloituskammioon.
+- **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
+- **Huoneet:** kuvataan tekstikarttoina, jotka Python-skripti pakkaa pelin muotoon.
+
+## Vaiheet
+
+| Vaihe | Sisältö | Valmis, kun |
+|---|---|---|
+| 1. Pohja | Rakennusskripti, BPS ja automaattitesti snes9x-ytimellä | Tyhjä modi rakentuu ja peli käynnistyy testissä |
+| 2. Pienin versio | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
+| 3. Kaikki pomot | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
+| 4. Huoneet | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
+| 5. Viimeistely | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
+
+Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
+
+## Riskit
+
+- **Mother Brain:** monivaiheinen taistelu, johon kuuluvat välikohtaukset ja pako. Lopetuskohta on selvitettävä erikseen, joten se tehdään vaiheessa 3 viimeisenä.
+- **Bomb Torizo:** herää normaalisti, kun Bombs poimitaan. Boss rushissa pelaajalla on ne jo, joten herätys vaatii muutoksen.
+- **Crocomire ja Draygon:** kuolinkohtaukset muuttavat huonetta. Oven saa avata vasta niiden jälkeen.
+- **Ammusten loppuminen:** Charge Beam on käytössä toisesta pomosta alkaen, mutta Mother Brainin lasi vaatii ohjuksia. On varmistettava, että huoneen viholliset pudottavat niitä riittävästi, ettei kierros jää jumiin.
+- **Automaattitesti:** snes9x-ydin on käännetty, mutta sitä ei ole vielä kokeiltu.
+
+## V2 ja V3 lyhyesti
+
+- **V2:** valikkoon kytkin "vaikeutetut pomot". Jokaiselle pomolle vähintään yksi uusi hyökkäys ja muuttunut käytös, ei pelkkää lisäkestoa. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+- **V3:** avoin. Ideoidaan, kun V2 on pelattu.
+
+## Avoimet kysymykset
+
+Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
