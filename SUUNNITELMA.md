@@ -1,6 +1,6 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 26.12.2026. Tila: vaihe 1 (pohja) on tehty.
+Päivitetty 26.12.2026. Tila: vaiheet 1–3 on tehty ja uudet huoneet, valikko, kello ja tulokset ovat pelissä. Seuraavaksi pelitesti ja tasapaino.
 
 ## Päätetyt asiat
 
@@ -74,19 +74,27 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
 - Tulokset piirretään BG3-kerrokselle laattariveille 6–17, sarakkeille 4–27. Sen alla huoneen kuuluu olla tumma.
 
-### Väliaikaista vaiheissa 2–3
+### Kulku ja pomot
 
-- Hallina on Maridian länsitunneli, ja kierros alkaa siitä. Vaiheen 4 huoneet korvaavat sen (`!BR_Halli`, `src/kulku/pomot.asm`).
-- Pomot, niiden järjestys ja kyvyt ovat taulukoissa tiedostossa `src/kulku/pomot.asm`.
-- Testit kaatavat pomon asettamalla sen kuolinrutiinin (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
+- Pomot, niiden järjestys, ovet ja kyvyt ovat taulukoissa tiedostossa `src/kulku/pomot.asm`, yksittäisten pomojen muutokset
+  tiedostossa `src/kulku/pomokorjaukset.asm`.
+- Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Halli` → … → Ridley → `Huone_Halli` → `Huone_Kaytava` → Mother Brain → `Huone_Tulos`.
+  Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
+- Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
+  sininen, jotta pois pääsee ilman superohjuksia.
+- Golden Torizon A+B+X+Y-huijaus ei toimi boss rushissa.
+- Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
+- Mother Brainin huoneen Rinkat pudottavat ohjuksia, kun niitä on alle 20 eikä lasi ole vielä rikki. Lasi ja zebetiitit hajoavat vain
+  ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä.
+- Testit ampuvat pomon kuoliaaksi, kun sen kunto on pudotettu yhteen (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
 
 ## Vaiheet
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|
 | 1. Pohja (tehty) | Rakennusskripti, BPS ja automaattitesti snes9x-ytimellä | Tyhjä modi rakentuu ja peli käynnistyy testissä |
-| 2. Pienin versio | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
-| 3. Kaikki pomot | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
+| 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
+| 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
 | 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch tehty |
 
@@ -94,10 +102,8 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## Riskit
 
-- **Mother Brain:** monivaiheinen taistelu, johon kuuluvat välikohtaukset ja pako. Lopetuskohta on selvitettävä erikseen, joten se tehdään vaiheessa 3 viimeisenä.
-- **Bomb Torizo:** herää normaalisti, kun Bombs poimitaan. Boss rushissa pelaajalla on ne jo, joten herätys vaatii muutoksen.
-- **Crocomire ja Draygon:** kuolinkohtaukset muuttavat huonetta. Oven saa avata vasta niiden jälkeen.
-- **Ammusten loppuminen:** Charge Beam on käytössä toisesta pomosta alkaen, mutta Mother Brainin lasi vaatii ohjuksia. On varmistettava, että huoneen viholliset pudottavat niitä riittävästi, ettei kierros jää jumiin.
+- **Tasapaino:** energia ja ammukset eivät täyty, joten kymmenen pomon kierros voi olla liian vaikea tai liian helppo. Selviää
+  vain pelaamalla.
 
 ## V2 ja V3 lyhyesti
 

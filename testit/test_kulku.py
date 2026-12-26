@@ -2,95 +2,149 @@
 import unittest
 
 from ajuri import MUISTI_SRAM, Peli, rakenna
-from kierros import (HALLI, KYVYT, TILA, aloita_kierros, huone, kaada_kraid, kaada_phantoon, kulje, odota_voitto,
-                     tila, valikkoon)
+from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, huone, kaada,
+                     kulje, poistu, pomon_huone, siirra, tila, valikkoon)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 50, "MaxSuperMissiles": 50,
             "PowerBombs": 50, "MaxPowerBombs": 50}
-KRAIDIN_KYVYT = {"CollectedItems": 0x1104, "EquippedItems": 0x1104,        # Morph, Bombs, Hi-Jump
-                 "CollectedBeams": 0x1004, "EquippedBeams": 0x1004}        # Charge, Spazer
-PHANTOONIN_KYVYT = {"CollectedItems": 0x7105, "EquippedItems": 0x7105,     # + Varia, Speed, Grapple
-                    "CollectedBeams": 0x1007, "EquippedBeams": 0x1007}     # + Ice, Wave
+# Tunnistettavat arvot: täyttö tai nollaus näkyisi heti.
+KULUTETTU = {"Energy": 1234, "ReserveEnergy": 123, "Missiles": 101, "SuperMissiles": 22, "PowerBombs": 13}
+
+
+def pomon_kyvyt(numero):
+    _, esineet, sateet = POMOT[numero]
+    return dict(zip(KYVYT, (esineet, esineet, sateet, sateet)))
+
+
+class Pomot(unittest.TestCase):
+    """Jokainen pomo erikseen: ovi sen huoneeseen, voitto ja matka seuraavan huoneen ovelle."""
+
+    def kulje_pomon_yli(self, numero):
+        peli = aloita_kierros(numero)
+        for nimi, arvo in KULUTETTU.items():
+            peli.kirjoita(nimi, arvo)
+        self.assertEqual(peli.lue("BR_KelloKay"), 0)
+        self.assertTrue(kulje(peli, "oikea"))
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero))
+        self.assertEqual(tila(peli), ALKUTILA | KULUTETTU)
+        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero))
+        self.assertEqual(peli.lue("BR_KelloKay"), 1)
+
+        kaada(peli, numero)
+        self.assertEqual(peli.lue("BR_Pomo"), numero + 1)
+        self.assertEqual(peli.lue("BR_Valmis"), int(numero == MOTHER_BRAIN))
+        self.assertEqual(peli.lue("BR_KelloKay"), int(numero != MOTHER_BRAIN))
+        self.assertEqual(peli.lue("TimerStatus"), 0, "pakokello ei saa käynnistyä")
+        self.assertTrue(poistu(peli, numero), peli.tilanne())
+        self.assertEqual(peli.lue("BR_KelloKay"), 0)
+        self.assertIn(peli.lue("SamusXPosition"), range(0x20, 0x31), "Samus on vasemman oven sisäpuolella")
+        self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
+        if numero == MOTHER_BRAIN:
+            self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos"))
+            return
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero + 1))
+
+        for nimi, arvo in KULUTETTU.items():
+            peli.kirjoita(nimi, arvo)
+        self.assertFalse(kulje(peli, "vasen", 150), "hallin vasen ovi ei saa aueta")
+        self.assertTrue(kulje(peli, "oikea"))
+        if numero + 1 == MOTHER_BRAIN:
+            self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
+            self.assertEqual(peli.lue("BR_KelloKay"), 0)
+            self.assertFalse(kulje(peli, "vasen", 150))
+            self.assertTrue(kulje(peli, "oikea", 1500))
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero + 1))
+        self.assertEqual(peli.lue("BR_KelloKay"), 1)
+        self.assertEqual(tila(peli), ALKUTILA | KULUTETTU)
+
+
+for _numero, (_nimi, *_) in enumerate(POMOT):
+    setattr(Pomot, f"test_{_numero + 1:02}_{_nimi}", lambda self, numero=_numero: self.kulje_pomon_yli(numero))
 
 
 class Kierros(unittest.TestCase):
-    def test_kraidista_hallin_kautta_phantooniin(self):
+    def test_alkutila(self):
         peli = aloita_kierros()
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
         self.assertEqual(tila(peli), ALKUTILA)
-        self.assertEqual(tila(peli, KYVYT), KRAIDIN_KYVYT)
-        self.assertEqual(peli.lue("BR_KelloKay"), 0)
+        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
 
-        self.assertFalse(kulje(peli, "vasen", 200), "hallin vasen ovi ei saa aueta")
-        self.assertTrue(kulje(peli, "oikea"))
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "RoomHeader_Kraid"))
-        self.assertEqual(tila(peli, KYVYT), KRAIDIN_KYVYT)
-        self.assertEqual(peli.lue("BR_KelloKay"), 1)
-        self.assertFalse(kulje(peli, "vasen", 200), "pomoa ei voi jättää kesken")
-
-        kaada_kraid(peli)
-        odota_voitto(peli, 1)
-        # Tunnistettavat arvot: täyttö tai nollaus näkyisi heti.
-        kulutettu = {"Energy": 700, "ReserveEnergy": 123, "Missiles": 101, "SuperMissiles": 22, "PowerBombs": 13}
-        for nimi, arvo in kulutettu.items():
-            peli.kirjoita(nimi, arvo)
-        self.assertTrue(kulje(peli, "vasen"))
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
-        self.assertLess(peli.lue("SamusXPosition"), 0x80)      # vasemmassa reunassa, vaikka tultiin vasemmalle
-        self.assertEqual(tila(peli), ALKUTILA | kulutettu)
-        self.assertEqual(tila(peli, KYVYT), PHANTOONIN_KYVYT)
-        self.assertEqual(peli.lue("BR_KelloKay"), 0)
+    def test_pomoa_ei_voi_jattaa_kesken(self):
+        peli = aloita_kierros(KRAID)
+        kulje(peli, "oikea")
         self.assertFalse(kulje(peli, "vasen", 200))
 
-        self.assertTrue(kulje(peli, "oikea"))
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "RoomHeader_Phantoon"))
-        self.assertEqual(tila(peli), ALKUTILA | kulutettu)
-        self.assertEqual(tila(peli, KYVYT), PHANTOONIN_KYVYT)
-        self.assertEqual(peli.lue("BR_Valmis"), 0)
-
-        kaada_phantoon(peli)
-        odota_voitto(peli, 2)
-        self.assertEqual(peli.lue("BR_Valmis"), 1)
-        self.assertEqual(peli.lue("BR_KelloKay"), 0)
-        self.assertTrue(kulje(peli, "vasen", hyppien=True))     # ovi on lattiaa ylempänä
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
-        self.assertFalse(kulje(peli, "oikea", 400), "viimeisen pomon jälkeen ei ole seuraavaa")
-
     def test_kraidin_oikea_ovi_vie_halliin_ja_pois_kytketty_kyky_pysyy_poissa(self):
-        peli = aloita_kierros()
+        peli = aloita_kierros(KRAID)
         peli.kirjoita("EquippedItems", 0x1004)                 # Hi-Jump pois päältä
         kulje(peli, "oikea")
-        kaada_kraid(peli)
-        odota_voitto(peli, 1)
+        kaada(peli, KRAID)
         peli.kirjoita("SamusXPosition", 0x1D0)                 # oikean oven viereen
         peli.kirjoita("SamusYPosition", 0x18B)
         peli.aja(120)
         self.assertTrue(kulje(peli, "oikea"))
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
         self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
-        self.assertEqual(peli.lue("CollectedItems"), 0x7105)
-        self.assertEqual(peli.lue("EquippedItems"), 0x7005)
+        self.assertEqual(peli.lue("CollectedItems"), 0x3105)
+        self.assertEqual(peli.lue("EquippedItems"), 0x3005)
+
+    def test_golden_torizon_huijaus_ei_anna_varusteita(self):
+        """Alkuperäinen peli täyttää kaiken, jos A, B, X ja Y ovat pohjassa huoneeseen tultaessa."""
+        tulokset = []
+        for boss_rush in (1, 0):
+            peli = aloita_kierros(GOLDEN_TORIZO)
+            peli.kirjoita("Missiles", 7)
+            siirra(peli, 0xD0, 0x8B)
+            while peli.lue("GameState") == 8:
+                peli.aja(1, "oikea", *(("x",) if peli.ruutu % 8 < 4 else ()))
+            peli.kirjoita("BR_Tila", boss_rush)
+            while peli.lue("GameState") != 8:
+                peli.aja(1, "a", "b", "x", "y")
+            self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, GOLDEN_TORIZO))
+            tulokset.append((peli.lue("Missiles"), peli.lue("CollectedItems")))
+        self.assertEqual(tulokset[0], (7, POMOT[GOLDEN_TORIZO][1]))
+        self.assertNotEqual(tulokset[1], tulokset[0], "huijaus toimii yhä tavallisessa pelissä")
+
+    def test_rinkat_pudottavat_ohjuksia_vain_kun_ne_ovat_vahissa(self):
+        """Mother Brainin lasi vaatii ohjuksia, joten kierros jäisi muuten jumiin."""
+        for ohjuksia in (0, 50):
+            peli = aloita_kierros(MOTHER_BRAIN)
+            peli.kirjoita("Missiles", ohjuksia)
+            kulje(peli, "oikea")
+            siirra(peli, 0x300, 0x8B)
+            peli.aja(60)
+            rinka = next(i for i in range(32) if peli.lue(peli.osoite("Enemy_ID") + 0x40 * i) == huone(peli, "EnemyHeaders_Rinka"))
+            pudotus = huone(peli, "EnemyProjectile_EnemyDeathPickup")
+
+            def pudonnut():
+                return any(peli.lue(peli.osoite("EnemyProjectile_ID") + i) == pudotus
+                           and peli.lue(peli.osoite("EnemyProjectile_Var0") + i) == 8 for i in range(0, 36, 2))
+
+            if ohjuksia:
+                with self.assertRaises(AssertionError):
+                    ammu_kunnes(peli, pudonnut, rinka, ohjuksilla=False, enintaan=1500)
+            else:
+                ammu_kunnes(peli, pudonnut, rinka, ohjuksilla=False, enintaan=1500)
 
     def test_kuolemasta_kierros_alkaa_alusta(self):
-        peli = aloita_kierros()
+        peli = aloita_kierros(4)
         sram = bytes(peli._muistit[MUISTI_SRAM])
         kulje(peli, "oikea")
-        kaada_kraid(peli)
-        odota_voitto(peli, 1)
-        kulje(peli, "vasen")
-        kulje(peli, "oikea")
+        peli.kirjoita("HyperBeam", 0x8000)                     # kuin kuolema Mother Brainin lopussa
         peli.kirjoita("ReserveEnergy", 0)
-        peli.kirjoita("Energy", 1)
-        peli.aja_pelitilaan(0x1A)                              # Phantoonin liekit tappavat
+        peli.kirjoita("Energy", 0)
+        peli.aja_pelitilaan(0x1A)
         peli.aja_kunnes(lambda: peli.lue("PauseMenu_MenuIndex") == 4)
         peli.aja_pelitilaan(8, hakkaa=("a",))
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
         self.assertEqual(peli.lue("BR_Tila"), 1)
         self.assertEqual(peli.lue("BR_Pomo"), 0)
+        self.assertEqual(peli.lue("HyperBeam"), 0)
         self.assertEqual(peli.lue_tavut("SRAMMirror_Boss", 8), bytes(8))
         self.assertEqual(tila(peli), ALKUTILA)
-        self.assertEqual(tila(peli, KYVYT), KRAIDIN_KYVYT)
+        self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(0))
         self.assertEqual(bytes(peli._muistit[MUISTI_SRAM]), sram, "kierros ei saa koskea tallennuksiin")
 
 

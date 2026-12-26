@@ -2,7 +2,7 @@
 import unittest
 
 from ajuri import MUISTI_SRAM, Peli
-from kierros import HALLI, odota_ohjaus
+from kierros import huone, odota_ohjaus
 
 
 def asetusvalikko():
@@ -72,7 +72,7 @@ class Valikko(unittest.TestCase):
     def test_boss_rush_ohittaa_intron(self):
         peli = boss_rush()
         self.assertEqual(peli.lue("BR_Tila"), 1)
-        self.assertEqual(peli.lue("RoomPointer"), HALLI)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
 
     def test_start_game_aloittaa_tavallisen_pelin_introsta(self):
         peli = asetusvalikko()

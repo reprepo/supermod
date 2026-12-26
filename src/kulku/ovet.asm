@@ -67,7 +67,7 @@ warnpc !ROM_Kulku_94_Loppu+1
 org BR_AloitusLoppu
 
 ; Valitsee oven kohteen nykyisen huoneen mukaan. C = ovi on kiinni, muuten A = oven otsikko.
-; Hallin oikea ovi vie seuraavaan pomoon ja voitetun pomon jokainen ovi halliin.
+; Aloituskammion, hallin ja käytävän oikea ovi vie eteenpäin, ja voitetun pomon jokainen ovi halliin tai tuloshuoneeseen.
 BR_OviKohde:
     LDX.W CurrentBlockIndex
     LDA.L BTS,X
@@ -81,8 +81,12 @@ BR_OviKohde:
     AND.W #$0003
     STA.L BR_OviSuunta
     LDA.W RoomPointer
-    CMP.W #!BR_Halli
+    CMP.W #Huone_Aloitus
+    BEQ .pomoon
+    CMP.W #Huone_Halli
     BEQ .halli
+    CMP.W #Huone_Kaytava
+    BEQ .pomoon
     LDA.L BR_Pomo
     BEQ .kiinni
     DEC
@@ -96,30 +100,45 @@ BR_OviKohde:
     STA.L BR_PaikkaX
     LDA.L BR_OviSuunta
     BEQ .kyvyt              ; oikealle kuljettaessa peli laskee paikan itse
-    LDA.W #!BR_HalliSamusX
+    LDA.W #!Huone_OviX
     STA.L BR_PaikkaX
-    LDA.W #!BR_HalliSamusY
+    LDA.W #!Huone_OviY
     STA.L BR_PaikkaY
   .kyvyt:
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
-    BCS .halliin
+    BCS .tuloksiin
     JSL BR_AnnaKyvyt
-  .halliin:
-    LDA.W #Ovi_Halliin
+    LDA.W #Ovi_HuoneHalli
+    CLC
+    RTL
+  .tuloksiin:
+    LDA.W #Ovi_HuoneTulos
     CLC
     RTL
 
   .halli:
+    LDA.L BR_Pomo
+    CMP.W #!BR_Pomoja-1
+    BNE .pomoon
+    LDA.L BR_OviSuunta
+    BNE .kiinni
+    LDA.W #Ovi_HuoneKaytava ; viimeisen pomon edessä on käytävä
+    CLC
+    RTL
+
+  .pomoon:
     LDA.L BR_OviSuunta
     BNE .kiinni
     LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja
-    BCS .kiinni             ; kaikki pomot on voitettu
     ASL
     TAX
     LDA.W #$0001
     STA.L BR_KelloKay
+    LDA.L BR_PomoPaikatX,X
+    STA.L BR_PaikkaX
+    LDA.L BR_PomoPaikatY,X
+    STA.L BR_PaikkaY
     LDA.L BR_PomoOvet,X
     CLC
     RTL
@@ -194,5 +213,7 @@ BR_Ruutu:
     STA.L BR_Valmis
   .paluu:
     JML Execute_Room_Main_ASM
+
+BR_OvetLoppu:
 
 warnpc !ROM_Kulku_B8_Loppu+1
