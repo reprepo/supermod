@@ -1,6 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 26.12.2026. Tila: vaiheet 1–3 on tehty ja uudet huoneet, valikko, kello ja tulokset ovat pelissä. Seuraavaksi pelitesti ja tasapaino.
+Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Julkaisusta puuttuvat käyttäjän pelitesti ja
+tasapaino. V2:n kaksi ensimmäistä pomoa tehdään omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -76,7 +77,7 @@ Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomois
 | Huone | Tarkoitus | Tunnelma |
 |---|---|---|
 | Aloituskammio | Kierroksen alku | Hiljainen Chozo-huone, yksi valo |
-| Välihalli | Lepo pomojen välissä | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
+| Välihalli | Lepo pomojen välissä, joka toisella kerralla valinta | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
 | Viimeinen käytävä | Ennen Mother Brainia | Pitkä, lähes pimeä, ei vihollisia |
 | Tuloshuone | Aika ja lopetus | Valo palaa |
 
@@ -153,14 +154,14 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, tasapaino | V1 on valmis ja patch julkaistu |
+| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, hallin valinta, tasapaino | V1 on valmis ja patch julkaistu |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 
 ## Riskit
 
-- **Tasapaino:** energia ja ammukset eivät täyty, joten kymmenen pomon kierros voi olla liian vaikea tai liian helppo. Selviää
-  vain pelaamalla.
+- **Tasapaino:** energiaa ja ammuksia saa vain pudotuksista ja hallin valinnasta, ja osa kyvyistä puuttuu satunnaisesti. Kymmenen
+  pomon kierros voi siis olla liian vaikea tai liian helppo. Selviää vain pelaamalla.
 
 ## V2: vaikeutetut pomot
 

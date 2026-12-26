@@ -14,11 +14,10 @@ Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eik�
   Ridley ja Mother Brain.
 - **Kyvyt ja aseet kertyvät matkalla.** Ennen jokaista pomoa Samuksella on ne kyvyt ja aseet, jotka hänellä siinä vaiheessa peliä
   yleensä olisi: superohjukset tulevat ennen Kraidia ja power bombit ennen Crocomirea. Uudet kerrotaan ennen taistelua.
-- **Kaikkia kykyjä ei saa ilmaiseksi.** Osa arvotaan joka kierroksella puuttumaan. Joka toisen pomon jälkeen saat valita yhden
+- **Kaikkia kykyjä ei saa ilmaiseksi.** Osa arvotaan joka kierroksella puuttumaan. Pomojen 2, 4, 6 ja 8 jälkeen saat valita yhden
   kolmesta: energiaa (750), ammuksia (50 ohjusta ja 25 superohjusta) tai puuttuvan kyvyn. Jokaisen pomon voi voittaa ilman niitä.
 - **Energia ja ammukset eivät täyty pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
-  kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä pomotaisteluissa putoaa, ja
-  hallin valinnasta.
+  kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä pomotaisteluissa putoaa, ja hallin valinnasta.
 - **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
 - **Uusia huoneita:** aloituskammio, pomojen välinen halli, joka pimenee ja rapistuu voittojen myötä, käytävä ennen Mother Brainia
   ja tuloshuone.
@@ -53,6 +52,8 @@ Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on vää
 Hyvä tietää:
 
 - Pomon huoneesta pääsee pois vasta, kun pomo on voitettu.
+- Kun hallissa on kolme jalustaa, valitse hyppäämällä yhden päälle ja seisomalla siinä hetki paikallasi. Muut katoavat, ja ovi
+  eteenpäin aukeaa vasta sitten.
 - Pikkukartan paikalla näkyy, monesko pomo on menossa ja paljonko aikaa on kulunut. Himmeä kello on pysähdyksissä.
 - Start avaa suoraan SAMUS-sivun, jolla kykyjä voi kytkeä päälle ja pois. Karttaa ei ole.
 - Kuoleman jälkeen YES aloittaa kierroksen alusta ja NO vie alkuruutuun.
