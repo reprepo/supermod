@@ -1,7 +1,7 @@
 """Piirtää huoneita ja laatastoja PNG:ksi ilman emulaattoria.
 
   huoneet_kuva.py <rom> laatasto <numero> <kuva.png>
-  huoneet_kuva.py <rom> huone <tilan osoite $8F:ssä, hex> <leveys ruutuina> <kuva.png>
+  huoneet_kuva.py <rom> huone <tilan osoite $8F:ssä, hex> <leveys ruutuina> <kuva.png> [numerot]
 
 Kuvat ovat pelin dataa: tallenna ne väliaikaiskansioon, älä repoon.
 """
@@ -34,9 +34,9 @@ class Laatasto:
         taulu, laatat, paletti = (lue(rom, kohta + 3 * k, 3) for k in range(3))
         def purettu(osoite):
             return pura(rom, tiedostokohta(osoite))[0]
-        self.taulu = purettu(CRE_TAULU).ljust(0x800, b"\0") + purettu(taulu)
-        if 0x0F <= numero <= 0x14:      # Ceres ei käytä CRE:tä
-            self.taulu = purettu(taulu)
+        self.taulu = purettu(taulu)
+        if not 0x0F <= numero <= 0x14:      # Ceres ei käytä CRE:tä
+            self.taulu = purettu(CRE_TAULU).ljust(0x800, b"\0") + self.taulu
         self.vram = purettu(laatat).ljust(0x5000, b"\0")[:0x5000] + purettu(CRE_LAATAT)
         p = purettu(paletti)
         self.varit = []
@@ -80,11 +80,11 @@ class Laatasto:
         return self._muisti[sana]
 
 
-def piirra_kentta(laatasto, kentta, leveys, tausta=(0, 0, 0, 255), numerot=False):
+def piirra_kentta(laatasto, kentta, leveys, numerot=False):
     """kentta = purettu huonedata (koko, laatat, BTS, mahdollinen tausta)."""
     koko = kentta[0] | kentta[1] << 8
     n = koko // 2
-    kuva = Image.new("RGBA", (leveys * 16, n // leveys * 16), tausta)
+    kuva = Image.new("RGBA", (leveys * 16, n // leveys * 16), (0, 0, 0, 255))
     kerrokset = [2]
     if len(kentta) >= 2 + koko * 5 // 2:
         kerrokset.insert(0, 2 + koko * 3 // 2)

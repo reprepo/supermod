@@ -87,9 +87,7 @@ def rakenna():
     GENEROITU.mkdir(parents=True, exist_ok=True)
     tee_alkuperaiset_nimet()
 
-    huoneet = REPO / "tyokalut/huoneet.py"
-    if huoneet.exists():
-        aja(sys.executable, huoneet, "--rom", ALKUP_ROM, "--ulos", GENEROITU)
+    aja(sys.executable, REPO / "tyokalut/huoneet.py", "--rom", ALKUP_ROM, "--ulos", GENEROITU)
 
     # Keskeneräinen ROM ei saa jäädä valmiin nimelle, jos jokin vaihe epäonnistuu.
     tyo = RAKENNUS / "kesken.sfc"
