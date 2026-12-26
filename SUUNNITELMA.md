@@ -132,10 +132,36 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 - **Tasapaino:** energia ja ammukset eivät täyty, joten kymmenen pomon kierros voi olla liian vaikea tai liian helppo. Selviää
   vain pelaamalla.
 
-## V2 ja V3 lyhyesti
+## V2: vaikeutetut pomot
 
-- **V2:** valikkoon kytkin "vaikeutetut pomot". Jokaiselle pomolle vähintään yksi uusi hyökkäys ja muuttunut käytös, ei pelkkää lisäkestoa. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
-- **V3:** avoin. Ideoidaan, kun V2 on pelattu.
+Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
+
+- Vaikeus on "hyvin vaikea", eli se on tehty Super Metroidin osaajille.
+- Jokainen pomo saa uusia hyökkäyksiä, nopeamman ja arvaamattomamman käytöksen, raivovaiheen taistelun lopussa ja muuttuvan areenan.
+  Ei pelkkää lisäkestoa.
+- Jokaisella hyökkäyksellä on ennakkomerkki.
+- Kauhu lisääntyy vaikeammissa pomoissa. Keinot ovat yhä valo, hiljaisuus, ääni ja odotus, ei veri.
+- Ensin tehdään kokeeksi Bomb Torizo ja Spore Spawn, ja loput vasta, kun käyttäjä on arvioinut ne.
+- V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
+
+Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+
+| # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
+|---|---|---|---|---|
+| 1 | Bomb Torizo | Pallot jäävät miinoiksi, alastulosta lähtee paineaalto | Juoksee päin | Lattia murenee |
+| 2 | Spore Spawn | Piikkiviuhka kuoren auetessa, suunta vaihtuu kesken heilahduksen | Itiöt hakeutuvat Samukseen | Lattialle kasvaa piikkejä |
+| 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
+| 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Lattia murenee takana |
+| 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
+| 6 | Botwoon | Harhautus väärästä reiästä, happovana | Ei palaa reikiin | Vesivirta vetää |
+| 7 | Draygon | Syöksy suoraan alas, lima jää esteeksi | Limasade | Tykit korjautuvat ja ampuvat ristiin |
+| 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
+| 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
+| 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
+
+## V3
+
+Avoin. Ideoidaan, kun V2 on pelattu.
 
 ## Avoimet kysymykset
 
