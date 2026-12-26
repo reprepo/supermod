@@ -250,6 +250,7 @@ BR_PeliRuutu:
     PLB
     JSR BR_LaskeAikaa
     JSR BR_PiirraKello
+    JSL Dev_HUD
     LDA.L BR_Valmis
     CMP.W #$0002
     BNE .eiTuloksia
@@ -269,7 +270,8 @@ BR_TaukoRuutu:
     LDA.L BR_KelloKay
     BEQ +                                       ; jo himmeä
     JSR BR_HimmennaKello
-+   PLB
++   JSL Dev_Tauko
+    PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
 
@@ -453,7 +455,11 @@ BR_JonotaRivi:
 
 ; Palauttaa Z = 1, kun taukoa ei sallita.
 BR_OnkoTaukoKielletty:
-    LDA.L BR_Valmis
+    LDA.L Dev_Loppu
+    BEQ +                                       ; devmoden taistelu on voitettu, ja kuva pimenee pian
+    LDA.W #$0000
+    RTL
++   LDA.L BR_Valmis
     CMP.W #$0002                                ; tulokset näkyvät
     BEQ .paluu
     LDA.W AreaIndex                             ; korvatut käskyt

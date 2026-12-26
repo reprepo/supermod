@@ -14,7 +14,7 @@ BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
 BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
 
-; Kulku: $7FFB10-FBFF
+; Kulku: $7FFB10-FB9F
 BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli laskee sen itse
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
@@ -37,6 +37,21 @@ BR_ValintaMuistiLoppu = $7FFB2C ; uusi kierros nollaa tähän asti
 BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonnan aina, kun se on ehdolla. 0 = satunnainen
 BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
 BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0
+
+; Devmode: $7FFBA0-FBFF
+Dev_Tila       = $7FFBA0 ; 1 = listalta aloitettu taistelu on kesken. BR_Tila on silloin myös 1
+Dev_Kohta      = $7FFBA2 ; listan kohdistin, 0-14. Säilyy taistelun yli
+Dev_Pomo       = $7FFBA4 ; kokeiltava pomo, 0-9
+Dev_Pelattu    = $7FFBA6 ; 1 = listalta on aloitettu jokin taistelu käynnistyksen jälkeen
+Dev_Loppu      = $7FFBA8 ; ruutuja voitosta, 0 = taistelu on kesken
+Dev_RaivoTehty = $7FFBAA ; 1 = Dev_RaivoAlku on jo kutsuttu tässä taistelussa
+Dev_PalstanAlku = $7FFBAC ; 0 tai 5: palsta, johon kohdistin palaa kytkimistä
+Dev_Kytkimet   = $7FFBB0 ; listan kytkimet samassa järjestyksessä kuin rivit, 0 tai 1:
+Dev_Vaikea     = $7FFBB0 ; 1 = HARD. Käytössä vasta V2:ssa
+Dev_Kuolematon = $7FFBB2
+Dev_Ammukset   = $7FFBB4
+Dev_Raivo      = $7FFBB6
+Dev_Kunto      = $7FFBB8
 
 ; Valikko, kello ja tulokset: $7FFC00-FCFF
 BR_KelloRuudut   = $7FFC00  ; 0-59
@@ -70,9 +85,15 @@ Huone_NimiRivi   = $7FFDC0  ; valintajalustojen nimet, 32 laattaa
 !ROM_Perusta_B8_Alku  = $B88000
 !ROM_Perusta_B8_Loppu = $B880FF
 
+; Devmode
+!ROM_Dev_B8_Alku      = $B89000
+!ROM_Dev_B8_Loppu     = $B89FFF
+!ROM_Dev_82_Alku      = $82FE00
+!ROM_Dev_82_Loppu     = $82FFFF
+
 ; Valikko, kello ja tulokset
 !ROM_Valikko_B8_Alku  = $B88100
-!ROM_Valikko_B8_Loppu = $B89FFF
+!ROM_Valikko_B8_Loppu = $B88FFF
 !ROM_Valikko_82_Alku  = $82F70F
 !ROM_Valikko_82_Loppu = $82FBFF
 
@@ -80,7 +101,7 @@ Huone_NimiRivi   = $7FFDC0  ; valintajalustojen nimet, 32 laattaa
 !ROM_Kulku_B8_Alku    = $B8A000
 !ROM_Kulku_B8_Loppu   = $B8DFFF
 !ROM_Kulku_82_Alku    = $82FC00
-!ROM_Kulku_82_Loppu   = $82FFFF
+!ROM_Kulku_82_Loppu   = $82FDFF
 !ROM_Kulku_83_Alku    = $83D000  ; ovien otsikot
 !ROM_Kulku_83_Loppu   = $83FFFF
 !ROM_Kulku_84_Alku    = $84F800  ; PLM:t
