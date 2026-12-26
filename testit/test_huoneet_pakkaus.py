@@ -130,6 +130,15 @@ class Kartat(unittest.TestCase):
         nimet = [k.nimi for k in huoneet.kartat(huoneet.KARTAT)]
         self.assertEqual(nimet, ["aloitus", "halli_1", "halli_2", "halli_3", "halli_4", "kaytava", "tulos"])
 
+    def test_tasojen_paalla_mahtuu_seisomaan(self):
+        """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois."""
+        for kartta in huoneet.kartat(huoneet.KARTAT):
+            leveys, korkeus = kartta.laattoja
+            ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]
+            kolot = [(x, y) for x in range(leveys) for y in range(2, korkeus - 1)
+                     if [ilmaa[y + dy][x] for dy in (-2, -1, 0, 1)] == [False, True, True, False]]
+            self.assertEqual(kolot, [], kartta.nimi)
+
     def test_tausta_ei_peita_samusta(self):
         """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle."""
         rom = rakenna.ALKUP_ROM.read_bytes()
