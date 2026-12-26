@@ -120,7 +120,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - Arvonta ja valinta ovat tiedostossa `src/kulku/valinta.asm`, ja puuttuvien kykyjen luettelot sen taulukossa `BR_Arvonnat`. Kyvyt
   annetaan ja puuttuva arvotaan, kun Samus lähtee pomon huoneesta. Satunnaisuus tulee pelin satunnaisluvusta sillä hetkellä. Testit
   lukitsevat arvonnan muuttujalla `BR_ArvontaLukko`.
-- Jalusta kutsuu rutiinia `BR_Valitse`, joka vain merkitsee valinnan. Vaikutus tulee saman ruudun lopussa.
+- Jalusta valitsee, kun Samus on seissyt sen päällä 12 ruutua ilman vasemmalle tai oikealle ohjaamista. Pelkkä kosketus valitsi
+  kokeissa usein vahingossa, kun huoneen läpi hypittiin. Jalusta kutsuu rutiinia `BR_Valitse`, joka vain merkitsee valinnan.
+  Vaikutus tulee saman ruudun lopussa.
 - Aseen saamisen ratkaisee sen maksimi: kun se on 0, `BR_AnnaAseet` antaa aseen täytenä ja lisää sen HUDiin. Pomojen pudotusten
   arvonta ohittaa itsestään aseen, jonka määrä ja maksimi ovat 0.
 - Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin

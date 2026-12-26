@@ -49,7 +49,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
 | `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kykyjen ja aseiden anto, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `viesti.asm` (uudet kyvyt ja aseet) |
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
-| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta, valo ja valintajalustat |
+| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta ja valo |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>` |

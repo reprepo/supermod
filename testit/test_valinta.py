@@ -1,6 +1,7 @@
 """Hallin valinta joka toisen pomon jälkeen ja puuttuvien kykyjen arvonta."""
 import unittest
 
+from huoneapu import hyppaa_jalustalle
 from kierros import (AMMUKSET, ARVONNAT, CROCOMIRE, DRAYGON, ENERGIA, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, KRAID, KYKY, KYVYT,
                      MOTHER_BRAIN, PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VARIA,
                      aloita_kierros, aseta_kyvyt, huone, kaada, kulje, merkitse_puuttuviksi, odota_ohjaus, poistu, pomon_aseet,
@@ -231,6 +232,32 @@ class Valinta(unittest.TestCase):
         self.assertEqual(puuttuvat(peli), {VARIA})
         peli = ovella.halliin(6, tuple(puuttuvat(peli)))
         self.assertEqual(peli.lue("BR_ValintaKyky"), VARIA)
+
+    def test_jalustalta_valittu_vaikuttaa_ja_ovi_aukeaa(self):
+        """Samus hyppää itse jalustalle, saa vaikutuksen ja kävelee seuraavan pomon luo."""
+        ovella = Ovella()
+        for mita in (ENERGIA, AMMUKSET, UUSI_KYKY):
+            with self.subTest(mita=mita):
+                peli = ovella.halliin(4, (VARIA,))
+                for nimi, arvo in (("Energy", 500), ("Missiles", 101), ("SuperMissiles", 22), ("BR_ViestiNahty", 5)):
+                    peli.kirjoita(nimi, arvo)
+                odotettu = tila(peli)
+                hyppaa_jalustalle(peli, mita)
+                self.assertEqual(peli.lue("BR_Valinta"), 1, "pelkkä osuma ei vielä valitse")
+                peli.aja(13)
+                self.assertEqual((peli.lue("BR_Valinta"), peli.lue("BR_Valittu")), (2, mita))
+                if mita == ENERGIA:
+                    odotettu["Energy"] = 1250
+                elif mita == AMMUKSET:
+                    odotettu |= {"Missiles": 151, "SuperMissiles": 47}
+                else:
+                    peli.aja(60)
+                    peli.paina("a")
+                    peli.aja(60)
+                self.assertEqual(tila(peli), odotettu)
+                self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(4, () if mita == UUSI_KYKY else (VARIA,)))
+                self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
+                self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 4))
 
     def test_uusi_kierros_unohtaa_valinnat(self):
         peli = Ovella().halliin(6, (HI_JUMP,), lukko=HI_JUMP)
