@@ -43,7 +43,7 @@ endmacro
 
 macro Ovi(kohde, suunta, x, y, ruutuX, ruutuY)
     dw <kohde>
-    db $00, <suunta>, <x>, <y>, <ruutuX>, <ruutuY>
+    db $40, <suunta>, <x>, <y>, <ruutuX>, <ruutuY>    ; $40: alue voi vaihtua, joten kartta tallennetaan ja ladataan
     dw $8000, $0000
 endmacro
 
@@ -56,9 +56,9 @@ warnpc !ROM_Huoneet_CE_Loppu+1
 org !ROM_Huoneet_83_Alku
 
 ; Sisääntulot, suunta 4 = oikealle ja ovi sulkeutuu perässä
-Ovi_Halliin:     %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
-Ovi_Kaytavaan:   %Ovi(Huone_Kaytava, 4, $01, $06, 0, 0)
-Ovi_Tulokseen:   %Ovi(Huone_Tulos, 4, $01, $06, 0, 0)
+Ovi_HuoneHalli:     %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
+Ovi_HuoneKaytava:   %Ovi(Huone_Kaytava, 4, $01, $06, 0, 0)
+Ovi_HuoneTulos:   %Ovi(Huone_Tulos, 4, $01, $06, 0, 0)
 
 ; Ulosmenot. Boss rushissa kulku.asm valitsee kohteen itse; nämä ovat vain kelvollisia oletuksia.
 Ovi_AloitusUlos: %Ovi(Huone_Halli, 4, $01, $06, 0, 0)
@@ -107,7 +107,7 @@ Ovet_Halli:
 Ovet_Kaytava:
     dw Ovi_KaytavaUlos, Ovi_KaytavaUlos
 Ovet_Tulos:
-    dw Ovi_Tulokseen
+    dw Ovi_HuoneTulos
 
 PLM_VasenOviKiinni:
     dw PLMEntries_greyDoorFacingRight : db $01, $06 : dw $9000   ; $90: ei aukea koskaan

@@ -32,7 +32,7 @@ class Huoneet(unittest.TestCase):
         kirkkaudet = []
         for voitot, vaihe in enumerate((1, 1, 2, 2, 3, 3, 3, 4, 4), 1):
             with self.subTest(voitot=voitot):
-                self.peli.mene("Ovi_Halliin", voitot)
+                self.peli.mene("Ovi_HuoneHalli", voitot)
                 self.assertTrue(self.peli.on_huoneessa("Huone_Halli"))
                 self.assertEqual(self.peli.lue("RoomStatePointer"), self.peli.osoite(f"Tila_Halli_{vaihe}") & 0xFFFF)
                 self.tarkista_kentta(f"halli_{vaihe}", self.VASEN_LUUKKU)
@@ -40,7 +40,7 @@ class Huoneet(unittest.TestCase):
         self.assertEqual(kirkkaudet, [16, 14, 13, 11, 15, 13, 11, 11, 8])
 
     def test_ylisuuri_voittomaara_ei_riko_hallia(self):
-        self.peli.mene("Ovi_Halliin", 10)
+        self.peli.mene("Ovi_HuoneHalli", 10)
         self.assertEqual(self.peli.lue("RoomStatePointer"), self.peli.osoite("Tila_Halli_4") & 0xFFFF)
 
     def test_ovet_vievat_huoneesta_toiseen(self):
@@ -55,7 +55,7 @@ class Huoneet(unittest.TestCase):
             self.assertGreaterEqual(peli.lue("SamusXPosition"), 0x20, huone)
 
     def test_vasen_ovi_ei_aukea(self):
-        for ovi, huone in (("Ovi_Halliin", "Huone_Halli"), ("Ovi_Kaytavaan", "Huone_Kaytava"), ("Ovi_Tulokseen", "Huone_Tulos")):
+        for ovi, huone in (("Ovi_HuoneHalli", "Huone_Halli"), ("Ovi_HuoneKaytava", "Huone_Kaytava"), ("Ovi_HuoneTulos", "Huone_Tulos")):
             with self.subTest(huone):
                 self.peli.mene(ovi, 1)
                 for _ in range(6):
@@ -65,7 +65,7 @@ class Huoneet(unittest.TestCase):
                 self.assertGreaterEqual(self.peli.lue("SamusXPosition"), 0x20)
 
     def test_kaytava_pimenee_kameran_mukana(self):
-        self.peli.mene("Ovi_Kaytavaan", 9)
+        self.peli.mene("Ovi_HuoneKaytava", 9)
         self.tarkista_kentta("kaytava", self.VASEN_LUUKKU)
         kirkkaudet = [self.peli.lue("Huone_ValoNyt")]
         for x in (0x190, 0x290, 0x3A0):
@@ -79,7 +79,7 @@ class Huoneet(unittest.TestCase):
         self.assertLess(sum(varit[0xA0:0xC0]), sum(taydet[0xA0:0xC0]))
 
     def test_tuloshuoneen_valo_palaa_vasta_keskella(self):
-        self.peli.mene("Ovi_Tulokseen", 9)
+        self.peli.mene("Ovi_HuoneTulos", 9)
         self.tarkista_kentta("tulos", self.VASEN_LUUKKU)
         self.peli.aja(200)
         self.assertEqual(self.peli.lue("Huone_ValoNyt"), 4)
@@ -93,7 +93,7 @@ class Huoneet(unittest.TestCase):
 
     def test_halli_valkkyy_vain_neljalla_voitolla(self):
         for voitot in (3, 4, 8):
-            self.peli.mene("Ovi_Halliin", voitot)
+            self.peli.mene("Ovi_HuoneHalli", voitot)
             nahdyt = set()
             for _ in range(300):
                 self.peli.aja(1)
