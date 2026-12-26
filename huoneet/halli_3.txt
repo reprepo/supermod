@@ -19,7 +19,6 @@ g 2BC
 [leimaukset]
 11 11 sailio_rikki
 19 11 sailio_tyhja
-12 5 juuri_katto
 19 5 juuri_katto
 26 5 juuri_katto h
 6 5 juuri_katto h
