@@ -165,12 +165,10 @@ warnpc !ROM_Huoneet_8F_Loppu+1
 ; --- Valo ---------------------------------------------------------------------
 org !ROM_Huoneet_B8_Alku
 
-; Palauttaa A = voitot rajattuna välille 1-9.
+; Palauttaa A = voitot, enintään 9.
 Huone_RajatutVoitot:
     LDA.L !Huone_Voitot
-    BNE +
-    INC
-+   CMP.W #10
+    CMP.W #10
     BCC +
     LDA.W #9
 +   RTS
