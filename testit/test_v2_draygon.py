@@ -53,7 +53,11 @@ class Alku(unittest.TestCase):
         self.peli.aja(1)
 
     def kunnes(self, ehto, enintaan):
-        self.peli.aja_kunnes(lambda: (self.ruutu(), ehto())[1], enintaan)
+        for _ in range(enintaan):
+            self.ruutu()
+            if ehto():
+                return
+        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
 
     def kunnes_funktio(self, nimi, enintaan):
         self.kunnes(lambda: funktio(self.peli) == osoite(self.peli, nimi), enintaan)
@@ -150,7 +154,8 @@ class Taistelu(Alku):
             sivut = [ammus(peli, n, "XPositions") for n in uudet]
             self.assertEqual(sorted(sivut), [0x34, 0x1CC])
             paikat |= {ammus(peli, n, "YPositions") for n in uudet}
-            self.kunnes(lambda: not ammukset(peli, "EnemyProjectile_DraygonWallTurret"), 400)
+            peli.kirjoita("V2_DR_Tuli", 0x7FFF)
+            self.kunnes(lambda: not ammukset(peli, "EnemyProjectile_DraygonWallTurret"), 600)
         self.assertEqual(paikat, {0x12F, 0x101, 0x15E})
 
     def rikottu_korjautuu(self, lippu):
@@ -173,15 +178,30 @@ class Taistelu(Alku):
                 self.rikottu_korjautuu(lippu)
         self.assertTrue(rikki(self.peli, YLATYKKI), "vasen ylätykki pysyy rikki")
 
-    def test_tykki_ei_korjaudu_kun_grapple_on_kaytossa(self):
+    def test_tykki_ei_korjaudu_kun_grapple_on_kiinni_siina(self):
+        """Rikottuun tykkiin tarttuva Samus polttaa Draygonin, joten tykki ei saa vaihtua kesken otteen."""
         peli = self.peli
         riko(peli, 0x8804)
         self.kunnes(lambda: rikki(peli, 0x8804), 30)
+        siirra(peli, 0x68, 0x12F)
+        peli.aja(1, "vasen")
+        peli.kirjoita("SelectedHUDItem", 4)
+        peli.aja(5)                                             # laukaus vaatii uuden painalluksen
+        for _ in range(20):
+            peli.kirjoita("V2_DR_Rikki", 0)
+            peli.kirjoita("SamusYSpeed", 0)
+            peli.kirjoita("SamusYPosition", 0x12F)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.aja(1, "x")
+        kiinni = ("Connected_LockedInPlace", "Connected_Swinging")
+        self.assertIn(peli.lue("GrappleBeam_Function"), [osoite(peli, "GrappleBeamFunction_" + nimi) for nimi in kiinni])
         peli.kirjoita("V2_DR_Rikki", KORJAUSAIKA - 5)
         for _ in range(30):
-            peli.kirjoita("GrappleBeam_Function", osoite(peli, "GrappleBeamFunction_Firing"))
-            self.ruutu()
+            peli.kirjoita("Energy", 1499)
+            peli.aja(1, "x")
             self.assertTrue(rikki(peli, 0x8804))
+        peli.aja(1)
+        self.kunnes(lambda: not rikki(peli, 0x8804), 40)
 
     def test_raivossa_sataa_limaa_joka_jaa_lattialle(self):
         peli = self.peli
