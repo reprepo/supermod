@@ -3,10 +3,10 @@ import unittest
 
 from ajuri import Peli
 from huoneapu import hyppaa_jalustalle
-from kierros import (AMMUKSET, ARVONNAT, CROCOMIRE, DRAYGON, ENERGIA, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, KRAID, KYKY, KYVYT,
-                     MOTHER_BRAIN, PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VARIA,
-                     aloita_kierros, aseta_kyvyt, huone, kaada, kulje, merkitse_puuttuviksi, odota_ohjaus, poistu, pomon_aseet,
-                     pomon_huone, pomon_kyvyt, siirra, tila, valitse)
+from kierros import (AMMUKSET, ARVONNAT, CROCOMIRE, ENERGIA, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, KRAID, KYKY, KYVYT, MOTHER_BRAIN,
+                     PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
+                     aseta_kyvyt, huone, kaada, kulje, merkitse_puuttuviksi, poistu, pomon_aseet, pomon_huone, pomon_kyvyt,
+                     siirra, tila, valitse)
 
 PHANTOON = 4
 ETUAJASSA = ARVONNAT[GOLDEN_TORIZO]
