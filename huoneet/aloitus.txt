@@ -1,0 +1,45 @@
+# Aloituskammio: hiljainen Chozo-huone. Ainoa valo on patsaan kädessä.
+merkisto _chozo.txt
+koko 1 1
+laatasto 2
+ovi oikea 6 0
+
+[kartta]
+0000000000000000
+0000000000000000
+K--K--K--K--K--K
+I..............I
+i..............I
+K.............KK
+S...............
+i...............
+i...............
+S...............
+K............KKK
+I.............II
+IKKKKK.......KKK
+________________
+0000000000000000
+0000000000000000
+
+[tausta]
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+xyxyxyxyxyxyxyxy
+xyxyxyxyxyxyxyxy
+yxyxyxyxyxyxyxyx
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+
+[leimaukset]
+2 9 chozo h
+4 9 pallo

@@ -28,6 +28,19 @@ BR_TulosLoppu    = $7FFC08  ; 1 = tuloksista poistutaan, kuva pimenee
 BR_AikaRivi      = $7FFC10  ; tulosten aikarivin laatat, 48 tavua
 
 ; Huoneet: $7FFD00-FDFF
+Huone_ValoNyt    = $7FFD00  ; paletissa oleva kirkkaus, 0-16
+Huone_Laskuri    = $7FFD02  ; valon ajastin
+Huone_ValoTaulu  = $7FFD20  ; 32 sanaa: värikomponentti -> himmennetty
+Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 väriä
+
+; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
+!Huone_OviX = $0030
+!Huone_OviY = $008B
+; Kierroksen aloituspaikka LoadStations-taulukon muodossa.
+!Huone_AlkuRuutuX = $0000
+!Huone_AlkuRuutuY = $0000
+!Huone_AlkuSamusY = $00BB
+!Huone_AlkuSamusX = $0010       ; ruudun keskeltä
 
 ; --- Vapaa ROM-tila --------------------------------------------------------
 ; Käyttö: org !ROM_x_Alku ... koodi ... warnpc !ROM_x_Loppu+1

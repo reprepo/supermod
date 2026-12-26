@@ -1,0 +1,32 @@
+# Vanhan Tourianin metallihuone (laatasto 2): aloituskammio ja tuloshuone.
+
+[merkit]
+. FF
+0 80 kiintea
+K 392 kiintea
+- 393|394|394|393h kiintea
+I 3B3 kiintea
+i 3B4 kiintea
+S 3B2 kiintea
+_ 3B0 kiintea
+m 3AF kiintea
+M 3AFh kiintea
+L 38F kiintea
+# Tausta: tummansininen kuviotiili
+, 81
+x 31E|31F
+y 33E|33F
+| 344
+z 325
+
+[leimat]
+chozo:
+. 45 46
+64 65 66
+47 48 49
+chozo_seisoo:
+. 45/kiintea 46/kiintea
+64/kiintea 65/kiintea 66/kiintea
+47/kiintea 48/kiintea 49/kiintea
+pallo:
+74
