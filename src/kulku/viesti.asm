@@ -40,7 +40,6 @@ BR_KykyViesti:
   .paluu:
     RTL
 
-BR_ViestiLoppu:
 warnpc !ROM_Kulku_B8_Loppu+1
 
 
