@@ -173,8 +173,8 @@ def kaada_crocomire(peli):
     peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > CROCOMIRE)
 
 
-def kaada_mother_brain(peli):
-    """Lasi rikki, toisen vaiheen loppu, vauvametroidin välikohtaus ja kolmas vaihe Hyper Beamilla."""
+def mother_brainin_sateeseen(peli):
+    """Lasi rikki ja toinen vaihe loppuun. Mother Brain alkaa ladata sateenkaarisädettä."""
     paan_kunto = peli.osoite("Enemy_health") + 0x40
     siirra(peli, 0xD0, 0x8B, askel=8)
     peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
@@ -182,6 +182,17 @@ def kaada_mother_brain(peli):
     odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1)
+
+
+def kaada_mother_brain(peli):
+    """Säde, vauvametroidin välikohtaus ja kolmas vaihe Hyper Beamilla."""
+    mother_brainin_sateeseen(peli)
+    viimeistele_mother_brain(peli)
+
+
+def viimeistele_mother_brain(peli):
+    """Säteen alusta voittoon."""
+    paan_kunto = peli.osoite("Enemy_health") + 0x40
     odota_funktiota(peli, "MotherBrainBody_function", "Function_MBBody_Phase3_Fighting_Main", 12000)
     assert peli.lue("HyperBeam")
     peli.kirjoita(paan_kunto, 1)
