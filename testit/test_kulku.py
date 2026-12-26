@@ -5,8 +5,8 @@ from ajuri import Peli, rakenna
 from kierros import (AMMUKSET, ARVONNAT, ASEITA, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, ICE, KRAID, KYVYT,
                      MOTHER_BRAIN, PLASMA, POMOT, SPACE_JUMP, SPORE_SPAWN, TILA, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
                      ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_ohjaus,
-                     pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra, tila, valikosta_ceresiin,
-                     valitse)
+                     pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra, taustan_vinous, tila,
+                     valikosta_ceresiin, valitse)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 0, "MaxSuperMissiles": 0,
@@ -70,6 +70,7 @@ class Pomot(unittest.TestCase):
             peli.kirjoita(nimi, kulutettu(numero)[nimi])
         peli.kirjoita("BR_ArvontaLukko", arvotaan or 0)
         self.assertTrue(poistu(peli, numero), peli.tilanne())
+        self.assertEqual(taustan_vinous(peli), [0, 0])
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         ajat = pomoajat(peli)
         self.assertGreater(ajat[numero], 0)

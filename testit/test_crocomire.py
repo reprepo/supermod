@@ -2,8 +2,8 @@
 import unittest
 
 from ajuri import Peli
-from kierros import (CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, huone, kaada, kulje, mene_ovesta, pomon_huone, samus_ohjattavissa,
-                     siirra)
+from kierros import (CROCOMIRE, ENERGIA, MOTHER_BRAIN, POMOT, aloita_kierros, aseta_kyvyt, huone, kaada, kulje, mene_ovesta,
+                     pomon_huone, samus_ohjattavissa, siirra, taustan_vinous, vaarat_laatat, valitse)
 
 HI_JUMP, SPEED_BOOSTER = 0x0100, 0x2000
 LATTIA = 0x9B                           # Samuksen korkeus taistelualueen lattialla
@@ -76,9 +76,7 @@ class Altaat(unittest.TestCase):
         self.assertTrue(kulje(peli, "vasen"))
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
 
-    def test_kattoluukusta_paasee_hi_jumpilla(self):
-        peli = Peli()
-        voitettu_crocomire(peli)
+    def kattoluukusta(self, peli):
         siirra(peli, 0x384, 0x80)
         laskeudu(peli)
         peli.aja(10, "ylos")
@@ -88,6 +86,28 @@ class Altaat(unittest.TestCase):
         self.assertNotEqual(peli.lue("GameState"), 8, peli.tilanne())
         peli.aja_pelitilaan(8)
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+
+    def test_kattoluukun_jalkeen_huoneet_piirtyvat_oikein(self):
+        """Luukku on ainoa ovi, josta poistutaan kamera sivusuunnassa kesken ruudun. Vinous siirtyisi kaikkiin seuraaviin huoneisiin."""
+        peli = Peli()
+        voitettu_crocomire(peli)
+        self.kattoluukusta(peli)
+        self.assertEqual(taustan_vinous(peli), [0, 0])
+        valitse(peli, ENERGIA)                                  # hallin ovi aukeaa
+        halli = peli.tallenna()
+        for numero in range(CROCOMIRE + 1, len(POMOT)):
+            with self.subTest(pomo=POMOT[numero][0]):
+                peli.lataa(halli)
+                peli.kirjoita("BR_Pomo", numero)
+                aseta_kyvyt(peli, *POMOT[numero][1:])
+                while peli.lue("RoomPointer") != pomon_huone(peli, numero):
+                    self.assertTrue(kulje(peli, "oikea", 2500), peli.tilanne())
+                peli.aja(40)
+                self.assertEqual(vaarat_laatat(peli), 0, "saapuessa")
+                for ruutu in range(60):                         # ammuttu ovi piirtyy uudestaan
+                    peli.kirjoita("Energy", 1499)
+                    peli.aja(1, "oikea" if numero == MOTHER_BRAIN else "vasen", *(("x",) if ruutu % 12 < 4 else ()))
+                self.assertEqual(vaarat_laatat(peli), 0, "kun ovea on ammuttu")
 
     def test_tavallisessa_pelissa_altaat_ovat_ennallaan(self):
         muutetut = [(4, 12), (11, 12), *((x, 14) for x in range(13, 18)), (97, 12)]
