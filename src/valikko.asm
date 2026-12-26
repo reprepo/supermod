@@ -149,6 +149,7 @@ warnpc !ROM_Valikko_82_Loppu+1
 !Laatta_Kaksoispiste = $70      ; pelin käyttämättömiä BG3-laattoja
 !Laatta_Piste        = $71
 !Laatta_Kauttaviiva  = $72
+!Tulos_Pomoja        = 10
 !Pal_Himmea          = $1400    ; sama sävy kuin valitsemattomilla aseilla
 !Pal_Kirkas          = $0C00
 !HUD_Kello           = HUDTilemap_Row3Minimap
@@ -188,6 +189,14 @@ BR_NollaaKello:
     STA.L BR_KelloMinuutit
     STA.L BR_TulosAika
     STA.L BR_TulosLoppu
+    STA.L BR_KelloPomo
+    PHX
+    LDX.W #(!Tulos_Pomoja*4)-2
+-   STA.L BR_PomoAjat,X
+    DEX
+    DEX
+    BPL -
+    PLX
     RTL
 
 BR_PeliRuutu:
@@ -225,7 +234,12 @@ BR_LaskeAikaa:
     LDA.L BR_Valmis
     BNE .valmis
     LDA.L BR_KelloKay
-    BEQ .valmis
+    BNE .kay
+    LDA.L BR_Pomo                               ; pomo vaihtuu jo voitosta, mutta aika kuuluu voitetulle ovelle asti
+    STA.L BR_KelloPomo
+    RTS
+  .kay:
+    JSR BR_LaskePomonAikaa
     LDA.L BR_KelloRuudut
     INC
     STA.L BR_KelloRuudut
@@ -250,6 +264,29 @@ BR_LaskeAikaa:
     LDA.W #59
     STA.L BR_KelloSekunnit
     STA.L BR_KelloRuudut
+  .valmis:
+    RTS
+
+; Pomojen ajat laskevat yhteen kokonaisajan.
+BR_LaskePomonAikaa:
+    LDA.L BR_KelloPomo
+    CMP.W #!Tulos_Pomoja
+    BCS .valmis
+    ASL
+    ASL
+    TAX
+    LDA.L BR_PomoAjat+2,X
+    INC
+    CMP.W #60*60
+    BCC .ruudut
+    LDA.L BR_PomoAjat,X
+    CMP.W #99
+    BCS .valmis                                 ; jää lukemaan 99:59.98
+    INC
+    STA.L BR_PomoAjat,X
+    LDA.W #$0000
+  .ruudut:
+    STA.L BR_PomoAjat+2,X
   .valmis:
     RTS
 
@@ -378,14 +415,16 @@ BR_OnkoTaukoKielletty:
     RTL
 
 ; --- Tulokset ---------------------------------------------------------------
-; Musta tekstipaneeli BG3-kerroksella. Huoneessa ei saa olla BG3-efektiä (vesi, sumu, sade): se käyttää samaa kerrosta.
-; Rivit lähetetään joka ruudulla, joten huoneen lataus tai välissä käynyt muu piirto ei jätä paneelia vajaaksi.
+; Kokonaisaika ja pomojen ajat BG3-kerroksella. Huoneessa ei saa olla BG3-efektiä (vesi, sumu, sade): se käyttää samaa
+; kerrosta. Rivit lähetetään joka ruudulla, joten huoneen lataus tai välissä käynyt muu piirto ei jätä niitä vajaiksi.
+; Jokaisella rivillä on teksti ROMista ja sen oikealla puolella aika RAMista.
 
-!Tulos_Leveys  = 24                             ; laattoja
-!Tulos_Riveja  = 12                             ; riville 17 asti: patsas alkaa riviltä 18
+!Tulos_Riveja  = 14
 !Tulos_VRAM    = $5800+(6*$20)+4                ; rivi 6, sarake 4
+!Tulos_Teksti  = 15                             ; tekstin leveys laattoina
+!Tulos_Aika    = 8                              ; ajan leveys: 12:34.56
 !Tulos_Viive   = 60                             ; ruutuja ennen kuin Start näkyy ja kelpaa
-!Tulos_AikaPos = BR_AikaRivi+(7*2)
+!Tulos_Tyhja   = $2C0E                          ; läpinäkyvä: huone näkyy tekstin välistä
 
 BR_Tulokset:
     LDA.L BR_TulosLoppu
@@ -424,68 +463,126 @@ BR_PiirraTulokset:
     REP #$20
     STZ.B DP_BG3XScroll
     STZ.B DP_BG3YScroll
-    LDX.W #(!Tulos_Leveys*2)-2
--   LDA.W BR_TulosTekstit_aika,X
-    STA.L BR_AikaRivi,X
-    DEX
-    DEX
-    BPL -
+
     LDA.L BR_KelloMinuutit
-    JSR BR_NumerotIlmanNollaa
-    STA.L !Tulos_AikaPos
-    TYA
-    STA.L !Tulos_AikaPos+2
-    LDA.W #$2C00|!Laatta_Kaksoispiste
-    STA.L !Tulos_AikaPos+4
+    STA.B DP_Temp16
     LDA.L BR_KelloSekunnit
-    JSR BR_Numerot
-    STA.L !Tulos_AikaPos+6
-    TYA
-    STA.L !Tulos_AikaPos+8
-    LDA.W #$2C00|!Laatta_Piste
-    STA.L !Tulos_AikaPos+10
+    STA.B DP_Temp18
     LDA.L BR_KelloRuudut
-    TAX
-    LDA.W BR_Sadasosat,X
-    AND.W #$00FF
-    JSR BR_Numerot
-    STA.L !Tulos_AikaPos+12
+    STA.B DP_Temp1A
+    LDX.W #$0000
+    JSR BR_KirjoitaAika
+    LDY.W #$0000
+  .pomo:
+    PHY
     TYA
-    STA.L !Tulos_AikaPos+14
+    ASL
+    ASL
+    TAX
+    LDA.L BR_PomoAjat,X
+    STA.B DP_Temp16
+    LDA.L BR_PomoAjat+2,X
+    STA.W $4204
+    SEP #$20
+    LDA.B #60
+    STA.W $4206
+    REP #$20
+    TYA                                         ; jakolasku kestää 16 sykliä
+    INC
+    ASL
+    ASL
+    ASL
+    ASL
+    TAX
+    LDA.W $4214
+    STA.B DP_Temp18
+    LDA.W $4216
+    STA.B DP_Temp1A
+    JSR BR_KirjoitaAika
+    PLY
+    INY
+    CPY.W #!Tulos_Pomoja
+    BCC .pomo
 
     LDA.W #!Tulos_VRAM
     STA.B DP_Temp16
     LDY.W #$0000
   .rivi:
     PHY
-    LDA.W #$00B8
-    STA.B DP_Temp14
-    LDX.W #BR_TulosTekstit_tyhja
-    CPY.W #4
-    BNE +
-    LDX.W #BR_TulosTekstit_otsikko
-+   CPY.W #6
-    BNE +
-    LDA.W #$007F
-    STA.B DP_Temp14
-    LDX.W #BR_AikaRivi
-+   CPY.W #11
-    BNE +
+    LDX.W BR_TulosRivit,Y
+    CPX.W #BR_TulosTekstit_nappi
+    BNE .teksti
     LDA.L BR_TulosAika
     CMP.W #!Tulos_Viive
-    BCC +
-    LDX.W #BR_TulosTekstit_nappi
-+   LDA.B DP_Temp16
-    LDY.W #!Tulos_Leveys*2
+    BCS .teksti
+    LDX.W #BR_TulosTekstit_tyhja
+  .teksti:
+    LDA.W #BR_TulosTekstit>>16
+    STA.B DP_Temp14
+    LDA.B DP_Temp16
+    LDY.W #!Tulos_Teksti*2
+    JSR BR_JonotaRivi
+    PLY
+    PHY
+    LDX.W BR_TulosRivit+2,Y
+    BNE .aika
+    LDX.W #BR_TulosTekstit_tyhja
+    BRA .jonota
+  .aika:
+    LDA.W #BR_TulosAjat>>16
+    STA.B DP_Temp14
+  .jonota:
+    LDA.B DP_Temp16
+    CLC
+    ADC.W #!Tulos_Teksti
+    LDY.W #!Tulos_Aika*2
     JSR BR_JonotaRivi
     LDA.B DP_Temp16
     CLC
     ADC.W #$0020
     STA.B DP_Temp16
-    PLY
-    INY
-    CPY.W #!Tulos_Riveja
+    PLA
+    CLC
+    ADC.W #$0004
+    TAY
+    CPY.W #!Tulos_Riveja*4
     BCC .rivi
+    RTS
+
+; Kirjoittaa ajan BR_TulosAjat-puskuriin kohtaan X. Minuutit DP_Temp16, sekunnit DP_Temp18, ruudut DP_Temp1A.
+BR_KirjoitaAika:
+    STX.B DP_Temp1C
+    LDA.B DP_Temp16
+    JSR BR_NumerotIlmanNollaa
+    CMP.W #!Laatta_Tyhja
+    BNE +
+    LDA.W #!Tulos_Tyhja
++   JSR .pari
+    LDA.W #$2C00|!Laatta_Kaksoispiste
+    STA.L BR_TulosAjat,X
+    INC.B DP_Temp1C
+    INC.B DP_Temp1C
+    LDA.B DP_Temp18
+    JSR BR_Numerot
+    JSR .pari
+    LDA.W #$2C00|!Laatta_Piste
+    STA.L BR_TulosAjat,X
+    INC.B DP_Temp1C
+    INC.B DP_Temp1C
+    LDX.B DP_Temp1A
+    LDA.W BR_Sadasosat,X
+    AND.W #$00FF
+    JSR BR_Numerot
+  .pari:                                        ; laatat A ja Y, palauttaa X:ssä seuraavan paikan
+    LDX.B DP_Temp1C
+    STA.L BR_TulosAjat,X
+    TYA
+    STA.L BR_TulosAjat+2,X
+    INX
+    INX
+    INX
+    INX
+    STX.B DP_Temp1C
     RTS
 
 ; Ruudut 0-59 sekunnin sadasosina
@@ -497,26 +594,56 @@ while !i < 60
 endif
 
 ; Viestien fontti, paletti 7 (oranssi)
-' ' = $3C0F
+' ' = $2C0E
 'A' = $3CE0
 'B' = $3CE1
 'C' = $3CE2
+'D' = $3CE3
 'E' = $3CE4
+'G' = $3CE6
+'H' = $3CE7
 'I' = $3CE8
+'K' = $3CEA
 'L' = $3CEB
 'M' = $3CEC
+'N' = $3CED
 'O' = $3CEE
 'P' = $3CEF
 'R' = $3CF1
 'S' = $3CF2
 'T' = $3CF3
+'W' = $3CF6
+'Y' = $3CF8
+'Z' = $3CF9
 BR_TulosTekstit:
-  .tyhja:   dw "                        "
-  .otsikko: dw "      CLEAR TIME        "
-  .aika:    dw "                        "
-  .nappi:   dw "      PRESS START       "
+  .tyhja:   dw "               "
+  .otsikko: dw " CLEAR TIME    "
+  .nappi:   dw "   PRESS START "
+  .pomot:                                       ; samassa järjestyksessä kuin src/kulku/pomot.asm
+    dw " BOMB TORIZO   "
+    dw " SPORE SPAWN   "
+    dw " KRAID         "
+    dw " CROCOMIRE     "
+    dw " PHANTOON      "
+    dw " BOTWOON       "
+    dw " DRAYGON       "
+    dw " GOLDEN TORIZO "
+    dw " RIDLEY        "
+    dw " MOTHER BRAIN  "
+
+BR_TulosRivit:                                  ; teksti, aika (0 = ei aikaa)
+    dw BR_TulosTekstit_otsikko, BR_TulosAjat
+    dw BR_TulosTekstit_tyhja, 0
+!i = 0
+while !i < !Tulos_Pomoja
+    dw BR_TulosTekstit_pomot+(!i*!Tulos_Teksti*2), BR_TulosAjat+((!i+1)*!Tulos_Aika*2)
+    !i #= !i+1
+endif
+    dw BR_TulosTekstit_tyhja, 0
+    dw BR_TulosTekstit_nappi, 0
 
 ; HUDin pikkukartan sarakkeet 26-31
+' ' = !Laatta_Tyhja
 BR_HUD_Ylarivi:
     dw "      "
 BR_HUD_Boss:
