@@ -22,13 +22,6 @@ def huone(peli, nimi):
     return peli.osoite(nimi) & 0xFFFF
 
 
-def valikkoon(peli):
-    """Ajaa tyhjän tallennuspaikan asetusvalikkoon."""
-    peli.aja_pelitilaan(4, hakkaa=("start",))
-    peli.aja_pelitilaan(2, hakkaa=("a",))
-    peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == 3)
-
-
 def odota_ohjaus(peli):
     """Odottaa, että Samusta voi ohjata (aloituksen musiikki on ohi)."""
     x = peli.lue("SamusXPosition")
@@ -43,7 +36,7 @@ def samus_ohjattavissa(peli):
 
 def kierros_valikosta(peli):
     """Valitsee asetusvalikosta BOSS RUSHin. Samus on aloituskammiossa ja häntä voi ohjata."""
-    valikkoon(peli)
+    peli.asetusvalikkoon()
     peli.aja(8)
     peli.paina("alas")
     peli.paina("a")
@@ -58,7 +51,7 @@ def valikosta_ceresiin(peli):
 
 
 def ceresiin(peli):
-    valikkoon(peli)
+    peli.asetusvalikkoon()
     valikosta_ceresiin(peli)
 
 
@@ -102,6 +95,15 @@ def pomoajat(peli):
 def kokonaisaika(peli):
     minuutit, sekunnit, ruudut = kello(peli)
     return (minuutit * 60 + sekunnit) * 60 + ruudut
+
+
+def mene_ovesta(peli, ovi):
+    """Siirtyy suoraan ovesta (nimi tai osoite), olipa Samus missä tahansa. Samus voi jäädä uuden huoneen ulkopuolelle."""
+    peli.kirjoita("DoorPointer", peli.osoite(ovi) & 0xFFFF)
+    aseta_funktio(peli, "DoorTransitionFunction", "DoorTransitionFunction_HandleElevator")
+    peli.kirjoita("GameState", 9)
+    peli.aja(5)
+    peli.aja_pelitilaan(8, enintaan=900)
 
 
 def kulje(peli, suunta, enintaan=900, hyppien=False):
@@ -173,15 +175,36 @@ def kaada_crocomire(peli):
     peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > CROCOMIRE)
 
 
+def mother_brainin_toiseen_vaiheeseen(peli):
+    """Lasi rikki ja ensimmäinen vaihe loppuun."""
+    siirra(peli, 0xD0, 0x8B, askel=8)
+    peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
+    peli.kirjoita(peli.osoite("Enemy_health") + 0x40, 0)
+    odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
+
+
+def pakon_merkit(peli):
+    """Mitkä merkit Zebesin itsetuhosta näkyvät juuri nyt."""
+    vilkut = {peli.osoite("PaletteFXObjects_Tourian" + nimi) & 0xFFFF for nimi in (
+        "8_ShutterRedFlashing", "10_BackgroundRedFlashing", "20_GeneralLevelRedFlashing", "40_RedFlashingArkanoidBlocksRedOrbs")}
+    tekstit = {peli.osoite("Function_MBBody_Phase3_DeathSequence_" + nimi) & 0xFFFF for nimi in (
+        "SpawnTimeBombSetSubtitle", "TypeOutZebesEscapeText")}
+    varit = peli.osoite("PaletteFXObject_IDs")
+    merkit = {"teksti": peli.lue("MotherBrainBody_function") in tekstit,
+              "järistys": peli.lue("EarthquakeTimer") >= 0x8000,                    # ei lopu itsestään
+              "punainen vilkku": any(peli.lue(varit + k) in vilkut for k in range(0, 16, 2)),
+              "musiikki": peli.lue("MusicTrackIndex") == 7,
+              "kello": peli.lue("TimerStatus") != 0,
+              "tapahtuma": bool(peli.lue("SRAMMirror_Event") & 1 << 0x0E)}
+    return {nimi for nimi, nakyy in merkit.items() if nakyy}
+
+
 def mother_brainin_sateeseen(peli):
     """Lasi rikki ja toinen vaihe loppuun, kunnes sateenkaarisäde laukeaa.
 
     Sitä ennen Mother Brain voi arvonnasta riippuen vielä osua muilla hyökkäyksillä."""
     paan_kunto = peli.osoite("Enemy_health") + 0x40
-    siirra(peli, 0xD0, 0x8B, askel=8)
-    peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
-    peli.kirjoita(paan_kunto, 0)
-    odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
+    mother_brainin_toiseen_vaiheeseen(peli)
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1)
     peli.kirjoita("Energy", 1499)

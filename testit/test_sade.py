@@ -2,19 +2,25 @@
 import unittest
 
 from ajuri import Peli, rakenna
-from kierros import (MOTHER_BRAIN, aloita_kierros, aseta_kyvyt, kulje, mother_brainin_sateeseen, samus_ohjattavissa,
-                     viimeistele_mother_brain)
+from kierros import (MOTHER_BRAIN, aloita_kierros, aseta_kyvyt, kulje, mene_ovesta, mother_brainin_sateeseen,
+                     samus_ohjattavissa, viimeistele_mother_brain)
 
 AUTOMAATTI, KASIN = 1, 2
 PELAAMINEN, VARATANKIT = 0x08, 0x1B
 
 
+def sateen_alkuun():
+    """Kierros Mother Brainin luona, kun säde on juuri laukeamassa."""
+    peli = aloita_kierros(MOTHER_BRAIN)
+    assert kulje(peli, "oikea")
+    mother_brainin_sateeseen(peli)
+    return peli
+
+
 class BossRush(unittest.TestCase):
     def sateeseen(self, energia, vara, tila):
         """Säteen alusta siihen, kun Samus on pudonnut maahan. Palauttaa pelin ja säteen aikaiset pelitilat."""
-        peli = aloita_kierros(MOTHER_BRAIN)
-        self.assertTrue(kulje(peli, "oikea"))
-        mother_brainin_sateeseen(peli)
+        peli = sateen_alkuun()
         for nimi, arvo in (("Energy", energia), ("ReserveEnergy", vara), ("ReserveTankMode", tila)):
             peli.kirjoita(nimi, arvo)
         tilat = set()
@@ -59,12 +65,8 @@ class BossRush(unittest.TestCase):
 class SadeJaTauko(unittest.TestCase):
     def test_puvut_pois_juuri_ennen_sadetta(self):
         """Ilman pukuja säde vie kaksi energiaa ruudussa. Tauko osuu säteen alkuun, ja varatankkien tapa vaihtuu tauolla."""
-        peli = aloita_kierros(MOTHER_BRAIN)
-        self.assertTrue(kulje(peli, "oikea"))
-        mother_brainin_sateeseen(peli)
-        vaihe = {nimi: peli.osoite("Function_MBBody_Phase2_FiringRainbowBeam_" + nimi) & 0xFFFF
-                 for nimi in ("StartFiringRainbowBeam", "LowerHead")}
-        peli.aja_kunnes(lambda: peli.lue("MotherBrainBody_function") == vaihe["StartFiringRainbowBeam"])
+        peli = sateen_alkuun()
+        loppu = peli.osoite("Function_MBBody_Phase2_FiringRainbowBeam_LowerHead") & 0xFFFF
         alku = peli.tallenna()
         for vara, tapa, uusi_tapa in ((0, AUTOMAATTI, AUTOMAATTI), (40, AUTOMAATTI, KASIN), (40, KASIN, AUTOMAATTI)):
             with self.subTest(vara=vara, tapa=tapa):
@@ -81,7 +83,7 @@ class SadeJaTauko(unittest.TestCase):
 
                 def maassa():
                     self.assertNotEqual(peli.lue("GameState"), 0x13, "säde tappoi")
-                    return peli.lue("MotherBrainBody_function") == vaihe["LowerHead"]
+                    return peli.lue("MotherBrainBody_function") == loppu
 
                 peli.aja_kunnes(maassa)
                 self.assertGreaterEqual(peli.lue("Energy"), 1)
@@ -152,11 +154,7 @@ class TavallinenPeli(unittest.TestCase):
             peli.kirjoita(nimi, 1499)
         for nimi in ("Missiles", "MaxMissiles"):
             peli.kirjoita(nimi, 230)
-        peli.kirjoita("DoorPointer", peli.osoite("Door_RinkaShaft_2") & 0xFFFF)
-        peli.kirjoita("DoorTransitionFunction", peli.osoite("DoorTransitionFunction_HandleElevator") & 0xFFFF)
-        peli.kirjoita("GameState", 9)
-        peli.aja(5)
-        peli.aja_pelitilaan(PELAAMINEN)
+        mene_ovesta(peli, "Door_RinkaShaft_2")
         peli.kirjoita("SamusXPosition", 0x3D0)
         peli.kirjoita("SamusYPosition", 0x8B)
         peli.aja(30)

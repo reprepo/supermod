@@ -58,7 +58,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `testit/kierros.py`, `testit/huoneapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin |
 
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
-  (`Enemy_health`). Testeissä nimet ovat alkuperäisessä muodossa: `peli.lue("Enemy.health")`.
+  (`Enemy_health`). Testeissä käyvät molemmat muodot: `peli.lue("Enemy.health")` tai `peli.lue("Enemy_health")`.
 - `rakennus/generoitu` on asarin include-polku: `incbin "nimi.bin"` löytää sinne tehdyn tiedoston.
 
 ## Tiimityö
@@ -80,6 +80,9 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 - Koko sarja: `/home/reino/dev/supermod/tools/venv/bin/python testit/aja.py`
 - Modi rakennetaan kerran, ja jokainen testi ajetaan omassa prosessissaan, enintään 8 kerralla (`--rinnan <N>`). Sarja ei voi olla
   nopeampi kuin sen hitain testi, joten jaa yli 15 sekunnin testi osiin.
+- Aloita uusi testi valmiista tilanteesta: `aloita_kierros()` (`testit/kierros.py`), `HuonePeli()` (`testit/huoneapu.py`) tai
+  `peli.alkuun(<alkufunktio>)`. Alku ajetaan kerran ja ladataan sitten kansiosta `rakennus/alkutilat`, joka uusiutuu itse, kun ROM
+  tai ajuri muuttuu. Vain käynnistystä ja valikkoa tutkiva testi ajaa alun itse.
 - Testit rakentavat modin itse, joten erillistä rakennusta ei tarvita. Älä aja kahta testiajoa yhtä aikaa samassa työpuussa.
 - Koko sarja ajetaan vain merge-vuorolla: `tiimi vuoro ota "<istunnon nimi>" --odota 9`
 - Tyyppitarkistus: ei ole.

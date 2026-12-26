@@ -217,11 +217,15 @@ class Peli:
         """Ajaa, kunnes GameState on jokin annetuista."""
         return self.aja_kunnes(lambda: self.lue("GameState") in tilat, enintaan, *hakkaa)
 
+    def asetusvalikkoon(self):
+        """Käynnistyksestä tyhjän tallennuspaikan asetusvalikkoon."""
+        self.aja_pelitilaan(4, hakkaa=("start",))   # tallennuspaikan valinta
+        self.aja_pelitilaan(2, hakkaa=("a",))
+        self.aja_kunnes(lambda: self.lue("GameOptionsMenuIndex") == 3)
+
     def aloita_peli(self):
         """Valikoiden läpi uuteen tavalliseen peliin Zebesin pinnalle, ilman introa ja Ceresiä."""
-        self.aja_pelitilaan(4, hakkaa=("start",))   # tallennuspaikan valinta
-        self.aja_pelitilaan(2, hakkaa=("a",))       # asetusvalikko
-        self.aja_kunnes(lambda: self.lue("GameOptionsMenuIndex") == 3)
+        self.asetusvalikkoon()
         self.kirjoita("SRAMMirror_LoadingGameState", 5)
         self.aja_pelitilaan(8, hakkaa=("start",))   # pelaaminen
 
@@ -293,6 +297,11 @@ class Peli:
         self._tarkista()
         return bytes(self._muistit[MUISTI_VRAM])
 
+    def sram(self):
+        """Pelin tallennukset."""
+        self._tarkista()
+        return bytes(self._muistit[MUISTI_SRAM])
+
     # --- tilat ja kuvat ---
 
     def tallenna(self):
@@ -342,8 +351,7 @@ def _komentorivi():
     if valinnat.missa == "valikko":
         peli.aja_pelitilaan(4, hakkaa=("start",))
     elif valinnat.missa == "asetukset":
-        peli.aja_pelitilaan(4, hakkaa=("start",))
-        peli.aja_pelitilaan(2, hakkaa=("a",))
+        peli.asetusvalikkoon()
     elif valinnat.missa == "peli":
         peli.aloita_peli()
     peli.aja(valinnat.ruutuja)
