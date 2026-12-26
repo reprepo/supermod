@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
 Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Julkaisusta puuttuvat käyttäjän pelitesti ja
-tasapaino. V2:n kaksi ensimmäistä pomoa tehdään omassa haarassaan.
+tasapaino. V2:n vaikeutetut versiot tehdään kaikista kymmenestä pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -172,10 +172,12 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
   Ei pelkkää lisäkestoa.
 - Jokaisella hyökkäyksellä on ennakkomerkki.
 - Kauhu lisääntyy vaikeammissa pomoissa. Keinot ovat yhä valo, hiljaisuus, ääni ja odotus, ei veri.
-- Ensin tehdään kokeeksi Bomb Torizo ja Spore Spawn, ja loput vasta, kun käyttäjä on arvioinut ne.
+- Vaikeutettu versio tehdään jokaisesta pomosta. Käyttäjä on arvioinut Bomb Torizon vaikeustason hyväksi.
+- Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
+  Mother Brain.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
-Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
