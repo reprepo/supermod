@@ -192,15 +192,17 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 
 ### Toteutus
 
-Bomb Torizo ja Spore Spawn ovat tehty, ja käyttäjän arvio vaikeudesta ja pimeydestä puuttuu.
+Bomb Torizo ja Spore Spawn ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
+tavoittelee samaa tuntumaa. Arvio pimeydestä ja Spore Spawnista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
-- **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`. Koodi on käytössä vain, kun
+- **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
+  ohje uuden pomon tekemiseen on `src/v2/LUEMINUT.md`. Koodi on käytössä vain, kun
   `BR_Vaikea` on 1, ja testit `test_v2_*` tarkistavat myös, ettei tavallinen taistelu muutu.
 - **Vahinko:** pomon vahinko kerrotaan pomoittain. Yhdellä ruudulla lasketaan vain yksi osuma, koska alkuperäinen peli vähentäisi
   päällekkäisistä palloista jokaisen.
 - **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene. Lattian
-  piikit pysyvät myös kirkkaina: Bomb Torizolla ne ovat himmentymättömässä paletissa, Spore Spawnilla paletti ohitetaan (`V2_Kirkas`).
+  piikit pysyvät myös kirkkaina: Bomb Torizolla ne ovat himmentymättömässä paletissa, Spore Spawnilla paletti ohitetaan (`V2_Kirkkaat`).
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
   pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua

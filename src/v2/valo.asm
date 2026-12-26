@@ -1,9 +1,10 @@
 ; Vaikeutetun pomohuoneen valo. Paletit 2-7 lasketaan huoneen alussa kahteen kirkkauteen, joten vaihto kesken taistelun on
-; pelkkä kopiointi. Samus, pomo, ammukset ja HUD ovat muissa paleteissa ja näkyvät aina kirkkaina.
+; pelkkä kopiointi. Samus, ammukset, HUD ja spriteinä piirretyt pomot ovat muissa paleteissa ja näkyvät aina kirkkaina.
+; Taustakerroksella piirretyn pomon ja vaarallisten lohkojen paletit merkitään muuttujaan V2_Kirkkaat ennen kutsua V2_ValoAlusta.
 
 !V2_Valo_Koko = $00C0
 
-; A = taistelun kirkkaus, Y = raivovaiheen kirkkaus (0-16), V2_Kirkas = paletti, joka pysyy aina kirkkaana.
+; A = taistelun kirkkaus, Y = raivovaiheen kirkkaus (0-16).
 ; Kutsutaan pomon alustuksessa ennen kuin kuva kirkastuu.
 V2_ValoAlusta:
     PHX
@@ -30,15 +31,14 @@ V2_LaskePaletti:
     STA.B DP_Temp18
     LDY.W #$0000
   .vari:
-    LDA.B DP_Temp18
-    STA.B DP_Temp12             ; kerroin
     TYA
-    AND.W #$FFE0
-    CMP.L V2_Kirkas
+    JSR V2_OnkoKirkas
     BNE +
-    LDA.W #16
-    STA.B DP_Temp12
-+   PHX
+    LDA.B DP_Temp18
+    BRA ++
++   LDA.W #16
+++  STA.B DP_Temp12             ; kerroin
+    PHX
     TYX
     LDA.L TargetPalettes_BGP2,X
     PLX
@@ -78,58 +78,90 @@ V2_LaskePaletti:
     LSR #4
     RTS
 
-; Palauttaa tason V2_ValoTaso (0 = taistelu, 1 = raivo) valon.
+; Palauttaa tason V2_ValoTaso (0 = taistelu, 1 = raivo) valon. Paletteihin V2_Kirkkaat ei kosketa, joten peli voi
+; vaihtaa niiden värejä itse. X ja Y säilyvät.
 V2_ValoPaalle:
-    PHP
-    REP #$30
     PHX
     PHY
     LDA.W #$0000
     STA.L V2_Pimea
-    LDX.W #V2_Varit
-    LDA.L V2_ValoTaso
-    BEQ +
-    LDX.W #V2_Varit+!V2_Valo_Koko
-+   LDY.W #Palettes+$40
-    LDA.W #!V2_Valo_Koko-1
-    PHB
-    db $54,$7E,$7F              ; MVN pankista $7F pankkiin $7E
-    PLB
-    PLY
-    PLX
-    PLP
-    RTL
-
-; Sammuttaa huoneen A ruuduksi, paitsi paletin V2_Kirkas. V2_ValoRuutu sytyttää valon.
-V2_ValoPois:
-    PHP
-    REP #$30
-    PHX
-    PHY
-    STA.L V2_Pimea
-    LDA.W #$0000
-    STA.L Palettes+$40
-    LDX.W #Palettes+$40
-    LDY.W #Palettes+$42
-    LDA.W #!V2_Valo_Koko-3
-    PHB
-    db $54,$7E,$7E
-    PLB
-    LDA.L V2_Kirkas
-    BMI .valmis
     TAX
-    LDY.W #$0020
+  .paletti:
+    TXA
+    JSR V2_OnkoKirkas
+    BNE .ohi
+    LDY.W #$0010
+    LDA.L V2_ValoTaso
+    BNE .raivo
 -   LDA.L V2_Varit,X
     STA.L Palettes+$40,X
     INX
     INX
     DEY
+    BNE -
+    BRA .seuraava
+  .raivo:
+-   LDA.L V2_Varit+!V2_Valo_Koko,X
+    STA.L Palettes+$40,X
+    INX
+    INX
     DEY
     BNE -
-  .valmis:
+    BRA .seuraava
+  .ohi:
+    TXA
+    CLC
+    ADC.W #$0020
+    TAX
+  .seuraava:
+    CPX.W #!V2_Valo_Koko
+    BNE .paletti
     PLY
     PLX
-    PLP
+    RTL
+
+; A = värin kohta tavuina paletista 2 laskien. Palauttaa Z = 0, jos paletti pysyy kirkkaana. X ja Y säilyvät.
+V2_OnkoKirkas:
+    PHX
+    LSR #5
+    ASL
+    TAX
+    LDA.L V2_Kirkkaat
+    AND.L .bitit,X
+    PLX
+    ORA.W #$0000                ; liput PLX:n jälkeen
+    RTS
+  .bitit:
+    dw $0004, $0008, $0010, $0020, $0040, $0080
+
+; Sammuttaa huoneen A ruuduksi, paitsi paletit V2_Kirkkaat. V2_ValoRuutu sytyttää valon. X ja Y säilyvät.
+V2_ValoPois:
+    PHX
+    PHY
+    STA.L V2_Pimea
+    LDX.W #$0000
+  .paletti:
+    TXA
+    JSR V2_OnkoKirkas
+    BNE .ohi
+    LDY.W #$0010
+    LDA.W #$0000
+-   STA.L Palettes+$40,X
+    INX
+    INX
+    DEY
+    BNE -
+    BRA .seuraava
+  .ohi:
+    TXA
+    CLC
+    ADC.W #$0020
+    TAX
+  .seuraava:
+    CPX.W #!V2_Valo_Koko
+    BNE .paletti
+    PLY
+    PLX
     RTL
 
 ; Joka ruudulla pomon tekoälystä: pimeyden ja hiljaisuuden loppu.

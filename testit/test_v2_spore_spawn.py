@@ -1,8 +1,8 @@
 """Vaikeutettu Spore Spawn: laskeutuminen pimeässä, piikkiviuhka, suunnanvaihdot, hakeutuvat itiöt ja lattian piikit."""
 import unittest
 
-from kierros import SPORE_SPAWN, aloita_kierros, kaada, kulje, poistu, siirra
-from test_v2_bomb_torizo import ammukset, ammus, osoite, taustan_kirkkaus
+from kierros import SPORE_SPAWN, kaada, poistu, siirra
+from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 PIIKIT = (0xA1E5, 0xA1E6)
 OVEN_KANSI = range(6, 10)
@@ -14,20 +14,13 @@ def liikkuu(peli):
 
 
 def huoneeseen(vaikea):
-    peli = aloita_kierros(1)
-    peli.kirjoita("BR_Vaikea", vaikea)
-    assert kulje(peli, "oikea")
-    return peli
+    return pomohuoneeseen(SPORE_SPAWN, vaikea)
 
 
 def lohkot(peli):
     """Huoneen kolme alinta lattiariviä: {(rivi, sarake): lohko}."""
     alku = peli.osoite("LevelData")
     return {(rivi, sarake): peli.lue(alku + 2 * (16 * rivi + sarake)) for rivi in (0x2C, 0x2D, 0x2E) for sarake in range(16)}
-
-
-def etumerkilla(arvo):
-    return arvo - 0x10000 if arvo & 0x8000 else arvo
 
 
 class KytkinPoisPaalta(unittest.TestCase):
@@ -97,9 +90,9 @@ class Taistelu(unittest.TestCase):
         self.ruutu()
         suunta = etumerkilla(peli.lue("SporeSpawn_angleDelta"))
         self.assertEqual(abs(suunta), 2)
-        self.kunnes(lambda: peli.lue("V2_Tauko"), 260)
+        self.kunnes(lambda: peli.lue("V2_SS_TaukoNyt"), 260)
         kulma, tarina = peli.lue("SporeSpawn_angle"), 0
-        while peli.lue("V2_Tauko"):
+        while peli.lue("V2_SS_TaukoNyt"):
             self.assertEqual(peli.lue("SporeSpawn_angle"), kulma)
             self.ruutu()
             tarina += 1

@@ -1,15 +1,13 @@
 ; Vaikeutettujen pomojen säädettävät arvot. Kaikki tasapainotus tehdään tässä tiedostossa.
 ; Nopeudet ovat 1/256 pikseliä ruudussa, ajat ruutuja (60 = sekunti). Valo: 16 = tavallinen, 0 = musta.
 
-; Pomon tekemän vahingon kerroin: osuma, ammukset ja räjähdykset. 1 = sama kuin tavallisessa boss rushissa.
-; Samuksella on koko kierrokseen 1499 energiaa. Bomb Torizon osuma ja pallo vievät tavallisena 8 ja ääniaalto 10,
-; Spore Spawnin osuma 12 ja itiö 4.
-; Järjestys: Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Botwoon, Draygon, Golden Torizo, Ridley, Mother Brain
-macro V2_Vahinkokertoimet()
-    dw 6, 6, 1, 1, 1, 1, 1, 1, 1, 1
-endmacro
+; Vahinko on pomon tekemän vahingon kerroin neljäsosina: 4 = sama kuin tavallisessa boss rushissa, 24 = kuusinkertainen.
+; Se koskee osumaa, ammuksia ja räjähdyksiä. Samuksella on koko kierrokseen 1499 energiaa.
+; Jokainen pomo muokkaa vain omaa lohkoaan.
 
 ; --- Bomb Torizo ---
+; Käyttäjän hyväksymä vaikeus: älä muuta.
+!V2_BT_Vahinko      = 24        ; osuma ja pallo vievät tavallisena 8 ja ääniaalto 10
 ; Tavallisena: kunto 800, vatsa hajoaa alle 350:ssä ja pää alle 100:ssa. Ohjus vie 100.
 !V2_BT_Kunto        = 2400
 !V2_BT_RaivoRaja    = 1000      ; vatsa hajoaa ja raivovaihe alkaa
@@ -46,6 +44,7 @@ endmacro
 !V2_BT_RaivonHiljaisuus = 170   ; musiikki vaikenee ja huone on musta raivovaiheen alussa
 
 ; --- Spore Spawn ---
+!V2_SS_Vahinko      = 24        ; osuma vie tavallisena 12 ja itiö 4
 ; Tavallisena: kunto 960. Ohjus vie 100 ja ladattu laukaus 60, ja osuma tehoaa vain kuoren ollessa auki.
 !V2_SS_Kunto        = 1800
 !V2_SS_RaivoRaja    = 700
@@ -71,3 +70,27 @@ endmacro
 !V2_SS_LattianVaroitus = 6      ; lattiasta työntyvät nuput näkyvät 12 ruutua x tämä ennen piikkejä
 !V2_SS_LattiaPiikit = 160
 !V2_SS_RaivonHiljaisuus = 150
+
+; --- Kraid ---
+!V2_KR_Vahinko      = 4
+
+; --- Crocomire ---
+!V2_CR_Vahinko      = 4
+
+; --- Phantoon ---
+!V2_PH_Vahinko      = 4
+
+; --- Botwoon ---
+!V2_BO_Vahinko      = 4
+
+; --- Draygon ---
+!V2_DR_Vahinko      = 4
+
+; --- Golden Torizo ---
+!V2_GT_Vahinko      = 4
+
+; --- Ridley ---
+!V2_RI_Vahinko      = 4
+
+; --- Mother Brain ---
+!V2_MB_Vahinko      = 4

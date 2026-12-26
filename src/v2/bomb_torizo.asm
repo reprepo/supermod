@@ -69,7 +69,7 @@ endmacro
     %V2_BT_KaariaKaskyyn(InstList_Torizo_FacingRight_SonicBooms_RightFootForward_0)
 
 ; === Pomon omassa pankissa ===================================================
-org !ROM_V2_AA_Alku
+org !ROM_V2_BT_Oma_Alku
 
 V2_BT_Hurt:
     JSL HurtAI_BombTorizo
@@ -264,10 +264,10 @@ V2_BT_Juoksu:
   .listat:                              ; vasen, oikea
     dw V2_BT_SeinaVasen, V2_BT_SeinaOikea
     dw InstList_Torizo_FacingLeft_JumpingForwards_0, InstList_Torizo_FacingRight_JumpingForwards_0
-warnpc !ROM_V2_AA_Loppu+1
+warnpc !ROM_V2_BT_Oma_Loppu+1
 
 ; === Yhteinen koodipankki ====================================================
-org V2_PohjaLoppu
+org !ROM_V2_BT_85_Alku
 
 ; Pomon alustus, juuri ennen kuin huone kirkastuu. X = vihollinen.
 V2_BT_Alusta:
@@ -278,13 +278,7 @@ V2_BT_Alusta:
     LDX.W EnemyIndex
     LDA.W #!V2_BT_Kunto
     STA.W Enemy_health,X
-    LDA.W #$0000
-    STA.L V2_Vaihe
-    STA.L V2_Askeleet
-    STA.L V2_Hyokkays
-    STA.L V2_Hiljaisuus
-    LDA.W #$FFFF
-    STA.L V2_Kirkas
+    JSL V2_NollaaPomo
     LDA.W #!V2_BT_Valo
     LDY.W #!V2_BT_RaivoValo
     JSL V2_ValoAlusta
@@ -344,15 +338,9 @@ V2_BT_VertaaPaa:
 V2_BT_Raivo:
     PHX
     PHY
-    LDA.W #$0002
-    STA.L V2_Vaihe
-    LDA.W #$0001
-    STA.L V2_ValoTaso
-    LDA.W #!V2_BT_RaivonHiljaisuus
-    JSL V2_ValoPois
     LDA.W #!V2_BT_RaivonHiljaisuus
     LDY.W #!BT_Kappale
-    JSL V2_Hiljenna
+    JSL V2_AloitaRaivo
     JSR V2_BT_Huuto
     PLY
     PLX
@@ -381,12 +369,9 @@ V2_BT_Ruutu:
   .valmis:
     RTL
   .kuoli:
-    LDA.W #$0003
-    STA.L V2_Vaihe
     LDA.W #$0000
-    STA.L V2_ValoTaso
-    STA.L V2_Hiljaisuus
-    JSL V2_ValoPaalle
+    STA.L V2_Hiljaisuus                 ; peli vaihtaa kappaleen itse
+    JSL V2_PomoKuoli
     LDA.W #$0000
     JSL QueueMusicDataOrTrack_8FrameDelay
     RTL
@@ -610,11 +595,11 @@ V2_BT_MurennaLohko:
   .paluu:
     RTS
 
-V2_BT_Loppu85:
+warnpc !ROM_V2_BT_85_Loppu+1
 
 ; === Lattian lohko ===========================================================
 ; Lohko pysyy koko ajan kiinteänä, vain pinta muuttuu piikeiksi. Samus tai pomo ei voi jäädä sen sisään.
-org !ROM_V2_84_Alku
+org !ROM_V2_BT_84_Alku
 
 V2_PLM_Murenee:
     dw V2_PLM_Alku, V2_PLM_Lista
@@ -652,11 +637,11 @@ V2_PLM_Kuva_Tarina2: dw $0001,$8C52,$0000
 V2_PLM_Kuva_Muru1:   dw $0001,$8053,$0000
 V2_PLM_Kuva_Muru2:   dw $0001,$8054,$0000
 V2_PLM_Kuva_Piikki:  dw $0001,$A056,$0000
-V2_BT_Loppu84:
+warnpc !ROM_V2_BT_84_Loppu+1
 
 ; === Ammukset ================================================================
 ; Ominaisuudet: $8000 = ammuttavissa, $4000 = ei katoa osumasta, $2000 = ei osu Samukseen, alimmat 12 bittiä = vahinko.
-org !ROM_V2_86_Alku
+org !ROM_V2_BT_86_Alku
 
 V2_Ammus_Pallo:
     dw V2_Pallo_Alku, V2_Pallo_Liike, InstList_EnemyProjectile_TorizoChozoOrbs_Left
@@ -798,4 +783,4 @@ V2_Aalto_Lista:
     dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_1
     dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_2
     dw Instruction_EnemyProjectile_GotoY, V2_Aalto_Lista
-V2_BT_Loppu86:
+warnpc !ROM_V2_BT_86_Loppu+1

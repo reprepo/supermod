@@ -123,7 +123,12 @@ V2_Vahinko:
 -   ADC.B DP_Temp12
     DEY
     BNE -
-    STA.B DP_Temp12
+    LSR
+    LSR
+    CMP.W #300                  ; peli ohittaa vahingon, joka on suitin jakamisen jälkeen tasan 300
+    BCC +
+    ORA.W #$0007
++   STA.B DP_Temp12
     PLY
     PLX
   .valmis:
@@ -134,8 +139,55 @@ V2_Vahinko:
     BRA .valmis
 
 V2_Kertoimet:
-    %V2_Vahinkokertoimet()
+    dw !V2_BT_Vahinko, !V2_SS_Vahinko, !V2_KR_Vahinko, !V2_CR_Vahinko, !V2_PH_Vahinko, !V2_BO_Vahinko, !V2_DR_Vahinko, !V2_GT_Vahinko, !V2_RI_Vahinko, !V2_MB_Vahinko
+
+; Pomon alustuksen alku: nollaa V2:n muuttujat ja pomon oman muistin. X ja Y säilyvät.
+V2_NollaaPomo:
+    PHX
+    LDA.W #$0000
+    LDX.W #!V2_PomonMuistiKoko-2
+-   STA.L !V2_PomonMuisti,X
+    DEX
+    DEX
+    BPL -
+    STA.L V2_Pimea
+    STA.L V2_ValoTaso
+    STA.L V2_Hiljaisuus
+    STA.L V2_Vaihe
+    STA.L V2_Askeleet
+    STA.L V2_Hyokkays
+    STA.L V2_Kirkkaat
+    PLX
+    RTL
+
+; Raivovaihe alkaa: huone on musta ja musiikki vaiti A ruutua, ja sitten palaa himmeämpi valo ja kappale Y. X ja Y säilyvät.
+V2_AloitaRaivo:
+    PHX
+    PHY
+    PHA
+    JSL V2_Hiljenna
+    LDA.W #$0002
+    STA.L V2_Vaihe
+    DEC
+    STA.L V2_ValoTaso
+    PLA
+    JSL V2_ValoPois
+    PLY
+    PLX
+    RTL
+
+; Pomo kuoli: taistelun valo palaa. Jos musiikki oli vaiti, se alkaa. X ja Y säilyvät.
+V2_PomoKuoli:
+    LDA.W #$0003
+    STA.L V2_Vaihe
+    LDA.W #$0000
+    STA.L V2_ValoTaso
+    LDA.L V2_Hiljaisuus
+    BEQ +
+    LDA.W #$0001
+    STA.L V2_Hiljaisuus
++   JSL V2_ValoPaalle
+    RTL
 
 incsrc "valo.asm"
-
-V2_PohjaLoppu:
+warnpc !ROM_V2_85_Loppu+1

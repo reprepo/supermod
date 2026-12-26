@@ -66,10 +66,9 @@ V2_Vaihe         = $7FFE0C  ; pomon vaihe: 0 = ei vielä herännyt, 1 = taistelu
 V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä
 V2_Hyokkays      = $7FFE10  ; viimeksi valittu hyökkäys
 V2_OsumaRuutu    = $7FFE12  ; ruutu, jolla Samukseen viimeksi osui
-V2_Kirkas        = $7FFE14  ; paletti, joka ei himmene, tavuina paletista 2 laskien. $FFFF = kaikki himmenevät
-V2_Suunta        = $7FFE16  ; Spore Spawn: ruutuja seuraavaan suunnanvaihtoon
-V2_Tauko         = $7FFE18  ; Spore Spawn: ruutuja, jotka pomo vielä tärisee paikallaan ennen suunnanvaihtoa
-V2_ToinenViuhka  = $7FFE1A  ; Spore Spawn: ruutuja raivovaiheen toiseen piikkiviuhkaan
+V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene eivätkä sammu
+!V2_PomonMuisti  = $7FFE20  ; 96 tavua vuorossa olevan pomon omia muuttujia. V2_NollaaPomo nollaa. Nimet ovat pomon tiedostossa
+!V2_PomonMuistiKoko = $60
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
@@ -101,7 +100,7 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_Kulku_83_Alku    = $83D000  ; ovien otsikot
 !ROM_Kulku_83_Loppu   = $83FFFF
 !ROM_Kulku_84_Alku    = $84F800  ; PLM:t
-!ROM_Kulku_84_Loppu   = $84FDFF
+!ROM_Kulku_84_Loppu   = $84F9FF
 !ROM_Kulku_85_Alku    = $859643  ; viestiruutu
 !ROM_Kulku_85_Loppu   = $859FFF
 !ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
@@ -121,18 +120,92 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
 !ROM_Huoneet_CE_Loppu = $CEFFFF
 
-; Vaikeutetut pomot
+; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin
 !ROM_V2_82_Loppu      = $82FBFF
-!ROM_V2_84_Alku       = $84FE00  ; lattian lohkot
-!ROM_V2_84_Loppu      = $84FFFF
-!ROM_V2_85_Alku       = $85A000  ; JSL:llä kutsuttava koodi
-!ROM_V2_85_Loppu      = $85BFFF
-!ROM_V2_86_Alku       = $86F4A6  ; ammukset
-!ROM_V2_86_Loppu      = $86FFFF
-!ROM_V2_A5_Alku       = $A5F95A  ; Spore Spawn
-!ROM_V2_A5_Loppu      = $A5FFFF
-!ROM_V2_AA_Alku       = $AAF7D3  ; Bomb Torizon käskylistat
-!ROM_V2_AA_Loppu      = $AAFFFF
+!ROM_V2_85_Alku       = $85A000
+!ROM_V2_85_Loppu      = $85A3FF
+; Jokaisella pomolla on omat lohkot. $85: JSL:llä kutsuttava koodi ja data. $84: PLM:t. $86: ammukset.
+!ROM_V2_BT_85_Alku  = $85A400  ; Bomb Torizo
+!ROM_V2_BT_85_Loppu = $85ACFF
+!ROM_V2_BT_84_Alku  = $84FA00
+!ROM_V2_BT_84_Loppu = $84FA97
+!ROM_V2_BT_86_Alku  = $86F4A6
+!ROM_V2_BT_86_Loppu = $86F5D1
+!ROM_V2_SS_85_Alku  = $85AD00  ; Spore Spawn
+!ROM_V2_SS_85_Loppu = $85B5FF
+!ROM_V2_SS_84_Alku  = $84FA98
+!ROM_V2_SS_84_Loppu = $84FB2F
+!ROM_V2_SS_86_Alku  = $86F5D2
+!ROM_V2_SS_86_Loppu = $86F6FF
+!ROM_V2_KR_85_Alku  = $85B600  ; Kraid
+!ROM_V2_KR_85_Loppu = $85BEFF
+!ROM_V2_KR_84_Alku  = $84FB30
+!ROM_V2_KR_84_Loppu = $84FBC7
+!ROM_V2_KR_86_Alku  = $86F700
+!ROM_V2_KR_86_Loppu = $86F81F
+!ROM_V2_CR_85_Alku  = $85BF00  ; Crocomire
+!ROM_V2_CR_85_Loppu = $85C7FF
+!ROM_V2_CR_84_Alku  = $84FBC8
+!ROM_V2_CR_84_Loppu = $84FC5F
+!ROM_V2_CR_86_Alku  = $86F820
+!ROM_V2_CR_86_Loppu = $86F93F
+!ROM_V2_PH_85_Alku  = $85C800  ; Phantoon
+!ROM_V2_PH_85_Loppu = $85D0FF
+!ROM_V2_PH_84_Alku  = $84FC60
+!ROM_V2_PH_84_Loppu = $84FCF7
+!ROM_V2_PH_86_Alku  = $86F940
+!ROM_V2_PH_86_Loppu = $86FA5F
+!ROM_V2_BO_85_Alku  = $85D100  ; Botwoon
+!ROM_V2_BO_85_Loppu = $85D9FF
+!ROM_V2_BO_84_Alku  = $84FCF8
+!ROM_V2_BO_84_Loppu = $84FD8F
+!ROM_V2_BO_86_Alku  = $86FA60
+!ROM_V2_BO_86_Loppu = $86FB7F
+!ROM_V2_DR_85_Alku  = $85DA00  ; Draygon
+!ROM_V2_DR_85_Loppu = $85E2FF
+!ROM_V2_DR_84_Alku  = $84FD90
+!ROM_V2_DR_84_Loppu = $84FE27
+!ROM_V2_DR_86_Alku  = $86FB80
+!ROM_V2_DR_86_Loppu = $86FC9F
+!ROM_V2_GT_85_Alku  = $85E300  ; Golden Torizo
+!ROM_V2_GT_85_Loppu = $85EBFF
+!ROM_V2_GT_84_Alku  = $84FE28
+!ROM_V2_GT_84_Loppu = $84FEBF
+!ROM_V2_GT_86_Alku  = $86FCA0
+!ROM_V2_GT_86_Loppu = $86FDBF
+!ROM_V2_RI_85_Alku  = $85EC00  ; Ridley
+!ROM_V2_RI_85_Loppu = $85F4FF
+!ROM_V2_RI_84_Alku  = $84FEC0
+!ROM_V2_RI_84_Loppu = $84FF57
+!ROM_V2_RI_86_Alku  = $86FDC0
+!ROM_V2_RI_86_Loppu = $86FEDF
+!ROM_V2_MB_85_Alku  = $85F500  ; Mother Brain
+!ROM_V2_MB_85_Loppu = $85FDFF
+!ROM_V2_MB_84_Alku  = $84FF58
+!ROM_V2_MB_84_Loppu = $84FFEF
+!ROM_V2_MB_86_Alku  = $86FEE0
+!ROM_V2_MB_86_Loppu = $86FFFF
+; Pomon oma pankki: käskylistat ja JSR:llä kutsuttavat toiminnot
+!ROM_V2_BT_Oma_Alku  = $AAF7D3
+!ROM_V2_BT_Oma_Loppu = $AAFB7F
+!ROM_V2_GT_Oma_Alku  = $AAFB80
+!ROM_V2_GT_Oma_Loppu = $AAFFFF
+!ROM_V2_SS_Oma_Alku  = $A5F95A
+!ROM_V2_SS_Oma_Loppu = $A5FBFF
+!ROM_V2_DR_Oma_Alku  = $A5FC00
+!ROM_V2_DR_Oma_Loppu = $A5FFFF
+!ROM_V2_KR_Oma_Alku  = $A7FF82
+!ROM_V2_KR_Oma_Loppu = $A7FFBF
+!ROM_V2_PH_Oma_Alku  = $A7FFC0
+!ROM_V2_PH_Oma_Loppu = $A7FFFF
+!ROM_V2_CR_Oma_Alku  = $A4F6C0
+!ROM_V2_CR_Oma_Loppu = $A4FFFF
+!ROM_V2_BO_Oma_Alku  = $B3ED77
+!ROM_V2_BO_Oma_Loppu = $B3FFFF
+!ROM_V2_RI_Oma_Alku  = $A6FEBC
+!ROM_V2_RI_Oma_Loppu = $A6FFFF
+!ROM_V2_MB_Oma_Alku  = $A9FB70
+!ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:C000-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF, $89:AEFD-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).

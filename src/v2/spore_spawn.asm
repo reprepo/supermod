@@ -8,7 +8,11 @@
 !SS_Aani_Karjunta = $002C               ; pomon oma ääni, kirjasto 2
 !SS_Piikit_VRAM = $7700                 ; tyhjää tilaa pomon laattojen jälkeen, laatat $170-$175 ja $180-$185
 !SS_PiikkiLaatta = $0244                ; paletti 1 ja siirto pelin kuviosta (laatta $12C) laattaan $170
-!SS_KirkasPaletti = (5-2)*$20           ; lattian piikkien paletti
+!SS_Kirkkaat = 1<<5                     ; lattian piikkien paletti
+
+V2_SS_Suunta       = !V2_PomonMuisti+$00    ; ruutuja seuraavaan suunnanvaihtoon
+V2_SS_TaukoNyt        = !V2_PomonMuisti+$02    ; ruutuja, jotka pomo vielä tärisee paikallaan ennen suunnanvaihtoa
+V2_SS_ViuhkaAjastin = !V2_PomonMuisti+$04    ; ruutuja raivovaiheen toiseen piikkiviuhkaan
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_SporeSpawn+$12         ; initAI
@@ -25,7 +29,7 @@ org PreInstruction_EnemyProjectile_Spores       ; LDA.W EnemyProjectile_Var0,X
     JMP.W V2_Itio
 
 ; === Pomon omassa pankissa ===================================================
-org !ROM_V2_A5_Alku
+org !ROM_V2_SS_Oma_Alku
 
 V2_SS_Init:
     JSL InitAI_SporeSpawn
@@ -67,10 +71,10 @@ V2_SS_KaskyKiinni:
     BEQ +
     JSL V2_SS_KasvataPiikit
 +   RTL
-warnpc !ROM_V2_A5_Loppu+1
+warnpc !ROM_V2_SS_Oma_Loppu+1
 
 ; === Yhteinen koodipankki ====================================================
-org V2_BT_Loppu85
+org !ROM_V2_SS_85_Alku
 
 incsrc "piikit.asm"
 
@@ -81,14 +85,9 @@ V2_SS_Alusta:
     BNE .paluu
     LDA.W #!V2_SS_Kunto
     STA.W Enemy_health,X
-    LDA.W #$0000
-    STA.L V2_Vaihe
-    STA.L V2_Askeleet
-    STA.L V2_Hiljaisuus
-    STA.L V2_Tauko
-    STA.L V2_ToinenViuhka
-    LDA.W #!SS_KirkasPaletti
-    STA.L V2_Kirkas
+    JSL V2_NollaaPomo
+    LDA.W #!SS_Kirkkaat
+    STA.L V2_Kirkkaat
     LDA.W #!V2_SS_Valo
     LDY.W #!V2_SS_RaivoValo
     JSL V2_ValoAlusta
@@ -160,15 +159,7 @@ V2_SS_Ruutu:
     JSR V2_SS_ArvoSuunta
     BRA .aja
   .kuoli:
-    LDA.W #$0003
-    STA.L V2_Vaihe
-    LDA.W #$0000
-    STA.L V2_ValoTaso
-    LDA.L V2_Hiljaisuus
-    BEQ +
-    LDA.W #$0001
-    STA.L V2_Hiljaisuus
-+   JSL V2_ValoPaalle
+    JSL V2_PomoKuoli
     BRA .aja
   .taistelu:
     CMP.W #$0001
@@ -177,10 +168,10 @@ V2_SS_Ruutu:
     CMP.W #!V2_SS_RaivoRaja
     BCS +
     JSR V2_SS_Raivo
-+   LDA.L V2_ToinenViuhka
++   LDA.L V2_SS_ViuhkaAjastin
     BEQ +
     DEC
-    STA.L V2_ToinenViuhka
+    STA.L V2_SS_ViuhkaAjastin
     BNE +
     LDX.W #$0006
     LDY.W #$0007
@@ -194,10 +185,10 @@ V2_SS_Ruutu:
     BCC +
     SBC.W #!V2_SS_Kiire
     STA.W Enemy_instTimer,X
-+   LDA.L V2_Tauko
++   LDA.L V2_SS_TaukoNyt
     BEQ .heiluu
     DEC
-    STA.L V2_Tauko
+    STA.L V2_SS_TaukoNyt
     BNE .tarisee
     LDA.L SporeSpawn_angleDelta
     EOR.W #$FFFF
@@ -216,12 +207,12 @@ V2_SS_Ruutu:
     LDA.W #$0000
     RTL
   .heiluu:
-    LDA.L V2_Suunta
+    LDA.L V2_SS_Suunta
     DEC
-    STA.L V2_Suunta
+    STA.L V2_SS_Suunta
     BNE .aseta
     LDA.W #!V2_SS_Tauko
-    STA.L V2_Tauko
+    STA.L V2_SS_TaukoNyt
     LDA.W #$000A                        ; rasahdus, kirjasto 2
     JSL QueueSound_Lib2_Max6
     LDA.W #$0000
@@ -251,7 +242,7 @@ V2_SS_ArvoSuunta:
     AND.W #!V2_SS_SuuntaArpa
     CLC
     ADC.W #!V2_SS_SuuntaVali
-    STA.L V2_Suunta
+    STA.L V2_SS_Suunta
     RTS
 
 V2_SS_Karjaisu:
@@ -260,15 +251,9 @@ V2_SS_Karjaisu:
     RTS
 
 V2_SS_Raivo:
-    LDA.W #$0002
-    STA.L V2_Vaihe
-    LDA.W #$0001
-    STA.L V2_ValoTaso
-    LDA.W #!V2_SS_RaivonHiljaisuus
-    JSL V2_ValoPois
     LDA.W #!V2_SS_RaivonHiljaisuus
     LDY.W #!SS_Kappale
-    JSL V2_Hiljenna
+    JSL V2_AloitaRaivo
     JSR V2_SS_Karjaisu
     RTS
 
@@ -291,7 +276,7 @@ V2_SS_Aukesi:
     CMP.W #$0002
     BNE +
     LDA.W #!V2_SS_ToinenViuhka
-    STA.L V2_ToinenViuhka
+    STA.L V2_SS_ViuhkaAjastin
 +   LDX.W #$0000
     LDY.W #$0006
     JSR V2_SS_Viuhka
@@ -355,10 +340,10 @@ V2_SS_KasvataPiikit:
     RTS
   .rivit:                               ; lattian rivi sarakkeittain: portaat ja kuoppa, 0 = seinä tai ovi
     db 0, $2C, $2C, $2E, $2E, $2E, 0, 0, 0, 0, $2E, $2E, $2E, $2C, $2C, 0
-warnpc !ROM_V2_85_Loppu+1
+warnpc !ROM_V2_SS_85_Loppu+1
 
 ; === Lattian piikit ==========================================================
-org V2_BT_Loppu84
+org !ROM_V2_SS_84_Alku
 
 V2_PLM_Kasvaa:
     dw V2_PLM_KasvaaAlku, V2_PLM_KasvaaLista
@@ -395,10 +380,10 @@ V2_PLM_Kuva_Nuput1: dw $0001,$81E7,$0000
 V2_PLM_Kuva_Nuput2: dw $0001,$81E8,$0000
 V2_PLM_Kuva_Okaat1: dw $0001,$A1E5,$0000
 V2_PLM_Kuva_Okaat2: dw $0001,$A1E6,$0000
-warnpc !ROM_V2_84_Loppu+1
+warnpc !ROM_V2_SS_84_Loppu+1
 
 ; === Ammukset ================================================================
-org V2_BT_Loppu86
+org !ROM_V2_SS_86_Alku
 
 V2_Ammus_Piikki:
     dw V2_Piikki_Alku, V2_Piikki_Liike, V2_Piikki_Lista
@@ -501,4 +486,4 @@ V2_Itio:
     LDA.W #-!V2_SS_ItioNopein
   .paluu:
     RTS
-warnpc !ROM_V2_86_Loppu+1
+warnpc !ROM_V2_SS_86_Loppu+1

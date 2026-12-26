@@ -2,7 +2,8 @@
 import unittest
 
 from ajuri import Peli
-from kierros import aloita_kierros, kaada, kulje, kierros_valikosta, odota_ohjaus, siirra
+from kierros import kaada, kierros_valikosta, kulje, odota_ohjaus, siirra
+from v2apu import ammukset, ammus, osoite, taustan_kirkkaus
 
 LATTIA = 0xD0
 LATTIAN_LOHKO = 0x83B0
@@ -25,10 +26,6 @@ def tavallinen_taistelu(peli):
     taisteluun(peli, 0)
 
 
-def osoite(peli, nimi):
-    return peli.osoite(nimi) & 0xFFFF
-
-
 def odota_taistelua(peli):
     peli.aja_kunnes(lambda: peli.lue("Torizo_function") == osoite(peli, "Function_Torizo_NormalMovement"))
 
@@ -37,16 +34,6 @@ def aloita(alku):
     peli = Peli()
     peli.alkuun(alku)
     return peli
-
-
-def ammukset(peli, nimi):
-    """Ammukset, joiden otsikko on annettu."""
-    alku = peli.osoite("EnemyProjectile_ID")
-    return [n for n in range(18) if peli.lue(alku + 2 * n) == osoite(peli, nimi)]
-
-
-def ammus(peli, numero, kentta):
-    return peli.lue(peli.osoite("EnemyProjectile_" + kentta) + 2 * numero)
 
 
 def lattia(peli):
@@ -71,11 +58,6 @@ def hyppy_samusta_kohti(peli):
 
 def odota_maahan(peli):
     peli.aja_kunnes(lambda: ammukset(peli, "V2_Ammus_Aalto"), 120)
-
-
-def taustan_kirkkaus(peli):
-    varit = peli.lue_tavut(peli.osoite("Palettes") + 0x40, 0xC0)
-    return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for i in range(0, 0xC0, 2) for siirto in (0, 5, 10))
 
 
 class Kytkin(unittest.TestCase):
