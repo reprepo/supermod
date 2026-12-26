@@ -102,6 +102,54 @@ class Kierros(unittest.TestCase):
                 peli.aja(20, "oikea")
                 self.assertEqual(self.viestin_rivit(peli), [], "viesti tulee vain kerran")
 
+    def test_viesti_ei_pysayta_pelia_tauon_haivytykseen(self):
+        peli = aloita_kierros()
+        siirra(peli, 0x9C, 0xBB)
+        while peli.lue("GameState") == 8:
+            peli.aja(1, "oikea", "start")
+        self.assertEqual(peli.lue("BR_ViestiNahty"), 0)
+        peli.aja_kunnes(lambda: peli.lue("GameState") == 0x0F, 200, "oikea")
+        self.assertEqual(peli.lue("BR_ViestiNahty"), 0)
+        peli.aja(60)
+        peli.paina("start", pohjassa=12)
+        peli.aja_pelitilaan(8)
+        peli.aja(60, "oikea")
+        self.assertEqual(peli.lue("BR_ViestiNahty"), 1, "viesti tulee tauon jälkeen")
+
+    def test_shinespark_loppuu_oveen_kun_samus_kaannetaan(self):
+        """Käytävästä Mother Brainin huoneeseen tullaan eri suunnasta, joten Samus asetetaan seisomaan."""
+        peli = aloita_kierros(MOTHER_BRAIN)
+        peli.kirjoita("DoorPointer", huone(peli, "Ovi_HuoneKaytava"))
+        peli.kirjoita("DoorTransitionFunction", huone(peli, "DoorTransitionFunction_HandleElevator"))
+        peli.kirjoita("BR_PaikkaX", 0x30)
+        peli.kirjoita("BR_PaikkaY", 0x8B)
+        peli.kirjoita("GameState", 9)
+        peli.aja(5)
+        peli.aja_pelitilaan(8)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
+        siirra(peli, 0x3A0, 0x8B, askel=8)
+        for _ in range(3):
+            peli.paina("x", jalkeen=20)                        # ovi auki
+        siirra(peli, 0x40, 0x8B, askel=8)
+        while peli.lue("SamusBoostTimer") < 0x400:
+            peli.aja(1, "oikea", "b")
+        peli.paina("alas", pohjassa=6, jalkeen=10)
+        peli.aja(8, "ylos")
+        peli.aja(4)
+        peli.aja(3, "a")
+        kasittelija = huone(peli, "SamusMovementHandler_HorizontalShinespark")
+        peli.aja(40, "oikea", "a")
+        self.assertEqual(peli.lue("MovementHandler"), kasittelija)
+        peli.aja_pelitilaan(9, enintaan=400)
+        self.assertEqual(peli.lue("MovementHandler"), kasittelija)
+        peli.aja_pelitilaan(8)
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, MOTHER_BRAIN))
+        energia, paikka = peli.lue("Energy"), peli.lue("SamusXPosition")
+        peli.aja(30)
+        self.assertEqual((peli.lue("Energy"), peli.lue("SamusXPosition")), (energia, paikka))
+        peli.aja(20, "vasen")
+        self.assertLess(peli.lue("SamusXPosition"), paikka, "Samus tottelee heti")
+
     @staticmethod
     def viestin_rivit(peli):
         laatat = peli.lue_tavut("MessageBoxTilemap", 0x180)[::2]

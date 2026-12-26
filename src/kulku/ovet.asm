@@ -186,12 +186,26 @@ BR_KorjaaPaikka:
 
 ; Samus seisoo selkä ovelle, josta hän tuli: ruudun oikealla puoliskolla hän katsoo vasemmalle, muuten oikealle.
 ; Asento vaihdetaan samalla tavalla kuin pelin omassa puvun poiminnassa (VariaSuitPickup_Stage3).
+; Kesken jäänyt liike lopetetaan kuten rutiineissa SuperSpecialProspectivePoseCmd_1 ja _2: muuten esim. shinespark jatkuisi
+; oven jälkeen seisoma-asennossa väärään suuntaan.
 BR_KaannaSamus:
     PHX
     PHY
     JSL Cancel_SpeedBoosting
     STZ.W SamusXBaseSpeed
     STZ.W SamusXBaseSubSpeed
+    STZ.W SamusXExtraRunSpeed
+    STZ.W SamusXExtraRunSubSpeed
+    STZ.W SamusYSpeed
+    STZ.W SamusYSubSpeed
+    STZ.W ShinesparkYAcceleration
+    STZ.W ShinesparkYSubAcceleration
+    STZ.W KnockbackDirection
+    STZ.W BombJumpDirection
+    LDA.W #SamusMovementHandler_Normal
+    STA.W MovementHandler
+    LDA.W #SamusPoseInputHandler_Normal
+    STA.W PoseInputHandler
     LDY.W #$0001            ; seisoo, oikealle
     LDA.W SamusXPosition
     BIT.W #$0080
