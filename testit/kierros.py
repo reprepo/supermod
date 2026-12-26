@@ -16,6 +16,17 @@ SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 1, 2, 3, 6
 TILA = ("Energy", "MaxEnergy", "ReserveEnergy", "MaxReserveEnergy", "Missiles", "MaxMissiles",
         "SuperMissiles", "MaxSuperMissiles", "PowerBombs", "MaxPowerBombs")
 ASEITA = 50                             # superohjusten ja power bombien täysi määrä
+# Kykyjen numerot kuten src/muisti.asm:ssä: (nimi viestissä, CollectedItems-bitti, CollectedBeams-bitti)
+KYKY = {4: ("HI-JUMP BOOTS", 0x0100, 0), 5: ("SPAZER", 0, 0x0004), 6: ("VARIA SUIT", 0x0001, 0),
+        7: ("SPEED BOOSTER", 0x2000, 0), 8: ("ICE BEAM", 0, 0x0002), 9: ("WAVE BEAM", 0, 0x0001),
+        10: ("GRAPPLING BEAM", 0x4000, 0), 12: ("SPACE JUMP", 0x0200, 0), 13: ("SPRING BALL", 0x0002, 0),
+        14: ("PLASMA BEAM", 0, 0x0008), 15: ("SCREW ATTACK", 0x0008, 0)}
+HI_JUMP, SPAZER, VARIA, SPEED, ICE, WAVE, GRAPPLE, SPACE_JUMP, SPRING_BALL, PLASMA, SCREW = KYKY
+# Mistä kyvyistä arvotaan yksi puuttuva, kun pomo tulee vuoroon.
+ARVONNAT = {KRAID: (HI_JUMP, SPAZER), CROCOMIRE: (VARIA, SPEED, ICE, WAVE, GRAPPLE),
+            GOLDEN_TORIZO: (SPACE_JUMP, SPRING_BALL, PLASMA, SCREW)}
+VALINNAT = (2, 4, 6, 8)                 # BR_Pomo halleissa, joissa on valinta
+ENERGIA, AMMUKSET, UUSI_KYKY = 1, 2, 3    # BR_Valittu
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
 
 
@@ -81,6 +92,37 @@ def pomon_aseet(numero):
 def aseta_kyvyt(peli, esineet, sateet):
     for nimi, arvo in zip(KYVYT, (esineet, esineet, sateet, sateet)):
         peli.kirjoita(nimi, arvo)
+
+
+def pomon_kyvyt(numero, puuttuu=()):
+    """Kyvyt pomon luona, kun osa puuttuu. Spazer jää, jos sen korvaava Plasma puuttuu."""
+    _, esineet, sateet = POMOT[numero]
+    if PLASMA in puuttuu and numero >= GOLDEN_TORIZO:
+        sateet |= KYKY[SPAZER][2]
+    for kyky in puuttuu:
+        esineet, sateet = esineet & ~KYKY[kyky][1], sateet & ~KYKY[kyky][2]
+    return dict(zip(KYVYT, (esineet, esineet, sateet, sateet)))
+
+
+def merkitse_puuttuviksi(peli, *kyvyt):
+    """Kuin kyvyt olisi arvottu puuttuviksi jo aiemmin ja täydennys valittu niiden sijaan."""
+    esineet, sateet = sum(KYKY[k][1] for k in kyvyt), sum(KYKY[k][2] for k in kyvyt)
+    peli.kirjoita("BR_PuuttuuEsineet", esineet)
+    peli.kirjoita("BR_PuuttuuSateet", sateet)
+    for nimi in KYVYT:
+        peli.kirjoita(nimi, peli.lue(nimi) & ~(esineet if nimi.endswith("Items") else sateet))
+
+
+def valitse(peli, mita):
+    """Tekee hallin valinnan ilman jalustaa ja sulkee kykyviestin."""
+    assert peli.lue("BR_Valinta") == 1
+    peli.kirjoita("BR_Valittu", mita)
+    peli.aja(1)
+    assert peli.lue("BR_Valinta") == 2
+    if mita == UUSI_KYKY:
+        peli.aja(60)
+        peli.paina("a")
+        peli.aja(60)
 
 
 def pomon_huone(peli, numero):

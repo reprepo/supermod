@@ -21,14 +21,31 @@ org Setup_BlueDoor          ; sinistä ovea ammutaan: LDX.W ProjectileIndex
     JMP.W BR_SininenOvi
 
 
+org InstList_PLM_BombTorizoGreyDoor+$04 ; Bomb Torizon oven sulkeutuminen: dw Instruction_PLM_GotoYIfSamusDoesntHaveBombs
+    dw BR_BombTorizonOvi
+
+
 org !ROM_Kulku_84_Alku
+
+; Bomb Torizon ovi odottaa ennen sulkeutumistaan 40 ruutua. Boss rushissa ovesta ei pääse takaisin, joten se sulkeutuisi oviaukkoon
+; palanneen Samuksen päälle. Siksi se sulkeutuu heti kuten muiden pomojen harmaat ovet. Y = käskyn parametri, paluussa seuraava käsky.
+BR_BombTorizonOvi:
+    LDA.L BR_Tila
+    BNE +
+    JMP.W Instruction_PLM_GotoYIfSamusDoesntHaveBombs
++   LDY.W #InstList_PLM_BombTorizoGreyDoor+$0C  ; odotuksen yli
+    RTS
 
 ; Pomon huoneesta ei pääse kesken taistelun, joten sininen ovikaan ei aukea. Y = PLM, joka avaisi oven.
 BR_SininenOvi:
     LDA.L BR_Tila
     BEQ .tavallinen
+    LDA.L BR_Valinta
+    CMP.W #$0001
+    BEQ .lukossa            ; hallin valinta on tekemättä
     JSL BR_OnkoPomoKesken
     BCC .tavallinen
+  .lukossa:
     LDA.W #$0000
     STA.W PLM_IDs,Y
     LDA.W #$0057            ; sama kumahdus kuin pelin omista lukituista ovista
@@ -142,7 +159,13 @@ BR_OviKohde:
     RTL
 
   .halli:
-    LDA.L BR_Pomo
+    LDA.L BR_Valinta
+    CMP.W #$0001
+    BNE +
+  .kiinni:                  ; täällä jalustan valinta on tekemättä
+    SEC
+    RTL
++   LDA.L BR_Pomo
     CMP.W #!BR_Pomoja-1
     BNE .pomoon
     LDA.L BR_OviSuunta
@@ -167,12 +190,8 @@ BR_OviKohde:
     CLC
     RTL
 
-  .kiinni:
-    SEC
-    RTL
 
-
-; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu.
+; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu. Silloin X = BR_Pomo * 2.
 BR_OnkoPomoKesken:
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
@@ -272,15 +291,10 @@ BR_KaannaSamus:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
+    JSL BR_TeeValinta
     JSL BR_KykyViesti
-    LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja
-    BCS .paluu
-    ASL
-    TAX
-    LDA.L BR_PomoHuoneet,X
-    CMP.W RoomPointer
-    BNE .paluu
+    JSL BR_OnkoPomoKesken
+    BCC .paluu
     LDA.L BR_PomoBitit,X
     PHA
     LDA.L BR_PomoAlueet,X
