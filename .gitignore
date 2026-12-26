@@ -2,3 +2,8 @@
 /Emulator core/
 /ROM/
 /tools/
+/rakennus/
+__pycache__/
+*.sfc
+*.smc
+*.srm

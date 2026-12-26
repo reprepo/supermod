@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi
 
 asar-patch, joka lisää Super Metroidiin boss rush -tilan ja uusia huoneita. Tavallinen peli säilyy samassa ROMissa.
-Sisältö, vaiheet ja tekniset ratkaisut: `SUUNNITELMA.md`. Lue se ennen kuin teet mitään. Modin koodia ei ole vielä kirjoitettu.
+Sisältö, vaiheet ja tekniset ratkaisut: `SUUNNITELMA.md`. Lue se ennen kuin teet mitään.
 
 Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla. Keskustelu, dokumentit ja commit-viestit ovat suomeksi.
 
@@ -26,11 +26,33 @@ niitä kopioida tai linkitetä sinne: viittaa niihin aina näillä poluilla.
 
 ## Komennot
 
-Rakennusskriptiä ei vielä ole: se on suunnitelman vaihe 1. Kun se valmistuu, kirjaa komento tähän ja osioon Testit.
+Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennus/`, joka ei kuulu repoon.
 
+- Rakennus: `/home/reino/dev/supermod/tools/venv/bin/python tyokalut/rakenna.py`
+  → `rakennus/supermod.sfc`, `supermod.bps` (tarkistettu: tuottaa saman ROMin) ja `supermod.sym`
+- Kaikki testit: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit`
+- Kuvakaappaus: `/home/reino/dev/supermod/tools/venv/bin/python testit/ajuri.py <kuva.png> --missa peli --ruutuja 300`
+  (`--missa`: `alku`, `valikko`, `asetukset` tai `peli`). Muut tilanteet: oma skripti luokalla `Peli`, ohje `testit/ajuri.py`:n alussa.
 - ROMin tarkistus: `sha1sum "/home/reino/dev/supermod/ROM/Super Metroid (Japan, USA) (En,Ja).sfc"`
   → `da957f0d63d14cb441d215462904c4fa8519c613`
 - Pelaaminen: `"/home/reino/dev/supermod/Emulator core/snes9x" <rakennettu.sfc>`
+
+## Rakenne
+
+| Polku | Sisältö |
+|---|---|
+| `src/paa.asm` | Juuritiedosto: vain `incsrc`-rivit |
+| `src/muisti.asm` | Modin RAM-muuttujat, osien välinen rajapinta ja vapaan ROM-tilan jako. Kukin osa muokkaa vain omaa lohkoaan |
+| `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
+| `src/kulku.asm` | Kierroksen kulku: pomot, ovet, kyvyt, kuolema |
+| `src/valikko.asm` | Valikko, kello, tulosten näyttö |
+| `src/huoneet.asm` | Uudet huoneet |
+| `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>`, jos se on olemassa |
+| `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
+
+- Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
+  (`Enemy_health`). Testeissä nimet ovat alkuperäisessä muodossa: `peli.lue("Enemy.health")`.
+- `rakennus/generoitu` on asarin include-polku: `incbin "nimi.bin"` löytää sinne tehdyn tiedoston.
 
 ## Tiimityö
 
@@ -46,8 +68,10 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 
 ### Testit
 
-- Testejä ei vielä ole. Automaattitesti snes9x-ytimellä kuuluu suunnitelman vaiheeseen 1. Sen tekijä kirjaa tähän yhden testin
-  ja koko sarjan komennot.
+- Yksi testitiedosto: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit -p test_pohja.py`
+- Yksi testi: lisää edelliseen `-k <osa testin nimestä>`.
+- Koko sarja: `/home/reino/dev/supermod/tools/venv/bin/python -m unittest discover -s testit`
+- Testit rakentavat modin itse, joten erillistä rakennusta ei tarvita. Älä aja kahta testiajoa yhtä aikaa samassa työpuussa.
 - Koko sarja ajetaan vain merge-vuorolla: `tiimi vuoro ota "<istunnon nimi>" --odota 9`
 - Tyyppitarkistus: ei ole.
 - Suorituskyvyn mittaus: ei mittaria.
@@ -55,8 +79,8 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 ### Sovellus
 
 - Käynnistys: `"/home/reino/dev/supermod/Emulator core/snes9x" <rakennettu.sfc>` avaa ikkunan (WSLg, `DISPLAY=:0`).
-- Kuvakaappaukset: valmista komentoa ei ole. Ne on tarkoitus ottaa ilman ikkunaa libretro-ytimestä testiajurilla (vaihe 1) ja
-  tallentaa Pillow'lla. Kuvat tallennetaan istunnon väliaikaiskansioon, ei repoon.
+- Kuvakaappaukset: ilman ikkunaa testiajurilla, komento osiossa Komennot. Selainlukkoa ei tarvita.
+  Kuvat tallennetaan istunnon väliaikaiskansioon, ei repoon.
 - Käyttöliittymän vaatimukset: SNESin kuva 256×224, tyyli alkuperäisen pelin kaltainen.
 
 ### Kuorma
@@ -94,4 +118,6 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Disassemblyn `build_rom.sh` kirjoittaa omaan kansioonsa. Jos rakennat sen, kopioi `src`, `data`, `tools` ja `build_rom.sh`
   väliaikaiskansioon ja aja siellä. Rakennus kestää noin 2 sekuntia, ja tuloksen sha1 on sama kuin ROMin.
 - Poluissa on välilyöntejä ja sulkuja (`Emulator core`, ROMin nimi): laita ne aina lainausmerkkeihin.
-- `.gitignore` ohittaa kansiot vain pääkopion juuresta. Se ei estä committaamasta muualle rakennettua `.sfc`-tiedostoa.
+- `.gitignore` ohittaa `.sfc`-tiedostot kaikkialta, mutta ei muuta ROMista purettua dataa eikä kuvakaappauksia: ne kuuluvat
+  kansioon `rakennus/` tai istunnon väliaikaiskansioon.
+- Uuden pelin alussa Samus ei tottele noin 350 ruutuun, vaikka `GameState` on jo 8.

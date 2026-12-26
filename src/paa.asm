@@ -1,0 +1,14 @@
+; Boss rush -modi: juuritiedosto, jonka tyokalut/rakenna.py kokoaa puhtaan ROMin kopioon.
+; Kaikki disassemblyn nimet (rutiinit ja RAM) ovat käytettävissä sellaisinaan, esim. JSL WaitForNMI tai LDA.W Energy.
+; Structien kenttien piste on tässä alaviiva: Enemy.health -> Enemy_health.
+
+lorom
+math pri on
+
+incsrc "alkup.asm"    ; disassemblyn nimet, generoitu rakennuskansioon
+incsrc "muisti.asm"   ; modin RAM-muuttujat ja vapaan ROM-tilan jako
+
+incsrc "perusta.asm"  ; RAM-lohkon nollaus käynnistyksessä
+incsrc "kulku.asm"    ; kierroksen kulku: pomot, ovet, kyvyt, kuolema
+incsrc "valikko.asm"  ; valikko, kello, tulosten näyttö
+incsrc "huoneet.asm"  ; uudet huoneet
