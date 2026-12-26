@@ -1,9 +1,11 @@
 """Pohja: patch, käynnistys ja modin RAM-lohko."""
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import aja
 from ajuri import Peli, Symbolit, rakenna, rakennettu_modi
 from kierros import kierros_valikosta, samus_ohjattavissa
 
@@ -19,6 +21,38 @@ class Patch(unittest.TestCase):
     def test_alkuperainen_rom_on_koskematon(self):
         rakennettu_modi()
         self.assertEqual(rakenna.sha1(rakenna.ALKUP_ROM), rakenna.ALKUP_SHA1)
+
+
+class Tyokalut(unittest.TestCase):
+    def test_keskeytys_ei_aja_jonossa_olevia_testeja(self):
+        aloitetut = []
+
+        def testi(nimi):
+            aloitetut.append(nimi)
+            if len(aloitetut) == 1:
+                raise KeyboardInterrupt         # Ctrl-C ensimmäisen testin aikana
+            time.sleep(0.2)
+            return True, 0.2, ""
+
+        with mock.patch.object(aja, "aja_testi", testi), self.assertRaises(KeyboardInterrupt):
+            for _ in aja.aja_rinnan([str(n) for n in range(10)], 1):
+                pass
+        self.assertLess(len(aloitetut), 4)
+
+    def test_vajaa_alkutila_tehdaan_uudestaan(self):
+        with tempfile.TemporaryDirectory() as kansio, mock.patch("ajuri.ALUT", Path(kansio)):
+            def alkuruutuun(peli):
+                peli.aja(5)
+
+            Peli().alkuun(alkuruutuun)
+            tiedosto, = Path(kansio).iterdir()
+            ehja = tiedosto.read_bytes()
+            for vajaa in (b"", ehja[:1000]):
+                tiedosto.write_bytes(vajaa)
+                peli = Peli()
+                peli.alkuun(alkuruutuun)
+                self.assertEqual(peli.ruutu, 5)
+                self.assertEqual(len(tiedosto.read_bytes()), len(ehja))
 
 
 class Kaynnistys(unittest.TestCase):
