@@ -2,8 +2,8 @@
 import unittest
 
 from ajuri import Peli, rakenna
-from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, ceresiin, huone,
-                     kaada, kokonaisaika, kulje, mene_ovesta, pakon_merkit, poistu, pomoajat, pomon_huone, siirra, tila,
+from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, SPORE_SPAWN, TILA, aloita_kierros, ammu_kunnes, ceresiin,
+                     huone, kaada, kokonaisaika, kulje, mene_ovesta, pakon_merkit, poistu, pomoajat, pomon_huone, siirra, tila,
                      valikosta_ceresiin)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
@@ -164,6 +164,28 @@ class Kierros(unittest.TestCase):
         peli = aloita_kierros(KRAID)
         kulje(peli, "oikea")
         self.assertFalse(kulje(peli, "vasen", 200))
+
+    def test_sininen_ovi_pysyy_kiinni_taistelun_ajan(self):
+        """Ovesta ei pääse ennen voittoa, joten sen ei pidä näyttääkään avoimelta."""
+        for numero, x, y, napit in ((SPORE_SPAWN, 6, 46, ("alas",)), (GOLDEN_TORIZO, 1, 6, ("vasen",)),
+                                    (MOTHER_BRAIN, 62, 6, ("oikea",))):
+            with self.subTest(POMOT[numero][0]):
+                peli = aloita_kierros(numero)
+                while peli.lue("RoomPointer") != pomon_huone(peli, numero):
+                    self.assertTrue(kulje(peli, "oikea", 1500, hyppien=True))
+                if numero == SPORE_SPAWN:
+                    siirra(peli, 0x80, 0x2A0)
+                luukku = peli.osoite("LevelData") + 2 * (y * peli.lue("RoomWidthBlocks") + x)
+                peli.aja_kunnes(lambda: peli.lue(luukku) >> 12 == 0xC, 120)     # ovi sulkeutuu Samuksen perässä
+                peli.aja(20)
+                kiinni = peli.lue(luukku)
+                for _ in range(8):                          # hypystä voi ampua alas
+                    peli.aja(12, "a")
+                    peli.aja(4, *napit)
+                    peli.aja(4, *napit, "x")
+                    peli.aja(30, *napit)
+                self.assertEqual(peli.lue("BR_Pomo"), numero)
+                self.assertEqual(peli.lue(luukku), kiinni)
 
     def test_kraidin_oikea_ovi_vie_halliin_ja_pois_kytketty_kyky_pysyy_poissa(self):
         peli = aloita_kierros(KRAID)

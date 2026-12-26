@@ -17,6 +17,28 @@ org $828BA8                 ; pelin pääsilmukka: JSL Execute_Room_Main_ASM
     JSL BR_Ruutu
 
 
+org Setup_BlueDoor          ; sinistä ovea ammutaan: LDX.W ProjectileIndex
+    JMP.W BR_SininenOvi
+
+
+org !ROM_Kulku_84_Alku
+
+; Pomon huoneesta ei pääse kesken taistelun, joten sininen ovikaan ei aukea. Y = PLM, joka avaisi oven.
+BR_SininenOvi:
+    LDA.L BR_Tila
+    BEQ .tavallinen
+    JSL BR_OnkoPomoKesken
+    BCC .tavallinen
+    LDA.W #$0000
+    STA.W PLM_IDs,Y
+    RTS
+  .tavallinen:
+    LDX.W ProjectileIndex   ; korvattu käsky
+    JMP.W Setup_BlueDoor+3
+
+warnpc !ROM_Kulku_84_Loppu+1
+
+
 org !ROM_Kulku_94_Alku
 
 BR_OviVaaka:
@@ -145,6 +167,23 @@ BR_OviKohde:
 
   .kiinni:
     SEC
+    RTL
+
+
+; Palauttaa C = 1, kun Samus on vuorossa olevan pomon huoneessa eikä pomoa ole vielä voitettu.
+BR_OnkoPomoKesken:
+    LDA.L BR_Pomo
+    CMP.W #!BR_Pomoja
+    BCS .ei
+    ASL
+    TAX
+    LDA.L BR_PomoHuoneet,X
+    CMP.W RoomPointer
+    BNE .ei
+    SEC
+    RTL
+  .ei:
+    CLC
     RTL
 
 
