@@ -1,0 +1,82 @@
+# Super Metroid: boss rush
+
+Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, samalla energialla alusta loppuun ja kelloa vastaan.
+Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta.
+
+**Tila:** boss rush on pelattavissa alusta loppuun. Vaikeustasoa vielä hiotaan, eikä valmista patchia ole vielä jaossa.
+Sen voi rakentaa itse, ohje on [alempana](#rakentaminen-itse).
+
+Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eikä sitä voi pyytää täältä.
+
+## Mitä boss rushissa on
+
+- **Kymmenen pomoa** tässä järjestyksessä: Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Botwoon, Draygon, Golden Torizo,
+  Ridley ja Mother Brain.
+- **Kyvyt kertyvät matkalla.** Ennen jokaista pomoa Samuksella on ne kyvyt, jotka hänellä siinä vaiheessa peliä yleensä olisi.
+  Uudet kyvyt kerrotaan ennen taistelua.
+- **Energia ja ammukset eivät täyty pomojen välissä.** Alussa kaikki on täynnä, ja sen jälkeen lisää saa vain siitä, mitä
+  pomotaisteluissa putoaa.
+- **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
+- **Uusia huoneita:** aloituskammio, pomojen välinen halli, joka pimenee ja rapistuu voittojen myötä, käytävä ennen Mother Brainia
+  ja tuloshuone.
+- **Kello** käy vain pomojen luona. Lopussa näkyvät kokonaisaika ja jokaisen pomon oma aika. Aikoja ei tallenneta, joten ota
+  hyvästä tuloksesta kuva.
+
+## Patchin käyttöönotto
+
+Modi jaetaan BPS-patchina. Se sisältää vain muutokset, ja ohjelma tekee niistä ja omasta ROMistasi uuden, modatun ROMin.
+
+1. Varmista, että ROMisi on oikea versio: Super Metroid (Japan, USA) eli NTSC, ilman 512 tavun lisäotsikkoa.
+
+   | Tieto | Arvo |
+   |---|---|
+   | Koko | 3 145 728 tavua |
+   | CRC32 | `D63ED5F8` |
+   | SHA-1 | `da957f0d63d14cb441d215462904c4fa8519c613` |
+
+2. Hanki BPS-patcheja tukeva ohjelma, esimerkiksi [Flips](https://github.com/Alcaro/Flips).
+3. Valitse Flipsissä *Apply Patch*, sitten `supermod.bps` ja lopuksi oma ROMisi. Komentoriviltä sama on
+   `flips --apply supermod.bps oma.sfc supermod.sfc`.
+4. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
+
+Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on väärä tai tiedostossa on lisäotsikko.
+
+## Boss rushin aloitus
+
+1. Valitse alkuruudun jälkeen mikä tahansa tallennuspaikka. Siinä voi olla jo peli: boss rush ei muuta tallennusta.
+2. Valitse OPTION MODE -ruudussa **BOSS RUSH**. START GAME aloittaa tavallisen pelin.
+3. Kävele aloituskammiosta oikealle. Kello käynnistyy ovesta.
+
+Hyvä tietää:
+
+- Pomon huoneesta pääsee pois vasta, kun pomo on voitettu.
+- Pikkukartan paikalla näkyy, monesko pomo on menossa ja paljonko aikaa on kulunut. Himmeä kello on pysähdyksissä.
+- Start avaa suoraan SAMUS-sivun, jolla kykyjä voi kytkeä päälle ja pois. Karttaa ei ole.
+- Kuoleman jälkeen YES aloittaa kierroksen alusta ja NO vie alkuruutuun.
+- Tuloksista pääsee alkuruutuun Startilla.
+
+## Rakentaminen itse
+
+Rakennus toimii Linuxissa ja vaatii Python 3:n. Tee työkaluille kansio, jossa on nämä:
+
+| Polku kansiossa | Mikä |
+|---|---|
+| `ROM/Super Metroid (Japan, USA) (En,Ja).sfc` | Oma ROMisi, täsmälleen tällä nimellä |
+| `tools/src/sm_disassembly/` | [sm_disassembly](https://github.com/InsaneFirebat/sm_disassembly). Aja siellä `sh create_data.sh "<ROMin koko polku>"`. Mukana tulee oikea asar-versio (1.81) |
+| `tools/bin/flips` | [Flips](https://github.com/Alcaro/Flips) |
+
+Aja sitten tämän repon juuressa:
+
+```bash
+SUPERMOD_PAAKOPIO=/polku/kansioon python3 tyokalut/rakenna.py
+```
+
+Tulokset ovat kansiossa `rakennus/`: `supermod.bps` on patch ja `supermod.sfc` valmis ROM. Alkuperäistä ROMia ei muuteta.
+Jaa vain patchia, älä koskaan ROMia.
+
+## Lisää tietoa
+
+- [SUUNNITELMA.md](SUUNNITELMA.md): säännöt, pomojen kyvyt, tekniset ratkaisut ja se, mitä on tulossa
+- [huoneet/LUEMINUT.md](huoneet/LUEMINUT.md): miten huoneet piirretään tekstikarttoina
+
+Tämä on fanien tekemä modi. Super Metroid ja sen hahmot kuuluvat Nintendolle, eikä Nintendo liity tähän projektiin.
