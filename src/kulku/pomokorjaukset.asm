@@ -14,6 +14,10 @@ org $A9B33C                 ; Mother Brain, järistys jatkuu: LDA.W EarthquakeTi
     JSL BR_MBJaristys
     RTS
 
+org $A2B98B                 ; Rinka tuhoutuu Mother Brainin huoneessa: LDY.W #EnemyProjectile_MiscDust : LDA.W #$0003
+    JSL BR_RinkaPudotus
+    NOP #2
+
 org BR_OvetLoppu
 
 ; Z = huijausnäppäimet ovat pohjassa. Boss rushissa aina ei: varusteet tulevat vain kierroksesta.
@@ -61,6 +65,33 @@ BR_MBJaristys:
     DEC
     STA.W EarthquakeTimer
   .paluu:
+    RTL
+
+; Zebetiitit ja Mother Brainin lasi hajoavat vain ohjuksilla, eikä huoneessa ole muuta ohjusten lähdettä. Ilman tätä kierros
+; jäisi jumiin, jos ohjukset ovat loppu. Rinkat pudottavat niitä vain ensimmäisessä vaiheessa ja vain, kun ohjuksia on vähän.
+; X = Rinka, $12/$14 = paikka.
+!BR_OhjuksiaVahan = 20
+BR_RinkaPudotus:
+    LDA.L BR_Tila
+    BEQ .poly
+    LDA.L MotherBrainBody_form
+    BNE .poly
+    LDA.W Missiles
+    CMP.W #!BR_OhjuksiaVahan
+    BCS .poly
+    PHX
+    PEI.B (DP_Temp12)
+    PEI.B (DP_Temp14)
+    LDA.W #EnemyHeaders_PirateGreyWall      ; pudottaa enimmäkseen ohjuksia, joskus energiaa
+    JSL Spawn_Enemy_Drops
+    PLA
+    STA.B DP_Temp14
+    PLA
+    STA.B DP_Temp12
+    PLX
+  .poly:
+    LDY.W #EnemyProjectile_MiscDust
+    LDA.W #$0003
     RTL
 
 warnpc !ROM_Kulku_B8_Loppu+1

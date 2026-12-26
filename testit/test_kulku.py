@@ -2,8 +2,8 @@
 import unittest
 
 from ajuri import MUISTI_SRAM, Peli, rakenna
-from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, huone, kaada, kulje,
-                     poistu, pomon_huone, siirra, tila, valikkoon)
+from kierros import (GOLDEN_TORIZO, KRAID, KYVYT, MOTHER_BRAIN, POMOT, TILA, aloita_kierros, ammu_kunnes, huone, kaada,
+                     kulje, poistu, pomon_huone, siirra, tila, valikkoon)
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 50, "MaxSuperMissiles": 50,
@@ -106,6 +106,27 @@ class Kierros(unittest.TestCase):
             tulokset.append((peli.lue("Missiles"), peli.lue("CollectedItems")))
         self.assertEqual(tulokset[0], (7, POMOT[GOLDEN_TORIZO][1]))
         self.assertNotEqual(tulokset[1], tulokset[0], "huijaus toimii yhä tavallisessa pelissä")
+
+    def test_rinkat_pudottavat_ohjuksia_vain_kun_ne_ovat_vahissa(self):
+        """Mother Brainin lasi vaatii ohjuksia, joten kierros jäisi muuten jumiin."""
+        for ohjuksia in (0, 50):
+            peli = aloita_kierros(MOTHER_BRAIN)
+            peli.kirjoita("Missiles", ohjuksia)
+            kulje(peli, "oikea")
+            siirra(peli, 0x300, 0x8B)
+            peli.aja(60)
+            rinka = next(i for i in range(32) if peli.lue(peli.osoite("Enemy_ID") + 0x40 * i) == huone(peli, "EnemyHeaders_Rinka"))
+            pudotus = huone(peli, "EnemyProjectile_EnemyDeathPickup")
+
+            def pudonnut():
+                return any(peli.lue(peli.osoite("EnemyProjectile_ID") + i) == pudotus
+                           and peli.lue(peli.osoite("EnemyProjectile_Var0") + i) == 8 for i in range(0, 36, 2))
+
+            if ohjuksia:
+                with self.assertRaises(AssertionError):
+                    ammu_kunnes(peli, pudonnut, rinka, ohjuksilla=False, enintaan=1500)
+            else:
+                ammu_kunnes(peli, pudonnut, rinka, ohjuksilla=False, enintaan=1500)
 
     def test_kuolemasta_kierros_alkaa_alusta(self):
         peli = aloita_kierros(4)

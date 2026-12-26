@@ -175,8 +175,9 @@ def ammu_kunnes(peli, ehto, vihollinen=0, ohjuksilla=True, enintaan=8000):
         if ruutu % 40 == 0 and peli.lue(viholliset("health")) > 1:
             peli.kirjoita(viholliset("health"), 1)
         peli.kirjoita("Energy", 1499)
-        peli.kirjoita("Missiles", 200)
-        peli.kirjoita("SelectedHUDItem", 1 if ohjuksilla else 0)
+        if ohjuksilla:
+            peli.kirjoita("Missiles", 200)
+        peli.kirjoita("SelectedHUDItem", int(ohjuksilla))
         peli.aja(1, *(("x",) if ruutu % 12 < 3 else ()))
         dx, dy = OSUMAKOHDAT[ruutu // 6 % len(OSUMAKOHDAT)]
         for ammus in range(0, 10, 2):
