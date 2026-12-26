@@ -250,6 +250,21 @@ class Taistelu(unittest.TestCase):
         peli.aja(2)
         self.assertLess(taustan_kirkkaus(peli), kirkkaana)
 
+    def test_kuoleman_jalkeen_pomot_ovat_yha_vaikeita(self):
+        peli = self.peli
+        peli.kirjoita("Energy", 1)
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Enemy_health", 999)
+        def osu():
+            peli.kirjoita("Enemy_XPosition", peli.lue("SamusXPosition"))
+        peli.aja_kunnes(lambda: (osu(), peli.lue("GameState") >= 0x13)[1], 900)
+        peli.aja_pelitilaan(8, hakkaa=("a",))
+        odota_ohjaus(peli)
+        self.assertEqual((peli.lue("BR_Pomo"), peli.lue("BR_Vaikea")), (0, 1))
+        self.assertTrue(kulje(peli, "oikea"))
+        peli.aja(5)
+        self.assertEqual((peli.lue("Enemy_health"), peli.lue("V2_Vaihe")), (2400, 0))
+
     def test_pomon_voi_voittaa_ja_huoneesta_paasee(self):
         peli = self.peli
         peli.kirjoita("Energy", 99)
