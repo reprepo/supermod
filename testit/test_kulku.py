@@ -29,6 +29,7 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero))
         self.assertEqual(tila(peli), ALKUTILA | KULUTETTU)
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero))
+        self.assertEqual(peli.lue("PoseXDirection", 1), 4 if numero == MOTHER_BRAIN else 8)
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
 
         kaada(peli, numero)
@@ -40,6 +41,7 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("BR_KelloKay"), 0)
         self.assertIn(peli.lue("SamusXPosition"), range(0x20, 0x31), "Samus on vasemman oven sisäpuolella")
         self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
+        self.assertEqual(peli.lue("PoseXDirection", 1), 8, "Samus katsoo oikealle, pois suljetusta ovesta")
         if numero == MOTHER_BRAIN:
             self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos"))
             return
