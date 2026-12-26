@@ -174,7 +174,9 @@ def kaada_crocomire(peli):
 
 
 def mother_brainin_sateeseen(peli):
-    """Lasi rikki ja toinen vaihe loppuun. Mother Brain alkaa ladata sateenkaarisädettä."""
+    """Lasi rikki ja toinen vaihe loppuun, kunnes sateenkaarisäde on tarttunut Samukseen.
+
+    Sitä ennen Mother Brain voi arvonnasta riippuen vielä osua muilla hyökkäyksillä."""
     paan_kunto = peli.osoite("Enemy_health") + 0x40
     siirra(peli, 0xD0, 0x8B, askel=8)
     peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)     # lasi on rikki
@@ -182,6 +184,8 @@ def mother_brainin_sateeseen(peli):
     odota_funktiota(peli, "MotherBrainBody_function", "Function_MotherBrainBody_Phase2_Thinking")
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1)
+    peli.kirjoita("Energy", 1499)
+    odota_funktiota(peli, "MotherBrainBody_function", "Function_MBBody_Phase2_FiringRainbowBeam_MoveSamusTowardWall")
 
 
 def kaada_mother_brain(peli):

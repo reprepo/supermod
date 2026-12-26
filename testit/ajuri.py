@@ -59,10 +59,11 @@ def rakennettu_modi():
 class Symbolit:
     """Asarin wla-symbolitiedostojen nimet. Tiedostoissa on satojatuhansia rivejä, joten nimi haetaan vasta kysyttäessä.
 
-    Sama nimi: ensimmäinen tiedosto voittaa, ja tiedoston sisällä viimeinen rivi."""
+    Enemy.health ja Enemy_health ovat sama nimi: disassembly käyttää pistettä ja modi alaviivaa.
+    Jos nimi on monta kertaa, ensimmäinen tiedosto voittaa, ja tiedoston sisällä viimeinen rivi."""
 
     def __init__(self, *polut):
-        self._sisallot = [b"\n" + Path(polku).read_bytes() for polku in polut]
+        self._sisallot = [b"\n" + Path(polku).read_bytes().replace(b".", b"_") for polku in polut]
         self._loydetyt = {}
 
     def get(self, nimi, oletus=None):
@@ -78,10 +79,11 @@ class Symbolit:
         return osoite
 
     def _hae(self, nimi):
-        rivi = re.compile(rb"\n([0-9A-Fa-f]{2}):([0-9A-Fa-f]{4}) " + re.escape(nimi.encode()) + rb"\r?\n")
+        haku = b" " + nimi.replace(".", "_").encode()
+        rivi = re.compile(rb"\n([0-9A-Fa-f]{2}):([0-9A-Fa-f]{4})" + re.escape(haku) + rb"\r?\n")
         for sisalto in self._sisallot:
             loppu = len(sisalto)
-            while (kohta := sisalto.rfind(b" " + nimi.encode(), 0, loppu)) >= 0:
+            while (kohta := sisalto.rfind(haku, 0, loppu)) >= 0:
                 if osuma := rivi.match(sisalto, max(0, kohta - 8)):     # "\n80:8000 nimi"
                     return int(osuma[1] + osuma[2], 16)
                 loppu = kohta

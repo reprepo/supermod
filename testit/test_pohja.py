@@ -108,6 +108,7 @@ class Ajuri(unittest.TestCase):
             kaikki, haku = rakenna.lue_symbolit(polku), Symbolit(polku)
             for nimi in sorted(kaikki)[::max(1, len(kaikki) // 100)]:
                 self.assertEqual(haku[nimi], kaikki[nimi], nimi)
+                self.assertEqual(haku[nimi.replace(".", "_")], kaikki[nimi], nimi)
         self.assertIsNone(haku.get("Olematon_nimi"))
         with self.assertRaises(KeyError):
             haku["Olematon_nimi"]
