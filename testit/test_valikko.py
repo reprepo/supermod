@@ -122,6 +122,9 @@ class Valikko(unittest.TestCase):
 
 
 class Kello(unittest.TestCase):
+    def kellon_paletti(self, peli):
+        return laatat(peli.lue_tavut("HUDTilemap_Row3Minimap", 10))[1] & 0x1C00
+
     def test_kello_kay_vain_luvalla(self):
         peli = boss_rush()
         peli.aja(100)
@@ -149,14 +152,13 @@ class Kello(unittest.TestCase):
         aseta_kello(peli, 2, 34, 0)
         peli.aja(2)
         self.assertEqual([hud(peli, r) for r in (1, 2, 3)], ["BOSS  ", " 3/10 ", " 2:34 "])
-        himmea = laatat(peli.lue_tavut("HUDTilemap_Row3Minimap", 10))[1]
+        self.assertEqual(self.kellon_paletti(peli), 0x1400)
         peli.kirjoita("BR_Pomo", 9)
         aseta_kello(peli, 12, 5, 0)
         peli.kirjoita("BR_KelloKay", 1)
         peli.aja(2)
         self.assertEqual([hud(peli, r) for r in (2, 3)], ["10/10 ", "12:05 "])
-        self.assertEqual(himmea & 0x1C00, 0x1400)
-        self.assertEqual(laatat(peli.lue_tavut("HUDTilemap_Row3Minimap", 10))[1] & 0x1C00, 0x0C00)
+        self.assertEqual(self.kellon_paletti(peli), 0x0C00)
 
     def test_tauko_pysayttaa_kellon(self):
         peli = boss_rush()
@@ -167,6 +169,11 @@ class Kello(unittest.TestCase):
         peli.aja(120)
         self.assertEqual(kello(peli), ennen)
         self.assertEqual(hud(peli, 1), "BOSS  ")
+        self.assertEqual(self.kellon_paletti(peli), 0x1400)
+        peli.paina("start", pohjassa=12)
+        peli.aja_pelitilaan(8)
+        peli.aja(2)
+        self.assertEqual(self.kellon_paletti(peli), 0x0C00)
 
     def test_tavallisen_pelin_kartta_sailyy(self):
         peli = Peli()
@@ -236,6 +243,11 @@ class Tulokset(unittest.TestCase):
         self.assertEqual(bg3(peli, 10).strip("# "), "CLEAR TIME")
         self.assertEqual(bg3(peli, 12).strip("# "), "20:52.68")
         self.assertNotIn("PRESS START", bg3(peli, 17))
+        sarake = bg3(peli, 12).index(".")
+        aseta_kello(peli, 4, 38, 33)
+        peli.aja(4)
+        self.assertEqual(bg3(peli, 12).strip("# "), "4:38.55")
+        self.assertEqual(bg3(peli, 12).index("."), sarake)
         peli.aja(80)
         self.assertEqual(bg3(peli, 17).strip("# "), "PRESS START")
         # Teksti myös näkyy, vaikka hallin oma efekti käyttäisi samaa kerrosta.
@@ -251,6 +263,8 @@ class Tulokset(unittest.TestCase):
         peli.aja(80)
         self.assertEqual(peli.lue("GameState"), 8)
         self.assertEqual(peli.lue("BR_TulosLoppu"), 0)
+        peli.paina("a")
+        self.assertEqual(peli.lue("BR_TulosLoppu"), 0, "A on hyppynappi eikä saa ohittaa tuloksia")
         peli.paina("start")
         peli.aja_pelitilaan(1)
         self.assertEqual(peli.lue("BR_Tila"), 0)

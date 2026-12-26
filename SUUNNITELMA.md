@@ -69,9 +69,9 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 
 - Valikko: OPTION MODE -ruudun rivi BOSS RUSH kirjoittaa `BR_Tila`n. Ruudun avaaminen nollaa sen aina.
 - Kello laskee ruutuja pelin pääsilmukassa, kun `BR_KelloKay` = 1. Se seisoo tauolla ja huoneen vaihtuessa, kuten pelin oma aika.
-- HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä.
+- HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä, myös tauolla.
 - `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
-  tulokset tulevat näkyviin. Start tai A vie alkuruutuun.
+  tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
 - Tulokset piirretään BG3-kerrokselle laattariveille 6–20, sarakkeille 4–27. Sen alla huoneen kuuluu olla tumma.
 
 ### Väliaikaista vaiheissa 2–3

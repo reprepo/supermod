@@ -214,7 +214,10 @@ BR_TaukoRuutu:
     PHK
     PLB
     JSR BR_PiirraKello
-    PLB
+    LDA.L BR_KelloKay
+    BEQ +                                       ; jo himmeä
+    JSR BR_HimmennaKello
++   PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
 
@@ -294,9 +297,13 @@ BR_PiirraKello:
     STA.L !HUD_Kello+8
 
     LDA.L BR_KelloKay
-    BNE .valmis
-    LDX.W #$0008                                ; pysähtynyt kello on himmeä
-  .himmenna:
+    BEQ BR_HimmennaKello
+    RTS
+
+; Himmeä kello ei käy. Muuttaa juuri piirretyn kirkkaan kellon paletin.
+BR_HimmennaKello:
+    LDX.W #$0008
+  .laatta:
     LDA.L !HUD_Kello,X
     CMP.W #!Laatta_Tyhja
     BEQ +
@@ -304,8 +311,7 @@ BR_PiirraKello:
     STA.L !HUD_Kello,X
 +   DEX
     DEX
-    BPL .himmenna
-  .valmis:
+    BPL .laatta
     RTS
 
 ; A = 0-99. Palauttaa kymmenet X:ssä ja ykköset Y:ssä, molemmat kerrottuna kahdella.
@@ -392,7 +398,7 @@ BR_Tulokset:
     BRA .piirra
   .odotaNappia:
     LDA.B DP_Controller1New
-    BIT.W #$1080                                ; Start tai A
+    BIT.W #$1000                                ; vain Start: A on hyppynappi
     BEQ .piirra
     LDA.W #$0001
     STA.L BR_TulosLoppu
@@ -425,7 +431,7 @@ BR_PiirraTulokset:
     DEX
     BPL -
     LDA.L BR_KelloMinuutit
-    JSR BR_Numerot
+    JSR BR_NumerotIlmanNollaa
     STA.L !Tulos_AikaPos
     TYA
     STA.L !Tulos_AikaPos+2
