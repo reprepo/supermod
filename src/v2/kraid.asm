@@ -234,13 +234,12 @@ V2_KR_Tomistys:
     RTS
 
 V2_KR_PudotaKivet:
-    LDY.W #$0000                        ; omia kiviä ilmassa
+    LDY.W #$0000                        ; kaikki ammukset, myös räjähdykset ja pudotetut tavarat
     LDX.W #$0022
 -   LDA.W EnemyProjectile_ID,X
-    CMP.W #V2_Ammus_KraidinKivi
-    BNE +
+    BEQ +
     INY
-+   CMP.W #EnemyProjectile_KraidRockSpit
+    CMP.W #EnemyProjectile_KraidRockSpit
     BNE +
     LDA.W #$8000|!V2_KR_SylkyVahinko
     STA.W EnemyProjectile_Properties,X
@@ -258,7 +257,7 @@ V2_KR_PudotaKivet:
     LDA.L V2_KR_Kivia
     DEC
     STA.L V2_KR_Kivia
-    CPY.W #!V2_KR_KiviaEnintaan
+    CPY.W #!V2_KR_AmmuksiaEnintaan
     BCS .paluu
     LSR                                 ; joka toinen Samuksen kohdalle, muut lähelle
     LDA.W SamusXPosition
@@ -291,6 +290,8 @@ V2_KR_PudotaKivet:
 
 ; Raivo: tasanne murenee, kun Samus seisoo sillä. Yksi kerrallaan.
 V2_KR_Tasanteet:
+    LDA.L V2_Pimea                      ; varoitus ei näkyisi pimeässä
+    BNE .eiPaalla
     LDA.W SamusYPosition
     CLC
     ADC.W SamusYRadius
@@ -334,6 +335,14 @@ V2_KR_Tasanteet:
     BEQ +
     LDA.W #V2_PLM_KraidinOikea
 +   JSL Spawn_PLM_to_CurrentBlockIndex
+    LDA.W SamusXPosition                ; pöly Samuksen jalkojen alta näkyy himmeässäkin huoneessa
+    STA.B DP_Temp12
+    LDA.W #!KR_TasanteenYla+$0C
+    STA.B DP_Temp14
+    LDA.W #$0015
+    STA.B DP_Temp16
+    STZ.B DP_Temp18
+    JSL Create_Sprite_Object
     BRA .eiPaalla
   .paluu:
     RTS

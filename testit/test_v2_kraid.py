@@ -159,6 +159,10 @@ class Taistelu(unittest.TestCase):
         self.assertEqual(tasanne(self.peli), [0x8109] * 3, "kestää ennen raivoa")
         self.raivoon()
         siirra(self.peli, 0x88, 0x100)
+        while self.peli.lue("V2_Pimea"):
+            self.assertEqual(tasanne(self.peli), [0x8109] * 3, "varoitus ei näkyisi pimeässä")
+            self.ruutu()
+        siirra(self.peli, 0x88, 0x100)
         self.kunnes(lambda: tasanne(self.peli)[0] == 0x8180, 200)
         for _ in range(45):
             self.assertTrue(all(lohko & 0x8000 for lohko in tasanne(self.peli)), "varoittaa ennen murenemista")
