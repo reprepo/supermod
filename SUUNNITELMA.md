@@ -105,6 +105,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   myös tallennuspaikasta, jossa on jo peli, eikä tallennus muutu.
 - Kello laskee ruutuja pelin pääsilmukassa, kun `BR_KelloKay` = 1. Se seisoo tauolla ja huoneen vaihtuessa, kuten pelin oma aika.
 - HUDissa pomon numero ja kello ovat pikkukartan paikalla. Pysähtynyt kello on himmeä, myös tauolla.
+  Kellon alle jäävää pikkukarttaa ei piirretä, mikä vähentää hidastelua. Käydyt ruudut merkitään silti kuten pelissä.
 - `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
 - Boss rushissa Start avaa suoraan taukovalikon SAMUS-sivun. Karttaa ei ole, joten L ja R eivät tee mitään ja niiden painikkeet
@@ -171,6 +172,7 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
   Brainin taistelu alkaa kuitenkin aina samalla musiikilla kuin kierroksella, koska peli jumittuisi muuten lasin hajotessa.
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
+  Vaikeutettuna luurangolla ja päällä on kunto, ja se näkyy.
 - **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa, ja vaikeutettuna
   suoraan luurangosta, joka tulee seinän läpi, kun Samus menee vasemmalle. Mother Brainin lasi on rikki,
   zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla. HARDissa kunto putoaa pomon oman
@@ -300,8 +302,11 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   - **Juovan 34 laattaa:** kun ne loppuvat, SNES jättää pois Draygonin ja Samuksen osia eikä johtoa. Siksi lattialla makaava osa on
     lyhyt, ja pienen Draygonin alaosa kootaan ROMin laatoista yhdeksi kuvaksi, joka vie juovalta neljä laattaa eikä yhdeksää.
     Laatat palautetaan pomon kuollessa, koska hautaavat Evirit käyttävät niitä.
-  - **Rajat:** johdon laatat ovat suun vaahdon neljän viimeisen kuvan paikalla, joten vaahto katoaa HARDissa hieman aiemmin. Raivossa
-    peli hidastuu hetkittäin, eniten kun pomo ampuu limaa ja kaikki pienet ovat elossa.
+  - **Rajat:** johdon laatat ovat suun vaahdon neljän viimeisen kuvan paikalla, joten vaahto katoaa HARDissa hieman aiemmin.
+  - **Hidastelu:** ruutu kulkee samaa kevyttä reittiä kuin Golden Torizon huoneessa (`V2_GT_Kehys`), ja hännän ja käsien spritet
+    piirretään nopeammin tai jätetään laskematta, kun ne ovat kuvan ulkopuolella. Lopputulos on sama kuin pelin rutiineilla. Kun
+    Samus ampuu ja kaikki pienet ovat elossa, hitaita ruutuja on raivossa säteellä 14 % (ennen kevennystä 31 %, NORMAL 10 %) ja
+    superohjuksilla 8 % (24 %, NORMAL 3 %). Ennen raivoa niitä on enintään suunnilleen yhtä paljon kuin NORMALissa.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
   ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sade alkaa vain Samuksen ollessa
   alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa
@@ -314,7 +319,7 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen
   kuten NORMALissa. Bomb Torizo ei kiipeä kattoon, eikä sen vatsa tai pää hajoa, koska pomot jakavat samat laatat. Samasta syystä
   Golden Torizo munii vasta jäätyään yksin. Vain toinen hyökkää kerrallaan, ja vahingoittavia ammuksia on enintään neljä, jottei peli
-  hidastu. Koko ruudun kulku on tässä huoneessa oma (`V2_GT_Kehys`): se tekee samat asiat kuin pelin rutiini, mutta ohittaa tyhjät
+  hidastu. Koko ruudun kulku on tässä huoneessa ja HARD-Draygonin huoneessa oma (`V2_GT_Kehys`): se tekee samat asiat kuin pelin rutiini, mutta ohittaa tyhjät
   paikat ja piirtää pomot nopeammin. Muiden huoneiden yhteisiin rutiineihin ei saa lisätä koukkuja, koska tavallinen pelikin on
   hidastumisen rajalla. Testi vertaa koko työmuistia ja spritejä pelin omiin rutiineihin. Hitaita ruutuja on ammuttaessa säteellä
   11 % (NORMAL 18 %), ladatulla säteellä 2 % (7 %), ohjuksilla 4 % (10 %) ja superohjuksilla 2 % (4 %). Jos 128 spritepaikkaa ei riitä,
