@@ -210,7 +210,8 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_8F_2_Alku     = $8FF900
 !ROM_TG_8F_2_Loppu    = $8FFFFF
 ; Jokaisella tekniikalla on 1 kt samassa järjestyksessä kuin TEKNIIKAT tiedostossa tyokalut/tg.py
-!ROM_TG_Tekniikat     = $80CE00
+!ROM_TG_Tekniikat_Alku  = $80CE00
+!ROM_TG_Tekniikat_Loppu = $80FDFF
 ; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF
