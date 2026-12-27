@@ -574,21 +574,32 @@ V2_GT_Raivo:
     RTS
 
 ; Bomb Torizon oma kosketusvahinko olisi tässä vaiheessa kierrosta mitätön, joten se lyö kuten Golden Torizo.
+; Pelin rutiini ei käynnistä kuolinkohtausta, kun Samuksen voltti vie kunnon nollaan. Vaikeutettuna kunto 0 tarkoittaa kuolemaa,
+; joten viimeinen piste jää seuraavalle laukaukselle.
 V2_GT_Kosketus:
-    LDX.W EnemyIndex
-    BEQ .tavallinen
     LDA.L BR_Vaikea
     BEQ .tavallinen
     LDA.W AreaIndex
     BEQ .tavallinen
+    LDX.W EnemyIndex
     LDA.W ContactDamageIndex            ; Samus vahingoittaa pomoa
-    BNE .tavallinen
+    BNE .samusLyo
+    TXA
+    BEQ .tavallinen
     LDA.W #EnemyHeaders_GoldenTorizo
     STA.W Enemy_ID,X
     JSL NormalEnemyTouchAI_NoDeathCheck_External
     LDA.W #EnemyHeaders_BombTorizo
     STA.W Enemy_ID,X
     RTL
+  .samusLyo:
+    LDA.W Enemy_health,X
+    BEQ .tavallinen                     ; kuolee jo
+    JSL NormalEnemyTouchAI_NoDeathCheck_External
+    LDA.W Enemy_health,X
+    BNE +
+    INC.W Enemy_health,X
++   RTL
   .tavallinen:
     JML NormalEnemyTouchAI_NoDeathCheck_External
 
@@ -743,6 +754,7 @@ V2_GT_LaskuriTakaisin:
 ; EnemyGraphicsDrawnHook: molemmat Torizot, jos peli jätti ne piirtämättä. Kuva on sama kuin pelin omasta rutiinista
 ; WriteEnemyOAM_IfNotFrozenOrInvincibleFrame, mutta sivussa olevasta osasta ei tehdä näkymättömiä spritejä. Kutsuja palauttaa pankin.
 V2_GT_Piirra:
+    JSL V2_GT_LaskuriTakaisin           ; jos viimeisen pomon tekoäly jäi ajamatta
     LDA.L V2_GT_OmaPiirto
     BEQ .paluu
     LDA.W #$0000

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from ajuri import Peli, alkuperaiset_symbolit, rakenna, symbolit
-from kierros import DRAYGON, GOLDEN_TORIZO, ammu_kunnes, poistu, siirra
+from kierros import DRAYGON, GOLDEN_TORIZO, ammu_kunnes, aseta_kyvyt, poistu, siirra
 from pudotukset import pudotukset
 from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
@@ -211,6 +211,86 @@ class Ammuslaskuri(Tapaus):
                     self.assertGreater(self.kaytossa, 1)
 
 
+    def test_laskuri_palaa_vaikka_bomb_torizon_tekoaly_jaa_valiin(self):
+        """Grapple-säde vaihtaa pomon tekoälyn yhdeksi ruuduksi pelin jäätymisrutiiniin."""
+        peli = self.peli
+        laukauksia = 0
+        for ruutu in range(300):
+            peli.kirjoita("Energy", 1499)
+            self.kirjoita(BOMB, "Enemy_XPosition", 0x30)        # kaukana ammuksista
+            self.kirjoita(BOMB, "Enemy_AI", 4)
+            peli.aja(1, *(("x",) if ruutu % 10 < 4 else ()))
+            if not peli.lue("NMI_Request", 1):
+                continue
+            tyypit = peli.lue_tavut("SamusProjectile_Types", 10)
+            elossa = sum(any(tyypit[n:n + 2]) for n in range(0, 10, 2))
+            self.assertEqual((peli.lue("V2_GT_Laskuri"), peli.lue("SamusProjectile_ProjectileCounter")), (0, elossa), ruutu)
+            laukauksia = max(laukauksia, elossa)
+        self.assertGreater(laukauksia, 0)
+
+
+def volttaa(peli, kunto):
+    """Samus voltittaa ladatulla säteellä ilman Screw Attackia Golden Torizon läpi, kun pomolla on näin vähän kuntoa. Palauttaa kunnon."""
+    alku = peli.tallenna()
+    for x in range(0x60, 0xC0, 8):
+        peli.lataa(alku)
+        aseta_kyvyt(peli, peli.lue("CollectedItems") & ~0x0008, peli.lue("CollectedBeams"))
+        siirra(peli, x, 0x18B)
+        peli.kirjoita("SelectedHUDItem", 0)
+        if peli.lue(torizo(peli, BOMB, "Enemy_ID")):
+            peli.kirjoita(torizo(peli, BOMB, "Enemy_XPosition"), 0x1C0)
+        for _ in range(150):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 60)
+            peli.aja(1, "x")
+        suunta = "oikea" if peli.lue("Enemy_XPosition") > peli.lue("SamusXPosition") else "vasen"
+        for ruutu in range(200):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0)
+            peli.kirjoita("SamusKnockbackTimer", 0)
+            if ruutu == 25:
+                peli.kirjoita("Enemy_health", kunto)
+            if ruutu > 25:
+                peli.kirjoita("SamusXPosition", peli.lue("Enemy_XPosition"))
+                peli.kirjoita("SamusYPosition", peli.lue("Enemy_YPosition"))
+            volttaa_nyt = peli.lue("ContactDamageIndex") == 4   # osuma nollaa tämän
+            peli.aja(1, "x", suunta, *(("a",) if ruutu > 4 else ()))
+            if volttaa_nyt and ruutu > 25 and peli.lue("Enemy_health") < kunto:
+                return peli.lue("Enemy_health")
+    raise AssertionError("voltti ei osu")
+
+
+class Voltti(Tapaus):
+    """Pelin oma kosketusrutiini vie kunnon nollaan käynnistämättä kuolinkohtausta. Vaikeutettuna kunto 0 tarkoittaa kuolemaa."""
+
+    def test_voltti_ei_vie_viimeista_kuntoa(self):
+        self.assertEqual(volttaa(self.peli, 100), 1)
+        self.peli.aja(3)
+        self.assertEqual(self.peli.lue("V2_Vaihe"), 1, "raivo ei ala, koska molemmat elävät")
+        self.kaada(GOLDEN)
+        self.peli.aja(3)
+        self.assertEqual(self.peli.lue("V2_Vaihe"), 2)
+        self.odota_poistumista(GOLDEN)
+
+    def test_voltti_ei_lopeta_taistelua_bomb_torizon_kuoltua(self):
+        self.kaada(BOMB)
+        self.odota_poistumista(BOMB)
+        self.assertEqual(volttaa(self.peli, 100), 1)
+        self.peli.aja(3)
+        self.assertEqual(self.peli.lue("V2_Vaihe"), 2, "taistelu jatkuu")
+
+    def test_kuoleva_ei_heraa_voltista(self):
+        self.kirjoita(GOLDEN, "Enemy_health", 0)
+        self.kirjoita(GOLDEN, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))
+        kaskylista(self.peli, "InstList_Torizo_DeathSequence_0")
+        for _ in range(60):
+            self.peli.kirjoita("ContactDamageIndex", 4)
+            self.peli.kirjoita("SamusXPosition", self.peli.lue("Enemy_XPosition"))
+            self.kestaen()
+            self.peli.aja(1)
+            self.assertEqual(self.lue(GOLDEN, "Enemy_health"), 0)
+
+
 class Raivo(Tapaus):
     def raivo_alkaa(self, kuolee):
         jaa = 1 - kuolee
@@ -394,6 +474,9 @@ class KevytPiirto(unittest.TestCase):
 
 
 class Tavallinen(unittest.TestCase):
+    def test_ilman_kytkinta_voltti_vie_kunnon_nollaan_kuten_ennenkin(self):
+        self.assertEqual(volttaa(taisteluun(0), 100), 0)
+
     def test_ilman_kytkinta_pomo_on_alkuperainen(self):
         peli = taisteluun(0)
         self.assertEqual(peli.lue("Enemy_health"), 13500)
