@@ -8,6 +8,7 @@ from tgapu import (ASETUKSET, HIDASTUS, LISTA, NAPIT, RIVI_TG, aja_malli, harjoi
                    odota_lista)
 
 WJ1, WJ2 = 0, 1
+SB2 = 36                                                # Spring Ball -hyppy, helppo
 
 
 def pelaa_maaliin(peli):
@@ -209,6 +210,53 @@ class Tauko(unittest.TestCase):
         peli.aja_pelitilaan(8)
         peli.aja(40)
         self.assertEqual((peli.lue("TG_Siirto"), peli.lue("TG_Huone")), (0, WJ1))
+
+
+class MalliTauolta(unittest.TestCase):
+    """X tauolla käynnistää mallin. Spring Ballin malli käy itsekin tauolla ja jatkuu, kun kuva himmenee ja kirkastuu."""
+
+    def maaliin(self, huone, omat_napit=False, hidastus=False):
+        peli = harjoitus(huone)
+        if omat_napit:
+            hyppy, juoksu = peli.lue("JumpBinding"), peli.lue("DashBinding")
+            peli.kirjoita("JumpBinding", juoksu)
+            peli.kirjoita("DashBinding", hyppy)
+        peli.kirjoita("TG_Hidastus", int(hidastus))
+        Tauko.tauolle(self, peli)
+        peli.paina("x")
+        peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 900)
+        self.assertEqual(peli.lue("SamusXPosition"), 40)
+        peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 3, 2000)
+        self.assertEqual(peli.lue("TG_Maalissa"), 1)
+
+    def test_vanha_nauha(self):
+        self.maaliin(WJ2)
+
+    def test_vanha_nauha_omilla_napeilla(self):
+        self.maaliin(WJ2, omat_napit=True)
+
+    def test_spring_ball(self):
+        self.maaliin(SB2)
+
+    def test_spring_ball_omilla_napeilla(self):
+        self.maaliin(SB2, omat_napit=True)
+
+    def test_spring_ball_hidastettuna(self):
+        self.maaliin(SB2, hidastus=True)
+
+    def test_nappi_lopettaa_mallin_myos_tauolla(self):
+        peli = harjoitus(SB2)
+        peli.kirjoita("TG_MalliPyynto", 1)
+        for tila in (0xC, 0xF, 0x12):
+            peli.aja_kunnes(lambda: peli.lue("GameState") == tila and peli.lue("TG_Malli") == 2, 1200)
+            ennen = peli.tallenna()
+            with self.subTest(tila=tila):
+                peli.aja(3)
+                peli.paina("b")
+                peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 300)
+                odota_huone(peli)
+                self.assertEqual(peli.lue("SamusXPosition"), 40)
+            peli.lataa(ennen)
 
 
 class Asetukset(unittest.TestCase):

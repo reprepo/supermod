@@ -409,9 +409,9 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 | 1 | Mockball | Pitkä vauhti, yksi rako | Lyhyt vauhti | Kaksi rakoa, laava välissä | Mockball rakoon ja suoraan wall jump -kuiluun |
 | 1 | Shinespark | Suoraan ylös | Sivulle ja vinoon | Lataus ajoissa ahtaaseen aukkoon | Lataus, mockball raosta, shinespark ennen kuin lataus loppuu |
 | 2 | Short charge | Vähän tavallista lyhyempi rata | Puolikas rata | Hyvin lyhyt rata | Short charge, wall jump ja shinespark |
-| 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä piikkien yllä | Yhden seinän nousu ja mockball ylhäällä |
+| 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä laavan yllä | Yhden seinän nousu laavan yltä ja mockball ylhäällä |
 | 2 | Vino bomb jump | Kapean raon yli | Leveän raon yli | Laavan yli tasanteelle | Vino bomb jump, bomb jump ylös ja wall jump |
-| 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Piikkien yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
+| 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Laavan yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
 | 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti piikkien takana | Sininen portti ja heti perään vihreä piikkien takana |
 | 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
 | 3 | Crystal Flash | Huone antaa oikean tilanteen | Lohkoihin kuluu ammuksia, ja loput on säästettävä | Piikeistä yksi osuma, ja täysi energia vie seuraavien yli | Lohkot, osuma piikeistä ja Crystal Flash kapealla pylväällä |
@@ -449,7 +449,9 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
   oikea temppu.
 - **X-Ray climb** (mitattu pelissä): käännöksen ikkuna on viisi ruutua, kaksi ennen X-Rayn irrotusta ja kaksi sen jälkeen. Neljä askelta
   nostaa yhden laatan. Huoneessa on oma ovi, joka sulkeutuu Samuksen päälle, ja seinästä pääsee aina pois kävelemällä.
-- **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
+- **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei laske omiksi varusteiksi. Start painetaan heti
+  hypyn alussa ja palloksi mennään kuvan himmetessä (31 ruutua), koska hyppy onnistuu vain, jos pallo nousee vielä kuvan palatessa.
+  Ikkuna on enintään 13 ruutua, ja hyppy nousee noin kaksi kertaa niin korkealle kuin tavallinen.
 - **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset vievät noin 150 tavua, ja niillä on oma
   tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei kosketa. Rikkinäinen lohko nollataan.
 - **ROM-tila:** kartat vievät arviolta 24 kt. Vapaana on 17 kt pankissa $CE ja 22 kt pankeissa $DE ja $DF. Huoneiden otsikot

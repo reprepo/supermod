@@ -1,0 +1,81 @@
+# Yhden seinän wall jump, helppo: 15 laatan seinä, kaksi hyppyä.
+merkisto _koulu.txt
+koko 2 2
+laatasto A
+alku 2 27
+lahto 5
+ovi oikea 8 0
+maali 23 7 30 11
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B...................KFFFFFFFFlll
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+FFFFFLFFFFFFFFFFFFFFVWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqbb,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,bb,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,b
+,,,pqbb,,,,pq,,,,,,pq,bbb,,pq,,,
+,,,pqbb,,,,pq,,,,,,pq,bbb,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,bb,,,pq,,,
+,,,pq,,,,,,pq,bbb,,pq,bb,,,pq,,,
+,,,pq,,,,,,pq,bbb,,pq,,bb,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 23 viiva
+0 18 taso2
+tausta 29 8 viiva

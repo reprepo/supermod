@@ -191,8 +191,12 @@ class Kartat(unittest.TestCase):
         self.assertEqual(nimet, ["aloitus", "halli_1", "halli_2", "halli_3", "halli_4", "kaytava", "tulos"])
 
     def test_tasojen_paalla_mahtuu_seisomaan(self):
-        """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois."""
+        """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois.
+
+        Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä."""
         for kartta in KAIKKI_KARTAT:
+            if kartta.nimi.startswith("vinobomb_"):
+                continue
             leveys, korkeus = kartta.laattoja
             ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]
             kolot = [(x, y) for x in range(leveys) for y in range(2, korkeus - 1)
