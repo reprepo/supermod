@@ -79,8 +79,8 @@ class Lista(unittest.TestCase):
 
     def test_kohdistin_kulkee_palstoja_ja_kytkimia(self):
         peli = pomolista()
-        reitit = (("alas", [1, 2, 3, 4, 11, 12, 13, 14, 0]), ("oikea", [5]), ("alas", [6, 7, 8, 9, 11, 12, 13, 14, 5]),
-                  ("ylos", [14, 13, 12, 11, 9, 8, 7, 6, 5]), ("vasen", [0]), ("ylos", [14]))
+        reitit = (("alas", [1, 2, 3, 4, 10, 11, 12, 13, 14, 0]), ("oikea", [5]), ("alas", [6, 7, 8, 9, 10, 11, 12, 13, 14, 5]),
+                  ("ylos", [14, 13, 12, 11, 10, 9, 8, 7, 6, 5]), ("vasen", [0]), ("ylos", [14]))
         for nappi, kohdat in reitit:
             for kohta in kohdat:
                 peli.paina(nappi)

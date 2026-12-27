@@ -28,6 +28,7 @@ HI_JUMP, SPAZER, VARIA, SPEED, ICE, WAVE, GRAPPLE, SPACE_JUMP, SPRING_BALL, PLAS
 ARVONNAT = {KRAID: (HI_JUMP, SPAZER), CROCOMIRE: (VARIA, SPEED, ICE, WAVE, GRAPPLE),
             GOLDEN_TORIZO: (SPACE_JUMP, SPRING_BALL, PLASMA, SCREW)}
 VALINNAT = (2, 4, 6, 8)                 # BR_Pomo halleissa, joissa on valinta
+VALINNAT_HARD = (1, 2, 4, 5, 6, 7, 8, 9)
 ENERGIA, AMMUKSET, UUSI_KYKY = 1, 2, 3    # BR_Valittu
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
 
@@ -264,6 +265,9 @@ def kaada(peli, numero):
         if numero == DRAYGON:                                       # hyökkää vain huoneen pohjalla olevan kimppuun
             siirra(peli, 0x80, 0x1B0)
         ohjuksilla = numero != GOLDEN_TORIZO                        # se väistää ohjukset
+        if numero == GOLDEN_TORIZO and peli.lue("BR_Vaikea"):       # samassa huoneessa on myös Bomb Torizo, vihollinen 1
+            bombin_kunto = peli.osoite("Enemy_health") + 0x40
+            ammu_kunnes(peli, lambda: peli.lue(bombin_kunto) == 0, vihollinen=1)
         ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > numero, ohjuksilla=ohjuksilla)
 
 

@@ -1,11 +1,11 @@
-"""Hallin valinta joka toisen pomon jälkeen ja puuttuvien kykyjen arvonta."""
+"""Hallin valinta ja puuttuvien kykyjen arvonta."""
 import unittest
 
 from ajuri import Peli
 from huoneapu import JALUSTAT, hyppaa_jalustalle
 from kierros import (AMMUKSET, ARVONNAT, CROCOMIRE, ENERGIA, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, KRAID, KYKY, KYVYT, MOTHER_BRAIN,
-                     PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
-                     aseta_kyvyt, huone, kaada, kulje, merkitse_puuttuviksi, poistu, pomon_aseet, pomon_huone, pomon_kyvyt,
+                     PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VALINNAT_HARD, VARIA,
+                     aloita_kierros, aseta_kyvyt, huone, kaada, kulje, merkitse_puuttuviksi, poistu, pomon_aseet, pomon_huone, pomon_kyvyt,
                      siirra, tila, valitse)
 
 PHANTOON = 4
@@ -130,8 +130,13 @@ class Arvonta(unittest.TestCase):
                     self.assertEqual(peli.lue("BR_Valittu"), 0)
                     tarjotut.add(peli.lue("BR_ValintaKyky"))
                 self.assertEqual(tarjotut, odotetut)
-        for pomo in set(range(1, 10)) - set(VALINNAT):
-            self.assertEqual(ovella.halliin(pomo, perille=False).lue("BR_Valinta"), 0)
+
+    def test_valintahallit_molemmissa_tiloissa(self):
+        ovella = Ovella()
+        for vaikea, odotetut in ((0, VALINNAT), (1, VALINNAT_HARD)):
+            hallit = tuple(pomo for pomo in range(1, 10)
+                           if ovella.halliin(pomo, perille=False, BR_Vaikea=vaikea).lue("BR_Valinta"))
+            self.assertEqual(hallit, odotetut)
 
     def test_etuajassa_saatu_ei_puutu_eika_tule_uudestaan(self):
         ovella = Ovella()
@@ -213,6 +218,144 @@ class Arvonta(unittest.TestCase):
         rivi = slice(0x275 * 2, 0x27E * 2)                     # Hi-Jumpin nimi
         self.assertNotIn(0, sivut[0][rivi][::2], "nimi näkyy, kun kyky on")
         self.assertEqual(sivut[1][rivi], bytes(18), "puuttuvan kyvyn rivi on tyhjä")
+
+
+class VaikeaKierros(unittest.TestCase):
+    """Vaikeutetuilla pomoilla valinta on jokaisessa hallissa paitsi kolmannen pomon jälkeen."""
+
+    def halliin(self, ovella, pomo, otetut=(), **muut):
+        """otetut = jalustalta etuajassa valitut kyvyt."""
+        _, esineet, sateet = POMOT[pomo - 1]
+        lisa_e, lisa_s = sum(KYKY[k][1] for k in otetut), sum(KYKY[k][2] for k in otetut)
+        muisti = {"BR_ValitutEsineet": lisa_e, "BR_ValitutSateet": lisa_s}
+        if lisa_e:
+            muisti |= dict.fromkeys(("CollectedItems", "EquippedItems"), esineet | lisa_e)
+        if lisa_s:
+            korvattu = KYKY[SPAZER][2] if PLASMA in otetut else 0
+            muisti |= dict.fromkeys(("CollectedBeams", "EquippedBeams"), (sateet | lisa_s) & ~korvattu)
+        return ovella.halliin(pomo, BR_Vaikea=1, **(muisti | muut))
+
+    def tarjotut(self, ovella, pomo, otetut=(), puuttuu=()):
+        return {self.halliin(ovella, pomo, otetut, puuttuu=puuttuu, viive=viive, perille=False).lue("BR_ValintaKyky")
+                for viive in range(25)}
+
+    def test_tarjolla_on_puuttuva_tai_etuajassa_tai_ei_mitaan(self):
+        ovella = Ovella()
+        for pomo, otetut, puuttuu, odotetut in (
+                (5, (), (VARIA,), {VARIA}), (5, (), (), set(ETUAJASSA)),
+                (6, (PLASMA,), (), set(ETUAJASSA) - {PLASMA}),      # toinen etuajassa
+                (7, (), (HI_JUMP,), {HI_JUMP} | set(ETUAJASSA)),    # juuri arvottu on heti tarjolla
+                (7, (PLASMA, SCREW), (), {SPACE_JUMP, SPRING_BALL}),
+                (8, (), (), {0}), (9, (), (), {0}), (9, (), (SPAZER,), {0}), (9, (), (SCREW,), {SCREW})):
+            with self.subTest(pomo=pomo, otetut=otetut, puuttuu=puuttuu):
+                self.assertEqual(self.tarjotut(ovella, pomo, otetut, puuttuu), odotetut)
+
+    def test_uudet_hallit_antavat_saman_kuin_muut_ja_ovi_odottaa_valintaa(self):
+        ovella = Ovella()
+        for pomo in (5, 7, 9):
+            with self.subTest(pomo=pomo):
+                peli = self.halliin(ovella, pomo, puuttuu=(HI_JUMP,), lukko=HI_JUMP)
+                self.assertEqual(peli.lue("BR_ValintaKyky"), HI_JUMP)
+                peli.kirjoita("BR_ViestiNahty", pomo + 1)
+                for nimi, arvo in (("Energy", 100), ("Missiles", 100), ("SuperMissiles", 10)):
+                    peli.kirjoita(nimi, arvo)
+                odotettu, alku = tila(peli), peli.tallenna()
+                siirra(peli, 0x1C0, 0x8B, askel=8)
+                self.assertFalse(kulje(peli, "oikea", 300))
+                for mita, muutos in ((ENERGIA, {"Energy": 850}), (AMMUKSET, {"Missiles": 150, "SuperMissiles": 35}),
+                                     (UUSI_KYKY, {})):
+                    peli.lataa(alku)
+                    hyppaa_jalustalle(peli, mita)
+                    peli.aja(13)
+                    if mita == UUSI_KYKY:
+                        peli.aja(60)
+                        peli.paina("a")
+                        peli.aja(60)
+                    self.assertEqual(tila(peli), odotettu | muutos)
+                    self.assertEqual(HI_JUMP in puuttuvat(peli), mita != UUSI_KYKY)
+                self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
+                self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava") if pomo == 9 else pomon_huone(peli, pomo))
+
+    def test_ensimmaisen_pomon_jalkeen_saa_taydennyksen_tai_kyvyn_etuajassa(self):
+        ovella = Ovella()
+        self.assertEqual(self.tarjotut(ovella, 1), {HI_JUMP, SPAZER})
+        for kyky, mita, muutos in ((HI_JUMP, ENERGIA, {"Energy": 850}), (HI_JUMP, AMMUKSET, {"Missiles": 120}),
+                                   (HI_JUMP, UUSI_KYKY, {}), (SPAZER, UUSI_KYKY, {})):
+            nimi, esine, sade = KYKY[kyky]
+            with self.subTest(mita=mita, kyky=nimi):
+                peli = self.halliin(ovella, 1, lukko=kyky)
+                self.assertEqual((puuttuvat(peli), peli.lue("BR_Valinta"), peli.lue("BR_ValintaKyky")), (set(), 1, kyky))
+                self.assertEqual((peli.lue("SuperMissiles"), peli.lue("MaxSuperMissiles")), (0, 0))
+                peli.kirjoita("BR_ViestiNahty", 2)
+                peli.kirjoita("Energy", 100)
+                peli.kirjoita("Missiles", 20)
+                odotettu, kyvyt, alku = tila(peli) | muutos, pomon_kyvyt(1), peli.tallenna()
+                siirra(peli, 0x1C0, 0x8B, askel=8)
+                self.assertFalse(kulje(peli, "oikea", 300), "ovi odottaa valintaa")
+                peli.lataa(alku)
+                peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
+                hyppaa_jalustalle(peli, mita)
+                peli.aja(13)
+                if mita == UUSI_KYKY:
+                    peli.aja(60)
+                    self.assertEqual(viesti(peli), [nimi])
+                    peli.paina("a")
+                    peli.aja(60)
+                    for muuttuja in KYVYT:
+                        kyvyt[muuttuja] |= esine if muuttuja.endswith("Items") else sade
+                self.assertEqual(tila(peli), odotettu)
+                self.assertEqual(tila(peli, KYVYT), kyvyt)
+                self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
+                self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 1))
+                self.assertEqual(tila(peli, KYVYT), kyvyt)
+
+    def test_etuajassa_otettu_ei_puutu_ja_toinen_on_tarjolla_seuraavassa_hallissa(self):
+        ovella = Ovella()
+        for otetut, odotetut in (((), {HI_JUMP, SPAZER}), ((HI_JUMP,), {SPAZER}), ((SPAZER,), {HI_JUMP})):
+            with self.subTest(otetut=otetut):
+                arvotut = set()
+                for viive in range(30):
+                    peli = self.halliin(ovella, 2, otetut, viive=viive, perille=False)
+                    puuttuu, = puuttuvat(peli)
+                    self.assertEqual(peli.lue("BR_ValintaKyky"), puuttuu)
+                    self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(2, (puuttuu,)), "ottamatta jätetty tulee vuorollaan")
+                    arvotut.add(puuttuu)
+                self.assertEqual(arvotut, odotetut)
+
+    def test_viesti_ei_toista_etuajassa_otettua(self):
+        ovella = Ovella()
+        for otetut, nimet in (((), ["SPAZER", "SUPER MISSILE"]), ((SPAZER,), ["SUPER MISSILE"])):
+            peli = self.halliin(ovella, 2, otetut, lukko=HI_JUMP, BR_ViestiNahty=2)
+            Arvonta.kulje_viestiin(self, peli)
+            self.assertEqual(viesti(peli), nimet)
+
+    def test_taydennysten_maara_jokaisessa_hallissa(self):
+        ovella = Ovella()
+        for pomo in VALINNAT_HARD:
+            alussa = {"Energy": 100, "Missiles": 20}
+            ammukset = {"Missiles": 120}                       # superohjuksia ei vielä ole, tai ne ovat jo täynnä
+            if pomo > 2:
+                alussa["SuperMissiles"] = 0
+                ammukset = {"Missiles": 70, "SuperMissiles": 25}
+            for mita, muutos in ((ENERGIA, {"Energy": 850}), (AMMUKSET, ammukset)):
+                with self.subTest(pomo=pomo, mita=mita):
+                    peli = self.halliin(ovella, pomo)
+                    for nimi, arvo in alussa.items():
+                        peli.kirjoita(nimi, arvo)
+                    odotettu = tila(peli) | muutos
+                    valitse(peli, mita)
+                    self.assertEqual(tila(peli), odotettu)
+
+    def test_kahden_jalustan_hallista_paasee_eteenpain(self):
+        peli = self.halliin(Ovella(), 9)
+        self.assertEqual(peli.lue("BR_ValintaKyky"), 0)
+        peli.kirjoita("BR_ViestiNahty", 10)
+        peli.kirjoita("Energy", 100)
+        hyppaa_jalustalle(peli, ENERGIA)
+        peli.aja(13)
+        self.assertEqual(peli.lue("Energy"), 850)
+        self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
 
 
 class Valinta(unittest.TestCase):

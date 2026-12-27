@@ -1,0 +1,13 @@
+; Vaikeutetut pomot (V2). Ohje: v2/LUEMINUT.md. Säädöt: v2/asetukset.asm.
+incsrc "v2/asetukset.asm"
+incsrc "v2/pohja.asm"
+incsrc "v2/bomb_torizo.asm"
+incsrc "v2/spore_spawn.asm"
+incsrc "v2/kraid.asm"
+incsrc "v2/crocomire.asm"
+incsrc "v2/phantoon.asm"
+incsrc "v2/botwoon.asm"
+incsrc "v2/draygon.asm"
+incsrc "v2/golden_torizo.asm"
+incsrc "v2/ridley.asm"
+incsrc "v2/mother_brain.asm"

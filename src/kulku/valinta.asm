@@ -1,11 +1,11 @@
-; Kyvyt ja hallin valinta. Kyvyt tulevat pomoittain, mutta osa arvotaan puuttuviksi. Joka toisen pomon jälkeen hallissa on
+; Kyvyt ja hallin valinta. Kyvyt tulevat pomoittain, mutta osa arvotaan puuttuviksi. Osassa halleista on (BR_Valintahallit)
 ; kolme jalustaa: energiaa, ammuksia tai yksi puuttuva kyky. Täydennyksen ottaja jää ilman kykyä, ja se voi tulla tarjolle
 ; myöhemmin uudestaan. Kaikki arvottavat pomot ja uloskäynnit onnistuvat ilman näitä kykyjä.
 
 !Valinta_Energiaa      = 1500    ; täyttää tavalliset tankit aina: maksimi on 1499. Varatankit eivät täyty
 !Valinta_Ohjuksia      = 100
 !Valinta_OhjuksiaAlussa = 100    ; ensimmäinen halli, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
-!Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa
+!Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa. HARDissa valinta on jo hallissa 1, ja siihen pätee sama
 !Valinta_Superohjuksia = 50      ; sama kuin maksimi
 
 org BR_PomokorjauksetLoppu
@@ -138,13 +138,24 @@ BR_AnnaAseet:
     RTS
 
 
-; Pomojen 2, 4, 6 ja 8 jälkeen hallissa on valinta. Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on
-; yksi pomojen 8-9 kyvyistä etuajassa.
+; Missä halleissa on valinta, voitettujen pomojen mukaan 0-10: 0 = ei, 1 = aina, 2 = vain vaikeutetuilla pomoilla (HARD).
+BR_Valintahallit:
+    db 0, 2,1,0,1,2, 1,2,1,2,0
+
+; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi kyky etuajassa: Bomb Torizon jälkeen Hi-Jump tai
+; Spazer, muulloin yksi pomojen 8-9 kyvyistä. Jos Samuksella on jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
 BR_TarjoaKyky:
     LDA.L BR_Pomo
+    TAX
+    LDA.L BR_Valintahallit,X
+    AND.W #$00FF
     BEQ .paluu
-    BIT.W #$0001
-    BNE .paluu
+    DEC
+    BEQ .valinta
+    LDA.L BR_Vaikea
+    BEQ .paluu
+  .valinta:
+    JSL GenerateRandomNumber    ; puuttuva arvottiin samalla ruudulla: tarjous ei saa riippua siitä
     LDA.W #$0001
     STA.L BR_Valinta
     LDA.W #!Kykyja
@@ -167,8 +178,12 @@ BR_TarjoaKyky:
     BNE .puuttuvat
     JSR BR_Arvo
     BNE .tarjoa
+    LDX.W #BR_Arvonta1
+    LDA.L BR_Pomo
+    DEC
+    BEQ +
     LDX.W #BR_Arvonta4
-    JSR BR_KeraaEhdokkaat
++   JSR BR_KeraaEhdokkaat
     JSR BR_Arvo
   .tarjoa:
     STA.L BR_ValintaKyky
@@ -305,6 +320,11 @@ BR_Valitse:
     RTL
 
 
+; HARDissa halleja on enemmän, joten niillä on omat määränsä. Ensimmäinen halli on sama kuin NORMALissa.
+!Valinta_HardEnergiaa      = 750
+!Valinta_HardOhjuksia      = 50
+!Valinta_HardSuperohjuksia = 25
+
 ; Joka ruudulla boss rushissa.
 BR_TeeValinta:
     LDA.L BR_Valinta
@@ -345,9 +365,13 @@ BR_TeeValinta:
     RTL
 
   .energia:
-    LDA.W Energy
+    LDX.W #!Valinta_Energiaa
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #!Valinta_HardEnergiaa
++   TXA
     CLC
-    ADC.W #!Valinta_Energiaa
+    ADC.W Energy
     CMP.W MaxEnergy
     BCC +
     LDA.W MaxEnergy
@@ -356,9 +380,14 @@ BR_TeeValinta:
 
   .ammukset:
     LDX.W #!Valinta_Ohjuksia
-    LDA.L BR_Pomo
-    CMP.W #!Valinta_EkaHalli
-    BNE +
+    LDY.W #!Valinta_Superohjuksia
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #!Valinta_HardOhjuksia
+    LDY.W #!Valinta_HardSuperohjuksia
++   LDA.L BR_Pomo
+    CMP.W #!Valinta_EkaHalli+1
+    BCS +
     LDX.W #!Valinta_OhjuksiaAlussa
 +   TXA
     CLC
@@ -367,9 +396,9 @@ BR_TeeValinta:
     BCC +
     LDA.W MaxMissiles
 +   STA.W Missiles
-    LDA.W SuperMissiles
+    TYA
     CLC
-    ADC.W #!Valinta_Superohjuksia
+    ADC.W SuperMissiles
     CMP.W MaxSuperMissiles
     BCC +
     LDA.W MaxSuperMissiles

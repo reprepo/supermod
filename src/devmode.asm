@@ -13,6 +13,7 @@
 !Dev_VoitonViive = 150          ; ruutuja voitosta kuvan pimenemiseen
 !Dev_OviX        = $0027        ; tähän Samus päätyy vasemman reunan ovesta
 !Dev_Crocomire   = 3            ; BR_Pomo
+!Dev_GoldenTorizo = 7
 !Dev_MotherBrain = 9
 !Dev_MotherBraininMusiikki = $0024 ; sama kuin kierroksella: Ridleyn musiikki jää ladatuksi
 !Dev_MBLasi      = $0024        ; tapahtumat 2 ja 5: Mother Brainin lasi on rikki ja zebetiitit tuhottu
@@ -208,28 +209,55 @@ warnpc !ROM_Dev_82_Loppu+1
 org !ROM_Dev_B8_Alku
 
 ; === Liitoskohta vaikeutetuille pomoille ====================================
-; Mainissa on vain tavalliset pomot. V2 muuttaa vain tätä lohkoa eikä muuta tästä tiedostosta.
+; V2 muuttaa vain tätä lohkoa eikä muuta tästä tiedostosta.
 
 ; 1 = listassa on rivi DIFFICULTY NORMAL/HARD. Valinta on muuttujassa Dev_Vaikea.
 Dev_NaytaVaikeus:
-    dw 0
+    dw 1
 
-; Kutsutaan ennen taistelun lataamista. Tässä V2 kopioi Dev_Vaikean muuttujaan BR_Vaikea.
+; Kutsutaan ennen taistelun lataamista.
 Dev_OtaVaikeus:
+    LDA.L Dev_Vaikea
+    STA.L BR_Vaikea
     RTS
 
 ; START IN RAGE: kutsutaan kerran, taistelun ensimmäisellä ruudulla. X = BR_Pomo * 2. Pomo, jolla ei ole kuntoa, siirtyy tässä
 ; suoraan raivovaihettaan vastaavaan kohtaan.
 Dev_RaivoAlku:
-    CPX.W #!Dev_Crocomire*2
+    CPX.W #!Dev_GoldenTorizo*2
+    BNE +++
+    LDA.L BR_Vaikea
+    BEQ +
+    JSL V2_GT_SuoraanRaivoon            ; vaikeutettu raivo alkaa, kun toinen Torizo on kuollut
+    RTS
++++ CPX.W #!Dev_Crocomire*2
     BNE +
-    LDA.W #!Dev_CrocoRaivoX
+    LDA.L BR_Vaikea
+    BEQ ++
+    JSL V2_CR_SuoraanLuurankoon         ; vaikeutetun pomon raivoa vastaa luuranko
+    RTS
+++  LDA.W #!Dev_CrocoRaivoX
     STA.W Enemy_XPosition
 +   RTS
 
 ; X = BR_Pomo * 2. Palauttaa A = suurin kunto, joka pomolla saa raivovaiheesta aloitettaessa olla, 0 = kuntoa ei vielä rajoiteta.
 ; Kutsutaan taistelun jokaisella ruudulla. Ei koske Crocomirea eikä Mother Brainia.
+; Vaikeutettu pomo aloittaa raivon itse, kun kunto on alle sen rajan. Sen on ensin herättävä (V2_Vaihe 1).
 Dev_RaivoRaja:
+    LDA.L BR_Vaikea
+    BEQ .tavallinen
+    LDA.L V2_RaivoRajat,X
+    BEQ .tavallinen                     ; pomoa ei ole vielä vaikeutettu
+    LDA.L V2_Vaihe
+    CMP.W #$0001
+    BNE .eiVielaTaiJo
+    LDA.L V2_RaivoRajat,X
+    DEC
+    RTS
+  .eiVielaTaiJo:
+    LDA.W #$0000
+    RTS
+  .tavallinen:
     LDA.L Dev_RaivoRajat,X
     RTS
 
@@ -839,10 +867,20 @@ Dev_Raivoon:
     RTS
   .motherBrain:                                 ; kunto on päällä, joka on toinen vihollinen
     LDA.L MotherBrainBody_form
+    CMP.W #$0002
+    BNE +
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #9*2
+    JSR Dev_RaivoRaja                           ; HARDissa toisen vaiheen raivo alkaa omasta rajastaan, ja vain kerran
+    CMP.W #$0000
+    BEQ .paluu
+    BRA ++
++   LDA.L MotherBrainBody_form
     ASL
     TAX
     LDA.L Dev_MBRajat,X
-    CMP.W Enemy_health+$40
+++  CMP.W Enemy_health+$40
     BCS .paluu
     STA.W Enemy_health+$40
     RTS
@@ -916,7 +954,13 @@ Dev_PomonKunto:
     BEQ .crocomire
     CMP.W #RoomHeader_MotherBrain
     BEQ .motherBrain
-    LDA.W Enemy_health
+    CMP.W #RoomHeader_GoldenTorizo
+    BNE +
+    LDA.L BR_Vaikea
+    BEQ +
+    JSL V2_GT_NaytettavaKunto           ; vaikeutettuna huoneessa on kaksi pomoa
+    RTS
++   LDA.W Enemy_health
     RTS
   .motherBrain:
     LDA.W Enemy_health+$40

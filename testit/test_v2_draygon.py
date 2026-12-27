@@ -1,0 +1,748 @@
+"""Vaikeutettu Draygon: sähköjohto, pimeä alkutanssi ja raivon neljä pientä Draygonia."""
+import unittest
+
+from ajuri import rakenna
+from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
+from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+
+VASEN_TYKKI = 0x8804                    # rikkoutumislippu
+LATTIA = 0x1D0
+PALOJA = 36
+GRAPPLE = 4
+SAMUKSEN_PALETTI = 4
+TUMMA = 501                               # johdon tummien värien summa
+
+
+def funktio(peli):
+    return peli.lue("DraygonBody_function")
+
+
+def riko(peli, lippu):
+    """Kuin superohjus olisi osunut tykkiin."""
+    plm = next(i for i in range(0, 0x50, 2)
+               if peli.lue(peli.osoite("PLM_IDs") + i) and peli.lue(peli.osoite("PLM_Vars") + i) == lippu)
+    peli.kirjoita(peli.osoite("PLM_Timers") + plm, 0x0200)
+
+
+def rikki(peli, lippu):
+    return peli.lue(0x7E0000 + lippu)
+
+
+def pienet(peli):
+    """Elossa olevien pienten Draygonien vihollispaikat."""
+    return [n for n in range(32) if peli.lue(peli.osoite("Enemy_ID") + 0x40 * n) == osoite(peli, "V2_DR_Pieni")]
+
+
+def pienen(peli, numero, kentta):
+    return peli.lue(peli.osoite("Enemy_" + kentta) + 0x40 * numero)
+
+
+def johdon_spritet(peli):
+    """Johdon ja pistokkeen spritet: (x, y). Mikään muu ei käytä spritejen palettia 3."""
+    oam, yla = peli.lue_tavut("OAMLow", 512), peli.lue_tavut("OAMHigh", 32)
+    tulos = []
+    for n in range(128):
+        x, y, _, ominaisuudet = oam[4 * n:4 * n + 4]
+        if y < 0xE0 and ominaisuudet >> 1 & 7 == 3:
+            tulos.append((x - 256 * (yla[n // 4] >> 2 * (n % 4) & 1), y))
+    return tulos
+
+
+def puuttuvat_laatat(peli):
+    """Laatat, jotka jäävät piirtämättä, kun juovalla on yli 32 spriteä tai 34 laattaa: {paletti: laattoja}. SNES hylkää laattojen
+    loppuessa OAMin ensimmäiset spritet, siis juuri Draygonin ja Samuksen osia eikä viimeisenä piirrettyä johtoa."""
+    oam, yla = peli.lue_tavut("OAMLow", 512), peli.lue_tavut("OAMHigh", 32)
+    juovat = [[] for _ in range(256)]
+    for n in range(128):
+        x, y, _, ominaisuudet = oam[4 * n:4 * n + 4]
+        bitit = yla[n // 4] >> 2 * (n % 4)
+        x, koko = x - 256 * (bitit & 1), 16 if bitit & 2 else 8
+        laattoja = sum(x + siirto > -8 for siirto in range(0, koko, 8) if x + siirto < 256)
+        if laattoja:
+            for juova in range(y, y + koko):
+                juovat[juova & 255].append((ominaisuudet >> 1 & 7, laattoja))
+    puuttuu = {}
+    for juova in juovat[32:224]:
+        tilaa = 34
+        for paletti, laattoja in juova[32:]:
+            puuttuu[paletti] = puuttuu.get(paletti, 0) + laattoja
+        for paletti, laattoja in reversed(juova[:32]):
+            if laattoja > tilaa:
+                puuttuu[paletti] = puuttuu.get(paletti, 0) + laattoja - tilaa
+            tilaa = max(0, tilaa - laattoja)
+    return puuttuu
+
+
+def johdon_kirkkaus(peli):
+    varit = peli.lue_tavut("Palettes_SpriteP3", 32)
+    return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for i in range(2, 32, 2) for siirto in (0, 5, 10))
+
+
+class Alku(unittest.TestCase):
+    vaikea = 1
+
+    def setUp(self):
+        self.peli = pomohuoneeseen(DRAYGON, self.vaikea)
+
+    def ruutu(self):
+        """Yksi ruutu niin, ettei Samus kuole eikä lennä osumista."""
+        self.peli.kirjoita("Energy", 1499)
+        self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
+        self.peli.aja(1)
+
+    def kunnes(self, ehto, enintaan):
+        for _ in range(enintaan):
+            self.ruutu()
+            if ehto():
+                return
+        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
+
+    def kunnes_funktio(self, nimi, enintaan):
+        self.kunnes(lambda: funktio(self.peli) == osoite(self.peli, nimi), enintaan)
+
+    def taisteluun(self):
+        """Alkutanssin loppuun."""
+        self.kunnes_funktio("Function_DraygonBody_FightIntro_Dance", 400)
+        self.peli.kirjoita("DraygonBody_functionTimer", 0x4CE)
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 10)
+
+
+    def otteeseen(self, suunta=0, x=0x78, y=0x107):
+        """Draygon nappaa Samuksen annetussa kohdassa. Suunta: 0 = katsoo vasemmalle, 1 = oikealle."""
+        peli = self.peli
+        nimi = "Right" if suunta else "Left"
+        peli.kirjoita("DraygonBody_facingDirection", suunta)
+        peli.kirjoita("Enemy_instList", osoite(peli, f"InstList_DraygonBody_Facing{nimi}_Reset"))
+        peli.kirjoita("Enemy_instTimer", 1)
+        peli.kirjoita("DraygonBody_function", osoite(peli, "Function_DraygonBody_ChaseSamus"))
+        for _ in range(60):
+            peli.kirjoita("XSpeedDivisor", 3)                   # limaa niskassa
+            peli.kirjoita("Enemy_XPosition", x)
+            peli.kirjoita("Enemy_YPosition", y)
+            peli.kirjoita("SamusXPosition", x - 8 + 16 * suunta)
+            peli.kirjoita("SamusYPosition", y)
+            self.ruutu()
+            if funktio(peli) == osoite(peli, "Function_DraygonBody_GrabbedSamus_MovingToTargetPosition"):
+                peli.kirjoita("XSpeedDivisor", 0)
+                return
+        self.fail("Draygon ei napannut Samusta")
+
+    def sahkoiskuun(self):
+        """Samus on otteessa ja kiinni Grapplella rikotussa vasemmassa tykissä."""
+        peli = self.peli
+        riko(peli, VASEN_TYKKI)
+        self.kunnes(lambda: rikki(peli, VASEN_TYKKI), 30)
+        self.otteeseen()
+        peli.kirjoita("SelectedHUDItem", GRAPPLE)
+        for _ in range(3):
+            self.ruutu()
+        for _ in range(60):
+            peli.kirjoita("Enemy_XPosition", 0x78)
+            peli.kirjoita("Enemy_YPosition", 0x107)
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.aja(1, "x")
+            if peli.lue("GrappleBeam_Function") == osoite(peli, "GrappleBeamFunction_Connected_LockedInPlace"):
+                return
+        self.fail("Grapple ei tarttunut tykkiin")
+
+
+class KytkinPoisPaalta(Alku):
+    vaikea = 0
+
+    def test_taistelussa_ei_ole_mitaan_uutta(self):
+        peli = self.peli
+        self.assertEqual(peli.lue("Enemy_health"), 6000)
+        self.taisteluun()
+        self.assertEqual(peli.lue("DraygonBody_swoopYAcceleration"), 0x18)
+        peli.kirjoita("Enemy_health", 2000)
+        for _ in range(600):
+            energia = peli.lue("Energy")
+            peli.aja(1)
+            self.assertIn(energia - peli.lue("Energy"), (0, 32, 40), "alkuperäinen vahinko on 32 tai 40")
+            self.assertFalse(pienet(peli))
+            self.assertFalse(johdon_spritet(peli))
+        self.assertEqual(peli.lue_tavut("V2_Pimea", 0x0E), bytes(0x0E))
+
+    def test_grapple_tykkiin_vahingoittaa_draygonia(self):
+        peli = self.peli
+        self.taisteluun()
+        self.sahkoiskuun()
+        kunto, energia = peli.lue("Enemy_health"), peli.lue("Energy")
+        peli.aja(100, "x")
+        self.assertGreater(kunto - peli.lue("Enemy_health"), 2000)
+        self.assertAlmostEqual(energia - peli.lue("Energy"), 25, delta=2)
+
+
+class Tanssi(Alku):
+    def test_huone_on_mustana_nelja_sekuntia_ja_sitten_himmea(self):
+        peli = self.peli
+        taistelun_valo = taustan_kirkkaus(peli)
+        self.kunnes(lambda: peli.lue("V2_Pimea"), 150)
+        musta, ruutuja = taustan_kirkkaus(peli), 0
+        while taustan_kirkkaus(peli) == musta:
+            self.ruutu()
+            ruutuja += 1
+            self.assertLessEqual(ruutuja, 240)
+        self.assertEqual(ruutuja, 240)
+        himmea = taustan_kirkkaus(peli)
+        self.assertLess(musta, himmea)
+        self.assertLess(himmea, taistelun_valo)
+        self.kunnes_funktio("Function_DraygonBody_FightIntro_Dance", 400)
+        for _ in range(60):
+            self.ruutu()
+            self.assertEqual(taustan_kirkkaus(peli), himmea, "valo ei muutu tanssin aikana")
+        self.taisteluun()
+        self.ruutu()
+        self.assertEqual(taustan_kirkkaus(peli), taistelun_valo)
+        peli.kirjoita("Enemy_health", 2900)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
+        self.assertEqual(taustan_kirkkaus(peli), himmea, "tanssin valo on sama kuin raivon")
+
+    def test_tykit_eivat_ammu_kun_huone_on_musta(self):
+        peli = self.peli
+        self.kunnes(lambda: peli.lue("V2_Pimea"), 150)
+        ennen, ruutuja = len(ammukset(peli, "EnemyProjectile_DraygonWallTurret")), 0
+        while peli.lue("V2_Pimea"):
+            self.ruutu()
+            ruutuja += 1
+            nyt = len(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
+            self.assertLessEqual(nyt, ennen, "uusia laukauksia ei tule")
+            ennen = nyt
+        self.assertGreater(ruutuja, 200)
+
+    def test_alkutanssi_on_pimea_ja_hiljainen(self):
+        peli = self.peli
+        self.assertEqual(peli.lue("Enemy_health"), 6000)
+        valoisa = taustan_kirkkaus(peli)
+        self.kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 150)
+        pimea = taustan_kirkkaus(peli)
+        self.assertLess(pimea, valoisa / 2)
+        self.taisteluun()
+        self.ruutu()
+        self.assertGreater(taustan_kirkkaus(peli), pimea)
+        self.assertEqual(peli.lue("DraygonBody_swoopYAcceleration"), 0x18, "liikkeet ovat kuten tavallisena")
+        self.kunnes(lambda: peli.lue("MusicTrackIndex") == 5, 60)
+
+
+class Taistelu(Alku):
+    def setUp(self):
+        super().setUp()
+        self.taisteluun()
+        siirra(self.peli, 0x100, 0x1BB)
+
+
+class Johto(Taistelu):
+    def tarkista_johto(self):
+        """Johto on yhtenäinen Draygonin takapuolesta lattiaan. Palauttaa, montako palaa roikkuu."""
+        peli = self.peli
+        riippuvia = peli.lue("V2_DR_Riippuvia") // 2
+        self.assertLess(riippuvia, PALOJA, "johto ylettyy lattiaan")
+        x = [peli.lue(peli.osoite("V2_DR_SpriteX") + 2 * n) for n in range(riippuvia + 1)]
+        y = [peli.lue(peli.osoite("V2_DR_SpriteY") + 2 * n) for n in range(riippuvia + 1)]
+        for a in range(riippuvia):
+            self.assertLessEqual(max(abs(x[a + 1] - x[a]), abs(y[a + 1] - y[a])), 17, "palat ovat kiinni toisissaan")
+        return riippuvia
+
+    def test_johto_ylettyy_aina_lattiaan_ja_on_tumma(self):
+        peli = self.peli
+        riippuvia, naky = set(), 0
+        for _ in range(1500):
+            self.ruutu()
+            if 0 <= etumerkilla(peli.lue("Enemy_XPosition")) < 0x200:
+                riippuvia.add(self.tarkista_johto())
+                naky += bool(johdon_spritet(peli))
+            self.assertEqual(peli.lue("V2_DR_Sahko"), 0)
+        self.assertGreater(naky, 300)
+        self.assertGreater(max(riippuvia) - min(riippuvia), 5, "osa johdosta makaa lattialla, kun Draygon on matalalla")
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+
+    def test_piirretyssa_johdossa_ei_ole_aukkoja(self):
+        """Mittaa piirretyistä spriteistä, myös mutkasta nopeassa liikkeessä. Vinossa palojen väliin jää rako, kun matkojen summa on
+        yli 26. Johto saa katketa vain kuvan reunaan: silloin jokainen näkyvä osa ylettyy sivureunaan tai alareunaan."""
+        aukkoja = nakyvia = 0
+        for _ in range(1800):
+            self.ruutu()
+            osat, irti = [], set(johdon_spritet(self.peli))
+            if len(irti) < 5:
+                continue
+            nakyvia += 1
+            while irti:
+                pino = [irti.pop()]
+                osat.append(list(pino))
+                while pino:
+                    x, y = pino.pop()
+                    vieressa = {s for s in irti if abs(s[0] - x) + abs(s[1] - y) <= 26}
+                    irti -= vieressa
+                    pino += vieressa
+                    osat[-1] += vieressa
+            reunassa = [any(x <= 7 or x >= 233 or y >= 202 for x, y in osa) for osa in osat]
+            aukkoja += len(osat) > 1 and not all(reunassa)
+        self.assertGreater(nakyvia, 500)
+        self.assertLessEqual(aukkoja, 4, "rako saa näkyä vain yksittäisissä ruuduissa")
+
+    def test_vasemman_reunan_takaa_ei_vilahda_palaa_oikeaan_reunaan(self):
+        peli = self.peli
+        reunassa = 0
+        for n in range(900):                                    # johto heiluu nopeasti vasemman reunan molemmin puolin
+            vaihe = n % 60
+            peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") - 0x40 + 2 * min(vaihe, 60 - vaihe) & 0xFFFF)
+            peli.kirjoita("Enemy_YPosition", 0x130)
+            self.ruutu()
+            x = [x for x, _ in johdon_spritet(peli)]
+            reunassa += any(-16 < a < 0 for a in x)
+            self.assertFalse([a for a in x if a >= 224], n)
+        self.assertGreater(reunassa, 100)
+
+    def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
+        peli = self.peli
+        alku = peli.tallenna()
+        for suunta, puoli in ((0, 1), (1, -1)):
+            peli.lataa(alku)
+            self.otteeseen(suunta, 0x100, 0x140)
+            for _ in range(4):
+                self.ruutu()
+            juuri = peli.lue("V2_DR_SpriteX") - 0x100 + 8 - peli.lue("Enemy_XPosition")
+            self.assertAlmostEqual(juuri, puoli * 0x26, delta=10)
+
+    def test_laatat_palaavat_tauon_jalkeen(self):
+        peli = self.peli
+        self.kunnes(lambda: len(johdon_spritet(peli)) > 6, 600)
+        alue = lambda: peli.vram()[2 * 0x7E80:2 * 0x7F00]
+        laatat = alue()
+        self.assertEqual(laatat[:32], self.rom_laatta())
+        peli.aja(1, "start")
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(0x08)
+        for _ in range(8):
+            self.ruutu()
+        self.assertEqual(alue(), laatat)
+
+    def rom_laatta(self):
+        paikka = self.peli.osoite("V2_DR_Laatat")
+        alku = (paikka >> 16 & 0x7F) * 0x8000 + (paikka & 0x7FFF)
+        return rakenna.ROM.read_bytes()[alku:alku + 32]
+
+
+class Sahko(Taistelu):
+    def irti(self):
+        return self.peli.lue("MovementType", 1) != 0x1A
+
+    def test_draygon_paastaa_irti_eika_ota_vahinkoa(self):
+        peli = self.peli
+        self.sahkoiskuun()
+        kunto, energia, valot, ruutuja = peli.lue("Enemy_health"), peli.lue("Energy"), set(), 0
+        while not self.irti() and ruutuja < 200:
+            peli.aja(1, "x")
+            ruutuja += 1
+            if 3 < peli.lue("V2_DR_Sahko"):
+                valot.add(johdon_kirkkaus(peli))
+            self.assertEqual(peli.lue("Enemy_health"), kunto)
+            self.assertEqual(peli.lue("Enemy_flashTimer"), 0, "Draygon ei välähdä kuin osumasta")
+        self.assertAlmostEqual(ruutuja, 30, delta=4)
+        self.assertAlmostEqual(energia - peli.lue("Energy"), 45, delta=2)
+        self.assertGreater(min(valot), 1.5 * TUMMA)
+        self.assertGreater(len(valot), 1, "valo vilkkuu")
+        self.assertEqual(peli.lue("GrappleConnectedFlags"), 0)
+        energia = peli.lue("Energy")
+        peli.aja(12, "x")                                       # nappi jää pohjaan, mutta isku ei jatku
+        self.assertEqual(peli.lue("Energy"), energia)
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA, "johto on taas tumma")
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 600)
+
+    def test_irtoaa_huoneen_joka_laidalla_ja_samus_tottelee(self):
+        peli = self.peli
+        for lippu in (0x8802, 0x8804, 0x8806, 0x8808):
+            riko(peli, lippu)
+        for _ in range(40):
+            self.ruutu()
+        alku, tarttui = peli.tallenna(), 0
+        for suunta, x, y, napit in ((0, 0x58, 0x100, ()), (0, 0x58, 0xA0, ()), (1, 0x1A8, 0x140, ()), (1, 0x1A8, 0xE0, ()),
+                                    (0, 0x70, 0x120, ()), (1, 0x190, 0x160, ()), (0, 0x70, 0x100, ("l",)), (1, 0x190, 0x140, ("r",)),
+                                    (0, 0x70, 0x140, ("r",)), (1, 0x190, 0x120, ("l",))):
+            for dy in (0, 0x10, -0x10):
+                peli.lataa(alku)
+                self.otteeseen(suunta, x, y + dy)
+                peli.kirjoita("SelectedHUDItem", GRAPPLE)
+                for _ in range(3):
+                    self.ruutu()
+                for _ in range(24):
+                    peli.kirjoita("Enemy_XPosition", x)
+                    peli.kirjoita("Enemy_YPosition", y + dy)
+                    peli.kirjoita("Energy", 1499)
+                    peli.aja(1, "x", *napit)
+                    if peli.lue("V2_DR_Sahko"):
+                        break
+                else:
+                    continue
+                tarttui += 1
+                for _ in range(34):
+                    peli.aja(1, "x", *napit)
+                self.assertTrue(self.irti())
+                for _ in range(120):
+                    self.ruutu()
+                self.assertEqual(peli.lue("GrappleBeam_Function"), osoite(peli, "GrappleBeamFunction_Inactive"))
+                self.assertTrue(0x15 <= peli.lue("SamusXPosition") <= 0x1EB and 0x40 < peli.lue("SamusYPosition") <= 0x1C0)
+                liike = 0
+                for nappi in ("vasen", "oikea"):
+                    ennen = peli.lue("SamusXPosition")
+                    for _ in range(30):
+                        peli.kirjoita("SamusInvincibilityTimer", 0x60)
+                        peli.aja(1, nappi)
+                    liike = max(liike, abs(peli.lue("SamusXPosition") - ennen))
+                self.assertGreater(liike, 10)
+        self.assertGreater(tarttui, 5)
+
+    def test_samus_paastaa_itse_irti_ennen_draygonia(self):
+        peli = self.peli
+        self.sahkoiskuun()
+        peli.aja(8, "x")
+        self.kunnes(lambda: not peli.lue("V2_DR_Sahko"), 10)
+        for _ in range(8):
+            self.ruutu()
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+        self.assertFalse(self.irti(), "ote jatkuu")
+        self.kunnes(self.irti, 2000)
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
+
+    def test_rimpuilu_irti_kesken_sahkoiskun(self):
+        peli = self.peli
+        self.sahkoiskuun()
+        peli.kirjoita("DraygonEscapeButtonCounter", 60 - 4)      # raja on 60
+        for n in range(12):
+            peli.aja(1, "x", "ylos" if n & 1 else "alas")
+        self.assertTrue(self.irti())
+        self.assertEqual((peli.lue("V2_DR_Sahko"), peli.lue("GrappleConnectedFlags")), (0, 0))
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
+
+    def test_samus_voi_kuolla_sahkoiskuun(self):
+        peli = self.peli
+        self.sahkoiskuun()
+        alku = peli.tallenna()
+        kuolemia = 0
+        for energia in (10, 38, 40, 41, 42, 43, 44, 45, 46):    # myös juuri irtoamishetkellä
+            peli.lataa(alku)
+            peli.kirjoita("Energy", energia)
+            peli.kirjoita("ReserveEnergy", 0)
+            for _ in range(50):
+                peli.aja(1, "x")
+            if peli.lue("Energy") == 0:
+                kuolemia += 1
+                peli.aja_kunnes(lambda: peli.lue("GameState") == 0x1A, 1200)
+            else:
+                self.assertTrue(self.irti())
+        self.assertGreaterEqual(kuolemia, 5)
+
+    def test_raivossa(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        self.sahkoiskuun()
+        kunto = peli.lue("Enemy_health")
+        for _ in range(70):                                     # raivossa peli hidastuu: 30 ruutua kestää 38-57
+            peli.kirjoita("Energy", 1499)
+            peli.aja(1, "x")
+            if self.irti():
+                break
+        self.assertTrue(self.irti())
+        self.assertEqual((peli.lue("Enemy_health"), len(pienet(peli))), (kunto, 4))
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 600)
+
+
+class Tauko(Taistelu):
+    def tauolla(self, *napit):
+        """Käy tauolla ja palaa. Napit pysyvät koko ajan pohjassa."""
+        peli = self.peli
+        peli.aja(1, "start", *napit)
+        for tila, painettu, ruutuja in ((0x0F, (), 30), (0x08, ("start",), 20)):
+            for _ in range(300):
+                if peli.lue("GameState") == tila:
+                    break
+                peli.aja(1, *painettu, *napit)
+            self.assertEqual(peli.lue("GameState"), tila)
+            for _ in range(ruutuja):
+                peli.aja(1, *napit)
+
+    def test_sahkoiskun_aikana(self):
+        peli = self.peli
+        self.sahkoiskuun()
+        alku = peli.tallenna()
+        for ruutuja in (0, 8, 20):                              # kuva himmenee noin 24 ruutua, ja isku jatkuu sen ajan
+            peli.lataa(alku)
+            peli.aja(1 + ruutuja, "x")
+            energia = peli.lue("Energy") + peli.lue("V2_DR_Sahko") * 3 // 2
+            self.tauolla("x")
+            self.assertEqual(peli.lue("Enemy_health"), 6000)
+            for _ in range(40):
+                peli.aja(1, "x")
+            self.assertAlmostEqual(energia - peli.lue("Energy"), 45, delta=3)
+            self.assertNotEqual(peli.lue("MovementType", 1), 0x1A, "Draygon päästi irti")
+            self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+            self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
+
+    def test_raivossa(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        for _ in range(40):
+            self.ruutu()
+        varit = peli.lue_tavut("Palettes_BG12P3", 0x40), peli.lue_tavut("Palettes_SpriteP7", 0x20)
+        self.tauolla()
+        self.assertEqual((peli.lue_tavut("Palettes_BG12P3", 0x40), peli.lue_tavut("Palettes_SpriteP7", 0x20)), varit)
+        self.assertEqual(len(pienet(peli)), 4)
+        self.assertEqual(peli.lue("V2_ValoTaso"), 1)
+        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > DRAYGON, ohjuksilla=False)
+
+    def test_mustassa_huoneessa(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: peli.lue("V2_Pimea"), 10)
+        self.tauolla()
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
+        self.assertEqual(len(pienet(peli)), 4)
+
+
+class RaivonApu(Taistelu):
+    def raivoon(self):
+        self.peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: self.peli.lue("V2_Vaihe") == 2, 5)
+
+
+class Raivo(RaivonApu):
+    def test_raivo_alkaa_puolesta_kunnosta(self):
+        self.peli.kirjoita("Enemy_health", 3000)
+        for _ in range(5):
+            self.ruutu()
+        self.assertEqual(self.peli.lue("V2_Vaihe"), 1)
+        self.assertFalse(pienet(self.peli))
+        self.raivoon()
+        self.assertEqual(len(pienet(self.peli)), 4)
+
+    def test_kaksi_syoksyy_varoituksen_jalkeen_ja_kaksi_ampuu(self):
+        peli = self.peli
+        self.raivoon()
+        syoksyt, laukaukset, varoitus, musta = set(), 0, {}, 0
+        for _ in range(800):
+            ennen = {n: pienen(peli, n, "var0") for n in pienet(peli)}
+            ammuksia = len(ammukset(peli, "V2_DR_PienenAmmus"))
+            self.ruutu()
+            pimea = peli.lue("V2_Pimea")
+            musta += pimea > 0
+            for n in pienet(peli):
+                tila, tyyppi = pienen(peli, n, "var0"), pienen(peli, n, "init0")
+                if pimea:
+                    self.assertEqual(tila, 0, "mustassa huoneessa ei hyökätä")
+                if tila == 2:
+                    varoitus[n] = varoitus.get(n, 0) + 1
+                if tila == 4 and ennen[n] == 2:
+                    self.assertGreaterEqual(varoitus.pop(n), 38)
+                    self.assertLess(tyyppi, 2)
+                    syoksyt.add(tyyppi)
+                    dx = peli.lue("SamusXPosition") - pienen(peli, n, "XPosition")
+                    self.assertGreaterEqual(dx * etumerkilla(pienen(peli, n, "var2")), 0, "syöksyy Samusta kohti")
+            laukaukset += max(0, len(ammukset(peli, "V2_DR_PienenAmmus")) - ammuksia)
+            self.assertLessEqual(len(pienet(peli)), 4)
+        self.assertGreater(musta, 100)
+        self.assertEqual(syoksyt, {0, 1})
+        self.assertGreaterEqual(laukaukset, 3)
+
+    def test_pienen_ammus_nakyy(self):
+        peli = self.peli
+        self.raivoon()
+        kuvassa = 0
+        for _ in range(1500):
+            self.ruutu()
+            oam = peli.lue_tavut("OAMLow", 512)
+            kuvat = [(oam[n], oam[n + 1]) for n in range(0, 512, 4) if oam[n + 1] < 0xE0 and oam[n + 2] == 0xDE]
+            for n in ammukset(peli, "V2_DR_PienenAmmus"):
+                x = ammus(peli, n, "XPositions") - peli.lue("Layer1XPosition") - 8
+                y = ammus(peli, n, "YPositions") - peli.lue("Layer1YPosition") - 8
+                if 0 <= x < 240 and 32 <= y < 208:
+                    kuvassa += 1
+                    self.assertTrue(any(abs(x - a) <= 8 and abs(y - b) <= 8 for a, b in kuvat), (x, y, kuvat))
+        self.assertGreater(kuvassa, 30)
+
+    def test_pienet_voi_tuhota_eika_uusia_tule(self):
+        peli = self.peli
+        self.raivoon()
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        siirra(peli, 0x100, 0x1BB)
+        ajassa = 0
+        while pienet(peli) and ajassa < 6000:                   # lataamaton säde riittää
+            n = pienet(peli)[0]
+            for kentta, arvo in (("XPosition", 0x130), ("YPosition", 0x1B4)):
+                peli.kirjoita(peli.osoite("Enemy_" + kentta) + 0x40 * n, arvo)
+            peli.kirjoita("Enemy_health", 2900)
+            peli.kirjoita("SamusXPosition", 0xE0)
+            peli.kirjoita("SamusYPosition", 0x1BB)
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.aja(1, *(("oikea", "x") if ajassa % 12 < 4 else ("oikea",)))
+            ajassa += 1
+        self.assertFalse(pienet(peli))
+        for _ in range(400):
+            self.ruutu()
+            self.assertFalse(pienet(peli))
+        self.assertEqual(peli.lue("V2_Vaihe"), 2)
+
+    def test_pienet_katoavat_kun_draygon_kuolee(self):
+        peli = self.peli
+        self.raivoon()
+        self.kunnes(lambda: ammukset(peli, "V2_DR_PienenAmmus"), 900)
+        self.assertEqual(len(pienet(peli)), 4)
+        ammu_kunnes(peli, lambda: peli.lue("V2_Vaihe") == 3, ohjuksilla=False)
+        self.kunnes(lambda: not pienet(peli), 5)
+        self.assertFalse(ammukset(peli, "V2_DR_PienenAmmus"))
+        self.kunnes(lambda: peli.lue("BR_Pomo") > DRAYGON, 2500)
+        siirra(peli, 0x80, 0x1B0)
+        self.assertTrue(poistu(peli, DRAYGON))
+
+    def test_spritet_riittavat(self):
+        peli = self.peli
+        self.raivoon()
+        eniten = 0
+        for _ in range(1200):
+            self.ruutu()
+            oam = peli.lue_tavut("OAMLow", 512)
+            eniten = max(eniten, sum(oam[n + 1] < 0xE0 for n in range(0, 512, 4)))
+        self.assertEqual(len(pienet(peli)), 4)
+        self.assertLess(eniten, 124)
+
+
+class Juovat(RaivonApu):
+    """SNES piirtää juovalle enintään 34 laattaa."""
+    def taisteluun(self):
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2200)     # kesken jäänyt tanssi jättäisi Evirit kuvaan
+
+    def ylityksia(self, ruutuja, kunto):
+        """Samus juoksee edestakaisin, hyppii ja ampuu. Palauttaa ruudut, joista puuttuu jotain, ja ne, joista puuttuu Samusta."""
+        peli = self.peli
+        yli = samusta = 0
+        for n in range(ruutuja):
+            napit = ["oikea" if n // 130 % 2 else "vasen"]
+            napit += ["a"] if n % 70 < 30 else []
+            napit += ["x"] if n % 10 < 4 else []
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.kirjoita("Enemy_health", kunto)
+            for pieni in pienet(peli):
+                peli.kirjoita(peli.osoite("Enemy_health") + 0x40 * pieni, 300)
+            peli.aja(1, *napit)
+            puuttuu = puuttuvat_laatat(peli)
+            yli += bool(puuttuu)
+            samusta += SAMUKSEN_PALETTI in puuttuu
+        return yli, samusta
+
+    def test_johto_ei_tayta_juovia(self):
+        yli, samusta = self.ylityksia(2400, 5900)
+        self.assertLessEqual(yli, 12)
+        self.assertEqual(samusta, 0)
+
+    def test_draygon_matalalla_ja_johto_suorana(self):
+        """Pahin tilanne: johto makaa samoilla juovilla kuin Draygonin alaosa ja Samus."""
+        peli = self.peli
+        for suunta in (1, -1):
+            for x in range(0x100 - suunta * 0xC0, 0x100 + suunta * 0xC0, suunta * 3):
+                siirra(peli, x - suunta * 0x30, 0x1BB)
+                peli.kirjoita("Enemy_XPosition", x)
+                peli.kirjoita("Enemy_YPosition", 0x198)
+                self.ruutu()
+                self.assertFalse(puuttuvat_laatat(peli), (suunta, x))
+
+    def test_raivossa(self):
+        self.raivoon()
+        self.kunnes(lambda: not self.peli.lue("V2_Pimea"), 200)
+        yli, samusta = self.ylityksia(2400, 2900)
+        self.assertEqual(len(pienet(self.peli)), 4)
+        self.assertLessEqual(yli, 288)
+        self.assertLessEqual(samusta, 12)
+
+
+class PienenLaatat(RaivonApu):
+    def alaosa(self):
+        """Laatat $D4-$DB ja $E4-$EB."""
+        vram = self.peli.vram()
+        return vram[0xC000 + 0xD4 * 32:0xC000 + 0xDC * 32] + vram[0xC000 + 0xE4 * 32:0xC000 + 0xEC * 32]
+
+    def koottu(self):
+        paikka = self.peli.osoite("V2_DR_Koottu")
+        return [self.peli.lue_tavut(paikka + asento, 512) for asento in (0, 512)]
+
+    def test_pyrsto_huiskii_ja_laatat_palaavat(self):
+        peli = self.peli
+        evir = self.alaosa()
+        asennot = self.koottu()
+        self.assertNotEqual(*asennot)
+        self.raivoon()
+        nahdyt = set()
+        for _ in range(40):
+            self.ruutu()
+            nahdyt.add(asennot.index(self.alaosa()))
+        self.assertEqual(nahdyt, {0, 1})
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        peli.aja(1, "start")                                    # tauko lataa huoneen laatat takaisin
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(0x08)
+        for _ in range(4):
+            self.ruutu()
+        self.assertIn(self.alaosa(), asennot)
+        siirra(peli, 0x100, 0x1BB)
+        ammu_kunnes(peli, lambda: peli.lue("V2_Vaihe") == 3, ohjuksilla=False)
+        for _ in range(40):
+            self.ruutu()
+            self.assertLessEqual(len(pienet(peli)), 4)
+        self.assertEqual(self.alaosa(), evir, "Evirit hautaavat Draygonin omilla laatoillaan")
+
+
+class Laatat(unittest.TestCase):
+    def test_latautuvat_ruutulaskurista_riippumatta(self):
+        """Laskuri on huoneen ensimmäisellä ruudulla välillä 0-15 kerran noin 4000 tulosta."""
+        alkutila = aloita_kierros(DRAYGON).tallenna()
+        kuvat = []
+        for laskuri in (0x4000, 0xFF20, 0xFF24, 0xFF28, 0xFF2C):
+            peli = aloita_kierros(DRAYGON)
+            peli.lataa(alkutila)
+            peli.kirjoita("BR_Vaikea", 1)
+            peli.kirjoita("NMI_FrameCounter", laskuri)
+            self.assertTrue(kulje(peli, "oikea"))
+            peli.aja(8)
+            kuvat.append(peli.vram()[2 * 0x7E80:2 * 0x7F00])
+        self.assertTrue(any(kuvat[0]))
+        self.assertEqual(kuvat, kuvat[:1] * 5)
+
+
+class Voitto(Alku):
+    def voita_sateella(self, sateet):
+        """Ilman ohjuksia, power bombeja ja Grapplea."""
+        peli = self.peli
+        self.taisteluun()
+        siirra(peli, 0x80, 0x1B0)
+        for nimi in ("Missiles", "SuperMissiles", "PowerBombs"):
+            peli.kirjoita(nimi, 0)
+        for nimi in ("EquippedBeams", "CollectedBeams"):
+            peli.kirjoita(nimi, sateet)
+        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > DRAYGON, ohjuksilla=False)
+        self.assertEqual(peli.lue("Missiles"), 0)
+        self.assertEqual(peli.lue("V2_Vaihe"), 3)
+        self.assertEqual(peli.lue("V2_ValoTaso"), 0)
+        self.assertFalse(pienet(peli))
+        peli.kirjoita("Energy", 1499)
+        self.assertTrue(poistu(peli, DRAYGON))
+        self.assertEqual(peli.lue("XSpeedDivisor"), 0)
+
+    def test_voittaa_sateella_ja_huoneesta_paasee(self):
+        self.voita_sateella(self.peli.lue("EquippedBeams"))
+
+    def test_voittaa_pelkalla_charge_sateella(self):
+        self.voita_sateella(0x1000)
+
+
+if __name__ == "__main__":
+    unittest.main()
