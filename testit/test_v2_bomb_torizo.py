@@ -80,6 +80,19 @@ class Kytkin(unittest.TestCase):
     def test_kaksi_vaihtoa_palauttaa_tavallisen(self):
         self.assertEqual(self.valitse("alas", "oikea", "vasen"), (1, 0))
 
+    def test_valinta_palaa_tavalliseen_kun_valikko_avataan_uudestaan(self):
+        peli = Peli()
+        peli.asetusvalikkoon()
+        peli.aja(8)
+        peli.paina("alas")
+        peli.paina("oikea")
+        self.assertEqual(peli.lue("V2_Valinta"), 1)
+        peli.paina("b")
+        peli.aja_pelitilaan(4)
+        peli.aja(60)
+        peli.asetusvalikkoon()
+        self.assertEqual(peli.lue("V2_Valinta"), 0)
+
     def test_kytkin_ei_toimi_muilla_riveilla(self):
         self.assertEqual(self.valitse("oikea", "alas"), (1, 0))
 

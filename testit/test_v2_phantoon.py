@@ -186,6 +186,19 @@ class Taistelu(unittest.TestCase):
         self.assertGreaterEqual(aaltoja, 6)
 
 
+    def test_raivossa_viisi_aaltoa(self):
+        peli = taistelussa(1)
+        peli.kirjoita("Enemy_health", RAIVORAJA - 100)
+        katoa(peli, "HidingBeforeFigure8_Hiding")
+        odota(peli, "Enraged_Rage")
+        laskuri = set()
+        while peli.lue("Phantoon_function") == toiminto(peli, "Enraged_Rage"):
+            peli.kirjoita("Energy", 1499)
+            laskuri.add(peli.lue("Phantoon_rageRoundCounter"))
+            peli.aja(1)
+        self.assertEqual(len(laskuri) - 1, 5, laskuri)
+
+
 class Voitto(unittest.TestCase):
     def test_kuolema_palauttaa_valon_eika_pudota_mitaan_ja_ovi_aukeaa(self):
         peli = pomohuoneeseen(PHANTOON, 1)
