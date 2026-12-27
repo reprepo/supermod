@@ -9,6 +9,7 @@
 
 ; --- Johto ---
 !DR_Paloja = 36                         ; johdossa on 16 pikselin paloja niin paljon, että se ylettyy lattiaan Draygonin ylimmästäkin kohdasta
+!DR_Lattialla = 4                       ; näin monta palaa makaa lattialla, muu johto on Draygonin sisällä: juovalle mahtuu 34 laattaa
 !DR_JohtoX = $0026                      ; johdon juuri Draygonin keskeltä: vaakaan taaksepäin ja alas
 !DR_JohtoY = $0032
 !DR_LattiaY = $01CC                     ; lattialla makaavan johdon keskikohta
@@ -25,10 +26,13 @@
 
 ; Vihollispaikkojen 8-31 lisämuisti: Draygonin huoneessa on enintään kahdeksan vihollista
 V2_DR_Kulma      = $7E7A00              ; palojen kulmat, 1/256 kulmayksikköä. $4000 = suoraan alas, suurempi = oikealle
-V2_DR_PalaX      = $7E7A48              ; lattialla olevien palojen kaukaiset päät. Pala jää paikalleen, kunnes johto vetää sitä
-V2_DR_SpriteX    = $7E7A90              ; valmiiksi laskettu kuva: paikat huoneessa
+V2_DR_PalaX      = $7E7A48              ; lattialla olevien palojen kaukaiset päät: ensin vinon palan, sitten makaavien. Pala jää
+                                        ; paikalleen, kunnes johto vetää sitä
+V2_DR_MaaX       = $7E7A58              ; makaavien palojen valmiiksi laskettu kuva samoilla paikoilla kuin V2_DR_PalaX:ssä
+V2_DR_MaaKuva    = $7E7A68
+V2_DR_SpriteX    = $7E7A90              ; riippuvien palojen ja vinon palan valmiiksi laskettu kuva: paikat huoneessa
 V2_DR_SpriteY    = $7E7AD8
-V2_DR_SpriteKuva = $7E7B20              ; 0 = ei piirretä
+V2_DR_SpriteKuva = $7E7B20
 V2_DR_EdellinenX = $7E7B68              ; Draygonin paikka edellisellä ruudulla
 V2_DR_Sahko      = $7E7B6A              ; ruutuja, jotka sähkö on kulkenut johdossa. 0 = johto on tumma
 V2_DR_Laskuri    = $7E7B6C              ; NMI_FrameCounter edellisellä ruudulla
@@ -413,7 +417,8 @@ V2_DR_Johto:
     RTL
 
 ; Johto on ketju paloja. Riippuvat palat kääntyvät kukin edellisen mukana pienellä viiveellä, joten liike kulkee johtoa pitkin kuin
-; aalto. Kun johto ylettyy lattiaan, loput palat makaavat siinä, ja kukin liikkuu vasta, kun edellinen vetää sitä.
+; aalto. Lattiaan osuva pala on vinossa, ja sen perässä laahaa neljä makaavaa palaa: kukin liikkuu vasta, kun
+; edellinen vetää sitä. Loput johdosta eivät näy: ne tulevat ulos, kun Draygon nousee.
 !DR_KetjuX = DP_Temp12                  ; 1/16 pikseliä
 !DR_KetjuY = DP_Temp14
 !DR_JuuriX = DP_Temp18
@@ -520,11 +525,8 @@ V2_DR_LaskeRiippuvat:
     CLC
     ADC.W #$0008
     STA.B !DR_AlkuX
-    LDA.L V2_DR_PalaX+2,X
-    CPX.W #(!DR_Paloja*2)-2
-    BNE +
-    LDA.L V2_DR_PalaX,X
-+   CMP.B !DR_AlkuX
+    LDA.L V2_DR_PalaX+2
+    CMP.B !DR_AlkuX
     BCS +
     LDA.B !DR_Kuva
     ORA.W #!DR_X
@@ -538,7 +540,7 @@ V2_DR_LaskeRiippuvat:
     LDA.B !DR_AlkuX
     CLC
     ADC.B !DR_Apu
-    STA.L V2_DR_PalaX,X
+    STA.L V2_DR_PalaX
     CLC
     ADC.B !DR_AlkuX
     LSR
@@ -609,47 +611,33 @@ V2_DR_LaskeMuut:
     CPX.B !DR_Raja
     BNE -
 
-    CPX.W #!DR_Paloja*2                 ; X = ensimmäinen kokonaan lattialla oleva pala
-    BCC +
-    RTS
-+    LDA.L V2_DR_PalaX-2,X
+    LDA.L V2_DR_Riippuvia
+    CMP.W #!DR_Paloja*2
+    BEQ .paluu                          ; johto ei osu lattiaan
+    LDA.L V2_DR_PalaX
     STA.B !DR_AlkuX
     LDA.W #$7FFF
     STA.B !DR_Viimeinen
-    LDA.W #$0003
-    STA.B !DR_Pakko                     ; juuri laskeutuneiden palojen kuva lasketaan aina
+    LDX.W #$0002
   .pala:
-    LDA.W #!DR_LL|(!DR_Pala0+6)
-    STA.B !DR_Kuva
+    LDY.W #!DR_LL|(!DR_Pala0+6)
     LDA.L V2_DR_PalaX,X
     SEC
     SBC.B !DR_AlkuX
-    BMI .vasemmalla
-    CMP.W #$0011
-    BCC .paikallaan
-    LDA.W #$0010
-    BRA .vedetty
-  .vasemmalla:
+    BPL +
     LDY.W #!DR_LL|(!DR_Pala0+6)|!DR_X
-    STY.B !DR_Kuva
     CMP.W #-$0010
-    BCS .paikallaan
+    BCS ++
     LDA.W #-$0010
-  .vedetty:
+    BRA ++
++   CMP.W #$0011
+    BCC ++
+    LDA.W #$0010
+++  STY.B !DR_Kuva
     CLC
     ADC.B !DR_AlkuX
     STA.L V2_DR_PalaX,X
-    LDY.W #$0002                        ; myös seuraavan palan kuva muuttuu
-    CPY.B !DR_Pakko
-    BCC +
-    STY.B !DR_Pakko
-    BRA +
-  .paikallaan:
-    DEC.B !DR_Pakko                     ; edellinen pala ei liikkunut eikä tämä: loputkin ovat paikallaan
-    BMI .paluu
-    CLC
-    ADC.B !DR_AlkuX
-+   TAY
+    TAY
     CLC
     ADC.B !DR_AlkuX
     STA.B !DR_Apu
@@ -661,22 +649,20 @@ V2_DR_LaskeMuut:
     CMP.W #$0009
     BCS +
     LDA.W #$0000                        ; kasassa olevista paloista piirretään vain ne, jotka näkyvät erikseen
-    STA.L V2_DR_SpriteKuva,X
+    STA.L V2_DR_MaaKuva,X
     BRA .seuraava
 +   LDA.B !DR_Kuva
-    STA.L V2_DR_SpriteKuva,X
+    STA.L V2_DR_MaaKuva,X
     LDA.B !DR_Apu
     STA.B !DR_Viimeinen
     LSR
     SEC
     SBC.W #$0008
-    STA.L V2_DR_SpriteX,X
-    LDA.W #!DR_LattiaY+!DR_Siirto-8
-    STA.L V2_DR_SpriteY,X
+    STA.L V2_DR_MaaX,X
   .seuraava:
     INX
     INX
-    CPX.W #!DR_Paloja*2
+    CPX.W #(!DR_Lattialla+1)*2
     BNE .pala
   .paluu:
     RTS
@@ -731,10 +717,7 @@ V2_DR_PiirraJohto:
     LDA.W V2_DR_Vuoro
     BNE ++
     JSR .tayte
-++  LDX.B !DR_Raja
-    CPX.W #!DR_Paloja*2
-    BEQ +
-    PHY
+++  PHY
     JSR .lattialla
     PLX
     LDA.W V2_DR_Vuoro
@@ -758,9 +741,9 @@ V2_DR_PiirraJohto:
     LDY.W #.alas
     BRA ++
 +   LDY.W #.oikealle
-    LDA.L V2_DR_PalaX+(!DR_Paloja*2)-2
+    LDA.L V2_DR_PalaX+(!DR_Lattialla*2)
     STA.B !DR_JuuriX
-    CMP.L V2_DR_PalaX+(!DR_Paloja*2)-4
+    CMP.L V2_DR_PalaX+(!DR_Lattialla*2)-2
     BCS +
     LDY.W #.vasemmalle
 +   LDA.W #!DR_LattiaY+!DR_Siirto
@@ -894,7 +877,7 @@ V2_DR_PiirraJohto:
     CLC
     RTS
 
-; Kokonaan lattialla olevat palat X:stä johdon loppuun.
+; Kokonaan lattialla olevat palat.
   .lattialla:
     LDA.W #!DR_LattiaY+!DR_Siirto-8
     SEC
@@ -903,20 +886,14 @@ V2_DR_PiirraJohto:
     BCS .valmis
     XBA
     STA.B !DR_Apu
-    LDA.W #!DR_Paloja*2
-    STA.B !DR_Raja
-    CPY.W #!DR_Tilaa
-    BCC .lattiapala
-    PEI.B (!DR_Apu)
-    JSR .mahtuvat
-    PLA
-    BCC .valmis
-    STA.B !DR_Apu
+    LDX.W #$0002
   .lattiapala:
-    LDA.W V2_DR_SpriteKuva,X
+    CPY.W #$01FC
+    BCS .valmis
+    LDA.W V2_DR_MaaKuva,X
     BEQ .seuraavaLattialla
     STA.W OAMLow+2,Y
-    LDA.W V2_DR_SpriteX,X
+    LDA.W V2_DR_MaaX,X
     SEC
     SBC.B !DR_KameraX
     CMP.W #$0100
@@ -927,7 +904,7 @@ V2_DR_PiirraJohto:
   .seuraavaLattialla:
     INX
     INX
-    CPX.B !DR_Raja
+    CPX.W #(!DR_Lattialla+1)*2
     BNE .lattiapala
     RTS
   .lattiaReunassa:
