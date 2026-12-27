@@ -9,6 +9,7 @@ maali 13 8 14 11
 plm TG_PLM_Este 11 8 0
 plm TG_PLM_Taulu 3 7 1
 plm TG_PLM_Taulu 9 7 2
+ovi vasen 8 1
 
 [kartta]
 BBBBBBBBBBBBBBBB

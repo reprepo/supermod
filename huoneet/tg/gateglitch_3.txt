@@ -8,6 +8,7 @@ lahto 9
 maali 1 8 2 11
 plm PLMEntries_downwardsClosedGate 4 7 0x8000
 plm PLMEntries_downwardsGateShotblock 4 7 8
+ovi oikea 8 1
 
 [kartta]
 BBBBBBBBBBBBBBBB

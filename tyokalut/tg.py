@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import huoneet
-from huoneet import Karttavirhe, RUUTU
+from huoneet import Karttavirhe, RUUTU, TYYPIT
 from huoneet_pakkaus import pakkaa
 
 REPO = Path(__file__).resolve().parent.parent
@@ -26,6 +26,9 @@ TEKNIIKAN_TILA = 0x400
 ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
+SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
+KUVASSA = 56, 203              # seisovan Samuksen korkeus kuvassa: HUDin alla ja kuvan sisällä
+PALUUJAKSO = 4                  # paluureitin laattoja yhdessä PLM:ssä: lyhyet listat ovat huoneille yhteisiä
 # Huoneen omat varusteet tekniikan varusteiden sijaan: asetus "esineet"
 ESINEET = {"varia": 0x0001, "springball": 0x0002, "morph": 0x0004, "screw": 0x0008, "gravity": 0x0020, "hijump": 0x0100,
            "space": 0x0200, "bombs": 0x1000, "speed": 0x2000, "grapple": 0x4000, "xray": 0x8000}
@@ -80,12 +83,16 @@ class Taso:
         self.kartta = kartta = huoneet.lue_kartta(polku)
         self.alku = self.lahto = self.maali = None
         self.energia, self.plmt, self.esineet = OLETUSENERGIA, [], TEKNIIKAN_ESINEET
+        self.paluut = []                    # (x, y, laatat maaliovesta tultaessa, kartan laatat)
         leveys, korkeus = kartta.laattoja
         for missa, sanat in kartta.lisat:
             if sanat[0] == "esineet":
                 if not set(sanat[1:]) <= set(ESINEET):
                     raise Karttavirhe(f"{missa}: esineet ovat {', '.join(ESINEET)}")
                 self.esineet = sum(ESINEET[s] for s in set(sanat[1:]))
+                continue
+            if sanat[0] == "paluu":
+                self._lue_paluu(missa, sanat[1:])
                 continue
             try:
                 luvut = [int(s) for s in sanat[1:]] if sanat[0] != "plm" else [int(s, 0) for s in sanat[2:]]
@@ -104,10 +111,15 @@ class Taso:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
         if self.maali is None and not self.nimi.endswith("_1"):
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
-        if self.maali and not kartta.ovien_paikat:
-            raise Karttavirhe(f"{polku.name}: ovi seuraavalle tasolle puuttuu")
-        for puoli, ylin in kartta.ovien_paikat:
+        ovet = [SEURAAVA] if self.nimi.endswith("_1") else [SEURAAVA, EDELLINEN]
+        if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
+            raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")
+        for puoli, ylin, numero in kartta.ovien_paikat:
             vieressa = leveys - 3 if puoli == "oikea" else 2     # luukku on reunan vieressä
+            if ylin + 4 >= korkeus or kartta.etuala[ylin + 4][vieressa][0] >> 12 != TYYPIT["kiintea"]:
+                raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä ei ole lattiaa")
+            if numero == SEURAAVA:
+                self.ovi = vieressa, ylin + 4, 2 if puoli == "oikea" else 1
             if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
         x, y = self.alku
@@ -118,9 +130,31 @@ class Taso:
             if kiintea != (rivi == y):
                 raise Karttavirhe(f"{polku.name}: alkupaikassa ei ole lattiaa tai Samus ei mahdu siihen")
 
-    def otsikko(self):
+    def _lue_paluu(self, missa, sanat):
+        """paluu X0 Y0 X1 Y1 merkki: nämä laatat ovat toisin, kun Samus tuli maaliovesta. kivi = sama kuva, mutta kiinteä."""
+        kartta = self.kartta
+        leveys, korkeus = kartta.laattoja
+        if len(sanat) != 5 or not all(s.isdigit() for s in sanat[:4]) or not (sanat[4] == "kivi" or sanat[4] in kartta.merkit):
+            raise Karttavirhe(f"{missa}: odotettiin 'paluu X0 Y0 X1 Y1 merkki' tai merkin sijaan 'kivi'")
+        x0, y0, x1, y1 = map(int, sanat[:4])
+        if not (x0 <= x1 < leveys and y0 <= y1 < korkeus):
+            raise Karttavirhe(f"{missa}: alue on huoneen ulkopuolella")
+
+        def uusi(x, y):
+            if sanat[4] == "kivi":
+                return kartta.etuala[y][x][0] & 0x0FFF | TYYPIT["kiintea"] << 12
+            return huoneet._vuoro(kartta.merkit[sanat[4]], x, y)[0]
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1, PALUUJAKSO):
+                sarakkeet = range(x, min(x + PALUUJAKSO, x1 + 1))
+                self.paluut.append((x, y, tuple(uusi(s, y) for s in sarakkeet), tuple(kartta.etuala[y][s][0] for s in sarakkeet)))
+
+    def otsikko(self, paluulistat):
+        """paluulistat: (uudet, omat laatat) -> piirtolistan nimi. Täydentyy."""
         k = self.kartta
-        plmt = [f"    dw {nimi} : db {x}, {y} : dw {arvo}" for nimi, x, y, arvo in self.plmt]
+        paluut = [("TG_PLM_Paluu", x, y, paluulistat.setdefault((uudet, omat), f"TGP_Paluu_{len(paluulistat)}"))
+                  for x, y, uudet, omat in self.paluut]
+        plmt = [f"    dw {nimi} : db {x}, {y} : dw {arvo}" for nimi, x, y, arvo in self.plmt + paluut]
         return [f"TG_Huone_{self.nimi}:", f"    %TG_HuoneenOtsikko({self.nimi}, {k.leveys}, {k.korkeus}, ${k.laatasto:02X})",
                 f"TG_PLM_{self.nimi}:", *plmt, "    dw $0000"], 11 + 2 + 26 + 6 * len(plmt) + 2
 
@@ -130,8 +164,14 @@ class Taso:
             if self.maali else [0xFFFF, 0xFFFF, 0, 0]
         luvut = [RUUTU * x + 8, RUUTU * y - LATTIASTA, x // RUUTU * 256, (y - 1) // RUUTU * 256, RUUTU * self.lahto, *maali,
                  self.energia, self.esineet]
+        ovi_x, ovi_y, asento = self.ovi
+        samus_y = RUUTU * ovi_y - LATTIASTA
+        kamera_y = (ovi_y - 1) // RUUTU * 256
+        if not KUVASSA[0] <= samus_y - kamera_y <= KUVASSA[1]:      # ovi on kahden ruudun rajalla
+            kamera_y = min(max((samus_y - 128) // RUUTU * RUUTU, 0), (self.kartta.korkeus - 1) * 256)
+        ovi = [RUUTU * ovi_x + 8, samus_y, ovi_x // RUUTU * 256, kamera_y, asento]
         return [f"TG_Tiedot_{self.nimi}:", f"    dw TG_Huone_{self.nimi}, " + ", ".join(map(str, luvut)),
-                f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}"]
+                f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}", "    dw " + ", ".join(map(str, ovi))]
 
 
 def lue_lohkot():
@@ -172,7 +212,7 @@ def kaanna(tulos):
             raise Karttavirhe(f"{polku.name}: tiedostoa src/tg/tekniikat/{osuma[1]}.asm ei ole")
         tasot[polku.stem] = Taso(polku)
 
-    data, otsikot, tiedot = [], [], []
+    data, otsikot, tiedot, paluulistat = [], [], [], {}
     for nimi, taso in tasot.items():
         nauha = MALLIT / f"{nimi}.txt"
         malli = nauha.is_file()
@@ -183,10 +223,15 @@ def kaanna(tulos):
             tavut = nauha_tavuiksi(lue_nauha(nauha))
             (tulos / f"tg_nauha_{nimi}.bin").write_bytes(tavut)
             data.append(([f"TG_Nauha_{nimi}:", f'incbin "tg_nauha_{nimi}.bin" ; {len(tavut)} tavua'], len(tavut)))
-        otsikot.append(taso.otsikko())
+        otsikot.append(taso.otsikko(paluulistat))
         tiedot += taso.tiedot(malli)
     asm += sijoita(data, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_Data")], "kentät ja nauhat")
     asm += sijoita(otsikot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_8F")], "huoneiden otsikot")
+
+    asm += ["org TGP_KoodiLoppu        ; paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
+    for listat, nimi in paluulistat.items():
+        asm += [f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in listat)]
+    asm += ["warnpc !ROM_TG_84_Loppu+1"]
 
     asm += ["org TG_KoodiLoppu", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
     for tekniikka in TEKNIIKAT:

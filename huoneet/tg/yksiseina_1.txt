@@ -4,6 +4,7 @@ koko 2 3
 laatasto A
 alku 2 43
 lahto 5
+ovi vasen 39 0
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

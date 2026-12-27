@@ -1,4 +1,4 @@
-; Training Groundsin omat PLM:t: X-Ray-ovi, este ja maalitaulu.
+; Training Groundsin omat PLM:t: X-Ray-ovi, este, maalitaulu ja paluureitti.
 ;
 ; Tekniikan rutiini ohjaa niitä muuttujilla, ja lähtöviiva palauttaa ne alkutilaan, kun tekniikka nollaa muuttujat.
 
@@ -273,6 +273,40 @@ TGP_Esi_Taulu:
 +   DEY
     DEY
     BPL -
+    RTS
+
+; === Paluureitti: laatat, jotka ovat toisin maalin jälkeen ======
+; PLM:n arvo on kaksi peräkkäistä piirtolistaa (tyokalut/tg.py, asetus "paluu"): laatat TG_Paluulla-arvolla 1 ja 0. Lähtöviiva nollaa
+; muuttujan, ja kartan omat laatat palaavat. BTS ei muutu, joten kartan lohkot toimivat sen jälkeen ennallaan.
+TG_PLM_Paluu:
+    dw RTS_84B3CF, TGP_Lista_Paluu
+
+TGP_Lista_Paluu:
+    dw Instruction_PLM_PreInstruction_inY, TGP_Esi_Paluu
+    dw Instruction_PLM_Sleep
+
+; PLM_Vars = piirretty tila. Alusta alkavassa huoneessa ei piirretä mitään.
+TGP_Esi_Paluu:
+    LDA.L TG_Paluulla
+    CMP.W PLM_Vars,X
+    BEQ .paluu
+    STA.W PLM_Vars,X
+    LDY.W PLM_RoomArgs,X
+    CMP.W #$0000
+    BNE +
+    LDA.W $0000,Y                               ; toinen lista: määrä, laatat ja nolla ohi
+    INC
+    INC
+    ASL
+    ADC.W PLM_RoomArgs,X
+    TAY
++   TYA
+    STA.L PLMExtra_DrawInstructionPointers,X
+    JSR Process_PLM_Draw_Instruction
+    LDX.W PLM_Index
+    JSL Calculate_PLM_Block_Coordinates
+    JSR DrawPLM_HardCoded
+  .paluu:
     RTS
 
 ; === Pelin portti: yläosa kiinteäksi =========================================

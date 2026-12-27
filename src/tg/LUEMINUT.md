@@ -18,12 +18,16 @@ Nimet (sama järjestys kuin listassa): `walljump`, `bombjump`, `mockball`, `shin
 Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 
 - `alku X Y`: Samuksen sarake ja lattian rivi. `lahto X`: lähtöviivan sarake, alun oikealla puolella.
+- `ovi vasen|oikea RIVI NUMERO`: ovi 0 vie seuraavalle tasolle (tasolta 5 listaan) ja ovi 1 edelliselle. Tasolla 1 on vain ovi 0, ja sille
+  pääsee ilman tekniikkaa. Muilla tasoilla ovi 0 on maalissa ja ovi 1 alun puolella. Oven edessä on oltava lattia.
+- `paluu X0 Y0 X1 Y1 MERKKI`: nämä laatat ovat toisin, kun Samus tuli maaliovesta tai pääsi maaliin. Merkin sijaan `kivi` = sama kuva
+  mutta kiinteä, esimerkiksi laavan päällä mureneva lattia. Lähtöviiva palauttaa kartan laatat. PLM-esteet ovat silloin auki itsestään.
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet ja energian. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
 - Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.
-- Jokaisesta kohdasta pääsee takaisin alkuun ilman opetettavaa tekniikkaa. Tasoilla 1–3 ei voi kuolla.
+- Jokaisesta kohdasta, myös maaliovelta, pääsee takaisin alkuun ilman opetettavaa tekniikkaa. Tasoilla 1–3 ei voi kuolla.
 
 ## Tekniikan tiedosto
 
@@ -64,6 +68,7 @@ Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO
 |---|---|
 | `TG_PLM_Este` | Neljän laatan pylväs. Poissa, kun `TGP_Auki` = 1, ja takaisin, kun se nollataan |
 | `TG_PLM_Taulu` | Maalitaulu, arvo = oma bitti. Näkyy, kun bitti on muuttujassa `TGP_Esilla`. Charge-hyökkäyksen osuma asettaa sen muuttujaan `TGP_Taulut` |
+| `TG_PLM_Paluu` | Paluureitin laatat. `tyokalut/tg.py` tekee nämä asetuksesta `paluu`, joten niitä ei kirjoiteta karttaan |
 | `TG_PLM_XrayOvi` | Ovi, joka sulkeutuu Samuksen päälle. `TGP_Kiinni` = 1, kun hän on sisällä |
 
 Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.

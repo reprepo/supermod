@@ -5,6 +5,7 @@ laatasto A
 alku 2 12
 lahto 4
 plm TG_PLM_XrayOvi 9 8 0
+ovi vasen 8 0
 
 [kartta]
 BBBBBBBBBBBBBBBB

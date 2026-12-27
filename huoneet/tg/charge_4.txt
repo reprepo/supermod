@@ -15,6 +15,7 @@ plm TG_PLM_Taulu 14 3 16
 plm TG_PLM_Taulu 14 10 32
 plm TG_PLM_Taulu 26 10 64
 plm TG_PLM_Taulu 20 5 128
+ovi vasen 8 1
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

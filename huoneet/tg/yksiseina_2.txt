@@ -6,6 +6,7 @@ alku 2 27
 lahto 5
 ovi oikea 8 0
 maali 23 7 30 11
+ovi vasen 23 1
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
