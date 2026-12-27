@@ -6,7 +6,7 @@ from kierros import SPORE_SPAWN, kaada, poistu, siirra
 from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 PILVEN_LAATAT = (0x2F70, 0x2F72, 0x2F74, 0x6F72)
-TAYNNA = 240                            # suurin säde: koko huone
+TAYNNA = 255                            # suurin säde: koko huone
 KUNTO, RAIVORAJA = 1200, 500
 LATTIA = 0x2CB
 

@@ -53,7 +53,7 @@
 
 !V2_SS_PilvenNopeus = $00B0     ; pilven säde kasvaa, kun kuori on auki. 256 = pikseli ruudussa
 !V2_SS_PilvenHaihtuminen = $0180
-!V2_SS_PilviEnintaan = 240      ; pikseliä: koko huone
+!V2_SS_PilviEnintaan = 255      ; pikseliä: koko huone nurkkia myöten. Suurin mahdollinen, säde on yksi tavu
 !V2_SS_MyrkynVahinko = $4000    ; $10000 = yksi energia ruudussa, siis 15 sekunnissa. Varia puolittaa. Kerroin ei koske tätä
 !V2_SS_PilvenVari   = $4923     ; kuvaan lisättävä väri: $2x = punaista ja $4x = vihreää, 0-31
 
