@@ -11,9 +11,10 @@
 SB_EdTila  = !TG_TekniikanMuisti+0      ; GameState edellisellä ruudulla
 SB_Ruutuja = !TG_TekniikanMuisti+2      ; ruutuja tauon lopusta. $FFFF = yritystä ei odoteta
 SB_Leveys  = !TG_TekniikanMuisti+4      ; ikkunan leveys, 0 = pallo ei noussut enää
+SB_Paalla  = !TG_TekniikanMuisti+6      ; Spring Ballin bitti edellisellä ruudulla
 
 TG_springball:
-    %TG_Tekniikka(!Morph|!SpringBall, 0, 0, 0, 0, SB_Ruutu, 0)
+    %TG_Tekniikka(!Morph|!SpringBall, 0, 0, 0, 0, SB_Ruutu, SB_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
   .o1: db "JUMP AND PAUSE AT ONCE",!N_Rivi,"MORPH ",!N_Alas,!N_Alas," AS IT FADES",!N_Rivi,"SPRING BALL ON, THEN ",!N_Hyppy,0
   .o2: db "JUMP, PAUSE AND MORPH",!N_Rivi,"TURN SPRING BALL ON",!N_Rivi,"JUMP AS THE GAME RETURNS",0
@@ -24,7 +25,24 @@ SB_EiPallo: db "MORPH WHILE IT FADES",0
 SB_EiNouse: db "PAUSE EARLIER IN THE JUMP",0
 SB_EiPaalla: db "TURN SPRING BALL ON",0
 
+; Lähtöviiva antoi varusteet uudestaan. Jos viivan yli hypätään, Spring Ball jäisi päälle ja tauolla kytkeminen ottaisi sen pois.
+SB_Yritys:
+    LDA.W GameState
+    CMP.W #$0012
+    BNE +
+    CMP.L SB_EdTila                             ; tauko päättyi juuri: pelaaja on voinut kytkeä sen
+    BNE .paluu
++   LDA.W EquippedItems
+    AND.W #~!SpringBall
+    ORA.L SB_Paalla
+    STA.W EquippedItems
+  .paluu:
+    RTL
+
 SB_Ruutu:
+    LDA.W EquippedItems
+    AND.W #!SpringBall
+    STA.L SB_Paalla
     LDA.L SB_EdTila
     TAY
     LDA.W GameState

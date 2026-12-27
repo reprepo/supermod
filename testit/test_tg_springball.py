@@ -83,6 +83,23 @@ class Hyppy(unittest.TestCase):
         n.kunnes(lambda: malli.tila(n) == 0x12, enintaan=60)
         self.assertEqual(self.palaute(n), "PAUSE EARLIER IN THE JUMP")
 
+    def test_lahtoviivan_yli_hypatessa_spring_ball_on_pois(self):
+        n = Nauhoitin(tgapu.lista(), HUONE)
+        n.kunnes(lambda: n.x >= 66, "oikea")
+        n.kunnes(lambda: n.lue("TG_Kesken"), "oikea", "a", enintaan=20)
+        self.assertNotEqual(n.lue("SamusYDirection"), 0)
+        self.assertEqual(n.lue("EquippedItems"), MORPH)
+        malli.ilmahyppy(n, start=1, pito=3)
+        self.assertEqual((n.lue("TG_Putki"), n.lue("EquippedItems")), (1, SPRING | MORPH))
+
+    def test_kytketty_spring_ball_pysyy_lahtoviivan_yli(self):
+        n = ilmaan(x=58)                                         # suoraan ylös viivan vasemmalla puolella
+        malli.ilmahyppy(n, viive=3, pito=1)
+        self.assertEqual((n.lue("TG_Kesken"), n.lue("TG_Putki")), (0, 1))
+        n.kunnes(lambda: n.lue("TG_Kesken"), "oikea", "a", enintaan=60)
+        self.assertNotEqual(n.lue("SamusYDirection"), 0)
+        self.assertEqual(n.lue("EquippedItems"), SPRING | MORPH)
+
     def test_spring_ball_lahtee_pois_kun_samus_nousee_seisomaan(self):
         n = ilmaan()
         malli.ilmahyppy(n, viive=3, pito=30)
