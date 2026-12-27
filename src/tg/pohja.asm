@@ -168,11 +168,14 @@ TG_AsetaPomo:
   .paluu:
     RTS
 
+; Listaan palattaessa, myös tauolta (Dev_SiivoaPeli): muuten Kraid olisi kuollut tavallisessa pelissä.
 TG_PoistaPomo:
+    LDA.L TG_Tila
+    BEQ +
     LDA.L SRAMMirror_Boss
     AND.W #$FFFE
     STA.L SRAMMirror_Boss
-    RTS
++   RTL
 
 ; === Huoneeseen =============================================================
 
@@ -464,7 +467,6 @@ TG_Ruutu:
     BNE +
     LDA.W #$0000
     STA.L TG_Siirto
-    JSR TG_PoistaPomo
     JML Dev_Listaan
 +   JSL Dev_SiivoaKuva
     JML TG_Lataa
