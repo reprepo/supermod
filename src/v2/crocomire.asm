@@ -24,7 +24,8 @@
 !CR_Vasen = $0238                       ; luurangon liikkumisalue
 !CR_Oikea = $0378
 !CR_IskunOikea = $03B0                  ; iskiessään se pääsee pidemmälle, jotta käsi yltää oikealle seinälle asti
-!CR_PaanOikea = $03D0                   ; pään liikkumisalueen reuna
+!CR_PaanVasen = $0230                   ; pään liikkumisalueen reunat
+!CR_PaanOikea = $03D0
 !CR_Edessa = $0024                      ; vartalon etureuna, josta Samus ei pääse ohi
 !CR_Lyontimatka = $00A0
 !CR_IskunRako = $0050
@@ -925,13 +926,13 @@ V2_CR_AlaLentaa:
     LDA.W SamusXPosition
     CLC
     ADC.W #!V2_CR_PaaVieressa
-    CMP.W #$03D0
+    CMP.W #!CR_PaanOikea
     BCC .aseta
   .vasemmalle:
     LDA.W SamusXPosition
     SEC
     SBC.W #!V2_CR_PaaVieressa
-    CMP.W #$0230
+    CMP.W #!CR_PaanVasen
     BCS .aseta
     LDA.W SamusXPosition
     CLC
@@ -1047,9 +1048,9 @@ V2_CR_LiikutaPaata:
     STA.B DP_Temp12
     LDX.W #$0000
     JSR .akseli
-    CMP.W #$0230
+    CMP.W #!CR_PaanVasen
     BCS +
-    LDA.W #$0230
+    LDA.W #!CR_PaanVasen
     INC.B DP_Temp14
 +   CMP.W #!CR_PaanOikea
     BCC +
@@ -1252,7 +1253,7 @@ V2_CR_T_Kuolee:
     JSL Spawn_Hardcoded_PLM
     db $40, $03
     dw PLMEntries_clearCrocomireInvisibleWall
-    LDA.W #$0025
+    LDA.W #!CR_Aani_Kuolo
     JSL QueueSound_Lib2_Max6
     LDA.W #$004A
     STA.W Crocomire_deathSequenceIndex

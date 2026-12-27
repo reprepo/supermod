@@ -1738,7 +1738,7 @@ V2_DR_KokoaPieni:
     CMP.W #$0020
     BCC +
     JMP .ohi
-+    AND.W #$0007
++   AND.W #$0007
     ASL
     ORA.B !DR_K_Asento
     STA.B !DR_K_Kohde

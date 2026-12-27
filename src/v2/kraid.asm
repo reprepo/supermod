@@ -179,7 +179,7 @@ V2_KR_SeuraaVaihetta:
     BNE +                               ; Siinä ajassa tasanne hajoaa, joten täällä se karjuu myös itse
     LDA.W #!V2_KR_KarjuntaVali
     STA.L Kraid_thinkingTimer
-+    LDA.L V2_Vaihe
++   LDA.L V2_Vaihe
     CMP.W #$0002
     BEQ .raivossa
     LDA.W Enemy_health
