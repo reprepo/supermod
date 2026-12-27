@@ -1,4 +1,4 @@
-; Kyvyt ja hallin valinta. Kyvyt tulevat pomoittain, mutta osa arvotaan puuttuviksi. Joka toisen pomon jälkeen hallissa on
+; Kyvyt ja hallin valinta. Kyvyt tulevat pomoittain, mutta osa arvotaan puuttuviksi. Osassa halleista on (BR_Valintahallit)
 ; kolme jalustaa: energiaa, ammuksia tai yksi puuttuva kyky. Täydennyksen ottaja jää ilman kykyä, ja se voi tulla tarjolle
 ; myöhemmin uudestaan. Kaikki arvottavat pomot ja uloskäynnit onnistuvat ilman näitä kykyjä.
 
@@ -138,13 +138,24 @@ BR_AnnaAseet:
     RTS
 
 
-; Pomojen 2, 4, 6 ja 8 jälkeen hallissa on valinta. Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on
-; yksi pomojen 8-9 kyvyistä etuajassa.
+; Missä halleissa on valinta, voitettujen pomojen mukaan 0-10: 0 = ei, 1 = aina, 2 = vain vaikeutetuilla pomoilla (HARD).
+BR_Valintahallit:
+    db 0, 0,1,0,1,2, 1,2,1,2,0
+
+; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi pomojen 8-9 kyvyistä etuajassa. Jos Samuksella on
+; jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
 BR_TarjoaKyky:
     LDA.L BR_Pomo
+    TAX
+    LDA.L BR_Valintahallit,X
+    AND.W #$00FF
     BEQ .paluu
-    BIT.W #$0001
-    BNE .paluu
+    DEC
+    BEQ .valinta
+    LDA.L BR_Vaikea
+    BEQ .paluu
+  .valinta:
+    JSL GenerateRandomNumber    ; puuttuva arvottiin samalla ruudulla: tarjous ei saa riippua siitä
     LDA.W #$0001
     STA.L BR_Valinta
     LDA.W #!Kykyja

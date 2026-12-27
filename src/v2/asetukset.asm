@@ -72,7 +72,7 @@
 !V2_SS_RaivonHiljaisuus = 150
 
 ; --- Kraid ---
-!V2_KR_Vahinko      = 32        ; tavallisena vatsa vie 20, kynsi ja piikki 10. Varia Suit puolittaa
+!V2_KR_Vahinko      = 20        ; tavallisena vatsa vie 20 ja kynsi 10. Varia Suit tulee vasta Kraidin jälkeen
 ; Tavallisena: kunto 1000. Kraid kasvaa täyteen kokoonsa, kun kuntoa on alle 7/8.
 !V2_KR_Kunto        = 3000
 !V2_KR_RaivoRaja    = 1200
@@ -88,7 +88,7 @@
 
 !V2_KR_KarjunnanKivet = 4
 !V2_KR_KiviVali     = 22        ; ruutuja kivien välissä
-!V2_KR_KiviaEnintaan = 4
+!V2_KR_AmmuksiaEnintaan = 4     ; kivi jää tulematta, jos ammuksia on näin monta. Useammasta peli hidastuu
 !V2_KR_KivenVaroitus = 45       ; kivi tärisee katonrajassa ennen putoamista
 !V2_KR_KivenPainovoima = $0018
 !V2_KR_KivenNopein  = $0400
@@ -222,12 +222,13 @@
 
 ; --- Golden Torizo ---
 ; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
-!V2_GT_Vahinko      = 5         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
-!V2_GT_Kunto        = 18000
+!V2_GT_Vahinko      = 8         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
+!V2_GT_Kunto        = 16000
 !V2_GT_RaivoRaja    = 8000
 !V2_GT_Valo         = 10
 !V2_GT_RaivoValo    = 5
 !V2_GT_RaivonHiljaisuus = 170
+!V2_GT_AmmuksiaEnintaan = 5     ; palloja ei tule lisää, kun ammuksia on näin monta. Yli kuudesta peli hidastuu
 !V2_GT_NopeusMaski  = $0003     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
 !V2_GT_RaivoNopeusMaski = $0001
 !V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä

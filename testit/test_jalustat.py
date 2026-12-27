@@ -5,7 +5,7 @@ from ajuri import rakenna
 from huoneapu import JALUSTAT, PELAAMINEN, HuonePeli, hyppaa_jalustalle
 from huoneet_kuva import tiedostokohta
 
-VALINTAHALLIT = (2, 4, 6, 8)
+VALINTAHALLIT = (2, 4, 5, 6, 7, 8, 9)   # 5, 7 ja 9 vain vaikeutetuilla pomoilla
 KANSI, ESINEEN_RIVI = 0x8057, 7
 NIMET = ("MORPH", "BOMB", "CHARGE", "HI-JUMP", "SPAZER", "VARIA", "SPEED", "ICE", "WAVE", "GRAPPLE", "GRAVITY", "SPACE",
          "SPRING", "PLASMA", "SCREW", "X-RAY")
@@ -71,7 +71,7 @@ class Jalustat(unittest.TestCase):
         self.assertEqual(self.laatta(JALUSTAT[2], ESINEEN_RIVI + 1) & 0xFFF, 0xFF)
         self.assertEqual(self.nimet(), ["ENERGY", "AMMO"])
 
-    def test_muissa_halleissa_ei_ole_jalustoja(self):
+    def test_ilman_valintaa_ei_ole_jalustoja(self):
         for voitot in (1, 3, 5, 7, 9):
             self.peli.mene("Ovi_HuoneHalli", voitot)
             self.assertEqual(self.esineet(), [])
@@ -105,6 +105,16 @@ class Jalustat(unittest.TestCase):
                     self.assertEqual(self.esineet(), [])
                     self.assertEqual(self.nimet(), [])
                     self.assertEqual([self.laatta(x, ESINEEN_RIVI + 1) for x in JALUSTAT], [KANSI] * 3)
+
+    def test_lyhyita_kaynteja_jalustalla_ei_lasketa_yhteen(self):
+        self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+        hyppaa_jalustalle(self.peli, 1)
+        for _ in range(3):
+            self.peli.aja(8)
+            self.peli.aja(1, "oikea")
+            self.assertEqual(self.valittu(), 0)
+        self.peli.aja(13)
+        self.assertEqual(self.valittu(), 1)
 
     def test_tauko_ei_sotke_kuvia_eika_valitse(self):
         self.peli.mene("Ovi_HuoneHalli", 8, kyky=9)

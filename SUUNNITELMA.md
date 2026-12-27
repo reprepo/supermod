@@ -1,7 +1,8 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Julkaisusta puuttuvat käyttäjän pelitesti ja
-tasapaino. V2:n vaikeutetut versiot tehdään kaikista kymmenestä pomosta omassa haarassaan.
+Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Se julkaistaan, kun grafiikkaviat on
+varmistettu korjatuiksi, koko kierroksen varat on mitattu ja kaikki testit menevät läpi. V2:n vaikeutetut versiot tehdään kaikista
+kymmenestä pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -20,8 +21,8 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kuolemasta koko kierros alkaa alusta.
 - Alkuperäisen kaltainen teema, vähän kauhua. Mukana uusia huoneita.
 - Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla.
-- BPS-patch jaetaan GitHub Releases -sivulla, kun käyttäjä on pelannut kierroksen ja V1 on tasapainotettu. Esiversiota ei tehdä.
-  README:n latauslinkki lisätään julkaisun yhteydessä.
+- BPS-patch jaetaan GitHub Releases -sivulla, kun grafiikkaviat on varmistettu korjatuiksi, koko kierroksen varat on mitattu ja
+  kaikki testit menevät läpi (käyttäjän lupa 27.12.2026). Esiversiota ei tehdä. README:n latauslinkki lisätään julkaisun yhteydessä.
 - Repoon ei tule lisenssiä.
 
 ## V1: kierroksen kulku
@@ -67,7 +68,8 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
   uudestaan, ja ottamatta jätetty tulee normaalisti vuorollaan.
 - Energia menee vain tavallisiin tankkeihin, ja kaikki rajoittuu maksimiin.
 - Nämä eivät puutu koskaan: Morph, Bombs, Charge, Gravity, X-Ray, superohjukset ja power bombit. Gravity suojaa kuumuudelta Golden
-  Torizon ja Ridleyn huoneissa, joten Varia saa puuttua. Vaikka kaikki muut puuttuisivat, jokaisesta huoneesta pääsee ulos.
+  Torizon ja Ridleyn huoneissa, joten Varia saa puuttua. Vaikka kaikki muut puuttuisivat, jokaisesta huoneesta pääsee ulos
+  ja jokaisen pomon voi voittaa. Kraid vaatii silloin seinähypyn tai nousun vatsapiikin päältä, eikä sinne lisätä askelmaa.
 - Plasma korvaa Spazerin, eikä puuttuvaa Spazeria sen jälkeen tarjota. Jos Plasma puuttuu, Spazer jää.
 - Jokainen kierros arpoo kyvyt uudestaan.
 
@@ -137,7 +139,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   sininen, koska superohjuksia ei siellä vielä ole. Pomohuoneiden siniset ovet aukeavat vasta voiton jälkeen.
   Bomb Torizon ovi sulkeutuu heti: alkuperäisen viiveen aikana Samus ehtisi palata oviaukkoon ja jäisi oven sisään.
 - Crocomiren happoaltaissa on askelmat (`BR_CrocomirenAskelmat`), jotta niistä pääsee tavallisella hypyllä ilman Hi-Jumpia.
-  Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump.
+  Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump tai seinähyppy.
 - Boss rushissa kamera tasataan ennen oven siirtymää myös sivusuunnassa (`BR_TasaaKamera`). Peli tasaa sen vain oven suuntaan nähden
   poikittain, ja modin ovet ovat sivuovia, mutta Crocomiren kattoluukusta poistutaan ylös kamera kesken ruudun. Ilman tasausta
   taustan siirtymä jäi vinoon ja kaikki seuraavat huoneet piirtyivät väärin, erityisesti kun ovea tai lohkoa ammuttiin.
@@ -151,6 +153,23 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - Mother Brainin huoneen Rinkat pudottavat ohjuksia, kun niitä on alle 20 eikä lasi ole vielä rikki. Lasi ja zebetiitit hajoavat vain
   ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä.
 - Testit ampuvat pomon kuoliaaksi, kun sen kunto on pudotettu yhteen (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
+
+### Devmode
+
+Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`). Siitä ei kerrota README:ssä.
+
+- **Avaaminen:** asetusvalikossa (OPTION MODE) L ja R pohjassa, sitten X.
+- **Lista:** A tai Start aloittaa taistelun tai vaihtaa kytkimen. Vasen ja oikea vaihtavat palstaa tai kytkintä. B poistuu.
+- **Varusteet** ovat kuten kierroksella siinä kohdassa, energia ja ammukset täynnä. Mikään kyky ei puutu.
+- **Paluu listaan:** voitosta noin 2,5 sekunnin päästä, kuolemasta Game Overin sijaan ja tauolta painamalla Select. Kohdistin on
+  samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus.
+- **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
+- **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
+- **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa. Mother Brainin lasi on rikki,
+  zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla.
+- `Dev_Tila` on 1 vain taistelun ajan, ja asetusvalikon avaaminen nollaa sen. Taistelun jälkeen listalta pääsee vain alkuruutuun
+  pelin uudelleenkäynnistyksen kautta. Siksi mitään ei jää päälle tavalliseen peliin tai kierrokseen. Kytkimet nollautuvat silloin.
+- V2 liittyy devmodeen vain tiedoston lohkosta "Liitoskohta vaikeutetuille pomoille": rivi DIFFICULTY ja raivovaiheen rajat.
 
 ## Vaiheet
 
@@ -181,6 +200,9 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
 - Vaikeutettu versio tehdään jokaisesta pomosta. Käyttäjä on arvioinut Bomb Torizon vaikeustason hyväksi.
 - Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
   Mother Brain.
+- Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
+- HARD-tilassa valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen, eli viidennestä pomosta alkaen joka välissä. Pomoja ei
+  lievennetä.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
 Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
@@ -211,8 +233,8 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Bomb Torizo, Spore Spawn, Phantoon, Draygon ja Crocomire ovat tehty, ja Golden Torizo odottaa tasapainotusta. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
-tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
+Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Draygon ja Golden Torizo ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
+vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
@@ -224,6 +246,9 @@ tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
   piikit pysyvät myös kirkkaina: Bomb Torizolla ne ovat himmentymättömässä paletissa, Spore Spawnilla paletti ohitetaan (`V2_Kirkkaat`).
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
   pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
+- **Kraid:** kynsi vilkkuu ennen lähtöä, jää jokaisessa kimmokkeessa hetkeksi seinään ja tähtää sitten Samukseen. Karjunnan kivet
+  tärisevät katonrajassa ennen putoamista, ja ne voi ampua. Raivossa tasanne murenee, kun sillä seisoo, mutta vain yksi kerrallaan,
+  eikä se palaa Samuksen päälle. Vasen reuna kestää aina. Alkuperäisen pelin pikavoitto ensimmäisessä vaiheessa ei toimi.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
@@ -237,8 +262,13 @@ tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
   pelin. Pään laatat käännetään 90 astetta pelin aikana, ja pää piirretään suoraan spriteiksi, joten patchissa ei ole pelin
   grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja alaiskun
   hyppäämällä kaikilta etäisyyksiltä ilman Hi-Jumpia. Laserin suunta lukittuu 22 ruutua ennen laukausta: juoksu pään ali tai hyppy
-  riittää. Pään syöksyn väistää juoksemalla poispäin. Hajoava luuranko jättää tarvikkeita, mutta kuollut pää ei pudota mitään.
-  Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon palettia ei kopioida turhaan joka ruudulla.
+  riittää. Pään syöksyn kohde lukittuu 14 ruutua ennen lähtöä, ja sen väistää juoksemalla poispäin. Hajoava luuranko jättää
+  tarvikkeita, mutta kuollut pää ei pudota mitään. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon
+  palettia ei kopioida turhaan joka ruudulla.
+- **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
+  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Jos mikään kyky ei puutu,
+  tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen
+  valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja pimenevänä.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
 
