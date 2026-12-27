@@ -45,6 +45,18 @@ class Laatasto:
             self.varit.append(tuple((v >> s & 31) * 255 // 31 for s in (0, 5, 10)))
         self._muisti = {}
 
+    def muuta(self, varit, kopiot):
+        """Merkistön omat värit ja laattakopiot, muodot kuten huoneet.Kartta.paletti ja .kopiot."""
+        for n, vari in varit.items():
+            self.varit[n] = tuple((vari >> s & 31) * 255 // 31 for s in (0, 5, 10))
+        alkup = self.taulu
+        self.taulu = bytearray(alkup.ljust(0x2000, b"\0"))
+        for uusi, (lahde, pois, lisaa) in kopiot.items():
+            for k in range(0, 8, 2):
+                sana = int.from_bytes(alkup[8 * lahde + k:8 * lahde + k + 2], "little")
+                self.taulu[8 * uusi + k:8 * uusi + k + 2] = (sana & ~pois & 0xFFFF | lisaa).to_bytes(2, "little")
+        self._muisti = {}
+
     def _pikkulaatta(self, sana):
         numero, paletti = sana & 0x3FF, sana >> 10 & 7
         kuva = Image.new("RGBA", (8, 8))

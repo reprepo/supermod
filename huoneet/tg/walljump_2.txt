@@ -1,0 +1,82 @@
+# Wall jump, helppo: kapea kuilu, kaksi hyppyä. Vaaleat pylväät ovat hyppyseinät.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+ovi oikea 10 0
+alku 2 29
+lahto 4
+maali 13 10 14 13
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCC
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BTFFFKVW...VWLlL
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+CCCCCCVW...VWBBB
+B..........VWBBB
+B..........VWBBB
+B..........VWBBB
+B..........VWBBB
+FFFFLFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,bbpq,,,,,,pq,,,
+,bbpq,,,,bbpq,,,
+,bbpq,,,,bbpq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,bbbpq,,,
+,,,pq,,,bbbpq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pqbbb,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 25 viiva
+0 21 taso2
+1 11 chozo h
+tausta 13 9 viiva

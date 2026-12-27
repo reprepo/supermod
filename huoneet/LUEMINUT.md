@@ -33,6 +33,25 @@ eikä hän pääse sieltä kävellen pois. Yhden laatan kolo on vain pallolle.
 
 HUD peittää rivit 0-1, eivätkä rivit 14-15 näy yhden ruudun korkuisessa huoneessa: näkyvissä ovat rivit 2-13.
 
+## Chozojen koulu (`tg/`)
+
+Training Groundsin huoneet ovat kansiossa `tg/` ja käyttävät merkistöä `tg/_koulu.txt`. Tiedoston nimi on `<tekniikka>_<taso>.txt`.
+Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
+
+| Merkit | Näyttää | Merkitys |
+|---|---|---|
+| `B` `F` `C` `T` `P` `Q` | Ruskea hiekkakivi | Tavallinen seinä (`B`), lattia (`F`), katon alareuna (`C`), kulmakivi (`T`), pylväs (`PQ`) |
+| `V` `W` `K` `=` | Vaalea kivi | Tekniikan paikka: hyppyseinä (`VW`), kulmakivi (`K`), raon tai laukaisupaikan reuna (`=`) |
+| `L` `l`, leima `viiva` | Jade | Lähtöviiva ja maali: pylväs taustalla ja lattia sen alla. Ei mihinkään muuhun |
+| `^` `v` `<` `>` | Valkoiset piikit | Vaara, vain tasoilla 4 ja 5 |
+| leimat `taso1`–`taso5` | Viisi spiraalia seinässä | Huoneen taso: palavien määrä. Näkyvissä, kun huone alkaa |
+
+- Tausta on tumma ja sininen: pylväs `pq` kahdeksan laatan välein, koristenauha `d` ja sen alla tiiltä `b`, muuten tyhjää `,`.
+- `[paletti]` ja `[kopiot]` saavat olla vain merkistössä. Edellinen vaihtaa laataston värejä (`paletti väri RRGGBB...`), jälkimmäinen tekee
+  uuden laatan pelin laatasta (`uusi lähde paletti [takana|edessa]`, `-` = paletti ennallaan, `takana` = Samuksen takana). Rakennus tekee
+  niistä taulukot tiedostoon `tg_tyyli.asm`, ja `src/tg/tyyli.asm` kirjoittaa ne RAMiin, kun huone latautuu.
+- Asetukset `alku`, `lahto`, `maali`, `plm` ja `energia` tulkitsee `tyokalut/tg.py`.
+
 ## Uuden kartan käyttöönotto
 
 Kartasta `nimi.txt` syntyvät nimet `Kentta_nimi`, `!Laatasto_nimi`, `!Leveys_nimi` ja `!Korkeus_nimi`. Huoneen otsikko, tila,

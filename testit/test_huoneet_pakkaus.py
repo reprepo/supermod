@@ -50,6 +50,8 @@ class Pakkaus(unittest.TestCase):
             self.assertLessEqual(len(self.tarkista(purettu)), luettu)
 
 
+KAIKKI_KARTAT = [k for kansio in (huoneet.KARTAT, *huoneet.alikansiot(huoneet.KARTAT)) for k in huoneet.kartat(kansio)]
+
 KARTTA = """merkisto _merkit.txt
 koko 1 1
 laatasto 4
@@ -157,13 +159,40 @@ class Kartat(unittest.TestCase):
                           MERKIT.replace("/ 10/", ". 10/").replace("[leimat]", "[ 19A kiintea\n] 19Ah kiintea\n[leimat]"))
         self.assertEqual((kartta.etuala[0][0][0], kartta.etuala[0][15][0]), (0x819A, 0x859A))
 
+    def test_omat_varit_ja_laattakopiot(self):
+        tyyli = "[paletti]\n5 1 FF0000 0000FF\n[kopiot]\n310 1EF 7 takana\n311 1EF - edessa\n"
+        kartta = self.lue(KARTTA.format(etuala="\n".join(["X" * 16] * 16)), MERKIT.replace("/ 10/", ". 10/") + tyyli)
+        self.assertEqual(kartta.paletti, {81: 0x001F, 82: 0x7C00})
+        self.assertEqual(kartta.kopiot, {0x310: (0x1EF, 0x3C00, 0x1C00), 0x311: (0x1EF, 0x2000, 0x2000)})
+        asm = huoneet.tyyli_asm([kartta])
+        self.assertIn("Tyyli_merkit_Varit:", asm)
+        self.assertIn("dw $00A2,$001F", asm)
+        self.assertIn("dw $1880,$0F78,$C3FF,$1C00", asm)
+        rom = rakenna.ALKUP_ROM.read_bytes()
+        laatasto = Laatasto(rom, 0xA)
+        lahde = laatasto.taulu[8 * 0x1EF:8 * 0x1F0]
+        laatasto.muuta(kartta.paletti, kartta.kopiot)
+        for k in range(1, 8, 2):
+            self.assertEqual(laatasto.taulu[8 * 0x310 + k], lahde[k] & 0xC3 | 0x1C)
+
+    def test_vaarasta_tyylista_kerrotaan_rivi(self):
+        for rivit, viesti in (
+            ("[paletti]\n8 1 FFFFFF", "paletit ovat 0-7"),
+            ("[paletti]\n5 15 FFFFFF FFFFFF", "värit 0-15"),
+            ("[paletti]\n5 1 FFF", "RRGGBB"),
+            ("[kopiot]\n400 1EF 7", "yli 3FF"),
+            ("[kopiot]\n310 1EF 7 ylla", "takana"),
+        ):
+            with self.subTest(rivit), self.assertRaisesRegex(huoneet.Karttavirhe, viesti):
+                self.lue(KARTTA.format(etuala="\n".join(["X" * 16] * 16)), MERKIT.replace("/ 10/", ". 10/") + rivit + "\n")
+
     def test_repon_kartat_kaantyvat(self):
         nimet = [k.nimi for k in huoneet.kartat(huoneet.KARTAT)]
         self.assertEqual(nimet, ["aloitus", "halli_1", "halli_2", "halli_3", "halli_4", "kaytava", "tulos"])
 
     def test_tasojen_paalla_mahtuu_seisomaan(self):
         """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois."""
-        for kartta in huoneet.kartat(huoneet.KARTAT):
+        for kartta in KAIKKI_KARTAT:
             leveys, korkeus = kartta.laattoja
             ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]
             kolot = [(x, y) for x in range(leveys) for y in range(2, korkeus - 1)
@@ -173,8 +202,10 @@ class Kartat(unittest.TestCase):
     def test_tausta_ei_peita_samusta(self):
         """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle."""
         rom = rakenna.ALKUP_ROM.read_bytes()
-        for kartta in huoneet.kartat(huoneet.KARTAT):
-            taulu = Laatasto(rom, kartta.laatasto).taulu
+        for kartta in KAIKKI_KARTAT:
+            laatasto = Laatasto(rom, kartta.laatasto)
+            laatasto.muuta(kartta.paletti, kartta.kopiot)
+            taulu = laatasto.taulu
             etummaiset = {f"{s & 0x3FF:X}" for rivi in kartta.tausta or () for s, _ in rivi
                           if any(taulu[(s & 0x3FF) * 8 + k] & 0x20 for k in (1, 3, 5, 7))}
             self.assertEqual(etummaiset, set(), kartta.nimi)
