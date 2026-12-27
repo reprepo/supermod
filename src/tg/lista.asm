@@ -541,10 +541,8 @@ TG_PiirraValinta:
     CMP.W #!TG_Tekniikoita
     BCS .paluu
     JSR TG_LaskeLoppu
-    BCS +
-    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-6)
-    JMP TG_LoppuLuku
-+   JSR TG_EnnatyksenHuone
+    BCC .paluu                                  ; lukossa: rivillä lukee jo, montako puuttuu
+    JSR TG_EnnatyksenHuone
     ASL
     TAX
     LDA.L TG_Tasot,X
