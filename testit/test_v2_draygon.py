@@ -113,6 +113,12 @@ class Taistelu(Alku):
         self.peli.kirjoita("V2_Askeleet", 9)
         self.kunnes_funktio("V2_DR_F_Varoitus", 700)
 
+    def poly(self, kohta):
+        """Pölypilvet laskeutumispaikan pohjalla."""
+        paikat = [[self.peli.lue(self.peli.osoite(f"SpriteObjects_{nimi}") + 2 * n) for n in range(32)]
+                  for nimi in ("InstListPointers", "XPositions", "YPositions")]
+        return [x for lista, x, y in zip(*paikat) if lista and 0x1B0 <= y < 0x1C0 and abs(x - kohta) < 0x30]
+
     def raivoon(self):
         self.peli.kirjoita("Enemy_health", 2500)
         self.kunnes(lambda: self.peli.lue("V2_Vaihe") == 2, 5)
@@ -127,6 +133,7 @@ class Taistelu(Alku):
             varoitus += 1
             if varoitus == 60:                                  # paikka on jo lukossa: Samus ehtii alta pois
                 kohta = peli.lue("Enemy_XPosition")
+                self.assertTrue(self.poly(kohta), "pohja pöllyää lukitulla paikalla")
                 siirra(peli, kohta - 0x60, 0x1BB, askel=16)
         self.assertGreaterEqual(varoitus, 60)
         self.assertAlmostEqual(kohta, 0x100, delta=8)
@@ -147,6 +154,8 @@ class Taistelu(Alku):
         peli = self.peli
         paikat = set()
         for _ in range(3):
+            for n in range(18):                                 # muut ammukset pois: täydellä kentällä tykki jättää ampumatta
+                peli.kirjoita(peli.osoite("EnemyProjectile_ID") + 2 * n, 0)
             peli.kirjoita("V2_DR_Tuli", 1)
             vanhat = set(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
             self.kunnes(lambda: set(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - vanhat, 600)

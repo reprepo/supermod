@@ -1,6 +1,7 @@
 ; Vaikeutettu Draygon.
 ; - Alkutanssi on pimeä ja hiljainen. Syöksyt ja limahyökkäys ovat nopeampia.
-; - Uusi hyökkäys: syöksy suoraan alas. Huone sammuu, ja kuplat näyttävät paikan, johon Draygon putoaa.
+; - Uusi hyökkäys: syöksy suoraan alas. Huone sammuu, ja kuplat näyttävät paikan, johon Draygon putoaa. Kun paikka on
+;   lukittu, pohja pöllyää sen kohdalla.
 ; - Lattialle osunut lima jää esteeksi, joka hidastaa. Sen voi ampua pois.
 ; - Tykit ampuvat yhtä aikaa vasemmalta ja oikealta, ja rikottu tykki korjautuu. Vasen ylätykki pysyy aina rikki, joten Draygonin
 ;   voi aina polttaa Grapplella ilman ammuksia.
@@ -16,6 +17,7 @@
 !DR_SyoksynVasen = $0068                ; syöksyn paikan rajat
 !DR_SyoksynOikea = $0190
 !DR_SyoksynPohja = $0188
+!DR_PolynLeveys = $001C
 !DR_Tykkeja = 3
 
 V2_DR_Ajastin    = !V2_PomonMuisti+$00  ; syöksyn vaiheen ruudut
@@ -270,7 +272,9 @@ V2_DR_Varoitus:
     CMP.W #!V2_DR_SyoksyLukko
     BCC +
     JSR V2_DR_SamuksenYlle
-+   PLA
+    BRA ++
++   JSR V2_DR_Polyta
+++  PLA
     BIT.W #$0003
     BNE .paluu
     JSL GenerateRandomNumber            ; kuplia putoamisen kohdalla
@@ -302,7 +306,41 @@ V2_DR_Varoitus:
     JSL QueueSound_Lib2_Max6
     RTL
 
+; Paikka on lukittu: pohja pöllyää kirkkaana laskeutumiskohdan kummaltakin puolelta.
+V2_DR_Polyta:
+    LDA.W NMI_FrameCounter
+    BIT.W #$0003
+    BNE .paluu
+    BIT.W #$0004
+    BEQ +
+    LDA.W #!DR_PolynLeveys
+    BRA ++
++   LDA.W #-!DR_PolynLeveys
+++  CLC
+    ADC.W Enemy_XPosition
+    STA.B DP_Temp12
+    JSL GenerateRandomNumber            ; pilvet eivät kasaudu samaan kohtaan
+    AND.W #$001F
+    CLC
+    ADC.B DP_Temp12
+    SEC
+    SBC.W #$0010
+    STA.B DP_Temp12
+    LDA.W RandomNumberSeed
+    XBA
+    AND.W #$000F
+    CLC
+    ADC.W #!DR_SyoksynPohja+$28
+    STA.B DP_Temp14
+    LDA.W #$0015                        ; iso pölypilvi
+    STA.B DP_Temp16
+    STZ.B DP_Temp18
+    JSL Create_Sprite_Object
+  .paluu:
+    RTS
+
 V2_DR_Putoaa:
+    JSR V2_DR_Polyta
     LDA.L V2_DR_Nopeus
     CLC
     ADC.W #!V2_DR_PutoamisKiihtyvyys
