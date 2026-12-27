@@ -134,7 +134,7 @@ TG_Tekniikka     = $7FF042  ; tekniikan taulukon osoite, 3 tavua
 TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
 TG_VarusteKohta  = $7FF048  ; varustesivun kohdistin
 TG_Paluulla      = $7FF04A  ; 1 = Samus tuli maaliovesta tai pääsi maaliin: reitti alkuun on auki, kunnes lähtöviiva ylitetään
-TG_ListaSivu     = $7FF04C  ; listan sivu 0-2, 12 tekniikkaa sivulla
+TG_ListaSivu     = $7FF04C  ; listan sivu, 9 riviä sivulla (SIVUT tiedostossa tyokalut/tg.py)
 TG_Vesi          = $7FF04E  ; vedenpinta pikseleinä huoneen yläreunasta, 0 = huoneessa ei ole vettä
 !TG_TekniikanMuisti = $7FF050 ; 64 tavua nykyisen tekniikan omia muuttujia. Nollautuu, kun huone latautuu
 !TG_TekniikanMuistiKoko = $40
@@ -237,7 +237,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Tekniikat3_Loppu = $87FFFF
 !ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
 !ROM_TG_A1_Loppu      = $A1FFFF
-!ROM_TG_B4_Alku       = $B4F4B8  ; ja niiden kuvat ja paletit
+!ROM_TG_B4_Alku       = $B4FE00  ; ja niiden kuvat ja paletit
 !ROM_TG_B4_Loppu      = $B4FFFF
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF

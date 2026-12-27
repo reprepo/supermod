@@ -32,6 +32,8 @@
 !TGT_Joukko  = 43             ; pankissa $B4
 !TGT_Plmt    = 45             ; pankissa $8F
 !TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
+!TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
+!TGT_Edellinen = 51           ; ja toisesta ovesta
 
 ; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
 !TGK_Esineet  = 0
@@ -177,6 +179,8 @@ TG_Lataa:
     JSR TG_HaeTiedot
     JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
     STA.L TG_Taso
+    TXA
+    STA.L TG_Kohta
     JSR TG_AnnaVarusteet
     LDA.W #$0000
     STA.L TG_Siirto
@@ -219,6 +223,14 @@ TG_TasonNumero:
     INX
     BRA -
 +   RTS
+
+; Palauttaa Z = 1 vapaalla tasolla: siellä ei ole maalia, ja ennätys on putki eikä aika. A ja X muuttuvat.
+TG_OnkoVapaa:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_MaaliX0,X
+    CMP.W #$FFFF
+    RTS
 
 ; Tekniikoille: X = tason numero kertaa kaksi, 0-8. A muuttuu.
 TG_TasoX:
@@ -589,6 +601,9 @@ TG_Energia:
     JSR TG_TasonNumero
     CMP.W #$0003
     BCS .alusta
+    TXA
+    JSR TG_OnkoJatko                            ; jatkotasot ovat vaikeampia kuin taso 5
+    BCS .alusta
     LDA.W MaxEnergy                             ; tasoilla 1-3 ei kuolla
     STA.W Energy
   .paluu:
@@ -606,25 +621,14 @@ TG_OviOsuma:
     LDA.L BTS,X
     AND.W #$007F
     BEQ .eteen
-    LDA.L TG_Huone
-    DEC
-    ORA.W #!TG_Maaliovelle
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Edellinen,X
     BRA .mene
   .eteen:
-    JSR TG_TasonNumero
-    CMP.W #!TG_Tasoja-1
-    BCS .listaan
-    LDA.L TG_Huone
-    INC
-    ASL
+    LDA.L TG_HuoneTiedot
     TAX
-    LDA.L TG_Tasot,X
-    BEQ .listaan
-    TXA
-    LSR
-    BRA .mene
-  .listaan:
-    LDA.W #!TG_Listaan
+    LDA.L $B80000+!TGT_Seuraava,X
   .mene:
     LDX.W #$0000
     JSL TG_Siirry

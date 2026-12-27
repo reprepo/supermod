@@ -23,9 +23,19 @@ TEKNIIKAT = ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "y
              "gateglitch", "xrayclimb", "crystalflash", "charge",
              "crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",      # erä A
              "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick",                     # erä B
-             "tempblue", "spikesuit", "crystalspark", "iceclip", "kago", "murderbeam")                  # erä C
+             "tempblue", "spikesuit", "crystalspark", "iceclip", "murderbeam")                          # erä C
+# Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
+# Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
+JATKOT = {"xrayclimb": "iceclip"}
+# Listan sivut. Tekniikka näkyy, kun sen koodi on olemassa, ja tyhjä sivu jää pois.
+SIVUT = {
+    "JUMPS": ("walljump", "crouchjump", "yksiseina", "springball", "gravityjump", "damageboost", "grapplejump", "cwj"),
+    "BALL": ("mockball", "midairmorph", "bombjump", "doublebomb", "vinobomb", "cwbj", "ceilingbomb", "speedball"),
+    "SPEED": ("shinespark", "shortcharge", "tempblue", "spikesuit", "crystalspark"),
+    "TRICKS": ("gateglitch", "xrayclimb", "crystalflash", "charge", "moonfall", "kraidquick", "murderbeam"),
+}
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
-SIVULLA = 12                    # tekniikoita listan sivulla (!TG_Sivulla)
+SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
 PAIKKOJA = 36                   # tekniikoita enintään (!TG_Tekniikoita)
 TEKNIIKAN_TILA = 0x400
 ENITEN_RUUTUJA = 40
@@ -33,7 +43,8 @@ LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon l
 OLETUSENERGIA = 99
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
 KUVASSA = 56, 203              # seisovan Samuksen korkeus kuvassa: HUDin alla ja kuvan sisällä
-TIETOJEN_KOKO = 49              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
+TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
+LISTAAN, MAALIOVELLE = 0xFFFF, 0x0100   # TG_Kohde: !TG_Listaan ja !TG_Maaliovelle
 PALUUJAKSO = 4                  # paluureitin laattoja yhdessä PLM:ssä: lyhyet listat ovat huoneille yhteisiä
 # Huoneen omat varusteet tekniikan varusteiden sijaan: asetus "esineet"
 ESINEET = {"varia": 0x0001, "springball": 0x0002, "morph": 0x0004, "screw": 0x0008, "gravity": 0x0020, "hijump": 0x0100,
@@ -121,9 +132,10 @@ class Taso:
             raise Karttavirhe(f"{polku.name}: huoneessa on yli {ENITEN_RUUTUJA} ruutua. Tausta yltäisi modin muuttujiin")
         if self.alku is None or self.lahto is None:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
-        if self.maali is None and not self.nimi.endswith("_1"):
+        ensimmainen = self.nimi.endswith("_1") and self.nimi[:-2] not in JATKOT.values()
+        if self.maali is None and not ensimmainen:
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
-        ovet = [SEURAAVA] if self.nimi.endswith("_1") else [SEURAAVA, EDELLINEN]
+        ovet = [SEURAAVA] if ensimmainen else [SEURAAVA, EDELLINEN]
         if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
             raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")
         for puoli, ylin, numero in kartta.ovien_paikat:
@@ -145,13 +157,13 @@ class Taso:
                 raise Karttavirhe(f"{polku.name}: alkupaikassa ei ole lattiaa tai Samus ei mahdu siihen")
 
     def _lue_vihollinen(self, missa, sanat):
-        """vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]: laatan keskelle, viisi viimeistä heksoina."""
-        if len(sanat) not in (3, 8) or not sanat[1].isdigit() or not sanat[2].isdigit() \
+        """vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]: laatan keskelle tai pikselille (197px), loput heksoina."""
+        if len(sanat) not in (3, 8) or not all(re.fullmatch(r"\d+(px)?", s) for s in sanat[1:3]) \
                 or not all(re.fullmatch("[0-9A-Fa-f]{1,4}", s) for s in sanat[3:]):
             raise Karttavirhe(f"{missa}: odotettiin 'vihollinen NIMI X Y' ja halutessa viisi heksalukua: alku ominaisuudet lisa p1 p2")
-        x, y = int(sanat[1]), int(sanat[2])
+        x, y = (int(s[:-2]) if s.endswith("px") else RUUTU * int(s) + 8 for s in sanat[1:3])
         leveys, korkeus = self.kartta.laattoja
-        if not (x < leveys and y < korkeus):
+        if not (x < RUUTU * leveys and y < RUUTU * korkeus):
             raise Karttavirhe(f"{missa}: vihollinen on huoneen ulkopuolella")
         self.viholliset.append((sanat[0], x, y, tuple(sanat[3:]) or VIHOLLISEN_OLETUKSET))
         if len({v[0] for v in self.viholliset}) > len(VIHOLLISPALETIT):
@@ -162,7 +174,7 @@ class Taso:
         if not self.viholliset:
             return None
         lajit = list(dict.fromkeys(v[0] for v in self.viholliset))
-        rivit = [f"    dw EnemyHeaders_{nimi}, {RUUTU * x + 8}, {RUUTU * y + 8}, " + ", ".join(f"${int(a, 16):04X}" for a in arvot)
+        rivit = [f"    dw EnemyHeaders_{nimi}, {x}, {y}, " + ", ".join(f"${int(a, 16):04X}" for a in arvot)
                  for nimi, x, y, arvot in self.viholliset]
         joukko = [f"    dw EnemyHeaders_{nimi}, {paletti}" for nimi, paletti in zip(lajit, VIHOLLISPALETIT)]
         return (([f"TG_Viholliset_{self.nimi}:", *rivit, "    dw $FFFF : db 0"], 16 * len(rivit) + 3),
@@ -197,7 +209,7 @@ class Taso:
     def otsikko(self):
         return f"TG_Huone_{self.kartta.leveys}x{self.kartta.korkeus}"
 
-    def tiedot(self, malli):
+    def tiedot(self, malli, seuraava, edellinen):
         x, y = self.alku
         maali = [RUUTU * self.maali[0], RUUTU * self.maali[1], RUUTU * self.maali[2] + 15, RUUTU * self.maali[3] + 15] \
             if self.maali else [0xFFFF, 0xFFFF, 0, 0]
@@ -213,7 +225,7 @@ class Taso:
         return [f"TG_Tiedot_{self.nimi}:", f"    dw {self.otsikko()}, " + ", ".join(map(str, luvut)),
                 f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}", "    dw " + ", ".join(map(str, ovi)),
                 f"    dl Kentta_{self.nimi} : db ${self.kartta.laatasto:02X}",
-                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.vesi or 0)}"], TIETOJEN_KOKO
+                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.vesi or 0)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
 
 
 def lue_lohkot():
@@ -221,6 +233,17 @@ def lue_lohkot():
     luvut = {nimi: int(arvo, 16) for nimi, arvo in
              re.findall(r"^!(ROM_TG_\w+)\s*=\s*\$([0-9A-F]{6})", (REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M)}
     return {nimi[:-5]: (arvo, luvut[nimi[:-5] + "_Loppu"]) for nimi, arvo in luvut.items() if nimi.endswith("_Alku")}
+
+
+def huoneen_numero(nimi):
+    tekniikka, taso = nimi.split("_")
+    return TEKNIIKAT.index(tekniikka) * TASOJA + int(taso) - 1
+
+
+def ketjut(tasot):
+    """Tekniikan tasot järjestyksessä, jatko mukana: [[nimi, ...], ...]. tasot = olemassa olevien nimet."""
+    omat = {t: [n for k in range(1, TASOJA + 1) if (n := f"{t}_{k}") in tasot] for t in TEKNIIKAT}
+    return [omat[t] + omat.get(JATKOT.get(t), []) for t in TEKNIIKAT if t not in JATKOT.values()]
 
 
 def sijoita(kappaleet, lohkot, mita):
@@ -236,6 +259,29 @@ def sijoita(kappaleet, lohkot, mita):
     for nimi, vapaata, rivit in vapaat:
         ulos += [f"; {nimi}: vapaata {vapaata} tavua", f"org !{nimi}_Alku", *rivit, f"warnpc !{nimi}_Loppu+1"]
     return ulos
+
+
+def listan_taulukot(olemassa, tasot):
+    """Sivujen nimet ja rivit sekä tekniikoiden jatkot (src/tg/lista.asm). $FFFF = ei mitään."""
+    puuttuu = set(TEKNIIKAT) - set(JATKOT.values()) ^ {t for sivu in SIVUT.values() for t in sivu}
+    if puuttuu or max(map(len, SIVUT.values())) > SIVULLA:
+        raise Karttavirhe(f"listan sivut (SIVUT) eivät vastaa tekniikoita: {', '.join(sorted(puuttuu)) or 'liian pitkä sivu'}")
+    sivut = {nimi: rivit for nimi, sivu in SIVUT.items() if (rivit := [TEKNIIKAT.index(t) for t in sivu if t in olemassa])}
+    jatkot = {TEKNIIKAT.index(a): TEKNIIKAT.index(j) for a, j in JATKOT.items() if f"{j}_1" in tasot}
+    edeltajat = {j: a for a, j in jatkot.items()}
+    viimeinen = TASOJA + max((sum(f"{j}_{k}" in tasot for k in range(1, TASOJA + 1)) for j in JATKOT.values()), default=0)
+
+    def rivi(luvut):
+        return "    dw " + ", ".join(f"${n:04X}" for n in luvut)
+    numerot = " ".join(str(n) for n in range(TASOJA + 1, viimeinen + 1))
+    return [f"TG_Sivuja = {len(sivut)}", "TG_ListanRivit:    ; tekniikat sivuittain",
+            *(rivi((rivit + [0xFFFF] * SIVULLA)[:SIVULLA]) for rivit in sivut.values()),
+            "TG_Jatko:          ; tekniikka, jossa tasot jatkuvat", rivi(jatkot.get(k, 0xFFFF) for k in range(PAIKKOJA)),
+            "TG_Edeltaja:       ; ja toisinpäin", rivi(edeltajat.get(k, 0xFFFF) for k in range(PAIKKOJA)),
+            "TG_SivunNimet:", "    dw " + ", ".join(f"TG_SivunTekstit_{nimi}" for nimi in sivut),
+            "TG_SivunTekstit:", *(f'  .{nimi}: db "{nimi}",0' for nimi in ("L", *sivut, "R")),
+            "TG_Jatkotekstit:", f'    db "1-{TASOJA} +",0', f"""  .loput: db "{f'{TASOJA + 1}-{viimeinen}':5}",0""",
+            f'  .numerot: db "{numerot:10}",0']
 
 
 def kaanna(tulos):
@@ -258,6 +304,13 @@ def kaanna(tulos):
         valmiit = [f"{tekniikka}_{t}" in tasot for t in range(1, TASOJA + 1)]
         if valmiit != sorted(valmiit, reverse=True):
             raise Karttavirhe(f"{tekniikka}: tasojen välistä puuttuu huone")
+    for alku, jatko in JATKOT.items():
+        if f"{jatko}_1" in tasot and f"{alku}_{TASOJA}" not in tasot:
+            raise Karttavirhe(f"{jatko}: tekniikalla {alku} ei ole kaikkia {TASOJA} tasoa, joten sitä ei voi jatkaa")
+    seuraavat, edelliset = {}, {}
+    for ketju in ketjut(tasot):
+        for nimi, seuraava in zip(ketju, ketju[1:]):
+            seuraavat[nimi], edelliset[seuraava] = huoneen_numero(seuraava), huoneen_numero(nimi) | MAALIOVELLE
 
     data, otsikot, tiedot, paluulistat, viholliset, joukot = [], [], [], {}, [], []
     for nimi, taso in tasot.items():
@@ -271,7 +324,7 @@ def kaanna(tulos):
             (tulos / f"tg_nauha_{nimi}.bin").write_bytes(tavut)
             data.append(([f"TG_Nauha_{nimi}:", f'incbin "tg_nauha_{nimi}.bin" ; {len(tavut)} tavua'], len(tavut)))
         otsikot.append(taso.plm_luettelo(paluulistat))
-        tiedot.append(taso.tiedot(malli))
+        tiedot.append(taso.tiedot(malli, seuraavat.get(nimi, LISTAAN), edelliset.get(nimi, LISTAAN)))
         if kappaleet := taso.viholliskappaleet():
             viholliset.append(kappaleet[0])
             joukot.append(kappaleet[1])
@@ -296,7 +349,7 @@ def kaanna(tulos):
     asm += ["TG_Tekniikat:      ; tekniikan taulukko, 0 = tekniikkaa ei vielä ole"]
     olemassa = [t for t in TEKNIIKAT if (KOODI / f"{t}.asm").is_file()]
     asm += [f"    dl {'TG_' + t if t in olemassa else '0'}" for t in TEKNIIKAT] + ["    dl 0"] * (PAIKKOJA - len(TEKNIIKAT))
-    asm += ["warnpc !ROM_TG_B8_Loppu+1", f"TG_Sivuja = {max(map(TEKNIIKAT.index, olemassa), default=0) // SIVULLA + 1}"]
+    asm += listan_taulukot(olemassa, tasot) + ["warnpc !ROM_TG_B8_Loppu+1"]
     paikat = [alku + k for nimi, (alku, loppu) in lohkot.items() if nimi.startswith("ROM_TG_Tekniikat")
               for k in range(0, loppu + 1 - alku, TEKNIIKAN_TILA)]
     for tekniikka, paikka in zip(TEKNIIKAT, paikat, strict=False):
