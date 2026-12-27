@@ -714,6 +714,23 @@ V2_SS_LaskeMoykyt:
   .ohi:
     RTS
   .kuorenTakana:                        ; A, Y = etäisyys keskipisteestä. C = 1, jos kuori peittää möykyn
+    PHA
+    LDA.W Enemy_XPosition               ; osuman jälkeen pomo lähtee pilven keskeltä
+    SEC
+    SBC.L V2_SS_PilviX
+    CLC
+    ADC.W #$0008
+    CMP.W #$0011
+    BCS .lahtenyt
+    LDA.W Enemy_YPosition
+    SEC
+    SBC.L V2_SS_PilviY
+    CLC
+    ADC.W #$0008
+    CMP.W #$0011
+  .lahtenyt:
+    PLA                                 ; ei muuta C:tä
+    BCS .eiTakana
     CMP.W #30
     BCS .eiTakana
     CPY.W #34

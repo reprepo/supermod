@@ -276,7 +276,7 @@ class MuutTilat(unittest.TestCase):
         peli.paina("select")
         odota_lista(peli)
         peli.paina("b")
-        peli.asetusvalikkoon()                      # pelatun harjoituksen jälkeen listalta palataan alkuruutuun
+        peli.aja_kunnes(lambda: (peli.lue("GameState"), peli.lue("GameOptionsMenuIndex")) == (2, 3), 900)
         self.assertEqual((peli.lue("TG_Tila"), peli.lue("BR_Tila")), (0, 0))
         while peli.lue("MenuOptionIndex") != 0:
             peli.paina("alas")

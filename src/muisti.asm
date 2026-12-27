@@ -138,6 +138,13 @@ TG_VarusteKohta  = $7FF048  ; varustesivun kohdistin
 TG_Ennatykset    = $7FF090  ; 60 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
+; Paluu harjoittelusta OPTION MODE -ruutuun (paluu.asm). Säilyy uudelleenkäynnistyksen yli, koska se nollaa vain pankin $7E ja
+; alueen $7FFB00-FFFF. Muulloin sisältö on satunnainen, ja siksi tunnisteessa on kaksi sanaa.
+TG_PaluuTunniste = $7FF7C0
+TG_PaluuVaihe    = $7FF7C4
+TG_PaluuAsetukset = $7FF7C6 ; UpBinding-AimUpBinding, 11 sanaa
+TG_PaluuTekstit  = $7FF7DC  ; AltText ja Moonwalk
+TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030

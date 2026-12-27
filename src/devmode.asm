@@ -3,7 +3,7 @@
 ; Listalta alkaa boss rush, jossa on vain yksi taistelu: varusteet kuten oikealla kierroksella siinä kohdassa, mikään kyky ei puutu.
 ; Voitto, kuolema ja tauolla painettu Select palaavat listaan. Dev_Tila on 1 vain taistelun ajan, ja jokainen koukku tarkistaa
 ; sen. Asetusvalikon avaaminen nollaa sen, eikä taistelun jälkeen pääse listalta muualle kuin pelin käynnistykseen. Siksi mikään
-; ei voi jäädä päälle tavalliseen peliin tai kierrokseen.
+; ei voi jäädä päälle tavalliseen peliin tai kierrokseen. Harjoittelusta palataan asetusvalikkoon: tg/paluu.asm.
 
 ; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus ja 11-14 muut kytkimet.
 !Dev_Palsta      = 5
@@ -177,7 +177,10 @@ Dev_PoistuTila:
     LDA.W #$0001
     JMP Dev_VaihdaTila
   .kaynnistys:                                  ; taistelu on muuttanut pelin muistia: puhdas alku kuten Game Overin jälkeen
-    JML SoftReset
+    LDA.L TG_Valikossa
+    BEQ ++
+    JSL TG_MuistaPaluu                          ; harjoittelusta palataan kuitenkin OPTION MODE -ruutuun
+++  JML SoftReset
 +   RTS
 
 Dev_TaisteluTila:
@@ -974,7 +977,7 @@ Dev_HUD:
   .kymmenet:
     dw 10000,1000,100,10,1
 
-; Crocomirella ei ole kuntoa: sen tilalla on matka sillalle pikseleinä.
+; Crocomirella ei ole kuntoa ennen luurankoa: sen tilalla on matka sillalle pikseleinä.
 Dev_PomonKunto:
     JSL BR_OnkoPomoKesken
     BCC .nolla
@@ -996,7 +999,7 @@ Dev_PomonKunto:
     RTS
   .crocomire:
     LDA.W Crocomire_deathSequenceIndex
-    BNE .nolla
+    BNE .luuranko
     LDA.W #!Dev_CrocoSilta
     SEC
     SBC.W Enemy_XPosition
@@ -1004,6 +1007,13 @@ Dev_PomonKunto:
   .nolla:
     LDA.W #$0000
 +   RTS
+  .luuranko:                                    ; vaikeutetulla luurangolla ja päällä on kunto
+    CMP.W #$0048
+    BNE .nolla
+    LDA.L BR_Vaikea
+    BEQ .nolla
+    LDA.W Enemy_health
+    RTS
 
 ; Tauolla: Select palaa listaan. Ohje on HUDissa kellon yläpuolella. Kutsu: BR_TaukoRuutu.
 Dev_Tauko:

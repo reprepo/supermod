@@ -98,7 +98,7 @@ TG_NaytaOhje:
     ASL
     TAY
     LDA.W TG_Tasonimet,Y
-    LDX.W #TG_Paikka(7,18)
+    LDX.W #TG_Paikka(8,3)                       ; omalla rivillään: pisin nimi on 18 merkkiä
     JSR TG_OmaTeksti
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
@@ -111,17 +111,17 @@ TG_NaytaOhje:
     LDA.B [DP_Temp12],Y
     BEQ +
     STA.B DP_Temp12
-    LDX.W #TG_Paikka(9,3)
+    LDX.W #TG_Paikka(10,3)
     JSR TG_PiirraTeksti
 +   JSR TG_HuoneenEnnatys
     BEQ .paluu
-    LDX.W #TG_Paikka(13,3)
+    LDX.W #TG_Paikka(8,17)
     LDA.W #TG_Tekstit_paras
     JSR TG_OmaTeksti
     JSR TG_TasonNumero
     TAY
     JSR TG_HuoneenEnnatys
-    LDX.W #TG_Paikka(13,8)
+    LDX.W #TG_Paikka(8,22)
     CPY.W #$0000
     BEQ +
     JMP TG_PiirraAika
