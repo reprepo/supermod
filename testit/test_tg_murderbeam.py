@@ -55,6 +55,11 @@ class MurderBeam(unittest.TestCase):
                 self.ammu(lataus)
                 self.assertEqual((self.neuvo(), self.n.lue("TG_Putki"), self.n.lue("TGP_Taulut")), (neuvo, 0, 0))
 
+    def test_tason_2_neuvo_kertoo_miten_plasma_kytketaan(self):
+        self.alku(TAUKO_TASO, 130)
+        self.ammu()
+        self.assertEqual(self.neuvo().split(), ["PAUSE", "BOOTS", "A", "TOGETHER"])
+
     def test_lyhyt_laukaus_ei_neuvo(self):
         self.alku(VAPAA, 130)
         self.ammu(6)
