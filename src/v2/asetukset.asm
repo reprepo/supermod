@@ -72,7 +72,36 @@
 !V2_SS_RaivonHiljaisuus = 150
 
 ; --- Kraid ---
-!V2_KR_Vahinko      = 4
+!V2_KR_Vahinko      = 32        ; tavallisena vatsa vie 20, kynsi ja piikki 10. Varia Suit puolittaa
+; Tavallisena: kunto 1000. Kraid kasvaa täyteen kokoonsa, kun kuntoa on alle 7/8.
+!V2_KR_Kunto        = 3000
+!V2_KR_RaivoRaja    = 1200
+!V2_KR_Valo         = 10
+!V2_KR_RaivoValo    = 5
+!V2_KR_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu nousun ajaksi
+
+!V2_KR_KynnenVaroitus = 45      ; kynsi vilkkuu paikallaan ennen lähtöä
+!V2_KR_KynnenNopeus = $01C0     ; tavallisena $0100
+!V2_KR_KimmonTauko  = 26        ; kynsi jää seinään näin pitkäksi aikaa ja tähtää sitten Samukseen
+!V2_KR_KynnenKimmot = 5         ; ja katoaa tällä kimmokkeella
+!V2_KR_KynnenVali   = 150
+
+!V2_KR_KarjunnanKivet = 4
+!V2_KR_KiviVali     = 22        ; ruutuja kivien välissä
+!V2_KR_KiviaEnintaan = 4
+!V2_KR_KivenVaroitus = 45       ; kivi tärisee katonrajassa ennen putoamista
+!V2_KR_KivenPainovoima = $0018
+!V2_KR_KivenNopein  = $0400
+!V2_KR_KiviVahinko  = 10        ; ennen kerrointa
+!V2_KR_SylkyVahinko = 6         ; Kraidin sylkemä kivi, tavallisena 2
+
+!V2_KR_RaivonHiljaisuus = 170
+!V2_KR_TomistysVali = 130
+!V2_KR_TomistysKesto = 40
+!V2_KR_TomistysKivia = 2
+!V2_KR_TasanneKestaa = 40       ; ruutuja, jotka tasanteella voi seistä ennen varoitusta
+!V2_KR_TasanteenVaroitus = 5    ; tasanne vilkkuu 12 ruutua x tämä ennen murenemista
+!V2_KR_TasannePoissa = 240
 
 ; --- Crocomire ---
 !V2_CR_Vahinko      = 4
