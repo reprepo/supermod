@@ -32,6 +32,8 @@ Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `
    alkuperäistä. Muuta alkuperäistä koodia keskeltä vain, jos on pakko.
 2. Jokainen uusi haara koodissa alkaa näin: `LDA.L BR_Vaikea : BEQ .tavallinen`. Kun se on 0, kaikki on kuten V1:ssä.
 3. Alustuksessa: `JSL V2_NollaaPomo`, sitten kunto, `V2_Kirkkaat` ja `LDA.W #valo : LDY.W #raivovalo : JSL V2_ValoAlusta`.
+   Alustus ajetaan oven aikana, joten siinä ei saa käyttää kerto- eikä jakolaskurekistereitä ($4202-$4206, $4214-$4217): oven
+   keskeytys käyttää niitä taustan vieritykseen, ja tulos olisi satunnaisesti väärä.
 4. Joka ruudulla: `JSL V2_ValoRuutu`.
 5. Kuolemassa: `JSL V2_PomoKuoli`. Se palauttaa valon ja musiikin.
 
