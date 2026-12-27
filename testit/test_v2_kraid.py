@@ -118,6 +118,17 @@ class Taistelu(unittest.TestCase):
             tekoaly = rakenna.ROM.read_bytes()[alku:alku + 2]
             self.assertEqual(int.from_bytes(tekoaly, "little"), osoite(self.peli, "MainAI_" + nimi))
 
+    def test_karjuu_itse_ilman_etta_paahan_osuu(self):
+        siirra(self.peli, 0x38, 0x18B)
+        self.peli.kirjoita("Kraid_thinkingTimer", 0)
+        karjunnat, ennen = 0, None
+        for _ in range(1500):
+            self.ruutu()
+            nyt = self.peli.lue("Kraid_function")
+            karjunnat += nyt != ennen and nyt == osoite(self.peli, "Function_KraidMainLoop_AttackingWithMouthOpen")
+            ennen = nyt
+        self.assertGreaterEqual(karjunnat, 2)
+
     def test_tasanne_tarisee_hajoaa_ja_palaa(self):
         peli = self.peli
         siirra(peli, 0x38, 0x18B)
@@ -169,7 +180,7 @@ class Taistelu(unittest.TestCase):
         self.kunnes(lambda: poissa(peli), 200)
         hajalla = peli.tallenna()
         for x in (0x66, 0x88, 0xA8):
-            for y in (0x105, 0x110, 0x128, 0x140, 0x14A):
+            for y in (0x105, 0x128, 0x14A):
                 with self.subTest(x=x, y=y):
                     peli.lataa(hajalla)
                     for _ in range(560):

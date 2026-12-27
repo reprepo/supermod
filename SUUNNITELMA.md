@@ -220,7 +220,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 |---|---|---|---|---|
 | 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
 | 2 | Spore Spawn | Myrkkypilvi laskeutuu katosta, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
-| 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
+| 3 | Kraid | Ei uusia: liikkeet ja kynnet kuten NORMALissa | Karjunta pudottaa kiviä | Tasanteet hajoavat Samuksen painosta ja palaavat 8 sekunnissa |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kolme samannäköistä haamua, joista yksi on oikea | Liekkiaallot ilman taukoa | Huone on musta, kun pomo on piilossa |
 | 6 | Botwoon | Ei uusia: ui rei'issä ja sylkee kuten NORMALissa | Ei palaa reikiin, vaan pyörii renkaana ja sylkee energiapalloja joka suuntaan | Pimeys, kun pomo on piilossa |
@@ -272,7 +272,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   Kraid kasvaa täyteen kokoonsa, ne ovat osa kattoa eivätkä hajoa. Tasanne ei palaa Samuksen eikä lentävän kynnen päälle. Tärinän
   kuva lasketaan pelin laatoista VRAMissa. Raivossa karjunta pudottaa neljä kiveä, ja pöly näyttää paikat 45 ruutua ennen. Kivet voi
   ampua. Kraid myös karjuu ja kävelee silloin tiheämmin. Ilman Hi-Jumpia tasanteelle pääsee seinähypyllä, ja suuhun osuu
-  kummaltakin tasanteelta lyhyellä hypyllä. Alkuperäisen pelin pikavoitto ensimmäisessä vaiheessa ei toimi.
+  kummaltakin tasanteelta lyhyellä hypyllä. Täysikokoinen Kraid karjuu HARDissa myös itse kolmen sekunnin välein. NORMALissa suu
+  aukeaa vasta sekunnin päästä osumasta päähän, ja siinä ajassa tasanne ehtisi hajota. Alkuperäisen pelin pikavoitto
+  ensimmäisessä vaiheessa ei toimi.
 - **Phantoon:** käyttäjä uusi vaikeutuksen 27.12.2026. Vanha versio (kiristyvä liekkikehä, ilmestyminen viereen, nopeammat liikkeet) on
   vain git-historiassa. Muuten taistelu on kuten NORMALissa, paitsi kunto, vahinko, pimeys ja raivon liekkiaallot.
   - **Haamut** tulevat syöksyn jälkeen ennen seuraavaa kierrosta, myös raivossa. Ne kirkastuvat pimeässä, kulkevat Samusta kohti ja

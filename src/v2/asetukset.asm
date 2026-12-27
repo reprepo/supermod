@@ -87,6 +87,7 @@
 !V2_KR_TasanteenVaroitus = 10   ; tasanne tärisee 6 ruutua x tämä ennen hajoamista
 !V2_KR_TasannePoissa = 480      ; ja palaa näin monen ruudun päästä
 
+!V2_KR_KarjuntaVali = 180      ; täysikokoinen Kraid karjuu itse, kun sen edellisestä karjunnasta tai osumasta on näin kauan
 !V2_KR_RaivonHiljaisuus = 170
 !V2_KR_KarjunnanKivet = 4       ; raivossa
 !V2_KR_KiviVali     = 22        ; ruutuja kivien välissä

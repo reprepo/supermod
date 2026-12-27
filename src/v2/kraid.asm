@@ -169,7 +169,11 @@ V2_KR_SeuraaVaihetta:
     LDA.W Kraid_function
     CMP.W #Function_Kraid_MainLoop_Thinking
     BNE .paluu
-    LDA.L V2_Vaihe
+    LDA.L Kraid_thinkingTimer           ; alkuperäinen Kraid karjuu vasta, kun sitä ampuu päähän, ja suu aukeaa sekunnin viiveellä.
+    BNE +                               ; Siinä ajassa tasanne hajoaa, joten täällä se karjuu myös itse
+    LDA.W #!V2_KR_KarjuntaVali
+    STA.L Kraid_thinkingTimer
++    LDA.L V2_Vaihe
     CMP.W #$0002
     BEQ .raivossa
     LDA.W Enemy_health
