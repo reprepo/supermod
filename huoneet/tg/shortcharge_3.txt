@@ -1,0 +1,49 @@
+# Short charge, normaali: rata on 21 laattaa.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 9 0
+alku 2 13
+lahto 5
+maali 28 9 30 12
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFmmFFFFFFFFFFFFFFFFFFKKKK.....B
+B......................ss......B
+B......................ss......B
+B......................ss......B
+B......................ss......B
+FFFFFLFFFFFFFFFFFFFFFFFFFFFFFlll
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,bb,,pq,,,,,,pq,bb
+,,,pq,,,,,,pq,,bbb,pq,,,,,,pq,bb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 9 viiva
+8 13 taso3
+tausta 29 9 viiva
