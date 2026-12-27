@@ -141,6 +141,59 @@ V2_Vahinko:
 V2_Kertoimet:
     dw !V2_BT_Vahinko, !V2_SS_Vahinko, !V2_KR_Vahinko, !V2_CR_Vahinko, !V2_PH_Vahinko, !V2_BO_Vahinko, !V2_DR_Vahinko, !V2_GT_Vahinko, !V2_RI_Vahinko, !V2_MB_Vahinko
 
+; Pomon kunto, jossa raivovaihe alkaa. 0 = pomolla ei ole vielä raivovaihetta. Devmode aloittaa raivon tästä.
+V2_RaivoRajat:
+if defined("V2_BT_RaivoRaja")
+    dw !V2_BT_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_SS_RaivoRaja")
+    dw !V2_SS_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_KR_RaivoRaja")
+    dw !V2_KR_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_CR_RaivoRaja")
+    dw !V2_CR_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_PH_RaivoRaja")
+    dw !V2_PH_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_BO_RaivoRaja")
+    dw !V2_BO_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_DR_RaivoRaja")
+    dw !V2_DR_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_GT_RaivoRaja")
+    dw !V2_GT_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_RI_RaivoRaja")
+    dw !V2_RI_RaivoRaja
+else
+    dw 0
+endif
+if defined("V2_MB_RaivoRaja")
+    dw !V2_MB_RaivoRaja
+else
+    dw 0
+endif
+
 ; Pomon alustuksen alku: nollaa V2:n muuttujat ja pomon oman muistin. X ja Y säilyvät.
 V2_NollaaPomo:
     PHX

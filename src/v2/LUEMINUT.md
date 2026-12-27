@@ -14,6 +14,8 @@ Jokaisella pomolla on kaksikirjaiminen tunnus: BT, SS, KR, CR, PH, BO, DR, GT, R
 
 Yhteisiä tiedostoja (`muisti.asm`, `pohja.asm`, `valo.asm`, `v2apu.py`, `v2.asm`) muuttaa vain pohjan omistaja. Pyydä muutos häneltä.
 
+Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `V2_RaivoRajat` kokoaa ne taulukoksi.
+
 ## Tila
 
 - ROM: `!ROM_V2_xx_85_Alku/Loppu` (2304 tavua, JSL-koodi ja data), `_84_` (152, PLM:t), `_86_` (288, ammukset) ja `_Oma_` (pomon pankin

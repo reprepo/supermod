@@ -91,16 +91,105 @@
 !V2_CR_RyntTorju    = 600       ; näin iso vahinko pysäyttää ryntäyksen
 
 ; --- Phantoon ---
-!V2_PH_Vahinko      = 4
+!V2_PH_Vahinko      = 7         ; osuma ja liekki vievät tavallisena 40, Varialla 20
+; Tavallisena: kunto 2500. Ohjus vie 100, ja 300 vahinkoa päättää kierroksen kuten alkuperäisessä.
+!V2_PH_Kunto        = 3400
+!V2_PH_RaivoRaja    = 1400
+!V2_PH_Valo         = 10        ; huoneen valo taistelussa. Pomo ei himmene
+!V2_PH_RaivoValo    = 5
+!V2_PH_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu esittelyn ajaksi
+
+!V2_PH_LiikeMaski   = $0001     ; ylimääräinen liikeaskel: $0001 = joka toinen ruutu, $0003 = joka neljäs
+!V2_PH_SyoksyMaski  = $0003
+!V2_PH_SyoksyAika   = 270       ; syöksyn enimmäiskesto, tavallisena 360
+
+!V2_PH_PiiloAika    = 130       ; ruutuja pimeässä, kun liekkikehä kiristyy
+!V2_PH_RengasSade   = $60       ; kehän säde alussa
+!V2_PH_RengasPienin = $0C
+!V2_PH_RengasOdotus = 40        ; kehä vilkkuu vaarattomana ennen kiristymistä
+!V2_PH_RengasNopeus = $0140     ; säde pienenee, 1/256 pikseliä ruudussa
+!V2_PH_RengasRaivo  = $01A0
+
+!V2_PH_ViereenPiilo = 50        ; ruutuja pimeässä ennen silmää
+!V2_PH_SilmaAika    = 40        ; vain silmä näkyy, sitten pomo ilmestyy
+!V2_PH_Vieressa     = $0048     ; etäisyys Samuksesta
+
+!V2_PH_RaivonHiljaisuus = 170
+!V2_PH_RaivoAaltoja = 5         ; aaltoja raivon alussa, tavallisena 8
+!V2_PH_RaivoVali    = 76        ; ja niiden väli, tavallisena 128
+!V2_PH_AaltoVali    = 150       ; sen jälkeen aaltoja tulee koko ajan tällä välillä
+!V2_PH_AaltoVaroitus = 26       ; huone on pimeä ennen aaltoa
 
 ; --- Botwoon ---
 !V2_BO_Vahinko      = 4
 
 ; --- Draygon ---
-!V2_DR_Vahinko      = 4
+!V2_DR_Vahinko      = 5         ; osuma ja hännänisku vievät tavallisena 40 ja tykki 32, kun Gravity Suit on päällä
+; Tavallisena: kunto 6000. Vain ohjukset, ladattu säde ja Grapple rikotussa tykissä tehoavat.
+!V2_DR_Kunto        = 7000
+!V2_DR_RaivoRaja    = 2600
+!V2_DR_Valo         = 9
+!V2_DR_RaivoValo    = 4
+!V2_DR_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu alkutanssin ajaksi
+
+!V2_DR_SyoksyKiihtyvyys = $0030 ; kaarisyöksyn nopeus vähintään. Tavallisena $0018, ja jokainen osuma lisää 8
+!V2_DR_LimaNopeus   = $8000     ; limahyökkäyksen vaakanopeus: 1 + tämä/65536 pikseliä, tavallisena 1
+
+!V2_DR_SyoksyAikaisin = 2       ; syöksy suoraan alas voi tulla näin monennella hyökkäyksellä edellisestä
+!V2_DR_SyoksyVarma  = 4         ; ja tulee viimeistään tällä
+!V2_DR_SyoksyVaroitus = 80      ; huone on pimeä ja kuplat näyttävät paikan ennen syöksyä
+!V2_DR_RaivoVaroitus = 60
+!V2_DR_SyoksyLukko  = 28        ; paikka seuraa Samusta, kunnes syöksyyn on näin monta ruutua
+!V2_DR_PutoamisAlku = $0300
+!V2_DR_PutoamisKiihtyvyys = $0028
+!V2_DR_PutoamisNopein = $0900
+!V2_DR_PohjallaAika = 50        ; Draygon jää pohjalle ammuttavaksi
+!V2_DR_Nousu        = 5         ; pikseliä ruudussa
+!V2_DR_RoiskeNopeus = 2         ; tömähdys roiskauttaa neljä limaa
+
+!V2_DR_AmmuksiaEnintaan = 6     ; tykit, lima ja sade yhteensä. Tätä useammasta peli hidastuu
+!V2_DR_LattiaLimoja = 3         ; enintään lattialla
+!V2_DR_LimanAika    = 480
+
+!V2_DR_SadeVali     = 420       ; raivossa: sateiden väli
+!V2_DR_Pisaroita    = 6
+!V2_DR_PisaraVali   = 16
+!V2_DR_PisaraOdottaa = 30       ; pisara roikkuu katossa ennen putoamista
+!V2_DR_PisaraNopeus = 2
+!V2_DR_RaivonHiljaisuus = 150
+
+!V2_DR_TuliVali     = 170       ; vasen ja yksi oikea tykki ampuvat yhtä aikaa
+!V2_DR_RaivoTuliVali = 120
+!V2_DR_KorjausAika  = 900       ; rikottu tykki korjautuu
+!V2_DR_KorjausVaroitus = 90
 
 ; --- Golden Torizo ---
-!V2_GT_Vahinko      = 4
+; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
+!V2_GT_Vahinko      = 5         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
+!V2_GT_Kunto        = 18000
+!V2_GT_RaivoRaja    = 8000
+!V2_GT_Valo         = 10
+!V2_GT_RaivoValo    = 5
+!V2_GT_RaivonHiljaisuus = 170
+!V2_GT_NopeusMaski  = $0003     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
+!V2_GT_RaivoNopeusMaski = $0001
+!V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
+!V2_GT_SateidenMatka = $0070    ; silmäsäteet vain, kun Samus on näin lähellä
+
+!V2_GT_HypynNousu   = $0540
+!V2_GT_HypynPainovoima = $0028
+!V2_GT_HypynNopein  = $0400
+!V2_GT_LohkojaKerralla = 8      ; lattian lohkoja (28) rikki yhtä aikaa. Varoitus ja piikkien kesto ovat samat kuin Bomb Torizolla
+!V2_GT_AaltoVahinko = 80        ; liike on sama kuin Bomb Torizolla
+
+!V2_GT_NappausVali  = 240       ; ruutuja nappauksesta, ennen kuin seuraava ohjus napataan
+!V2_GT_Ohjuksia     = 2         ; enintään ilmassa, kun pomo ottaa uuden itse
+!V2_GT_OhjusVahinko = 200       ; räjähdys
+!V2_GT_OhjuksenVaroitus = 60    ; huone on pimeänä, kun pomo nostaa oman ohjuksen
+!V2_GT_OhjuksenAika = 240       ; hakeutuva ohjus räjähtää tämän jälkeen
+!V2_GT_OhjuksenSytytys = 12     ; ja kun Samus on näin lähellä
+!V2_GT_OhjuksenKaannos = $0018
+!V2_GT_OhjuksenNopein = $0280
 
 ; --- Ridley ---
 !V2_RI_Vahinko      = 4
