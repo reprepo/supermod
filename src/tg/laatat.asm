@@ -1,7 +1,8 @@
 ; Training Groundsin omat HUD-laatat: napit, ajoituspalkki ja huutomerkki. Ne ovat pelin käyttämättömien BG3-laattojen paikalla.
 ;
 ; Väri 1 on kuvio ja 3 musta tausta. Paletti: painettu 7 (oranssi), muut napit 5 (himmeä), palkki 1 (harmaa), oikea hetki 4 (vihreä),
-; merkki 3 (valkoinen). Alas ja vasemmalle osoittavat nuolet ovat samat laatat peilattuina ($8000 ja $4000).
+; merkki 0. Alas ja vasemmalle osoittavat nuolet ovat samat laatat peilattuina ($8000 ja $4000).
+; Merkin laatassa on omat värit: 1 valkoinen, 2 palkin vihreä ja 3 palkin harmaa. Muuten merkki peittäisi puolet laatasta mustalla.
 ; Painamattomien nappien tausta on läpinäkyvä (HUDin musta), painettujen musta, jotta niitä voi käyttää myös ohjeteksteissä.
 
 org Tiles_Standard_BG3+($58*$10)            ; A painettuna
@@ -30,10 +31,10 @@ org Tiles_Standard_BG3+($65*$10)            ; Select
     db $00,$00,$00,$00,$3E,$00,$42,$00,$7C,$00,$00,$00,$00,$00,$00,$00
 org Tiles_Standard_BG3+($66*$10)            ; ajoituspalkki
     db $FF,$FF,$FF,$00,$00,$FF,$01,$FF,$01,$FF,$00,$FF,$00,$FF,$FF,$FF
-org Tiles_Standard_BG3+($67*$10)            ; palkin merkki, parillinen ruutu
-    db $9F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$9F,$FF
-org Tiles_Standard_BG3+($68*$10)            ; palkin merkki, pariton ruutu
-    db $F9,$FF,$F0,$FF,$F0,$FF,$F0,$FF,$F0,$FF,$F0,$FF,$F0,$FF,$F9,$FF
+org Tiles_Standard_BG3+($67*$10)            ; palkin merkki vihreällä, parillinen ruutu. Pariton on sama peilattuna
+    db $60,$9F,$F0,$0F,$F0,$0F,$F0,$0F,$F0,$0F,$F0,$0F,$F0,$0F,$60,$9F
+org Tiles_Standard_BG3+($68*$10)            ; palkin merkki harmaalla
+    db $FF,$9F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$0F,$FF,$9F
 org Tiles_Standard_BG3+($69*$10)            ; huutomerkki
     db $FF,$FF,$FF,$E7,$FF,$E7,$FF,$E7,$FF,$E7,$FF,$FF,$FF,$E7,$FF,$FF
 org Tiles_Standard_BG3+($6A*$10)            ; A

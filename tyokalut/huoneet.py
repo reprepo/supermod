@@ -270,6 +270,8 @@ def lue_kartta(polku):
     if "tausta" in rivit:
         kartta.tausta = ruudukko("tausta")
 
+    # Koulussa tyhjä tausta (merkki ,) seinään leimattujen laattojen taakse: niiden läpinäkyvistä kohdista näkyisi muuten pylväitä.
+    umpinainen = kartta.merkit.get(",") if kartta.kopiot and kartta.tausta else None
     for missa, kerros, x, y, nimi, peilattu in leimaukset:
         kohde = kartta.etuala if kerros == "kartta" else kartta.tausta
         if kohde is None or nimi not in kartta.leimat:
@@ -281,6 +283,8 @@ def lue_kartta(polku):
                 if not (0 <= x + dx < leveys and 0 <= y + dy < korkeus):
                     raise Karttavirhe(f"{missa}: leima '{nimi}' menee kartan yli")
                 kohde[y + dy][x + dx] = ruutu
+                if umpinainen and kerros == "kartta" and ruutu[0] >> 12 == TYYPIT["kiintea"]:
+                    kartta.tausta[y + dy][x + dx] = umpinainen[0]
 
     kartta.ovia = max((numero + 1 for *_, numero in ovet), default=0)
     for missa, puoli, rivi, numero in ovet:

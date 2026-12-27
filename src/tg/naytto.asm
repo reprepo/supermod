@@ -12,7 +12,8 @@
 !TG_Harmaa     = $3400          ; paletti 5
 !TGL_Palkki    = $2466          ; kaksi ruutua ajoituspalkissa (laatat.asm)
 !TGL_Ikkuna    = $3066
-!TGL_Merkki    = $2C67          ; vasen puolisko, seuraava laatta on oikea
+!TGL_MerkkiIkkunassa = $2067    ; vasen puolisko, peilattuna oikea. Paletti 0, värit asetetaan itse
+!TGL_MerkkiMuualla = $2068
 !TGL_Huuto     = $69
 !TGL_Ylos      = $60
 !TGL_Oikea     = $61
@@ -20,6 +21,7 @@
 !TGR_Kello     = 0
 !TGR_Paneeli   = 1
 !TGR_PaneelinRiveja = 9
+!TGR_Malli     = 19             ; DEMO oikeassa reunassa palkin yläpuolella: Samus lähtee aina vasemmalta
 !TGR_Palkki    = 20
 !TG_PalkinSarake = 8
 !TG_PalkinLaattoja = 16
@@ -71,7 +73,10 @@ TG_AlustaNaytto:
 TG_NaytaOhje:
     LDA.L TG_Malli
     BEQ .ohje
-    LDX.W #(!TGR_Palkki*$40)+(13*2)
+    LDX.W #(!TGR_Malli*$40)+(25*2)
+    LDY.W #6
+    JSR TG_PiirraKelloRivi_tausta
+    LDX.W #(!TGR_Malli*$40)+(26*2)
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.W #TG_Tekstit_malli
@@ -178,11 +183,9 @@ TG_YritysAlkoi:
     LDA.W #$0000
     STA.L TG_OhjeNakyy
     JSR TG_TyhjennaPaneeli
-    LDA.L TG_Malli
-    BNE +
     LDX.W #!TGR_Palkki
     JSR TG_TyhjennaRivi
-+   PLB
+    PLB
     RTL
 
 TG_MaaliNaytto:
@@ -260,8 +263,6 @@ TG_Naytto:
     DEC
     STA.L TG_PalkkiAika
     BNE +
-    LDA.L TG_Malli
-    BNE +
     LDX.W #!TGR_Palkki
     JSR TG_TyhjennaRivi
 +   SEP #$20                                    ; BG3 näyttää HUDin kartan alaosaa, kuten boss rushin tuloksissa
@@ -277,6 +278,11 @@ TG_Naytto:
     STA.L BG3YPosition
     LDA.W #$7FFF
     STA.L Palettes_BG3P6FXPrimary
+    STA.L Palettes_BG3P0AcidHighlight           ; ajoituspalkin merkki. Huoneissa ei ole pelin omaa happoa
+    LDA.W #$1EA9
+    STA.L Palettes_BG3P0AcidBubbles
+    LDA.W #$356A
+    STA.L Palettes_BG3P0AcidBackground
     JSR TG_LahetaRivit
     PLB
     RTL
@@ -749,12 +755,19 @@ TG_PiirraPalkki:
     LDA.W #(!TG_PalkinLaattoja*2)-1
 +   LSR
     PHP
-    ASL
+    LDY.W #!TGL_MerkkiMuualla
+    CMP.B DP_Temp12
+    BCC +
+    CMP.B DP_Temp14
+    BCS +
+    LDY.W #!TGL_MerkkiIkkunassa
++   ASL
     TAX
-    LDA.W #!TGL_Merkki
+    TYA
     PLP
-    ADC.W #$0000                                ; pariton ruutu on laatan oikea puolisko
-    STA.L TG_Rivit+(!TGR_Palkki*$40)+(!TG_PalkinSarake*2),X
+    BCC +
+    ORA.W #$4000                                ; pariton ruutu on laatan oikea puolisko
++   STA.L TG_Rivit+(!TGR_Palkki*$40)+(!TG_PalkinSarake*2),X
     LDA.W #!TG_PalkinKesto
     STA.L TG_PalkkiAika
     RTS

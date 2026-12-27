@@ -199,6 +199,15 @@ class Kartat(unittest.TestCase):
                      if [ilmaa[y + dy][x] for dy in (-2, -1, 0, 1)] == [False, True, True, False]]
             self.assertEqual(kolot, [], kartta.nimi)
 
+    def test_tasomerkkien_takana_ei_ole_taustaa(self):
+        """Merkin kulmat ovat läpinäkyviä, joten taustan pylväs näkyisi niistä."""
+        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+            merkit = [(x, y) for y, rivi in enumerate(kartta.etuala) for x, (laatta, _) in enumerate(rivi)
+                      if laatta & 0x3FF in (0x1AF, 0x315)]
+            self.assertTrue(merkit, kartta.nimi)
+            for x, y in merkit:
+                self.assertEqual(kartta.tausta[y][x][0] & 0x3FF, 0x80, (kartta.nimi, x, y))
+
     def test_tausta_ei_peita_samusta(self):
         """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle."""
         rom = rakenna.ALKUP_ROM.read_bytes()
