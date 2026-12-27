@@ -237,7 +237,7 @@
 !V2_DR_LattiaLimoja = 3         ; enintään lattialla
 !V2_DR_LimanAika    = 480
 
-!V2_DR_SadeVali     = 420       ; raivossa: sateiden väli
+!V2_DR_SadeVali     = 260       ; raivossa: sateiden väli
 !V2_DR_Pisaroita    = 6
 !V2_DR_PisaraVali   = 16
 !V2_DR_PisaraOdottaa = 30       ; pisara roikkuu katossa ennen putoamista

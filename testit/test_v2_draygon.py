@@ -164,6 +164,37 @@ class Taistelu(Alku):
         self.kunnes(lambda: ammukset(peli, "EnemyProjectile_DraygonWallTurret"), 40)
         self.assertIn(funktio(peli), [osoite(peli, f"V2_DR_F_{nimi}") for nimi in ("Pohjalla", "Nousee")])
 
+    def laukauksia_tomahdyksen_jalkeen(self):
+        """Montako tykkiä ampuu, kun Draygon on pohjalla tai nousee. Vanhat ammukset jäävät paikoilleen."""
+        peli = self.peli
+        self.kunnes_funktio("V2_DR_F_Pohjalla", 300)
+        self.kunnes(lambda: peli.lue("V2_DR_Tuli") == 1, 60)
+        ennen = len(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
+        self.ruutu()
+        self.assertIn(funktio(peli), [osoite(peli, f"V2_DR_F_{nimi}") for nimi in ("Pohjalla", "Nousee")])
+        return len(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - ennen
+
+    def laukaukset(self, raivo):
+        peli = self.peli
+        if raivo:
+            self.raivoon()
+        alku, tulos = peli.tallenna(), []
+        for viive in range(0, 200, 25):                         # syöksy alkaa eri tilanteista: limaa, pisaroita ja laukauksia on eri verran
+            peli.lataa(alku)
+            for _ in range(viive):
+                self.ruutu()
+            self.syoksyyn()
+            tulos.append(self.laukauksia_tomahdyksen_jalkeen())
+        return tulos
+
+    def test_varoitettu_laukaus_tulee_syoksyn_jalkeen(self):
+        tulos = self.laukaukset(False)
+        self.assertEqual(set(tulos), {2}, tulos)
+
+    def test_varoitettu_laukaus_tulee_syoksyn_jalkeen_raivossa(self):
+        tulos = self.laukaukset(True)
+        self.assertEqual(set(tulos), {2}, tulos)
+
     def test_raivossa_syoksyja_on_kaksi_perakkain(self):
         self.raivoon()
         self.syoksyyn()

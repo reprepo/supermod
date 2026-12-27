@@ -384,6 +384,7 @@ V2_DR_Putoaa:
 ++  LDX.W #$0006
 -   PHX
     JSR V2_DR_LaskeAmmukset
+    CPY.W #!V2_DR_AmmuksiaEnintaan-2    ; kummallekin tykille jää tilaa ampua heti roiskeen jälkeen
     BCS +
     LDA.L .kulmat,X
     LDY.W #!V2_DR_RoiskeNopeus
@@ -460,6 +461,13 @@ V2_DR_Limasade:
     LDA.W Enemy_properties
     BIT.W #$0400                        ; Draygon jahtaa tai pitää Samusta otteessa: sade odottaa
     BNE .paluu
+    LDA.W DraygonBody_function          ; syöksyssä sade veisi tykkien ammuspaikat
+    CMP.W #V2_DR_F_Varoitus
+    BEQ .paluu
+    CMP.W #V2_DR_F_Putoaa
+    BEQ .paluu
+    CMP.W #V2_DR_F_Pohjalla
+    BEQ .paluu
     LDA.L V2_DR_Sade
     DEC
     STA.L V2_DR_Sade
