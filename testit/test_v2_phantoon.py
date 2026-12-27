@@ -12,7 +12,7 @@ OSUMA = 35                              # haamun kosketus Varialla: 20 x kerroin
 KUNTO, TAVALLINEN_KUNTO = 3400, 2500
 RAIVORAJA = 1400
 VASEN, ALHAALLA, OIKEA = range(3)        # haamujen numerot: kaksi yläviistosta ja yksi lattian läpi
-KOLMIO = [(-96, -88), (0, 141), (96, -88)]
+KOLMIO = [(-96, -88), (0, 145), (96, -88)]
 VALMISTELU, ILMESTYY, KULKEE, KATOAA = range(2, 10, 2)      # V2_PH_Haamut
 
 
@@ -355,7 +355,7 @@ class Haamut(unittest.TestCase):
         siirra(peli, 0x80, 0xBB)
         alku = peli.tallenna()
         for numero in range(3):
-            for x, osuu in ((0x80, True), (0x5C, True), (0x50, False)):
+            for x, osuu in ((0x80, True), (0x62, True), (0x5C, False)):
                 with self.subTest(numero=numero, x=x):
                     peli.lataa(alku)
                     peli.kirjoita("V2_PH_Oikea", 0)
@@ -390,7 +390,7 @@ class Haamut(unittest.TestCase):
                     peli.aja(1)
                 if peli.lue("V2_PH_Haamut") == KATOAA:
                     return y
-        for nimi, alku, matkat in (("seisoo", seisoo, (-34, -20, 0, 20, 34)), ("pallona", pallona, (-20, 0, 20))):
+        for nimi, alku, matkat in (("seisoo", seisoo, (-29, -17, 0, 17, 29)), ("pallona", pallona, (-17, 0, 17))):
             for sivulla in matkat:
                 with self.subTest(nimi=nimi, sivulla=sivulla):
                     oikea, vaara = (ylin(alku, sivulla, n) for n in (0, 1))
@@ -466,7 +466,131 @@ class Haamut(unittest.TestCase):
                     nyt = peli.lue("NMI_FrameCounter")
                     hitaita += nyt == ennen
                     ennen = nyt
-                self.assertLessEqual(hitaita, 2 if x == 0x80 else 20)       # reunassa oli ennen kolmiota jopa 61
+                self.assertLessEqual(hitaita, 3 if x == 0x80 else 25)       # reunassa oli ennen kolmiota jopa 61
+
+
+def taustakuva(peli):
+    """Taustakerroksen Phantoon videomuistista: 112 riviä, 80 pikseliä, värien numerot."""
+    vram = bytes(peli.vram())
+    rivit = [[0] * 80 for _ in range(112)]
+    for n in range(14 * 10):
+        r, s = divmod(n, 10)
+        paikka = 2 * (0x4800 + 32 * r + s)
+        laatta = int.from_bytes(vram[paikka:paikka + 2], "little")
+        tavut = vram[32 * (laatta & 0x3FF):][:32]
+        for y in range(8):
+            for x in range(8):
+                rivi, bitti = 2 * (7 - y if laatta & 0x8000 else y), x if laatta & 0x4000 else 7 - x
+                rivit[8 * r + y][8 * s + x] = sum((tavut[rivi + o] >> bitti & 1) << k for k, o in enumerate((0, 1, 16, 17)))
+    return rivit
+
+
+def koko(kuva):
+    """Leveys ja korkeus ilman läpinäkyviä reunoja"""
+    sarakkeet = [x for x in range(80) if any(rivi[x] for rivi in kuva)]
+    rivit = [y for y in range(112) if any(kuva[y])]
+    return sarakkeet[-1] - sarakkeet[0] + 1, rivit[-1] - rivit[0] + 1
+
+
+OMAT_LAATAT = slice(0x130 * 32, 0x180 * 32)
+PIENET_LAATAT = slice(0x240 * 32, 0x27E * 32)
+
+
+class Koko(unittest.TestCase):
+    """Haamut ovat 85 % pomon koosta, ja muulloin pomo on tavallisen kokoinen."""
+
+    def test_haamu_on_85_prosenttia_pomosta(self):
+        peli = taistelussa(1)
+        peli.aja_kunnes(lambda: peli.lue("Phantoon_function") == peli.osoite("Function_Phantoon_Figure8_VulnerableWindow") & 0xFFFF, 1500)
+        peli.aja(5)
+        tavallinen = koko(taustakuva(peli))
+        katoa(peli, "HidingBeforeFigure8_Hiding")
+        odota_tilaa(peli, KULKEE)
+        kuva = taustakuva(peli)
+        for ennen, nyt in zip(tavallinen, koko(kuva)):
+            self.assertAlmostEqual(nyt / ennen, 0.85, delta=0.025)
+        for y, rivi in enumerate(kuva):
+            if not 64 <= y < 80:                        # silmässä valo tulee vasemmalta
+                self.assertEqual(rivi, rivi[::-1])
+
+    def test_koko_vaihtuu_vain_pimeassa_ja_omat_laatat_pysyvat(self):
+        peli = taistelussa(1)
+        katoa(peli, "HidingBeforeFigure8_Hiding")
+        omat = bytes(peli.vram())[OMAT_LAATAT]
+        alussa = peli.lue_tavut("EnemyBG2Tilemap", 14 * 64)
+        vaihtui = []
+        pieni = False
+        for _ in range(700):
+            peli.kirjoita("Energy", 1499)
+            if peli.lue("V2_PH_Haamut"):
+                peli.kirjoita("V2_PH_Kierros", 1)
+            peli.aja(1)
+            nyt = peli.lue(peli.osoite("EnemyBG2Tilemap") + 0x42) & 0x3FF >= 0x240
+            if nyt != pieni:
+                vaihtui.append(any(peli.lue_tavut(peli.osoite("Palettes") + 0xE2, 30)))
+                pieni = nyt
+            if vaihtui and not pieni:
+                break
+        self.assertEqual(vaihtui, [False, False], "väri oli mustana kummassakin vaihdossa")
+        peli.aja(3)
+        self.assertEqual(peli.lue("V2_PH_Haamut"), 0)
+        self.assertEqual(bytes(peli.vram())[OMAT_LAATAT], omat)
+        kartta = peli.lue_tavut("EnemyBG2Tilemap", 14 * 64)
+        for n in range(1, len(kartta), 2):
+            self.assertLess(kartta[n] & 3, 2 if kartta[n - 1] != 0x38 else 4, "pienennetty laatta jäi karttaan")
+        self.assertEqual(kartta[:7 * 64], alussa[:7 * 64])              # silmän yläpuolella ei ole muuttuvia osia
+
+    def test_tauon_jalkeen_haamut_nayttavat_samalta(self):
+        peli = haamuissa()
+        siirra(peli, 0x80, 0xBB)
+        ennen = bytes(peli.vram())[PIENET_LAATAT]
+        self.assertTrue(any(ennen))
+        peli.aja(3, "start")
+        peli.aja_kunnes(lambda: peli.lue("GameState") == 15, 300)
+        peli.aja(30)
+        peli.aja(20, "start")
+        for _ in range(300):
+            peli.aja(1)
+            if peli.lue("GameState") == 0x12 and peli.lue("DP_Brightness") & 15 >= 2:
+                self.assertEqual(bytes(peli.vram())[PIENET_LAATAT], ennen)
+            if peli.lue("GameState") == 8:
+                break
+        self.assertEqual(peli.lue("GameState"), 8)
+        self.assertEqual(bytes(peli.vram())[PIENET_LAATAT], ennen)
+
+    def test_kuoleva_haamu_on_pieni_kunnes_se_on_himmennyt(self):
+        for oikea, tausta in ((VASEN, VASEN), (VASEN, OIKEA), (ALHAALLA, OIKEA)):
+            with self.subTest(oikea=oikea, tausta=tausta):
+                peli = haamuissa()
+                siirra(peli, 0x80, 0xBB)
+                peli.kirjoita("V2_PH_Oikea", 2 * oikea)
+                peli.kirjoita("V2_PH_Tausta", 2 * tausta)
+                peli.kirjoita("SelectedHUDItem", 1)
+                peli.kirjoita("Enemy_health", 1)
+                for n in range(3):
+                    peli.kirjoita(peli.osoite("V2_PH_Nopeus") + 2 * n, 0)
+                    aseta(peli, n, -56 if n != oikea else 0x80, 0x50)
+                peli.kirjoita("SamusInvincibilityTimer", 90)
+                peli.aja(4, "ylos")
+                peli.aja_kunnes(lambda: peli.lue("Enemy_health") == 0, 60, "ylos", "x")
+                if oikea == ALHAALLA:
+                    self.assertLessEqual(peli.lue("Enemy_YPosition"), 0x88)
+                mustana = 0
+                for _ in range(200):
+                    peli.aja(1)
+                    self.assertEqual(peli.lue("DP_BG2XScroll") & 0xFF, 0x28 - peli.lue("Enemy_XPosition") & 0xFF)
+                    pieni = peli.lue(peli.osoite("EnemyBG2Tilemap") + 0x42) & 0x3FF >= 0x240
+                    if peli.lue("Phantoon_fadeCounter") == 0:
+                        self.assertTrue(pieni)
+                        self.assertGreater(peli.lue(peli.osoite("EnemyBG2Tilemap") + 0x208) & 0x3FF, 0x23F, "silmä")
+                    elif not pieni:
+                        break
+                self.assertFalse(pieni)
+                vahvin = max(max(c & 31, c >> 5 & 31, c >> 10 & 31) for c in
+                             (peli.lue(peli.osoite("Palettes") + 0xE2 + 2 * k) for k in range(15)))
+                self.assertLessEqual(vahvin, 6, "vaihto näkyi")
+                himmenee = peli.osoite("Function_Phantoon_DeathSequence_FadingInAndOut") & 0xFFFF
+                peli.aja_kunnes(lambda: peli.lue("Phantoon_function") > himmenee, 900)
 
 
 class Taistelu(unittest.TestCase):

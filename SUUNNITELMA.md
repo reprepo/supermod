@@ -284,7 +284,11 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   - Haamut tulevat kolmiona Samuksen ympäriltä (käyttäjän pyyntö 28.12.2026): kaksi yläviistosta ja yksi suoraan alta lattian läpi.
     Kolmio on aina saman muotoinen, joten seinän vieressä haamu alkaa kuvan ulkopuolelta. Kun haamut ilmestyvät, kolmio kulkee Samuksen
     mukana, eikä kukaan ole lähtiessä lähellä. Alhaalta tuleva näkyy lattian edessä vain noin puoli sekuntia ennen kosketusta. Siihen
-    osuu Wave-säteellä jo lattian läpi, mutta ohjuksella vain viime hetkellä. Seinän takana olevaan osuu samoin vain säteellä.
+    osuu Wave-säteellä jo lattian läpi, mutta ohjuksella vain hyppäämällä juuri oikeaan aikaan. Seinän takana olevaan osuu samoin
+    vain säteellä.
+  - Haamut ovat 85 % Phantoonin koosta, samoin niiden osuma- ja kosketusalueet (käyttäjän pyyntö 28.12.2026). Pienennetty kuva
+    lasketaan pelin aikana pimeässä ja menee videomuistin tyhjiin laattoihin, joten pomon omat laatat pysyvät ennallaan. Koko vaihtuu
+    vain, kun pomo on musta, myös silloin kun se kuolee haamuna.
   - Osuma oikeaan tekee tavallisen vahingon, välähtää ja siirtää kaikki takaisin kauas. Myös tavallinen säde siirtää, vaikka se ei
     vahingoita: muuten haamuja ei voisi torjua ilman ohjuksia. Kosketus siirtää samoin. Kolmannen kerran jälkeen kierros jatkuu.
   - Yksi haamu on taustakerros ja kaksi on tehty spriteistä, koska taustakerroksia on vain yksi. Ne ovat pikselilleen samat. Oikea

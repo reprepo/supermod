@@ -10,12 +10,17 @@
 !PH_Aani_Raivo = $0029
 !PH_AaltoTilaa = !V2_PH_AaltoVaroitus+64  ; aalto on poissa 64 ruudussa
 !PH_Kosketus = 40                       ; sama vahinko kuin pomolla
-!PH_Laatat = EnemyBG2Tilemap+$400       ; 80 laattaa haamujen spriteihin. Peli käyttää taulukosta vain alun
+!PH_Laatat = EnemyBG2Tilemap+$400       ; pomon laatat pienennettäviksi. Peli käyttää taulukosta vain alun
 !PH_LaattaAlku = $0130                  ; taustan laatat $130-$17F
 !PH_TyhjaLaatta = $0180                 ; niiden perässä taulukossa: haamun 16x16-palojen läpinäkyvät kulmat
+!PH_KaannettyLaatta = $0181             ; ja laatta $178 ylösalaisin
 !PH_LaattoinaRuudussa = 10
+!PH_LukuValmis = 5                      ; ruutuja haamuvaiheen alusta: laatat ovat muistissa
+!PH_PienennysAlkaa = 6
+!PH_KirjoitusAlkaa = !PH_PienennysAlkaa+28
 !PH_Leveys = 80                         ; haamun kuva
 !PH_Korkeus = 112
+!PH_KuvaAlempana = 4                    ; pienennetyn kuvan keskipiste on laatoissa tämän verran alempana
 !PH_Alhaalla = 2                        ; alhaalta tulevan haamun paikka taulukoissa. 0 on vasemmalla ja 4 oikealla
 !PH_Siirto = 128                        ; haamu voi olla kuvan ulkopuolella, joten paikat ovat muistissa tämän verran suurempia
 !PH_Ylin = 8                            ; ylempänä taustakerroksen haamu näkyisi myös kuvan alareunassa
@@ -25,6 +30,9 @@
 !PH_Ilmestyy   = 4
 !PH_Kulkee     = 6
 !PH_Katoaa     = 8
+!PH_Kuolee     = 10                     ; oikea kuoli ja himmenee: pienennetty kuva jää taustalle, kunnes se on musta
+
+function ph_muistissa(laatta) = (!PH_Laatat&$FFFF)+((laatta-!PH_LaattaAlku)*32)
 
 V2_PH_Funktio    = !V2_PomonMuisti+$00  ; toiminto edellisellä ruudulla
 V2_PH_Aalto      = !V2_PomonMuisti+$0E  ; ruutuja seuraavaan liekkiaaltoon
@@ -89,6 +97,24 @@ V2_PH_Valivari:
     RTL
 warnpc !ROM_V2_PH_Oma_Loppu+1
 
+; Haamun osuma-alue: pomon oma alue 85-prosenttisena. Kuva piirretään itse, joten laattakartta on tyhjä.
+org !ROM_V2_PH_Oma2_Alku
+InstList_PH_Haamu:
+    dw $0001, .kuva
+    dw Instruction_Common_Sleep
+  .kuva:
+    dw $0001, $0000, $0000, .kartta, .alueet
+  .kartta:
+    dw $FFFE, $FFFF
+  .alueet:
+    dw $0005
+    dw -28, -34, 27, 48, EnemyTouch_Phantoon, EnemyShot_Phantoon
+    dw -8, 19, 7, 33, EnemyTouch_Phantoon, EnemyShot_Phantoon
+    dw -20, 44, -14, 60, EnemyTouch_Phantoon, EnemyShot_Phantoon
+    dw 13, 45, 19, 60, EnemyTouch_Phantoon, EnemyShot_Phantoon
+    dw -10, 45, 9, 59, EnemyTouch_Phantoon, EnemyShot_Phantoon
+warnpc !ROM_V2_PH_Oma2_Loppu+1
+
 ; === Yhteinen koodipankki ====================================================
 org !ROM_V2_PH_85_Alku
 
@@ -119,9 +145,6 @@ V2_PH_Main:
     LDA.W Enemy_health
     BNE .elossa
     JSL V2_PomoKuoli
-    LDA.L V2_PH_Haamut
-    BEQ .kuollut
-    JSR V2_PH_HaamutPois
     BRA .kuollut
   .elossa:
     LDA.L V2_PH_Haamut
@@ -141,7 +164,19 @@ V2_PH_Main:
 +   JSR V2_PH_Ruutu
     LDA.W Phantoon_function
     STA.L V2_PH_Funktio
+    BRA .jatka
   .kuollut:
+    LDA.L V2_PH_Haamut
+    BEQ .jatka
+    LDA.W Phantoon_fadeCounter
+    BNE .musta
+    JSR V2_PH_TauonJalkeen
+    PLB
+    JSL MainAI_Phantoon                 ; himmenee
+    JML V2_PH_TaustaPomoon
+  .musta:
+    JSR V2_PH_HaamutPois
+  .jatka:
     PLB
   .aja:
     JML MainAI_Phantoon                 ; lataa itse X:n
@@ -149,14 +184,58 @@ V2_PH_Main:
 ; Ammus osui pomoon. Myös tavallinen säde, joka ei vahingoita, vie haamut takaisin: muuten ilman ohjuksia ei ehtisi etsiä oikeaa.
 V2_PH_Ammuttiin:
     LDA.L BR_Vaikea
-    BEQ +
+    BEQ .alkuperainen
     LDA.L V2_PH_Haamut
-    BEQ +
+    BEQ .alkuperainen
     LDA.W #$0001
     STA.L V2_PH_Osuma
-+   PHB
+    JSL .alkuperainen
+    LDA.W Enemy_health
+    BNE .paluu
+    LDA.W #!PH_Kuolee
+    STA.L V2_PH_Haamut
+    LDA.W #$7FFF                        ; mikään pala ei saa piirtyä tavallisen kokoisena
+    STA.W Enemy_instTimer
+    STA.W Enemy_instTimer+$40
+    STA.W Enemy_instTimer+$80
+    LDA.W Enemy_XPosition               ; kuvan ulkopuolella tai lattian alla kuoleva tuodaan näkyviin
+    BMI .vasemmalla
+    CMP.W #$0028
+    BCS +
+  .vasemmalla:
+    LDA.W #$0028
++   CMP.W #$00D8
+    BCC +
+    LDA.W #$00D8
++   STA.W Enemy_XPosition
+    LDA.W Enemy_YPosition
+    CMP.W #!V2_PH_HaamuAlin
+    BCC +
+    LDA.W #!V2_PH_HaamuAlin
+    STA.W Enemy_YPosition
++   JML V2_PH_TaustaPomoon
+  .paluu:
+    RTL
+  .alkuperainen:
+    PHB
     LDA.W Phantoon_function
     JML EnemyShot_Phantoon+$04
+
+; Kuoleva haamu näkyy taustakerroksessa, vaikka se olisi ennen osumaa piirretty spriteinä.
+V2_PH_TaustaPomoon:
+    LDA.W Layer1XPosition
+    SEC
+    SBC.W Enemy_XPosition
+    CLC
+    ADC.W #$0028
+    STA.B DP_BG2XScroll
+    LDA.W Layer1YPosition
+    SEC
+    SBC.W Enemy_YPosition
+    CLC
+    ADC.W #$0028+!PH_KuvaAlempana
+    STA.B DP_BG2YScroll
+    RTL
 
 ; Osuman jälkeen peli ajaa tätä pääohjelman sijaan. Haamuvaiheessa taustan paletti ei saa välähtää: se paljastaisi väärän haamun.
 V2_PH_Hurt:
@@ -326,7 +405,8 @@ V2_PH_Aallot:
 
 ; --- Haamut --------------------------------------------------------------------
 ; Pomo on taustakerroksessa, ja sellaisia mahtuu kuvaan vain yksi. Kaksi muuta haamua piirretään spriteinä samoista laatoista ja
-; väreistä: laatat luetaan videomuistista pimeän aikana ja kirjoitetaan spritelaattoihin $160-$19F, jotka ovat tässä huoneessa vapaat.
+; väreistä: laatat luetaan videomuistista pimeän aikana, pienennetään ja kirjoitetaan spritelaattoihin $160-$19F, jotka ovat tässä
+; huoneessa vapaat, ja taustan tyhjiin laattoihin.
 V2_PH_HaamutAlkaa:
     LDA.W #!PH_Valmistelu
     STA.L V2_PH_Haamut
@@ -344,30 +424,45 @@ V2_PH_HaamutAlkaa:
 V2_PH_HaamuRuutu:
     LDA.L V2_PH_Haamut
     TAX
-    JSR.W (.tilat-2,X)
+    JSR.W (V2_PH_HaamuTilat-2,X)
+    LDA.L V2_PH_Haamut                  ; vaihe loppui: tavallinen kuva jää
+    BEQ V2_PH_TauonJalkeen_paluu
     LDA.W #$7FFF                        ; lonkerot pysyvät paikallaan
     STA.W Enemy_instTimer+$80
-    LDA.L EnemyBG2Tilemap+$208          ; silmä auki ja lonkerot samaan asentoon kuin spriteinä piirretyillä. Ruumiin piirto pyyhkii ne
-    CMP.W #$3D67
-    BEQ .paluu
-    LDX.W #.taustaLoppu-.tausta-4
--   LDA.W .tausta+2,X
-    LDY.W .tausta,X
+    LDA.L EnemyBG2Tilemap+$208
+    CMP.W #$3E70                        ; $3D67 pienennettynä
+    BEQ V2_PH_TauonJalkeen
+    JSL V2_PH_VartalonKartta
+    LDX.W #V2_PH_HaamuTausta_loppu-V2_PH_HaamuTausta-4       ; silmä auki ja lonkerot samaan asentoon kuin spriteinä piirretyillä
+-   LDA.W V2_PH_HaamuTausta+2,X
+    LDY.W V2_PH_HaamuTausta,X
     PHX
     TYX
     STA.L EnemyBG2Tilemap,X
     PLX
     DEX #4
     BPL -
-    INC.W RequestEnemyBG2TilemapTransferFlag
+    LDY.W #$0000
+    JSL V2_PH_VaihdaKartta
+; Taukoruutu käyttää samaa videomuistia, eikä peli palauta pienennettyjä laattoja. Kuva on vielä musta.
+V2_PH_TauonJalkeen:
+    LDA.W GameState
+    CMP.W #$0012
+    BNE .paluu
+    LDA.B DP_Brightness
+    AND.W #$000F
+    CMP.W #$0003
+    BCS .paluu
+    JSL V2_PH_KirjoitaTausta
   .paluu:
     RTS
-  .tilat:
+
+V2_PH_HaamuTilat:
     dw V2_PH_H_Valmistelu, V2_PH_H_Ilmestyy, V2_PH_H_Kulkee, V2_PH_H_Katoaa
-  .tausta:                              ; kohta taulukossa, laatta
+V2_PH_HaamuTausta:                      ; kohta taulukossa, laatta
     dw $0208,$3D67, $020A,$3D3F, $0248,$3D77, $024A,$3D4F
     dw $0304,$3D58, $0344,$3D68, $030E,$7D58, $034E,$7D68
-  .taustaLoppu:
+  .loppu:
 
 V2_PH_H_Valmistelu:
     LDA.L V2_PH_Ajastin
@@ -383,10 +478,23 @@ V2_PH_H_Valmistelu:
     CMP.W #$0004
     BEQ .lue
     SEC
-    SBC.W #$0008
+    SBC.W #!PH_LukuValmis
     BCC .paluu
-    CMP.W #(V2_PH_Lahdelaatat_loppu-V2_PH_Lahdelaatat)/2/!PH_LaattoinaRuudussa+1
-    BCS .paluu
+    BNE +
+    JSL V2_PH_KaannaLaatta
+    RTS
++   DEC
+    CMP.W #!PH_KirjoitusAlkaa-!PH_PienennysAlkaa
+    BCS +
+    JSL V2_PH_Pienenna
+    RTS
++   SBC.W #!PH_KirjoitusAlkaa-!PH_PienennysAlkaa
+    CMP.W #(V2_PH_Lahdelaatat_loppu-V2_PH_Lahdelaatat)/2/!PH_LaattoinaRuudussa
+    BCC .kirjoita
+    BNE .paluu
+    JSL V2_PH_KirjoitaTausta
+    RTS
+  .kirjoita:
     STA.B DP_Temp12                     ; kymmenen laattaa kerralla
     ASL #2
     ADC.B DP_Temp12
@@ -396,8 +504,6 @@ V2_PH_H_Valmistelu:
     STA.B DP_Temp12
     LDX.W VRAMWriteStack
   .laatta:
-    CPY.W #V2_PH_Lahdelaatat_loppu-V2_PH_Lahdelaatat
-    BCS .valmis
     LDA.W #$0020
     STA.B VRAMWrite_size,X
     LDA.W V2_PH_Lahdelaatat,Y
@@ -422,7 +528,6 @@ V2_PH_H_Valmistelu:
     INY
     DEC.B DP_Temp12
     BNE .laatta
-  .valmis:
     STX.W VRAMWriteStack
   .paluu:
     RTS
@@ -493,7 +598,7 @@ V2_PH_AsetaHaamut:
     LDA.W LayerBlending_PhantoonSemiTransparencyFlag
     AND.W #$BFFF
     STA.W LayerBlending_PhantoonSemiTransparencyFlag
-    LDA.W #InstList_Phantoon_Body_FullHitbox
+    LDA.W #InstList_PH_Haamu
     STA.W Enemy_instList
     LDA.W #$0001
     STA.W Enemy_instTimer
@@ -681,6 +786,8 @@ V2_PH_H_Katoaa:
 V2_PH_HaamutPois:
     LDA.W #$0000
     STA.L V2_PH_Haamut
+    LDY.W #$0001
+    JSL V2_PH_VaihdaKartta
     LDA.W LayerBlending_PhantoonSemiTransparencyFlag
     ORA.W #$4000
     STA.W LayerBlending_PhantoonSemiTransparencyFlag
@@ -721,7 +828,7 @@ V2_PH_Suunta:
     STA.B DP_Temp14
     RTS
 
-; $12, $14 = matka Samukseen. Palauttaa C = 1, jos jokin haamu osui Samukseen. Alue on sama kuin pomolla itsellään. X säilyy.
+; $12, $14 = matka Samukseen. Palauttaa C = 1, jos jokin haamu osui Samukseen. Alue on 85 % pomon omasta. X säilyy.
 V2_PH_Koskeeko:
     LDA.W SamusInvincibilityTimer
     BEQ +
@@ -729,22 +836,22 @@ V2_PH_Koskeeko:
     BCS .osui
     CLC
     RTS
-+   LDY.W #$0047                        ; lonkerot ulottuvat vartaloa alemmas mutta ovat kapeammat
++   LDY.W #$003C                        ; lonkerot ulottuvat vartaloa alemmas mutta ovat kapeammat
     LDA.B DP_Temp12
     JSR V2_Itseisarvo
     SEC
     SBC.W SamusXRadius
     BMI +
-    CMP.W #$0017
+    CMP.W #$0014
     BCC +
-    LDY.W #$0038
-    CMP.W #$0020
+    LDY.W #$0030
+    CMP.W #$001B
     BCS .ei
 +   LDA.B DP_Temp14
     BPL +
     EOR.W #$FFFF
     INC
-    LDY.W #$0028
+    LDY.W #$0022
 +   SEC
     SBC.W SamusYRadius
     BMI .osuma
@@ -787,7 +894,7 @@ V2_PH_Piirra:
     SEC
     ADC.W Layer1YPosition
     CLC
-    ADC.W #$0028
+    ADC.W #$0028+!PH_KuvaAlempana
     STA.B DP_BG2YScroll
 
     LDA.W #1<<9                         ; ensimmäinen sprite-haamu paletilla 1, toinen paletilla 2
@@ -808,7 +915,7 @@ V2_PH_Piirra:
     SEC
     SBC.W Layer1YPosition
     SEC
-    SBC.W #$0029
+    SBC.W #$0029+!PH_KuvaAlempana
     STA.B DP_Temp14
     LDA.B DP_Temp1A
     CPX.W #!PH_Alhaalla
@@ -864,16 +971,16 @@ V2_PH_Lahdelaatat:
     dw $0162, $0163, $0170, $0171, $0134, $0135, $0172, $0173, $0136, $0137, $0144, $0145
     dw $0154, $0155, $0146, $0147, $0156, $0157, $0164, $0165, $0174, $0175, $0166, $0167
     dw $0176, $0177, $0138, $0148, $0139, $013A, $0149, $014A, $0158, $0168, $0159, $015A
-    dw $0169, $016A, $0178, $0179, $013F, $014F, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta
-    dw !PH_TyhjaLaatta, !PH_TyhjaLaatta
+    dw $0169, $016A, $013F, $014F, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta
+    dw !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta      ; pituus on jaollinen kymmenellä
   .loppu:
 V2_PH_Kohdelaatat:
     dw $0170, $0171, $0162, $0163, $0172, $0173, $0164, $0165, $0174, $0175, $0166, $0167
     dw $0176, $0177, $0168, $0169, $0178, $0179, $016A, $016B, $017A, $017B, $016C, $016D
     dw $017C, $017D, $016E, $016F, $017E, $017F, $0180, $0181, $0190, $0191, $0182, $0183
     dw $0192, $0193, $0185, $0195, $0186, $0187, $0196, $0197, $0189, $0199, $018A, $018B
-    dw $019A, $019B, $018C, $018D, $019C, $019D, $0184, $0188, $0194, $0198
-    dw $0160, $0161
+    dw $019A, $019B, $019C, $019D, $0184, $0188, $0194, $0198
+    dw $0160, $0161, $018C, $018D
 
 warnpc !ROM_V2_PH_85_Loppu+1
 
@@ -934,6 +1041,8 @@ V2_PH_Kirkastu:
     BIT.W #$000F
     BEQ +
     LDA.L V2_PH_Haamut                  ; haamut ovat raskaita piirtää: neljä väriä ruudussa
+    BEQ .vari
+    CMP.W #!PH_Kuolee
     BEQ .vari
     TXA
 +   AND.W #$001F
@@ -1087,7 +1196,426 @@ V2_PH_Palat:                            ; 16x16
     dw $4018, $2182, $5008, $2184, $5038, $6184, $5018, $2186, $5028, $6186, $6008, $2188
     dw $6038, $6188, $6018, $218A, $6028, $618A
   .pienet:                              ; 8x8
-    dw $4028, $219C, $4828, $219D, $4030, $6182, $4830, $6192, $1800, $218C, $2000, $218D
-    dw $2800, $A18C, $1848, $618C, $2048, $618D, $2848, $E18C
+    dw $4028, $219C, $4828, $219D, $4030, $6182, $4830, $6192
   .loppu:
+
+; Pomon korvien alareunassa on sama laatta kuin yläreunassa mutta ylösalaisin.
+V2_PH_KaannaLaatta:
+    LDX.W #$000E
+    LDY.W #$0000
+-   LDA.L !PH_Laatat+(($0178-!PH_LaattaAlku)*32),X
+    PHA
+    LDA.L !PH_Laatat+(($0178-!PH_LaattaAlku)*32)+$10,X
+    PHX
+    TYX
+    STA.L !PH_Laatat+((!PH_KaannettyLaatta-!PH_LaattaAlku)*32)+$10,X
+    PLX
+    PLA
+    PHX
+    TYX
+    STA.L !PH_Laatat+((!PH_KaannettyLaatta-!PH_LaattaAlku)*32),X
+    PLX
+    INY
+    INY
+    DEX
+    DEX
+    BPL -
+    RTL
+
+; Pienennetyt laatat taustaan. Laatat $178 ja $179 ovat pienennettyinä tyhjiä.
+V2_PH_KirjoitaTausta:
+    PHB
+    PHK
+    PLB
+    LDX.W #$003E
+    LDA.W #$0000
+-   STA.L !PH_Laatat+(($0178-!PH_LaattaAlku)*32),X
+    DEX
+    DEX
+    BPL -
+    LDX.W VRAMWriteStack
+    LDY.W #.loppu-.osat-6
+-   LDA.W .osat,Y
+    STA.B VRAMWrite_src,X
+    LDA.W #!PH_Laatat>>16
+    STA.B VRAMWrite_src+2,X
+    LDA.W .osat+2,Y
+    STA.B VRAMWrite_size,X
+    LDA.W .osat+4,Y
+    STA.B VRAMWrite_dest,X
+    TXA
+    CLC
+    ADC.W #$0007
+    TAX
+    TYA
+    SEC
+    SBC.W #$0006
+    TAY
+    BPL -
+    STX.W VRAMWriteStack
+    PLB
+    RTL
+  .osat:                                ; muistissa, tavuja, videomuistissa
+    dw ph_muistissa($0132), 14*32, $2400, ph_muistissa($0140), 16*32, $24E0, ph_muistissa($0150), 11*32, $25E0
+    dw ph_muistissa($0160), 11*32, $2690, ph_muistissa($0170), 10*32, $2740
+  .loppu:
+
+; Koko vartalo pomon omasta kuvasta: silmä on voinut jäädä kiinni.
+V2_PH_VartalonKartta:
+    PHB
+    PEA.W $A7A7
+    PLB
+    PLB
+    LDY.W #ExtendedTilemap_Phantoon_Body+$02
+  .rivi:                                ; kohta muistissa, laattojen määrä ja laatat
+    LDA.W $0000,Y
+    CMP.W #$FFFF
+    BEQ .valmis
+    TAX
+    LDA.W $0002,Y
+    INY #4
+-   PHA
+    LDA.W $0000,Y
+    STA.L $7E0000,X
+    INX
+    INX
+    INY
+    INY
+    PLA
+    DEC
+    BNE -
+    BRA .rivi
+  .valmis:
+    PLB
+    RTL
+
+; Y = 0: laattakartta pienennettyihin laattoihin, 1: takaisin
+V2_PH_VaihdaKartta:
+    LDX.W #(13*64)+18
+  .laatta:
+    LDA.L EnemyBG2Tilemap,X
+    AND.W #$03FF
+    CPY.W #$0000
+    BNE .takaisin
+    CMP.W #$0132
+    BCC .seuraava
+    CMP.W #$017A
+    BCS .seuraava
+    CMP.W #$0170
+    BCC +
+    LDA.W #$0104
+    BRA .siirra
++   CMP.W #$0160
+    LDA.W #$010E
+    BCC .siirra
+    LDA.W #$0109
+    BRA .siirra
+  .takaisin:
+    CMP.W #$0240
+    BCC .seuraava
+    CMP.W #$027E
+    BCS .seuraava
+    CMP.W #$0274
+    BCC +
+    LDA.W #-$0104
+    BRA .siirra
++   CMP.W #$0269
+    LDA.W #-$010E
+    BCC .siirra
+    LDA.W #-$0109
+  .siirra:
+    CLC
+    ADC.L EnemyBG2Tilemap,X
+    STA.L EnemyBG2Tilemap,X
+  .seuraava:
+    DEX
+    DEX
+    BMI .valmis
+    TXA
+    AND.W #$003F
+    CMP.W #$003E
+    BNE .laatta
+    TXA
+    SEC
+    SBC.W #64-20
+    TAX
+    BRA .laatta
+  .valmis:
+    INC.W RequestEnemyBG2TilemapTransferFlag
+    RTL
 warnpc !ROM_V2_PH_89_Loppu+1
+
+org !ROM_V2_PH_89_2_Alku
+; --- Haamujen pienennys ----------------------------------------------------------
+; Haamut ovat 85 % pomon koosta (käyttäjän pyyntö 28.12.2026). Kuva lasketaan pelin aikana pomon omista laatoista jättämällä pois
+; joka seitsemäs pikselirivi ja -sarake, joten sitä ei ole patchissa. Pois jäävät rivit on valittu niin, että silmä ja ääriviiva
+; säilyvät. Kuva kutistuu kohti keskiviivaa, joten se mahtuu samoihin laattoihin ja oikea puoli on yhä vasemman peilikuva. Se on
+; neljä pikseliä tavallista alempana, jotta silmän epäsymmetriset laatat $13F ja $14F riittävät.
+; Tulos tulee muistissa alkuperäisten päälle. Taustassa se menee laattoihin $240-$27D, jotka ovat tyhjiä, joten pomon omat laatat
+; pysyvät ennallaan ja koko vaihtuu laattakarttaa muuttamalla.
+; Seuraavat pikselit mukaan tulokseen, oikealta ja vasemmalta alkaen. Pelkkä LSR tai ASL jättää pikselin pois.
+macro PH_Mukaan(maara)
+    LSR A
+    ROR.B DP_Temp28
+if <maara> > 1
+    LSR A
+    ROR.B DP_Temp28
+endif
+if <maara> > 2
+    LSR A
+    ROR.B DP_Temp28
+endif
+if <maara> > 3
+    LSR A
+    ROR.B DP_Temp28
+endif
+if <maara> > 4
+    LSR A
+    ROR.B DP_Temp28
+endif
+if <maara> > 5
+    LSR A
+    ROR.B DP_Temp28
+endif
+if <maara> > 6
+    LSR A
+    ROR.B DP_Temp28
+endif
+if <maara> > 7
+    LSR A
+    ROR.B DP_Temp28
+endif
+endmacro
+macro PH_Vasemmalta(maara)
+    ASL A
+    ROL.B DP_Temp28
+if <maara> > 1
+    ASL A
+    ROL.B DP_Temp28
+endif
+if <maara> > 2
+    ASL A
+    ROL.B DP_Temp28
+endif
+if <maara> > 3
+    ASL A
+    ROL.B DP_Temp28
+endif
+if <maara> > 4
+    ASL A
+    ROL.B DP_Temp28
+endif
+if <maara> > 5
+    ASL A
+    ROL.B DP_Temp28
+endif
+if <maara> > 6
+    ASL A
+    ROL.B DP_Temp28
+endif
+if <maara> > 7
+    ASL A
+    ROL.B DP_Temp28
+endif
+endmacro
+macro PH_Talteen(kohde)
+    TAX
+    LDA.B DP_Temp28
+    STA.B (<kohde>),Y
+    TXA
+endmacro
+
+; A = vaihe 0-27: neljä pikseliriviä. Alaosa lasketaan ylhäältä alas ja yläosa alhaalta ylös, jotta lähde ei ehdi muuttua.
+V2_PH_Pienenna:
+    PHB
+    PEA.W $7E7E
+    PLB
+    PLB
+    ASL #2
+    STA.B DP_Temp2C
+  .rivi:
+    LDA.B DP_Temp2C
+    CMP.W #48
+    BCS .ylaosa
+    ADC.W #64
+    BRA +
+  .ylaosa:
+    EOR.W #$FFFF
+    SEC
+    ADC.W #111
++   STA.B DP_Temp2E                     ; rivi, jolle tulos tulee
+    AND.W #$0007
+    ASL
+    STA.B DP_Temp2A
+    LDA.B DP_Temp2E
+    AND.W #$0078
+    STA.B DP_Temp28
+    LSR
+    ADC.B DP_Temp28
+    TAX
+    LDA.L V2_PH_Osoitteet+2,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp1E
+    LDA.L V2_PH_Osoitteet+4,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp20
+    LDA.L V2_PH_Osoitteet+6,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp22
+    LDA.L V2_PH_Osoitteet+8,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp24
+    LDA.L V2_PH_Osoitteet+10,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp26
+    LDX.B DP_Temp2E
+    LDA.L V2_PH_Rivit,X
+    AND.W #$00FF
+    CMP.W #$00FF
+    BNE .kuvaa
+    LDA.W #$0000
+    LDY.W #$0010
+-   STA.B (DP_Temp1E),Y
+    STA.B (DP_Temp20),Y
+    STA.B (DP_Temp22),Y
+    STA.B (DP_Temp24),Y
+    TYA
+    BEQ .seuraava
+    LDA.W #$0000
+    TAY
+    BRA -
+  .kuvaa:
+    PHA
+    AND.W #$0007
+    ASL
+    STA.B DP_Temp2A
+    LDA.B $01,S
+    AND.W #$0078
+    STA.B DP_Temp28
+    LSR
+    ADC.B DP_Temp28
+    TAX
+    LDA.L V2_PH_Osoitteet,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp12
+    LDA.L V2_PH_Osoitteet+2,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp14
+    LDA.L V2_PH_Osoitteet+4,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp16
+    LDA.L V2_PH_Osoitteet+6,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp18
+    LDA.L V2_PH_Osoitteet+8,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp1A
+    LDA.L V2_PH_Osoitteet+10,X
+    ADC.B DP_Temp2A
+    STA.B DP_Temp1C
+    PLA
+    LDX.W #$0000                        ; oikean puolen silmälaatta: 0 = ei ole, 1 = lasketaan, 2 = on vasemman peilikuva
+    CMP.W #80
+    LDA.B DP_Temp2E
+    AND.W #$FFF0
+    EOR.W #64
+    BNE +
+    LDX.W #$0001
+    BCC +
+    INX
++   STX.B DP_Temp2A
+    LDY.W #$0000
+    JSR V2_PH_PienennaTaso
+    INY
+    JSR V2_PH_PienennaTaso
+    LDY.W #$0010
+    JSR V2_PH_PienennaTaso
+    INY
+    JSR V2_PH_PienennaTaso
+  .seuraava:
+    INC.B DP_Temp2C
+    LDA.B DP_Temp2C
+    AND.W #$0003
+    BEQ +
+    JMP .rivi
++   PLB
+    RTL
+
+; Y = bittitaso rivin alusta. 40 pikselistä jää 34, ja vasemmanpuoleisimmat kaksi ovat aina tyhjiä. Pois jäävät sarakkeet 8, 15, 24, 28
+; ja 35.
+V2_PH_PienennaTaso:
+    SEP #$20
+    LDA.B DP_Temp2A
+    DEC
+    BNE +
+    LDA.B (DP_Temp1C),Y                 ; pikselit 40-48 ilman 44:ää. 48 on 31:n peilikuva
+    %PH_Vasemmalta(4)
+    ASL
+    %PH_Vasemmalta(3)
+    LDA.B (DP_Temp18),Y
+    LSR
+    ROL.B DP_Temp28
+    LDA.B DP_Temp28
+    STA.B (DP_Temp26),Y
++   LDA.B (DP_Temp1A),Y
+    %PH_Mukaan(4)
+    LSR
+    %PH_Mukaan(3)
+    LDA.B (DP_Temp18),Y
+    %PH_Mukaan(1)
+    %PH_Talteen(DP_Temp24)
+    %PH_Mukaan(2)
+    LSR
+    %PH_Mukaan(3)
+    LDA.B (DP_Temp16),Y
+    %PH_Mukaan(3)
+    %PH_Talteen(DP_Temp22)
+    %PH_Mukaan(5)
+    LDA.B (DP_Temp14),Y
+    LSR
+    %PH_Mukaan(3)
+    %PH_Talteen(DP_Temp20)
+    %PH_Mukaan(3)
+    LDA.B (DP_Temp12),Y
+    %PH_Mukaan(5)
+    LDA.B DP_Temp28
+    STA.B (DP_Temp1E),Y
+    LDA.B DP_Temp2A
+    CMP.B #$02
+    BNE +
+    LDX.W #$0008
+    LDA.B (DP_Temp24),Y
+-   LSR A
+    ROL.B DP_Temp28
+    DEX
+    BNE -
+    LDA.B DP_Temp28
+    STA.B (DP_Temp26),Y
++   REP #$20
+    RTS
+
+; Laatat pikseliriveittäin: 14 riviä, sarakkeet 0-5
+V2_PH_Osoitteet:
+    dw ph_muistissa($0180), ph_muistissa($0180), ph_muistissa($0180), ph_muistissa($0132), ph_muistissa($0133), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0140), ph_muistissa($0141), ph_muistissa($0142), ph_muistissa($0143), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0150), ph_muistissa($0151), ph_muistissa($0152), ph_muistissa($0153), ph_muistissa($0180)
+    dw ph_muistissa($0178), ph_muistissa($0160), ph_muistissa($0161), ph_muistissa($0162), ph_muistissa($0163), ph_muistissa($0180)
+    dw ph_muistissa($0179), ph_muistissa($0170), ph_muistissa($0171), ph_muistissa($0172), ph_muistissa($0173), ph_muistissa($0180)
+    dw ph_muistissa($0181), ph_muistissa($0134), ph_muistissa($0135), ph_muistissa($0136), ph_muistissa($0137), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0144), ph_muistissa($0145), ph_muistissa($0146), ph_muistissa($0147), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0154), ph_muistissa($0155), ph_muistissa($0156), ph_muistissa($0157), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0164), ph_muistissa($0165), ph_muistissa($0166), ph_muistissa($0167), ph_muistissa($013F)
+    dw ph_muistissa($0180), ph_muistissa($0174), ph_muistissa($0175), ph_muistissa($0176), ph_muistissa($0177), ph_muistissa($014F)
+    dw ph_muistissa($0180), ph_muistissa($0180), ph_muistissa($0138), ph_muistissa($0139), ph_muistissa($013A), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0180), ph_muistissa($0148), ph_muistissa($0149), ph_muistissa($014A), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0180), ph_muistissa($0158), ph_muistissa($0159), ph_muistissa($015A), ph_muistissa($0180)
+    dw ph_muistissa($0180), ph_muistissa($0180), ph_muistissa($0168), ph_muistissa($0169), ph_muistissa($016A), ph_muistissa($0180)
+V2_PH_Rivit:                            ; miltä alkuperäiseltä riviltä kukin rivi tulee, $FF = tyhjä
+    db $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $00, $02, $03, $04, $05, $06
+    db $07, $08, $09, $0B, $0C, $0D, $0E, $0F, $11, $12, $13, $14, $15, $16, $17, $19
+    db $1A, $1B, $1D, $1E, $1F, $20, $21, $22, $24, $25, $26, $27, $28, $2A, $2B, $2C
+    db $2D, $2E, $2F, $31, $32, $33, $34, $35, $36, $38, $39, $3A, $3B, $3C, $3D, $3E
+    db $40, $41, $42, $44, $45, $46, $47, $48, $49, $4B, $4C, $4D, $4E, $4F, $50, $51
+    db $52, $53, $55, $56, $57, $58, $59, $5B, $5C, $5D, $5E, $60, $61, $62, $63, $64
+    db $65, $66, $68, $69, $6A, $6B, $6C, $6D, $6F, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+warnpc !ROM_V2_PH_89_2_Loppu+1

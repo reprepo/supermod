@@ -142,12 +142,12 @@
 !V2_PH_RaivoValo    = 5
 !V2_PH_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu esittelyn ajaksi
 
-!V2_PH_HaamuOdotus  = 60        ; ruutuja pimeässä ennen haamuja. Laattojen lataus vie 14
+!V2_PH_HaamuOdotus  = 60        ; ruutuja pimeässä ennen haamuja. Kuvan pienennys vie 40
 !V2_PH_HaamuKierroksia = 3      ; montako kertaa haamut ilmestyvät ennen kuin alkuperäinen taistelu jatkuu
-!V2_PH_HaamuNopeus  = 121       ; 256 = pikseli ruudussa. Paikallaan seisova Samus: perillä vajaassa kolmessa sekunnissa
+!V2_PH_HaamuNopeus  = 135       ; 256 = pikseli ruudussa. Paikallaan seisova Samus: perillä vajaassa kolmessa sekunnissa
 !V2_PH_KolmioSivulla = 96       ; haamut Samuksesta: kaksi yläviistossa
 !V2_PH_KolmioYlhaalla = 88
-!V2_PH_KolmioAlhaalla = 141     ; ja yksi suoraan alla. Se koskettaa jo kauempaa, joten matkaa on yhtä paljon kuin muilla
+!V2_PH_KolmioAlhaalla = 145     ; ja yksi suoraan alla. Se koskettaa jo kauempaa, joten matkaa on yhtä paljon kuin muilla
 !V2_PH_HaamuAlin    = $88       ; yläviistosta tuleva haamu ei mene lattiaan
 !V2_PH_HaamuKatoaa  = 34        ; ruutuja osumasta siihen, kun haamut alkavat taas näkyä
 !V2_PH_HaamuValahdys = 8        ; niistä näkyvissä. Oikea on silloin valkoinen
