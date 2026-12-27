@@ -1,7 +1,7 @@
 """Vaikeutettu Kraid: painosta hajoavat tasanteet, raivon putoavat kivet ja se, ettei mikään muutu ilman kytkintä."""
 import unittest
 
-from ajuri import rakenna
+from ajuri import rakenna, symbolit
 from kierros import KRAID, ammu_kunnes, aseta_funktio, aseta_kyvyt, odota_funktiota, poistu, siirra
 from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
@@ -9,7 +9,7 @@ KIVI = "V2_Ammus_KraidinKivi"
 VASEN, OIKEA = 7, 14                                             # tasanteiden vasemmat sarakkeet rivillä 18
 SEINAHYPPY = [(("vasen",), 2), (("a", "vasen"), 14), (("vasen",), 3), (("oikea",), 3), (("a", "oikea"), 31), (("oikea",), 25)]
 EHJA, POISSA = [0x8109] * 3, [0x130, 0x131]
-SIIRRETTY = 0x12B                                                # tärisevän tasanteen neljä laattaa
+TARINA = 0x146                                                   # tärisevän tasanteen lohko
 
 
 def ajattelee(peli):
@@ -35,6 +35,19 @@ def tasanne(peli, sarake=VASEN):
 
 def poissa(peli, sarake=VASEN):
     return all(lohko in POISSA for lohko in tasanne(peli, sarake))
+
+
+def sanat(tavut):
+    return [int.from_bytes(tavut[n:n + 2], "little") for n in range(0, len(tavut), 2)]
+
+
+def lohkon_laatat(peli, lohko):
+    return [sana & 0x3FF for sana in sanat(peli.lue_tavut(peli.osoite("TileTable") + 8 * lohko, 8))]
+
+
+def tarinan_kuva(peli):
+    kuva = peli.vram()
+    return [kuva[32 * laatta:32 * laatta + 32] for laatta in lohkon_laatat(peli, TARINA)]
 
 
 class KytkinPoisPaalta(unittest.TestCase):
@@ -158,18 +171,10 @@ class Taistelu(unittest.TestCase):
 
         def rivit(laatat):
             return [kuva[32 * laatta + 2 * rivi:][:2] + kuva[32 * laatta + 16 + 2 * rivi:][:2] for laatta in laatat for rivi in range(8)]
-        for ehja, siirretty in (((0x34B, 0x35B), (SIIRRETTY, SIIRRETTY + 2)), ((0x34C, 0x35C), (SIIRRETTY + 1, SIIRRETTY + 3))):
-            self.assertEqual(rivit(siirretty), [bytes(4)] * 2 + rivit(ehja)[:-2])
-
-    def test_tarisevan_tasanteen_laatat_eivat_ole_kraidin_tai_huoneen_kuvassa(self):
-        peli = self.peli
-        for alku, sanoja in (("BG2Tilemap", 0x800), ("EnemyBG2Tilemap", 0x800), ("TileTable", 0x1000)):
-            taulu = peli.lue_tavut(peli.osoite(alku), 2 * sanoja)
-            kaytto = [n for n in range(sanoja) if SIIRRETTY <= int.from_bytes(taulu[2 * n:2 * n + 2], "little") & 0x3FF < SIIRRETTY + 4]
-            self.assertEqual(kaytto, [4 * 0x146 + n for n in range(4)] if alku == "TileTable" else [], alku)
-        kartta = peli.vram()[0x8000:0x9000]
-        self.assertFalse([n for n in range(0x800) if SIIRRETTY <= int.from_bytes(kartta[2 * n:2 * n + 2], "little") & 0x3FF < SIIRRETTY + 4])
-        self.assertLessEqual(SIIRRETTY + 4, 0x200, "laatat $200-$2FF ovat Kraidin huoneessa HUDin")
+        yla_v, yla_o, ala, ala_o = lohkon_laatat(self.peli, TARINA)
+        self.assertEqual(ala, ala_o, "vapaita laattoja on vain kolme: alareuna toistuu")
+        self.assertEqual(rivit((yla_v, ala)), [bytes(4)] * 2 + rivit((0x34B, 0x35B))[:-2])
+        self.assertEqual(rivit((yla_o,)), [bytes(4)] * 2 + rivit((0x34C,))[:-2])
 
     def test_molemmat_tasanteet_voivat_olla_poissa(self):
         self.seiso(0x88)
@@ -219,13 +224,13 @@ class Taistelu(unittest.TestCase):
     def test_tauko_ei_sotke_tasannetta(self):
         peli = self.peli
         self.seiso(0x88, 20)
-        laatat = peli.vram()[32 * SIIRRETTY:32 * (SIIRRETTY + 4)]
+        laatat = tarinan_kuva(peli)
         peli.aja(4, "start")
         peli.aja(200)
         self.assertEqual(peli.lue("GameState"), 0x0F)
         peli.aja(20, "start")
         peli.aja_pelitilaan(8)
-        self.assertEqual(peli.vram()[32 * SIIRRETTY:32 * (SIIRRETTY + 4)], laatat)
+        self.assertEqual(tarinan_kuva(peli), laatat)
         self.kunnes(lambda: poissa(peli), 200)
         siirra(peli, 0x38, 0x18B)
         self.kunnes(lambda: tasanne(peli) == EHJA, 600)
@@ -315,6 +320,58 @@ class Taistelu(unittest.TestCase):
         self.assertEqual(self.peli.lue("V2_Vaihe"), 3)
         self.assertFalse(ammukset(self.peli, KIVI))
         self.assertTrue(poistu(self.peli, KRAID))
+
+
+class TarinanLaatat(unittest.TestCase):
+    """Tärisevän tasanteen kolme laattaa kirjoitetaan näyttömuistiin huoneen laattojen päälle. Mikään muu ei saa käyttää niitä missään
+    taistelun vaiheessa: Kraidin pää, selkä ja kädet vaihtavat laattojaan karjunnassa ja kuollessa."""
+
+    def seuraa(self, peli, ruutuja):
+        """Samus ei seiso tasanteella, joten tärisevä lohko ei ole kuvassa. Palauttaa Kraidin toiminnot."""
+        siirra(peli, 0x38, 0x18B)
+        omat, toiminnot = set(lohkon_laatat(peli, TARINA)), set()
+        for ruutu in range(ruutuja):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 60)
+            peli.aja(1)
+            toiminnot.add(peli.lue("Kraid_function"))
+            if ruutu % 4 == 0:
+                # taustojen kartat: Kraid, huone ja HUD. Pelin puskurissa voi olla kuva, joka näkyy vasta myöhemmin
+                kartat = peli.vram()[0x8000:0xC000] + peli.lue_tavut(peli.osoite("EnemyBG2Tilemap"), 0x1000)
+                self.assertFalse(omat & {sana & 0x3FF for sana in sanat(kartat)}, peli.tilanne())
+        lohkot = {sana & 0x3FF for sana in sanat(peli.lue_tavut(peli.osoite("LevelData"), 2 * 32 * 32))}
+        self.assertNotIn(TARINA, lohkot)
+        self.assertFalse(omat & {laatta for lohko in lohkot for laatta in lohkon_laatat(peli, lohko)})
+        return toiminnot
+
+    def test_karjunnassa_ja_raivossa(self):
+        peli = toiseen_vaiheeseen(1)
+        for kunto in (2000, 1100):
+            peli.kirjoita("Enemy_health", kunto)
+            self.assertIn(osoite(peli, "Function_KraidMainLoop_AttackingWithMouthOpen"), self.seuraa(peli, 700))
+        self.assertEqual(peli.lue("V2_Vaihe"), 2)
+
+    def test_kuolinkohtauksessa_ja_uppoamisessa(self):
+        peli = toiseen_vaiheeseen(1)
+        peli.kirjoita("Enemy_health", 0)
+        aseta_funktio(peli, "Kraid_function", "KraidDeath_Initialize")
+        self.seuraa(peli, 700)
+        self.assertGreater(peli.lue("BR_Pomo"), KRAID, "kohtaus ehti loppuun")
+
+    def test_paan_kaikissa_asennoissa(self):
+        """Kartat luetaan ROMista: suu ei ehdi kaikkiin asentoihin samassa taistelussa."""
+        peli, rom = toiseen_vaiheeseen(1), rakenna.ROM.read_bytes()
+        omat = set(lohkon_laatat(peli, TARINA))
+        for n in range(4):
+            alku = symbolit()[f"Tilemap_KraidHead_{n}"]
+            kartta = rom[(alku >> 16 & 0x7F) * 0x8000 + (alku & 0x7FFF):][:0x300]
+            self.assertFalse(omat & {sana & 0x3FF for sana in sanat(kartta)})
+
+    def test_mikaan_pelin_oma_lohko_ei_kayta_niita(self):
+        peli = toiseen_vaiheeseen(1)
+        omat = set(lohkon_laatat(peli, TARINA))
+        self.assertEqual({n for n in range(0x400) if omat & set(lohkon_laatat(peli, n))}, {TARINA})
+        self.assertLess(max(omat), 0x200, "$200-$2FF ovat HUDin, ja laatasta $280 alkaen kuva jäisi seuraaviin huoneisiin")
 
 
 if __name__ == "__main__":
