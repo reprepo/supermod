@@ -234,7 +234,7 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Kaikki muut paitsi Botwoon ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
+Kaikki pomot ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
 tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
@@ -272,6 +272,10 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   riittää. Pään syöksyn kohde lukittuu 14 ruutua ennen lähtöä, ja sen väistää juoksemalla poispäin. Hajoava luuranko jättää
   tarvikkeita, mutta kuollut pää ei pudota mitään. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon
   palettia ei kopioida turhaan joka ruudulla.
+- **Botwoon:** kun pomo on piilossa, huone on musta. Pää kurkistaa väärästä reiästä, ja siniset kuplat näyttävät oikean. Raivo alkaa
+  piilosta, eikä pomo sen jälkeen palaa reikiin. Syöksyn suunta lukittuu 20 ruutua ennen lähtöä, ja seinään tai lattiaan osuttuaan
+  pomo on hetken pökerryksissä. Pomo ei syöksy, kun virta vetää, Samus on seinän vieressä tai kulma olisi loiva: niissä ei aina
+  ehtisi väistää. Silloin se sylkee. Vartalo vie 13 ammuspaikkaa, joten pilvet ja kuplat piirretään suoraan spriteiksi.
 - **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
   Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Jos mikään kyky ei puutu,
   tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen
