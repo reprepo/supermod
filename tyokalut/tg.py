@@ -104,8 +104,12 @@ class Taso:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
         if self.maali is None and not self.nimi.endswith("_1"):
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
-        if self.maali and self.maali[1] not in kartta.ovien_rivit:
-            raise Karttavirhe(f"{polku.name}: maalin vieressä ei ole ovea. Oven ja maalin ylin rivi on sama")
+        if self.maali and not kartta.ovien_paikat:
+            raise Karttavirhe(f"{polku.name}: ovi seuraavalle tasolle puuttuu")
+        for puoli, ylin in kartta.ovien_paikat:
+            vieressa = leveys - 3 if puoli == "oikea" else 2     # luukku on reunan vieressä
+            if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
+                raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
         x, y = self.alku
         if not (0 <= x < leveys and 3 <= y < korkeus) or x >= self.lahto:
             raise Karttavirhe(f"{polku.name}: alku on huoneen ulkopuolella tai lähtöviivan oikealla puolella")
