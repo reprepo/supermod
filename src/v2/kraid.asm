@@ -374,12 +374,10 @@ V2_KR_KynsiRuutu:
     STA.L V2_KR_KynsiTila,X
     CMP.W #$0001
     BEQ .lahtee
-    BIT.W #$0004
-    BEQ .vari
-    LDA.W #$0E00
-    BRA +
+    AND.W #$0004
+    BEQ +                               ; paletti 0: valkoinen kuten osumassa
   .vari:
-    LDA.W Enemy_palette
+    LDA.W #$0E00
 +   STA.W Enemy_palette,X
     CLC
     RTL

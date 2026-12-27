@@ -128,6 +128,18 @@ class Taistelu(unittest.TestCase):
         self.ruutu()
         self.assertEqual(self.kynsi("Enemy_XPosition", n) > paikka, suunta > 0)
 
+    def test_kynsi_vilkkuu_valkoisena_ennen_lahtoa(self):
+        siirra(self.peli, 0x38, 0x18B)
+        self.kunnes(lambda: self.kynsi("V2_KR_KynsiTila", 6) > 30, 1500)
+        paletit = []
+        while self.kynsi("V2_KR_KynsiTila", 6) > 1:
+            self.ruutu()
+            paletit.append(self.kynsi("Enemy_palette", 6))
+        self.assertGreaterEqual(paletit.count(0), 12)
+        self.assertGreaterEqual(paletit.count(0x0E00), 12)
+        self.ruutu()
+        self.assertEqual(self.kynsi("Enemy_palette", 6), 0x0E00, "lentää omassa värissään")
+
     def test_kynsi_katoaa_ja_kasvaa_uudestaan(self):
         siirra(self.peli, 0x38, 0x18B)
         self.kunnes(lambda: self.kynsi("V2_KR_KynsiKimmot", 6) == 5, 3600)
