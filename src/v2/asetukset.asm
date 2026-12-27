@@ -304,11 +304,10 @@
 !V2_MB_RaivonHiljaisuus = 150
 !V2_MB_OsumaVilkku  = $000C     ; lasin osuma sammuttaa huoneen, kun pää on vilkkunut korkeintaan ruudun
 !V2_MB_OsumaPimeys  = 10
-!V2_MB_ViuhkaPimeys = 48        ; huone on pimeänä, kunnes ensimmäiset renkaat lähtevät
-!V2_MB_ViuhkaVali   = 40        ; ensimmäisestä viuhkasta toiseen
-!V2_MB_ViuhkaKulma  = $000C     ; puolet renkaiden välistä, 256 = täysi ympyrä
-!V2_MB_ViuhkaYlin   = $0058     ; ylöspäin lähteviä renkaita ei ammuta
-!V2_MB_ViuhkaEnintaan = 240
+!V2_MB_RenkaanOdotus = 60       ; renkaat kiertävät pimeässä, kunnes ensimmäinen lähtee
+!V2_MB_RenkaanVali  = 24        ; lähtöjen väli
+!V2_MB_RenkaanNopeus = $0450    ; sama kuin pomon omilla renkailla. 256 = pikseli ruudussa
+!V2_MB_RenkaatEnintaan = 240
 !V2_MB_SadeVaroitus = 50        ; pisteviiva näkyy ennen sädettä
 !V2_MB_SadeKesto    = 60
 !V2_MB_SadeTauko    = 20

@@ -1,16 +1,17 @@
-"""Vaikeutettu Mother Brain: pimeä nousu, rengasviuhka, pyyhkäisevä säde, happoaukot, raivo ja koko taistelu voittoon."""
+"""Vaikeutettu Mother Brain: pimeä nousu, kiertävät renkaat, pyyhkäisevä säde, happoaukot, raivo ja koko taistelu voittoon."""
 import unittest
 
 from kierros import (MOTHER_BRAIN, ammu_kunnes, mother_brainin_sateeseen, mother_brainin_toiseen_vaiheeseen, odota_funktiota, poistu,
                      siirra, viimeistele_mother_brain)
 from test_devmode import KUOLEMATON, RAIVO, VAIKEUS, pomolista, taisteluun
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 LATTIALLA = 0xC3                        # Samuksen korkeus lattialla
 RAIVORAJA = 9000
 HAPPO = 0x321
 SARAKKEET = range(5, 15)                # lattian lohkot, jotka voivat aueta
-RENGAS = "EnemyProjectile_MotherBrainOnionRings"
+RENGAS = "V2_MB_Ammus_Rengas"
+RENKAITA, VALI = 6, 24                  # renkaiden lähtöjen väli ruutuina
 
 
 def toinen_vaihe(peli):
@@ -57,8 +58,8 @@ class Taistelu(unittest.TestCase):
         return self.peli.lue("MotherBrainBody_function")
 
     def hyokkaykseen(self, nimi):
-        """Seuraava uusi hyökkäys on Viuhka tai Sade."""
-        self.peli.kirjoita("V2_Hyokkays", 1 if nimi == "Viuhka" else 0)
+        """Seuraava uusi hyökkäys on Renkaat tai Sade."""
+        self.peli.kirjoita("V2_Hyokkays", 1 if nimi == "Renkaat" else 0)
         self.peli.kirjoita("V2_Askeleet", 9)
         self.kunnes(lambda: self.funktio() == osoite(self.peli, "V2_MB_F_" + nimi), 900)
 
@@ -68,7 +69,7 @@ class Taistelu(unittest.TestCase):
 
     def ilman_muita_ammuksia(self):
         """Poistaa alkuperäisten hyökkäysten jäljet, jotta mitattu vahinko on uuden hyökkäyksen."""
-        for n in range(18):
+        for n in set(range(18)) - set(ammukset(self.peli, RENGAS)):
             self.peli.kirjoita(self.peli.osoite("EnemyProjectile_ID") + 2 * n, 0)
         self.peli.kirjoita("MotherBrainBody_bombCounter", 0)
 
@@ -113,49 +114,114 @@ class Lasissa(unittest.TestCase):
         self.assertEqual(peli.lue(paan_kunto(peli)), 20000)
 
 
-class Viuhka(Taistelu):
-    def viuhka(self, x):
+def kiertavat(peli):
+    """Renkaat, jotka eivät ole vielä lähteneet."""
+    return [n for n in ammukset(peli, RENGAS) if ammus(peli, n, "Var0")]
+
+
+class Renkaat(Taistelu):
+    def renkaat(self, x):
         siirra(self.peli, x, LATTIALLA)
-        self.hyokkaykseen("Viuhka")
-        self.assertTrue(self.peli.lue("V2_Pimea"), "pimeys varoittaa")
+        self.hyokkaykseen("Renkaat")
         self.ilman_muita_ammuksia()
+        siirra(self.peli, x, LATTIALLA)
 
-    def toiseen_aaltoon(self):
-        """Ensimmäinen viuhka lähtee. Palauttaa vahingon, kun Samus seisoo paikallaan."""
-        vahinko = 0
-        for ruutu in range(200):
-            vahinko += self.ruutu(suojassa=False)
-            renkaat = ammukset(self.peli, RENGAS)
-            if ruutu < 40:
-                self.assertFalse(renkaat, "suu vapisee ensin")
-            if ruutu > 80 and any(ammus(self.peli, n, "Var0") for n in renkaat):
-                return vahinko
-        self.fail("toista viuhkaa ei tullut")
+    def kesken(self):
+        return self.funktio() == osoite(self.peli, "V2_MB_F_Renkaat") or ammukset(self.peli, RENGAS)
 
-    def test_ensimmaisen_aukko_on_samuksen_kohdalla(self):
-        for x in (0x78, 0x98, 0xB0, 0xD0):
-            with self.subTest(x=x):
-                self.viuhka(x)
-                self.assertEqual(self.toiseen_aaltoon(), 0)
-                self.kunnes(lambda: self.funktio() != osoite(self.peli, "V2_MB_F_Viuhka"), 250)
-
-    def test_toinen_osuu_paikallaan_seisovaan_ja_sen_voi_vaistaa(self):
+    def test_renkaat_kiertavat_paata_pimeassa_ja_lahtevat_yksi_kerrallaan_samasta_paikasta(self):
         peli = self.peli
-        self.viuhka(0xB0)
-        self.toiseen_aaltoon()
-        alku = peli.tallenna()
-        self.assertGreater(sum(self.ruutu(suojassa=False) for _ in range(38)), 0)
-        vahingot = {}
-        for suunta in ("vasen", "oikea"):
-            peli.lataa(alku)
-            vahingot[suunta] = sum(self.ruutu(suunta, "b", suojassa=False) for _ in range(38))
-        self.assertIn(0, vahingot.values(), vahingot)
+        self.renkaat(0xB0)
+        self.assertEqual(len(kiertavat(peli)), RENKAITA)
+        lahdot, paikat = [], []
+        for ruutu in range(240):
+            ennen = kiertavat(peli)
+            self.ruutu()
+            lahti = set(ennen) - set(kiertavat(peli))
+            if not lahdot and not lahti:
+                self.assertTrue(peli.lue("V2_Pimea"), "huone on pimeä, kunnes ensimmäinen lähtee")
+            for n in kiertavat(peli):
+                dx = ammus(peli, n, "XPositions") - peli.lue(peli.osoite("Enemy_XPosition") + 0x40)
+                dy = ammus(peli, n, "YPositions") - peli.lue(peli.osoite("Enemy_YPosition") + 0x40)
+                self.assertAlmostEqual((dx * dx + dy * dy) ** 0.5, 40, delta=3)
+            for n in lahti:
+                lahdot.append(ruutu)
+                paikat.append((ammus(peli, n, "XPositions"), ammus(peli, n, "YPositions")))
+        self.assertEqual([b - a for a, b in zip(lahdot, lahdot[1:])], [VALI] * (RENKAITA - 1))
+        self.assertGreater(lahdot[0], 40)
+        for koordinaatti in zip(*paikat):
+            self.assertLessEqual(max(koordinaatti) - min(koordinaatti), 2)
+        self.assertFalse(self.kesken())
+
+    def test_suunta_lukittuu_lahtiessa(self):
+        peli = self.peli
+        self.renkaat(0xD0)
+        self.kunnes(lambda: len(kiertavat(peli)) == RENKAITA - 1, 70)
+        rengas, = set(ammukset(peli, RENGAS)) - set(kiertavat(peli))
+        nopeus = ammus(peli, rengas, "XVelocity"), ammus(peli, rengas, "YVelocity")
+        peli.kirjoita("SamusXPosition", 0x78)
+        for _ in range(10):
+            self.ruutu()
+            self.assertEqual((ammus(peli, rengas, "XVelocity"), ammus(peli, rengas, "YVelocity")), nopeus)
+        self.kunnes(lambda: len(kiertavat(peli)) == RENKAITA - 2, VALI)
+        toinen, = set(ammukset(peli, RENGAS)) - set(kiertavat(peli)) - {rengas}
+        self.assertLess(etumerkilla(ammus(peli, toinen, "XVelocity")), nopeus[0], "seuraava tähtää uuteen paikkaan")
+
+    def test_osuu_paikallaan_seisovaan_ja_kaikki_voi_vaistaa_kavelemalla(self):
+        ennen = self.peli.tallenna()
+        for x, suunta in ((0x78, "oikea"), (0x98, "vasen"), (0xB0, "vasen"), (0xD0, "vasen")):
+            with self.subTest(x=x):
+                self.peli.lataa(ennen)
+                self.renkaat(x)
+                alku = self.peli.tallenna()
+                self.assertGreater(sum(self.ruutu(suojassa=False) for _ in range(120)), 0)
+                self.peli.lataa(alku)
+                vahinko, ruutu = 0, 0
+                while self.kesken():
+                    if ruutu < 50:
+                        napit = ()
+                    else:
+                        kaannos = (ruutu - 50) // 24 % 2
+                        napit = (("vasen", "oikea")[kaannos ^ (suunta == "oikea")],)
+                    vahinko += self.ruutu(*napit, suojassa=False)
+                    ruutu += 1
+                self.assertEqual(vahinko, 0)
+
+    def test_kiertavaan_renkaaseen_ei_saa_hypata(self):
+        peli = self.peli
+        self.renkaat(0xB0)
+        self.kunnes(lambda: not self.peli.lue("V2_MB_Kesken") or len(kiertavat(peli)) == RENKAITA - 1, 70)
+        n = kiertavat(peli)[0]
+        peli.kirjoita("SamusXPosition", ammus(peli, n, "XPositions"))
+        peli.kirjoita("SamusYPosition", ammus(peli, n, "YPositions"))
+        self.assertGreater(self.ruutu(suojassa=False), 0)
+        self.assertNotIn(n, ammukset(peli, RENGAS))
+
+    def test_kiertavat_katoavat_kun_hyokkays_keskeytyy(self):
+        peli = self.peli
+        self.renkaat(0xB0)
+        self.kunnes(lambda: len(kiertavat(peli)) == RENKAITA - 1, 70)
+        peli.kirjoita("V2_MB_Kesken", 0)
+        self.ruutu()
+        self.assertEqual(len(ammukset(peli, RENGAS)), 1, "jo lähtenyt rengas lentää loppuun")
+
+    def test_renkaat_eivat_hidasta(self):
+        """Säde joka 24. ruutu: nopeampi naputtelu hidastaa huonetta myös tavallisessa pelissä."""
+        peli = self.peli
+        self.renkaat(0xB0)
+        hitaita, ennen = 0, peli.lue("NMI_FrameCounter")
+        for ruutu in range(150):
+            self.ruutu("ylos", *(("x",) if ruutu % 24 < 4 else ()))
+            nyt = peli.lue("NMI_FrameCounter")
+            hitaita += nyt == ennen
+            ennen = nyt
+        self.assertLessEqual(hitaita, 30)
 
     def test_raivossa_pommi_lahtee_renkaiden_kanssa(self):
         self.raivoon()
-        self.viuhka(0xB0)
-        self.kunnes(lambda: ammukset(self.peli, RENGAS), 120)
-        self.assertTrue(ammukset(self.peli, "EnemyProjectile_MotherBrainBomb"))
+        self.renkaat(0xB0)
+        self.kunnes(lambda: ammukset(self.peli, "EnemyProjectile_MotherBrainBomb"), 70)
+        self.assertEqual(len(kiertavat(self.peli)), RENKAITA - 1)
 
 
 class Sade(Taistelu):
@@ -361,18 +427,18 @@ class Keskeytys(Taistelu):
             self.kunnes(lambda: happoa(self.peli), 200)
         else:
             self.hyokkaykseen(uhka)
-            self.kunnes(lambda: ammukset(self.peli, RENGAS if uhka == "Viuhka" else "V2_MB_Ammus_Sade"), 200)
+            self.kunnes(lambda: ammukset(self.peli, RENGAS if uhka == "Renkaat" else "V2_MB_Ammus_Sade"), 200)
 
     def tarkista_loppuu(self, ennen):
         peli = self.peli
-        self.kunnes(lambda: self.funktio() not in (osoite(peli, "V2_MB_F_Viuhka"), osoite(peli, "V2_MB_F_Sade")), 500)
+        self.kunnes(lambda: self.funktio() not in (osoite(peli, "V2_MB_F_Renkaat"), osoite(peli, "V2_MB_F_Sade")), 500)
         self.kunnes(lambda: lattia(peli) == ennen and not peli.lue("V2_MB_LattiaAuki"), 400)
         self.kunnes(lambda: not ammukset(peli, "V2_MB_Ammus_Sade"), 5)
         self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
 
     def test_tauko(self):
         peli, alku = self.peli, self.peli.tallenna()
-        for uhka in ("Viuhka", "Sade", "lattia"):
+        for uhka in ("Renkaat", "Sade", "lattia"):
             with self.subTest(uhka=uhka):
                 peli.lataa(alku)
                 ennen = lattia(peli)
@@ -386,7 +452,7 @@ class Keskeytys(Taistelu):
 
     def test_xray(self):
         peli, alku = self.peli, self.peli.tallenna()
-        for uhka in ("Viuhka", "Sade", "lattia"):
+        for uhka in ("Renkaat", "Sade", "lattia"):
             with self.subTest(uhka=uhka):
                 peli.lataa(alku)
                 ennen = lattia(peli)
@@ -418,9 +484,13 @@ class Loppu(Taistelu):
         self.kunnes(lambda: self.peli.lue("V2_MB_SadePaalla") == 2, 300)
         self.tarkista_sade_alkaa()
 
-    def test_kunto_loppuu_kesken_viuhkan(self):
-        self.hyokkaykseen("Viuhka")
+    def test_kunto_loppuu_renkaiden_kiertaessa(self):
+        self.hyokkaykseen("Renkaat")
         self.kunnes(lambda: ammukset(self.peli, RENGAS), 120)
+        self.peli.kirjoita(paan_kunto(self.peli), 0)
+        self.ruutu()
+        self.ruutu()
+        self.assertFalse(kiertavat(self.peli))
         self.tarkista_sade_alkaa()
 
     def test_kunto_loppuu_lattian_ollessa_auki(self):
@@ -457,8 +527,14 @@ class Valikohtaus(unittest.TestCase):
         self.assertFalse(aukkoja, "välikohtauksessa lattia pysyy kiinni")
         self.assertEqual(lattia(peli), ennen)
         siirra(peli, 0xC0, LATTIALLA)
-        peli.aja_kunnes(lambda: peli.lue("V2_MB_Kesken"), 1500)     # uusi viuhka on mukana myös kolmannessa vaiheessa
-        peli.aja_kunnes(lambda: len(ammukset(peli, RENGAS)) >= 3, 150)
+        peli.aja_kunnes(lambda: peli.lue("V2_MB_Kesken"), 1500)     # renkaat ovat mukana myös kolmannessa vaiheessa
+        peli.aja_kunnes(lambda: len(kiertavat(peli)) == RENKAITA, 60)
+        peli.aja_kunnes(lambda: len(kiertavat(peli)) == RENKAITA - 2, 150)
+        ennen = peli.tallenna()
+        peli.kirjoita(paan_kunto(peli), 0)
+        peli.aja(2)
+        self.assertFalse(kiertavat(peli), "kiertävät renkaat katoavat, kun pomo kuolee")
+        peli.lataa(ennen)
         viimeistele_mother_brain(peli)
         self.assertEqual((peli.lue("V2_Vaihe"), peli.lue("V2_Pimea"), peli.lue("V2_ValoTaso")), (3, 0, 0))
         poistu(peli, MOTHER_BRAIN)
