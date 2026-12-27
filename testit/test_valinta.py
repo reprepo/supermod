@@ -275,6 +275,23 @@ class VaikeaKierros(unittest.TestCase):
                 self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
                 self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava") if pomo == 9 else pomon_huone(peli, pomo))
 
+    def test_taydennysten_maara_jokaisessa_hallissa(self):
+        ovella = Ovella()
+        for pomo in (2, 4, 5, 6, 7, 8, 9):
+            alussa = {"Energy": 100, "Missiles": 20}
+            ammukset = {"Missiles": 120}                       # ensimmäisessä hallissa superohjukset ovat jo täynnä
+            if pomo > 2:
+                alussa["SuperMissiles"] = 0
+                ammukset = {"Missiles": 70, "SuperMissiles": 25}
+            for mita, muutos in ((ENERGIA, {"Energy": 850}), (AMMUKSET, ammukset)):
+                with self.subTest(pomo=pomo, mita=mita):
+                    peli = self.halliin(ovella, pomo)
+                    for nimi, arvo in alussa.items():
+                        peli.kirjoita(nimi, arvo)
+                    odotettu = tila(peli) | muutos
+                    valitse(peli, mita)
+                    self.assertEqual(tila(peli), odotettu)
+
     def test_kahden_jalustan_hallista_paasee_eteenpain(self):
         peli = self.halliin(Ovella(), 9)
         self.assertEqual(peli.lue("BR_ValintaKyky"), 0)
