@@ -242,7 +242,14 @@ BR_OnkoPomoKuollut:
   .elossa:
     CLC
     RTL
-  .crocomire:               ; sillä ei ole kuntoa
+  .crocomire:               ; sillä ei ole kuntoa. Vaikeutettuna taistelu jatkuu sulamisen jälkeen (src/v2/crocomire.asm)
+    LDA.L BR_Vaikea
+    BEQ +
+    LDA.L V2_Vaihe
+    CMP.W #$0003
+    BEQ .kuollut
+    BRA .elossa
++
     LDA.W Crocomire_deathSequenceIndex
     BEQ .elossa
   .kuollut:

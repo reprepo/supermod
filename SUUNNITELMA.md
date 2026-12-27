@@ -211,7 +211,7 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Bomb Torizo, Spore Spawn, Phantoon ja Draygon ovat tehty, ja Golden Torizo odottaa tasapainotusta. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
+Bomb Torizo, Spore Spawn, Phantoon, Draygon ja Crocomire ovat tehty, ja Golden Torizo odottaa tasapainotusta. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
 tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
@@ -233,6 +233,12 @@ tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 - **Golden Torizo:** pomo nappaa edestä tulevan ohjuksen ja heittää sen takaisin. Kädet ylhäällä häneen tehoaa kaikki, ja selkään
   osuu aina. Seuraavat neljä sekuntia hän ei nappaa vaan loikkaa, joten ohjuksia ei voi hyödyntää loputtomasti. Yläkertaan lentää
   hakeutuva ohjus jo ennen raivoa.
+- **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta kuvat
+  pelin. Pään laatat käännetään 90 astetta pelin aikana, ja pää piirretään suoraan spriteiksi, joten patchissa ei ole pelin
+  grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja alaiskun
+  hyppäämällä kaikilta etäisyyksiltä ilman Hi-Jumpia. Laserin suunta lukittuu 22 ruutua ennen laukausta: juoksu pään ali tai hyppy
+  riittää. Pään syöksyn väistää juoksemalla poispäin. Hajoava luuranko jättää tarvikkeita, mutta kuollut pää ei pudota mitään.
+  Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon palettia ei kopioida turhaan joka ruudulla.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
 

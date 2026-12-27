@@ -1,5 +1,9 @@
-; Vaikeutettu Crocomire. Alkuperäinen taistelu ja kuolinkohtaus säilyvät, mutta voittoa ei kirjata sulamisesta: kun Samus on
-; lähdössä, luuranko tulee seinän läpi ja taistelu jatkuu kahden ruudun areenalla (X = $200-$400).
+; Vaikeutettu Crocomire. Alkutaistelu on alkuperäinen, ja siihen on lisätty:
+; - Rynnäkkö: pomo jähmettyy ja tärisee, sitten se juoksee takaisin menetettyä matkaa. Osuma suuhun pysäyttää sen.
+; - Sylki pomppii lattiasta ja katosta. Sen voi ampua.
+; - Raivo alkaa, kun silta on lähellä: sylkyjä tulee kaksi peräkkäin, ja lattia murenee piikeiksi Samuksen takana.
+; Voittoa ei kirjata sulamisesta: kun Samus on lähdössä, luuranko tulee seinän läpi ja taistelu jatkuu kahden ruudun areenalla
+; (X = $200-$400).
 ; - Koko luuranko lyö ylhäältä (väistö kyykkyyn) tai alhaalta (väistö hyppäämällä) ja ryntää. Ryntäyksen voi pysäyttää ampumalla.
 ; - Kun luuranko hajoaa, pää nousee lentoon.
 
@@ -19,7 +23,8 @@
 !CR_Vasen = $0238                       ; luurangon liikkumisalue
 !CR_Oikea = $0378
 !CR_Edessa = $0024                      ; vartalon etureuna, josta Samus ei pääse ohi
-!CR_Lyontimatka = $0088
+!CR_Lyontimatka = $00A0
+!CR_IskunRako = $0050
 
 ; Tilat, V2_CR_Tilat
 !CR_Seisoo = $00
@@ -66,12 +71,77 @@ V2_CR_LaserY     = !V2_PomonMuisti+$1C
 V2_CR_LaserDX    = !V2_PomonMuisti+$1E  ; suunta: neljän pikselin askel
 V2_CR_LaserDY    = !V2_PomonMuisti+$20
 V2_CR_LaserPituus = !V2_PomonMuisti+$22 ; 0 = ei laseria
+V2_CR_Rynnakko   = !V2_PomonMuisti+$24  ; ruutuja rynnäkön ennakkomerkin alkuun, sitten negatiivisena sen vaihe
+V2_CR_EdToiminto = !V2_PomonMuisti+$26  ; alkutaistelun toiminto edellisellä ruudulla
+V2_CR_Sylky      = !V2_PomonMuisti+$28  ; 1: toinen sylky on jo menossa
+V2_CR_Lattia     = !V2_PomonMuisti+$2A  ; ruutuja seuraavaan murenemiseen
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Crocomire+$12          ; initAI
     dw V2_CR_InitHyppy
 org EnemyHeaders_Crocomire+$18          ; mainAI
     dw V2_CR_MainHyppy
+
+org CrocomireHurtFlashHandling_palette  ; LDX.W #$000E
+    JMP.W V2_CR_Palautus
+org PreInstruction_EnemyProjectile_CrocomiresProjectile_Fired+$03       ; BCS .delete : JSR Move_Vertically : BCC .return
+    JMP.W V2_CR_SylkyLiikkuu
+
+; === Pomppiva sylky ==========================================================
+org !ROM_V2_CR_86_Alku
+
+; C = osuiko sylky sivusuunnassa. Pomppimaton sylky liikkuu kuten alkuperäinen. EnemyProjectile_Var1 = pomppuja.
+V2_CR_SylkyLiikkuu:
+    BCS .pois
+    LDA.L BR_Vaikea
+    BEQ .liiku
+    LDA.W EnemyProjectile_Var1,X
+    BEQ .liiku
+    LDA.W EnemyProjectile_YVelocity,X   ; ensimmäisen pompun jälkeen painovoima vetää
+    CLC
+    ADC.W #!V2_CR_SylkyPaino
+    STA.W EnemyProjectile_YVelocity,X
+  .liiku:
+    JSR.W Move_EnemyProjectile_Vertically
+    BCC .paluu
+    LDA.L BR_Vaikea
+    BEQ .pois
+    INC.W EnemyProjectile_Var1,X
+    LDA.W EnemyProjectile_Var1,X
+    CMP.W #!V2_CR_SylkyPomput+1
+    BCS .pois
+    LDA.W EnemyProjectile_YVelocity,X
+    BMI .katosta
+    LDA.W #-!V2_CR_SylkyPomppu
+    BRA +
+  .katosta:
+    LDA.W #$0080
++   STA.W EnemyProjectile_YVelocity,X
+  .paluu:
+    RTS
+  .pois:
+    STZ.W EnemyProjectile_ID,X
+    RTS
+warnpc !ROM_V2_CR_86_Loppu+1
+
+; === Mureneva lattia =========================================================
+org !ROM_V2_CR_84_Alku
+
+V2_PLM_CR_Murenee:                      ; kuin Bomb Torizolla, mutta lattian lohkot ovat toisia
+    dw .alku, V2_PLM_Lista
+  .alku:                                ; Y = PLM
+    LDX.W PLM_BlockIndices,Y
+    LDA.L LevelData,X
+    PHA
+    AND.W #$F000
+    CMP.W #$8000                        ; vain kiinteä lohko, ei piikkejä
+    BEQ +
+    LDA.W #$0000
+    STA.W PLM_IDs,Y
++   PLA
+    STA.W PLM_Vars,Y
+    RTS
+warnpc !ROM_V2_CR_84_Loppu+1
 
 ; === Yhteinen koodipankki ====================================================
 org !ROM_V2_CR_85_Alku
@@ -90,6 +160,8 @@ V2_CR_Init:
     JSL V2_ValoAlusta
     LDA.W #$0001
     STA.L V2_Vaihe
+    LDA.W #!V2_CR_RynnakkoVali
+    STA.L V2_CR_Rynnakko
 +   RTL
 
 ; X = 0, DB = $A4
@@ -102,7 +174,10 @@ V2_CR_Main:
     BEQ .alkuperainen                   ; pomo oli kuollut jo huoneeseen tultaessa
     JSL V2_ValoRuutu
     LDA.W Crocomire_deathSequenceIndex
-    CMP.W #$003E
+    BNE +
+    JSR V2_CR_Alkutaistelu
+    LDA.W #$0000
++   CMP.W #$003E
     BEQ .odottaa
     CMP.W #$0048
     BNE +
@@ -180,6 +255,172 @@ V2_CR_Main:
     STA.W Crocomire_deathSequenceIndex
     STA.L V2_CR_EdKuolo
     RTL
+
+
+; --- Alkutaistelu ----------------------------------------------------------------
+!CR_Eteen = $0006                       ; Crocomire_fightFunctionIndex
+!CR_Sylkee = $0008
+
+V2_CR_Alkutaistelu:
+    LDA.L V2_Vaihe
+    DEC
+    BNE +
+    JSR V2_CR_RaivoonkoNyt
+    BRA ++
++   JSR V2_CR_ToinenSylky
+    JSR V2_CR_MurennaLattiaa
+++
+    LDA.L V2_CR_Rynnakko
+    BMI .kesken
+    LDA.W Crocomire_fightFunctionIndex
+    CMP.W #!CR_Eteen
+    BNE .paluu
+    LDA.L V2_CR_Rynnakko
+    BEQ +
+    DEC
+    STA.L V2_CR_Rynnakko
+    RTS
++   LDA.W Enemy_XPosition               ; Samukselle jää aina tilaa perääntyä
+    CMP.W #!V2_CR_RynnakkoRaja
+    BCC .paluu
+    LDA.W #!CR_Aani_Huuto
+    JSL QueueSound_Lib2_Max6
+    LDA.W #-!V2_CR_RynnakkoVaro-!V2_CR_RynnakkoAika
+    STA.L V2_CR_Rynnakko
+  .paluu:
+    RTS
+  .kesken:
+    INC
+    STA.L V2_CR_Rynnakko
+    BEQ .loppu
+    CMP.W #-!V2_CR_RynnakkoAika
+    BCS .juoksee
+    INC.W Enemy_instTimer               ; seisoo ja tärisee
+    LSR
+    BCS +
+    INC.W Enemy_XPosition
+    INC.W Enemy_XPosition
++   DEC.W Enemy_XPosition
+    LDA.W #$0001
+    STA.W EarthquakeType
+    LDA.W #$0004
+    STA.W EarthquakeTimer
+    RTS
+  .juoksee:
+    LDA.W Crocomire_fightFunctionIndex  ; osuma tai seinän läheisyys lopettaa rynnäkön
+    CMP.W #!CR_Eteen
+    BEQ +
+    CMP.W #!CR_Sylkee                   ; satunnainen sylky ei
+    BNE .loppu
+    LDA.W #!CR_Eteen
+    STA.W Crocomire_fightFunctionIndex
+    LDA.W #InstList_Crocomire_StepForward+$02
+    STA.W Enemy_instList
+    LDA.W #$0001
+    STA.W Enemy_instTimer
++
+    DEC.W Enemy_XPosition
+    LDA.W Enemy_instTimer
+    CMP.W #$0003
+    BCC .paluu
+    LDA.W #$0002
+    STA.W Enemy_instTimer
+    RTS
+  .loppu:
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BEQ +
+    LDA.W #!V2_CR_RynnakkoVali
+    BRA ++
++   LDA.W #!V2_CR_RynnakkoRaivo
+++  STA.L V2_CR_Rynnakko
+    RTS
+
+V2_CR_RaivoonkoNyt:
+    LDA.W Enemy_XPosition
+    CMP.W #!V2_CR_RaivoRaja
+    BCC .paluu
+    LDA.W #!V2_CR_RaivonHiljaisuus
+    LDY.W #!CR_Kappale
+    JSL V2_AloitaRaivo
+    LDA.W #!V2_CR_LattiaVali
+    STA.L V2_CR_Lattia
+    LDA.W #!CR_Aani_Huuto
+    JSL QueueSound_Lib2_Max6
+  .paluu:
+    RTS
+
+; Raivossa jokaista sylkyä seuraa heti toinen, jos pomoon ei osuta.
+V2_CR_ToinenSylky:
+    LDA.W Crocomire_fightFunctionIndex
+    CMP.L V2_CR_EdToiminto
+    BEQ .paluu
+    TAX
+    LDA.L V2_CR_EdToiminto
+    TAY
+    TXA
+    STA.L V2_CR_EdToiminto
+    CPY.W #!CR_Sylkee
+    BNE .paluu
+    CMP.W #!CR_Eteen
+    BNE .nollaa
+    LDA.L V2_CR_Sylky
+    BNE .nollaa
+    INC
+    STA.L V2_CR_Sylky
+    LDA.W #!CR_Sylkee
+    STA.W Crocomire_fightFunctionIndex
+    STA.L V2_CR_EdToiminto
+    STZ.W Crocomire_projectileCounter
+    LDA.W #InstList_Crocomire_ProjectileAttack_0
+    STA.W Enemy_instList
+    LDA.W #$0001
+    STA.W Enemy_instTimer
+    RTS
+  .nollaa:
+    LDA.W #$0000
+    STA.L V2_CR_Sylky
+  .paluu:
+    RTS
+
+; Raivossa lattia murenee säännöllisesti kolmen lohkon matkalta Samuksen takaa. Lohkot varoittavat ensin ja palaavat lopuksi.
+!CR_LattiaRivi = 11
+V2_CR_MurennaLattiaa:
+    LDA.L V2_CR_Lattia
+    DEC
+    STA.L V2_CR_Lattia
+    BNE .paluu
+    LDA.W #!V2_CR_LattiaVali
+    STA.L V2_CR_Lattia
+    LDA.W SamusXPosition
+    LSR #4
+    SEC
+    SBC.W #$0005
+    LDY.W #$0003
+  .lohko:
+    PHA
+    CMP.W #$0024                        ; ei piikkiseinän eikä sillan lohkoja
+    BCC .ohi
+    CMP.W #$004C
+    BCS .ohi
+    ADC.W #!CR_LattiaRivi*128
+    STA.W CurrentBlockIndex
+    PHY
+    LDA.W #V2_PLM_CR_Murenee
+    JSL Spawn_PLM_to_CurrentBlockIndex
+    PLY
+  .ohi:
+    PLA
+    INC
+    DEY
+    BNE .lohko
+  .paluu:
+    RTS
+print "V2_CR pankki 85 loppuu: ", pc
+warnpc !ROM_V2_CR_85_Loppu+1
+
+; === Lentävä pää =============================================================
+org !ROM_V2_CR_89_Alku
 
 ; Piirtää pään suoraan spriteiksi annetussa asennossa. Osat luetaan pelin omasta kuviosta ja kierretään keskipisteen ympäri.
 V2_CR_PiirraPaa:
@@ -622,6 +863,7 @@ V2_CR_T_Hajoaa:
     STA.L V2_CR_Asento
     STA.L V2_CR_NopeusX
     STA.L V2_CR_NopeusY
+    JSR V2_CR_Pudotukset
     LDA.W #!V2_CR_Hiljaisuus-40
     JSL V2_ValoPois
     LDA.W #!V2_CR_Hiljaisuus
@@ -635,6 +877,30 @@ V2_CR_T_Hajoaa:
   .varit:                               ; laser
     dw $0000, $7FFF, $3BFF, $0D7F, $0000, $0000, $0000, $0000
     dw $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
+
+; Luurangosta jää tarvikkeita päätä vastaan.
+V2_CR_Pudotukset:
+    LDY.W #!V2_CR_Pudotuksia
+-   PHY
+    JSL GenerateRandomNumber
+    AND.W #$007F
+    CLC
+    ADC.W Enemy_XPosition
+    SEC
+    SBC.W #$0070
+    STA.B DP_Temp12
+    LDA.W RandomNumberSeed
+    XBA
+    AND.W #$001F
+    CLC
+    ADC.W #$0080
+    STA.B DP_Temp14
+    LDA.W #EnemyHeaders_Crocomire
+    JSL Spawn_Enemy_Drops
+    PLY
+    DEY
+    BNE -
+    RTS
 
 ; Hiljaisuus. Lopussa pää nytkähtelee.
 V2_CR_T_Makaa:
@@ -749,6 +1015,13 @@ V2_CR_T_Lentaa:
     JSR V2_CR_LiikutaPaata
     LDA.L V2_CR_Ajastin
     BNE .paluu
+    LDA.W Enemy_XPosition               ; hyökkää vain, kun pää on kokonaan kuvassa
+    SEC
+    SBC.W Layer1XPosition
+    CMP.W #$002C
+    BCC .paluu
+    CMP.W #$00D5
+    BCS .paluu
     LDA.L V2_CR_Vuoro
     INC
     CMP.W #$0003
@@ -767,21 +1040,29 @@ V2_CR_T_Lentaa:
     JMP V2_CR_PaaTila
   .paluu:
     RTS
-  .kiihdyta:                            ; C = 1: kohde on suuremmassa koordinaatissa
+  .kiihdyta:                            ; C = 1: kohde on suuremmassa koordinaatissa. Väärään suuntaan jarruttaa tuplasti
     BCC .taakse
     ADC.W #!V2_CR_PaaKiihtyvyys-1
-    BMI +
+    BMI .jarruta
     CMP.W #!V2_CR_PaaNopein
     BCC +
     LDA.W #!V2_CR_PaaNopein
 +   RTS
+  .jarruta:
+    CLC
+    ADC.W #!V2_CR_PaaKiihtyvyys
+    RTS
   .taakse:
     SBC.W #!V2_CR_PaaKiihtyvyys-1
-    BPL +
+    BPL .jarrutaTaakse
     CMP.W #-!V2_CR_PaaNopein
     BCS +
     LDA.W #-!V2_CR_PaaNopein
 +   RTS
+  .jarrutaTaakse:
+    SEC
+    SBC.W #!V2_CR_PaaKiihtyvyys
+    RTS
 
 ; Liikuttaa päätä. Palauttaa C = 1, jos areenan reuna tuli vastaan.
 V2_CR_LiikutaPaata:
@@ -913,19 +1194,29 @@ V2_CR_T_Ampuu:
   .paluu:
     RTS
 
-; Pää pyörii nopeasti paikallaan ja syöksyy sitten siihen, missä Samus oli.
+; Pää nousee ylös nopeasti pyörien ja syöksyy sitten siihen, missä Samus oli. Ylhäältä alkavan syöksyn ehtii aina väistää.
 V2_CR_T_SyoksyVaro:
+    LDA.W Enemy_YPosition
+    CMP.W #$0051
+    BCC +
+    SBC.W #$0002
+    STA.W Enemy_YPosition
++
     LDY.W #$0001
     JSR V2_CR_Pyorita
     LDA.L V2_CR_Ajastin
+    BEQ .lahtee
+    CMP.W #!V2_CR_SyoksyLukko
     BNE .paluu
-    JSR V2_CR_Tahtaa
+    JSR V2_CR_Tahtaa                    ; kohde lukittuu ennen lähtöä
     LDA.L V2_CR_LaserDX                 ; 64 = neljä pikseliä
     JSR .nopeus
     STA.L V2_CR_NopeusX
     LDA.L V2_CR_LaserDY
     JSR .nopeus
     STA.L V2_CR_NopeusY
+    RTS
+  .lahtee:
     LDA.W #80
     LDX.W #!CR_Syoksyy
     JMP V2_CR_PaaTila
@@ -1040,8 +1331,8 @@ V2_CR_KuntoLoppui:
     LDX.W #!CR_Kuolee
     JSR V2_CR_PaaTila
     RTL
-print "V2_CR pankki 85 loppuu: ", pc
-warnpc !ROM_V2_CR_85_Loppu+1
+print "V2_CR pankki 89 loppuu: ", pc
+warnpc !ROM_V2_CR_89_Loppu+1
 
 ; === Pomon omassa pankissa ===================================================
 org !ROM_V2_CR_Oma_Alku
@@ -1050,6 +1341,18 @@ V2_CR_InitHyppy:
     JML V2_CR_Init
 V2_CR_MainHyppy:
     JML V2_CR_Main
+
+; Alkuperäinen kopioi pomon paletin joka ruudulla. Vaikeutettuna se kopioidaan vain välähdyksen jälkeen, ja säästynyt aika
+; riittää uusille toiminnoille: taistelu on jo alkuperäisenä nopeuden rajoilla.
+V2_CR_Palautus:
+    LDA.L BR_Vaikea
+    BEQ +
+    LDA.L Palettes_BG12P7+$04
+    CMP.W Palette_Crocomire_BG12+$04
+    BEQ ++
++   LDX.W #$000E
+    JMP.W CrocomireHurtFlashHandling_palette+$03
+++  RTS
 
 V2_CR_LuurankoAlkaa:
     LDA.W #!CR_Lattialla
@@ -1231,6 +1534,11 @@ V2_CR_T_Iskee:
     LDA.L V2_CR_Ajastin
     BEQ .ohi
     CMP.W #26-11                        ; syöksähdys kestää kymmenen ruutua
+    BCC .paluu
+    LDA.W SamusXPosition                ; vain käsi yltää: vartalo pysähtyy, jotta iskun ali tai yli pääsee myös läheltä
+    SEC
+    SBC.W Enemy_XPosition
+    CMP.W #!CR_IskunRako
     BCC .paluu
     LDA.W #!V2_CR_Iskunopeus
     JSR V2_CR_Liiku
