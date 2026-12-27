@@ -206,6 +206,7 @@ V2_CR_Tilat:
     dw V2_CR_T_Hajoaa
 
 ; Samus ei pääse vartalon läpi: osuma satuttaa ja työntää oikealle.
+; SamusPreviousXPosition jää ennalleen, jotta kamera seuraa työntöä.
 V2_CR_Seina:
     LDA.W Enemy_XPosition
     CLC
@@ -219,7 +220,6 @@ V2_CR_Seina:
     JSL NormalEnemyTouchAI
 +   PLA
     STA.W SamusXPosition
-    STA.W SamusPreviousXPosition
     LDA.W #$0004
     STA.W ExtraSamusXDisplacement
     LDA.W #$FFFF
