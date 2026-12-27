@@ -41,3 +41,23 @@ def huoneeseen(peli, huone, malli=False):
 def odota_huone(peli, enintaan=900):
     """Huone on alustettu ja Samus tottelee."""
     return peli.aja_kunnes(lambda: peli.lue("GameState") == 8 and not peli.lue("TG_Uusi") and not peli.lue("TG_Siirto"), enintaan)
+
+
+def harjoitus(huone):
+    peli = lista()
+    huoneeseen(peli, huone)
+    return peli
+
+
+def aja_malli(peli, enintaan=6000):
+    """Käynnistää huoneen mallin kuten tauolta ja ajaa, kunnes se loppuu. Palauttaa (maaliin pääsy, aika, putki)."""
+    peli.kirjoita("TG_MalliPyynto", 1)
+    peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 600)
+    tulos = [0, 0, 0]
+
+    def loppui():
+        tulos[0] = max(tulos[0], peli.lue("TG_Maalissa"))
+        tulos[1:] = peli.lue("TG_Aika"), max(tulos[2], peli.lue("TG_Putki"))
+        return peli.lue("TG_Malli") == 3
+    peli.aja_kunnes(loppui, enintaan)
+    return tuple(tulos)

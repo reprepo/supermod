@@ -12,7 +12,7 @@ def taso_1(n):
 
 
 def taso_2(n):
-    n.kunnes(lambda: n.x >= 104, "oikea")
+    n.kunnes(lambda: n.x >= 136, "oikea")
     n.aja(1, "oikea", "a")
     n.seinahyppy("oikea")
     n.seinahyppy("vasen")

@@ -64,6 +64,11 @@ TG_TaukoNapit:
     LDA.L TG_Tila
     BEQ +
     JSR TG_LueNauha
+    LDA.L TG_MalliPyynto                        ; X tauolla: peli sulkee tauon, kun Startia pidetään pohjassa
+    BEQ +
+    LDA.W #$1000
+    STA.B DP_Controller1Input
+    STZ.B DP_Controller1New
 +   PLA
     JML UpdateHeldInput                         ; korvattu käsky
 
@@ -103,7 +108,10 @@ TG_LueNauha:
     JSL TG_Siirry
     LDA.W #$0000
     BRA .aseta
-+   LDA.L TG_MalliViive
++   LDA.L TG_Malli
+    CMP.W #$0003                                ; loppunut: TG_MalliRuutu laskee viiveen
+    BEQ .ohjattu
+    LDA.L TG_MalliViive
     BEQ .nauha
     DEC
     STA.L TG_MalliViive
