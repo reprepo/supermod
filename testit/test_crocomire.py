@@ -16,20 +16,16 @@ RAOT = {"länsi 1": (0x58, "vasen"), "länsi 2": (0xA0, "oikea"), "länsi 3": (0
         "itä": (0x680, "vasen")}
 
 
-def voitettu_crocomire(peli, pois=0):
-    """Pomo on voitettu, ja Samus seisoo länsialtaan oikealla puolella. pois = puuttuvat kyvyt."""
+def crocomire_ilman_hyppykykyja(peli):
+    """Alku testeille: pomo on voitettu ilman Hi-Jumpia ja Speed Boosteria, ja Samus seisoo länsialtaan oikealla puolella."""
     aloita_kierros(CROCOMIRE, peli)
     _, esineet, sateet = POMOT[CROCOMIRE]
-    aseta_kyvyt(peli, esineet & ~pois, sateet)
+    aseta_kyvyt(peli, esineet & ~(HI_JUMP | SPEED_BOOSTER), sateet)
     assert kulje(peli, "oikea")
     kaada(peli, CROCOMIRE)
     peli.aja(300)
     siirra(peli, 0x140, 0x80)
     laskeudu(peli)
-
-
-def crocomire_ilman_hyppykykyja(peli):
-    voitettu_crocomire(peli, HI_JUMP | SPEED_BOOSTER)
 
 
 def laskeudu(peli):
@@ -186,7 +182,8 @@ class Altaat(unittest.TestCase):
     def test_kattoluukun_jalkeen_huoneet_piirtyvat_oikein(self):
         """Luukku on ainoa ovi, josta poistutaan kamera sivusuunnassa kesken ruudun. Vinous siirtyisi kaikkiin seuraaviin huoneisiin."""
         peli = Peli()
-        voitettu_crocomire(peli)
+        peli.alkuun(crocomire_ilman_hyppykykyja)
+        aseta_kyvyt(peli, *POMOT[CROCOMIRE][1:])
         self.kattoluukusta(peli)
         self.assertEqual(taustan_vinous(peli), [0, 0])
         valitse(peli, ENERGIA)                                  # hallin ovi aukeaa

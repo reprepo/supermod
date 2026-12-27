@@ -7,6 +7,7 @@ from kierros import (AMMUKSET, ARVONNAT, ASEITA, CROCOMIRE, DRAYGON, GOLDEN_TORI
                      ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_funktiota,
                      odota_ohjaus, pakon_merkit, poistu, pomoajat, pomon_aseet, pomon_huone, pomon_kyvyt, siirra,
                      taustan_vinous, tila, valikosta_ceresiin, valitse)
+from pudotukset import Seuranta, pudotukset
 
 ALKUTILA = {"Energy": 1499, "MaxEnergy": 1499, "ReserveEnergy": 400, "MaxReserveEnergy": 400,
             "Missiles": 230, "MaxMissiles": 230, "SuperMissiles": 0, "MaxSuperMissiles": 0,
@@ -61,11 +62,13 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("PoseXDirection", 1), 4 if numero == MOTHER_BRAIN else 8)
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
 
+        seuranta = Seuranta(peli, numero)
         kaada(peli, numero)
         self.assertEqual(peli.lue("BR_Pomo"), numero + 1)
         self.assertEqual(peli.lue("BR_Valmis"), int(numero == MOTHER_BRAIN))
         self.assertEqual(peli.lue("BR_KelloKay"), int(numero != MOTHER_BRAIN))
         self.assertEqual(pakon_merkit(peli), set(), "pako ei saa alkaa")
+        self.tarkista_pudotukset(seuranta)
         for nimi in ("SuperMissiles", "PowerBombs"):
             peli.kirjoita(nimi, kulutettu(numero)[nimi])
         peli.kirjoita("BR_ArvontaLukko", arvotaan or 0)
@@ -110,6 +113,17 @@ class Pomot(unittest.TestCase):
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero + 1))
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
         self.assertEqual(tila(peli), pomon_tila(numero + 1))
+
+    def tarkista_pudotukset(self, seuranta):
+        """Kuollut pomo ei pudota mitään, vaikka energiaa ja ohjuksia puuttuu."""
+        peli = seuranta.peli
+        for nimi, arvo in (("Energy", 1000), ("Missiles", 100)):
+            peli.kirjoita(nimi, arvo)
+        peli.aja(500)                                   # pudotus katoaa itsestään 400 ruudussa
+        seuranta.lopeta()
+        self.assertTrue(seuranta.oli_kuollut)
+        self.assertEqual(seuranta.kuolleena, 0)
+        self.assertEqual(pudotukset(peli), set(), "huoneeseen ei jää kerättävää")
 
     def tarkista_aseet_hallissa(self, peli, numero):
         """Uusi ase on täynnä, vanha ei ole täyttynyt, ja se, jota ei vielä ole, puuttuu kokonaan."""

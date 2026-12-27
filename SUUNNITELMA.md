@@ -152,6 +152,23 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä.
 - Testit ampuvat pomon kuoliaaksi, kun sen kunto on pudotettu yhteen (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
 
+### Devmode
+
+Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`). Siitä ei kerrota README:ssä.
+
+- **Avaaminen:** asetusvalikossa (OPTION MODE) L ja R pohjassa, sitten X.
+- **Lista:** A tai Start aloittaa taistelun tai vaihtaa kytkimen. Vasen ja oikea vaihtavat palstaa tai kytkintä. B poistuu.
+- **Varusteet** ovat kuten kierroksella siinä kohdassa, energia ja ammukset täynnä. Mikään kyky ei puutu.
+- **Paluu listaan:** voitosta noin 2,5 sekunnin päästä, kuolemasta Game Overin sijaan ja tauolta painamalla Select. Kohdistin on
+  samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus.
+- **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
+- **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
+- **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa. Mother Brainin lasi on rikki,
+  zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla.
+- `Dev_Tila` on 1 vain taistelun ajan, ja asetusvalikon avaaminen nollaa sen. Taistelun jälkeen listalta pääsee vain alkuruutuun
+  pelin uudelleenkäynnistyksen kautta. Siksi mitään ei jää päälle tavalliseen peliin tai kierrokseen. Kytkimet nollautuvat silloin.
+- V2 liittyy devmodeen vain tiedoston lohkosta "Liitoskohta vaikeutetuille pomoille": rivi DIFFICULTY ja raivovaiheen rajat.
+
 ## Vaiheet
 
 | Vaihe | Sisältö | Valmis, kun |
