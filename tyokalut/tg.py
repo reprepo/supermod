@@ -117,6 +117,11 @@ class Taso:
         ovet = [SEURAAVA] if self.nimi.endswith("_1") else [SEURAAVA, EDELLINEN]
         if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
             raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")
+        for puoli, ylin, _ in kartta.ovien_paikat:
+            luukku = leveys - 2 if puoli == "oikea" else 1
+            for nimi, x, y, _ in self.plmt:
+                if nimi == "TG_PLM_Este" and x == luukku and abs(y - ylin) < 4:
+                    raise Karttavirhe(f"{polku.name}: este on oven luukun päällä. Kun se aukeaa, ovi jäisi auki ampumatta")
         for puoli, ylin, numero in kartta.ovien_paikat:
             vieressa = leveys - 3 if puoli == "oikea" else 2     # luukku on reunan vieressä
             if ylin + 4 >= korkeus or kartta.etuala[ylin + 4][vieressa][0] >> 12 != TYYPIT["kiintea"]:

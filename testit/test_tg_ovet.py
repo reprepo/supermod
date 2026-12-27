@@ -192,6 +192,14 @@ class Maaliovelta(unittest.TestCase):
                     else:
                         tg.Taso(polku)
 
+    def test_este_ei_saa_olla_oven_luukun_paalla(self):
+        with tempfile.TemporaryDirectory() as kansio:
+            kartat = Path(kansio) / "tg"
+            shutil.copytree(tg.KARTAT, kartat)
+            polku = kartat / "charge_5.txt"
+            polku.write_text(polku.read_text(encoding="utf-8").replace("TG_PLM_Este 13 4", "TG_PLM_Este 14 4"), encoding="utf-8")
+            self.assertRaisesRegex(tg.Karttavirhe, "este on oven luukun päällä", tg.Taso, polku)
+
 
 class ValmisVauhti(unittest.TestCase):
     """Vauhtia tai latausta ei voi hakea ennen lähtöviivaa eikä viedä ovesta seuraavaan huoneeseen."""
