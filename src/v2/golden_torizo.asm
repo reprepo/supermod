@@ -255,10 +255,8 @@ V2_GT_OhitaYksi:
 
 ; C = 1: vuorossa oleva Torizo saa hyökätä. X ja Y säilyvät.
 V2_GT_SaaAmpua:
-    LDA.L BR_Vaikea
-    BEQ .saa
-    LDA.W AreaIndex
-    BEQ .saa
+    JSL V2_GT_KaksiTorizoa
+    BCC .saa
     PHX
     TXA
     EOR.W #!GT_Bomb
@@ -289,10 +287,8 @@ V2_GT_SaaAmpua:
 
 ; --- Kuolinkohtaus ---
 V2_GT_Mustaksi:
-    LDA.L BR_Vaikea
-    BEQ .tavallinen
-    LDA.W AreaIndex
-    BEQ .tavallinen
+    JSL V2_GT_KaksiTorizoa
+    BCC .tavallinen
     TXA
     BEQ .tavallinen
     RTL                                 ; Bomb Torizon paletti tummuu itse
@@ -302,10 +298,8 @@ V2_GT_Mustaksi:
     JMP.W Instruction_Torizo_SetupPaletteTransitionToBlack+$04
 
 V2_GT_Varinvaihto:
-    LDA.L BR_Vaikea
-    BEQ .tavallinen
-    LDA.W AreaIndex
-    BEQ .tavallinen
+    JSL V2_GT_KaksiTorizoa
+    BCC .tavallinen
     TXA
     BNE .bomb
     LDA.L V2_Vaihe
@@ -334,10 +328,8 @@ V2_GT_Varinvaihto:
 
 ; Kuolinkohtaus on ohi. Vasta jälkimmäinen kirjaa voiton.
 V2_GT_Voitto:
-    LDA.L BR_Vaikea
-    BEQ .voitto
-    LDA.W AreaIndex
-    BEQ .voitto
+    JSL V2_GT_KaksiTorizoa
+    BCC .voitto
     LDA.L V2_GT_Loppuneet
     INC
     STA.L V2_GT_Loppuneet
@@ -457,12 +449,11 @@ V2_GT_Taistelu:
 V2_GT_Varit:
     PHA
     LDA.L BR_Vaikea
-    BEQ +
+    LSR
     PLA
+    BCC +
     LSR                                 ; väri vaihtuu koko taistelun ajan
-    BRA ++
-+   PLA
-++  JML GoldenTorizo_HealthBasedPalette_Handling
++   JML GoldenTorizo_HealthBasedPalette_Handling
 
 ; Golden Torizo, joka ruudulla.
 V2_GT_Ruutu:
@@ -546,10 +537,8 @@ V2_GT_Raivo:
 ; Pelin rutiini ei käynnistä kuolinkohtausta, kun Samuksen voltti vie kunnon nollaan. Vaikeutettuna kunto 0 tarkoittaa kuolemaa,
 ; joten viimeinen piste jää seuraavalle laukaukselle.
 V2_GT_Kosketus:
-    LDA.L BR_Vaikea
-    BEQ .tavallinen
-    LDA.W AreaIndex
-    BEQ .tavallinen
+    JSL V2_GT_KaksiTorizoa
+    BCC .tavallinen
     LDX.W EnemyIndex
     LDA.W ContactDamageIndex            ; Samus vahingoittaa pomoa
     BNE .samusLyo
@@ -587,27 +576,27 @@ V2_GT_Muna:
     BRA V2_GT_AmmuHuone
 V2_GT_BombPallo:
     LDY.W #V2_Ammus_BombPallo
-    JSR V2_GT_KaksiTorizoa
+    JSL V2_GT_KaksiTorizoa
     BCS V2_GT_AmmuHuone                 ; ei pomon palettia 7: ammuksen omat värit ovat keltaiset
     LDY.W #EnemyProjectile_BombTorizoChozoOrbs
     BRA V2_GT_AmmuX
 V2_GT_BombKaari:
     LDY.W #V2_Ammus_BombKaari
-    JSR V2_GT_KaksiTorizoa
+    JSL V2_GT_KaksiTorizoa
     BCS V2_GT_AmmuHuone
     LDY.W #EnemyProjectile_BombTorizoSonicBoom
 V2_GT_AmmuX:
-    JSR V2_GT_Tilaa
-    BCC V2_GT_EiAmmu
+    JSR V2_GT_Taynna
+    BCS V2_GT_EiAmmu
     JML SpawnEnemyProjectileY_ParameterA_XGraphics
 V2_GT_BombSivallus:
     LDY.W #V2_Ammus_BombSivallus
-    JSR V2_GT_KaksiTorizoa
+    JSL V2_GT_KaksiTorizoa
     BCS V2_GT_AmmuHuone
     LDY.W #EnemyProjectile_BombTorizoExplosiveSwipe
 V2_GT_AmmuHuone:
-    JSR V2_GT_Tilaa
-    BCC V2_GT_EiAmmu
+    JSR V2_GT_Taynna
+    BCS V2_GT_EiAmmu
     JML SpawnEnemyProjectileY_ParameterA_RoomGraphics
 V2_GT_EiAmmu:
     RTL
@@ -621,26 +610,21 @@ V2_GT_KaksiTorizoa:
     BEQ .ei
     PLA
     SEC
-    RTS
+    RTL
   .ei:
     PLA
     CLC
-    RTS
+    RTL
 
-; C = 1: uusi ammus mahtuu. A, X ja Y säilyvät.
-V2_GT_Tilaa:
-    JSR V2_GT_KaksiTorizoa
-    BCC .mahtuu
+; C = 1: uusi ammus ei mahdu. A, X ja Y säilyvät.
+V2_GT_Taynna:
+    JSL V2_GT_KaksiTorizoa
+    BCC +
     PHA
     JSL V2_GT_LaskeAmmukset
     CMP.W #!V2_GT_AmmuksiaEnintaan
     PLA
-    BCC .mahtuu
-    CLC
-    RTS
-  .mahtuu:
-    SEC
-    RTS
++   RTS
 
 ; Palauttaa A = montako vahingoittavaa ammusta on: pudotuksia, pölyä ja räjähdyksiä ei lasketa. X ja Y säilyvät.
 V2_GT_LaskeAmmukset:
@@ -1338,6 +1322,7 @@ V2_GT_LaskeKoot:
     PLX
     RTS
 warnpc !ROM_V2_GT_89_Loppu+1
+
 ; === Ammukset ================================================================
 ; Samat kuin Bomb Torizolla, mutta vahinko on Golden Torizon tasoa.
 org !ROM_V2_GT_86_Alku
