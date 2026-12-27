@@ -89,6 +89,12 @@ class Maaliovelta(unittest.TestCase):
         self.assertEqual([peli.lue(nimi) for nimi in KYTKIMET], [1, 0, 1])
         self.assertEqual(peli.lue("EquippedItems"), 0x1004)
 
+    def test_tulo_kertoo_tason(self):
+        peli = self.saavu(8)
+        self.assertEqual(tgapu.palaute(peli), "BACK TO 4 HARD")
+        peli.aja(125)
+        self.assertEqual(tgapu.palaute(peli), "")
+
     def test_kuolema_ja_malli_alkavat_huoneen_alusta(self):
         for syy in ("kuolema", "malli"):
             with self.subTest(syy):
