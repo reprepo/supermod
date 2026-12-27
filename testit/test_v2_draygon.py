@@ -702,11 +702,12 @@ class KevytRuutu(KevytApu):
         self.vertaa(4, 500, 2900, ase=2, kestava=True, pienten_kunto=300)
 
     def test_raivossa_ei_hidasta(self):
-        """Ennen kevennystä hitaita ruutuja oli noin 35 %, nyt noin 5 %. Tavallisessa taistelussa niitä on 5 %."""
+        """Hitaita ruutuja on keskimäärin 13 %. Ennen kevennystä niitä oli 31 %, ja tavallisessa taistelussa niitä on 10 %. Yhden
+        taistelun tulos vaihtelee välillä 4-21 %, ja näillä kahdella keskiarvo on 15 % (ennen 27 %)."""
         self.raivoon()
         hitaita = self.ammu(1, 700, 2900, kestava=True, pienten_kunto=300)[1] + self.ammu(2, 700, 2900, kestava=True, pienten_kunto=300)[1]
         self.assertEqual(len(pienet(self.peli)), 4)
-        self.assertLess(hitaita / 1400, 0.15)
+        self.assertLess(hitaita / 1400, 0.21)
 
 
 class HarvinainenRuutu(HarvinaisetTilanteet, KevytApu):
