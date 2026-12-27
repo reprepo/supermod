@@ -3,9 +3,9 @@
 
 !TG_Tekniikoita = 12
 !TG_Kytkimia   = 3              ; hidastus, napit ja omat varusteet. Samassa järjestyksessä kuin TG_Hidastus ja sitä seuraavat muuttujat
-!TG_RiviEka    = 5              ; tekniikat rivistä 5 alaspäin
-!TG_RiviSelite = 18
-!TG_RiviKytkin = 20
+!TG_RiviEka    = 5              ; tekniikat rivistä 5 alaspäin, puolivälissä tyhjä rivi (TG_KohdanRivi)
+!TG_RiviSelite = 19
+!TG_RiviKytkin = 21
 !TG_NimiX      = 3
 !TG_TasoX      = 22             ; tasot sarakkeissa 22, 24, 26, 28 ja 30
 !TG_ReunaX     = 31             ; oikealle tasatut tekstit päättyvät ennen tätä
@@ -55,27 +55,37 @@ TG_Kehys:
     dw Instruction_GameOptionsMenu_GotoY, .kuvat
 
 TG_OsoitinPaikka:                               ; X = objekti. Rivin vasemmalla puolella
-    LDA.L TG_Sivu
-    BEQ +
-    JSL TG_VarusteenPaikka
-    RTS
-+
-    LDA.L TG_Kohta
-    CMP.W #!TG_Tekniikoita
-    BCC +
-    ADC.W #!TG_RiviKytkin-!TG_RiviEka-!TG_Tekniikoita-1
-+   CLC
-    ADC.W #!TG_RiviEka
-    ASL #3
-    ADC.W #$0004
-    STA.W GameOptionsMenuObject_YPositions,X
-    LDA.W #$0010
-    STA.W GameOptionsMenuObject_XPositions,X
+    JSL TG_ListanOsoitin
     RTS
 TG_82Loppu:
 warnpc !ROM_TG_82_Loppu+1
 
 org TG_EnnatystenLoppu
+
+; Osoittimen paikka. X = objekti, DB on pelin.
+TG_ListanOsoitin:
+    LDA.L TG_Sivu
+    BEQ +
+    JMP TG_VarusteenPaikka
++   LDA.L TG_Kohta
+    JSR TG_KohdanRivi
+    ASL #3
+    ADC.W #$0004
+    STA.W GameOptionsMenuObject_YPositions,X
+    LDA.W #$0010
+    STA.W GameOptionsMenuObject_XPositions,X
+    RTL
+
+; A = kohta (tekniikka tai kytkin) -> A = sen rivi ja C = 0. X ja Y säilyvät.
+TG_KohdanRivi:
+    CMP.W #!TG_Tekniikoita/2
+    BCC +
+    INC                                         ; tyhjä rivi puolivälissä
++   CMP.W #!TG_Tekniikoita+1
+    BCC +
+    ADC.W #!TG_RiviKytkin-!TG_RiviEka-!TG_Tekniikoita-2     ; C = 1
++   ADC.W #!TG_RiviEka
+    RTS
 
 ; Asetusvalikosta avattaessa: kytkimet oletuksiin ja ennätykset muistiin.
 TG_AlustaLista:
@@ -175,8 +185,7 @@ TG_PiirraLista:
     LDA.W TG_Nimet,X
     STA.B DP_Temp12
     TYA
-    CLC
-    ADC.W #!TG_RiviEka
+    JSR TG_KohdanRivi
     ASL #6
     ADC.W #!TG_NimiX*2
     TAX
@@ -240,8 +249,7 @@ TG_PiirraTasot:
     STZ.B DP_Temp14                             ; huone * 2
   .tekniikka:
     TYA
-    CLC
-    ADC.W #!TG_RiviEka
+    JSR TG_KohdanRivi
     ASL #6
     ADC.W #(!TG_TasoX*2)-2
     STA.B DP_Temp16                             ; tason vasen puoli
@@ -279,7 +287,7 @@ TG_PiirraTasot:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
-    ADC.W #!TG_RiviEka                          ; sulut valitun tason ympärille
+    JSR TG_KohdanRivi                           ; sulut valitun tason ympärille
     ASL #5
     ADC.L TG_Taso
     ADC.L TG_Taso

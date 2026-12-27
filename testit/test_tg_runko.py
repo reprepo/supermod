@@ -62,6 +62,22 @@ class Lista(unittest.TestCase):
         peli.paina("oikea")
         self.assertEqual(peli.lue("TG_NaytaNapit"), 0)
 
+    def test_osoitin_nimi_ja_sulut_ovat_samalla_rivilla(self):
+        """Tekniikoiden puolivälissä on tyhjä rivi, ja kytkimet ovat omana ryhmänään."""
+        peli = lista()
+        osoitin = peli.osoite("GameOptionsMenuObject_YPositions") + 2 * 7
+        rivit = []
+        for kohta in range(15):
+            peli.aja(2)
+            self.assertEqual(peli.lue("TG_Kohta"), kohta)
+            rivi = (peli.lue(osoitin) - 4) // 8
+            laatat = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + rivi * 64, 64)[::2]
+            self.assertNotEqual(laatat[3], 0x0F, (kohta, "nimi puuttuu"))
+            self.assertEqual(laatat[21] == 0x8A, kohta < 12, (kohta, "sulut"))
+            rivit.append(rivi)
+            peli.paina("alas")
+        self.assertEqual(rivit, [*range(5, 11), *range(12, 18), 21, 22, 23])
+
 
 class Huone(unittest.TestCase):
     def test_viiva_aloittaa_ajan_ja_paluu_aloittaa_alusta(self):
