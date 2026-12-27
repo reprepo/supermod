@@ -89,6 +89,7 @@ class KytkinPoisPaalta(Taistelu):
             self.assertNotIn(self.funktio(), omat)
         self.assertEqual(lattia(peli), ennen)
         self.assertEqual(peli.lue_tavut("V2_Pimea", 0x0E), bytes(0x0E))
+        self.assertEqual(peli.lue(peli.osoite("TileTable") + 8 * HAPPO), 0x3466, "huoneen oma lohko ei vaihdu")
 
 
 class Lasissa(unittest.TestCase):
@@ -254,6 +255,75 @@ class Lattia(Taistelu):
                 for _ in range(12):
                     peli.kirjoita("SamusXPosition", x)
                     peli.kirjoita("SamusYPosition", LATTIALLA)
+                    vahinko += self.ruutu()
+                self.assertEqual(vahinko > 0, polttaa)
+
+    def aukon_kuva(self, lohko):
+        """Lohkon laatat näyttömuistissa: ylempi puolikas ja alemman puolikkaan kaksi laattaa."""
+        maarat = [self.peli.lue(self.peli.osoite("TileTable") + 8 * lohko + 2 * n) for n in range(4)]
+        vram = bytes(self.peli.vram())
+        return maarat, [vram[32 * (laatta & 0x3FF):][:32] for laatta in maarat]
+
+    def test_aukossa_on_huoneen_oma_happo_lattian_tasalla(self):
+        peli = self.peli
+        siirra(peli, 0x60, LATTIALLA)
+        peli.kirjoita("V2_MB_Lattia", 1)
+        self.kunnes(lambda: happoa(peli), 110)
+        omat, huoneen = set(), set()
+        for _ in range(60):
+            self.ruutu()
+            maarat, laatat = self.aukon_kuva(HAPPO)
+            self.assertEqual(maarat[:2], [0x338, 0x338], "ylempi puolikas on tyhjä: lattian pinta on lohkon puolivälissä")
+            for maara, laatta in zip(maarat[2:], laatat[2:]):
+                self.assertEqual(maara & 0x1C00, 0, "paletti 0 on sama kuin hapolla eikä himmene")
+                self.assertEqual(laatta[:2] + laatta[16:], bytes(18), "pinta on pikselin lattian alapuolella")
+            omat.add(tuple(laatta[2:16] for laatta in laatat[2:]))
+            vram = bytes(peli.vram())                           # huoneen happo liikkuu edelleen kuvan alapuolella
+            huoneen.add(tuple(vram[2 * 0x4280 + 16 * n:][:14] for n in (0, 1)))
+        self.assertEqual(len(omat), 5)
+        self.assertEqual(omat, huoneen)
+
+    def test_hehku_on_samalla_tasolla_ja_tummempi_kuin_happo(self):
+        self.peli.kirjoita("V2_MB_Lattia", 1)
+        self.kunnes(lambda: self.peli.lue("V2_MB_LattiaAuki") == 200, 60)
+        hehkun_maarat, hehku = self.aukon_kuva(HAPPO - 1)
+        _, happo = self.aukon_kuva(HAPPO)
+        self.assertEqual(hehkun_maarat[:2], [0x338, 0x338])
+        for tumma, kirkas in zip(hehku[2:], happo[2:]):
+            self.assertEqual(tumma[:2] + tumma[16:], bytes(18))
+            for n in range(2, 16, 2):
+                self.assertEqual(tumma[n:n + 2], bytes((kirkas[n + 1], kirkas[n] | kirkas[n + 1])))
+
+    def test_tauko_ei_vaihda_hapon_kuvaa(self):
+        """Tauon jälkeen peli lataa huoneen omat laatat uudestaan."""
+        peli = self.peli
+        peli.kirjoita("V2_MB_Lattia", 1)
+        self.kunnes(lambda: happoa(peli), 110)
+        peli.paina("start")
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.paina("start", pohjassa=12)
+        peli.aja_pelitilaan(8)
+        self.ruutu()
+        self.assertTrue(happoa(peli))
+        for laatta in self.aukon_kuva(HAPPO)[1][2:]:
+            self.assertEqual(laatta[:2] + laatta[16:], bytes(18))
+            self.assertTrue(all(laatta[n] | laatta[n + 1] for n in range(2, 16, 2)))
+
+    def test_happo_polttaa_vasta_lattian_korkeudella(self):
+        peli = self.peli
+        siirra(peli, 0xB0, LATTIALLA)
+        peli.kirjoita("V2_MB_Lattia", 1)
+        self.kunnes(lambda: happoa(peli) == [10, 11, 12], 110)
+        self.ilman_muita_ammuksia()
+        auki = peli.tallenna()
+        for korkeus, polttaa in ((LATTIALLA - 8, False), (LATTIALLA - 3, False), (LATTIALLA, True)):
+            with self.subTest(korkeus=hex(korkeus)):
+                peli.lataa(auki)
+                vahinko = 0
+                for _ in range(12):
+                    peli.kirjoita("SamusYSpeed", 0)
+                    peli.kirjoita("SamusYPosition", korkeus)
                     vahinko += self.ruutu()
                 self.assertEqual(vahinko > 0, polttaa)
 
