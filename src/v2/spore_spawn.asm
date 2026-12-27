@@ -194,17 +194,11 @@ V2_SS_Ruutu:
     LDA.W SporeSpawn_function,X
     CMP.W #Function_SporeSpawn_Moving
     BEQ .alkaa
-    LDA.L V2_Askeleet
-    INC
-    STA.L V2_Askeleet
-    CMP.W #!V2_SS_PimeysAlku
+    LDA.W #!V2_SS_PimeysAlku
+    LDY.W #!SS_Kappale
+    JSL V2_Alkupimeys
     BNE .paluu
     JSR V2_SS_LataaLaatat
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
-    LDY.W #!SS_Kappale
-    JSL V2_Hiljenna
   .paluu:
     RTL
   .alkaa:

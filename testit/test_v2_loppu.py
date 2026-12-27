@@ -1,13 +1,14 @@
 """Vaikeutetun pomon alku ja loppu ovat puhtaat, eikä NORMAL-pomo saa vaikeutetun koodia."""
 import unittest
 
-from kierros import (CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, MOTHER_BRAIN, POMOT, SPORE_SPAWN, aloita_kierros, ammu_kunnes, kaada, kulje,
-                     mother_brainin_sateeseen, mother_brainin_toiseen_vaiheeseen, odota_funktiota, siirra, viimeistele_mother_brain)
+from kierros import (CROCOMIRE, GOLDEN_TORIZO, KRAID, MOTHER_BRAIN, POMOT, SPORE_SPAWN, aloita_kierros, ammu_kunnes, kaada, kulje,
+                     mother_brainin_sateeseen, odota_funktiota, siirra, viimeistele_mother_brain)
 from test_devmode import KUOLEMATON, RAIVO, VAIKEUS, paan_kunto, pomolista, taisteluun
 from test_v2_crocomire import LENTAA, OHJUS, osu, tila
+from test_v2_devmode import raivon_paikalle
 from test_v2_bomb_torizo import aloita, kaskylista, tavallinen_taistelu
 from test_v2_golden_torizo import SUPEROHJUS, alakertaan, ammu_pomoon, taisteluun as golden_torizo
-from v2apu import ammukset, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, pomohuoneeseen, taustan_kirkkaus
 
 # Taustan paletit 2-7, joiden pitää palata taistelun valoon. Muut ovat pomon omia, tai peli vaihtaa niitä kuolemassa.
 PALETIT = ((2, 3, 4, 5, 6, 7), (2, 3, 4, 5, 6, 7), (2, 3, 4, 5), (2, 3, 4, 5, 6, 7), (7,), (3, 4, 5, 6, 7), (2, 3, 4, 6, 7),
@@ -19,14 +20,7 @@ V2_MUISTI = 0x200                                       # BR_Vaikea ja sen jälk
 
 class RaivonLoppu(unittest.TestCase):
     def raivoon(self, peli, numero):
-        if numero == GOLDEN_TORIZO:
-            alakertaan(peli)
-        if numero == DRAYGON:
-            siirra(peli, 0x80, 0x1B0)
-        if numero == CROCOMIRE:
-            siirra(peli, 0x260, 0x9B)
-        if numero == MOTHER_BRAIN:
-            mother_brainin_toiseen_vaiheeseen(peli)
+        raivon_paikalle(peli, numero)
         peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 2, 4000)
 
     def viimeistele(self, peli, numero):

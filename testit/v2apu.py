@@ -1,4 +1,6 @@
 """Vaikeutettujen pomojen testien apufunktiot."""
+import unittest
+
 from kierros import aloita_kierros, kulje
 
 
@@ -37,3 +39,20 @@ def spriteja(peli, laatta):
     """Montako kuvassa olevaa spriteä käyttää annettua laattaa ja ominaisuuksia."""
     oam = peli.lue_tavut("OAMLow", 512)
     return sum(oam[n + 1] < 0xE0 and int.from_bytes(oam[n + 2:n + 4], "little") == laatta for n in range(0, 512, 4))
+
+
+class Pomotesti(unittest.TestCase):
+    """Testiluokan pohja. Aliluokka asettaa pelin muuttujaan self.peli."""
+
+    def ruutu(self, *napit):
+        """Yksi ruutu niin, ettei Samus kuole eikä lennä osumista."""
+        self.peli.kirjoita("Energy", 1499)
+        self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
+        self.peli.aja(1, *napit)
+
+    def kunnes(self, ehto, enintaan):
+        for _ in range(enintaan):
+            self.ruutu()
+            if ehto():
+                return
+        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")

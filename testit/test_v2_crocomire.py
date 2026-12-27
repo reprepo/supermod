@@ -7,7 +7,7 @@ import luuranko as piirros
 from kierros import CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
 from rakenna import ALKUP_ROM
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
+from v2apu import ammukset, ammus, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
 HI_JUMP = 0x0100                        # esinebitti, ei kyvyn numero kuten kierros.HI_JUMP
 LATTIA = 0x9B                           # Samuksen korkeus lattialla
@@ -28,9 +28,8 @@ def huoneeseen(peli, vaikea):
     assert kulje(peli, "oikea")
 
 
-def sulanut(peli):
-    """Pomo on sulanut, ja Samus seisoo vielä sillan vasemmalla puolella."""
-    huoneeseen(peli, 1)
+def sulata(peli):
+    """Pomo sulaa, ja Samus seisoo vielä sillan vasemmalla puolella."""
     siirra(peli, 0x4C0, LATTIA, enintaan=200)
     while kuolinvaihe(peli) == 0:
         peli.kirjoita("Enemy_XPosition", peli.lue("Enemy_XPosition") + 2)
@@ -38,19 +37,32 @@ def sulanut(peli):
     peli.aja_kunnes(lambda: kuolinvaihe(peli) == 0x3E)
 
 
-def luuranko(peli):
-    """Luuranko on juuri tullut seinän läpi."""
-    sulanut(peli)
+def luuranko_esiin(peli):
+    """Luuranko tulee seinän läpi."""
     siirra(peli, 0x260, LATTIA)
     peli.aja_kunnes(lambda: kuolinvaihe(peli) == 0x48)
 
 
-def paa(peli):
-    """Luuranko on hajonnut, ja pää lentää."""
-    luuranko(peli)
+def hajota_luuranko(peli):
+    """Luuranko hajoaa, ja pää lähtee lentoon."""
     elossa(peli, 120)
     osu(peli, OHJUS, vahinko=9999)
     peli.aja_kunnes(lambda: kestaa(peli) and tila(peli) == LENTAA, 900)
+
+
+def sulanut(peli):
+    huoneeseen(peli, 1)
+    sulata(peli)
+
+
+def luuranko(peli):
+    sulanut(peli)
+    luuranko_esiin(peli)
+
+
+def paa(peli):
+    luuranko(peli)
+    hajota_luuranko(peli)
 
 
 def alku(funktio):

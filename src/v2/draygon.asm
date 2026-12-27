@@ -225,7 +225,7 @@ V2_DR_Ruutu:
     INC
     STA.L V2_Askeleet
     CMP.W #!V2_DR_PimeysAlku
-    BNE +
+    BNE .paluu
     LDA.W #$0001                        ; mustan jälkeen tanssi näkyy raivon himmeässä valossa
     STA.L V2_ValoTaso
     LDA.W #!V2_DR_PimeysKesto
@@ -233,8 +233,6 @@ V2_DR_Ruutu:
     LDA.W #$7FFF
     LDY.W #!DR_Kappale
     JSL V2_Hiljenna
-    BRA .paluu
-+
   .paluu:
     CLC
     RTL
@@ -256,17 +254,16 @@ V2_DR_Ruutu:
   .taistelu:
     LDA.L V2_Vaihe
     CMP.W #$0002
-    BEQ .raivossa
+    BEQ V2_DR_Pistorasia
     LDA.W Enemy_health
     CMP.W #!V2_DR_RaivoRaja
-    BCS .raivossa
+    BCS V2_DR_Pistorasia
     LDA.W #!V2_DR_RaivonHiljaisuus
     LDY.W #!DR_Kappale
     JSL V2_AloitaRaivo
     LDA.W #!DR_Karjunta
     JSL QueueSound_Lib2_Max6
     JSR V2_DR_PienetEsiin
-  .raivossa:
 
 ; Samus on otteessa ja Grapple on kiinni tykissä. Alkuperäinen toiminto antaisi Draygonille vahinkoa.
 V2_DR_Pistorasia:
@@ -1738,7 +1735,7 @@ V2_DR_KokoaPieni:
     CMP.W #$0020
     BCC +
     JMP .ohi
-+    AND.W #$0007
++   AND.W #$0007
     ASL
     ORA.B !DR_K_Asento
     STA.B !DR_K_Kohde

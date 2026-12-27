@@ -3,7 +3,7 @@ import unittest
 
 from kierros import ammu_kunnes, kaada, poistu, siirra
 from test_devmode import KUOLEMATON, VAIKEUS, kaynnista, odota_lista, pomolista, taisteluun
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen
+from v2apu import Pomotesti, ammukset, ammus, osoite, pomohuoneeseen
 
 RIDLEY = 8
 TASANNE = 0x19B                         # Samuksen korkeus tasanteella
@@ -33,24 +33,11 @@ def liekit(peli, esirutiini):
             if ammus(peli, n, "PreInstructions") == osoite(peli, esirutiini)]
 
 
-class Alku(unittest.TestCase):
+class Alku(Pomotesti):
     vaikea = 1
 
     def setUp(self):
         self.peli = pomohuoneeseen(RIDLEY, self.vaikea)
-
-    def ruutu(self, *napit):
-        """Yksi ruutu niin, ettei Samus kuole eikä lennä osumista."""
-        self.peli.kirjoita("Energy", 1499)
-        self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
-        self.peli.aja(1, *napit)
-
-    def kunnes(self, ehto, enintaan):
-        for _ in range(enintaan):
-            self.ruutu()
-            if ehto():
-                return
-        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
 
     def kunnes_funktio(self, nimi, enintaan):
         self.kunnes(lambda: funktio(self.peli) == osoite(self.peli, nimi), enintaan)

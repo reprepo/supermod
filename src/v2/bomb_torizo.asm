@@ -270,9 +270,11 @@ V2_BT_Taistelu:
     LDA.L TorizoMusicTracks_song0
     JML QueueMusicDataOrTrack_8FrameDelay
 
-V2_BT_Huuto:
+V2_BT_Huuto:                            ; X säilyy
+    PHX
     LDA.W #!BT_Aani_Huuto
     JSL QueueSound_Lib2_Max6
+    PLX
     RTS
 
 V2_BT_VertaaVatsa:
@@ -355,19 +357,13 @@ V2_BT_AloitaKatto:
     BCC .paluu
     LDA.W #$0000
     STA.L V2_BT_Tainnos
-    JSR V2_BT_Huuto2
+    JSR V2_BT_Huuto
     LDA.W #!BT_Varoitus
     JSR V2_BT_Siirry
     SEC
   .paluu:
     PLY
     RTL
-
-V2_BT_Huuto2:                           ; X säilyy
-    PHX
-    JSR V2_BT_Huuto
-    PLX
-    RTS
 
 ; Vaihe A alkaa: ajastin ja käskylista pomon suunnan mukaan. X = vihollinen, säilyy.
 V2_BT_Siirry:
@@ -495,7 +491,6 @@ V2_BT_T_Kiipeily:
     LDA.L V2_BT_Ajastin                 ; Samus on nurkassa
     CMP.W #!V2_BT_KattoAika-!V2_BT_RaivoKattoAika
     BCC .irti
-    BRA .pommi
   .pommi:
     LDA.L V2_BT_Pommiin
     DEC
@@ -548,7 +543,7 @@ V2_BT_T_Putoaa:
     PHX
     JSL V2_ValoPois
     PLX
-    JSR V2_BT_Huuto2
+    JSR V2_BT_Huuto
     LDA.W #!BT_JuoksuVaroitus
     JMP.W V2_BT_Siirry
   .tainnoksissa:
