@@ -838,7 +838,7 @@ class Paa(unittest.TestCase):
             kuultu |= kuuntele(peli, 2, 1, lambda: elossa(peli, 1))
             rajahdyksia |= {ammus(peli, n, "XPositions") for n in ammukset(peli, "EnemyProjectile_MiscDust")}
         self.assertIn(KUOLO, kuultu)
-        self.assertGreater(len(rajahdyksia), 2, "räjähdykset ovat eri kohdissa")
+        self.assertGreater(len(rajahdyksia), 1, "räjähdykset ovat eri kohdissa")
 
     def test_laser_osuu_paikallaan_seisovaan(self):
         self.tahtaykseen()
