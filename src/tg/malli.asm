@@ -22,6 +22,8 @@ TG_Silmukka:
     LDA.L TG_Tila
     BEQ .paluu
     LDA.W GameState
+    CMP.W #$0007                                ; kuva kirkastuu, mutta Samus tottelee jo: pelaajan napit siirtäisivät hänet
+    BEQ .nauha                                  ; pois mallin alkupaikasta
     CMP.W #$0008
     BNE .paluu
     LDA.L TG_Hidastus

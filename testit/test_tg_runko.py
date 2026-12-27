@@ -137,6 +137,27 @@ class Huone(unittest.TestCase):
         self.assertEqual(peli.lue("TG_Siirto"), 1)
 
 
+class MallinAlku(unittest.TestCase):
+    def malliin(self, *napit):
+        """Pyytää mallin ja pitää napit pohjassa siihen asti, että kuva on kirkastunut."""
+        peli = harjoitus(WJ2)
+        peli.kirjoita("TG_MalliPyynto", 1)
+        kirkastui = 0
+        while not (peli.lue("GameState") == 8 and kirkastui):
+            peli.aja(1, *napit)
+            kirkastui += peli.lue("GameState") == 7
+            self.assertLess(kirkastui, 100)
+        return peli
+
+    def test_pohjassa_oleva_nappi_ei_siirra_samusta_mallin_alusta(self):
+        for napit in ((), ("vasen",), ("oikea",)):
+            with self.subTest(napit=napit):
+                peli = self.malliin(*napit)
+                self.assertEqual((peli.lue("TG_Malli"), peli.lue("SamusXPosition")), (2, 40))
+                peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 3, 600)
+                self.assertEqual(peli.lue("TG_Maalissa"), 1)
+
+
 class Tauko(unittest.TestCase):
     def tauolle(self, peli):
         peli.aja(30)
