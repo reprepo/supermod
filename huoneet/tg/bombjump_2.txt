@@ -29,7 +29,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-B.......KKFFFFFB
+B.......KKFFFLLB
 B..............B
 B..............B
 B..............B
@@ -37,7 +37,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BFFFFFFFFFFFFFFB
+BFFFLFFFFFFFFFFB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 

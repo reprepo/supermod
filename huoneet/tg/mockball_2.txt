@@ -19,7 +19,7 @@ B.............................BBBBBBBB.........B
 B.............................BBBBBBBB.........B
 B.............................=CCCCCC=.........B
 B..............................................B
-B....FFFFFFFFFFFFFFFFFFFFFFFFFmmmmmmmmFFFFFFFFFB
+B....FFFLFFFFFFFFFFFFFFFFFFFFFmmmmmmmmFFFFLlllLB
 B....BBBBBBBBBBBBBBBBBBBBBBBBB........BBBBBBBBBB
 B....CCCCCCCCCCCCCCCCCCCCCCCCC........BBBBBBBBBB
 B.....................................BBBBBBBBBB
