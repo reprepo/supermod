@@ -314,11 +314,12 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen
   kuten NORMALissa. Bomb Torizo ei kiipeä kattoon, eikä sen vatsa tai pää hajoa, koska pomot jakavat samat laatat. Samasta syystä
   Golden Torizo munii vasta jäätyään yksin. Vain toinen hyökkää kerrallaan, ja vahingoittavia ammuksia on enintään neljä, jottei peli
-  hidastu. Piirto, vihollislista ja osumien tarkistus on kevennetty vain tässä huoneessa: muiden huoneiden yhteisiin rutiineihin
-  ei saa lisätä koukkuja, koska tavallinen pelikin on hidastumisen rajalla. Testi vertaa tulosta pelin omiin rutiineihin.
-  Hitaita ruutuja on silti ammuttaessa enemmän kuin NORMALissa: säteellä 23-26 % (NORMAL 7-18 %), ohjuksilla noin 13 % (NORMAL
-  alle 3 %). SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on
-  jo kuollut. Bomb Torizolla on 6000 kuntoa (käyttäjän päätös 27.12.2026). Botti, joka kokeilee siirtoja etukäteen, voitti sillä 12
+  hidastu. Koko ruudun kulku on tässä huoneessa oma (`V2_GT_Kehys`): se tekee samat asiat kuin pelin rutiini, mutta ohittaa tyhjät
+  paikat ja piirtää pomot nopeammin. Muiden huoneiden yhteisiin rutiineihin ei saa lisätä koukkuja, koska tavallinen pelikin on
+  hidastumisen rajalla. Testi vertaa koko työmuistia ja spritejä pelin omiin rutiineihin. Hitaita ruutuja on ammuttaessa säteellä
+  11 % (NORMAL 18 %), ladatulla säteellä 2 % (7 %), ohjuksilla 4 % (10 %) ja superohjuksilla 2 % (4 %). Jos 128 spritepaikkaa ei riitä,
+  pomosta jää osa piirtämättä ruudun ajaksi.
+  SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on jo kuollut. Bomb Torizolla on 6000 kuntoa (käyttäjän päätös 27.12.2026). Botti, joka kokeilee siirtoja etukäteen, voitti sillä 12
   taistelua 12:sta. Täysillä varoilla energiaa kului Plasman kanssa 60-361 ja ilman sitä 310-645, superohjuksia 13-23 ja 20-30.
   Raskain oli taistelu ilman Plasmaa ja superohjuksia: 1033 energiaa ja kolme minuuttia. Ihmiseltä kuluu enemmän.
 - **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta
