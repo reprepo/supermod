@@ -2,7 +2,9 @@
 import unittest
 
 import tgapu
+import rakenna
 import tg
+from ajuri import Peli
 from mallitekija import Nauhoitin
 from mallit import moonfall as malli
 from kierros import aloita_kierros
@@ -86,6 +88,23 @@ class Portti(unittest.TestCase):
     def test_tavallinen_putoaminen_ei_ehdi_4_ja_5(self):
         self.putoa(4, 5)
 
+    def test_seinahypyt_vain_hidastavat(self):
+        """Yksi ja kaksi potkua kuilun seinistä. Jokainen potku nostaa Samusta."""
+        for potkuja in (1, 2):
+            with self.subTest(potkuja):
+                n = huone(2)
+                n.kunnes(lambda: n.x >= 128, "oikea")
+                n.aja(12, "oikea", "a")
+                n.kunnes(lambda: n.y > 260, "oikea")    # ylempää Samus nousisi takaisin reunalle
+                suunta = "oikea"
+                for _ in range(potkuja):
+                    n.seinahyppy(suunta)
+                    suunta = "vasen" if suunta == "oikea" else "oikea"
+                self.assertLess(n.y, 600)
+                for _ in range(250):
+                    n.aja(1, "vasen")
+                self.assertEqual((n.maalissa, n.lue("TG_Putki"), n.lue("TGP_Auki")), (0, 0, 0))
+
     def test_moonfall_ehtii_vaikka_kaantyy_vasta_alhaalla(self):
         """Pelaaja saa reagoida laskeutumiseen: vasen painetaan vasta, kun Samus on lattialla."""
         for taso in (2, 3):
@@ -161,6 +180,30 @@ class Moonwalk(unittest.TestCase):
                 peli = aloita_kierros()
                 peli.kirjoita("Moonwalk", asetus)
                 self.assertEqual(self.liikkuu(peli), bool(asetus))
+
+
+    def test_tavallinen_peli_on_kuin_alkuperainen(self):
+        """Sama ohjaus modissa ja alkuperäisessä pelissä, asetus pois ja päällä: Samuksen paikka ja asento joka ruudulla."""
+        for asetus in (0, 1):
+            with self.subTest(asetus):
+                jaljet = []
+                for rom in (None, rakenna.ALKUP_ROM):
+                    peli = Peli(rom) if rom else Peli()
+                    if rom:
+                        peli.aloita_peli()
+                    else:
+                        peli.alkuun(Peli.aloita_peli)
+                    peli.aja(400)
+                    peli.kirjoita("Moonwalk", asetus)
+                    jalki = []
+                    for ruutuja, napit in ((12, ("vasen",)), (20, ()), (30, ("oikea", "x")), (30, ("oikea", "x", "r")),
+                                           (8, ("oikea", "x", "r", "a")), (50, ("oikea", "x", "r"))):
+                        for _ in range(ruutuja):
+                            peli.aja(1, *napit)
+                            jalki.append(tuple(map(peli.lue, ("SamusXPosition", "SamusYPosition", "Pose"))))
+                    jaljet.append(jalki)
+                self.assertEqual(*jaljet)
+                self.assertEqual(any(asento == 0x49 for _, _, asento in jaljet[0]), bool(asetus))
 
 
 if __name__ == "__main__":
