@@ -279,14 +279,15 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Golden Torizo:** pomo nappaa edestä tulevan ohjuksen ja heittää sen takaisin. Kädet ylhäällä häneen tehoaa kaikki, ja selkään
   osuu aina. Seuraavat neljä sekuntia hän ei nappaa vaan loikkaa, joten ohjuksia ei voi hyödyntää loputtomasti. Yläkertaan lentää
   hakeutuva ohjus jo ennen raivoa.
-- **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta kuvat
-  pelin. Pään laatat käännetään 90 astetta pelin aikana, ja pää piirretään suoraan spriteiksi, joten patchissa ei ole pelin
-  grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja alaiskun
-  hyppäämällä kaikilta etäisyyksiltä ilman Hi-Jumpia. Laserin suunta lukittuu 22 ruutua ennen laukausta: juoksu pään ali tai hyppy
-  riittää. Pään syöksyn kohde lukittuu 14 ruutua ennen lähtöä, ja sen väistää juoksemalla poispäin. Hajoava luuranko jättää
-  tarvikkeita, mutta kuollut pää ei pudota mitään. Isku alkaa vasta, kun luuranko näkyy kuvassa: muuten se kävelee lähemmäs, koska
-  Samuksen kääntyessä kamera jää paikalleen. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon
-  palettia ei kopioida turhaan joka ruudulla.
+- **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta
+  kuvat pelin. Pään laatat käännetään 90 astetta pelin aikana, ja pää piirretään suoraan spriteiksi, joten patchissa ei ole
+  pelin grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja
+  alaiskun hyppäämällä kaikilta etäisyyksiltä ilman Hi-Jumpia. Laserin suunta lukittuu 22 ruutua ennen laukausta: juoksu pään
+  ali tai hyppy riittää. Pään syöksyn kohde lukittuu 14 ruutua ennen lähtöä, ja sen väistää juoksemalla poispäin. Hajoava
+  luuranko jättää tarvikkeita, mutta kuollut pää ei pudota mitään. Isku alkaa vasta, kun luuranko näkyy kuvassa: muuten se
+  kävelee lähemmäs, koska Samuksen kääntyessä kamera jää paikalleen. Ryntäys ei yllä oikeaan nurkkaan, joten sinne asti ehtinyt
+  ryntäys jatkuu varoitetulla iskulla. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon palettia ei
+  kopioida turhaan joka ruudulla.
 - **Botwoon:** kun pomo on piilossa, huone on musta. Pää kurkistaa väärästä reiästä, ja siniset kuplat näyttävät oikean. Raivo alkaa
   piilosta, eikä pomo sen jälkeen palaa reikiin. Syöksyn suunta lukittuu 20 ruutua ennen lähtöä, ja seinään tai lattiaan osuttuaan
   pomo on hetken pökerryksissä. Pomo ei syöksy, kun virta vetää, Samus on seinän vieressä tai kulma olisi loiva: niissä ei aina
