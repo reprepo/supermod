@@ -176,6 +176,7 @@ class Kierros(unittest.TestCase):
                 self.assertEqual(self.viestin_rivit(peli), nimet)
                 if nimet:
                     self.tarkista_reunat(peli, len(nimet))
+                    self.tarkista_keskitys(peli)
                 paikka = peli.lue("SamusXPosition")
                 peli.aja(60, "oikea")                          # pohjassa oleva nappi ei sulje viestiä
                 if nimet:
@@ -241,12 +242,21 @@ class Kierros(unittest.TestCase):
         self.assertGreater(len(set(yla[::2])), 1, "rivillä on muutakin kuin tyhjää")
         self.assertEqual(ala, yla)
 
+    def tarkista_keskitys(self, peli):
+        """Jokainen nimi on ruudun sarakkeiden 6-24 keskellä, parillinen pituus puoli laattaa vasemmalla."""
+        for rivi in self.viestin_merkit(peli):
+            if rivi.strip():
+                vasen, oikea = len(rivi) - len(rivi.lstrip()) - 6, 25 - len(rivi.rstrip())
+                self.assertIn(oikea - vasen, (0, 1), rivi)
+
     @staticmethod
-    def viestin_rivit(peli):
+    def viestin_merkit(peli):
         laatat = peli.lue_tavut("MessageBoxTilemap", 0x180)[::2]
         merkit = "".join("-" if x == 0xCF else chr(x - 0xE0 + 65) if 0xE0 <= x < 0xFA else " " for x in laatat)
-        rivit = [merkit[i:i + 32].strip() for i in range(0, len(merkit), 32)]
-        return [rivi for rivi in rivit if rivi]
+        return [merkit[i:i + 32] for i in range(0, len(merkit), 32)]
+
+    def viestin_rivit(self, peli):
+        return [rivi.strip() for rivi in self.viestin_merkit(peli) if rivi.strip()]
 
     def test_pomoa_ei_voi_jattaa_kesken(self):
         peli = aloita_kierros(KRAID)

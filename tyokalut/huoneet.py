@@ -21,7 +21,7 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-LISAT = ("alku", "lahto", "maali", "plm", "energia")   # Training Groundsin asetukset, jotka tulkitsee tg.py
+LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,
@@ -270,6 +270,8 @@ def lue_kartta(polku):
     if "tausta" in rivit:
         kartta.tausta = ruudukko("tausta")
 
+    # Koulussa tyhjä tausta (merkki ,) seinään leimattujen laattojen taakse: niiden läpinäkyvistä kohdista näkyisi muuten pylväitä.
+    umpinainen = kartta.merkit.get(",") if kartta.kopiot and kartta.tausta else None
     for missa, kerros, x, y, nimi, peilattu in leimaukset:
         kohde = kartta.etuala if kerros == "kartta" else kartta.tausta
         if kohde is None or nimi not in kartta.leimat:
@@ -281,6 +283,8 @@ def lue_kartta(polku):
                 if not (0 <= x + dx < leveys and 0 <= y + dy < korkeus):
                     raise Karttavirhe(f"{missa}: leima '{nimi}' menee kartan yli")
                 kohde[y + dy][x + dx] = ruutu
+                if umpinainen and kerros == "kartta" and ruutu[0] >> 12 == TYYPIT["kiintea"]:
+                    kartta.tausta[y + dy][x + dx] = umpinainen[0]
 
     kartta.ovia = max((numero + 1 for *_, numero in ovet), default=0)
     for missa, puoli, rivi, numero in ovet:

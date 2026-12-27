@@ -1,0 +1,114 @@
+# Wall jump, normaali: korkea kapea kuilu. Pudonnut on takaisin alussa.
+merkisto _koulu.txt
+koko 1 3
+laatasto A
+ovi oikea 10 0
+alku 2 43
+lahto 4
+maali 13 10 14 13
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFFFVW...VWLLB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BBBBBBVW...VWBBB
+BCCCCCVW...VWBBB
+B..........VWBBB
+B..........VWBBB
+B..........VWBBB
+B..........VWBBB
+BFFFLFFFFFFBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,
+,,,pq,,,,bbpq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+bbbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+
+[leimaukset]
+tausta 4 39 viiva
+tausta 13 10 viiva
+2 44 taso3
+2 11 chozo

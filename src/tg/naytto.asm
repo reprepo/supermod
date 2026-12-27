@@ -9,10 +9,10 @@
 !TG_Tausta     = $2C0F          ; musta
 !TG_Valkoinen  = $3800          ; paletti 6, väri asetetaan itse
 !TG_Oranssi    = $3C00          ; paletti 7
-!TG_Harmaa     = $3400          ; paletti 5
 !TGL_Palkki    = $2466          ; kaksi ruutua ajoituspalkissa (laatat.asm)
 !TGL_Ikkuna    = $3066
-!TGL_Merkki    = $2C67          ; vasen puolisko, seuraava laatta on oikea
+!TGL_MerkkiIkkunassa = $2067    ; vasen puolisko, peilattuna oikea. Paletti 0, värit asetetaan itse
+!TGL_MerkkiMuualla = $2068
 !TGL_Huuto     = $69
 !TGL_Ylos      = $60
 !TGL_Oikea     = $61
@@ -20,6 +20,7 @@
 !TGR_Kello     = 0
 !TGR_Paneeli   = 1
 !TGR_PaneelinRiveja = 9
+!TGR_Malli     = 19             ; DEMO oikeassa reunassa palkin yläpuolella: Samus lähtee aina vasemmalta
 !TGR_Palkki    = 20
 !TG_PalkinSarake = 8
 !TG_PalkinLaattoja = 16
@@ -38,9 +39,7 @@
 !N_Ylos    = $0B
 !N_Alas    = $0C
 
-macro TG_Kohta(nimi, rivi, sarake)              ; ruudun rivi ja sarake -> siirto TG_Riveissä
-!<nimi> = ((<rivi>-!TG_EkaRivi)*$40)+(<sarake>*2)
-endmacro
+function TG_Paikka(rivi, sarake) = ((rivi-!TG_EkaRivi)*$40)+(sarake*2)          ; ruudun rivi ja sarake -> siirto TG_Riveissä
 
 incsrc "laatat.asm"
 
@@ -71,7 +70,10 @@ TG_AlustaNaytto:
 TG_NaytaOhje:
     LDA.L TG_Malli
     BEQ .ohje
-    LDX.W #(!TGR_Palkki*$40)+(13*2)
+    LDX.W #(!TGR_Malli*$40)+(25*2)
+    LDY.W #6
+    JSR TG_PiirraTausta
+    LDX.W #(!TGR_Malli*$40)+(26*2)
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.W #TG_Tekstit_malli
@@ -80,27 +82,23 @@ TG_NaytaOhje:
     LDA.W #$0001
     STA.L TG_OhjeNakyy
     LDA.W #(2*2)
-    LDX.W #28*2
+    LDX.W #28
     JSR TG_PiirraPaneeli
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
-    LDA.L TG_Huone                              ; tekniikan nimi ja taso
-    LDY.W #$0000
--   CMP.W #!TG_Tasoja
-    BCC +
-    SBC.W #!TG_Tasoja
-    INY
-    INY
-    BRA -
-+   PHA
-    LDA.W TG_Nimet,Y
-    LDX.W #((7-!TG_EkaRivi)*$40)+(3*2)
+    JSR TG_TasonNumero                          ; tekniikan nimi ja taso
+    PHA
+    TXA
+    ASL
+    TAX
+    LDA.W TG_Nimet,X
+    LDX.W #TG_Paikka(7,3)
     JSR TG_OmaTeksti
     PLA
     ASL
     TAY
     LDA.W TG_Tasonimet,Y
-    LDX.W #((7-!TG_EkaRivi)*$40)+(18*2)
+    LDX.W #TG_Paikka(7,18)
     JSR TG_OmaTeksti
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
@@ -113,27 +111,35 @@ TG_NaytaOhje:
     LDA.B [DP_Temp12],Y
     BEQ +
     STA.B DP_Temp12
-    LDX.W #((9-!TG_EkaRivi)*$40)+(3*2)
+    LDX.W #TG_Paikka(9,3)
     JSR TG_PiirraTeksti
 +   JSR TG_HuoneenEnnatys
     BEQ .paluu
-    LDX.W #((13-!TG_EkaRivi)*$40)+(3*2)
+    LDX.W #TG_Paikka(13,3)
     LDA.W #TG_Tekstit_paras
     JSR TG_OmaTeksti
     JSR TG_TasonNumero
-    CMP.W #$0000
-    BEQ .putki
+    TAY
     JSR TG_HuoneenEnnatys
-    LDX.W #((13-!TG_EkaRivi)*$40)+(8*2)
+    LDX.W #TG_Paikka(13,8)
+    CPY.W #$0000
+    BEQ +
     JMP TG_PiirraAika
-  .putki:
-    JSR TG_HuoneenEnnatys
-    LDX.W #((13-!TG_EkaRivi)*$40)+(8*2)
-    JMP TG_PiirraLuku
++   JMP TG_PiirraLuku
   .paluu:
     RTS
 
-; Musta paneeli riveille 6-14. A = ensimmäinen sarake * 2, X = leveys * 2.
+; Musta tausta yhdelle riville. X = kohta TG_Riveissä, Y = leveys laattoina.
+TG_PiirraTausta:
+    LDA.W #!TG_Tausta
+-   STA.L TG_Rivit,X
+    INX
+    INX
+    DEY
+    BNE -
+    RTS
+
+; Musta paneeli riveille 6-14. A = ensimmäinen sarake * 2, X = leveys laattoina.
 TG_PiirraPaneeli:
     STA.B DP_Temp12
     STX.B DP_Temp14
@@ -147,13 +153,7 @@ TG_PiirraPaneeli:
     ADC.W #!TGR_Paneeli*$40
     TAX
     LDY.B DP_Temp14
--   LDA.W #!TG_Tausta
-    STA.L TG_Rivit,X
-    INX
-    INX
-    DEY
-    DEY
-    BNE -
+    JSR TG_PiirraTausta
     LDA.B DP_Temp12
     CLC
     ADC.W #$0040
@@ -178,11 +178,9 @@ TG_YritysAlkoi:
     LDA.W #$0000
     STA.L TG_OhjeNakyy
     JSR TG_TyhjennaPaneeli
-    LDA.L TG_Malli
-    BNE +
     LDX.W #!TGR_Palkki
     JSR TG_TyhjennaRivi
-+   PLB
+    PLB
     RTL
 
 TG_MaaliNaytto:
@@ -196,48 +194,58 @@ TG_MaaliNaytto:
 +   LDA.W #$0038
     JSL QueueSound_Lib1_Max6
     LDA.W #(8*2)
-    LDX.W #15*2
+    LDX.W #15
     JSR TG_PiirraPaneeli
-    LDX.W #14-!TG_EkaRivi                 ; tulos on riveillä 7-13
+    LDA.L TG_EiEnnatysta
+    BNE +                                       ; syylle tarvitaan yksi rivi lisää
+    LDX.W #14-!TG_EkaRivi                       ; tulos on riveillä 7-13
     JSR TG_TyhjennaRivi
-    LDX.W #6-!TG_EkaRivi
++   LDX.W #6-!TG_EkaRivi
     JSR TG_TyhjennaRivi
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.W #TG_Tekstit_maali
-    LDX.W #((8-!TG_EkaRivi)*$40)+(13*2)
+    LDX.W #TG_Paikka(8,13)
     JSR TG_OmaTeksti
     LDA.L TG_Maalissa
     CMP.W #$0002
     BNE +
     LDA.W #TG_Tekstit_ennatys
-    LDX.W #((12-!TG_EkaRivi)*$40)+(11*2)
+    LDX.W #TG_Paikka(12,11)
     JSR TG_OmaTeksti
 +   LDA.W #!TG_Valkoinen
     STA.L TG_Vari
     LDA.W #TG_Tekstit_aika
-    LDX.W #((10-!TG_EkaRivi)*$40)+(9*2)
+    LDX.W #TG_Paikka(10,9)
     JSR TG_OmaTeksti
     LDA.L TG_Aika
-    LDX.W #((10-!TG_EkaRivi)*$40)+(15*2)
+    LDX.W #TG_Paikka(10,15)
     JSR TG_PiirraAika
     LDA.L TG_Maalissa
     CMP.W #$0002
     BEQ .paluu
     LDA.L TG_EiEnnatysta
     BEQ .paras
-    LDA.W #!TG_Harmaa
-    STA.L TG_Vari
-    LDA.W #TG_Tekstit_eiEnnatysta
-    LDX.W #((12-!TG_EkaRivi)*$40)+(11*2)
+    LDA.W #TG_Tekstit_eiEnnatysta               ; ja syy sen alle
+    LDX.W #TG_Paikka(12,11)
+    JSR TG_OmaTeksti
+    LDA.L TG_Hidastus
+    BEQ .omat
+    LDA.W #TG_Tekstit_hidastus
+    LDX.W #TG_Paikka(13,10)
+    JSR TG_OmaTeksti
+    BRA .paluu
+  .omat:
+    LDA.W #TG_Tekstit_omat
+    LDX.W #TG_Paikka(13,9)
     JSR TG_OmaTeksti
     BRA .paluu
   .paras:
     LDA.W #TG_Tekstit_paras
-    LDX.W #((12-!TG_EkaRivi)*$40)+(9*2)
+    LDX.W #TG_Paikka(12,9)
     JSR TG_OmaTeksti
     JSR TG_HuoneenEnnatys
-    LDX.W #((12-!TG_EkaRivi)*$40)+(15*2)
+    LDX.W #TG_Paikka(12,15)
     JSR TG_PiirraAika
   .paluu:
     PLB
@@ -260,8 +268,6 @@ TG_Naytto:
     DEC
     STA.L TG_PalkkiAika
     BNE +
-    LDA.L TG_Malli
-    BNE +
     LDX.W #!TGR_Palkki
     JSR TG_TyhjennaRivi
 +   SEP #$20                                    ; BG3 näyttää HUDin kartan alaosaa, kuten boss rushin tuloksissa
@@ -277,6 +283,11 @@ TG_Naytto:
     STA.L BG3YPosition
     LDA.W #$7FFF
     STA.L Palettes_BG3P6FXPrimary
+    STA.L Palettes_BG3P0AcidHighlight           ; ajoituspalkin merkki. Huoneissa ei ole pelin omaa happoa
+    LDA.W #$1EA9
+    STA.L Palettes_BG3P0AcidBubbles
+    LDA.W #$356A
+    STA.L Palettes_BG3P0AcidBackground
     JSR TG_LahetaRivit
     PLB
     RTL
@@ -460,6 +471,8 @@ TG_Tekstit:
   .maali:    db "CLEAR",0
   .ennatys:  db "NEW BEST!",0
   .eiEnnatysta: db "NO RECORD",0
+  .hidastus: db "SLOW MOTION",0
+  .omat:     db "OWN EQUIPMENT",0
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0
@@ -479,17 +492,17 @@ TG_PiirraKelloRivi:
     BEQ .putki
     LDX.W #22*2
     LDY.W #9
-    JSR .tausta
+    JSR TG_PiirraTausta
     LDX.W #23*2
     LDA.L TG_Aika
     JMP TG_PiirraAika
   .putki:
     LDX.W #2*2
     LDY.W #14
-    JSR .tausta
+    JSR TG_PiirraTausta
     LDX.W #20*2
     LDY.W #10
-    JSR .tausta
+    JSR TG_PiirraTausta
     LDA.W #TG_Tekstit_putki
     LDX.W #3*2
     JSR TG_OmaTeksti
@@ -502,14 +515,6 @@ TG_PiirraKelloRivi:
     JSR TG_HuoneenEnnatys
     LDX.W #26*2
     JMP TG_PiirraLuku
-  .tausta:
-    LDA.W #!TG_Tausta
--   STA.L TG_Rivit,X
-    INX
-    INX
-    DEY
-    BNE -
-    RTS
 
 ; Palauttaa A = nykyisen huoneen ennätys.
 TG_HuoneenEnnatys:
@@ -519,9 +524,9 @@ TG_HuoneenEnnatys:
     LDA.L TG_Ennatykset,X
     RTS
 
-; A = ruutuja, X = kohta TG_Riveissä: 0:12.34. DB = $B8.
-TG_PiirraAika:
-    STX.B DP_Temp1C
+; A = ruutuja. Palauttaa Y = minuutit, $4214 = sekunnit ja $4216 = loput ruudut. X säilyy.
+; Jakolasku kestää 16 sykliä: paluu vie niistä 9, joten lue tulos aikaisintaan 7 syklin päästä.
+TG_JaaAika:
     LDY.W #$0000
 -   CMP.W #60*60
     BCC +
@@ -533,7 +538,13 @@ TG_PiirraAika:
     LDA.B #60
     STA.W $4206
     REP #$20
-    TYA                                         ; jakolasku kestää 16 sykliä
+    RTS
+
+; A = ruutuja, X = kohta TG_Riveissä: 0:12.34. DB = $B8.
+TG_PiirraAika:
+    STX.B DP_Temp1C
+    JSR TG_JaaAika
+    TYA
     JSR BR_Numerot
     LDA.W $4216
     PHA
@@ -676,9 +687,7 @@ TG_PutkiKasvaa:
 +   JSR TG_TasonNumero
     CMP.W #$0000
     BNE .paluu
-    LDA.L TG_OmatVarusteet
-    ORA.L TG_Hidastus
-    ORA.L TG_Malli
+    JSR TG_OnkoApuja
     BNE .paluu
     LDA.L TG_Putki
     JSL TG_TarkistaPutki
@@ -700,7 +709,7 @@ TG_PiirraPalkki:
     JSR TG_TyhjennaRivi
     LDX.W #(!TGR_Palkki*$40)+(1*2)
     LDY.W #24
-    JSR TG_PiirraKelloRivi_tausta
+    JSR TG_PiirraTausta
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.L TG_PalkkiTulos
@@ -749,12 +758,19 @@ TG_PiirraPalkki:
     LDA.W #(!TG_PalkinLaattoja*2)-1
 +   LSR
     PHP
-    ASL
+    LDY.W #!TGL_MerkkiMuualla
+    CMP.B DP_Temp12
+    BCC +
+    CMP.B DP_Temp14
+    BCS +
+    LDY.W #!TGL_MerkkiIkkunassa
++   ASL
     TAX
-    LDA.W #!TGL_Merkki
+    TYA
     PLP
-    ADC.W #$0000                                ; pariton ruutu on laatan oikea puolisko
-    STA.L TG_Rivit+(!TGR_Palkki*$40)+(!TG_PalkinSarake*2),X
+    BCC +
+    ORA.W #$4000                                ; pariton ruutu on laatan oikea puolisko
++   STA.L TG_Rivit+(!TGR_Palkki*$40)+(!TG_PalkinSarake*2),X
     LDA.W #!TG_PalkinKesto
     STA.L TG_PalkkiAika
     RTS
@@ -821,7 +837,6 @@ TG_Tauko:
     PHK
     PLB
     JSR TG_TyhjennaHUD
-    LDA.W #TG_TaukoOhje>>16
     LDX.W #$000A
 -   LDA.W TG_TaukoOhje,X
     STA.L HUDTilemap_Row1Minimap,X

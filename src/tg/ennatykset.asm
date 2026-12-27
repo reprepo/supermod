@@ -62,6 +62,13 @@ TG_LaskeSumma:
     BPL -
     RTS
 
+; Palauttaa Z = 0, kun käytössä on jotain, minkä kanssa ennätystä ei saa.
+TG_OnkoApuja:
+    LDA.L TG_OmatVarusteet
+    ORA.L TG_Hidastus
+    ORA.L TG_Malli
+    RTS
+
 ; A = aika. Palauttaa C = 1, kun se on uusi ennätys.
 TG_TarkistaAika:
     PHA

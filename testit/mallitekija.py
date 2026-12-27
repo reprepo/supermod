@@ -16,6 +16,7 @@ import tg
 
 VASTAKKAINEN = {"vasen": "oikea", "oikea": "vasen"}
 MALLIEN_KOODI = Path(__file__).parent / "mallit"
+sys.path.insert(0, str(MALLIEN_KOODI))      # mallit voivat käyttää toistensa liikkeitä
 
 
 class Nauhoitin:
@@ -73,6 +74,17 @@ class Nauhoitin:
             self.aja(1, *napit)
         raise TimeoutError(f"ehto ei täyttynyt {enintaan} ruudussa: x {self.x}, y {self.y}, liike {self.liike:02X}")
 
+    def kunnes_pysahtyy(self, suunta, enintaan=300):
+        """Hyppää suuntaan, kunnes seinä pysäyttää Samuksen."""
+        ennen = None
+
+        def pysahtyi():
+            nonlocal ennen
+            nyt = self.x
+            osui, ennen = nyt == ennen, nyt
+            return osui
+        self.kunnes(pysahtyi, suunta, "a", enintaan=enintaan)
+
     def tallenna(self):
         return self.peli.tallenna(), len(self.ruudut)
 
@@ -96,15 +108,8 @@ class Nauhoitin:
     def seinahyppy(self, suunta, viive=4):
         """Samus pyörii ilmassa suuntaan (vasen tai oikea). Seinän vieressä ohjaa poispäin ja hyppää. Hyppynappi jää pohjaan."""
         pois = VASTAKKAINEN[suunta]
-        ennen = None
-
-        def pysahtyi():
-            nonlocal ennen
-            nyt = self.x
-            osui, ennen = nyt == ennen, nyt
-            return osui
         self.aja(8, suunta, "a")                                # edellisen seinän vieressä Samus on hetken paikallaan
-        self.kunnes(pysahtyi, suunta, "a", enintaan=90)
+        self.kunnes_pysahtyy(suunta, enintaan=90)
         self.aja(viive, pois)
         self.kunnes(lambda: self.liike == 0x14, pois, "a", enintaan=3)
 

@@ -137,6 +137,27 @@ class Huone(unittest.TestCase):
         self.assertEqual(peli.lue("TG_Siirto"), 1)
 
 
+class MallinAlku(unittest.TestCase):
+    def malliin(self, *napit):
+        """Pyytää mallin ja pitää napit pohjassa siihen asti, että kuva on kirkastunut."""
+        peli = harjoitus(WJ2)
+        peli.kirjoita("TG_MalliPyynto", 1)
+        kirkastui = 0
+        while not (peli.lue("GameState") == 8 and kirkastui):
+            peli.aja(1, *napit)
+            kirkastui += peli.lue("GameState") == 7
+            self.assertLess(kirkastui, 100)
+        return peli
+
+    def test_pohjassa_oleva_nappi_ei_siirra_samusta_mallin_alusta(self):
+        for napit in ((), ("vasen",), ("oikea",)):
+            with self.subTest(napit=napit):
+                peli = self.malliin(*napit)
+                self.assertEqual((peli.lue("TG_Malli"), peli.lue("SamusXPosition")), (2, 40))
+                peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 3, 600)
+                self.assertEqual(peli.lue("TG_Maalissa"), 1)
+
+
 class Tauko(unittest.TestCase):
     def tauolle(self, peli):
         peli.aja(30)
@@ -164,6 +185,22 @@ class Tauko(unittest.TestCase):
         peli.aja(10)
         odota_huone(peli)
         self.assertEqual(peli.lue("SamusXPosition"), 40)
+
+    def test_start_heti_tauon_jalkeen_ei_jumita_mallin_pyyntoa(self):
+        """Startia painetaan juuri, kun X on sulkenut tauon eikä malli ole vielä alkanut."""
+        peli = harjoitus(WJ2)
+        self.tauolle(peli)
+        peli.paina("x")
+        peli.aja_pelitilaan(0x12)
+        while peli.lue("GameState") == 0x12:
+            ennen = peli.tallenna()
+            peli.aja(1)
+        for viive in range(3):
+            with self.subTest(viive=viive):
+                peli.lataa(ennen)
+                peli.aja(viive)
+                peli.aja(2, "start")
+                peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 900)
 
     def test_start_jatkaa_harjoitusta(self):
         peli = harjoitus(WJ1)

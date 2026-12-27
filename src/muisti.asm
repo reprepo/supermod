@@ -9,7 +9,7 @@
 !BR_RAM_Koko = $0500
 
 ; Yhteiset: osien välinen rajapinta. Kaikki 16-bittisiä.
-BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
+BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush, 2 = Training Groundsin huone. Kirjoittaa valikko, lukevat kaikki.
 BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
 BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
@@ -88,15 +88,14 @@ V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene e
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
 
 ; Training Grounds (tg.asm). Tämä lohko nollautuu käynnistyksessä: $7FFBC0-FBDF
-TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin myös 1
+TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin 2
 TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmoden
 TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-11, sen jälkeen kytkimet
 TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4
 ; Listan avaaminen alustaa nämä. Alueella on suurten huoneiden tausta, mutta Training Groundsin huoneet ovat niin pieniä
-; (enintään !TG_EnitenRuutuja), etteivät ne yllä tähän: $7FF000-F9FF
+; (enintään 40 ruutua, tarkistaa tyokalut/tg.py), etteivät ne yllä tähän: $7FF000-F9FF
 !TG_RAM_Alku     = $7FF000
 !TG_RAM_Loppu    = $7FF9FF
-!TG_EnitenRuutuja = 40
 TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-59
 TG_Siirto        = $7FF002  ; 0 = ei siirtymää, 1 = kuva pimenee ja sitten huoneeseen TG_Kohde
 TG_Kohde         = $7FF004  ; huone 0-59, $FFFF = listaan
@@ -208,7 +207,7 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_8F_Loppu      = $8FF7FF
 !ROM_TG_8F_2_Alku     = $8FF900
 !ROM_TG_8F_2_Loppu    = $8FFFFF
-; Jokaisella tekniikalla on 1 kt: !ROM_TG_<nimi>_Alku ja _Loppu, järjestys tiedostossa tyokalut/tg.py
+; Jokaisella tekniikalla on 1 kt samassa järjestyksessä kuin TEKNIIKAT tiedostossa tyokalut/tg.py
 !ROM_TG_Tekniikat     = $80CE00
 ; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Data1_Alku    = $CEBC00
@@ -217,7 +216,7 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_Data2_Loppu   = $DEFFFF
 !ROM_TG_Data3_Alku    = $DFD4DF
 !ROM_TG_Data3_Loppu   = $DFFFFF
-!ROM_TG_Data4_Alku    = $89DF00
+!ROM_TG_Data4_Alku    = $89EC00
 !ROM_TG_Data4_Loppu   = $89FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
@@ -282,6 +281,8 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_V2_GT_84_Loppu = $84FEBF
 !ROM_V2_GT_86_Alku  = $86FCA0
 !ROM_V2_GT_86_Loppu = $86FDBF
+!ROM_V2_GT_89_Alku  = $89DF00  ; ruudun kulku ja piirto
+!ROM_V2_GT_89_Loppu = $89EBFF
 !ROM_V2_GT_A0_Alku  = $A0FE00  ; vihollislista
 !ROM_V2_GT_A0_Loppu = $A0FEFF
 !ROM_V2_RI_85_Alku  = $85EC00  ; Ridley
@@ -322,4 +323,5 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:FE00-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.

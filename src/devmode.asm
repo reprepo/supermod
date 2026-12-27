@@ -221,11 +221,7 @@ Dev_OsoitinPaikka:                              ; X = objekti
 
 ; Joka ruudulla ennen kuin peli katsoo, loppuiko energia. Palauttaa A = energia ja sen liput.
 Dev_Energia:
-    LDA.L TG_Tila
-    BEQ ++
-    JSL TG_Energia
-    BRA +
-++  LDA.L Dev_Tila
+    LDA.L Dev_Tila
     BEQ +
     JSL Dev_Ruutu
 +   LDA.W Energy                                ; korvattu käsky

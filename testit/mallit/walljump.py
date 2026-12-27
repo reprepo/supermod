@@ -17,3 +17,20 @@ def taso_2(n):
     n.seinahyppy("oikea")
     n.seinahyppy("vasen")
     n.kunnes(lambda: n.maalissa, "oikea", "a")
+
+
+def taso_3(n):
+    n.kunnes(lambda: n.x >= 136, "oikea")
+    n.aja(1, "oikea", "a")
+    for suunta in ("oikea", "vasen", "oikea", "vasen"):
+        n.seinahyppy(suunta)
+    n.kunnes(lambda: n.maalissa, "oikea", "a")
+
+
+def taso_4(n):
+    n.kunnes(lambda: n.x >= 150, "oikea")
+    n.aja(1, "oikea", "a")
+    n.seinahyppy("oikea")
+    n.seinahyppy("vasen")
+    n.seinahyppy("oikea")
+    n.kunnes(lambda: n.maalissa, "oikea", "a")

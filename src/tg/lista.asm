@@ -98,6 +98,7 @@ TG_ValittuHuone:
     RTS
 
 !TG_Kartta = GameOptionsMenuTilemap
+function TG_ListanPaikka(rivi, sarake) = (rivi*$40)+(sarake*2)  ; siirto kartassa
 
 TG_PiirraLista:
     PHB
@@ -117,16 +118,12 @@ TG_PiirraLista:
     DEX
     DEX
     BPL -
-    LDX.W #8
--   LDA.W .numerot,X
-    PHX
-    PHA
-    TXA
-    ASL
-    TAX
-    PLA
-    STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
-    PLX
+    LDX.W #(!TG_Tasoja-1)*4                     ; tasojen numerot: 5 on laatta $65
+    LDA.W #$0060+!TG_Tasoja
+-   STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
+    DEC
+    DEX
+    DEX
     DEX
     DEX
     BPL -
@@ -156,19 +153,17 @@ TG_PiirraLista:
     LDA.W #TG_Kytkinnimet_hidastus
     STA.B DP_Temp12
     STZ.B DP_Temp16
-    LDX.W #(!TG_RiviKytkin*$40)+(!TG_NimiX*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_napit
     STA.B DP_Temp12
-    LDX.W #((!TG_RiviKytkin+1)*$40)+(!TG_NimiX*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,!TG_NimiX)
     JSR TG_ValikkoTeksti
     JSR TG_PiirraValinta
     PLB
     RTL
-  .numerot:
-    dw $0061,$0062,$0063,$0064,$0065
 
-; Y = tekniikka, säilyy. Palauttaa Z = 0, kun se on olemassa.
+; Y = tekniikka, säilyy. Palauttaa X = sen paikka taulukossa TG_Tekniikat, A = osoitteen alku ja Z = 0, kun se on olemassa.
 TG_OnkoTekniikkaa:
     TYA
     STA.B DP_Temp12
@@ -261,10 +256,10 @@ TG_PiirraTasot:
 TG_PiirraValinta:
     JSR TG_PiirraTasot
     LDA.L TG_Hidastus
-    LDX.W #(!TG_RiviKytkin*$40)+(22*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin,22)
     JSR .arvo
     LDA.L TG_NaytaNapit
-    LDX.W #((!TG_RiviKytkin+1)*$40)+(22*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,22)
     JSR .arvo
     LDX.W #$003E
     LDA.W #!TG_VTyhja
@@ -288,7 +283,7 @@ TG_PiirraValinta:
     LDA.W TG_Tasonimet,X
   .selite:
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+(!TG_NimiX*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
@@ -305,23 +300,23 @@ TG_PiirraValinta:
     BEQ .putki
     LDA.W #TG_Tekstit_paras
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-12)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
     JSR TG_ValikkoTeksti
     PLA
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-7)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-7)
     JMP TG_ValikkoAika
   .putki:
     LDA.W #TG_Selitteet_putki
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-17)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-17)
     JSR TG_ValikkoTeksti
     PLA
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-12)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
     JMP TG_ValikkoLuku
   .eiEnnatysta:
     LDA.W #TG_Selitteet_tyhja
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-13)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-13)
     JMP TG_ValikkoTeksti
   .paluu:
     RTS
@@ -339,17 +334,7 @@ TG_PiirraValinta:
 
 ; A = ruutuja, X = kohta kartassa.
 TG_ValikkoAika:
-    LDY.W #$0000
--   CMP.W #60*60
-    BCC +
-    SBC.W #60*60
-    INY
-    BRA -
-+   STA.W $4204
-    SEP #$20
-    LDA.B #60
-    STA.W $4206
-    REP #$20
+    JSR TG_JaaAika
     TYA
     ORA.W #$0060
     STA.L !TG_Kartta,X
@@ -394,8 +379,14 @@ TG_ValikkoLuku:
     STA.L !TG_Kartta,X
 +   PLA
     PHX
+    PHY
     JSR BR_PienetNumerot
     PLX
+    BNE +
+    CMP.W #$0060                                ; ei etunollaa
+    BNE +
+    LDA.W #!TG_VTyhja
++   PLX
     STA.L !TG_Kartta+2,X
     TYA
     STA.L !TG_Kartta+4,X

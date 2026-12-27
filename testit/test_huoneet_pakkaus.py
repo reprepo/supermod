@@ -199,6 +199,25 @@ class Kartat(unittest.TestCase):
                      if [ilmaa[y + dy][x] for dy in (-2, -1, 0, 1)] == [False, True, True, False]]
             self.assertEqual(kolot, [], kartta.nimi)
 
+    def test_tasomerkkien_takana_ei_ole_taustaa(self):
+        """Merkin kulmat ovat läpinäkyviä, joten taustan pylväs näkyisi niistä."""
+        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+            merkit = [(x, y) for y, rivi in enumerate(kartta.etuala) for x, (laatta, _) in enumerate(rivi)
+                      if laatta & 0x3FF in (0x1AF, 0x315)]
+            self.assertTrue(merkit, kartta.nimi)
+            for x, y in merkit:
+                self.assertEqual(kartta.tausta[y][x][0] & 0x3FF, 0x80, (kartta.nimi, x, y))
+
+    def test_lahtoviivan_ja_maalin_alla_on_jadelattia(self):
+        """Merkit L ja l. Hyppyseinän (V ja W) päällä viiva voi olla vaalealla kivellä."""
+        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+            jalat = [(x, y) for y, rivi in enumerate(kartta.tausta) for x, (laatta, _) in enumerate(rivi)
+                     if laatta & 0x3FF == 0x312 and kartta.tausta[y + 1][x][0] & 0x3FF != 0x312]
+            self.assertTrue(jalat, kartta.nimi)
+            for x, y in jalat:                      # viivan alin laatta on lattian takana tai heti sen yläpuolella
+                lattiat = {kartta.etuala[y + dy][x][0] & 0x3FF for dy in (0, 1)}
+                self.assertTrue(lattiat & {0x314, 0x316, 0x330}, (kartta.nimi, x, y))
+
     def test_tausta_ei_peita_samusta(self):
         """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle."""
         rom = rakenna.ALKUP_ROM.read_bytes()

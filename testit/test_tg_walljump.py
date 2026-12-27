@@ -16,12 +16,7 @@ def seinalla():
     n = Nauhoitin(tgapu.lista(), HUONE)
     n.kunnes(lambda: n.x >= 104, "oikea")
     n.aja(3, "oikea", "a")
-    edellinen = [None]
-
-    def pysahtyi():
-        osui, edellinen[0] = n.x == edellinen[0], n.x
-        return osui
-    n.kunnes(pysahtyi, "oikea", "a")
+    n.kunnes_pysahtyy("oikea")
     return n, n.tallenna()
 
 

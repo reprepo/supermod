@@ -1,8 +1,8 @@
 """Training Groundsin testien apufunktiot: listalle, huoneeseen ja mallin ohjaus RAMista."""
 from ajuri import Peli
+from tg import TASOJA
 
 LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
-TEKNIIKOITA, TASOJA = 12, 5
 HIDASTUS, NAPIT = 12, 13                                # TG_Kohta
 
 
@@ -29,7 +29,7 @@ def lista():
     return peli
 
 
-def huoneeseen(peli, huone, malli=False):
+def huoneeseen(peli, huone):
     """Listalta huoneeseen valitsematta sitä napeilla."""
     peli.kirjoita("TG_Kohta", huone // TASOJA)
     peli.kirjoita("TG_Taso", huone % TASOJA)

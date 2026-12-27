@@ -8,24 +8,26 @@
 org MainGameLoop_loop+$03                       ; $82894B: JSL HDMAObjectHandler_HandleMusicQueue
     JSL TG_Silmukka
 
-org GameState_8_MainGameplay+$03                ; $828B47: JSL Determine_Which_Enemies_to_Process
-    JSL TG_EnnenRuutua
-
 org GameState_F_Paused_MapAndItemScreens+$06    ; $8290EE: JSL UpdateHeldInput
     JSL TG_TaukoNapit
 
 org TG_PohjanLoppu
 
-; Hidastus: joka toinen ruutu jää väliin. Väliin jääneellä ruudulla painettu nappi siirtyy seuraavalle.
-; Mallin napit syötetään jo tässä, koska X-Ray lukee ohjaimen HDMA-objektista ennen pelin omaa ruutua.
+; Joka ruudun alussa ennen pelin omaa ruutua. Tämä on myös taistelujen ruuduissa, joten muissa tiloissa ei tehdä mitään muuta.
+; Napit syötetään jo tässä, koska X-Ray lukee ohjaimen HDMA-objektista.
 TG_Silmukka:
     LDA.L TG_Tila
-    BEQ .paluu
+    BNE .harjoitus
+  .paluu:
+    JML HDMAObjectHandler_HandleMusicQueue      ; korvattu käsky
+  .harjoitus:
     LDA.W GameState
+    CMP.W #$0007                                ; kuva kirkastuu, mutta Samus tottelee jo: pelaajan napit siirtäisivät hänet
+    BEQ .ruutu                                  ; pois mallin alkupaikasta
     CMP.W #$0008
     BNE .paluu
-    LDA.L TG_Hidastus
-    BEQ .nauha
+    LDA.L TG_Hidastus                           ; joka toinen ruutu jää väliin. Sillä painettu nappi siirtyy seuraavalle
+    BEQ .ruutu
     LDA.B DP_Controller1New
     PHA
     JSL WaitForNMI
@@ -36,28 +38,20 @@ TG_Silmukka:
     SEP #$20
     DEC.W NMI_8bitFrameCounter
     REP #$20
-  .nauha:
-    LDA.L TG_Uusi
-    ORA.L TG_Siirto
-    BNE .paluu
-    JSR TG_LueNauha
-  .paluu:
-    JML HDMAObjectHandler_HandleMusicQueue      ; korvattu käsky
-
-TG_EnnenRuutua:
-    LDA.L TG_Tila
-    BEQ .paluu
+  .ruutu:
     LDA.L TG_Uusi
     BEQ +
     JSR TG_AlustaHuone
-    JSR TG_LueNauha                             ; huoneen ensimmäisellä ruudulla silmukka ei vielä lukenut sitä
 +   LDA.L TG_Siirto
-    BEQ .paluu
+    ORA.L TG_MalliPyynto                        ; Start avaisi tauon uudestaan ennen mallia, eikä se enää sulkeutuisi
+    BNE .siirtyy
+    JSR TG_LueNauha
+    BRA .paluu
+  .siirtyy:
     STZ.B DP_Controller1Input
     STZ.B DP_Controller1New
     STZ.B DP_FakeController1New
-  .paluu:
-    JML Determine_Which_Enemies_to_Process      ; korvattu käsky
+    BRA .paluu
 
 TG_TaukoNapit:
     PHA
@@ -103,9 +97,8 @@ TG_LueNauha:
     BEQ +
     LDA.W #$0000
     STA.L TG_Napit
-    LDA.L TG_Huone
     LDX.W #$0000
-    JSL TG_Siirry
+    JSL TG_Uudestaan
     LDA.W #$0000
     BRA .aseta
 +   LDA.L TG_Malli
@@ -195,9 +188,8 @@ TG_MalliRuutu:
     STA.L TG_MalliViive
     CMP.W #!TG_MalliLoppuviive
     BCC .paluu
-    LDA.L TG_Huone
     LDX.W #$0000
-    JSL TG_Siirry
+    JSL TG_Uudestaan
   .paluu:
     RTL
 
