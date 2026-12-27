@@ -4,7 +4,7 @@
 #   ruskea hiekkakivi, tiili    tavallinen seinä ja lattia
 #   vaalea kivi, sileä pylväs   tässä kohdassa käytetään tekniikkaa (wall jump -seinä, raon reuna)
 #   jade, pylväs                lähtöviiva ja maali
-#   valkoiset piikit            vaara
+#   valkoiset piikit ja laava   vaara
 # Tausta on aina tumma ja sininen.
 
 # Paletti, ensimmäinen väri, värit RRGGBB
@@ -55,8 +55,11 @@ l 316 kiintea
 v 56v piikki
 > 9Ch piikki
 < 9C piikki
-# Lohkot: speed (palautuva), pommi, ammuttava, mureneva
+# Laava on lohkoja: pelin oma laava piirtyisi ajoituspalkin ja ohjeiden tilalle
+~ 151|152 piikki
+# Lohkot: speed (palautuva) ja mureneva (palautuva)
 s B6 murtuva 0E
+m BC murtuva 00
 # Tausta
 , 80
 b 310
