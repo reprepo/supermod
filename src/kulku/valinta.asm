@@ -5,7 +5,7 @@
 !Valinta_Energiaa      = 750
 !Valinta_Ohjuksia      = 50
 !Valinta_OhjuksiaAlussa = 100    ; ensimmäinen halli, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
-!Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa
+!Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa. HARDissa valinta on jo hallissa 1, ja siihen pätee sama
 !Valinta_Superohjuksia = 25
 
 org BR_PomokorjauksetLoppu
@@ -140,7 +140,7 @@ BR_AnnaAseet:
 
 ; Missä halleissa on valinta, voitettujen pomojen mukaan 0-10: 0 = ei, 1 = aina, 2 = vain vaikeutetuilla pomoilla (HARD).
 BR_Valintahallit:
-    db 0, 0,1,0,1,2, 1,2,1,2,0
+    db 0, 2,1,0,1,2, 1,2,1,2,0
 
 ; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi pomojen 8-9 kyvyistä etuajassa. Jos Samuksella on
 ; jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
@@ -368,8 +368,8 @@ BR_TeeValinta:
   .ammukset:
     LDX.W #!Valinta_Ohjuksia
     LDA.L BR_Pomo
-    CMP.W #!Valinta_EkaHalli
-    BNE +
+    CMP.W #!Valinta_EkaHalli+1
+    BCS +
     LDX.W #!Valinta_OhjuksiaAlussa
 +   TXA
     CLC
