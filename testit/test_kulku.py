@@ -432,11 +432,18 @@ class TavallinenPeli(unittest.TestCase):
         peli.asetusvalikkoon()
         ennen = peli.sram()
         valikosta_ceresiin(peli)
+        peli.aja(30)                             # pelitila vaihtuu ruutua ennen kuin tallennus on valmis
         modin = peli.sram()
         self.assertNotEqual(modin, ennen)
         alkuperainen = Peli(rakenna.ALKUP_ROM)
         alkuperainen.alkuun(ceresiin)            # ei riipu modista, joten ajetaan vain kerran
+        alkuperainen.aja(30)
         self.assertEqual(modin, alkuperainen.sram())
+        uusi = Peli()
+        uusi.kirjoita_tavut(0x700000, modin)
+        uusi.aja_pelitilaan(4, hakkaa=("start",))
+        uusi.aja_kunnes(lambda: uusi.lue("PauseMenu_MenuIndex") == 4)
+        self.assertEqual(uusi.lue("NonEmptySaveSlots"), 1, "vain paikassa A on tallennus")
 
 
 if __name__ == "__main__":
