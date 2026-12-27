@@ -206,6 +206,8 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_V2_GT_84_Loppu = $84FEBF
 !ROM_V2_GT_86_Alku  = $86FCA0
 !ROM_V2_GT_86_Loppu = $86FDBF
+!ROM_V2_GT_89_Alku  = $89DF00  ; ruudun kulku ja piirto
+!ROM_V2_GT_89_Loppu = $89EBFF
 !ROM_V2_GT_A0_Alku  = $A0FE00  ; vihollislista
 !ROM_V2_GT_A0_Loppu = $A0FEFF
 !ROM_V2_RI_85_Alku  = $85EC00  ; Ridley
@@ -246,4 +248,4 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF, $89:DF00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF, $89:EC00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
