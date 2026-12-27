@@ -703,41 +703,57 @@ class KevytRuutu(KevytApu):
         self.vertaa(4, 500, 2900, ase=2, kestava=True, pienten_kunto=300)
 
     def test_kuva_ei_tyhjene_kun_spritepaikat_loppuvat(self):
-        """Etualan ammuksia lisätään yksi kerrallaan, kunnes Draygonin osat eivät enää mahdu. Täysi taulukko ei saa alkaa alusta,
-        koska silloin melkein koko kuva katoaisi ruuduksi. Superohjuksen osuma tärisyttää osia, ja silloinkin ne on tutkittava."""
+        """Etualalle lisätään ammuksia sprite kerrallaan, kunnes Draygonin osat eivät enää mahdu. Täysi taulukko ei saa alkaa alusta,
+        koska silloin melkein koko kuva katoaisi ruuduksi. Superohjuksen osuma tärisyttää osia, ja silloinkin ne on tutkittava.
+        Hetki kelpaa vain, jos jokin osa todella jää pois: se riippuu asennosta, ja taistelu kulkee joka ROMissa eri tavalla."""
         self.raivoon()
         peli = self.peli
         kentat = [peli.osoite("EnemyProjectile_" + nimi) for nimi in (
-            "ID", "GraphicsIndices", "Timers", "PreInstructions", "InstListPointers", "SpritemapPointers", "InstructionTimers",
-            "Radii", "Properties", "Var0", "Var1")]
+            "ID", "GraphicsIndices", "Timers", "PreInstructions", "InstListPointers", "Radii", "Properties", "Var0", "Var1",
+            "SpritemapPointers", "InstructionTimers", "XPositions", "YPositions")]
         lajit = [peli.osoite("EnemyProjectile_" + nimi) & 0xFFFF for nimi in ("DraygonGoop", "DraygonWallTurret")]
+        iso_kuva = peli.osoite("EnemyProjSpritemaps_Common_BigExplosion_4") & 0xFFFF        # 8 spriteä, ammuksella itsellään 1
 
         def draygon_kuvassa():
             return all(24 < peli.lue(f"Enemy_{a}Position") - peli.lue(f"Layer1{a}Position") < 200 for a in "XY")
-        for siemen in range(20):
+
+        def piirra(alku, malli, lisaa, tarina):
+            """Kuva, jossa on lisaa spriteä ylimääräisiä: (näkyvät spritet, Draygonin spritet)."""
+            peli.lataa(alku)
+            isoja, pienia = divmod(lisaa, 8)
+            arvot = [peli.lue(kentta + 2 * malli) for kentta in kentat]
+            for jarjestys, n in enumerate(n for n in range(18) if n != malli):
+                if jarjestys >= isoja + pienia:
+                    peli.kirjoita(kentat[0] + 2 * n, 0)
+                    continue
+                arvot[6] |= 0x1000                              # etuala
+                arvot[10:] = 0x60, peli.lue("Layer1XPosition") + 40 + 10 * n, peli.lue("Layer1YPosition") + 100
+                for kentta, arvo in zip(kentat, arvot):
+                    peli.kirjoita(kentta + 2 * n, arvo)
+                if jarjestys < isoja:
+                    peli.kirjoita(kentat[9] + 2 * n, iso_kuva)
+            for n in range(4):
+                peli.kirjoita(peli.osoite("Enemy_shakeTimer") + 0x40 * n, tarina)
+            for n in pienet(peli):                              # piirretään viimeisinä ja tutkitaan erikseen, joten ne peittäisivät vian
+                peli.kirjoita(peli.osoite("Enemy_YPosition") + 0x40 * n, 0x1000)
+            peli.aja(2)
+            nakyvat = self.spritet(peli)
+            return len(nakyvat), sum(sprite[3] >> 1 & 7 == 7 for sprite in nakyvat)
+        for siemen in range(40):
             self.ammu(siemen, 40, 2900, kestava=True, pienten_kunto=300)
             malli = next((n for n in range(18) if peli.lue(kentat[0] + 2 * n) in lajit), None)
-            if malli is not None and draygon_kuvassa() and peli.lue("NMI_Request", 1):
+            if malli is None or not draygon_kuvassa() or not peli.lue("NMI_Request", 1):
+                continue
+            alku = peli.tallenna()
+            if piirra(alku, malli, 87, 0)[1] < piirra(alku, malli, 0, 0)[1]:
                 break
+            peli.lataa(alku)
         else:
             self.fail("sopivaa hetkeä ei tullut")
-        alku = peli.tallenna()
         for tarina in (0, 8):
-            maarat = []
-            for lisaa in range(16):                             # useampi veisi tilan jo Samukselta, jonka peli piirtää itse
-                peli.lataa(alku)
-                for n in [n for n in range(18) if n != malli][:lisaa]:
-                    for kentta in kentat:
-                        peli.kirjoita(kentta + 2 * n, peli.lue(kentta + 2 * malli))
-                    peli.kirjoita(kentat[8] + 2 * n, peli.lue(kentat[8] + 2 * malli) | 0x1000)
-                    peli.kirjoita(peli.osoite("EnemyProjectile_XPositions") + 2 * n, peli.lue("Layer1XPosition") + 40 + 10 * n)
-                    peli.kirjoita(peli.osoite("EnemyProjectile_YPositions") + 2 * n, peli.lue("Layer1YPosition") + 100)
-                for n in range(4):
-                    peli.kirjoita(peli.osoite("Enemy_shakeTimer") + 0x40 * n, tarina)
-                peli.aja(2)
-                maarat.append(len(self.spritet(peli)))
+            maarat = [piirra(alku, malli, lisaa, tarina)[0] for lisaa in range(88)]     # 87 = 10 isoa ja 7 pientä, enempää ei mahdu
             self.assertGreater(max(maarat), 110, f"taulukko täyttyi, tärinä {tarina}: {maarat}")
-            self.assertGreater(min(maarat), maarat[0] // 2, f"tärinä {tarina}: {maarat}")
+            self.assertGreaterEqual(min(maarat), maarat[0], f"tärinä {tarina}: {maarat}")
 
     def test_raivossa_ei_hidasta(self):
         """Hitaita ruutuja on keskimäärin 14 %. Ennen kevennystä niitä oli 31 %, ja tavallisessa taistelussa niitä on 10 %. Yhden
