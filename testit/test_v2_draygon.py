@@ -96,6 +96,9 @@ class Tanssi(Alku):
         self.kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 150)
         pimea = taustan_kirkkaus(peli)
         self.assertLess(pimea, valoisa / 2)
+        for _ in range(400):                                    # tykit eivät ammu, kun huonetta ei näe
+            self.ruutu()
+            self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
         self.taisteluun()
         self.ruutu()
         self.assertGreater(taustan_kirkkaus(peli), pimea)
@@ -151,21 +154,27 @@ class Taistelu(Alku):
         self.kunnes_funktio("V2_DR_F_Varoitus", 700)
 
     def test_vasen_ja_oikea_tykki_ampuvat_yhta_aikaa(self):
+        """Kumpikin vuoro alkaa samasta tilanteesta, jotta Draygon ei ehdi napata Samusta kesken testin."""
         peli = self.peli
+        alku = peli.tallenna()
         paikat = set()
-        for _ in range(3):
-            for n in range(18):                                 # muut ammukset pois: täydellä kentällä tykki jättää ampumatta
-                peli.kirjoita(peli.osoite("EnemyProjectile_ID") + 2 * n, 0)
+        for vuoro in (2, 4):
+            peli.lataa(alku)
+            peli.kirjoita("V2_DR_Vuoro", vuoro)
             peli.kirjoita("V2_DR_Tuli", 1)
-            vanhat = set(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
-            self.kunnes(lambda: set(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - vanhat, 600)
-            uudet = set(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - vanhat
-            sivut = [ammus(peli, n, "XPositions") for n in uudet]
-            self.assertEqual(sorted(sivut), [0x34, 0x1CC])
-            paikat |= {ammus(peli, n, "YPositions") for n in uudet}
-            peli.kirjoita("V2_DR_Tuli", 0x7FFF)
-            self.kunnes(lambda: not ammukset(peli, "EnemyProjectile_DraygonWallTurret"), 600)
+            self.kunnes(lambda: ammukset(peli, "EnemyProjectile_DraygonWallTurret"), 60)
+            tykit = ammukset(peli, "EnemyProjectile_DraygonWallTurret")
+            self.assertEqual(sorted(ammus(peli, n, "XPositions") for n in tykit), [0x34, 0x1CC])
+            paikat |= {ammus(peli, n, "YPositions") for n in tykit}
         self.assertEqual(paikat, {0x12F, 0x101, 0x15E})
+
+    def test_tykit_odottavat_valoa(self):
+        peli = self.peli
+        peli.kirjoita("V2_Pimea", 60)
+        peli.kirjoita("V2_DR_Tuli", 1)
+        for _ in range(90):
+            self.ruutu()
+            self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
 
     def rikottu_korjautuu(self, lippu):
         peli = self.peli
@@ -192,7 +201,9 @@ class Taistelu(Alku):
         peli = self.peli
         riko(peli, 0x8804)
         self.kunnes(lambda: rikki(peli, 0x8804), 30)
-        siirra(peli, 0x68, 0x12F)
+        peli.kirjoita("V2_DR_Tuli", 0x7FFF)                     # tykin osuma irrottaisi Grapplen
+        peli.kirjoita("V2_Askeleet", 0)                         # ei syöksyä kesken testin
+        siirra(peli, 0x68, 0x12F, askel=16)
         peli.aja(1, "vasen")
         peli.kirjoita("SelectedHUDItem", 4)
         peli.aja(5)                                             # laukaus vaatii uuden painalluksen

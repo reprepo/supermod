@@ -217,6 +217,7 @@
 
 !V2_DR_TuliVali     = 170       ; vasen ja yksi oikea tykki ampuvat yhtä aikaa
 !V2_DR_RaivoTuliVali = 120
+!V2_DR_TuliValossa  = 45        ; tykit ovat hiljaa pimeässä ja vielä vähintään tämän ajan sen jälkeen
 !V2_DR_KorjausAika  = 900       ; rikottu tykki korjautuu
 !V2_DR_KorjausVaroitus = 90
 
@@ -229,9 +230,10 @@
 !V2_GT_RaivoValo    = 5
 !V2_GT_RaivonHiljaisuus = 170
 !V2_GT_AmmuksiaEnintaan = 5     ; palloja ei tule lisää, kun ammuksia on näin monta. Yli kuudesta peli hidastuu
-!V2_GT_NopeusMaski  = $0003     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
+!V2_GT_NopeusMaski  = $0001     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
 !V2_GT_RaivoNopeusMaski = $0001
 !V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
+!V2_GT_RaivoAskelia = 1
 !V2_GT_SateidenMatka = $0070    ; silmäsäteet vain, kun Samus on näin lähellä
 
 !V2_GT_HypynNousu   = $0540
