@@ -224,7 +224,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Lattia murenee takana |
 | 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
 | 6 | Botwoon | Harhautus väärästä reiästä, happovana | Ei palaa reikiin | Vesivirta vetää |
-| 7 | Draygon | Syöksy suoraan alas, lima jää esteeksi | Limasade | Tykit korjautuvat ja ampuvat ristiin |
+| 7 | Draygon | Ei uusia: liikkeet, kunto ja vahinko kuten NORMALissa | Neljä pientä Draygonia | Sähköjohto estää Grapple-voiton tykeillä, pimeys |
 | 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
 | 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
@@ -261,14 +261,18 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
-- **Draygon:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa (käyttäjän päätös 27.12.2026).
-  Tykit ovat hiljaa koko tanssin. Syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät
-  paikan. Kun paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
-  ampumaan Draygonia, ja raivossa syöksyjä tulee kaksi peräkkäin. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
-  tulee, ja pöly varoittaa laukauksesta. Varoitettu laukaus tulee aina, vaikka ammuksia olisi
-  jo paljon. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä.
-  Limaa ja pisaroita ei tule lisää, kun ammuksia on kuusi, ja limasade odottaa syöksyn ajan, koska muuten peli hidastuisi enemmän
-  kuin alkuperäisessä.
+- **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
+  on vain git-historiassa. Liikkeet, tykit, kunto ja vahinko ovat kuten NORMALissa.
+  - **Sähköjohto** roikkuu pomon takapuolesta ja ylettyy aina lattiaan, jota pitkin loppu laahaa. Johto ei itse satuta.
+  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, ja Samus menettää 90 energiaa sekunnissa (NORMALissa pomo ottaa vahinkoa).
+    Johto on tumma ja syttyy vilkkumaan iskun ajaksi.
+  - **Pimeys:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa. Tykit eivät ammu, kun huone on
+    täysin musta.
+  - **Raivo** alkaa puolesta kunnosta (3000). Silloin tulevat kerran neljä pientä Draygonia: kaksi syöksyy Samusta kohti
+    välähdyksen jälkeen, ja kaksi ampuu yksittäisiä ammuksia. Ne voi tuhota millä aseella tahansa, eikä mikään jäädytä niitä. Ne
+    katoavat, kun pomo kuolee.
+  - **Rajat:** johdon laatat ovat suun vaahdon neljän viimeisen kuvan paikalla, joten vaahto katoaa HARDissa hieman aiemmin. Raivossa
+    peli hidastuu hetkittäin, eniten kun pomo ampuu limaa ja kaikki pienet ovat elossa.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
   ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sade alkaa vain Samuksen ollessa
   alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa
@@ -317,7 +321,8 @@ Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muut
 
 Vaikeutetuista pomoista tutkimatta tai ilman testiä:
 
-- **Ilman ohjuksia:** Draygonia ei ole vielä voitettu ilman Spazeria ja Grapplea, jos varatankit ovat tyhjät (0/3, täysillä 1/1).
+- **Ilman ohjuksia:** HARD-Draygonia ei voi enää voittaa Grapplella. Testi todistaa, että pelkkä ladattu säde ilman Spazeria tehoaa ja
+  kirjaa voiton, mutta kokonaista taistelua ei ole pelattu niin.
   Mother Brainin toista vaihetta ei ole pelattu kokonaan ilman ammuksia pelkillä napeilla.
 - **NORMAL samassa ROMissa:** testit eivät huomaa, jos Golden Torizo ei enää pysähdy osumasta ilmassa tai jättää pallon sylkemättä,
   kun ammuksia on paljon. Nyt molemmat toimivat oikein.

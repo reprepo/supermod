@@ -322,6 +322,57 @@ class Sahko(Taistelu):
         peli.aja_kunnes(lambda: peli.lue("GameState") == 0x1A, 1200)
 
 
+class Tauko(Taistelu):
+    def tauolla(self, *napit):
+        """Käy tauolla ja palaa. Napit pysyvät pohjassa sen jälkeen."""
+        peli = self.peli
+        peli.aja(1, "start", *napit)
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(0x08)
+        for _ in range(20):
+            peli.kirjoita("Energy", 1499)
+            peli.aja(1, *napit)
+
+    def test_sahkoiskun_aikana(self):
+        peli = self.peli
+        self.sahkoiskuun()
+        peli.aja(30, "x")
+        self.tauolla("x")
+        self.assertEqual(peli.lue("Enemy_health"), 6000)
+        for _ in range(60):
+            peli.kirjoita("Energy", 1499)
+            peli.aja(1, "x")
+        self.kunnes(lambda: not peli.lue("V2_DR_Sahko"), 30)    # nappi ylös
+        for _ in range(16):
+            self.ruutu()
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
+
+    def test_raivossa(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        for _ in range(40):
+            self.ruutu()
+        varit = peli.lue_tavut("Palettes_BG12P3", 0x40), peli.lue_tavut("Palettes_SpriteP7", 0x20)
+        self.tauolla()
+        self.assertEqual((peli.lue_tavut("Palettes_BG12P3", 0x40), peli.lue_tavut("Palettes_SpriteP7", 0x20)), varit)
+        self.assertEqual(len(pienet(peli)), 4)
+        self.assertEqual(peli.lue("V2_ValoTaso"), 1)
+        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > DRAYGON, ohjuksilla=False)
+
+    def test_mustassa_huoneessa(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: peli.lue("V2_Pimea"), 10)
+        self.tauolla()
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
+        self.assertEqual(len(pienet(peli)), 4)
+
+
 class Raivo(Taistelu):
     def raivoon(self):
         self.peli.kirjoita("Enemy_health", 2999)
