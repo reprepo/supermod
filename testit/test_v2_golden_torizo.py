@@ -11,7 +11,7 @@ from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 GOLDEN, BOMB = 0, 1
 OHJUS, SUPEROHJUS = 0x100, 0x200
 AMMUKSIA_ENINTAAN = 4                                           # asetukset.asm
-BOMBIN_KUNTO = 2000
+BOMBIN_KUNTO = 6000
 
 
 def torizo(peli, kumpi, kentta):

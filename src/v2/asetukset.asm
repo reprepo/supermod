@@ -207,7 +207,7 @@
 !V2_GT_AmmuksiaEnintaan = 4     ; molempien yhteensä. Useammalla peli hidastuu
 !V2_GT_AmmuksiaEnnenHyokkaysta = 1  ; uusi hyökkäys alkaa vasta, kun edellisestä on jäljellä enintään näin monta
 ; Samassa huoneessa taisteleva Bomb Torizo. Siihen tehoaa kaikki, myös lataamaton säde.
-!V2_GT_BombKunto    = 2000      ; omassa huoneessaan tavallisena 800 ja vaikeutettuna 2400
+!V2_GT_BombKunto    = 6000      ; käyttäjän päätös 27.12.2026. Omassa huoneessaan tavallisena 800 ja vaikeutettuna 2400
 !V2_GT_BombPalloVahinko = 60    ; omassa huoneessaan 8, 10 ja 10. Kosketus on sama kuin Golden Torizolla
 !V2_GT_BombKaariVahinko = 80
 !V2_GT_BombSivallusVahinko = 60
