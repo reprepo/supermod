@@ -1,10 +1,10 @@
 # Super Metroid: boss rush
 
-Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, samalla energialla alusta loppuun ja kelloa vastaan.
+Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, ilman tallennuksia ja kelloa vastaan.
 Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta.
 
-**Tila:** boss rush on pelattavissa alusta loppuun, mutta vaikeustasoa vielä hiotaan. Kun se on valmis, patch tulee tämän repon
-Releases-sivulle. Sitä ennen modin voi rakentaa itse, ohje on [alempana](#rakentaminen-itse).
+**[Lataa uusin patch](https://github.com/reprepo/supermod/releases/latest)** ja ota se käyttöön [ohjeen](#patchin-käyttöönotto) mukaan.
+Modin voi myös [rakentaa itse](#rakentaminen-itse).
 
 Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eikä sitä voi pyytää täältä.
 
@@ -15,9 +15,9 @@ Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eik�
 - **Kyvyt ja aseet kertyvät matkalla.** Ennen jokaista pomoa Samuksella on ne kyvyt ja aseet, jotka hänellä siinä vaiheessa peliä
   yleensä olisi: superohjukset tulevat ennen Kraidia ja power bombit ennen Crocomirea. Uudet kerrotaan ennen taistelua.
 - **Kaikkia kykyjä ei saa ilmaiseksi.** Osa arvotaan joka kierroksella puuttumaan. Pomojen 2, 4, 6 ja 8 jälkeen saat valita yhden
-  kolmesta: energiaa (750), ammuksia (50 ohjusta ja 25 superohjusta, ennen Kraidia 100 ohjusta) tai puuttuvan kyvyn. Jokaisen
-  pomon voi voittaa ilman niitä.
-- **Energia ja ammukset eivät täyty pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
+  kolmesta: energian täyteen (varatankkeja lukuun ottamatta), ammuksia (100 ohjusta ja superohjukset täyteen, ennen Kraidia
+  vain ohjukset) tai puuttuvan kyvyn. Jokaisen pomon voi voittaa ilman puuttuvia kykyjä.
+- **Energia ja ammukset eivät täyty itsestään pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
   kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä taistelun aikana putoaa esimerkiksi ammutuista
   liekeistä, ja hallin valinnasta. Kuollut pomo ei pudota mitään.
 - **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
@@ -38,10 +38,11 @@ Modi jaetaan BPS-patchina. Se sisältää vain muutokset, ja ohjelma tekee niist
    | CRC32 | `D63ED5F8` |
    | SHA-1 | `da957f0d63d14cb441d215462904c4fa8519c613` |
 
-2. Hanki BPS-patcheja tukeva ohjelma, esimerkiksi [Flips](https://github.com/Alcaro/Flips).
-3. Valitse Flipsissä *Apply Patch*, sitten `supermod.bps` ja lopuksi oma ROMisi. Komentoriviltä sama on
+2. Lataa `supermod.bps` [Releases-sivulta](https://github.com/reprepo/supermod/releases/latest).
+3. Hanki BPS-patcheja tukeva ohjelma, esimerkiksi [Flips](https://github.com/Alcaro/Flips).
+4. Valitse Flipsissä *Apply Patch*, sitten `supermod.bps` ja lopuksi oma ROMisi. Komentoriviltä sama on
    `flips --apply supermod.bps oma.sfc supermod.sfc`.
-4. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
+5. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
 
 Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on väärä tai tiedostossa on lisäotsikko.
 

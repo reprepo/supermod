@@ -307,6 +307,23 @@ class VaikeaKierros(unittest.TestCase):
             arvotut.add(puuttuu)
         self.assertEqual(arvotut, {HI_JUMP, SPAZER})
 
+    def test_taydennysten_maara_jokaisessa_hallissa(self):
+        ovella = Ovella()
+        for pomo in VALINNAT_HARD:
+            alussa = {"Energy": 100, "Missiles": 20}
+            ammukset = {"Missiles": 120}                       # superohjuksia ei vielä ole, tai ne ovat jo täynnä
+            if pomo > 2:
+                alussa["SuperMissiles"] = 0
+                ammukset = {"Missiles": 70, "SuperMissiles": 25}
+            for mita, muutos in ((ENERGIA, {"Energy": 850}), (AMMUKSET, ammukset)):
+                with self.subTest(pomo=pomo, mita=mita):
+                    peli = self.halliin(ovella, pomo)
+                    for nimi, arvo in alussa.items():
+                        peli.kirjoita(nimi, arvo)
+                    odotettu = tila(peli) | muutos
+                    valitse(peli, mita)
+                    self.assertEqual(tila(peli), odotettu)
+
     def test_kahden_jalustan_hallista_paasee_eteenpain(self):
         peli = self.halliin(Ovella(), 9)
         self.assertEqual(peli.lue("BR_ValintaKyky"), 0)
@@ -336,9 +353,11 @@ class Valinta(unittest.TestCase):
     def test_taydennykset(self):
         ovella = Ovella()
         for mita, ennen, jalkeen in (
-                (ENERGIA, {"Energy": 100}, {"Energy": 850}), (ENERGIA, {"Energy": 749}, {"Energy": 1499}),
+                (ENERGIA, {"Energy": 1}, {"Energy": 1499}), (ENERGIA, {"Energy": 1499}, {"Energy": 1499}),
                 (ENERGIA, {"Energy": 1400}, {"Energy": 1499}),
-                (AMMUKSET, {"Missiles": 101, "SuperMissiles": 22}, {"Missiles": 151, "SuperMissiles": 47}),
+                (AMMUKSET, {"Missiles": 101, "SuperMissiles": 22}, {"Missiles": 201, "SuperMissiles": 50}),
+                (AMMUKSET, {"Missiles": 0, "SuperMissiles": 0}, {"Missiles": 100, "SuperMissiles": 50}),
+                (AMMUKSET, {"Missiles": 230, "SuperMissiles": 50}, {"Missiles": 230, "SuperMissiles": 50}),
                 (AMMUKSET, {"Missiles": 200, "SuperMissiles": 40}, {"Missiles": 230, "SuperMissiles": 50})):
             with self.subTest(mita=mita, ennen=ennen):
                 peli = ovella.halliin(4, (VARIA,))
@@ -353,9 +372,21 @@ class Valinta(unittest.TestCase):
                 peli.aja(3)
                 self.assertEqual(tila(peli), odotettu)
 
-    def test_ensimmainen_halli_antaa_enemman_ohjuksia(self):
+    def test_vajaita_maksimeja_ei_yliteta(self):
         ovella = Ovella()
-        for pomo, ohjuksia, superohjuksia in ((2, 100, 0), (4, 50, 25), (6, 50, 25), (8, 50, 25)):
+        for mita, muutos in ((ENERGIA, {"Energy": 299}), (AMMUKSET, {"Missiles": 60, "SuperMissiles": 20})):
+            with self.subTest(mita=mita):
+                peli = ovella.halliin(4)
+                for nimi, arvo in {"MaxEnergy": 299, "Energy": 50, "ReserveEnergy": 0, "MaxMissiles": 60, "Missiles": 10,
+                                   "MaxSuperMissiles": 20, "SuperMissiles": 5}.items():
+                    peli.kirjoita(nimi, arvo)
+                odotettu = tila(peli) | muutos
+                valitse(peli, mita)
+                self.assertEqual(tila(peli), odotettu, "tyhjä varatankki jää tyhjäksi")
+
+    def test_ammusten_maara_jokaisessa_hallissa(self):
+        ovella = Ovella()
+        for pomo, ohjuksia, superohjuksia in ((2, 100, 0), (4, 100, 40), (6, 100, 40), (8, 100, 40)):
             for ennen in (20, 200):
                 with self.subTest(pomo=pomo, ennen=ennen):
                     peli = ovella.halliin(pomo)
@@ -425,9 +456,9 @@ class Valinta(unittest.TestCase):
                 peli.aja(13)
                 self.assertEqual((peli.lue("BR_Valinta"), peli.lue("BR_Valittu")), (2, mita))
                 if mita == ENERGIA:
-                    odotettu["Energy"] = 1250
+                    odotettu["Energy"] = 1499
                 elif mita == AMMUKSET:
-                    odotettu |= {"Missiles": 151, "SuperMissiles": 47}
+                    odotettu |= {"Missiles": 201, "SuperMissiles": 50}
                 else:
                     peli.aja(60)
                     peli.paina("a")

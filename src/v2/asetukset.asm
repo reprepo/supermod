@@ -233,7 +233,7 @@
 !V2_DR_Nousu        = 8         ; pikseliä ruudussa
 !V2_DR_RoiskeNopeus = 2         ; tömähdys roiskauttaa neljä limaa
 
-!V2_DR_AmmuksiaEnintaan = 6     ; tykit, lima ja sade yhteensä. Tätä useammasta peli hidastuu
+!V2_DR_AmmuksiaEnintaan = 6     ; limaa ja sadetta ei tule lisää, kun ammuksia on näin monta. Useammasta peli hidastuu
 !V2_DR_LattiaLimoja = 3         ; enintään lattialla
 !V2_DR_LimanAika    = 480
 

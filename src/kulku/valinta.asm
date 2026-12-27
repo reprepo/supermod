@@ -2,11 +2,11 @@
 ; kolme jalustaa: energiaa, ammuksia tai yksi puuttuva kyky. Täydennyksen ottaja jää ilman kykyä, ja se voi tulla tarjolle
 ; myöhemmin uudestaan. Kaikki arvottavat pomot ja uloskäynnit onnistuvat ilman näitä kykyjä.
 
-!Valinta_Energiaa      = 750
-!Valinta_Ohjuksia      = 50
+!Valinta_Energiaa      = 1500    ; täyttää tavalliset tankit aina: maksimi on 1499. Varatankit eivät täyty
+!Valinta_Ohjuksia      = 100
 !Valinta_OhjuksiaAlussa = 100    ; ensimmäinen halli, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
 !Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa. HARDissa valinta on jo hallissa 1, ja siihen pätee sama
-!Valinta_Superohjuksia = 25
+!Valinta_Superohjuksia = 50      ; sama kuin maksimi
 
 org BR_PomokorjauksetLoppu
 
@@ -318,6 +318,11 @@ BR_Valitse:
     RTL
 
 
+; HARDissa halleja on enemmän, joten niillä on omat määränsä. Ensimmäinen halli on sama kuin NORMALissa.
+!Valinta_HardEnergiaa      = 750
+!Valinta_HardOhjuksia      = 50
+!Valinta_HardSuperohjuksia = 25
+
 ; Joka ruudulla boss rushissa.
 BR_TeeValinta:
     LDA.L BR_Valinta
@@ -358,9 +363,13 @@ BR_TeeValinta:
     RTL
 
   .energia:
-    LDA.W Energy
+    LDX.W #!Valinta_Energiaa
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #!Valinta_HardEnergiaa
++   TXA
     CLC
-    ADC.W #!Valinta_Energiaa
+    ADC.W Energy
     CMP.W MaxEnergy
     BCC +
     LDA.W MaxEnergy
@@ -369,7 +378,12 @@ BR_TeeValinta:
 
   .ammukset:
     LDX.W #!Valinta_Ohjuksia
-    LDA.L BR_Pomo
+    LDY.W #!Valinta_Superohjuksia
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #!Valinta_HardOhjuksia
+    LDY.W #!Valinta_HardSuperohjuksia
++   LDA.L BR_Pomo
     CMP.W #!Valinta_EkaHalli+1
     BCS +
     LDX.W #!Valinta_OhjuksiaAlussa
@@ -380,9 +394,9 @@ BR_TeeValinta:
     BCC +
     LDA.W MaxMissiles
 +   STA.W Missiles
-    LDA.W SuperMissiles
+    TYA
     CLC
-    ADC.W #!Valinta_Superohjuksia
+    ADC.W SuperMissiles
     CMP.W MaxSuperMissiles
     BCC +
     LDA.W MaxSuperMissiles

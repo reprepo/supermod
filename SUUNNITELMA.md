@@ -1,8 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Se julkaistaan, kun grafiikkaviat on
-varmistettu korjatuiksi, koko kierroksen varat on mitattu ja kaikki testit menevät läpi. V2:n vaikeutetut versiot tehdään kaikista
-kymmenestä pomosta omassa haarassaan.
+Päivitetty 27.12.2026. Tila: V1 (1.0) on julkaistu GitHub Releases -sivulla. V2:n vaikeutetut versiot tehdään kaikista kymmenestä
+pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -13,16 +12,16 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
   Kraidin jälkeen.
 - Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain taistelun
   aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja hallin valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
-- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
-  tai yhden puuttuvan kyvyn. Ensimmäisessä hallissa ammuksia saa 100 ohjusta, koska superohjukset tulevat Kraidiin joka
-  tapauksessa täytenä. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
+- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 1500 energiaa, 100 ohjusta ja 50
+  superohjusta tai yhden puuttuvan kyvyn. Energia ja superohjukset tulevat siis aina täyteen, mutta varatankit eivät täyty.
+  Ensimmäisessä hallissa ammuksista saa vain ohjukset, koska superohjukset tulevat Kraidiin joka tapauksessa täytenä.
+  Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
 - Alkuperäisen kaltainen teema, vähän kauhua. Mukana uusia huoneita.
 - Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla.
-- BPS-patch jaetaan GitHub Releases -sivulla, kun grafiikkaviat on varmistettu korjatuiksi, koko kierroksen varat on mitattu ja
-  kaikki testit menevät läpi (käyttäjän lupa 27.12.2026). Esiversiota ei tehdä. README:n latauslinkki lisätään julkaisun yhteydessä.
+- BPS-patch jaetaan GitHub Releases -sivulla. Esiversioita ei tehdä.
 - Repoon ei tule lisenssiä.
 
 ## V1: kierroksen kulku
@@ -162,7 +161,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 - **Lista:** A tai Start aloittaa taistelun tai vaihtaa kytkimen. Vasen ja oikea vaihtavat palstaa tai kytkintä. B poistuu.
 - **Varusteet** ovat kuten kierroksella siinä kohdassa, energia ja ammukset täynnä. Mikään kyky ei puutu.
 - **Paluu listaan:** voitosta noin 2,5 sekunnin päästä, kuolemasta Game Overin sijaan ja tauolta painamalla Select. Kohdistin on
-  samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus.
+  samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus. Kuolemasta uuteen taisteluun menee noin viisi
+  sekuntia: kuoleman animaatio ohitetaan, lista on taistelun jälkeen hiljaa eikä saman pomon musiikkia ladata uudestaan.
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
 - **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa, ja vaikeutettuna
@@ -181,7 +181,7 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, hallin valinta, tasapaino | V1 on valmis ja patch julkaistu |
+| 5. Viimeistely (tehty) | Valikko, kello, tulokset, hallin valinta, tasapaino | V1 on valmis ja patch julkaistu |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 
@@ -203,7 +203,8 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
 - Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
   Mother Brain.
 - Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
-- HARD-tilassa valintahalli on jokaisen pomon jälkeen, paitsi Kraidin. Pomoja ei lievennetä.
+- HARD-tilassa valintahalli on jokaisen pomon jälkeen, paitsi Kraidin. Pomoja ei lievennetä. Täydennykset ovat pienemmät kuin
+  tavallisella kierroksella: 750 energiaa, 50 ohjusta ja 25 superohjusta.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
 Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
@@ -256,9 +257,10 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Kun
   paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
   ampumaan Draygonia, ja raivossa syöksyjä tulee kaksi peräkkäin. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
-  tulee, ja pöly varoittaa laukauksesta. Roiske jättää kummallekin tykille ammuspaikan ja limasade odottaa syöksyn ajan, jotta
-  varoitettu laukaus myös tulee. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
-  yhtä aikaa, koska useammasta peli hidastuu enemmän kuin alkuperäisessä.
+  tulee, ja pöly varoittaa laukauksesta. Varoitettu laukaus tulee aina, vaikka ammuksia olisi
+  jo paljon. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä.
+  Limaa ja pisaroita ei tule lisää, kun ammuksia on kuusi, ja limasade odottaa syöksyn ajan, koska muuten peli hidastuisi enemmän
+  kuin alkuperäisessä.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
   ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sade alkaa vain Samuksen ollessa
   alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa
@@ -281,11 +283,11 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   pomo on hetken pökerryksissä. Pomo ei syöksy, kun virta vetää, Samus on seinän vieressä tai kulma olisi loiva: niissä ei aina
   ehtisi väistää. Silloin se sylkee. Vartalo vie 13 ammuspaikkaa, joten pilvet ja kuplat piirretään suoraan spriteiksi.
 - **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 1, 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
-  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Bomb Torizon jälkeen
-  ammusvalinta antaa 100 ohjusta kuten Spore Spawnin jälkeen, koska superohjuksia ei vielä ole. Jos mikään kyky ei puutu, tarjolla
-  on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Bomb Torizon
-  jälkeen näin on aina, koska mitään ei vielä puutu. Ridleyn jälkeen valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja
-  pimenevänä.
+  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat ja arvonta ovat samat. Täydennykset ovat pienemmät
+  kuin NORMALissa: 750 energiaa tai 50 ohjusta ja 25 superohjusta (kahdessa ensimmäisessä hallissa 100 ohjusta). Jos mikään kyky
+  ei puutu, tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset.
+  Bomb Torizon jälkeen näin on aina, koska mitään ei vielä puutu. Ridleyn jälkeen valinta on hallissa, ja viimeinen käytävä pysyy
+  tyhjänä ja pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
   alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
   kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva

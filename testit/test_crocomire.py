@@ -28,6 +28,15 @@ def crocomire_ilman_hyppykykyja(peli):
     laskeudu(peli)
 
 
+def voitettu_crocomire(pois=0):
+    """Samus länsialtaan oikealla puolella pomon voiton jälkeen. pois = puuttuvat kyvyt."""
+    peli = Peli()
+    peli.alkuun(crocomire_ilman_hyppykykyja)
+    _, esineet, sateet = POMOT[CROCOMIRE]
+    aseta_kyvyt(peli, esineet & ~pois, sateet)
+    return peli
+
+
 def laskeudu(peli):
     peli.aja_kunnes(lambda: not any(peli.lue(nimi) for nimi in ("SamusYSpeed", "SamusYSubSpeed", "SamusYDirection")), 200)
     peli.aja(3)
@@ -48,8 +57,7 @@ def hyppaa(peli, suunta, kavely=0, ylos=12, pito=45):
 
 class Altaat(unittest.TestCase):
     def test_jokaisesta_altaasta_paasee_hyppaamalla(self):
-        peli = Peli()
-        peli.alkuun(crocomire_ilman_hyppykykyja)
+        peli = voitettu_crocomire(HI_JUMP | SPEED_BOOSTER)
         alku = peli.tallenna()
         for nimi, (x, suunta) in RAOT.items():
             with self.subTest(nimi):
@@ -66,8 +74,7 @@ class Altaat(unittest.TestCase):
                 self.assertTrue(perilla(), (peli.lue("SamusXPosition"), peli.lue("SamusYPosition")))
 
     def test_vasemmalle_ovelle_paasee_koskematta_happoon(self):
-        peli = Peli()
-        peli.alkuun(crocomire_ilman_hyppykykyja)
+        peli = voitettu_crocomire(HI_JUMP | SPEED_BOOSTER)
         energia = peli.lue("Energy")
         for hyppy in ((20, 10, 25), (20, 1, 40), (0, 1, 12)):       # pylväältä pylväälle
             hyppaa(peli, "vasen", *hyppy)
@@ -86,6 +93,13 @@ class Altaat(unittest.TestCase):
         self.assertNotEqual(peli.lue("GameState"), 8, peli.tilanne())
         peli.aja_pelitilaan(8)
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+
+    def kulje_pomon_luo(self, peli, numero):
+        """Hallista annetun pomon huoneeseen, kuin kierros olisi edennyt siihen asti."""
+        peli.kirjoita("BR_Pomo", numero)
+        aseta_kyvyt(peli, *POMOT[numero][1:])
+        while peli.lue("RoomPointer") != pomon_huone(peli, numero):
+            self.assertTrue(kulje(peli, "oikea", 2500), peli.tilanne())
 
     def seinahypylla_luukusta(self, peli, alku_x, pito, viive):
         """Pyörivä hyppy luukun aukon vasempaan seinään ja seinähyppy siitä oveen. Palauttaa, monennessako kohdassa ruutua kamera oli."""
@@ -117,9 +131,7 @@ class Altaat(unittest.TestCase):
         """Pelaajan löytämä reitti: luukkuun pääsee seinähypyllä myös ilman Hi-Jumpia, ja kamera jää silloin kesken ruudun."""
         for pois, hyppy in ((HI_JUMP, HYPPY_ILMAN_HI_JUMPIA), (0, HYPPY)):
             with self.subTest(puuttuu=pois):
-                peli = Peli()
-                peli.alkuun(crocomire_ilman_hyppykykyja)
-                aseta_kyvyt(peli, POMOT[CROCOMIRE][1] & ~pois, POMOT[CROCOMIRE][2])
+                peli = voitettu_crocomire(pois)
                 self.assertNotEqual(self.seinahypylla_luukusta(peli, *hyppy), 0, "kamera oli kesken ruudun")
                 peli.aja(20)
                 self.assertEqual([peli.lue(n) & 0xFF for n in ("BG1XOffset", "BG1YOffset", "BG2XOffset", "BG2YOffset")], [0] * 4)
@@ -128,9 +140,7 @@ class Altaat(unittest.TestCase):
 
     def test_seinahypyn_jalkeen_ovi_ja_tykki_aukeavat_paikallaan(self):
         """Vinouden takia avoin ovi ja Draygonin rikottu tykki piirtyivät keskelle huonetta ja näyttivät omalla paikallaan ehjiltä."""
-        peli = Peli()
-        peli.alkuun(crocomire_ilman_hyppykykyja)
-        aseta_kyvyt(peli, *POMOT[CROCOMIRE][1:])
+        peli = voitettu_crocomire()
         self.seinahypylla_luukusta(peli, *HYPPY)
         valitse(peli, ENERGIA)
         halli = peli.tallenna()
@@ -155,9 +165,7 @@ class Altaat(unittest.TestCase):
         self.assertTrue(all(muutokset.values()), muutokset)
 
     def draygonin_tykki_aukeaa_paikallaan(self, peli):
-        peli.kirjoita("BR_Pomo", DRAYGON)
-        aseta_kyvyt(peli, *POMOT[DRAYGON][1:])
-        self.assertTrue(kulje(peli, "oikea", 2500))
+        self.kulje_pomon_luo(peli, DRAYGON)
         siirra(peli, 0x68, 0x12F)
         peli.aja(3, "vasen")
         peli.kirjoita("SelectedHUDItem", 2)
@@ -183,14 +191,10 @@ class Altaat(unittest.TestCase):
 
     def test_seinahypyn_jalkeen_mother_brainin_lasi_poistuu(self):
         """Vinouden takia lasi särkyi väärältä puolelta ja jäi kuvaan toisen vaiheen ajaksi, ja oikeassa reunassa näkyi oviaukko."""
-        peli = Peli()
-        peli.alkuun(crocomire_ilman_hyppykykyja)
+        peli = voitettu_crocomire(HI_JUMP | SPEED_BOOSTER)
         self.seinahypylla_luukusta(peli, *HYPPY_ILMAN_HI_JUMPIA)
         valitse(peli, ENERGIA)
-        peli.kirjoita("BR_Pomo", MOTHER_BRAIN)
-        aseta_kyvyt(peli, *POMOT[MOTHER_BRAIN][1:])
-        while peli.lue("RoomPointer") != pomon_huone(peli, MOTHER_BRAIN):
-            self.assertTrue(kulje(peli, "oikea", 2500), peli.tilanne())
+        self.kulje_pomon_luo(peli, MOTHER_BRAIN)
         peli.aja(40)
         self.assertEqual(vaarat_laatat(peli), 0, "saapuessa")
         siirra(peli, 0xD0, 0x78, askel=8)
@@ -218,9 +222,7 @@ class Altaat(unittest.TestCase):
 
     def test_kattoluukun_jalkeen_huoneet_piirtyvat_oikein(self):
         """Luukku on ainoa ovi, josta poistutaan kamera sivusuunnassa kesken ruudun. Vinous siirtyisi kaikkiin seuraaviin huoneisiin."""
-        peli = Peli()
-        peli.alkuun(crocomire_ilman_hyppykykyja)
-        aseta_kyvyt(peli, *POMOT[CROCOMIRE][1:])
+        peli = voitettu_crocomire()
         self.kattoluukusta(peli)
         self.assertEqual(taustan_vinous(peli), [0, 0])
         valitse(peli, ENERGIA)                                  # hallin ovi aukeaa
@@ -228,10 +230,7 @@ class Altaat(unittest.TestCase):
         for numero in range(CROCOMIRE + 1, len(POMOT)):
             with self.subTest(pomo=POMOT[numero][0]):
                 peli.lataa(halli)
-                peli.kirjoita("BR_Pomo", numero)
-                aseta_kyvyt(peli, *POMOT[numero][1:])
-                while peli.lue("RoomPointer") != pomon_huone(peli, numero):
-                    self.assertTrue(kulje(peli, "oikea", 2500), peli.tilanne())
+                self.kulje_pomon_luo(peli, numero)
                 peli.aja(40)
                 self.assertEqual(vaarat_laatat(peli), 0, "saapuessa")
                 for ruutu in range(60):                         # ammuttu ovi piirtyy uudestaan
