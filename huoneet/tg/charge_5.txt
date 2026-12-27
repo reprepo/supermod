@@ -1,0 +1,84 @@
+# Charge-hyökkäykset, hyvin vaikea: Ice kulkee Samuksen mukana, kun kuilua noustaan wall jumpeilla.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+ovi oikea 4 0
+alku 2 28
+lahto 4
+maali 14 4 14 7
+plm TG_PLM_Este 14 4 0
+plm TG_PLM_Taulu 11 21 1
+plm TG_PLM_Taulu 11 16 2
+plm TG_PLM_Taulu 11 11 4
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBVW...lLB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BCCCCCCCVW...VWB
+B............VWB
+B............VWB
+B............VWB
+B............VWB
+B............VWB
+B............VWB
+B............VWB
+BFFFLFFFFF^^^FFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 24 viiva
+0 18 taso5

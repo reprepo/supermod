@@ -412,9 +412,9 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 | 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä piikkien yllä | Yhden seinän nousu ja mockball ylhäällä |
 | 2 | Vino bomb jump | Kapean raon yli | Leveän raon yli | Laavan yli tasanteelle | Vino bomb jump, bomb jump ylös ja wall jump |
 | 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Piikkien yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
-| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti ahtaasta paikasta | Portti auki ja mockball läpi |
+| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti piikkien takana | Sininen portti ja heti perään vihreä piikkien takana |
 | 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
-| 3 | Crystal Flash | Huone antaa oikean tilanteen | Ammukset säästettävä itse | Laavan reunalla | Bomb jump tasanteelle ja siellä Crystal Flash |
+| 3 | Crystal Flash | Huone antaa oikean tilanteen | Lohkoihin kuluu ammuksia, ja loput on säästettävä | Piikeistä yksi osuma, ja täysi energia vie seuraavien yli | Lohkot, osuma piikeistä ja Crystal Flash kapealla pylväällä |
 | 3 | Charge-hyökkäykset | Yksi ase, yksi kohde | Kaikki neljä asetta | Kohteet piikkien takana | Hyökkäys kesken wall jump -nousun |
 
 ### Tekninen toteutus
@@ -430,8 +430,15 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Wall jumpin palkki:** peli hyväksyy hypyn, kun Samus on ensin pyörinyt seinän vieressä poispäin ohjaten ja seinään on alle 8 pikseliä
   (`WallJump_Check`). Palkki lasketaan tästä ikkunasta.
 - **Crystal Flash ja charge-hyökkäykset** eivät ole ajoituksesta kiinni. Palkin sijaan kerrotaan, mikä ehto puuttui. Crystal Flash: tasan L, R,
-  alas ja ampumisnappi pohjassa, energiaa enintään 50, varatankit tyhjät ja vähintään 10 jokaista ammusta. Charge-hyökkäys: power bombit
-  valittuina ja Chargen lisäksi vain yksi ase.
+  alas ja ampumisnappi pohjassa sillä ruudulla, jolla räjähdys loppuu, energiaa enintään 50, varatankit tyhjät, 10 ohjusta, 10
+  superohjusta ja 11 power bombia ennen laskemista. Samuksen on oltava täsmälleen räjähdyksen kohdalla. Charge-hyökkäys: power bombit
+  valittuina, Chargen lisäksi vain yksi ase ja nappi pohjassa 120 ruutua. Hyökkäysten ammukset kulkevat lohkojen läpi, joten taulut
+  vertaavat itse niiden paikkaan.
+- **Gate glitch** (mitattu pelissä): sininen portti aukeaa säteellä noin 3–4 ruudun ajan juuri ennen kosketusta. Vihreä aukeaa vain
+  yhdellä ruudulla, ja Samuksen on osuttava porttiin vauhdilla: pieni hyppy 2–5 pikselin päästä onnistuu aina, juosten vain noin joka
+  kolmas. Vihreä vaatii, että nappi on portin vasemmalla puolella.
+- **X-Ray climb** (mitattu pelissä): käännöksen ikkuna on viisi ruutua, kaksi ennen X-Rayn irrotusta ja kaksi sen jälkeen. Neljä askelta
+  nostaa yhden laatan. Huoneessa on oma ovi, joka sulkeutuu Samuksen päälle, ja seinästä pääsee aina pois kävelemällä.
 - **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
 - **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset vievät noin 150 tavua, ja niillä on oma
   tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei kosketa. Rikkinäinen lohko nollataan.
@@ -450,8 +457,7 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Riskit
 
-- **X-Ray climb** alkaa siitä, että Samus jää sulkeutuvan oven sisään. Modi estää sen nyt tarkoituksella, joten huone tarvitsee oman
-  ovijärjestelyn. Tämä kokeillaan ennen kuin muita erän 3 huoneita tehdään.
+- **Vihreä portti** vaatii yhden ruudun tarkkuutta jo tasolla 3. Jos se on liian vaikea, tasot 2–4 voi tehdä sinisellä portilla.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 

@@ -1,0 +1,567 @@
+# Tehty: testit/mallitekija.py
+2 select
+21 oikea
+22 oikea a
+41 oikea
+32
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+29 oikea

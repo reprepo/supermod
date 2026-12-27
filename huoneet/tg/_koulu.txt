@@ -32,6 +32,9 @@
 331 1CB 6 edessa
 332 191 6 edessa
 333 1C1 6 edessa
+# Samuksen takana: seinä, jonka sisällä hän on, ja sama maalina
+334 1A2 6 takana
+335 191 4 takana
 
 [merkit]
 . FF
@@ -47,6 +50,11 @@ V 330 kiintea
 W 330h kiintea
 K 331 kiintea
 = 332 kiintea
+# X-Ray climbin seinä: Samus näkyy sen edessä. x = sulkeutuvan oven aukko (src/tg/plmt.asm), j = maali seinän sisällä
+u 334 kiintea
+U 334h kiintea
+j 335 kiintea
+x FF rinne 01
 # Lähtöviivan ja maalin jadelattia
 L 314 kiintea
 l 316 kiintea
@@ -60,6 +68,9 @@ v 56v piikki
 # Lohkot: speed (palautuva) ja mureneva (palautuva)
 s B6 murtuva 0E
 m BC murtuva 00
+# Superohjus- ja power bomb -lohko, eivät palaudu
+S 9F ammuttava 0B
+O 57 ammuttava 09
 # Tausta
 , 80
 b 310

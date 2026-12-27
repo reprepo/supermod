@@ -1,0 +1,59 @@
+# Charge-hyökkäykset, normaali: neljä sädettä, ja jokaiselle on löydettävä paikka.
+merkisto _koulu.txt
+koko 1 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 14 8 14 11
+plm TG_PLM_Este 12 8 0
+plm TG_PLM_Taulu 7 10 1
+plm TG_PLM_Taulu 11 10 2
+plm TG_PLM_Taulu 2 6 4
+plm TG_PLM_Taulu 10 6 8
+plm TG_PLM_Taulu 5 5 16
+plm TG_PLM_Taulu 11 5 32
+plm TG_PLM_Taulu 8 3 64
+plm TG_PLM_Taulu 1 10 128
+plm TG_PLM_Taulu 13 10 256
+plm TG_PLM_Taulu 7 5 512
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B...........VBBB
+B...........VBBB
+B...........VBBB
+B...........VBBB
+B...........VCCB
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFFFFFLlB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 4 taso3

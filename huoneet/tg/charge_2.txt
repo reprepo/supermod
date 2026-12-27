@@ -1,0 +1,51 @@
+# Charge-hyökkäykset, helppo: Wave kahden taulun välistä.
+merkisto _koulu.txt
+koko 1 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 13 8 14 11
+plm TG_PLM_Este 11 8 0
+plm TG_PLM_Taulu 3 7 1
+plm TG_PLM_Taulu 9 7 2
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..........VBBBB
+B..........VBBBB
+B..........VBBBB
+B..........VBBBB
+B..........VCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFFFFFLlB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 4 taso2
