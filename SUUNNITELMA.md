@@ -233,7 +233,7 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Draygon ja Golden Torizo ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
+Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Draygon, Golden Torizo ja Ridley ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
 vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
@@ -252,8 +252,9 @@ vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
-- **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Vasen ylätykki
-  pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
+- **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Kun
+  paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
+  tulee. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
   yhtä aikaa, koska useammasta peli hidastuu enemmän kuin alkuperäisessä.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateessa
   katonrajaan syttyy kuusi liekkiä yhdeksään sarakkeeseen, ja kolmen sarakkeen aukko vaihtuu joka aallossa. Häntäloikka vie huoneen päästä

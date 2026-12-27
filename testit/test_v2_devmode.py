@@ -2,10 +2,11 @@
 import unittest
 
 from kierros import DRAYGON, GOLDEN_TORIZO, KRAID, POMOT, SPORE_SPAWN, siirra
-from test_devmode import BOMB_TORIZO, BOTWOON, KUOLEMATON, PHANTOON, RAIVO, RAIVORAJAT, VAIKEUS, pomolista, taisteluun
+from test_devmode import BOMB_TORIZO, BOTWOON, KUOLEMATON, PHANTOON, RAIVO, RAIVORAJAT, RIDLEY, VAIKEUS, pomolista, taisteluun
 from test_v2_golden_torizo import alakertaan
 
-RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 700, KRAID: 1200, PHANTOON: 1400, DRAYGON: 2600, GOLDEN_TORIZO: 8000}  # asetukset.asm
+RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 700, KRAID: 1200, PHANTOON: 1400, DRAYGON: 2600, GOLDEN_TORIZO: 8000,
+              RIDLEY: 9000}  # asetukset.asm
 
 
 class Vaikeat(unittest.TestCase):
@@ -39,6 +40,9 @@ class Vaikeat(unittest.TestCase):
 
     def test_golden_torizo(self):
         self.raivo_alkaa(GOLDEN_TORIZO)
+
+    def test_ridley(self):
+        self.raivo_alkaa(RIDLEY)
 
     def test_ilman_raivoa_taistelu_alkaa_taydella_kunnolla(self):
         peli = pomolista()
