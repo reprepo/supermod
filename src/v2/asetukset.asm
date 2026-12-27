@@ -181,7 +181,7 @@
 
 ; --- Golden Torizo ---
 ; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
-!V2_GT_Vahinko      = 5         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
+!V2_GT_Vahinko      = 8         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
 !V2_GT_Kunto        = 16000
 !V2_GT_RaivoRaja    = 8000
 !V2_GT_Valo         = 10
