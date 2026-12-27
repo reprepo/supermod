@@ -362,7 +362,9 @@ TG_KutsuTekniikkaa:
   .paluu:
     RTS
 
-; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen.
+; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen. Viiva on vain alun korkeudella: sama sarake voi olla myös
+; kuilun yläpäässä tai paluukäytävässä.
+!TG_ViivanKorkeus = 128         ; pikseliä alkupaikasta ylös ja alas
 TG_Lahtoviiva:
     LDA.L TG_HuoneTiedot
     TAX
@@ -372,6 +374,14 @@ TG_Lahtoviiva:
     LDA.W SamusXPosition
     CMP.L $B80000+!TGT_Lahto,X
     BCC .paluu
+    LDA.W SamusYPosition
+    SEC
+    SBC.L $B80000+!TGT_AlkuY,X
+    BPL +
+    EOR.W #$FFFF
+    INC
++   CMP.W #!TG_ViivanKorkeus
+    BCS .paluu
     LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa

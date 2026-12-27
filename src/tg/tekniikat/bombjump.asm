@@ -29,8 +29,8 @@ BJ_Maassa    = !TG_TekniikanMuisti+42    ; ruutuja laskeutumisesta
 TG_bombjump:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, BJ_Ruutu, 0)
     dw .o1, .o2, .o2, .o2, .o5
-  .o1: db "AS A BALL LAY A BOMB ",!N_Ammu,!N_Rivi,"AND ONE MORE AS IT BLOWS",!N_Rivi,"THEN ONE AFTER EACH TOP",0
-  .o2: db "LAY A BOMB ",!N_Ammu,!N_Rivi,"AND ONE MORE AS IT BLOWS",!N_Rivi,"THEN ONE AFTER EACH TOP",0
+  .o1: db "AS A BALL LAY A BOMB ",!N_Ammu,!N_Rivi,"AND ONE MORE AS IT BLOWS",!N_Rivi,"THEN ONE AFTER EACH PEAK",0
+  .o2: db "LAY A BOMB ",!N_Ammu,!N_Rivi,"AND ONE MORE AS IT BLOWS",!N_Rivi,"THEN ONE AFTER EACH PEAK",0
   .o5: db "MOCKBALL IN. BOMB JUMP UP",!N_Rivi,"AND WALL JUMP OUT",0
 BJ_PysyPaalla: db "STAY ABOVE THE BOMB",0
 
@@ -126,7 +126,7 @@ BJ_Rajahti:
     INC
 +   CMP.L BJ_Sade
     BCC .korkeus
-    CMP.W #$0040                                ; kaukaa: Samus vieri tahallaan pois
+    CMP.W #$001C                                ; kauempaa: Samus siirtyi tahallaan, esimerkiksi hyllylle
     BCS +
     LDA.L TG_Putki
     BEQ +

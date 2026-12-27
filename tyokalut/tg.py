@@ -104,6 +104,8 @@ class Taso:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
         if self.maali is None and not self.nimi.endswith("_1"):
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
+        if self.maali and self.maali[1] not in kartta.ovien_rivit:
+            raise Karttavirhe(f"{polku.name}: maalin vieressä ei ole ovea. Oven ja maalin ylin rivi on sama")
         x, y = self.alku
         if not (0 <= x < leveys and 3 <= y < korkeus) or x >= self.lahto:
             raise Karttavirhe(f"{polku.name}: alku on huoneen ulkopuolella tai lähtöviivan oikealla puolella")

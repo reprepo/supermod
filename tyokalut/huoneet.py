@@ -286,6 +286,7 @@ def lue_kartta(polku):
                 if umpinainen and kerros == "kartta" and ruutu[0] >> 12 == TYYPIT["kiintea"]:
                     kartta.tausta[y + dy][x + dx] = umpinainen[0]
 
+    kartta.ovien_rivit = [rivi for _, _, rivi, _ in ovet]
     kartta.ovia = max((numero + 1 for *_, numero in ovet), default=0)
     for missa, puoli, rivi, numero in ovet:
         if not 0 <= rivi <= korkeus - 4:

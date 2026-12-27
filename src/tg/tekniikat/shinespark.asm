@@ -7,7 +7,7 @@
 !SS_Laukaisu = $0006
 
 SS_EdTyyppi  = !TG_TekniikanMuisti+0     ; SpecialSamusPaletteType edellisellä ruudulla
-SS_EdVaihe   = !TG_TekniikanMuisti+2     ; SamusBoostCounter edellisellä ruudulla
+SS_EdLiike   = !TG_TekniikanMuisti+2     ; MovementType edellisellä ruudulla
 
 TG_shinespark:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SS_Ruutu, 0)
@@ -38,20 +38,25 @@ SS_Ruutu:
     LDA.W #SS_Loppui
     JSL TG_Palaute
 
-  .vaihe:
-    LDA.L SS_EdVaihe
+  .vaihe:                                       ; kyykkyyn juoksusta, joka oli jo vauhdissa mutta ei täysi
+    LDA.L SS_EdLiike
     TAY
-    LDA.W SamusBoostCounter
+    LDA.W MovementType
     AND.W #$00FF
-    STA.L SS_EdVaihe
-    BNE .valmis                                 ; vauhti ei loppunut
-    CPY.W #$0002
-    BCC .valmis
-    CPY.W #$0004
-    BCS .valmis
-    LDA.B DP_Controller1New
+    STA.L SS_EdLiike
+    CMP.W #$000F
+    BNE .valmis
+    CPY.W #$0001
+    BNE .valmis
+    LDA.B DP_Controller1Input
     BIT.W #$0400
     BEQ .valmis
+    LDA.W SamusBoostCounter
+    AND.W #$00FF
+    CMP.W #$0002
+    BCC .valmis
+    CMP.W #$0004
+    BCS .valmis
     JSL TG_Virhe
     LDA.W #SS_Aikaisin
     JSL TG_Palaute

@@ -2,7 +2,7 @@
 merkisto _koulu.txt
 koko 1 2
 laatasto A
-ovi oikea 1 1
+ovi oikea 17 0
 alku 2 29
 lahto 4
 maali 13 17 14 20
