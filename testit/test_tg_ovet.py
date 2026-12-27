@@ -124,6 +124,21 @@ class Maaliovelta(unittest.TestCase):
                 peli.aja(3)
                 self.assertEqual(laatat(), [omat for *_, omat in tiedot.paluut])
 
+    def test_murenevat_lohkot_eivat_palaa_paluureitille(self):
+        """Lohkot särkyvät juuri ennen maalia ja palautuisivat vasta sen jälkeen. Reitin pitää silti jäädä auki."""
+        for nimi in ("mockball_4", "yksiseina_5"):
+            with self.subTest(nimi):
+                peli = tgapu.harjoitus(paluureitti.numero(nimi))
+                paluut, leveys = taso(peli.lue("TG_Huone")).paluut, taso(peli.lue("TG_Huone")).kartta.laattoja[0]
+                peli.kirjoita("TG_MalliPyynto", 1)
+                peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 600)
+                peli.aja_kunnes(lambda: peli.lue("TG_Maalissa"), 6000)
+                peli.kirjoita("TG_Malli", 0)                    # Samus jää maaliin eikä huone ala alusta
+                peli.aja(200)
+                for x, y, uudet, _ in paluut:
+                    self.assertEqual(tuple(peli.lue(peli.osoite("LevelData") + 2 * (y * leveys + x + k)) for k in range(len(uudet))),
+                                     uudet, (x, y))
+
 
 class ValmisVauhti(unittest.TestCase):
     """Vauhtia tai latausta ei voi hakea ennen lähtöviivaa eikä viedä ovesta seuraavaan huoneeseen."""
