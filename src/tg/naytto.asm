@@ -390,7 +390,16 @@ TG_PiirraTeksti:
     BCC .suunta
     PHX
     TAX
+    CMP.W #'9'+1                                ; numeroilla on oma väritys
+    BCS +
+    CMP.W #'0'
+    BCC +
     LDA.L TG_Merkit-$20,X
+    PLX
+    AND.W #$00FF
+    ORA.W #$2C00
+    BRA .kirjoita
++   LDA.L TG_Merkit-$20,X
     PLX
     AND.W #$00FF
     ORA.L TG_Vari

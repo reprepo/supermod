@@ -61,7 +61,26 @@ TG_SetupASM:
     RTS
 warnpc !ROM_Kulku_8F_Loppu+1
 
+org Load_Door_Header_positive-$4B                ; $82DE17: LDX.W DoorPointer : LDA.W $0000,X
+    JSL TG_OvenHuone
+    NOP
+    NOP
+
 org !ROM_TG_B8_Alku
+
+; Lataus ottaa huoneen aloituspaikan ovesta. Harjoitushuoneissa ovi on aina TG_Ovi ja huone sen sijaan TG_Huoneen mukaan.
+TG_OvenHuone:
+    LDX.W DoorPointer
+    LDA.L TG_Tila
+    BNE +
+    LDA.W $0000,X                               ; korvatut käskyt, DB = $83
+    RTL
++   PHX
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Otsikko,X
+    PLX
+    RTL
 
 ; === Huoneeseen =============================================================
 
@@ -250,6 +269,7 @@ TG_AlustaHuone:
     STA.L TG_OhjeNakyy
     LDA.W #$0001                                ; aloituksen fanfaari lukitsisi Samuksen
     JSL Run_Samus_Command
+    JSL Clear_PaletteFXObjects                  ; ja latauksen sininen hehku jatkuisi 2 sekuntia
     LDA.W #$0003
     JSL QueueMusicDataOrTrack_8FrameDelay
     STZ.W SamusXSubPosition
