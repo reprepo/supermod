@@ -1,0 +1,48 @@
+# X-Ray climb, vapaa: matala seinä, jonka yli voi nousta. Ei maalia.
+merkisto _koulu.txt
+koko 1 1
+laatasto A
+alku 2 12
+lahto 4
+plm TG_PLM_XrayOvi 9 8 0
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B........KKKKKKB
+B........uUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+BFFFLFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 4 taso1
+12 3 chozo h

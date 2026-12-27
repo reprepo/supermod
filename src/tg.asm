@@ -7,6 +7,7 @@ incsrc "tg/naytto.asm"        ; HUDin napit, tekstit, kello ja ajoituspalkki
 incsrc "tg/ennatykset.asm"    ; tallennus
 incsrc "tg/lista.asm"         ; valikon rivi ja lista
 incsrc "tg/tyyli.asm"         ; koulun värit ja laatat
+incsrc "tg/plmt.asm"          ; ovi ja este, joita tekniikat ohjaavat
 TG_KoodiLoppu:
 warnpc !ROM_TG_B8_Loppu+1
 incsrc "tg_huoneet.asm"       ; tyokalut/tg.py: kentät, otsikot, taulukot ja tekniikoiden tiedostot
