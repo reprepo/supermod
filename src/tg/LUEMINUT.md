@@ -91,6 +91,19 @@ Jos huoneen muoto ei estä ohitusta, laita maalin eteen `TG_PLM_Este` ja sen yl�
 kun kaikki kohdat on tehty oikein, nollaa `TGP_Auki`:n Yritys-rutiinissa ja kertoo syyn, jos pelaaja tulee kiinni olevan pylvään eteen.
 Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` (`src/tg/tekniikat/crouchjump.asm`).
 
+## Lopputaso
+
+Sivun lopputaso ja suuri finaali (`LOPUT` tiedostossa `tyokalut/tg.py`) ovat listassa tekniikoita, joiden tasot ovat osia. Esimerkki:
+`loppuball`. Uusi osa on huone `huoneet/tg/loppuball_<osa>.txt`, malli ja rivi `%TG_Osa` tiedostossa `src/tg/tekniikat/loppuball.asm`.
+
+- Jokaisella osalla on omat varusteet ja yksi ohje: `%TG_Osa(esineet, säteet, ohjukset, superit, power bombit, Ruutu, Yritys, ohje)`.
+  Rivit ovat peräkkäin osien järjestyksessä. Rutiinit ovat samanlaiset kuin tekniikalla, ja 0 = ei rutiinia.
+- Osassa on aina maali ja vain ovi 0: taaksepäin ei pääse, eikä paluureittiä tarvita. Kuolema aloittaa osan alusta.
+- Kello käynnistyy osan 1 lähtöviivasta ja käy seuraavien osien läpi, myös kuoleman ja mallin aikana. Latauksia ei lasketa. Osan ennätys on
+  paras aika tason alusta sen maaliin, joten viimeisen osan ennätys on koko tason aika. Osien määrää ei muuteta julkaisun jälkeen.
+- Lukitus tulee itsestään: sivun jokaisesta tekniikasta vaaditaan taso 4 tai vaikeampi ja finaaliin muut lopputasot. Testeissä
+  `tgapu.harjoitus` pääsee osaan lukituksesta huolimatta, ja `tgapu.avaa_loppu` täyttää vaatimukset.
+
 ## Mallisuoritus ja testit
 
 `testit/mallit/<nimi>.py`:n funktio saa Nauhoitin-olion: `n.aja(ruutuja, "oikea", "a")`, `n.kunnes(ehto, napit)`, `n.x`, `n.y`,

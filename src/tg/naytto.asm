@@ -135,8 +135,11 @@ TG_NaytaOhje:
     LDA.W #TG_Tekstit_tauko                     ; paneelin alin rivi, joten se ei peitä huoneesta mitään
     LDX.W #TG_Paikka(14,3)
     JSR TG_OmaTeksti
+    JSR TG_OnkoOsa                              ; lopputason osan taulukossa on vain yksi ohje
+    LDA.W #$0000
+    BCS +
     JSR TG_TasonNumero
-    ASL
++   ASL
     CLC
     ADC.W #!TGK_Ohjeet
     TAY
@@ -265,9 +268,18 @@ TG_MaaliNaytto:
     LDX.W #TG_Paikka(12,11)
     JSR TG_OmaTeksti
     LDA.L TG_Hidastus
-    BEQ .omat
+    BEQ .osa
     LDA.W #TG_Tekstit_hidastus
     LDX.W #TG_Paikka(13,10)
+    JSR TG_OmaTeksti
+    BRA .paluu
+  .osa:
+    LDA.L TG_OmatVarusteet
+    BNE .omat
+    JSR TG_OnkoOsa
+    BCC .omat
+    LDA.W #TG_Tekstit_osa1
+    LDX.W #TG_Paikka(13,9)
     JSR TG_OmaTeksti
     BRA .paluu
   .omat:
@@ -293,7 +305,7 @@ TG_Naytto:
     PLB
     JSR TG_OnkoVapaa
     BEQ .kello                                  ; putki voi muuttua milloin vain
-    LDA.L TG_Kesken
+    JSR TG_KelloKay
     BEQ +
   .kello:
     JSR TG_PiirraKelloRivi
@@ -509,6 +521,7 @@ TG_Tekstit:
   .eiEnnatysta: db "NO RECORD",0
   .hidastus: db "SLOW MOTION",0
   .omat:     db "CUSTOM ITEMS",0
+  .osa1:     db "RUN ALL PARTS",0
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0

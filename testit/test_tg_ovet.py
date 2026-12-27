@@ -73,7 +73,7 @@ class Ovet(unittest.TestCase):
 
 def _lisaa():
     for k, nimi in enumerate(tg.TEKNIIKAT):
-        if tasoja(k):
+        if tasoja(k) and nimi not in tg.LOPUT:          # lopputasossa ei ole ovia taaksepäin: test_tg_loppu
             setattr(Ovet, f"test_{nimi}", lambda self, k=k: self.molempiin_suuntiin(k))
 
 
@@ -294,7 +294,8 @@ class SarkyneetLohkot(unittest.TestCase):
 
 
 for _k, _nimi in enumerate(tg.TEKNIIKAT):
-    setattr(Kavely, f"test_{_nimi}", lambda self, k=_k: self.kavele(k))
+    if _nimi not in tg.LOPUT:                           # lopputason maaliovelle ei tulla takaisin
+        setattr(Kavely, f"test_{_nimi}", lambda self, k=_k: self.kavele(k))
 
 
 if __name__ == "__main__":

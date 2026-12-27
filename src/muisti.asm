@@ -141,6 +141,10 @@ TG_Vesi          = $7FF04E  ; vedenpinta pikseleinä huoneen yläreunasta, 0 = h
 TG_VesiTaulut    = $7FF090  ; veden värin kaksi HDMA-taulukkoa, 16 tavua kumpikin
 TG_VesiOlio      = $7FF0B0  ; ja niitä näyttävä HDMA-olio
 TG_VesiVuoro     = $7FF0B2  ; 0 tai 16: taulukko, joka kirjoitetaan seuraavaksi
+TG_LoppuKello    = $7FF0B4  ; lopputaso: 0 = suoritus ei ole käynnissä, 1 = kello käy osasta toiseen, 2 = viimeinen osa läpäisty
+TG_LoppuTehty    = $7FF0B6  ; TG_LaskeLoppu: läpäistyt vaatimukset
+TG_LoppuTarve    = $7FF0B8  ; ja kaikki vaatimukset
+TG_LoppuAuki     = $7FF0BA  ; listan piirto: 0 = rivin lopputaso on lukossa
 TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
@@ -170,7 +174,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Devmode
 !ROM_Dev_B8_Alku      = $B89000
-!ROM_Dev_B8_Loppu     = $B89FFF
+!ROM_Dev_B8_Loppu     = $B899FF
 !ROM_Dev_82_Alku      = $82FE00
 !ROM_Dev_82_Loppu     = $82FFFF
 
@@ -182,7 +186,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Kulku
 !ROM_Kulku_B8_Alku    = $B8A000
-!ROM_Kulku_B8_Loppu   = $B8AFFF
+!ROM_Kulku_B8_Loppu   = $B8AAFF
 !ROM_Kulku_82_Alku    = $82FC00
 !ROM_Kulku_82_Loppu   = $82FC7F
 !ROM_Kulku_83_Alku    = $83D000  ; ovien otsikot
@@ -212,11 +216,13 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
-!ROM_TG_B8_Loppu      = $B8D5FF
-!ROM_TG_B8_3_Alku     = $B8D600
-!ROM_TG_B8_3_Loppu    = $B8DFFF
-!ROM_TG_B8_2_Alku     = $B8E800  ; tässä ja lohkossa 3 ovat huoneiden tiedot
+!ROM_TG_B8_Loppu      = $B8DFFF
+!ROM_TG_B8_2_Alku     = $B8E800  ; tässä ja lohkoissa 3 ja 4 ovat huoneiden tiedot
 !ROM_TG_B8_2_Loppu    = $B8FFFF
+!ROM_TG_B8_3_Alku     = $B89A00
+!ROM_TG_B8_3_Loppu    = $B89FFF
+!ROM_TG_B8_4_Alku     = $B8AB00
+!ROM_TG_B8_4_Loppu    = $B8AFFF
 !ROM_TG_82_Alku       = $82FC80  ; valikon tilat
 !ROM_TG_82_Loppu      = $82FDFF
 !ROM_TG_84_Alku       = $84F400  ; erän 3 omat PLM:t
@@ -239,6 +245,8 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Tekniikat2_Loppu = $83FFFF
 !ROM_TG_Tekniikat3_Alku  = $87CC00
 !ROM_TG_Tekniikat3_Loppu = $87FFFF
+!ROM_TG_Tekniikat4_Alku  = $88F000
+!ROM_TG_Tekniikat4_Loppu = $88FFFF
 !ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
 !ROM_TG_A1_Loppu      = $A1FFFF
 !ROM_TG_B4_Alku       = $B4FE00  ; ja niiden kuvat ja paletit

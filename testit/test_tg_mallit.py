@@ -9,7 +9,7 @@ class Mallit(unittest.TestCase):
     def tarkista(self, huone, taso):
         peli = tgapu.harjoitus(huone)
         maalissa, aika, putki = tgapu.aja_malli(peli)
-        if taso == 1:
+        if tg.Taso(tg.KARTAT / f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{taso}.txt").maali is None and taso == 1:
             self.assertGreater(putki, 0)
         else:
             self.assertEqual(maalissa, 1, peli.tilanne())   # 1 = ei uusi ennätys

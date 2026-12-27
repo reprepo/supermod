@@ -1,6 +1,6 @@
 """Training Groundsin testien apufunktiot: listalle, huoneeseen ja mallin ohjaus RAMista."""
 from ajuri import Peli
-from tg import PAIKKOJA, TASOJA
+from tg import KARTAT, LOPUT, PAIKKOJA, TASOJA, TEKNIIKAT, huoneen_numero, vaatimukset
 
 LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
 HIDASTUS, NAPIT = PAIKKOJA, PAIKKOJA + 1                                # TG_Kohta
@@ -30,12 +30,24 @@ def lista():
     return peli
 
 
+def avaa_loppu(peli, loppu, aika=600, ryhmia=None):
+    """Täyttää lopputason vaatimukset: yksi ennätys jokaisesta ryhmästä tai vain ensimmäisistä. Palauttaa huoneet."""
+    huoneet = [huoneen_numero(ryhma[0]) for ryhma in vaatimukset(loppu, {p.stem for p in KARTAT.glob("[a-z]*.txt")})][:ryhmia]
+    for huone in huoneet:
+        peli.kirjoita(peli.osoite("TG_Ennatykset") + 2 * huone, aika)
+    return huoneet
+
+
 def huoneeseen(peli, huone):
-    """Listalta huoneeseen valitsematta sitä napeilla."""
+    """Listalta huoneeseen valitsematta sitä napeilla. Myös lopputason osaan, vaikka se olisi lukossa."""
+    loppu = TEKNIIKAT[huone // TASOJA]
+    avatut = [h for h in avaa_loppu(peli, loppu) if h != huone] if loppu in LOPUT else []
     peli.kirjoita("TG_Kohta", huone // TASOJA)
     peli.kirjoita("TG_Taso", huone % TASOJA)
     peli.paina("a")
     peli.aja_kunnes(lambda: peli.lue("GameState") != 2, 300)
+    for avattu in avatut:
+        peli.kirjoita(peli.osoite("TG_Ennatykset") + 2 * avattu, 0)
     odota_huone(peli)
 
 
