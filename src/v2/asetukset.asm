@@ -53,28 +53,26 @@
 ; Tavallisena: kunto 960. Ohjus vie 100 ja ladattu laukaus 60, ja osuma tehoaa vain kuoren ollessa auki.
 !V2_SS_Kunto        = 1800
 !V2_SS_RaivoRaja    = 700
-!V2_SS_Valo         = 9         ; huoneen valo taistelussa. Lattian piikit eivät himmene
+!V2_SS_Valo         = 9         ; huoneen valo taistelussa
 !V2_SS_RaivoValo    = 4
 !V2_SS_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu laskeutumisen ajaksi
+!V2_SS_RaivonHiljaisuus = 150
 
-!V2_SS_Nopeus       = 2         ; heilahduksen nopeus. Tavallisena 1, ja 2 vasta kunnon laskettua alle 400
-!V2_SS_RaivoNopeus  = 3
-!V2_SS_Kiire        = 2         ; kuori kiinni: käskyn ajastin kuluu näin paljon ylimääräistä ruudussa
-!V2_SS_SuuntaVali   = 70        ; suunta vaihtuu aikaisintaan näin monen ruudun päästä
-!V2_SS_SuuntaArpa   = $007F     ; ja sen lisäksi arvottu määrä: 0-127
-!V2_SS_Tauko        = 20        ; pomo tärisee paikallaan ennen suunnanvaihtoa
-
-!V2_SS_PiikkiNopeus = $01C0     ; viuhkan piikki
-!V2_SS_PiikkiVahinko = 8        ; ennen kerrointa
-!V2_SS_ToinenViuhka = 45        ; raivossa toinen viuhka näin monta ruutua ensimmäisen jälkeen
+!V2_SS_PilvenNopeus = $00A0     ; pilvi laskeutuu, kun kuori on auki. 256 = pikseli ruudussa
+!V2_SS_PilvenHaihtuminen = $0140
+!V2_SS_PilviEnintaan = 208      ; pikseliä: koko huone
+!V2_SS_PilviOhut    = 8         ; tätä matalampi pilvi ei näy eikä satuta
+!V2_SS_MyrkynVahinko = $2000    ; $10000 = yksi energia ruudussa, siis noin 7 sekunnissa. Varia puolittaa. Kerroin ei koske tätä
+!V2_SS_PilvenVari   = $4923     ; kuvaan lisättävä väri: $2x = punaista ja $4x = vihreää, 0-31
+!V2_SS_Porras4      = $4823     ; pilven alareunan portaat ylhäältä alas
+!V2_SS_Porras3      = $4722
+!V2_SS_Porras2      = $4622
+!V2_SS_Porras1      = $4421
+!V2_SS_Porras0      = $4220
 
 !V2_SS_ItioKiihtyvyys = $0009   ; raivossa itiöt hakeutuvat Samukseen
 !V2_SS_ItioNopein   = $0140
 !V2_SS_ItioAika     = 360
-
-!V2_SS_LattianVaroitus = 6      ; lattiasta työntyvät nuput näkyvät 12 ruutua x tämä ennen piikkejä
-!V2_SS_LattiaPiikit = 160
-!V2_SS_RaivonHiljaisuus = 150
 
 ; --- Kraid ---
 !V2_KR_Vahinko      = 20        ; tavallisena vatsa vie 20 ja kynsi 10. Varia Suit tulee vasta Kraidin jälkeen
