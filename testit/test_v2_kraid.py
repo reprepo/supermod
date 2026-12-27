@@ -1,7 +1,7 @@
 """Vaikeutettu Kraid: kimpoilevat kynnet, putoavat kivet, tömistys, murenevat tasanteet ja se, ettei mikään muutu ilman kytkintä."""
 import unittest
 
-from kierros import KRAID, ammu_kunnes, odota_funktiota, poistu, siirra
+from kierros import KRAID, ammu_kunnes, aseta_funktio, odota_funktiota, poistu, siirra
 from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 KIVI = "V2_Ammus_KraidinKivi"
@@ -176,6 +176,16 @@ class Taistelu(unittest.TestCase):
             self.assertEqual(tasanne(self.peli)[0], 0x0131)
         siirra(self.peli, 0x38, 0x18B)
         self.kunnes(lambda: tasanne(self.peli) == [0x8109] * 3, 60)
+
+    def test_kivet_katoavat_kuollessa(self):
+        peli = self.peli
+        self.raivoon()
+        self.kunnes(lambda: len(ammukset(peli, KIVI)) >= 2 and
+                    peli.lue("Kraid_function") == osoite(peli, "Function_Kraid_MainLoop_Thinking"), 2500)
+        peli.kirjoita("Enemy_health", 0)
+        aseta_funktio(peli, "Kraid_function", "KraidDeath_Initialize")
+        peli.aja(5)
+        self.assertFalse(ammukset(peli, KIVI))
 
     def test_kuolema_palauttaa_valon_ja_ovi_aukeaa_ilman_ammuksia(self):
         for nimi in ("Missiles", "SuperMissiles", "PowerBombs"):

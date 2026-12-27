@@ -288,6 +288,32 @@ class Taistelu(Alku):
         self.hyokkaykseen(1)
         self.kunnes(lambda: ammukset(peli, "EnemyProjectile_V2Palo"), 300)
 
+    def test_loikat_loppuvat(self):
+        pomppu = {osoite(self.peli, f"Function_Ridley_{nimi}")
+                  for nimi in ("Action_Pogo_FlyToPosition", "Pogo_WaitAtPosition", "Pogo_Ascending", "Pogo_Descending")}
+        self.hyokkaykseen(1)
+        self.kunnes(lambda: self.peli.lue("V2_RI_Loikkia"), 200)
+        self.kunnes(lambda: not self.peli.lue("V2_RI_Loikkia"), 500)
+        self.kunnes(lambda: funktio(self.peli) not in pomppu, 60)
+
+    def liekit_katoavat_kuollessa(self, esirutiini, enintaan):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 0)
+        for ruutu in range(260):
+            self.ruutu()
+            if ruutu >= enintaan:
+                self.assertFalse(liekit(peli, esirutiini), ruutu)
+
+    def test_sade_loppuu_kuollessa(self):
+        self.hyokkaykseen(0)
+        self.kunnes(lambda: liekit(self.peli, "V2_RI_LiekkiRoikkuu"), 200)
+        self.liekit_katoavat_kuollessa("V2_RI_LiekkiRoikkuu", 60)
+
+    def test_palot_sammuvat_kuollessa(self):
+        self.raivoon()
+        self.kunnes(lambda: len(liekit(self.peli, "V2_RI_LiekkiPalaa")) >= 2, 400)
+        self.liekit_katoavat_kuollessa("V2_RI_LiekkiPalaa", 5)
+
     def test_kuolee_kesken_sateen(self):
         self.hyokkaykseen(0)
         self.kunnes(lambda: liekit(self.peli, "V2_RI_LiekkiRoikkuu"), 200)

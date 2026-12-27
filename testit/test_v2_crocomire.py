@@ -480,6 +480,27 @@ class Paa(unittest.TestCase):
                 peli.aja(1, suunta, "b")
             self.assertGreaterEqual(peli.lue("Energy"), 1000, suunta)
 
+    def test_kuollut_paa_ei_satuta(self):
+        peli = self.peli
+        siirra(peli, 0x300, LATTIA)
+        osu(peli, OHJUS, 9999)
+        self.assertEqual(tila(peli), KUOLEE)
+        peli.kirjoita("Energy", 1400)
+        peli.kirjoita("SamusInvincibilityTimer", 0)
+        for _ in range(60):
+            peli.kirjoita("SamusXPosition", peli.lue("Enemy_XPosition"))
+            peli.kirjoita("SamusYPosition", peli.lue("Enemy_YPosition"))
+            peli.aja(1)
+            self.assertGreaterEqual(peli.lue("Energy"), 1400)
+
+    def test_laser_sammuu_paan_kuollessa(self):
+        peli = self.peli
+        self.tahtaykseen()
+        self.laukaukseen()
+        peli.aja_kunnes(lambda: peli.lue("V2_CR_LaserPituus"), 20)
+        osu(peli, OHJUS, 9999)
+        self.assertEqual((tila(peli), peli.lue("V2_CR_LaserPituus")), (KUOLEE, 0))
+
     def test_voitto_kirjataan_paan_kuolemasta_ja_ovi_aukeaa(self):
         peli = self.peli
         for n in range(18):

@@ -2,7 +2,7 @@
 import unittest
 
 from kierros import DRAYGON, ammu_kunnes, poistu, siirra
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 TYKIT = {0x8804: (2, 18), 0x8806: (29, 15), 0x8808: (29, 21)}   # rikkoutumislippu: ylälohkon sarake ja rivi
 YLATYKKI = 0x8802                       # rikki jo tultaessa
@@ -321,6 +321,37 @@ class Taistelu(Alku):
         siirra(peli, 0x60, 0x100)
         peli.kirjoita("Enemy_health", 0)
         self.kunnes(lambda: not makaavat(peli), 10)
+
+
+    def test_limat_katoavat_lattialta_kuollessa(self):
+        peli = self.peli
+        self.raivoon()
+        siirra(peli, 0x60, 0x1BB)
+        peli.kirjoita("V2_DR_Sade", 1)
+        self.kunnes(lambda: makaavat(peli), 1200)
+        peli.kirjoita("V2_Vaihe", 3)                            # kuoleva osuma asettaa tämän
+        self.kunnes(lambda: not makaavat(peli), 10)
+
+    def test_syoksy_pysyy_irti_seinista(self):
+        peli = self.peli
+        alku = peli.tallenna()
+        for samus, kohta in ((0x38, 0x68), (0x1C0, 0x190)):
+            peli.lataa(alku)
+            siirra(peli, samus, 0x1BB, enintaan=200)
+            self.syoksyyn()
+            self.kunnes_funktio("V2_DR_F_Putoaa", 200)
+            self.assertEqual(peli.lue("Enemy_XPosition"), kohta)
+
+    def test_katoaa_vasta_kuvan_ylapuolella_vaikka_samus_on_ylhaalla(self):
+        peli = self.peli
+        self.syoksyyn()
+        self.kunnes_funktio("V2_DR_F_Nousee", 400)
+        while funktio(peli) == osoite(peli, "V2_DR_F_Nousee"):
+            korkeus = etumerkilla(peli.lue("Enemy_YPosition"))
+            peli.kirjoita("SamusXPosition", 0x100)
+            peli.kirjoita("SamusYPosition", 0x60)
+            self.ruutu()
+        self.assertLess(korkeus, -0x40)
 
 
 class Voitto(Alku):
