@@ -17,14 +17,15 @@ org GameState_F_Paused_MapAndItemScreens+$06    ; $8290EE: JSL UpdateHeldInput
 org TG_PohjanLoppu
 
 ; Hidastus: joka toinen ruutu jää väliin. Väliin jääneellä ruudulla painettu nappi siirtyy seuraavalle.
+; Mallin napit syötetään jo tässä, koska X-Ray lukee ohjaimen HDMA-objektista ennen pelin omaa ruutua.
 TG_Silmukka:
     LDA.L TG_Tila
-    BEQ .paluu
-    LDA.L TG_Hidastus
     BEQ .paluu
     LDA.W GameState
     CMP.W #$0008
     BNE .paluu
+    LDA.L TG_Hidastus
+    BEQ .nauha
     LDA.B DP_Controller1New
     PHA
     JSL WaitForNMI
@@ -35,6 +36,11 @@ TG_Silmukka:
     SEP #$20
     DEC.W NMI_8bitFrameCounter
     REP #$20
+  .nauha:
+    LDA.L TG_Uusi
+    ORA.L TG_Siirto
+    BNE .paluu
+    JSR TG_LueNauha
   .paluu:
     JML HDMAObjectHandler_HandleMusicQueue      ; korvattu käsky
 
@@ -44,13 +50,12 @@ TG_EnnenRuutua:
     LDA.L TG_Uusi
     BEQ +
     JSR TG_AlustaHuone
+    JSR TG_LueNauha                             ; huoneen ensimmäisellä ruudulla silmukka ei vielä lukenut sitä
 +   LDA.L TG_Siirto
-    BEQ +
+    BEQ .paluu
     STZ.B DP_Controller1Input
     STZ.B DP_Controller1New
     STZ.B DP_FakeController1New
-    BRA .paluu
-+   JSR TG_LueNauha
   .paluu:
     JML Determine_Which_Enemies_to_Process      ; korvattu käsky
 
