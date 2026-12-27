@@ -276,7 +276,7 @@ class Johto(Taistelu):
 
     def test_vasemman_reunan_takaa_ei_vilahda_palaa_oikeaan_reunaan(self):
         peli = self.peli
-        reunassa = 0
+        reunassa, leikattuja = 0, []
         for n in range(900):                                    # johto heiluu nopeasti vasemman reunan molemmin puolin
             vaihe = n % 60
             peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") - 0x40 + 2 * min(vaihe, 60 - vaihe) & 0xFFFF)
@@ -284,8 +284,12 @@ class Johto(Taistelu):
             self.ruutu()
             x = [x for x, _ in johdon_spritet(peli)]
             reunassa += any(-16 < a < 0 for a in x)
+            riippuvat = [[peli.lue(peli.osoite("V2_DR_Sprite" + k) + 2 * i) - 0x100 - peli.lue(f"Layer1{k}Position") for k in "XY"]
+                         for i in range(peli.lue("V2_DR_Riippuvia") // 2)]
+            leikattuja += [(n, a, b) for a, b in riippuvat if -14 < a < -2 and 32 <= b < 0xE0 and not any(abs(a - c) <= 2 for c in x)]
             self.assertFalse([a for a in x if a >= 224], n)
         self.assertGreater(reunassa, 100)
+        self.assertEqual(leikattuja, [], "reunan yli menevä pala näkyy osittain")
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
         peli = self.peli
@@ -829,6 +833,15 @@ class PienenLaatat(RaivonApu):
     def koottu(self):
         paikka = self.peli.osoite("V2_DR_Koottu")
         return [self.peli.lue_tavut(paikka + asento, 512) for asento in (0, 512)]
+
+    def test_kootuissa_laatoissa_on_evirin_varit(self):
+        def varit(laatat):
+            return {sum((laatat[alku + rivi * 2 + taso // 2 * 16 + taso % 2] >> bitti & 1) << taso for taso in range(4))
+                    for alku in range(0, len(laatat), 32) for rivi in range(8) for bitti in range(8)}
+        evir = varit(self.alaosa())
+        self.assertGreater(len(evir), 8)
+        for asento in self.koottu():
+            self.assertLessEqual(len(varit(asento) ^ evir), 1, "yksi väri jää muiden palojen alle")
 
     def test_pyrsto_huiskii_ja_laatat_palaavat(self):
         peli = self.peli
