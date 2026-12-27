@@ -1,6 +1,6 @@
 ; Vaikeutettu Kraid.
 ; - Nousee lattiasta pimeässä. Valo palaa karjaisuun. Liikkeet, kynnet ja sylky ovat kuten tavallisena.
-; - Kun Kraid on täysikokoinen, tasanne ei kestä Samuksen painoa: se tärisee, hajoaa ja palaa kahdeksan sekunnin päästä.
+; - Kun Kraid on täysikokoinen, tasanne ei kestä Samuksen painoa: se tärisee, hajoaa ja palaa 2,5 sekunnissa.
 ; - Raivossa karjunta pudottaa katosta kiviä. Pöly näyttää paikat ennalta, ja kiven voi ampua.
 
 !KR_Kappale = 5
@@ -497,7 +497,7 @@ V2_PLM_KraidinLista:
     dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
     dw $0004,V2_PLM_KR_Muru1
     dw $0004,V2_PLM_KR_Muru2
-    dw !V2_KR_TasannePoissa-20,V2_PLM_KR_Tyhja
+    dw !V2_KR_TasannePoissa-28,V2_PLM_KR_Tyhja    ; murut ja odotus vievät 28 ruutua
   .odota:
     dw $0004,V2_PLM_KR_Tyhja
     dw V2_PLM_KR_JosTiella, .odota
