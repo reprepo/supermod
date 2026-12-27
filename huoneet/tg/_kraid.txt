@@ -1,0 +1,8 @@
+# Kraidin luola (laatasto 1A). Muoto on pelin oma: Kraid rikkoo välikaton ja lattian piikit siitä paikasta itse.
+[merkit]
+. 110|111
+, 130|131
+B 145 kiintea
+K 109 kiintea
+^ 160|161 ilmapiikki
+F 10C|10D kiintea

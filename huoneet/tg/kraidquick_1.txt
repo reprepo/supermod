@@ -1,0 +1,42 @@
+# Kraid quick kill, vapaa. KOEHUONE
+merkisto _kraid.txt
+koko 2 2
+laatasto 1A
+pomo kraid
+alku 2 26
+lahto 3
+ovi oikea 22 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BB............................BB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BB............................BB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BB............................BB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BB............................BB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BBKKKKKKKKKKKKKKK.............BB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BB............................BB
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,BB
+BB..............................
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BB..............................
+BB,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+FFFFF......................FFFFF
+BBBBB^^^^^^^^^^^^^^^^^^^^^^BBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
