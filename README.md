@@ -1,10 +1,10 @@
 # Super Metroid: boss rush
 
-Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, samalla energialla alusta loppuun ja kelloa vastaan.
+Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, ilman tallennuksia ja kelloa vastaan.
 Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta.
 
-**Tila:** boss rush on pelattavissa alusta loppuun, mutta vaikeustasoa vielä hiotaan. Kun se on valmis, patch tulee tämän repon
-Releases-sivulle. Sitä ennen modin voi rakentaa itse, ohje on [alempana](#rakentaminen-itse).
+**[Lataa uusin patch](https://github.com/reprepo/supermod/releases/latest)** ja ota se käyttöön [ohjeen](#patchin-käyttöönotto) mukaan.
+Modin voi myös [rakentaa itse](#rakentaminen-itse).
 
 Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eikä sitä voi pyytää täältä.
 
@@ -38,10 +38,11 @@ Modi jaetaan BPS-patchina. Se sisältää vain muutokset, ja ohjelma tekee niist
    | CRC32 | `D63ED5F8` |
    | SHA-1 | `da957f0d63d14cb441d215462904c4fa8519c613` |
 
-2. Hanki BPS-patcheja tukeva ohjelma, esimerkiksi [Flips](https://github.com/Alcaro/Flips).
-3. Valitse Flipsissä *Apply Patch*, sitten `supermod.bps` ja lopuksi oma ROMisi. Komentoriviltä sama on
+2. Lataa `supermod.bps` [Releases-sivulta](https://github.com/reprepo/supermod/releases/latest).
+3. Hanki BPS-patcheja tukeva ohjelma, esimerkiksi [Flips](https://github.com/Alcaro/Flips).
+4. Valitse Flipsissä *Apply Patch*, sitten `supermod.bps` ja lopuksi oma ROMisi. Komentoriviltä sama on
    `flips --apply supermod.bps oma.sfc supermod.sfc`.
-4. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
+5. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
 
 Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on väärä tai tiedostossa on lisäotsikko.
 
