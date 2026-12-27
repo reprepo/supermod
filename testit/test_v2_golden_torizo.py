@@ -89,7 +89,7 @@ class Taistelu(unittest.TestCase):
 
     def test_selkaan_osuva_ohjus_tehoaa(self):
         ammu_pomoon(self.peli, OHJUS, edesta=False)
-        self.assertEqual(self.peli.lue("Enemy_health"), 17900)
+        self.assertEqual(self.peli.lue("Enemy_health"), 15900)
 
     def test_toista_ohjusta_ei_napata_heti_vaan_pomo_loikkaa(self):
         self.peli.kirjoita("V2_GT_NappausTauko", 200)

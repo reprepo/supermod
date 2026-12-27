@@ -200,8 +200,8 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 
 ### Toteutus
 
-Bomb Torizo, Spore Spawn, Phantoon ja Draygon ovat tehty, ja Golden Torizo odottaa tasapainotusta. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
-tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
+Bomb Torizo, Spore Spawn, Kraid, Phantoon, Draygon ja Golden Torizo ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
+vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
@@ -213,6 +213,9 @@ tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
   piikit pysyvät myös kirkkaina: Bomb Torizolla ne ovat himmentymättömässä paletissa, Spore Spawnilla paletti ohitetaan (`V2_Kirkkaat`).
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
   pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
+- **Kraid:** kynsi vilkkuu ennen lähtöä, jää jokaisessa kimmokkeessa hetkeksi seinään ja tähtää sitten Samukseen. Karjunnan kivet
+  tärisevät katonrajassa ennen putoamista, ja ne voi ampua. Raivossa tasanne murenee, kun sillä seisoo, mutta vain yksi kerrallaan,
+  eikä se palaa Samuksen päälle. Vasen reuna kestää aina. Alkuperäisen pelin pikavoitto ensimmäisessä vaiheessa ei toimi.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
