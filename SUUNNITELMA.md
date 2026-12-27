@@ -219,7 +219,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
 | 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
-| 2 | Spore Spawn | Myrkkypilvi laskeutuu katosta, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
+| 2 | Spore Spawn | Myrkkypilvi leviää kuoren sisältä, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
 | 3 | Kraid | Ei uusia: liikkeet ja kynnet kuten NORMALissa | Karjunta pudottaa kiviä | Tasanteet hajoavat Samuksen painosta ja palaavat 8 sekunnissa |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kolme samannäköistä haamua, joista yksi on oikea | Liekkiaallot ilman taukoa | Huone on musta, kun pomo on piilossa |
@@ -253,10 +253,13 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   vahinko säteellä pudottaa sen tainnoksiin, muuten se laskeutuu itse viiden sekunnin päästä. Pöly näyttää aina, mihin se
   pudottautuu. Raivo alkaa katosta, ja juoksun ali pääsee pallona. Kuva käännetään pelin omista spriteistä piirtovaiheessa.
 - **Spore Spawn (käyttäjän idea 27.12.2026, vanhat vaikeutukset poistettiin):** kuori pysyy auki, kunnes ytimeen osuu ohjus tai ladattu
-  laukaus. Sen ajan katosta laskeutuu myrkkypilvi, joka täyttää huoneen noin 5,5 sekunnissa. Osuma sulkee kuoren, ja pilvi haihtuu
-  noin 2,5 sekunnissa. Kun Samuksen pää on pilvessä, energia laskee noin 7 sekunnissa. Huone himmenee varoitukseksi, kun kuori
-  alkaa aueta. Muuten pomo liikkuu ja pudottaa itiöitä kuten NORMALissa. Pilven väri lisätään kuvaan HDMA:lla, ja reunan möykyt
-  ovat omaa piirrosta.
+  laukaus. Sen ajan kuoren sisältä leviää pyöreä myrkkypilvi, joka täyttää huoneen noin 5,5 sekunnissa. Osuma sulkee kuoren, ja
+  pilvi haihtuu alle kolmessa sekunnissa. Kun Samuksen keskikohta on pilvessä, energia laskee 15 sekunnissa. Huone himmenee
+  varoitukseksi, kun kuori alkaa aueta. Muuten pomo liikkuu ja pudottaa itiöitä kuten NORMALissa. Kunto on 1200 ja raivon raja 500
+  (käyttäjän päätökset 27.12.2026: ensin pilvi laskeutui katosta, vahinko oli 7 ja kunto 1800).
+  Pilvi on HDMA:lla ohjattu ikkuna, jonka sisällä huoneen itiökerros vaihtuu myrkyn väriin, ja reunan möykyt ovat omaa piirrosta.
+  Huoneessa on aikaa vain noin 40 juovaa ruutua kohti, joten ympyrä lasketaan viidessä osassa. Vahinko lasketaan näkyvästä
+  ympyrästä.
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
   ohje uuden pomon tekemiseen on `src/v2/LUEMINUT.md`. Koodi on käytössä vain, kun
