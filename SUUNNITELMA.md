@@ -254,10 +254,12 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
 - **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Kun
-  paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
-  tulee. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
+  paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
+  ampumaan Draygonia, ja raivossa syöksyjä tulee kaksi peräkkäin. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
+  tulee, ja pöly varoittaa laukauksesta. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
   yhtä aikaa, koska useammasta peli hidastuu enemmän kuin alkuperäisessä.
-- **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateessa
+- **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
+  ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sateessa
   katonrajaan syttyy kuusi liekkiä yhdeksään sarakkeeseen, ja kolmen sarakkeen aukko vaihtuu joka aallossa. Häntäloikka vie huoneen päästä
   päähän, ja sen lakipisteessä hännän ali mahtuu juoksemaan. Laava nousee 22 pikseliä, tasanteen yli, kun maa on ensin tärissyt 80 ruutua.
   Se ei nouse sateen eikä loikan aikana. Raivo alkaa puolessa kunnossa sateella pimeässä. Kun kunto on nollassa, pomo käyttää vain pelin

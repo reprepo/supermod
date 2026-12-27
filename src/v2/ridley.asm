@@ -1,6 +1,6 @@
 ; Vaikeutettu Ridley. Alkuperäiset hyökkäykset säilyvät, ja niiden väliin tulee kaksi uutta (V2_RI_Valitse).
 ; - Huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee.
-; - Tulisade: Ridley nousee keskelle ja karjuu, ja katonrajaan syttyy liekkejä. Aukko on turvapaikka, ja se vaihtuu joka aallossa.
+; - Tulisade: Ridley karjuu ja katoaa ylös pimeyteen, ja katonrajaan syttyy liekkejä. Aukko on turvapaikka, ja se vaihtuu joka aallossa.
 ; - Häntäloikka: Ridley pomppii hännällään huoneen päästä päähän. Korkean loikan ali pääsee.
 ; - Laava kuohuu välillä tasanteen yli. Maa tärisee ennen sitä.
 ; - Raivossa huone pimenee, ja osa sateen liekeistä ja loikkien jäljet jäävät palamaan lattialle. Ne voi ampua sammuksiin.
@@ -78,20 +78,33 @@ V2_RI_PogonNopeus:
     JSL V2_RI_Loikka
 +   RTS
 
-; Arvo muuttujalle Ridley_function: Ridley leijuu huoneen keskellä sateen ajan.
+; Arvo muuttujalle Ridley_function: Ridley on kuvan yläpuolella sateen ajan.
 V2_RI_F_Sade:
     LDA.L V2_RI_Ajastin
     BNE +
     JSR.W SetNeutralRidleyTail
     LDA.W #InstList_Ridley_FacingLeft_OpeningRoar   ; valitsee itse puolen
     JSR.W SetRidleyInstList
-+   LDA.W #!RI_SadeX
++   LDA.L V2_RI_Aaltoja
+    BEQ .palaa
+    LDA.W #!RI_SadeX
     STA.B DP_Temp12
     LDA.W #!V2_RI_SadeKorkeus
     STA.B DP_Temp14
     LDX.W #$0000
     LDY.W #$000B
     JSR.W RidleyAcceleration
+    JSL V2_RI_Sade
+    RTS
+  .palaa:                               ; tasaista vauhtia: kiihtyvä pomo ehtisi osua heti, kun se tulee näkyviin
+    STZ.W Ridley_XVelocity
+    LDY.W #$0000
+    LDA.W Enemy_YPosition
+    BMI ++
+    CMP.W #!V2_RI_PaluuKorkeus
+    BCS +
+++  LDY.W #!V2_RI_PaluuNopeus
++   STY.W Ridley_YVelocity
     JSL V2_RI_Sade
     RTS
 warnpc !ROM_V2_RI_Oma_Loppu+1
@@ -241,13 +254,12 @@ V2_RI_Valitse:
     RTL
   .uusi:
     LDA.L V2_Hyokkays                   ; vuorotellen sade ja loikka
-    EOR.W #$0001
-    STA.L V2_Hyokkays
-    BNE .sade
-    LDA.W SamusYPosition                ; pelin pomppu loppuu heti, jos Samus on korkealla
+    BEQ .sade
+    LDA.W SamusYPosition                ; pelin pomppu loppuu heti, jos Samus on korkealla: loikka odottaa
     CMP.W #$0160
-    BMI .sade
+    BMI .pelinOma
     LDA.W #$0000
+    STA.L V2_Hyokkays
     STA.L V2_Askeleet
     LDA.L V2_Vaihe
     CMP.W #$0002
@@ -268,6 +280,8 @@ V2_RI_Valitse:
     SEC
     RTL
   .sade:
+    LDA.W #$0001
+    STA.L V2_Hyokkays
     JSR V2_RI_AloitaSade
     SEC
     RTL
@@ -404,6 +418,9 @@ V2_RI_Sade:
     LDA.L V2_RI_Aaltoja
     DEC
     STA.L V2_RI_Aaltoja
+    BNE .paluu
+    LDA.W #!V2_RI_PaluuAika             ; viimeinen aalto: Ridley laskeutuu näkyviin
+    STA.L V2_RI_Vali
     RTL
   .loppu:
     LDA.W #Function_Ridley_DecideAction

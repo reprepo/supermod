@@ -3,9 +3,9 @@
 ; - Uusi hyökkäys: syöksy suoraan alas. Huone sammuu, ja kuplat näyttävät paikan, johon Draygon putoaa. Kun paikka on
 ;   lukittu, pohja pöllyää sen kohdalla.
 ; - Lattialle osunut lima jää esteeksi, joka hidastaa. Sen voi ampua pois.
-; - Tykit ampuvat yhtä aikaa vasemmalta ja oikealta, ja rikottu tykki korjautuu. Vasen ylätykki pysyy aina rikki, joten Draygonin
+; - Tykit ampuvat yhtä aikaa vasemmalta ja oikealta, myös heti tömähdyksen jälkeen. Pöly varoittaa laukauksesta, ja rikottu tykki korjautuu. Vasen ylätykki pysyy aina rikki, joten Draygonin
 ;   voi aina polttaa Grapplella ilman ammuksia.
-; - Raivossa huone pimenee ja katosta sataa limaa.
+; - Raivossa huone pimenee, katosta sataa limaa ja syöksyjä tulee kaksi peräkkäin.
 
 !DR_Kappale = 5
 !DR_Karjunta = $0073                    ; pomon oma ääni, kirjasto 2
@@ -27,6 +27,7 @@ V2_DR_Tuli       = !V2_PomonMuisti+$06  ; ruutuja seuraavaan ristituleen
 V2_DR_Sade       = !V2_PomonMuisti+$08  ; ruutuja seuraavaan limasateeseen
 V2_DR_Pisaroita  = !V2_PomonMuisti+$0A  ; tästä sateesta vielä tulematta
 V2_DR_Vuoro      = !V2_PomonMuisti+$0C  ; ristitulen oikea tykki * 2
+V2_DR_Toinen     = !V2_PomonMuisti+$16  ; 1 = raivon syöksyparin toinen syöksy on menossa
 V2_DR_Rikki      = !V2_PomonMuisti+$10  ; 3 sanaa: ruutuja, jotka tykki on ollut rikki
 
 ; === Kytkennät ===============================================================
@@ -368,6 +369,8 @@ V2_DR_Putoaa:
     STA.W DraygonBody_function
     LDA.W #!V2_DR_PohjallaAika
     STA.L V2_DR_Ajastin
+    LDA.W #!V2_DR_TuliTomahdys          ; tykit ampuvat, kun pelaaja pääsee ampumaan pohjalla olevaa Draygonia
+    STA.L V2_DR_Tuli
     LDA.W #$0018
     STA.W EarthquakeTimer
     LDA.W #$0014                        ; pystysuora tärinä
@@ -401,6 +404,7 @@ V2_DR_Putoaa:
     dw $0010, $0024, $005C, $0070
 
 V2_DR_Pohjalla:
+    JSL V2_DR_Ristituli
     LDA.L V2_DR_Ajastin
     DEC
     STA.L V2_DR_Ajastin
@@ -410,6 +414,7 @@ V2_DR_Pohjalla:
 +   RTL
 
 V2_DR_Nousee:
+    JSL V2_DR_Ristituli
     LDA.W Enemy_YPosition
     SEC
     SBC.W #!V2_DR_Nousu
@@ -417,6 +422,16 @@ V2_DR_Nousee:
     BPL .paluu
     CMP.W #-$0050                       ; kokonaan pois kuvasta
     BCS .paluu
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BNE .poistuu
+    LDA.L V2_DR_Toinen
+    EOR.W #$0001
+    STA.L V2_DR_Toinen
+    BEQ .poistuu
+    JSR V2_DR_AloitaSyoksy
+    RTL
+  .poistuu:
     STZ.W DraygonBody_swoopYPositionIndex
     LDA.L DraygonBody_leftSideResetXPosition
     STA.W Enemy_XPosition
@@ -547,7 +562,17 @@ V2_DR_Ristituli:
 +   LDA.L V2_DR_Tuli
     DEC
     STA.L V2_DR_Tuli
+    BEQ .ampuu
+    CMP.W #!V2_DR_TuliVaroitus
     BNE .paluu
+    LDA.L V2_DR_Vuoro                   ; pöly paljastaa seuraavat tykit
+    EOR.W #$0006
+    TAX
+    JSR V2_DR_TykinPoly
+    LDX.W #$0000
+    JSR V2_DR_TykinPoly
+    RTL
+  .ampuu:
     LDY.W #!V2_DR_TuliVali
     LDA.L V2_Vaihe
     CMP.W #$0002
@@ -589,6 +614,21 @@ V2_DR_TykinPaikka:
   .y:
     dw $012F, $0101, $015E
 
+; X = tykki * 2. Säilyy. Rikottu tykki ei ammu eikä pöllyä.
+V2_DR_TykinPoly:
+    LDA.L DraygonBody_turret1DestroyedFlag+$04,X
+    BEQ V2_DR_Polya
+    RTS
+V2_DR_Polya:
+    PHX
+    JSR V2_DR_TykinPaikka
+    LDA.W #$0015
+    STA.B DP_Temp16
+    STZ.B DP_Temp18
+    JSL Create_Sprite_Object
+    PLX
+    RTS
+
 V2_DR_KorjaaTykit:
     LDX.W #(!DR_Tykkeja-1)*2
   .tykki:
@@ -606,13 +646,7 @@ V2_DR_KorjaaTykit:
     BCC .seuraava
     BIT.W #$000F
     BNE .seuraava
-    PHX                                 ; varoitus: pölyä tykin kohdalla
-    JSR V2_DR_TykinPaikka
-    LDA.W #$0015
-    STA.B DP_Temp16
-    STZ.B DP_Temp18
-    JSL Create_Sprite_Object
-    PLX
+    JSR V2_DR_Polya                     ; varoitus
     BRA .seuraava
   .korjaa:
     LDA.W GrappleBeam_Function          ; Grapple voi olla kiinni tykissä: odota, että se irtoaa

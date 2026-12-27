@@ -2,6 +2,7 @@
 import unittest
 
 from kierros import ammu_kunnes, kaada, poistu, siirra
+from test_devmode import KUOLEMATON, VAIKEUS, kaynnista, odota_lista, pomolista, taisteluun
 from v2apu import ammukset, ammus, osoite, pomohuoneeseen
 
 RIDLEY = 8
@@ -145,6 +146,7 @@ class Taistelu(Alku):
         aukot = []
         for _ in range(2):
             self.kunnes(lambda: len(liekit(peli, "V2_RI_LiekkiRoikkuu")) == 6, 250)
+            self.assertLess(peli.lue("Enemy_YPosition"), peli.lue("Layer1YPosition") - 0x40, "Ridley on laukausten ulottumattomissa")
             paikat = {ammus(peli, n, "XPositions") for n in liekit(peli, "V2_RI_LiekkiRoikkuu")}
             aukko = [n for n, x in enumerate(SARAKKEET) if x not in paikat]
             self.assertEqual(aukko, list(range(aukko[0], aukko[0] + 3)), "kolme vierekkäistä saraketta on vapaina")
@@ -157,6 +159,49 @@ class Taistelu(Alku):
         self.kunnes(lambda: funktio(peli) != osoite(peli, "V2_RI_F_Sade"), 200)
         self.kunnes(lambda: not liekit(peli, "V2_RI_LiekkiPutoaa"), 100)
         self.assertFalse(liekit(peli, "V2_RI_LiekkiPalaa"), "liekit jäävät palamaan vasta raivossa")
+
+    def ridley_piiloon(self):
+        """Sade on käynnissä, ja Ridley on ylhäällä poissa kuvasta."""
+        self.hyokkaykseen(0)
+        self.kunnes(lambda: self.kuvan_ylapuolella() > 0x40, 200)
+
+    def kuvan_ylapuolella(self):
+        return self.peli.lue("Layer1YPosition") - self.peli.lue("Enemy_YPosition")
+
+    def test_palaa_sateesta_nakyviin_ennen_kuin_voi_osua(self):
+        peli = self.peli
+        self.ridley_piiloon()
+        siirra(peli, 0x80, peli.lue("SamusYPosition"))
+        self.kunnes(lambda: self.kuvan_ylapuolella() < 0x30, 500)       # jalat ja häntä tulevat kuvaan
+        self.assertEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.kunnes(lambda: not ammukset(peli, "EnemyProjectile_V2Liekki"), 100)
+        peli.kirjoita("SamusInvincibilityTimer", 0)
+        peli.kirjoita("Energy", 1499)
+        for _ in range(50):
+            peli.aja(1)
+            self.assertEqual(peli.lue("Energy"), 1499)
+
+    def test_kuolee_poissa_kuvasta(self):
+        self.ridley_piiloon()
+        self.kuole()
+
+    def test_tauko_kun_ridley_on_poissa_kuvasta(self):
+        peli = self.peli
+        self.ridley_piiloon()
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(8)
+        self.kunnes(lambda: funktio(peli) != osoite(peli, "V2_RI_F_Sade"), 700)
+        self.assertGreater(peli.lue("Enemy_YPosition"), 0x100)
+
+    def test_loikan_vuoro_odottaa_kun_samus_on_korkealla(self):
+        peli = self.peli
+        siirra(peli, 0x80, 0x120)
+        self.hyokkaykseen(1)
+        self.assertNotEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.assertEqual((peli.lue("V2_Hyokkays"), peli.lue("V2_RI_Loikkia")), (1, 0))
 
     def test_loikka_kulkee_huoneen_yli_ja_sen_ali_mahtuu(self):
         peli = self.peli
@@ -186,6 +231,7 @@ class Taistelu(Alku):
     def test_laava_varoittaa_nousee_tasanteelle_ja_laskee(self):
         peli = self.peli
         self.laavaan()
+        self.ruutu()                                            # tärinä alkaa varoituksen toisella ruudulla
         for _ in range(70):
             self.ruutu()
             self.assertEqual(peli.lue("FX_BaseYPosition"), LAAVA_ALHAALLA)
@@ -265,6 +311,26 @@ class Taistelu(Alku):
         self.assertGreater(kunto, 1000)
         ammu_kunnes(peli, lambda: peli.lue("Enemy_health") == 0, ohjuksilla=False)
         self.kuole()
+
+
+class Devmode(unittest.TestCase):
+    def test_select_vie_listaan_kun_ridley_on_poissa_kuvasta(self):
+        peli = pomolista()
+        taisteluun(peli, RIDLEY, VAIKEUS, KUOLEMATON)
+        peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 1, 1500)
+        peli.kirjoita("V2_Hyokkays", 0)
+        peli.kirjoita("V2_Askeleet", 9)
+        peli.kirjoita("Ridley_function", osoite(peli, "Function_Ridley_DecideAction"))
+        peli.aja_kunnes(lambda: peli.lue("Enemy_YPosition") < peli.lue("Layer1YPosition") - 0x40
+                        and funktio(peli) == osoite(peli, "V2_RI_F_Sade"), 300)
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        peli.paina("select")
+        odota_lista(peli)
+        kaynnista(peli)                                             # taistelu alkaa alusta kuten aina
+        peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 1, 1500)
+        self.assertEqual(peli.lue("Enemy_health"), 20000)
 
 
 if __name__ == "__main__":

@@ -181,7 +181,7 @@
 !V2_BO_Vahinko      = 4
 
 ; --- Draygon ---
-!V2_DR_Vahinko      = 5         ; osuma ja hännänisku vievät tavallisena 40 ja tykki 32, kun Gravity Suit on päällä
+!V2_DR_Vahinko      = 7         ; osuma ja hännänisku vievät tavallisena 40 ja tykki 32, kun Gravity Suit on päällä
 ; Tavallisena: kunto 6000. Vain ohjukset, ladattu säde ja Grapple rikotussa tykissä tehoavat.
 !V2_DR_Kunto        = 7000
 !V2_DR_RaivoRaja    = 2600
@@ -200,8 +200,8 @@
 !V2_DR_PutoamisAlku = $0300
 !V2_DR_PutoamisKiihtyvyys = $0028
 !V2_DR_PutoamisNopein = $0900
-!V2_DR_PohjallaAika = 50        ; Draygon jää pohjalle ammuttavaksi
-!V2_DR_Nousu        = 5         ; pikseliä ruudussa
+!V2_DR_PohjallaAika = 26        ; Draygon jää pohjalle ammuttavaksi. Pitkä aika tekisi syöksystä pelaajalle edun
+!V2_DR_Nousu        = 8         ; pikseliä ruudussa
 !V2_DR_RoiskeNopeus = 2         ; tömähdys roiskauttaa neljä limaa
 
 !V2_DR_AmmuksiaEnintaan = 6     ; tykit, lima ja sade yhteensä. Tätä useammasta peli hidastuu
@@ -217,6 +217,8 @@
 
 !V2_DR_TuliVali     = 170       ; vasen ja yksi oikea tykki ampuvat yhtä aikaa
 !V2_DR_RaivoTuliVali = 120
+!V2_DR_TuliTomahdys = 32        ; syöksyn tömähdyksestä ristituleen
+!V2_DR_TuliVaroitus = 28        ; tykkien suut pöllyävät näin monta ruutua ennen laukausta
 !V2_DR_TuliValossa  = 45        ; tykit ovat hiljaa pimeässä ja vielä vähintään tämän ajan sen jälkeen
 !V2_DR_KorjausAika  = 900       ; rikottu tykki korjautuu
 !V2_DR_KorjausVaroitus = 90
@@ -252,7 +254,7 @@
 !V2_GT_OhjuksenNopein = $0280
 
 ; --- Ridley ---
-!V2_RI_Vahinko      = 5         ; osuma vie tavallisena 40, häntä 30 ja tulipallo 15, kun Gravity Suit on päällä
+!V2_RI_Vahinko      = 6         ; osuma vie tavallisena 40, häntä 30 ja tulipallo 15, kun Gravity Suit on päällä
 ; Tavallisena: kunto 18000. Superohjus vie 600 ja ladattu plasma 900. Alle 9000:ssa alkuperäinenkin Ridley nopeutuu.
 !V2_RI_Kunto        = 20000
 !V2_RI_RaivoRaja    = 9000
@@ -274,7 +276,10 @@
 !V2_RI_LoikanVasen  = $0068     ; loikka kääntyy näiden ulkopuolella
 !V2_RI_LoikanOikea  = $00A8
 
-!V2_RI_SadeKorkeus  = $0140     ; Ridley leijuu tässä sateen ajan
+!V2_RI_SadeKorkeus  = $0070     ; Ridley on sateen ajan niin korkealla, etteivät laukaukset tasanteelta yllä siihen
+!V2_RI_PaluuKorkeus = $0118     ; ja laskeutuu tähän näkyviin ennen seuraavaa hyökkäystä
+!V2_RI_PaluuNopeus  = $0240
+!V2_RI_PaluuAika    = 115
 !V2_RI_SateenVaroitus = 50
 !V2_RI_Aaltoja      = 2
 !V2_RI_RaivoAaltoja = 3

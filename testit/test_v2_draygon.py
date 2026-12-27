@@ -148,6 +148,30 @@ class Taistelu(Alku):
         oikealle = [osoite(peli, f"Function_DraygonBody_{nimi}Right_Setup") for nimi in ("Swoop", "Goop")]
         self.kunnes(lambda: funktio(peli) in oikealle, 120)
 
+    def test_tykit_ampuvat_tomahdyksen_jalkeen_ja_poly_varoittaa(self):
+        peli = self.peli
+        self.syoksyyn()
+        for ammus_ in ammukset(peli, "EnemyProjectile_DraygonWallTurret"):      # vanha laukaus voi olla vielä ilmassa
+            peli.kirjoita(peli.osoite("EnemyProjectile_ID") + 2 * ammus_, 0)
+        siirra(peli, 0x60, 0x1BB, askel=16)
+        self.kunnes_funktio("V2_DR_F_Pohjalla", 200)
+        for _ in range(12):
+            self.ruutu()
+        pilvet = {(peli.lue(peli.osoite("SpriteObjects_XPositions") + 2 * n), peli.lue(peli.osoite("SpriteObjects_YPositions") + 2 * n))
+                  for n in range(32) if peli.lue(peli.osoite("SpriteObjects_InstListPointers") + 2 * n)}
+        self.assertIn((0x34, 0x12F), pilvet, "vasen tykki pöllyää ennen laukausta")
+        self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
+        self.kunnes(lambda: ammukset(peli, "EnemyProjectile_DraygonWallTurret"), 40)
+        self.assertIn(funktio(peli), [osoite(peli, f"V2_DR_F_{nimi}") for nimi in ("Pohjalla", "Nousee")])
+
+    def test_raivossa_syoksyja_on_kaksi_perakkain(self):
+        self.raivoon()
+        self.syoksyyn()
+        for seuraava in ("V2_DR_F_Nousee", "V2_DR_F_Varoitus", "V2_DR_F_Nousee"):
+            self.kunnes_funktio(seuraava, 300)
+        self.kunnes(lambda: funktio(self.peli) != osoite(self.peli, "V2_DR_F_Nousee"), 120)
+        self.assertNotEqual(funktio(self.peli), osoite(self.peli, "V2_DR_F_Varoitus"), "kolmatta ei tule")
+
     def test_syoksy_tulee_viimeistaan_neljannella_hyokkayksella(self):
         peli = self.peli
         peli.kirjoita("V2_Askeleet", 3)
