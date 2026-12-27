@@ -1591,68 +1591,20 @@ org !ROM_V2_PH_89_Alku
 ; pysyvät ennallaan ja koko vaihtuu laattakarttaa muuttamalla.
 ; Seuraavat pikselit mukaan tulokseen, oikealta ja vasemmalta alkaen. Pelkkä LSR tai ASL jättää pikselin pois.
 macro PH_Mukaan(maara)
-    LSR A
-    ROR.B DP_Temp28
-if <maara> > 1
-    LSR A
-    ROR.B DP_Temp28
-endif
-if <maara> > 2
-    LSR A
-    ROR.B DP_Temp28
-endif
-if <maara> > 3
-    LSR A
-    ROR.B DP_Temp28
-endif
-if <maara> > 4
-    LSR A
-    ROR.B DP_Temp28
-endif
-if <maara> > 5
-    LSR A
-    ROR.B DP_Temp28
-endif
-if <maara> > 6
-    LSR A
-    ROR.B DP_Temp28
-endif
-if <maara> > 7
-    LSR A
-    ROR.B DP_Temp28
-endif
+    !PH_n = 0
+    while !PH_n < <maara>
+        LSR A
+        ROR.B DP_Temp28
+        !PH_n #= !PH_n+1
+    endif
 endmacro
 macro PH_Vasemmalta(maara)
-    ASL A
-    ROL.B DP_Temp28
-if <maara> > 1
-    ASL A
-    ROL.B DP_Temp28
-endif
-if <maara> > 2
-    ASL A
-    ROL.B DP_Temp28
-endif
-if <maara> > 3
-    ASL A
-    ROL.B DP_Temp28
-endif
-if <maara> > 4
-    ASL A
-    ROL.B DP_Temp28
-endif
-if <maara> > 5
-    ASL A
-    ROL.B DP_Temp28
-endif
-if <maara> > 6
-    ASL A
-    ROL.B DP_Temp28
-endif
-if <maara> > 7
-    ASL A
-    ROL.B DP_Temp28
-endif
+    !PH_n = 0
+    while !PH_n < <maara>
+        ASL A
+        ROL.B DP_Temp28
+        !PH_n #= !PH_n+1
+    endif
 endmacro
 macro PH_Talteen(kohde)
     TAX
