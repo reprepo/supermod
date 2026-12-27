@@ -238,6 +238,9 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 - Ensin koko luuranko lyö ja ryntää. Kun se hajoaa, pää irtoaa, lentää ja pyörii.
 - Pää ampuu tähdättyjä lasereita: se pysähtyy, silmä välähtää ja suora laser lähtee Samusta kohti. Pyörivää sädettä ei ole.
 - Koko luuranko on heikko kohta, joten kuntoa on enemmän. Siihen tehoavat ohjukset, superohjukset ja ladattu säde.
+- Luuranko näyttää sitä hajonneemmalta, mitä vähemmän kuntoa on jäljellä. Vaiheita on neljä, ja uusi alkaa aina, kun neljäsosa
+  kunnosta on mennyt: ehjä, halkeamia, paloja puuttuu, vain rippeet. Vaiheen vaihtuessa luusta lentää siruja, jotka eivät satuta.
+  Pää nousee valmiiksi haljenneena ja halkeilee lisää kahdesti. Osumakohdat ja iskujen ulottuvuus eivät muutu.
 - Vasen ovi ja kattoluukku ovat lukossa, kunnes pää on tuhottu. Voitto ja kello siirtyvät samaan hetkeen.
 
 ### Toteutus
@@ -303,6 +306,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   näkyy kuvassa: muuten se kävelee lähemmäs, koska Samuksen kääntyessä kamera jää paikalleen. Ryntäys ei yllä oikeaan nurkkaan,
   joten sinne asti ehtinyt ryntäys jatkuu varoitetulla iskulla. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten
   vaikeutettuna pomon palettia ei kopioida turhaan joka ruudulla.
+  Halkeamat ovat omaa piirrosta (viivoja ja monikulmioita tiedostossa `tyokalut/luuranko.py`). Rakennus tekee niistä laattakohtaiset
+  maskit, ja peli yhdistää maskin ROMin laattaan enintään kolme laattaa ruudussa. Vaihe vaihtuu 14-27 ruudussa ilman viivettä.
 - **Botwoon** (käyttäjän uusi idea 27.12.2026, vanhat vaikeutukset poistettiin): ennen raivoa taistelu on kuten NORMALissa,
   mutta huone on musta, kun pomo on piilossa. Raivo alkaa piilosta, eikä pomo sen jälkeen palaa reikiin. Se kiertelee ylhäällä
   ja ui sitten renkaaksi, jonka paikka arvotaan joka kerralla: huoneen keskellä tai Samuksen ympärillä. Kuplat näyttävät renkaan
