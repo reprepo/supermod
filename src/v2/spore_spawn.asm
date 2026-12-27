@@ -1,18 +1,23 @@
-; Vaikeutettu Spore Spawn.
-; - Laskeutuu pimeässä ja hiljaisuudessa. Heiluu nopeammin, ja suunta vaihtuu arvaamatta tärinän jälkeen.
-; - Kuoren aukeaminen laukaisee piikkiviuhkan. Huone sammuu varoitukseksi, kun kuori alkaa aueta.
-; - Kuoren sulkeutuessa lattialle kasvaa piikkejä Samuksen kohdalle. Oven kansi keskellä on aina turvallinen.
-; - Raivossa huone pimenee, pomo nopeutuu, viuhkoja tulee kaksi ja itiöt hakeutuvat Samukseen.
+; Vaikeutettu Spore Spawn. Heiluu ja pudottaa itiöitä kuten tavallisesti.
+; - Laskeutuu pimeässä ja hiljaisuudessa. Huone sammuu varoitukseksi, kun kuori alkaa aueta.
+; - Kuori pysyy auki, kunnes siihen ammutaan. Sen ajan katosta laskeutuu myrkkypilvi, joka täyttää lopulta koko huoneen.
+;   Osuma sulkee kuoren, ja pilvi haihtuu. Pilvessä energia laskee koko ajan.
+; - Raivossa huone pimenee ja itiöt hakeutuvat Samukseen.
 
 !SS_Kappale = 5
 !SS_Aani_Karjunta = $002C               ; pomon oma ääni, kirjasto 2
-!SS_Piikit_VRAM = $7700                 ; tyhjää tilaa pomon laattojen jälkeen, laatat $170-$175 ja $180-$185
-!SS_PiikkiLaatta = $0244                ; paletti 1 ja siirto pelin kuviosta (laatta $12C) laattaan $170
-!SS_Kirkkaat = 1<<5                     ; lattian piikkien paletti
+!SS_Pilvi_VRAM = $7700                  ; tyhjää tilaa pomon laattojen jälkeen, laatat $170-$175 ja $180-$185
+!SS_PilviLaatta = $2F70                 ; laatta $170, paletti 7: samat vihreät kuin pomolla, mutta kunto ei vaihda niitä
+!SS_PilviHuippu = $0220                 ; huoneen Y, josta pilvi alkaa: HUDin alareuna, kun kamera on ylimmillään
+!SS_Porras = 6                          ; pilven alareuna ohenee viidessä portaassa, joista kukin on näin monta riviä
+!SS_HUD = 32                            ; HUDin korkeus kuvassa
 
-V2_SS_Suunta       = !V2_PomonMuisti+$00    ; ruutuja seuraavaan suunnanvaihtoon
-V2_SS_TaukoNyt        = !V2_PomonMuisti+$02    ; ruutuja, jotka pomo vielä tärisee paikallaan ennen suunnanvaihtoa
-V2_SS_ViuhkaAjastin = !V2_PomonMuisti+$04    ; ruutuja raivovaiheen toiseen piikkiviuhkaan
+V2_SS_Pilvi     = !V2_PomonMuisti+$00   ; pilven korkeus, 256 = pikseli
+V2_SS_VariOlio  = !V2_PomonMuisti+$02   ; HDMA-olioiden numerot
+V2_SS_TapaOlio  = !V2_PomonMuisti+$04
+V2_SS_Puskuri   = !V2_PomonMuisti+$06   ; kumpi taulukko on käytössä: 0 tai $2A
+V2_SS_Taulut    = !V2_PomonMuisti+$08   ; kaksi kertaa: väritaulukko $1E tavua ja sekoitustavan taulukko $0C tavua
+V2_SS_Tyhja     = !V2_PomonMuisti+$5E   ; tyhjä HDMA-taulukko, aina 0
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_SporeSpawn+$12         ; initAI
@@ -21,10 +26,6 @@ org EnemyHeaders_SporeSpawn+$18         ; mainAI
     dw V2_SS_Main
 org InstList_SporeSpawn_OpenAndStop_0+$04       ; kuori alkaa aueta: dw Instruction_SporeSpawn_QueueSFXInY_Lib2_Max6
     dw V2_SS_KaskyAukeaa
-org InstList_SporeSpawn_OpenAndStop_0+$28       ; kuori on auki: dw Instruction_SporeSpawn_ClearDamagedFlag
-    dw V2_SS_KaskyAuki
-org InstList_SporeSpawn_CloseAndMove+$24        ; kuori sulkeutui: dw Instruction_SporeSpawn_IncreaseMaxXRadius
-    dw V2_SS_KaskyKiinni
 org PreInstruction_EnemyProjectile_Spores       ; LDA.W EnemyProjectile_Var0,X
     JMP.W V2_Itio
 
@@ -42,13 +43,10 @@ V2_SS_Main:
     LDX.W EnemyIndex
     LDA.L BR_Vaikea
     BEQ .aja
-    JSL V2_SS_Ruutu                     ; A = 0: pomo tärisee paikallaan
+    JSL V2_SS_Ruutu
     LDX.W EnemyIndex
-    TAY
-    BEQ .paluu
   .aja:
     JSR.W (SporeSpawn_function,X)
-  .paluu:
     RTL
 
 V2_SS_KaskyAukeaa:
@@ -57,26 +55,12 @@ V2_SS_KaskyAukeaa:
     BEQ +
     JSL V2_SS_Varoitus
 +   RTL
-
-V2_SS_KaskyAuki:
-    JSL Instruction_SporeSpawn_ClearDamagedFlag
-    LDA.L BR_Vaikea
-    BEQ +
-    JSL V2_SS_Aukesi
-+   RTL
-
-V2_SS_KaskyKiinni:
-    JSL Instruction_SporeSpawn_IncreaseMaxXRadius
-    LDA.L BR_Vaikea
-    BEQ +
-    JSL V2_SS_KasvataPiikit
-+   RTL
 warnpc !ROM_V2_SS_Oma_Loppu+1
 
 ; === Yhteinen koodipankki ====================================================
 org !ROM_V2_SS_85_Alku
 
-incsrc "piikit.asm"
+incsrc "myrkky.asm"
 
 V2_SS_Alusta:
     LDX.W EnemyIndex
@@ -86,16 +70,32 @@ V2_SS_Alusta:
     LDA.W #!V2_SS_Kunto
     STA.W Enemy_health,X
     JSL V2_NollaaPomo
-    LDA.W #!SS_Kirkkaat
-    STA.L V2_Kirkkaat
     LDA.W #!V2_SS_Valo
     LDY.W #!V2_SS_RaivoValo
     JSL V2_ValoAlusta
+    JSL Spawn_HDMAObject                ; lisättävä väri: punainen ja vihreä
+    db $02,$32
+    dw V2_SS_HDMALista
+    STA.L V2_SS_VariOlio
+    JSL Spawn_HDMAObject                ; lisätäänkö taustan itiöt vai väri
+    db $00,$30
+    dw V2_SS_HDMALista
+    STA.L V2_SS_TapaOlio
+    LDA.W #V2_SS_Piirra                 ; huoneen vaihto poistaa tämän
+    STA.W EnemyGraphicsDrawnHook
+    LDA.W #V2_SS_Piirra>>16
+    STA.W EnemyGraphicsDrawnHook+2
   .paluu:
     RTL
 
-; Piikkien laatat näytönohjaimeen
-V2_SS_LataaPiikit:
+V2_SS_HDMALista:
+    dw Instruction_HDMAObject_HDMATableBank : db V2_SS_Tyhja>>16
+  .toista:
+    dw $7777, V2_SS_Tyhja
+    dw Instruction_HDMAObject_GotoY, .toista
+
+; Pilven laatat näytönohjaimeen
+V2_SS_LataaLaatat:
     LDX.W VRAMWriteStack
     LDY.W #$0000
 -   LDA.W #$00C0
@@ -107,10 +107,10 @@ V2_SS_LataaPiikit:
     BEQ +
     LDA.W #V2_SS_LaatatAla
 +   STA.B VRAMWrite_src,X
-    LDA.W #!SS_Piikit_VRAM
+    LDA.W #!SS_Pilvi_VRAM
     CPY.W #$0000
     BEQ +
-    LDA.W #!SS_Piikit_VRAM+$100
+    LDA.W #!SS_Pilvi_VRAM+$100
 +   STA.B VRAMWrite_dest,X
     TXA
     CLC
@@ -122,13 +122,14 @@ V2_SS_LataaPiikit:
     STX.W VRAMWriteStack
     RTS
 
-; Joka ruudulla ennen pomon omaa toimintoa. Palauttaa A = 0, jos toiminto jätetään väliin.
+; Joka ruudulla ennen pomon omaa toimintoa.
 V2_SS_Ruutu:
     JSL V2_ValoRuutu
+    JSR V2_SS_Myrkky
     LDX.W EnemyIndex
     LDA.L V2_Vaihe
     CMP.W #$0003
-    BEQ .aja
+    BEQ .paluu
     LDA.W Enemy_health,X
     BEQ .kuoli
     LDA.L V2_Vaihe
@@ -140,15 +141,14 @@ V2_SS_Ruutu:
     INC
     STA.L V2_Askeleet
     CMP.W #!V2_SS_PimeysAlku
-    BNE .aja
-    JSR V2_SS_LataaPiikit
+    BNE .paluu
+    JSR V2_SS_LataaLaatat
     LDA.W #$7FFF
     JSL V2_ValoPois
     LDA.W #$7FFF
     LDY.W #!SS_Kappale
     JSL V2_Hiljenna
-  .aja:
-    LDA.W #$0001
+  .paluu:
     RTL
   .alkaa:
     LDA.W #$0001
@@ -156,11 +156,10 @@ V2_SS_Ruutu:
     STA.L V2_Hiljaisuus                 ; musiikki alkaa seuraavalla ruudulla
     JSL V2_ValoPaalle
     JSR V2_SS_Karjaisu
-    JSR V2_SS_ArvoSuunta
-    BRA .aja
+    RTL
   .kuoli:
     JSL V2_PomoKuoli
-    BRA .aja
+    RTL
   .taistelu:
     CMP.W #$0001
     BNE +
@@ -168,82 +167,283 @@ V2_SS_Ruutu:
     CMP.W #!V2_SS_RaivoRaja
     BCS +
     JSR V2_SS_Raivo
-+   LDA.L V2_SS_ViuhkaAjastin
-    BEQ +
-    DEC
-    STA.L V2_SS_ViuhkaAjastin
-    BNE +
-    LDX.W #$0006
-    LDY.W #$0007
-    JSR V2_SS_Viuhka
 +   LDX.W EnemyIndex
     LDA.W SporeSpawn_function,X
     CMP.W #Function_SporeSpawn_Moving
-    BNE .aja
-    LDA.W Enemy_instTimer,X             ; pitkä käsky = kuori kiinni
-    CMP.W #$0020
-    BCC +
-    SBC.W #!V2_SS_Kiire
-    STA.W Enemy_instTimer,X
-+   LDA.L V2_SS_TaukoNyt
-    BEQ .heiluu
-    DEC
-    STA.L V2_SS_TaukoNyt
-    BNE .tarisee
-    LDA.L SporeSpawn_angleDelta
-    EOR.W #$FFFF
-    INC
-    STA.L SporeSpawn_angleDelta
-    JSR V2_SS_ArvoSuunta
-    BRA .aseta
-  .tarisee:
-    LSR
-    LDA.W #$0003
-    BCC +
-    LDA.W #-3
-+   CLC
-    ADC.W Enemy_XPosition,X
-    STA.W Enemy_XPosition,X
-    LDA.W #$0000
+    BEQ .paluu
+    LDA.W #$0005                        ; kuori pysyy auki: käskylistan silmukka ei lopu ennen osumaa
+    STA.W Enemy_loopCounter,X
     RTL
-  .heiluu:
-    LDA.L V2_SS_Suunta
-    DEC
-    STA.L V2_SS_Suunta
-    BNE .aseta
-    LDA.W #!V2_SS_Tauko
-    STA.L V2_SS_TaukoNyt
-    LDA.W #$000A                        ; rasahdus, kirjasto 2
-    JSL QueueSound_Lib2_Max6
-    LDA.W #$0000
-    RTL
-  .aseta:                               ; nopeus vaiheen mukaan, suunta ennallaan
-    LDY.W #!V2_SS_Nopeus
+; Pilvi laskeutuu, kun kuori on auki, ja haihtuu muulloin. X = vihollinen ei säily.
+V2_SS_Myrkky:
+    LDX.W EnemyIndex
     LDA.L V2_Vaihe
+    DEC
     CMP.W #$0002
-    BNE +
-    LDY.W #!V2_SS_RaivoNopeus
-+   TYA
-    STA.B DP_Temp12
-    LDA.L SporeSpawn_angleDelta
-    ASL
-    LDA.B DP_Temp12
-    BCC +
-    EOR.W #$FFFF
-    INC
-+   STA.L SporeSpawn_angleDelta
-    LDA.W #$0001
-    RTL
-
-V2_SS_ArvoSuunta:
-    PHX
-    JSL GenerateRandomNumber
-    PLX
-    AND.W #!V2_SS_SuuntaArpa
+    BCS .haihtuu                        ; ei vielä taistelua tai pomo on kuollut
+    LDA.W Enemy_health,X
+    BEQ .haihtuu
+    LDA.W SporeSpawn_function,X
+    CMP.W #RTS_A5EB1A
+    BNE .haihtuu
+    LDA.L V2_SS_Pilvi
     CLC
-    ADC.W #!V2_SS_SuuntaVali
-    STA.L V2_SS_Suunta
+    ADC.W #!V2_SS_PilvenNopeus
+    CMP.W #!V2_SS_PilviEnintaan*256
+    BCC .aseta
+    LDA.W #!V2_SS_PilviEnintaan*256
+    BRA .aseta
+  .haihtuu:
+    LDA.L V2_SS_Pilvi
+    BEQ .aseta
+    SEC
+    SBC.W #!V2_SS_PilvenHaihtuminen
+    BCS .aseta
+    LDA.W #$0000
+  .aseta:
+    STA.L V2_SS_Pilvi
+    JSR V2_SS_PilvenTaulukot
+    LDA.L V2_SS_Pilvi
+    CMP.W #!V2_SS_PilviOhut*256
+    BCC .paluu
+    LDA.L V2_Vaihe
+    CMP.W #$0003
+    BEQ .paluu
+    JSR V2_SS_PilvenReuna               ; onko Samuksen pää pilvessä
+    CLC
+    ADC.W SamusYRadius
+    CMP.W SamusYPosition
+    BCC .paluu
+    LDA.W PeriodicSubDamage
+    CLC
+    ADC.W #!V2_SS_MyrkynVahinko
+    STA.W PeriodicSubDamage
+    LDA.W PeriodicDamage
+    ADC.W #$0000
+    STA.W PeriodicDamage
+  .paluu:
     RTS
+
+; A = pilven alareuna huoneen koordinaatteina
+V2_SS_PilvenReuna:
+    LDA.L V2_SS_Pilvi+1
+    AND.W #$00FF
+    CLC
+    ADC.W #!SS_PilviHuippu
+    RTS
+
+macro SS_Porras(jaljella,vari)          ; yksi porras: sen alla on vielä näin monta porrasta
+    LDA.B DP_Temp12
+    SEC
+    SBC.W #!SS_Porras*<jaljella>
+    BCC ?ohi
+    BEQ ?ohi
+    CMP.W #!SS_Porras
+    BCC ?vajaa
+    LDA.W #!SS_Porras
+  ?vajaa:
+    LDY.W #<vari>
+    JSR V2_SS_PilvenTaulukot_vari
+  ?ohi:
+endmacro
+
+; HDMA-taulukot: pilven kohdalla kuvaan lisätään väri, muualla taustan itiöt. Uudet taulukot tehdään siihen puskuriin, jota
+; kuva ei nyt käytä.
+V2_SS_PilvenTaulukot:
+    JSR V2_SS_PilvenReuna
+    SEC
+    SBC.W Layer1YPosition
+    SEC
+    SBC.W #!SS_HUD
+    BMI .tyhja
+    CMP.W #224-!SS_HUD
+    BCC +
+    LDA.W #224-!SS_HUD
++   TAY
+    LDA.L V2_SS_Pilvi+1
+    AND.W #$00FF
+    BEQ .tyhja
+    TYA
+    BNE .pilvi
+  .tyhja:
+    LDY.W #V2_SS_Tyhja
+    TYA
+    JMP.W .kayttoon
+  .pilvi:
+    STA.B DP_Temp12                     ; rivejä
+    LDA.L V2_SS_Puskuri
+    EOR.W #$002A
+    STA.L V2_SS_Puskuri
+    TAX
+    LDA.W #!SS_HUD
+    LDY.W #$4020
+    JSR .vari
+    LDA.B DP_Temp12                     ; sakea osa portaiden yläpuolella
+    SEC
+    SBC.W #!SS_Porras*5
+    BCC .portaat
+    BEQ .portaat
+    CMP.W #$0061
+    BCC +
+    PHA
+    LDA.W #$0060
+    LDY.W #!V2_SS_PilvenVari
+    JSR .vari
+    PLA
+    SEC
+    SBC.W #$0060
++   LDY.W #!V2_SS_PilvenVari
+    JSR .vari
+  .portaat:
+    %SS_Porras(4,!V2_SS_Porras4)
+    %SS_Porras(3,!V2_SS_Porras3)
+    %SS_Porras(2,!V2_SS_Porras2)
+    %SS_Porras(1,!V2_SS_Porras1)
+    %SS_Porras(0,!V2_SS_Porras0)
+    LDA.W #$0001
+    LDY.W #$4020
+    JSR .vari
+    LDA.W #$0000
+    STA.L V2_SS_Taulut,X
+
+    LDA.L V2_SS_Puskuri                 ; sekoitustapa: $02 = taustan itiöt, $00 = väri
+    TAX
+    LDA.W #$0200|!SS_HUD
+    STA.L V2_SS_Taulut+$1E,X
+    INX
+    INX
+    LDA.B DP_Temp12
+    CMP.W #$0061
+    BCC +
+    LDA.W #$0060
+    STA.L V2_SS_Taulut+$1E,X
+    INX
+    INX
+    LDA.B DP_Temp12
+    SEC
+    SBC.W #$0060
++   STA.L V2_SS_Taulut+$1E,X
+    LDA.W #$0201
+    STA.L V2_SS_Taulut+$20,X
+    LDA.W #$0000
+    STA.L V2_SS_Taulut+$22,X
+    LDA.L V2_SS_Puskuri
+    CLC
+    ADC.W #V2_SS_Taulut
+    TAY
+    CLC
+    ADC.W #$001E
+  .kayttoon:                            ; Y = väritaulukko, A = sekoitustavan taulukko
+    PHA
+    LDA.L V2_SS_VariOlio
+    TAX
+    TYA
+    STA.W HDMAObject_TablePointers,X
+    LDA.L V2_SS_TapaOlio
+    TAX
+    PLA
+    STA.W HDMAObject_TablePointers,X
+    RTS
+  .vari:                                ; A = rivejä, Y = värit. X etenee
+    STA.L V2_SS_Taulut,X
+    TYA
+    STA.L V2_SS_Taulut+1,X
+    INX
+    INX
+    INX
+    RTS
+
+; EnemyGraphicsDrawnHook: pilven reunan möykyt aaltoilevat. Kutsuja palauttaa pankin.
+V2_SS_Piirra:
+    LDA.L V2_SS_Pilvi+1
+    AND.W #$00FF
+    CMP.W #!V2_SS_PilviOhut
+    BCC +
+    JSR V2_SS_PilvenReuna
+    SEC
+    SBC.W Layer1YPosition
+    CMP.W #!SS_HUD+12
+    BCC +
+    CMP.W #232
+    BCC ++
++   RTL
+++  SEC
+    SBC.W #12                           ; möykyn yläreuna on 12 pikseliä pilven reunan yläpuolella
+    STA.B DP_Temp12
+    LDY.W #$0010
+  .moykky:
+    LDX.W OAMStack
+    CPX.W #$0200
+    BCC +
+    RTL
++   TYA
+    ASL #4
+    SEC
+    SBC.W #$0008                        ; ensimmäinen on puoliksi vasemman reunan takana
+    STA.B DP_Temp14
+    TYA                                 ; aallon vaihe
+    ASL
+    STA.B DP_Temp16
+    TYA
+    CLC
+    ADC.B DP_Temp16
+    STA.B DP_Temp16
+    LDA.W NMI_FrameCounter
+    LSR #3
+    CLC
+    ADC.B DP_Temp16
+    AND.W #$000F
+    PHX
+    TAX
+    LDA.L .aalto,X
+    AND.W #$00FF
+    PLX
+    CLC
+    ADC.B DP_Temp12
+    CMP.W #$00E0
+    BCS .seuraava
+    XBA
+    STA.B DP_Temp16
+    LDA.B DP_Temp14
+    AND.W #$00FF
+    ORA.B DP_Temp16
+    STA.W OAMLow,X
+    PHX
+    TYX
+    LDA.L .kuvat-1,X
+    PLX
+    PHA
+    AND.W #$4000
+    STA.B DP_Temp16
+    PLA
+    XBA
+    AND.W #$0006
+    CLC
+    ADC.W #!SS_PilviLaatta
+    ORA.B DP_Temp16
+    STA.W OAMLow+2,X
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp16
+    LDA.B (DP_Temp16)
+    ORA.L MapOfOAMIndex_sizeBit,X
+    CPY.W #$0000
+    BNE +
+    ORA.L MapOfOAMIndex_highXPosBit,X
++   STA.B (DP_Temp16)
+    TXA
+    CLC
+    ADC.W #$0004
+    STA.W OAMStack
+  .seuraava:
+    DEY
+    BMI .paluu
+    JMP.W .moykky
+  .paluu:
+    RTL
+  .aalto:
+    db 0, 1, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 0
+  .kuvat:                               ; kuva 0, 2 tai 4 ja peilaus $40
+    db $00,$42,$04,$02,$40,$44,$02,$00,$44,$42,$00,$04,$42,$40,$02,$04,$40
 
 V2_SS_Karjaisu:
     LDA.W #!SS_Aani_Karjunta
@@ -257,7 +457,7 @@ V2_SS_Raivo:
     JSR V2_SS_Karjaisu
     RTS
 
-; Kuori alkaa aueta: huone sammuu viuhkaan asti (45 ruutua).
+; Kuori alkaa aueta: huone sammuu, kunnes kuori on auki (45 ruutua).
 V2_SS_Varoitus:
     PHX
     PHY
@@ -269,176 +469,10 @@ V2_SS_Varoitus:
     PLX
     RTL
 
-V2_SS_Aukesi:
-    PHX
-    PHY
-    LDA.L V2_Vaihe
-    CMP.W #$0002
-    BNE +
-    LDA.W #!V2_SS_ToinenViuhka
-    STA.L V2_SS_ViuhkaAjastin
-+   LDX.W #$0000
-    LDY.W #$0006
-    JSR V2_SS_Viuhka
-    PLY
-    PLX
-    RTL
-
-; X = ensimmäinen piikki taulukossa V2_Piikki_Suunnat, Y = montako
-V2_SS_Viuhka:
-    PHY
-    PHX
-    TXA
-    LDY.W #V2_Ammus_Piikki
-    JSL SpawnEnemyProjectileY_ParameterA_RoomGraphics
-    PLX
-    PLY
-    INX
-    DEY
-    BNE V2_SS_Viuhka
-    RTS
-
-; Kaksi vierekkäistä lohkoa Samuksen alta. Jos hän on oven kannella, piikit kasvavat jommallekummalle puolelle.
-V2_SS_KasvataPiikit:
-    PHX
-    PHY
-    LDA.W SamusXPosition
-    LSR #4
-    CMP.W #6
-    BCC .pari
-    CMP.W #10
-    BCS .pari
-    JSL GenerateRandomNumber
-    LSR
-    LDA.W #4
-    BCC .pari
-    LDA.W #11
-  .pari:
-    PHA
-    JSR .lohko
-    PLA
-    EOR.W #$0001
-    JSR .lohko
-    PLY
-    PLX
-    RTL
-  .lohko:                               ; A = sarake
-    CMP.W #16
-    BCS .ohi
-    TAX
-    LDA.L .rivit,X
-    AND.W #$00FF
-    BEQ .ohi
-    ASL #4
-    STA.B DP_Temp12
-    TXA
-    ORA.B DP_Temp12
-    STA.W CurrentBlockIndex
-    LDA.W #V2_PLM_Kasvaa
-    JSL Spawn_PLM_to_CurrentBlockIndex
-  .ohi:
-    RTS
-  .rivit:                               ; lattian rivi sarakkeittain: portaat ja kuoppa, 0 = seinä tai ovi
-    db 0, $2C, $2C, $2E, $2E, $2E, 0, 0, 0, 0, $2E, $2E, $2E, $2C, $2C, 0
 warnpc !ROM_V2_SS_85_Loppu+1
-
-; === Lattian piikit ==========================================================
-org !ROM_V2_SS_84_Alku
-
-V2_PLM_Kasvaa:
-    dw V2_PLM_KasvaaAlku, V2_PLM_KasvaaLista
-
-V2_PLM_KasvaaAlku:                      ; Y = PLM. Vain huoneen sammaleinen lattia kelpaa
-    LDX.W PLM_BlockIndices,Y
-    LDA.L LevelData,X
-    STA.W PLM_Vars,Y
-    AND.W #$F3FF
-    CMP.W #$816A
-    BEQ .kelpaa
-    CMP.W #$816B
-    BEQ .kelpaa
-    LDA.W #$0000
-    STA.W PLM_IDs,Y
-  .kelpaa:
-    RTS
-
-V2_PLM_KasvaaLista:
-    dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
-    dw Instruction_PLM_TimerEqualsY_8Bit : db !V2_SS_LattianVaroitus
-  .varoitus:
-    dw $0006,V2_PLM_Kuva_Nuput1
-    dw $0006,V2_PLM_Kuva_Nuput2
-    dw Instruction_PLM_DecrementTimer_GotoYIfNonZero, .varoitus
-    dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
-    dw !V2_SS_LattiaPiikit/2,V2_PLM_Kuva_Okaat1
-    dw !V2_SS_LattiaPiikit/2,V2_PLM_Kuva_Okaat2
-    dw $0008,V2_PLM_Kuva_Nuput1
-    dw Instruction_PLM_DrawPLMBlock
-    dw Instruction_PLM_Delete
-
-V2_PLM_Kuva_Nuput1: dw $0001,$81E7,$0000
-V2_PLM_Kuva_Nuput2: dw $0001,$81E8,$0000
-V2_PLM_Kuva_Okaat1: dw $0001,$A1E5,$0000
-V2_PLM_Kuva_Okaat2: dw $0001,$A1E6,$0000
-warnpc !ROM_V2_SS_84_Loppu+1
 
 ; === Ammukset ================================================================
 org !ROM_V2_SS_86_Alku
-
-V2_Ammus_Piikki:
-    dw V2_Piikki_Alku, V2_Piikki_Liike, V2_Piikki_Lista
-    db 4, 4
-    dw $1000|!V2_SS_PiikkiVahinko, $0000, InstList_EnemyProjectile_Delete
-
-V2_Piikki_Lista:
-    dw $0010,EnemyProjSpritemaps_SporeSpawners_2
-    dw Instruction_EnemyProjectile_GotoY, V2_Piikki_Lista
-
-; Y = ammus, EnemyProjectile_InitParam0 = suunta
-V2_Piikki_Alku:
-    LDX.W EnemyIndex
-    LDA.W Enemy_XPosition,X
-    STA.W EnemyProjectile_XPositions,Y
-    LDA.W Enemy_YPosition,X
-    STA.W EnemyProjectile_YPositions,Y
-    LDA.W EnemyProjectile_InitParam0
-    ASL
-    TAX
-    LDA.W V2_Piikki_XNopeudet,X
-    STA.W EnemyProjectile_XVelocity,Y
-    LDA.W V2_Piikki_YNopeudet,X
-    STA.W EnemyProjectile_YVelocity,Y
-    LDA.W V2_Piikki_Kuvat,X
-    STA.W EnemyProjectile_GraphicsIndices,Y
-    RTS
-
-V2_Piikki_Liike:
-    JSR.W Move_EnemyProjectile_Horizontally
-    BCS .pois
-    JSR.W Move_EnemyProjectile_Vertically
-    BCC .paluu
-  .pois:
-    STZ.W EnemyProjectile_ID,X
-  .paluu:
-    RTS
-
-; Kulmat asteina oikealta alaspäin: ensin kuuden piikin viuhka, sitten raivovaiheen toinen viuhka aukkojen kohdalle
-; (15, 45, 75, 105, 135, 165 ja 0, 30, 60, 90, 120, 150, 180). Luvut ovat kosineja ja sinejä 256-osina.
-!N = !V2_SS_PiikkiNopeus
-V2_Piikki_XNopeudet:
-    dw !N*247/256, !N*181/256, !N*66/256, -!N*66/256, -!N*181/256, -!N*247/256
-    dw !N, !N*222/256, !N*128/256, 0, -!N*128/256, -!N*222/256, -!N
-V2_Piikki_YNopeudet:
-    dw !N*66/256, !N*181/256, !N*247/256, !N*247/256, !N*181/256, !N*66/256
-    dw 0, !N*128/256, !N*222/256, !N, !N*222/256, !N*128/256, 0
-
-!Alas = !SS_PiikkiLaatta
-!Viisto = !SS_PiikkiLaatta+2
-!Sivulle = !SS_PiikkiLaatta+4
-!Peili = $4000
-V2_Piikki_Kuvat:
-    dw !Sivulle, !Viisto, !Alas, !Alas, !Viisto|!Peili, !Sivulle|!Peili
-    dw !Sivulle, !Viisto, !Viisto, !Alas, !Viisto|!Peili, !Viisto|!Peili, !Sivulle|!Peili
 
 ; Itiöt. Muuten kuten alkuperäisessä, mutta vaikeutetussa raivossa ne hakeutuvat Samukseen.
 V2_Itio:

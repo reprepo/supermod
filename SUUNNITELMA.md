@@ -219,7 +219,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
 | 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
-| 2 | Spore Spawn | Piikkiviuhka kuoren auetessa, suunta vaihtuu kesken heilahduksen | Itiöt hakeutuvat Samukseen | Lattialle kasvaa piikkejä |
+| 2 | Spore Spawn | Myrkkypilvi laskeutuu katosta, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
 | 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
@@ -249,16 +249,21 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   pää alaspäin seinältä seinälle, ja jokainen pommi näkyy hetken sen pään alla ennen putoamista. Neljä ohjusta tai sama
   vahinko säteellä pudottaa sen tainnoksiin, muuten se laskeutuu itse viiden sekunnin päästä. Pöly näyttää aina, mihin se
   pudottautuu. Raivo alkaa katosta, ja juoksun ali pääsee pallona. Kuva käännetään pelin omista spriteistä piirtovaiheessa.
+- **Spore Spawn (käyttäjän idea 27.12.2026, vanhat vaikeutukset poistettiin):** kuori pysyy auki, kunnes ytimeen osuu ohjus tai ladattu
+  laukaus. Sen ajan katosta laskeutuu myrkkypilvi, joka täyttää huoneen noin 5,5 sekunnissa. Osuma sulkee kuoren, ja pilvi haihtuu
+  noin 2,5 sekunnissa. Kun Samuksen pää on pilvessä, energia laskee noin 7 sekunnissa. Huone himmenee varoitukseksi, kun kuori
+  alkaa aueta. Muuten pomo liikkuu ja pudottaa itiöitä kuten NORMALissa. Pilven väri lisätään kuvaan HDMA:lla, ja reunan möykyt
+  ovat omaa piirrosta.
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
   ohje uuden pomon tekemiseen on `src/v2/LUEMINUT.md`. Koodi on käytössä vain, kun
   `BR_Vaikea` on 1, ja testit `test_v2_*` tarkistavat myös, ettei tavallinen taistelu muutu.
 - **Vahinko:** pomon vahinko kerrotaan pomoittain. Yhdellä ruudulla lasketaan vain yksi osuma, koska alkuperäinen peli vähentäisi
   päällekkäisistä palloista jokaisen.
-- **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene. Lattian
-  piikit pysyvät myös kirkkaina (`V2_Kirkkaat`).
+- **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene.
+  Taustakerroksella piirretyn pomon ja vaarallisten lohkojen paletit merkitään muuttujaan `V2_Kirkkaat`, jotta nekään eivät himmene.
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
-  pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
+  pudota tai jäädä jumiin.
 - **Kraid:** kynsi vilkkuu ennen lähtöä, jää jokaisessa kimmokkeessa hetkeksi seinään ja tähtää sitten Samukseen. Karjunnan kivet
   tärisevät katonrajassa ennen putoamista, ja ne voi ampua. Raivossa tasanne murenee, kun sillä seisoo, mutta vain yksi kerrallaan,
   eikä se palaa Samuksen päälle. Vasen reuna kestää aina. Alkuperäisen pelin pikavoitto ensimmäisessä vaiheessa ei toimi.

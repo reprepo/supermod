@@ -46,7 +46,7 @@ A, X ja Y ovat kaikissa rutiineissa 16-bittisiä.
 | `V2_Hiljenna` | Musiikki vaiti A ruutua, sitten kappale Y |
 | `V2_AloitaRaivo` | Raivovaihe: pimeys ja hiljaisuus A ruutua, sitten himmeämpi valo ja kappale Y |
 
-Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, viuhka).
+Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, väripilvi HDMA:lla).
 
 ## Sudenkuopat
 
@@ -57,7 +57,8 @@ Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `
   kulje. Yhdellä ruudulla lasketaan vain yksi osuma.
 - **Ammuspaikkoja on 18**, ja pudotetut tavarat vievät samoja. Rajoita omien ammusten määrä ja siedä se, ettei ammus synny.
 - **Pankissa `$8D` ei ole tilaa** uusille ammusten kuvioille. Käytä pelin kuviota ja siirrä laatta ja paletti kentällä
-  `EnemyProjectile_GraphicsIndices` (`V2_Piikki_Alku`).
+  `EnemyProjectile_GraphicsIndices`.
+- **Jatkuva vahinko** (`PeriodicSubDamage`): $10000 = yksi energia ruudussa. Peli jakaa sen puvun mukaan ja hoitaa kuoleman.
 - **asar** pyöristää laskun välitulokset kokonaisluvuiksi, joten `cos` ja `sin` eivät toimi. Labelia ei voi määritellä toisen labelin
   avulla: käytä `!`-nimiä.
 - Kutsuttavissa käskylistoissa on asetettava paluuosoite (`Torizo_linkInstruction`), tai peli jää jumiin.
