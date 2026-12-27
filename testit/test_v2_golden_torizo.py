@@ -1,12 +1,22 @@
-"""Vaikeutettu Golden Torizo: ohjusten nappaus, hakeutuvat ohjukset, paineaallot, lattia ja se, ettei mikään muutu ilman kytkintä."""
+"""Vaikeutettu Golden Torizo: Bomb Torizo samassa huoneessa, raivo toisen kuoltua ja se, ettei mikään muutu ilman kytkintä."""
+import random
 import unittest
+from pathlib import Path
 
+from ajuri import Peli, alkuperaiset_symbolit, rakenna
 from kierros import GOLDEN_TORIZO, ammu_kunnes, poistu, siirra
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from pudotukset import pudotukset
+from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
-LATTIAN_LOHKOT = (0x8191, 0x8192, 0x8592)
-PIIKKI = 0xA056
+GOLDEN, BOMB = 0, 1
 OHJUS, SUPEROHJUS = 0x100, 0x200
+AMMUKSIA_ENINTAAN = 4                                           # asetukset.asm
+BOMBIN_KUNTO = 2000
+
+
+def torizo(peli, kumpi, kentta):
+    """Kumman tahansa Torizon muuttujan osoite."""
+    return peli.osoite(kentta) + 0x40 * kumpi
 
 
 def alakertaan(peli):
@@ -25,24 +35,21 @@ def odota_taistelua(peli):
     peli.aja_kunnes(lambda: peli.lue("Torizo_function") == osoite(peli, "Function_GoldenTorizo_NormalMovement"), 1500)
 
 
-def lattia(peli):
-    rivi = peli.lue_tavut(peli.osoite("LevelData") + 26 * 64, 64)
-    return [int.from_bytes(rivi[i:i + 2], "little") for i in range(4, 60, 2)]
-
-
-def kaskylista(peli, nimi):
-    peli.kirjoita("Torizo_linkInstruction", osoite(peli, "InstList_GoldenTorizo_WalkingLeft_RightLegMoving"))
-    peli.kirjoita("Enemy_instList", osoite(peli, nimi))
-    peli.kirjoita("Enemy_instTimer", 1)
+def kaskylista(peli, nimi, kumpi=GOLDEN):
+    peli.kirjoita(torizo(peli, kumpi, "Torizo_linkInstruction"), osoite(peli, "InstList_GoldenTorizo_WalkingLeft_RightLegMoving"))
+    peli.kirjoita(torizo(peli, kumpi, "Enemy_instList"), osoite(peli, nimi))
+    peli.kirjoita(torizo(peli, kumpi, "Enemy_instTimer"), 1)
 
 
 def ammu_pomoon(peli, tyyppi, edesta=True):
-    """Yksi Samuksen ammus pomon kohdalle. Pomo katsoo Samukseen päin tai poispäin."""
+    """Yksi Samuksen ammus Golden Torizon kohdalle. Pomo katsoo Samukseen päin tai poispäin."""
     peli.aja_kunnes(lambda: peli.lue("Enemy_flashTimer") == 0 and peli.lue("Enemy_instTimer") > 2
                     and peli.lue("Torizo_function") == osoite(peli, "Function_GoldenTorizo_NormalMovement")
                     and peli.lue("Torizo_movementFunction") == osoite(peli, "Function_GoldenTorizo_Movement_Walking"), 600)
     x, y = 0x100, peli.lue("Enemy_YPosition")                   # keskellä huonetta: Samus mahtuu kummallekin puolelle
     peli.kirjoita("Enemy_XPosition", x)
+    if peli.lue(torizo(peli, BOMB, "Enemy_ID")):
+        peli.kirjoita(torizo(peli, BOMB, "Enemy_XPosition"), 0x30)      # pois ammuksen tieltä
     oikealle = peli.lue("Torizo_graphicalProperties") >= 0x8000
     peli.kirjoita("SamusXPosition", x + (64 if oikealle == edesta else -64))
     peli.kirjoita("SelectedHUDItem", 1 if tyyppi == OHJUS else 2)
@@ -55,7 +62,18 @@ def ammu_pomoon(peli, tyyppi, edesta=True):
     peli.kirjoita("SelectedHUDItem", 0)
 
 
-class Taistelu(unittest.TestCase):
+def valo(peli):
+    """Huoneen valo paleteista 2 ja 7. Muissa peli hehkuttaa laavaa myös pimeässä."""
+    varit = peli.lue_tavut(peli.osoite("Palettes") + 0x40, 0xC0)
+    return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for alku in (0, 0xA0) for i in range(alku, alku + 32, 2)
+               for siirto in (0, 5, 10))
+
+
+def vahingoittavia(peli):
+    return sum(ammus(peli, n, "ID") != 0 and ammus(peli, n, "Properties") & 0xFFF != 0 for n in range(18))
+
+
+class Tapaus(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.peli = taisteluun(1)
@@ -64,129 +82,251 @@ class Taistelu(unittest.TestCase):
     def setUp(self):
         self.peli.lataa(self.alku)
 
-    def raivoon(self):
-        self.peli.kirjoita("Enemy_health", 7900)
-        self.peli.aja_kunnes(lambda: self.peli.lue("V2_Vaihe") == 2, 60)
+    def lue(self, kumpi, kentta):
+        return self.peli.lue(torizo(self.peli, kumpi, kentta))
 
-    def odota_heittoa(self, n):
-        self.peli.aja_kunnes(lambda: ammus(self.peli, n, "PreInstructions") == osoite(self.peli, "V2_Ohjus_Liike"), 80)
+    def kirjoita(self, kumpi, kentta, arvo):
+        self.peli.kirjoita(torizo(self.peli, kumpi, kentta), arvo)
 
-    def test_taistelu_alkaa_taydella_kunnolla_ja_himmeassa_valossa(self):
-        self.assertEqual(self.peli.lue("Enemy_health"), 16000)
+    def kestaen(self, ehto=lambda: False):
+        """Ehto, jota odotellessa Samus ei kuole."""
+        self.peli.kirjoita("Energy", 1499)
+        return ehto()
+
+    def kaada(self, kumpi):
+        """Viimeinen osuma tulee Samuksen ammuksesta."""
+        ammu_kunnes(self.peli, lambda: self.lue(kumpi, "Enemy_health") == 0, vihollinen=kumpi, ohjuksilla=kumpi == BOMB)
+
+    def odota_poistumista(self, kumpi):
+        self.peli.aja_kunnes(lambda: self.kestaen(lambda: self.lue(kumpi, "Enemy_ID") == 0), 600)
+
+
+class Taistelu(Tapaus):
+    def test_molemmat_taistelevat_alusta_asti(self):
+        self.assertEqual([self.lue(n, "Enemy_ID") for n in (GOLDEN, BOMB)],
+                         [osoite(self.peli, f"EnemyHeaders_{nimi}Torizo") for nimi in ("Golden", "Bomb")])
+        self.assertEqual([self.lue(n, "Enemy_health") for n in (GOLDEN, BOMB)], [16000, BOMBIN_KUNTO])
         self.assertEqual(self.peli.lue("V2_Vaihe"), 1)
         self.assertGreater(taustan_kirkkaus(self.peli), 0)
+        self.peli.aja_kunnes(lambda: self.lue(BOMB, "Torizo_function") == osoite(self.peli, "Function_Torizo_NormalMovement"), 30)
+        self.assertFalse(self.lue(BOMB, "Enemy_properties") & 0x400, "siihen voi osua")
+        paikat = set()
+        for _ in range(200):
+            self.kestaen()
+            self.peli.aja(1)
+            paikat.add(self.lue(BOMB, "Enemy_XPosition"))
+        self.assertGreater(len(paikat), 10)
 
-    def test_nappaa_edesta_tulevan_ohjuksen_ja_heittaa_sen(self):
+    def test_golden_torizo_vaistaa_ohjuksen(self):
         ammu_pomoon(self.peli, OHJUS)
-        self.assertEqual(self.peli.lue("Enemy_health"), 16000)
-        self.assertTrue(self.peli.lue("Torizo_behavioralProperties") & 0x1000, "kädet ylhäällä")
-        self.peli.aja_kunnes(lambda: ammukset(self.peli, "V2_Ammus_Ohjus"), 60)
-        n, = ammukset(self.peli, "V2_Ammus_Ohjus")
-        self.odota_heittoa(n)
-        paikka = ammus(self.peli, n, "XPositions")
-        self.peli.aja(5)
-        self.assertGreater(abs(ammus(self.peli, n, "XPositions") - paikka), 5)
+        self.assertEqual(self.lue(GOLDEN, "Enemy_health"), 16000)
+        self.assertFalse(self.lue(GOLDEN, "Torizo_behavioralProperties") & 0x1000, "ei nappaa")
 
-    def test_selkaan_osuva_ohjus_tehoaa(self):
-        ammu_pomoon(self.peli, OHJUS, edesta=False)
-        self.assertEqual(self.peli.lue("Enemy_health"), 15900)
-
-    def test_toista_ohjusta_ei_napata_heti_vaan_pomo_loikkaa(self):
-        self.peli.kirjoita("V2_GT_NappausTauko", 200)
+    def test_golden_torizo_nappaa_ja_heittaa_vain_superohjuksen(self):
         ammu_pomoon(self.peli, SUPEROHJUS)
-        self.assertEqual(self.peli.lue("Enemy_health"), 16000)
-        self.assertEqual(self.peli.lue("Torizo_movementFunction"), osoite(self.peli, "Function_Torizo_Movement_Jumping_Falling"))
-        self.assertFalse(ammukset(self.peli, "V2_Ammus_Ohjus"))
+        self.assertEqual(self.lue(GOLDEN, "Enemy_health"), 16000)
+        self.assertTrue(self.lue(GOLDEN, "Torizo_behavioralProperties") & 0x1000, "kädet ylhäällä")
+        self.peli.aja_kunnes(lambda: ammukset(self.peli, "EnemyProjectile_GoldenTorizoSuperMissile"), 60)
 
-    def test_alastulo_lahettaa_aallot_ja_murentaa_lattian_joka_palautuu(self):
-        self.peli.kirjoita("Torizo_YVelocity", 0xFB00)
-        self.peli.kirjoita("Torizo_YAcceleration", 0x28)
-        kaskylista(self.peli, "InstList_Torizo_FacingLeft_JumpingForwards_0")
-        self.peli.aja_kunnes(lambda: ammukset(self.peli, "V2_Ammus_KultainenAalto"), 120)
-        suunnat = {etumerkilla(ammus(self.peli, n, "XVelocity")) > 0 for n in ammukset(self.peli, "V2_Ammus_KultainenAalto")}
-        self.assertEqual(suunnat, {True, False})
-        self.peli.aja_kunnes(lambda: PIIKKI in lattia(self.peli), 120)
-        # pomo kuolee: uusia lohkoja ei murene, ja vanhat palautuvat
-        self.peli.kirjoita("V2_Vaihe", 3)
-        self.peli.kirjoita("Enemy_properties", self.peli.lue("Enemy_properties") | 0x200)
-        self.peli.aja(400)
-        self.assertTrue(set(lattia(self.peli)) <= set(LATTIAN_LOHKOT))
-
-    def test_raivossa_huone_sammuu_ja_palaa_himmeampana(self):
-        ennen = taustan_kirkkaus(self.peli)
-        self.raivoon()
-        self.assertEqual(taustan_kirkkaus(self.peli), 0)
-        self.peli.kirjoita("SamusInvincibilityTimer", 300)
-        self.peli.aja_kunnes(lambda: taustan_kirkkaus(self.peli), 200)
-        self.assertLess(taustan_kirkkaus(self.peli), ennen)
-
-    def test_raivossa_huone_pimenee_ennen_ohjusta(self):
-        peli = self.peli
-        self.raivoon()
-        ohjuksia, ennen = 0, 0
-        for _ in range(3000):
+    def test_vain_toinen_ampuu_kerrallaan_ja_ammuksia_on_enintaan_nelja(self):
+        peli, arpa = self.peli, random.Random(1)
+        ampuvat = [osoite(peli, "Function_Torizo_Movement_Attacking"), osoite(peli, "Function_GoldenTorizo_Movement_Attacking")]
+        hyokkasi, eniten, suunta = set(), 0, "vasen"
+        for ruutu in range(5000):
             peli.kirjoita("Energy", 1499)
             peli.kirjoita("SamusInvincibilityTimer", 0x60)
-            pimea = peli.lue("V2_Pimea")
-            peli.aja(1)
-            nyt = len(ammukset(peli, "V2_Ammus_Ohjus"))
-            if nyt > ennen:
-                self.assertGreater(pimea, 0)
-                ohjuksia += 1
-            if ohjuksia == 2:
-                return
-            ennen = nyt
-        self.fail("ohjuksia ei tullut")
+            if ruutu % 40 == 0:
+                suunta = arpa.choice(("vasen", "oikea"))
+            peli.aja(1, suunta)
+            nyt = {n for n in (GOLDEN, BOMB) if self.lue(n, "Torizo_movementFunction") in ampuvat}
+            self.assertLess(len(nyt), 2, ruutu)
+            hyokkasi |= nyt
+            eniten = max(eniten, vahingoittavia(peli))
+        self.assertEqual(hyokkasi, {GOLDEN, BOMB})
+        self.assertEqual(eniten, AMMUKSIA_ENINTAAN)
 
-    def test_raivossa_ohjus_hakeutuu_ja_rajahtaa(self):
-        self.raivoon()
-        ammu_pomoon(self.peli, SUPEROHJUS)
-        self.peli.aja_kunnes(lambda: ammukset(self.peli, "V2_Ammus_Ohjus"), 60)
-        n = ammukset(self.peli, "V2_Ammus_Ohjus")[0]
-        self.odota_heittoa(n)
-        # Samus siirtyy ohjuksen toiselle puolelle: se kääntyy perään
-        x = 0x40 if etumerkilla(ammus(self.peli, n, "XVelocity")) > 0 else 0x1C0
-        suunta = 1 if x > 0x100 else -1
-        for _ in range(100):
-            self.peli.kirjoita("SamusXPosition", x)
-            self.peli.kirjoita("Enemy_instTimer", 50)
+    def test_bomb_torizo_lyo_yhta_kovaa_kuin_golden_torizo(self):
+        menetys = []
+        for kumpi in (GOLDEN, BOMB):
+            self.peli.lataa(self.alku)
+            self.kirjoita(1 - kumpi, "Enemy_XPosition", 0x30)
+            self.kirjoita(1 - kumpi, "Enemy_instTimer", 100)
+            self.peli.kirjoita("SamusXPosition", self.lue(kumpi, "Enemy_XPosition"))
+            energia = self.peli.lue("Energy")
+            self.peli.aja_kunnes(lambda: self.peli.lue("Energy") < energia, 60)
+            menetys.append(energia - self.peli.lue("Energy"))
+        self.assertEqual(menetys[0], menetys[1])
+        self.assertEqual(self.lue(BOMB, "Enemy_ID"), osoite(self.peli, "EnemyHeaders_BombTorizo"))
+
+    def test_bomb_torizo_ei_kiipea_eika_hajoa(self):
+        self.kirjoita(BOMB, "Enemy_health", 50)
+        for _ in range(900):
+            self.kestaen()
             self.peli.aja(1)
-            if etumerkilla(ammus(self.peli, n, "XVelocity")) * suunta > 0:
-                break
-        else:
-            self.fail("ohjus ei käänny")
-        self.peli.aja_kunnes(lambda: n not in ammukset(self.peli, "V2_Ammus_Ohjus"), 400)
+            self.assertNotEqual(self.lue(BOMB, "Torizo_function"), osoite(self.peli, "V2_BT_Katossa"))
+        self.assertFalse(self.lue(BOMB, "Torizo_behavioralProperties") & 0xC000)
+
+    def test_golden_torizo_munii_vasta_yksin(self):
+        self.kirjoita(GOLDEN, "Enemy_health", 0x700)
+        for _ in range(1500):
+            self.kestaen()
+            self.peli.aja(1)
+            self.assertFalse(ammukset(self.peli, "EnemyProjectile_GoldenTorizoEgg"))
+        self.kaada(BOMB)
+        self.peli.aja_kunnes(lambda: self.kestaen(lambda: ammukset(self.peli, "EnemyProjectile_GoldenTorizoEgg")), 4000)
 
 
-class Kulku(unittest.TestCase):
-    def test_huone_on_pimea_heratessa_ja_voiton_jalkeen_valoisa(self):
+class Raivo(Tapaus):
+    def raivo_alkaa(self, kuolee):
+        jaa = 1 - kuolee
+        ennen = valo(self.peli)
+        self.kaada(kuolee)
+        self.peli.aja(2)
+        self.assertEqual(self.peli.lue("V2_Vaihe"), 2)
+        self.assertEqual(valo(self.peli), 0)
+        self.peli.aja_kunnes(lambda: self.kestaen(lambda: valo(self.peli)), 200)
+        self.assertLess(valo(self.peli), ennen)
+        self.odota_poistumista(kuolee)
+        self.assertEqual(self.peli.lue("BR_Pomo"), GOLDEN_TORIZO, "voittoa ei vielä kirjata")
+        self.assertGreater(self.lue(jaa, "Enemy_health"), 0)
+        # eloon jääneen käskyt kuluvat puolitoista kertaa niin nopeasti
+        funktio = osoite(self.peli, ("Function_GoldenTorizo_NormalMovement", "Function_Torizo_NormalMovement")[jaa])
+        self.peli.aja_kunnes(lambda: self.kestaen(lambda: self.lue(jaa, "Torizo_function") == funktio), 600)
+        self.kirjoita(jaa, "Enemy_instTimer", 100)
+        self.peli.aja(20)
+        self.assertAlmostEqual(self.lue(jaa, "Enemy_instTimer"), 70, delta=1)
+        self.kaada(jaa)
+        self.peli.aja(2)
+        self.assertEqual(self.peli.lue("V2_Vaihe"), 3)
+        self.peli.aja_kunnes(lambda: self.kestaen(lambda: self.peli.lue("BR_Pomo") > GOLDEN_TORIZO), 600)
+        self.assertGreaterEqual(valo(self.peli), ennen)
+        self.assertTrue(poistu(self.peli, GOLDEN_TORIZO))
+
+    def test_bomb_torizo_kuolee_ensin(self):
+        self.raivo_alkaa(BOMB)
+
+    def test_golden_torizo_kuolee_ensin(self):
+        self.raivo_alkaa(GOLDEN)
+
+    def kuolevat(self, valissa):
+        """Kummankin kuolinkohtaus alkaa annetun ruutumäärän välein, ja voitto kirjautuu kerran."""
+        for kumpi in (GOLDEN, BOMB):
+            self.kirjoita(kumpi, "Enemy_health", 0)
+            self.kirjoita(kumpi, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))    # kuten viimeisestä osumasta
+            kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
+            self.peli.aja(valissa)
+        kirjaukset, pomo = 0, GOLDEN_TORIZO
+        for _ in range(800):                                    # kaksi räjähdystä yhtä aikaa hidastaa peliä
+            self.kestaen()
+            self.peli.aja(1)
+            kirjaukset += self.peli.lue("BR_Pomo") != pomo
+            pomo = self.peli.lue("BR_Pomo")
+            self.assertFalse(pudotukset(self.peli), "kuolleet eivät pudota mitään")
+        self.assertEqual((kirjaukset, pomo), (1, GOLDEN_TORIZO + 1))
+        self.assertEqual([self.peli.lue("V2_" + n) for n in ("Vaihe", "Pimea", "Hiljaisuus")], [3, 0, 0])
+        self.assertTrue(poistu(self.peli, GOLDEN_TORIZO))
+
+    def test_molemmat_kuolevat_samalla_ruudulla(self):
+        self.kuolevat(0)
+
+    def test_molempien_kuolinkohtaus_on_kesken_yhta_aikaa(self):
+        self.kuolevat(40)
+
+
+class Alku(unittest.TestCase):
+    def test_patsas_istuu_alakerrassa_eika_siihen_voi_osua(self):
         peli = pomohuoneeseen(GOLDEN_TORIZO, 1)
         self.assertGreater(taustan_kirkkaus(peli), 0)
-        alakertaan(peli)
-        self.assertEqual(taustan_kirkkaus(peli), 0)
+        siirra(peli, 0x68, 0x8B)
+        siirra(peli, 0x68, 0x130)
+        siirra(peli, 0xA0, 0x190)                               # patsaan kohdalla
+        energia = peli.lue("Energy")
+        paikka = peli.lue(torizo(peli, BOMB, "Enemy_XPosition"))
+        for ruutu in range(200):
+            peli.aja(1, *(("x",) if ruutu % 12 < 4 else ()))
+        self.assertEqual((peli.lue("Energy"), peli.lue(torizo(peli, BOMB, "Enemy_health"))), (energia, BOMBIN_KUNTO))
+        self.assertEqual(peli.lue(torizo(peli, BOMB, "Enemy_XPosition")), paikka)
+        siirra(peli, 0x178, 0x190)
+        self.assertEqual(taustan_kirkkaus(peli), 0, "herätessä pimeää")
         odota_taistelua(peli)
-        valo = taustan_kirkkaus(peli)
-        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > GOLDEN_TORIZO, ohjuksilla=False)
-        self.assertEqual(peli.lue("V2_Vaihe"), 3)
-        self.assertGreaterEqual(taustan_kirkkaus(peli), valo)
-        self.assertTrue(poistu(peli, GOLDEN_TORIZO))
+        peli.aja(2)
+        self.assertGreater(taustan_kirkkaus(peli), 0)
+
+
+class KevytPiirto(unittest.TestCase):
+    """Kahden Torizon huoneessa piirto ja osumat lasketaan kevyemmin. Tuloksen pitää olla sama kuin alkuperäisillä rutiineilla."""
+    KOHDAT = (("Determine_Which_Enemies_to_Process_resetIndex", 0, 6),
+              ("Enemy_vs_Projectile_CollisionHandling_ExtendedSpritemap_nonZeroCounter", -7, 7),
+              ("WriteEnemyOAM_IfNotFrozenOrInvincibleFrame_offScreen", -6, 4))
+
+    def alkuperaisilla_rutiineilla(self):
+        rom, alku = bytearray(rakenna.ROM.read_bytes()), Path(rakenna.ALKUP_ROM).read_bytes()
+        nimet = alkuperaiset_symbolit()
+        for nimi, siirto, koko in self.KOHDAT:
+            osoite_ = nimet[nimi]
+            paikka = (osoite_ >> 16 & 0x7F) * 0x8000 + (osoite_ & 0x7FFF) + siirto
+            self.assertNotEqual(rom[paikka:paikka + koko], alku[paikka:paikka + koko], nimi)
+            rom[paikka:paikka + koko] = alku[paikka:paikka + koko]
+        polku = rakenna.RAKENNUS / "raskas_torizo.sfc"
+        polku.write_bytes(rom)
+        return polku
+
+    def spritet(self, peli):
+        oam = peli.lue_tavut("OAMLow", 0x220)
+        tulos = []
+        for n in range(128):
+            bitit = oam[0x200 + n // 4] >> 2 * (n % 4) & 3
+            x = oam[4 * n] - 256 * (bitit & 1)
+            if (oam[4 * n + 1] < 0xE0 or oam[4 * n + 1] > 0xF0) and x > -16:
+                tulos.append((x, oam[4 * n + 1], oam[4 * n + 2], oam[4 * n + 3], bitit >> 1))
+        return tulos
+
+    def ruudut(self, peli, tilat):
+        for tila, napit in tilat:
+            peli.lataa(tila)
+            alku = peli.lue("NMI_FrameCounter")
+            peli.aja(2, *napit)
+            valmis = peli.lue("NMI_Request", 1) and peli.lue("NMI_FrameCounter") == alku + 2    # kumpikaan ruutu ei myöhästynyt
+            yield valmis, self.spritet(peli), [peli.lue_tavut(nimi, koko) for nimi, koko in (
+                ("Enemy_ID", 0x80), ("SamusProjectile_Types", 10), ("EnemyProjectile_ID", 0x24), ("SamusXPosition", 2), ("Energy", 2))]
+
+    def test_kevyt_ja_alkuperainen_antavat_saman_tuloksen(self):
+        peli, arpa, tilat, suunta = taisteluun(1), random.Random(5), [], "vasen"
+        for ruutu in range(1500):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita(torizo(peli, BOMB, "Enemy_health"), BOMBIN_KUNTO)
+            if ruutu % 40 == 0:
+                suunta = arpa.choice(("vasen", "oikea"))
+            napit = (suunta,) + (("x",) if ruutu % 12 < 4 else ()) + (("a",) if ruutu % 80 < 20 else ())
+            if ruutu % 5 == 0:
+                tilat.append((peli.tallenna(), napit))
+            peli.aja(1, *napit)
+        kevyet = list(self.ruudut(peli, tilat))
+        raskaat = list(self.ruudut(Peli(self.alkuperaisilla_rutiineilla()), tilat))
+        vertailuja = 0
+        for n, (kevyt, raskas) in enumerate(zip(kevyet, raskaat)):
+            if not (kevyt[0] and raskas[0]):
+                continue
+            vertailuja += 1
+            self.assertEqual(kevyt[2], raskas[2], n)
+            self.assertEqual(len(kevyt[1]), len(raskas[1]), n)
+            for a, b in zip(kevyt[1], raskas[1]):               # pelin oma virhe siirtää kuvan reunan kuvia pikselin alas
+                self.assertEqual((a[0], *a[2:]), (b[0], *b[2:]), n)
+                self.assertLessEqual(abs(a[1] - b[1]), 1, n)
+        self.assertGreater(vertailuja, 50)
 
 
 class Tavallinen(unittest.TestCase):
     def test_ilman_kytkinta_pomo_on_alkuperainen(self):
         peli = taisteluun(0)
         self.assertEqual(peli.lue("Enemy_health"), 13500)
+        self.assertEqual(peli.lue(torizo(peli, BOMB, "Enemy_ID")), 0, "huoneessa on vain yksi pomo")
         ammu_pomoon(peli, OHJUS)
         self.assertEqual(peli.lue("Enemy_health"), 13500)
         self.assertFalse(peli.lue("Torizo_behavioralProperties") & 0x1000, "väistää eikä nappaa")
         peli.aja_kunnes(lambda: peli.lue("Torizo_function") == osoite(peli, "Function_GoldenTorizo_NormalMovement"), 100)
         kaskylista(peli, "InstList_GoldenTorizo_CaughtSuper_FacingLeft_LeftLegFwd")
         peli.aja_kunnes(lambda: ammukset(peli, "EnemyProjectile_GoldenTorizoSuperMissile"), 60)
-        for _ in range(600):
-            peli.kirjoita("Energy", 1499)
-            peli.aja(1)
-            self.assertTrue(set(lattia(peli)) <= set(LATTIAN_LOHKOT))
-            self.assertFalse(ammukset(peli, "V2_Ammus_KultainenAalto") + ammukset(peli, "V2_Ammus_Ohjus"))
 
 
 if __name__ == "__main__":
