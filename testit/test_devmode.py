@@ -434,6 +434,21 @@ class Avut(unittest.TestCase):
         kaada(peli, CROCOMIRE)
         self.assertLess(odota_lista(peli), 300)
 
+    def test_vaikea_raivo_crocomire(self):
+        """Taistelu alkaa luurangosta: pomon vartaloa ei jää taustalle, ja luku on luurangon ja sitten pään kunto."""
+        peli = pomolista()
+        taisteluun(peli, CROCOMIRE, VAIKEUS, RAIVO, KUNTO, KUOLEMATON)
+        peli.aja(30)
+        self.assertEqual(hud(peli, 2), "    0 ")
+        self.assertEqual(set(zip(*[iter(peli.lue_tavut("EnemyBG2Tilemap", 0x800))] * 2)), {(0x38, 0x03)})
+        siirra(peli, 0x260, 0x9B)
+        peli.aja_kunnes(lambda: peli.lue("Crocomire_deathSequenceIndex") == 0x48, 1500)
+        peli.aja(5)
+        self.assertEqual((peli.lue("Enemy_health"), hud(peli, 2)), (8000, " 8000 "))
+        peli.kirjoita("Enemy_health", 1234)
+        peli.aja(2)
+        self.assertEqual(hud(peli, 2), " 1234 ")
+
     def test_raivo_mother_brain(self):
         """Yksi ohjus vie toiseen vaiheeseen, ja jokainen vaihe alkaa vähällä kunnolla."""
         peli = pomolista()

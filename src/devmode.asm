@@ -943,7 +943,7 @@ Dev_HUD:
   .kymmenet:
     dw 10000,1000,100,10,1
 
-; Crocomirella ei ole kuntoa: sen tilalla on matka sillalle pikseleinä.
+; Crocomirella ei ole kuntoa ennen luurankoa: sen tilalla on matka sillalle pikseleinä.
 Dev_PomonKunto:
     JSL BR_OnkoPomoKesken
     BCC .nolla
@@ -965,7 +965,7 @@ Dev_PomonKunto:
     RTS
   .crocomire:
     LDA.W Crocomire_deathSequenceIndex
-    BNE .nolla
+    BNE .luuranko
     LDA.W #!Dev_CrocoSilta
     SEC
     SBC.W Enemy_XPosition
@@ -973,6 +973,13 @@ Dev_PomonKunto:
   .nolla:
     LDA.W #$0000
 +   RTS
+  .luuranko:                                    ; vaikeutetulla luurangolla ja päällä on kunto
+    CMP.W #$0048
+    BNE .nolla
+    LDA.L BR_Vaikea
+    BEQ .nolla
+    LDA.W Enemy_health
+    RTS
 
 ; Tauolla: Select palaa listaan. Ohje on HUDissa kellon yläpuolella. Kutsu: BR_TaukoRuutu.
 Dev_Tauko:
