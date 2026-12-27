@@ -5,7 +5,6 @@
 
 !VB_Leveys = 8                  ; pikseliä pommista: työntää vielä
 !VB_Lahella = 48                ; kauempana räjähtänyt pommi ei ole yritys
-!VB_Suora = 34                  ; huone, jossa tarvitaan myös suoraa hyppyä: taso 5
 
 TG_vinobomb:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, VB_Ruutu, 0)
@@ -55,8 +54,8 @@ VB_Ruutu:
     JSL TG_Onnistui
     RTL
   .suora:
-    LDA.L TG_Huone
-    CMP.W #!VB_Suora
+    JSL TG_TasoX
+    CPX.W #4*2                                  ; tasolla 5 tarvitaan myös suoraa hyppyä
     BEQ .paluu
     LDA.W #VB_Keskella
     BRA .virhe
@@ -79,7 +78,6 @@ VB_Ruutu:
     BNE .paluu
 +   LDA.W #VB_Kaukana
   .virhe:
-    JSL TG_Palaute
-    JSL TG_Virhe
+    JSL TG_VirheTeksti
   .paluu:
     RTL

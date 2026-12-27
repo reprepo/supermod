@@ -121,8 +121,7 @@ SB_Ruutu:
   .eiPallo:
     LDA.W #SB_EiPallo
   .virhe:
-    JSL TG_Palaute
-    JSL TG_Virhe
+    JSL TG_VirheTeksti
     RTL
   .nousee:
     LDA.W #$0000
