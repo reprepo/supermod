@@ -1,8 +1,10 @@
 """Saman tekniikan tasojen väliset ovet: eteen ja taakse, tulo maaliovelle ja paluureitti alkuun."""
+import json
 import unittest
 
+import tgapu                    # lisää tyokalut-kansion polkuun
+import paluureitti
 import tg
-import tgapu
 
 VARUSTEET = ("Energy", "Missiles", "SuperMissiles", "PowerBombs", "EquippedItems", "EquippedBeams")
 KYTKIMET = ("TG_Hidastus", "TG_NaytaNapit", "TG_OmatVarusteet")
@@ -158,6 +160,71 @@ class ValmisVauhti(unittest.TestCase):
         peli.aja(2)
         tgapu.vaihda_huone(peli, tg.TEKNIIKAT.index("shinespark") * tg.TASOJA + 2)
         self.assertEqual(self.tila(peli), (0, 0, 0))
+
+
+class Kavely(unittest.TestCase):
+    """Maaliovelta pääsee alkuun kävellen ja hyppien, ilman osumaa ja ilman tekniikoita. Reitit etsii testit/paluureitti.py."""
+
+    def kavele(self, tekniikka):
+        reitit = json.loads(paluureitti.REITIT.read_text(encoding="utf-8"))
+        peli = tgapu.lista()
+        tgapu.huoneeseen(peli, tekniikka * tg.TASOJA)
+        for huone in range(tekniikka * tg.TASOJA, (tekniikka + 1) * tg.TASOJA):
+            nimi = f"{tg.TEKNIIKAT[tekniikka]}_{huone % tg.TASOJA + 1}"
+            with self.subTest(nimi):
+                paluureitti.maaliovelle(peli, huone)
+                if ovipaikka(huone)[1] != alkupaikka(huone)[1]:
+                    self.assertEqual(peli.lue("TG_OhjeNakyy"), 2)       # ohje peittäisi Samuksen
+                for liike in reitit[nimi].split():
+                    self.assertTrue(paluureitti.liiku(peli, liike), (liike, paikka(peli)))
+                self.assertTrue(paluureitti.Matka(peli, nimi).perilla(), paikka(peli))
+                if not peli.lue("TG_Kesken"):                   # muuten reitti ylitti jo lähtöviivan
+                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 60, "vasen")
+
+
+class SarkyneetLohkot(unittest.TestCase):
+    def test_vauhtilohkot_palaavat_vasta_lahtoviivalla(self):
+        """Itsestään palautuva lohko jätti Samuksen sisäänsä, jos juoksu loppui sen kohdalla."""
+        for taso_ in range(2, 6):
+            with self.subTest(taso_):
+                huone = tg.TEKNIIKAT.index("shortcharge") * tg.TASOJA + taso_ - 1
+                tiedot = taso(huone)
+                peli = tgapu.harjoitus(huone)
+                leveys = tiedot.kartta.laattoja[0]
+                x, y, _, omat = tiedot.paluut[0]
+                self.assertEqual({arvo >> 12 for arvo in omat}, {0xB})
+                paikat = [peli.osoite("LevelData") + 2 * ((y + r) * leveys + x + s) for r in range(4) for s in range(2)]
+                lohkot = [peli.lue(p) for p in paikat]
+                peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 120, "oikea")
+                peli.aja(5)
+                self.assertEqual([peli.lue(p) for p in paikat], lohkot)
+                lattia = (y + 4) * 16 - tg.LATTIASTA          # täydessä vauhdissa lohkojen eteen
+                for nimi, arvo in (("XPosition", x * 16 - 60), ("YPosition", lattia)):
+                    peli.kirjoita(f"Samus{nimi}", arvo)
+                    peli.kirjoita(f"SamusPrevious{nimi}", arvo)
+                for _ in range(60):
+                    peli.kirjoita("SamusRunningMomentumFlag", 1)
+                    peli.kirjoita("SamusBoostTimer", 0x0401)
+                    peli.aja(1, "oikea", "b")
+                    if peli.lue("SamusXPosition") > x * 16 + 8:
+                        break
+                self.assertGreater(peli.lue("SamusXPosition"), x * 16 + 8)
+                peli.aja(600)
+                self.assertNotEqual([peli.lue(p) for p in paikat], lohkot)
+                paikalla = peli.lue("SamusXPosition")
+                peli.aja(20, "vasen")
+                self.assertLess(peli.lue("SamusXPosition"), paikalla - 10, "Samus on jumissa")
+                peli.kirjoita("SamusXPosition", tiedot.alku[0] * 16 + 8)
+                peli.kirjoita("SamusYPosition", tiedot.alku[1] * 16 - tg.LATTIASTA)
+                peli.aja(3)
+                kierros = peli.lue("TG_PaluuKierros")
+                peli.aja_kunnes(lambda: peli.lue("TG_PaluuKierros") != kierros, 120, "oikea")
+                peli.aja(5)
+                self.assertEqual([peli.lue(p) for p in paikat], lohkot)
+
+
+for _k, _nimi in enumerate(tg.TEKNIIKAT):
+    setattr(Kavely, f"test_{_nimi}", lambda self, k=_k: self.kavele(k))
 
 
 if __name__ == "__main__":

@@ -21,7 +21,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `ovi vasen|oikea RIVI NUMERO`: ovi 0 vie seuraavalle tasolle (tasolta 5 listaan) ja ovi 1 edelliselle. Tasolla 1 on vain ovi 0, ja sille
   pääsee ilman tekniikkaa. Muilla tasoilla ovi 0 on maalissa ja ovi 1 alun puolella. Oven edessä on oltava lattia.
 - `paluu X0 Y0 X1 Y1 MERKKI`: nämä laatat ovat toisin, kun Samus tuli maaliovesta tai pääsi maaliin. Merkin sijaan `kivi` = sama kuva
-  mutta kiinteä, esimerkiksi laavan päällä mureneva lattia. Lähtöviiva palauttaa kartan laatat. PLM-esteet ovat silloin auki itsestään.
+  mutta kiinteä, esimerkiksi laavan päällä mureneva lattia. Lähtöviiva palauttaa kartan laatat, myös
+  särkyneet. PLM-esteet ovat silloin auki itsestään. Vauhtilohkot (`s`) eivät palaudu itsestään, joten ne tarvitsevat tämän rivin.
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
@@ -86,5 +87,6 @@ $PY testit/mallitekija.py walljump 2 --kuvat <väliaikaiskansio>     # tekee nau
 $PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin
 ```
 
-Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
+Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
+`$PY testit/paluureitti.py walljump_2`. Jos reittiä ei löydy, avaa sitä asetuksella `paluu`. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
 loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py`.

@@ -126,7 +126,7 @@ TG_PalkkiArvo    = $7FF032  ; ruutuja ikkunan alusta, negatiivinen = liian aikai
 TG_PalkkiLeveys  = $7FF034  ; ikkunan leveys ruutuina, 0 = palkkia ei näytetä
 TG_PalkkiTulos   = $7FF036  ; 0 = EARLY, 1 = GOOD, 2 = LATE
 TG_Kierto        = $7FF038  ; rivi, joka lähetetään seuraavaksi varmuuden vuoksi
-TG_OhjeNakyy     = $7FF03A
+TG_OhjeNakyy     = $7FF03A  ; 1 = näkyy, 2 = tultiin maaliovelta: ohje tulee vasta lähtöalueella
 TG_Vari          = $7FF03C  ; tekstin paletti ja prioriteetti
 TG_PalkkiAika    = $7FF03E  ; ruutuja, jotka palkki tai palaute vielä näkyy
 TG_Sivu          = $7FF040  ; 1 = listaruudussa on varustesivu
@@ -141,6 +141,7 @@ TG_Vesi          = $7FF04E  ; vedenpinta pikseleinä huoneen yläreunasta, 0 = h
 TG_VesiTaulut    = $7FF090  ; veden värin kaksi HDMA-taulukkoa, 16 tavua kumpikin
 TG_VesiOlio      = $7FF0B0  ; ja niitä näyttävä HDMA-olio
 TG_VesiVuoro     = $7FF0B2  ; 0 tai 16: taulukko, joka kirjoitetaan seuraavaksi
+TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 ; Paluu harjoittelusta OPTION MODE -ruutuun (paluu.asm). Säilyy uudelleenkäynnistyksen yli, koska se nollaa vain pankin $7E ja
@@ -323,6 +324,8 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_V2_GT_89_Loppu = $89EBFF
 !ROM_V2_GT_A0_Alku  = $A0FE00  ; vihollislista
 !ROM_V2_GT_A0_Loppu = $A0FEFF
+!ROM_V2_GT_B4_Alku  = $B4F4B8  ; spriteoliot ja Draygonin osien piirto
+!ROM_V2_GT_B4_Loppu = $B4FDFF
 !ROM_V2_RI_85_Alku  = $85EC00  ; Ridley
 !ROM_V2_RI_85_Loppu = $85F4FF
 !ROM_V2_RI_84_Alku  = $84FEC0

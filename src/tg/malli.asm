@@ -78,6 +78,7 @@ TG_TaukoNapit:
     LDA.W #$1000
     STA.B DP_Controller1Input
     STZ.B DP_Controller1New
+    STZ.W Input_TimedHeldInput                  ; kelpaa uudeksi painallukseksi, vaikka edellinenkin tauko suljettiin Startilla
 +   PLA
     JML UpdateHeldInput                         ; korvattu käsky
 

@@ -277,9 +277,18 @@ TGP_Esi_Taulu:
 
 ; === Paluureitti: laatat, jotka ovat toisin maalin jälkeen ======
 ; PLM:n arvo on kaksi peräkkäistä piirtolistaa (tyokalut/tg.py, asetus "paluu"): laatat TG_Paluulla-arvolla 1 ja 0. Lähtöviiva nollaa
-; muuttujan, ja kartan omat laatat palaavat. BTS ei muutu, joten kartan lohkot toimivat sen jälkeen ennallaan.
+; muuttujan, ja kartan omat laatat palaavat, myös särkyneet (TG_PaluuKierros). BTS ei muutu, joten kartan lohkot toimivat sen jälkeen ennallaan.
 TG_PLM_Paluu:
-    dw RTS_84B3CF, TGP_Lista_Paluu
+    dw TGP_Alusta_Paluu, TGP_Lista_Paluu
+
+; Y = PLM. Peli pitää vapaaseen tilaan tehtyjä PLM:iä esineinä ja sekoaa X-Rayssa, jos arvo on yli $7FFF
+; (Load_Item_and_Room_Special_Xray_Blocks). Siksi tunnus vaihtuu pelin omaan.
+TGP_Alusta_Paluu:
+    LDA.W #PLMEntries_nothing
+    STA.W PLM_IDs,Y
+    LDA.W #$0000
+    STA.W PLM_Vars,Y
+    RTS
 
 TGP_Lista_Paluu:
     dw Instruction_PLM_PreInstruction_inY, TGP_Esi_Paluu
@@ -287,13 +296,14 @@ TGP_Lista_Paluu:
 
 ; PLM_Vars = piirretty tila. Alusta alkavassa huoneessa ei piirretä mitään.
 TGP_Esi_Paluu:
-    LDA.L TG_Paluulla
+    LDA.L TG_PaluuKierros                       ; parillinen
+    ORA.L TG_Paluulla
     CMP.W PLM_Vars,X
     BEQ .paluu
     STA.W PLM_Vars,X
     LDY.W PLM_RoomArgs,X
-    CMP.W #$0000
-    BNE +
+    LSR
+    BCS +
     LDA.W $0000,Y                               ; toinen lista: määrä, laatat ja nolla ohi
     INC
     INC

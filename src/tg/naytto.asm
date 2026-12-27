@@ -61,8 +61,22 @@ TG_AlustaNaytto:
     DEX
     DEX
     BPL -
-    JSR TG_NaytaOhje
+    LDA.L TG_Paluulla
+    BEQ +
+    LDA.W #$0002                                ; maaliovi voi olla ylhäällä, jolloin ohje peittäisi Samuksen
+    STA.L TG_OhjeNakyy
+    BRA .kello
++   JSR TG_NaytaOhje
+  .kello:
     JSR TG_PiirraKelloRivi
+    PLB
+    RTL
+
+TG_OhjeEsiin:
+    PHB
+    PHK
+    PLB
+    JSR TG_NaytaOhje
     PLB
     RTL
 
@@ -102,6 +116,9 @@ TG_NaytaOhje:
     JSR TG_OmaTeksti
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
+    LDA.W #TG_Tekstit_tauko                     ; paneelin alin rivi, joten se ei peitä huoneesta mitään
+    LDX.W #TG_Paikka(14,3)
+    JSR TG_OmaTeksti
     JSR TG_TasonNumero
     ASL
     CLC
@@ -468,6 +485,7 @@ TG_Merkit:
 
 TG_Tekstit:
   .malli:    db "DEMO",0
+  .tauko:    db "PAUSE TO LEAVE OR SEE DEMO",0
   .maali:    db "CLEAR",0
   .ennatys:  db "NEW BEST!",0
   .eiEnnatysta: db "NO RECORD",0
@@ -844,23 +862,9 @@ TG_Tauko:
     PHK
     PLB
     JSR TG_TyhjennaHUD
-    LDX.W #$000A
--   LDA.W TG_TaukoOhje,X
-    STA.L HUDTilemap_Row1Minimap,X
-    LDA.W TG_TaukoOhje+12,X
-    STA.L HUDTilemap_Row2Minimap,X
-    DEX
-    DEX
-    BPL -
-    JSR TG_OnkoMalli
-    BEQ +
-    LDX.W #$000A
--   LDA.W TG_TaukoOhje+24,X
-    STA.L HUDTilemap_Row3Minimap,X
-    DEX
-    DEX
-    BPL -
-+   LDA.L TG_Malli
+    JSR TG_PiirraPainikkeet
+    STZ.W PauseMenu_ButtonPressedHighlightTimer ; ei kehystä START-painikkeelle, jota ei ole
+    LDA.L TG_Malli
     BNE .paluu
     LDA.W GameState
     CMP.W #$000F                                ; ei enää, jos Start on jo sulkemassa taukoa
@@ -895,9 +899,70 @@ TG_OnkoMalli:
     ORA.L $B80000+!TGT_Nauha+1,X
     RTS
 
-TG_TaukoOhje:
-    dw $3CF2,$3CE4,$3CEB,$3CE4,$3CE2,$3CF3      ; SELECT
-    dw !Laatta_Tyhja,$3CEB,$3CE8,$3CF2,$3CF3,!Laatta_Tyhja  ;  LIST
-    dw $3CF7,!Laatta_Tyhja,$3CE3,$3CE4,$3CEC,$3CEE          ; X DEMO
+; Pelin EXIT- ja START-painikkeiden tilalla kerrotaan kaikki kolme nappia. BR_LataaTauko piirtää ne ennen kuin kuva kirkastuu, ja
+; tauolla ne piirretään joka ruudulla, koska peli vaihtaa painikkeidensa värin Startista.
+!TGP_Rivi    = PauseMenuTilemap+(25*$40)+2      ; sarakkeet 1-30 riveillä 25 ja 26
+!TGP_Tyhja   = $2801
+!TGP_Nappi   = $2800                            ; valkoinen
+!TGP_Teksti  = $2400                            ; kulta
+!TGP_Leveys  = 10                               ; SELECT-kohta alkaa sarakkeesta 1 ja X-kohta sarakkeesta 21
+
+TG_TaukoPainikkeet:
+    LDA.L TG_Tila
+    BEQ .paluu
+    PHB
+    PHK
+    PLB
+    JSR TG_PiirraPainikkeet
+    PLB
+  .paluu:
+    RTL
+
+TG_PiirraPainikkeet:
+    LDX.W #(30*2)-2
+    LDY.W #30-1
+-   LDA.W .napit,X
+    STA.L !TGP_Rivi,X
+    LDA.W .tekstit,Y
+    AND.W #$00FF
+    CMP.W #' '
+    BNE +
+    LDA.W #!TGP_Tyhja
+    BRA ++
++   CLC
+    ADC.W #!TGP_Teksti+$30-'A'
+++  STA.L !TGP_Rivi+$40,X
+    DEX
+    DEX
+    DEY
+    BPL -
+    LDA.L TG_Malli                              ; malli käy itse tauolla: Select ja X eivät tee siinä omaa tehtäväänsä
+    BEQ +
+    LDX.W #0
+    JSR .pois
+    BRA .eiMallia
++   JSR TG_OnkoMalli
+    BNE .paluu
+  .eiMallia:
+    LDX.W #20*2
+  .pois:
+    LDY.W #!TGP_Leveys
+    LDA.W #!TGP_Tyhja
+-   STA.L !TGP_Rivi,X
+    STA.L !TGP_Rivi+$40,X
+    INX
+    INX
+    DEY
+    BNE -
+  .paluu:
+    RTS
+  .napit:                                       ; pelin pienet sanat SELECT ja START ovat kolme laattaa
+    dw !TGP_Nappi|$70,!TGP_Nappi|$71,!TGP_Nappi|$72
+    dw !TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja
+    dw !TGP_Nappi|$73,!TGP_Nappi|$74,!TGP_Nappi|$75,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja
+    dw !TGP_Nappi|$47                           ; X
+    dw !TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja,!TGP_Tyhja
+  .tekstit:
+    db "LEAVE ROOM  RESUME  WATCH DEMO"
 
 TG_NaytonLoppu:

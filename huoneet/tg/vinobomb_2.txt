@@ -18,9 +18,9 @@ BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
 B........BBBBBB......BBB.......B
 B........BBBBBB......BBB.......B
 B........CCCCCC......CCC.......B
-B..............................B
-B..............................B
-B...FFLFFFFFFFK....KFFFFFFLlllll
+BB.............................B
+BB.............................B
+BB..FFLFFFFFFFK....KFFFFFFLlllll
 B..............................B
 B..............................B
 B..............................B
