@@ -166,9 +166,13 @@ class Kavely(unittest.TestCase):
             nimi = f"{tg.TEKNIIKAT[tekniikka]}_{huone % tg.TASOJA + 1}"
             with self.subTest(nimi):
                 paluureitti.maaliovelle(peli, huone)
+                if ovipaikka(huone)[1] != alkupaikka(huone)[1]:
+                    self.assertEqual(peli.lue("TG_OhjeNakyy"), 2)       # ohje peittäisi Samuksen
                 for liike in reitit[nimi].split():
                     self.assertTrue(paluureitti.liiku(peli, liike), (liike, paikka(peli)))
                 self.assertTrue(paluureitti.Matka(peli, nimi).perilla(), paikka(peli))
+                if not peli.lue("TG_Kesken"):                   # muuten reitti ylitti jo lähtöviivan
+                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 60, "vasen")
 
 
 class SarkyneetLohkot(unittest.TestCase):

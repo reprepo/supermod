@@ -49,8 +49,8 @@ B>.......uUBBBBB
 B>.......uUBBBBB
 B>.......uUBBBBB
 B>.......uUBBBBB
-B........uUBBBBB
-B........uUBBBBB
+BB.......uUBBBBB
+BB.......uUBBBBB
 B........xUBBBBB
 B........xUBBBBB
 B........xUBBBBB

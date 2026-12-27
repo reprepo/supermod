@@ -126,7 +126,7 @@ TG_PalkkiArvo    = $7FF032  ; ruutuja ikkunan alusta, negatiivinen = liian aikai
 TG_PalkkiLeveys  = $7FF034  ; ikkunan leveys ruutuina, 0 = palkkia ei näytetä
 TG_PalkkiTulos   = $7FF036  ; 0 = EARLY, 1 = GOOD, 2 = LATE
 TG_Kierto        = $7FF038  ; rivi, joka lähetetään seuraavaksi varmuuden vuoksi
-TG_OhjeNakyy     = $7FF03A
+TG_OhjeNakyy     = $7FF03A  ; 1 = näkyy, 2 = tultiin maaliovelta: ohje tulee vasta lähtöalueella
 TG_Vari          = $7FF03C  ; tekstin paletti ja prioriteetti
 TG_PalkkiAika    = $7FF03E  ; ruutuja, jotka palkki tai palaute vielä näkyy
 TG_Sivu          = $7FF040  ; 1 = listaruudussa on varustesivu

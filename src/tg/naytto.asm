@@ -61,8 +61,22 @@ TG_AlustaNaytto:
     DEX
     DEX
     BPL -
-    JSR TG_NaytaOhje
+    LDA.L TG_Paluulla
+    BEQ +
+    LDA.W #$0002                                ; maaliovi voi olla ylhäällä, jolloin ohje peittäisi Samuksen
+    STA.L TG_OhjeNakyy
+    BRA .kello
++   JSR TG_NaytaOhje
+  .kello:
     JSR TG_PiirraKelloRivi
+    PLB
+    RTL
+
+TG_OhjeEsiin:
+    PHB
+    PHK
+    PLB
+    JSR TG_NaytaOhje
     PLB
     RTL
 

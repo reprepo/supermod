@@ -137,8 +137,6 @@ TG_Lataa:
     AND.W #!TG_Maaliovelle
     XBA
     STA.L TG_Paluulla
-    JSR TG_TasonNumero
-    STA.L TG_Taso                               ; lista avautuu sen tason kohdalta, jolle ovista on kuljettu
     JSR TG_HaeTiedot
     JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
     STA.L TG_Taso
@@ -376,6 +374,7 @@ TG_Ruutu:
 +   LDA.L TG_Ruudut
     INC
     STA.L TG_Ruudut
+    JSR TG_OhjeAlussa
     JSR TG_Lahtoviiva
     JSR TG_Kello
     LDY.W #!TGK_Ruutu
@@ -407,9 +406,37 @@ TG_KutsuTekniikkaa:
   .paluu:
     RTS
 
+!TG_ViivanKorkeus = 128         ; pikseliä alkupaikasta ylös ja alas
+
+; Maaliovelta tultaessa tason ohje näkyy vasta, kun Samus on palannut lähtöviivan taakse.
+TG_OhjeAlussa:
+    LDA.L TG_OhjeNakyy
+    CMP.W #$0002
+    BNE .paluu
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.W SamusXPosition
+    CMP.L $B80000+!TGT_Lahto,X
+    BCS .paluu
+    JSR TG_AlunKorkeudella
+    BCS .paluu
+    JSL TG_OhjeEsiin
+  .paluu:
+    RTS
+
+; C = 0, jos Samus on lähtöviivan korkeudella. X = huoneen tiedot.
+TG_AlunKorkeudella:
+    LDA.W SamusYPosition
+    SEC
+    SBC.L $B80000+!TGT_AlkuY,X
+    BPL +
+    EOR.W #$FFFF
+    INC
++   CMP.W #!TG_ViivanKorkeus
+    RTS
+
 ; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen. Viiva on vain alun korkeudella: sama sarake voi olla myös
 ; kuilun yläpäässä tai paluukäytävässä.
-!TG_ViivanKorkeus = 128         ; pikseliä alkupaikasta ylös ja alas
 TG_Lahtoviiva:
     LDA.L TG_HuoneTiedot
     TAX
@@ -419,13 +446,7 @@ TG_Lahtoviiva:
     LDA.W SamusXPosition
     CMP.L $B80000+!TGT_Lahto,X
     BCC .paluu
-    LDA.W SamusYPosition
-    SEC
-    SBC.L $B80000+!TGT_AlkuY,X
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   CMP.W #!TG_ViivanKorkeus
+    JSR TG_AlunKorkeudella
     BCS .paluu
     LDA.W #$0000
     STA.L TG_Aika
