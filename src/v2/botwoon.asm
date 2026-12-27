@@ -1,48 +1,42 @@
-; Vaikeutettu Botwoon. Alkuperäinen pomo ui reiästä toiseen, ja tämä koodi lisää väliin omat tilansa.
-; - Kun pomo on piilossa, huone sammuu. Pää kurkistaa väärästä reiästä, ja kuplat näyttävät, mistä pomo oikeasti tulee.
-; - Häntä jättää happopilviä. Lattian lähellä on enintään yksi kerrallaan.
-; - Virta vetää välillä vasemmalle tai oikealle. Kuplat näyttävät suunnan ennen vetoa.
-; - Raivossa pomo ei enää palaa reikiin: se kiertelee ylhäällä, pysähtyy varoitukseksi ja syöksyy tai sylkee.
-;   Syöksyn jälkeen se on hetken pökerryksissä.
+; Vaikeutettu Botwoon. Reiästä reikään uiminen ja sylky ovat alkuperäisiä.
+; - Kun pomo on piilossa, huone sammuu.
+; - Raivossa pomo ei enää palaa reikiin: se kiertelee ylhäällä ja ui sitten renkaaksi huoneen keskelle tai Samuksen ympärille.
+;   Paikka arvotaan joka kerralla, ja kuplat näyttävät sen ennalta. Renkaasta pomo sylkee energiapalloja joka suuntaan.
+; - Vartalo on vajaa puolet renkaasta, joten ulos pääsee aukosta. Renkaan alaosa kulkee lattian sisässä.
 
 !BO_Kappale     = 5
 !BO_Aani_Kuplat = $000F                 ; kirjasto 2
-!BO_Aani_Virta  = $0011
 !BO_Aani_Pomo   = $007C
-!BO_Aani_Tormays = $0024
 !BO_Kupla       = $3C25                 ; laatta ja ominaisuudet: Draygonin kupla säteen kirkkailla väreillä
-!BO_PilviLaatta = $3FC8                 ; laatta ja ominaisuudet: pomon oma sylky
-!BO_Pilvia      = 6
-!BO_PilviSade   = 5
-!BO_SyoksyVasen = $0044                 ; syöksyn kohde on aina näiden välissä
-!BO_SyoksyOikea = $00CC
-!BO_Matala      = $0098                 ; tätä alempana oleva pilvi on lattian tasolla
+!BO_PalloLaatta = $3FC8                 ; laatta ja ominaisuudet: pomon oma sylky
+!BO_Palloja     = 16                    ; kaksi kahdeksan pallon ryhmää
+!BO_PalloSade   = 3
+!BO_Matala      = $0098                 ; tätä alempaa noustaan jyrkästi
+!BO_Lattia      = $00CC                 ; tätä alempana oleva osa on lattian sisässä
+!BO_Lahella     = $0040                 ; renkaaseen käännytään tällä etäisyydellä keskipisteestä
 
 ; Tilat
 !BO_Reiat       = 0                     ; alkuperäinen toiminta
 !BO_Piilossa    = 2
 !BO_Kiertaa     = 4
-!BO_Varoittaa   = 6
-!BO_Syoksyy     = 8
-!BO_Sylkee      = 10
-!BO_Pokerryksissa = 12
+!BO_Lahestyy    = 6
+!BO_Rengas      = 8
 
 V2_BO_Tila       = !V2_PomonMuisti+$00
 V2_BO_Ajastin    = !V2_PomonMuisti+$02
-V2_BO_AitoX      = !V2_PomonMuisti+$04  ; pomon oikea paikka, kun pää näkyy väärässä reiässä
-V2_BO_AitoY      = !V2_PomonMuisti+$06
-V2_BO_Vale       = !V2_PomonMuisti+$08  ; väärä reikä, sama numerointi kuin targetHoleIndex
-V2_BO_PilviLaskuri = !V2_PomonMuisti+$0A
-V2_BO_Virta      = !V2_PomonMuisti+$0C  ; laskuri: vali, varoitus ja veto peräkkäin
-V2_BO_Suunta     = !V2_PomonMuisti+$0E  ; 0 = oikealle, $FFFF = vasemmalle
-V2_BO_Kulma      = !V2_PomonMuisti+$10  ; uintisuunta: 0 = ylös, $40 = oikealle
-V2_BO_Reitti     = !V2_PomonMuisti+$12
-V2_BO_Vuoro      = !V2_PomonMuisti+$14  ; joka kolmas hyökkäys on sylky
-V2_BO_Alku       = !V2_PomonMuisti+$16
-V2_BO_Vaaraton   = !V2_PomonMuisti+$18  ; ruutuja, jotka pää ei osu eikä siihen osu
-V2_BO_PilviX     = !V2_PomonMuisti+$20
-V2_BO_PilviY     = !V2_PomonMuisti+$2C
-V2_BO_PilviAika  = !V2_PomonMuisti+$38  ; 0 = ei pilveä
+V2_BO_Odotettu   = !V2_PomonMuisti+$04  ; tämä käynti piilossa on jo odotettu
+V2_BO_Alku       = !V2_PomonMuisti+$06
+V2_BO_Kulma      = !V2_PomonMuisti+$08  ; uintisuunta: 0 = ylös, $40 = oikealle
+V2_BO_Reitti     = !V2_PomonMuisti+$0A
+V2_BO_KeskiX     = !V2_PomonMuisti+$0C  ; renkaan keskipiste
+V2_BO_KeskiY     = !V2_PomonMuisti+$0E
+V2_BO_Sade       = !V2_PomonMuisti+$10
+V2_BO_Paikka     = !V2_PomonMuisti+$12  ; pään paikka renkaalla: 0 = ylhäällä, $40 = oikealla
+V2_BO_Sylkyyn    = !V2_PomonMuisti+$14  ; ruutuja seuraavaan sylkyyn
+V2_BO_Ryhma      = !V2_PomonMuisti+$16  ; palloryhmä, jota sylky käyttää: 0 tai 2
+V2_BO_RyhmanKulma = !V2_PomonMuisti+$18 ; kaksi ryhmää: ensimmäisen pallon suunta
+V2_BO_PalloX     = !V2_PomonMuisti+$1C  ; 256 = pikseli
+V2_BO_PalloY     = !V2_PomonMuisti+$3C  ; 0 = ei palloa
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Botwoon+$12            ; initAI
@@ -62,8 +56,6 @@ V2_BO_Init:
     LDA.W #$007C
     STA.W Enemy_YPosition
     JSL V2_NollaaPomo
-    LDA.W #!V2_BO_VirtaVali
-    STA.L V2_BO_Virta
     LDA.W #!V2_BO_Valo
     LDY.W #!V2_BO_RaivoValo
     JSL V2_ValoAlusta
@@ -82,26 +74,20 @@ V2_BO_Main:
     LDA.W Enemy_health
     BNE .elossa
     JSL V2_PomoKuoli
-    LDA.L V2_BO_Tila
-    CMP.W #!BO_Piilossa
-    BNE .alkuperainen
-    JSR V2_BO_PaaTakaisin
     BRA .alkuperainen
   .elossa:
     LDA.L V2_Vaihe
     BNE +
     JSR V2_BO_Alkupimeys
-    BRA ++
-+   JSR V2_BO_VirtaRuutu
-    JSR V2_BO_Pilvet
-++  LDA.L V2_BO_Tila
++   LDA.L V2_BO_Tila
     TAX
     JSR.W (.tilat,X)
+    JSR V2_BO_Pallot
     LDX.W EnemyIndex
     JSR.W BotwoonHealthBasedPaletteHandling
     RTL
   .tilat:
-    dw V2_BO_T_Reiat, V2_BO_T_Piilossa, V2_BO_T_Kiertaa, V2_BO_T_Varoittaa, V2_BO_T_Syoksyy, V2_BO_T_Sylkee, V2_BO_T_Pokerryksissa
+    dw V2_BO_T_Reiat, V2_BO_T_Piilossa, V2_BO_T_Kiertaa, V2_BO_T_Lahestyy, V2_BO_T_Rengas
 
 ; Huone sammuu ja musiikki vaikenee ennen kuin pomo herää.
 V2_BO_Alkupimeys:
@@ -130,7 +116,7 @@ V2_BO_T_Reiat:
     BEQ .aja
     LDA.L Botwoon_goingThroughHoleFlag
     BNE .aja
-    LDA.L V2_BO_AitoX                   ; tämä käynti on jo odotettu
+    LDA.L V2_BO_Odotettu                ; tämä käynti on jo odotettu
     BNE .aja
     JMP V2_BO_Piiloon
   .aja:
@@ -138,7 +124,7 @@ V2_BO_T_Reiat:
     LDA.L Botwoon_headHiddenFlag
     BNE +
     LDA.W #$0000
-    STA.L V2_BO_AitoX
+    STA.L V2_BO_Odotettu
 +   LDA.L V2_Vaihe
     CMP.W #$0002
     BNE .paluu
@@ -170,17 +156,19 @@ V2_BO_T_Reiat:
 
 ; --- Piilossa ------------------------------------------------------------------
 V2_BO_Piiloon:
-    LDA.W Enemy_XPosition
-    STA.L V2_BO_AitoX
-    LDA.W Enemy_YPosition
-    STA.L V2_BO_AitoY
+    LDA.W #$0001
+    STA.L V2_BO_Odotettu
     LDA.W #!BO_Piilossa
     STA.L V2_BO_Tila
     LDA.W #$FFFF                        ; odotus alkaa, kun häntäkin on piilossa
     STA.L V2_BO_Ajastin
 
 V2_BO_T_Piilossa:
-    JSR V2_BO_PaaTakaisin
+    LDA.W Enemy_properties
+    ORA.W #$0400
+    STA.W Enemy_properties
+    LDA.W #InstList_Botwoon_Hide
+    JSR V2_BO_PaanKuva
     JSR V2_BO_Vartalo
     LDA.L V2_BO_Ajastin
     BPL .odottaa
@@ -190,7 +178,7 @@ V2_BO_T_Piilossa:
     BNE +
     INC
     STA.L V2_Vaihe
-    LDA.W #!V2_BO_RaivonHiljaisuus      ; taistelun alussa pää näkyy myös monesta reiästä
+    LDA.W #!V2_BO_RaivonHiljaisuus
     BRA .sammuta
 +   LDA.W Enemy_health
     CMP.W #!V2_BO_RaivoRaja
@@ -198,97 +186,28 @@ V2_BO_T_Piilossa:
     LDA.W #!V2_BO_RaivonHiljaisuus
     LDY.W #!BO_Kappale
     JSL V2_AloitaRaivo
-    LDA.W #$7FFF
-    JSL V2_ValoPois
     LDA.W #!V2_BO_RaivonHiljaisuus
-    BRA .ajastin
+    BRA .sammuta
   .tavallinen:
     LDA.W #!V2_BO_Odotus
   .sammuta:
-    PHA
+    STA.L V2_BO_Ajastin
     LDA.W #$7FFF
     JSL V2_ValoPois
-    PLA
-  .ajastin:
-    STA.L V2_BO_Ajastin
   .paluu:
     RTS
-
   .odottaa:
     DEC
     STA.L V2_BO_Ajastin
-    BNE +
+    BNE .paluu
     JSL V2_ValoPaalle                   ; pomo tulee ulos
     LDA.L V2_Hiljaisuus
-    BEQ ++
+    BEQ +
     LDA.W #$0001                        ; musiikki alkaa samalla
     STA.L V2_Hiljaisuus
-++  LDA.W #!BO_Reiat
++   LDA.W #!BO_Reiat
     STA.L V2_BO_Tila
     RTS
-+   CMP.W #!V2_BO_Kuplat
-    BCS +
-    PHA
-    JSR V2_BO_Kuplii
-    PLA
-+
--   CMP.W #!V2_BO_ValeAlku+8            ; pitkässä odotuksessa sama toistuu
-    BCC +
-    SBC.W #!V2_BO_ValeAlku+8-!V2_BO_ValeLoppu
-    BRA -
-+   CMP.W #!V2_BO_ValeLoppu
-    BCC .paluu
-    CMP.W #!V2_BO_ValeAlku
-    BEQ .uusiVale
-    BCS .paluu
-    ; väärä pää näkyy: vain kuva siirtyy, vartalon jälki jää oikeaan reikään
-    LDA.L V2_BO_Vale
-    TAY
-    LDA.W BotwoonHoleHitboxes_leftBoundary,Y
-    CLC
-    ADC.W #$0004
-    STA.W Enemy_XPosition
-    LDA.W BotwoonHoleHitboxes_topBoundary,Y
-    CLC
-    ADC.W #$0004
-    STA.W Enemy_YPosition
-    LDA.W #$0002
-    STA.W Enemy_layer
-    LDX.W EnemyIndex
-    JSL CalculateAngleOfSamusFromEnemy
-    CLC
-    ADC.W #$0010
-    AND.W #$00E0
-    LSR #4
-    TAY
-    LDA.W InstListPointers_Botwoon,Y
-    JMP V2_BO_PaanKuva
-  .uusiVale:
-    JSL GenerateRandomNumber            ; mikä tahansa muu reikä kuin oikea
-    AND.W #$0030                        ; alin bitti vuorottelee
-    LSR
-    CMP.W #$0018
-    BNE +
-    LDA.W #$0008
-+   CLC
-    ADC.W #$0008
-    ADC.L Botwoon_targetHoleIndex
-    AND.W #$0018
-    STA.L V2_BO_Vale
-    LDA.W #!BO_Aani_Pomo
-    JSL QueueSound_Lib2_Max6
-    RTS
-
-; Pää takaisin oikeaan paikkaan ja piiloon.
-V2_BO_PaaTakaisin:
-    LDA.L V2_BO_AitoX
-    STA.W Enemy_XPosition
-    LDA.L V2_BO_AitoY
-    STA.W Enemy_YPosition
-    LDA.W Enemy_properties
-    ORA.W #$0400
-    STA.W Enemy_properties
-    LDA.W #InstList_Botwoon_Hide
 
 ; A = pään käskylista.
 V2_BO_PaanKuva:
@@ -342,6 +261,13 @@ V2_BO_Vartalo:
     AND.W #$00FF
     BEQ .puuttuu
     DEC
+    PHA
+    LDA.W EnemyProjectile_YPositions,Y  ; renkaan alaosa kulkee lattian sisässä
+    CMP.W #!BO_Lattia
+    PLA
+    BCC ++
+    ORA.W #$0010
+++
     STA.W CinematicSpriteObject_YSubPosition+2,Y
     BRA +
   .puuttuu:
@@ -416,37 +342,6 @@ V2_BO_Kulmat:
     BPL .jasen
     RTS
 
-; Oikea reikä kuplii. A = ruutuja jäljellä.
-V2_BO_Kuplii:
-    CMP.W #!V2_BO_Kuplat-1
-    BNE +
-    LDA.W #!BO_Aani_Kuplat
-    JSL QueueSound_Lib2_Max6
-+   LDA.L Botwoon_targetHoleIndex
-    TAX
-    LDY.W #$000E
-  .kupla:
-    TYA
-    ASL
-    ADC.L V2_BO_Ajastin                 ; laskuri pienenee, joten kuplat nousevat
-    AND.W #$001F
-    CLC
-    ADC.W BotwoonHoleHitboxes_topBoundary,X
-    SBC.W #$0017
-    STA.B DP_Temp14
-    LDA.W .paikat,Y
-    CLC
-    ADC.W BotwoonHoleHitboxes_leftBoundary,X
-    STA.B DP_Temp12
-    LDA.W #!BO_Kupla
-    JSR V2_BO_Sprite
-    DEY
-    DEY
-    BPL .kupla
-    RTS
-  .paikat:
-    dw 0, 9, -8, 4, -4, 7, -7, 2
-
 ; Piirtää 8x8-spriten suoraan. $12, $14 = paikka, A = laatta ja ominaisuudet. X ja Y säilyvät. Kamera on taistelun ajan paikassa
 ; 0, 0 ja kaikki paikat ovat huoneen sisällä, joten reunoja ei tarvitse tarkistaa. Näin taistelu ei hidastu.
 V2_BO_Sprite:
@@ -480,6 +375,47 @@ V2_BO_Kiertamaan:
     RTS
 
 V2_BO_T_Kiertaa:
+    JSR V2_BO_UiReittia
+    LDA.L V2_BO_Ajastin
+    DEC
+    STA.L V2_BO_Ajastin
+    BPL .paluu
+
+    JSL GenerateRandomNumber            ; paikka arvotaan. Alin bitti vuorottelee
+    BIT.W #$0010
+    BEQ .samus
+    LDA.W #$0080
+    STA.L V2_BO_KeskiX
+    LDA.W #!V2_BO_RengasKeskiY
+    BRA .paikka
+  .samus:
+    LDA.W SamusXPosition                ; koko rengas mahtuu seinien väliin
+    CMP.W #!V2_BO_RengasSade+$28
+    BCS +
+    LDA.W #!V2_BO_RengasSade+$28
++   CMP.W #$00D8-!V2_BO_RengasSade
+    BCC +
+    LDA.W #$00D8-!V2_BO_RengasSade
++   STA.L V2_BO_KeskiX
+    LDA.W SamusYPosition
+    CMP.W #!V2_BO_RengasSade+$4C
+    BCS +
+    LDA.W #!V2_BO_RengasSade+$4C
++   CMP.W #$00BB
+    BCC .paikka
+    LDA.W #$00BB
+  .paikka:
+    STA.L V2_BO_KeskiY
+    LDA.W #!V2_BO_RengasVaro
+    STA.L V2_BO_Ajastin
+    LDA.W #!BO_Lahestyy
+    STA.L V2_BO_Tila
+    LDA.W #!BO_Aani_Kuplat
+    JSL QueueSound_Lib2_Max6
+  .paluu:
+    RTS
+
+V2_BO_UiReittia:
     LDA.L V2_BO_Reitti
     TAX
     LDA.L .pisteet,X
@@ -507,6 +443,12 @@ V2_BO_T_Kiertaa:
     STA.L V2_BO_Reitti
   .kaanny:
     JSL CalculateAngleOf_12_14_Offset
+    BRA V2_BO_UiKohti
+  .pisteet:
+    dw $0048,$005C, $00C0,$0054, $00C8,$0074, $0050,$0078
+
+; A = suunta, johon pää kääntyy vähitellen.
+V2_BO_UiKohti:
     SEC
     SBC.L V2_BO_Kulma
     AND.W #$00FF
@@ -529,177 +471,6 @@ V2_BO_T_Kiertaa:
     ADC.B DP_Temp12
     AND.W #$00FF
     STA.L V2_BO_Kulma
-    JSR V2_BO_Ui
-    LDA.L V2_BO_Vaaraton                ; pökerryksestä lähtiessä pää ei osu nurkassa olevaan Samukseen
-    BEQ +
-    DEC
-    STA.L V2_BO_Vaaraton
-    LDA.W Enemy_properties
-    ORA.W #$0400
-    STA.W Enemy_properties
-+   LDA.L V2_BO_Ajastin
-    DEC
-    STA.L V2_BO_Ajastin
-    BMI .valmis
-  .eiViela:
-    RTS
-  .valmis:
-    LDA.W Enemy_YPosition               ; hyökkäys alkaa aina ylhäältä, jotta sen ehtii väistää
-    CMP.W #$006C
-    BCS .eiViela
-    LDA.L V2_BO_Vuoro                   ; joka kolmas hyökkäys on sylky
-    CMP.W #$0002
-    BCS .sylky
-    LDA.L V2_BO_Virta                   ; virta voi painaa Samuksen seinää vasten: silloin ei syöksytä
-    CMP.W #!V2_BO_VirtaVaro+!V2_BO_VirtaAika+1
-    BCC .sylky
-    LDA.W SamusXPosition                ; seinän vieressä syöksyä ei ehtisi väistää: pomo sylkee sinne
-    CMP.W #!BO_SyoksyVasen
-    BCC .sylky
-    CMP.W #!BO_SyoksyOikea+1
-    BCS .sylky
-    LDA.W Enemy_XPosition               ; loiva syöksy sulkisi koko lattian: odota, että Samus on melkein alla
-    SEC
-    SBC.W SamusXPosition
-    CLC
-    ADC.W #!V2_BO_SyoksyMatka
-    CMP.W #!V2_BO_SyoksyMatka*2
-    BCC .syoksy
-    LDA.L V2_BO_Ajastin
-    CMP.W #-!V2_BO_OdotaAlle
-    BCS .paluu
-  .sylky:
-    LDA.W #$0000
-    STA.L V2_BO_Vuoro
-    LDA.W #Function_Botwoon_Spitting    ; viisi sylkyä
-    STA.W Botwoon_function
-    LDA.W #Function_Botwoon_Head_Spitting_SetAngleAndShow
-    STA.W Botwoon_headFunction
-    LDA.W #$0010
-    STA.L Botwoon_spitTimer
-    LDA.W #!BO_Sylkee
-    STA.L V2_BO_Tila
-    RTS
-  .syoksy:
-    LDA.L V2_BO_Vuoro
-    INC
-    STA.L V2_BO_Vuoro
-    LDA.W #!V2_BO_SyoksyVaro
-    STA.L V2_BO_Ajastin
-    LDA.W #!BO_Varoittaa
-    STA.L V2_BO_Tila
-    LDA.W Enemy_XPosition
-    STA.L V2_BO_AitoX
-    LDA.W #!BO_Aani_Pomo
-    JSL QueueSound_Lib2_Max6
-  .paluu:
-    RTS
-  .pisteet:
-    dw $0048,$005C, $00C0,$0054, $00C8,$0074, $0050,$0078
-
-; Pää pysähtyy, tärisee ja kääntyy Samukseen.
-V2_BO_T_Varoittaa:
-    LDA.L V2_BO_Ajastin
-    DEC
-    STA.L V2_BO_Ajastin
-    BEQ .lahtee
-    CMP.W #!V2_BO_SyoksyLukko
-    BCC .tarisee
-    LDA.W SamusYPosition
-    SEC
-    SBC.W Enemy_YPosition
-    STA.B DP_Temp14
-    LDA.W SamusXPosition                ; kohde jää irti seinästä
-    CMP.W #!BO_SyoksyVasen
-    BCS +
-    LDA.W #!BO_SyoksyVasen
-+   CMP.W #!BO_SyoksyOikea
-    BCC +
-    LDA.W #!BO_SyoksyOikea
-+   SEC
-    SBC.W Enemy_XPosition
-    STA.B DP_Temp12
-    JSL CalculateAngleOf_12_14_Offset
-    AND.W #$00FF
-    STA.L V2_BO_Kulma
-    CLC
-    ADC.W #$0010
-    AND.W #$00E0
-    LSR #4
-    TAY
-    LDA.W InstListPointers_Botwoon,Y
-    JSR V2_BO_PaanKuva
-  .tarisee:
-    LDA.L V2_BO_Ajastin
-    AND.W #$0002
-    DEC
-    CLC
-    ADC.L V2_BO_AitoX
-    STA.W Enemy_XPosition
-    RTS
-  .lahtee:
-    LDA.L V2_BO_AitoX
-    STA.W Enemy_XPosition
-    LDA.W #60
-    STA.L V2_BO_Ajastin
-    LDA.W #!BO_Syoksyy
-    STA.L V2_BO_Tila
-    LDA.W #!V2_BO_SyoksyNopeus
-    STA.L Botwoon_speed
-    LDA.W #!BO_Aani_Pomo
-    JSL QueueSound_Lib2_Max6
-
-V2_BO_T_Syoksyy:
-    JSR V2_BO_Ui
-    BCS .tormasi
-    LDA.L V2_BO_Ajastin
-    DEC
-    STA.L V2_BO_Ajastin
-    BNE .paluu
-    JMP V2_BO_Kiertamaan
-  .tormasi:                             ; seinään tai lattiaan: vastaiskun paikka
-    LDA.W #!V2_BO_Pokerrys
-    STA.L V2_BO_Ajastin
-    LDA.W #!BO_Pokerryksissa
-    STA.L V2_BO_Tila
-    LDA.W #$0018                        ; pieni tärähdys
-    STA.W EarthquakeType
-    LDA.W #$000C
-    STA.W EarthquakeTimer
-    LDA.W #!BO_Aani_Tormays
-    JSL QueueSound_Lib2_Max6
-  .paluu:
-    RTS
-
-V2_BO_T_Pokerryksissa:
-    LDA.L V2_BO_Ajastin
-    DEC
-    STA.L V2_BO_Ajastin
-    BNE .paluu
-    LDY.W #$0018                        ; ylös ja keskelle päin
-    LDA.W Enemy_XPosition
-    CMP.W #$0080
-    BCC +
-    LDY.W #$00E8
-+   TYA
-    STA.L V2_BO_Kulma
-    LDA.W #!V2_BO_LahtoAika
-    STA.L V2_BO_Vaaraton
-    JMP V2_BO_Kiertamaan
-  .paluu:
-    RTS
-
-V2_BO_T_Sylkee:
-    LDX.W EnemyIndex
-    JSR.W (Botwoon_headFunction,X)
-    LDA.W Botwoon_headFunction
-    CMP.W #Function_Botwoon_Head_MovingAround
-    BNE .paluu
-    LDA.W #Function_Botwoon_MovingAround
-    STA.W Botwoon_function
-    JMP V2_BO_Kiertamaan
-  .paluu:
-    RTS
 
 ; Ui suuntaan V2_BO_Kulma. Palauttaa C = 1, jos pää osui alueen reunaan.
 V2_BO_Ui:
@@ -737,266 +508,392 @@ V2_BO_Ui:
     CMP.W #$0001
     RTS
 
-; --- Happopilvet -----------------------------------------------------------------
-V2_BO_Pilvet:
-    LDA.L Botwoon_bodyHiddenFlag        ; häntä on näkyvissä
-    BNE .vanhat
-    LDA.W Botwoon_function
-    CMP.W #Function_Botwoon_Spitting
-    BEQ .vanhat
-    LDA.L V2_BO_PilviLaskuri
-    INC
-    STA.L V2_BO_PilviLaskuri
-    CMP.W #!V2_BO_PilviVali
-    BCC .vanhat
-    LDA.W #$0000
-    STA.L V2_BO_PilviLaskuri
-    JSR V2_BO_UusiPilvi
-  .vanhat:
-    LDX.W #(!BO_Pilvia-1)*2
-  .pilvi:
-    LDA.L V2_BO_PilviAika,X
-    BEQ .seuraava
+; --- Rengas ----------------------------------------------------------------------
+; Kuplat näyttävät renkaan. Kun varoitusaika on kulunut, pää ui kohti renkaan reunaa.
+V2_BO_T_Lahestyy:
+    JSR V2_BO_RenkaanKuplat
+    LDA.L V2_BO_Ajastin
+    BEQ .kohti
     DEC
-    STA.L V2_BO_PilviAika,X
-    BEQ .seuraava
-    JSR V2_BO_PiirraPilvi
-  .seuraava:
-    DEX
-    DEX
-    BPL .pilvi
-    RTS
-
-V2_BO_UusiPilvi:
-    LDA.L Botwoon_projectileIndices
-    TAY
-    LDA.W EnemyProjectile_YPositions,Y
-    CMP.W #!BO_Matala
-    BCC .etsi
-    LDX.W #(!BO_Pilvia-1)*2             ; lattian tasolla saa olla vain yksi
--   LDA.L V2_BO_PilviAika,X
-    BEQ +
-    LDA.L V2_BO_PilviY,X
-    CMP.W #!BO_Matala
-    BCS .paluu
-+   DEX
-    DEX
-    BPL -
-  .etsi:
-    LDX.W #(!BO_Pilvia-1)*2
--   LDA.L V2_BO_PilviAika,X
-    BEQ .vapaa
-    DEX
-    DEX
-    BPL -
-  .paluu:
-    RTS
-  .vapaa:
-    LDA.W #!V2_BO_PilviAika
-    STA.L V2_BO_PilviAika,X
-    LDA.W EnemyProjectile_XPositions,Y
-    STA.L V2_BO_PilviX,X
-    LDA.W EnemyProjectile_YPositions,Y
-    STA.L V2_BO_PilviY,X
-    RTS
-
-; A = ruutuja jäljellä, X = pilvi. Vaaraton pilvi vilkkuu.
-V2_BO_PiirraPilvi:
-    CMP.W #!V2_BO_PilviSyttyy
-    BCC .vaaraton
-    CMP.W #!V2_BO_PilviAika-!V2_BO_PilviSyttyy
-    BCS .vaaraton
-    PHA
-    TXA                                 ; osuma tarkistetaan joka toisella ruudulla, pilvet vuorotellen
-    LSR
-    EOR.W NMI_FrameCounter
-    LSR
-    BCS +
-    JSR V2_BO_PilviOsuuko
-+   PLA
-    LDY.W #$0008                        ; kolme palaa
-    BRA .piirra
-  .vaaraton:
-    LDY.W #$0000                        ; vain ylin pala
-    BIT.W #$0002
-    BNE .paluu
-  .piirra:                              ; kuin V2_BO_Sprite, mutta kaikki palat kerralla: paikka on Y * 256 + X
-    LSR #2
-    AND.W #$0003
-    CLC
-    ADC.W #!BO_PilviLaatta
-    STA.B DP_Temp14
-    LDA.L V2_BO_PilviY,X
-    XBA
-    ORA.L V2_BO_PilviX,X
+    STA.L V2_BO_Ajastin
+    JMP V2_BO_UiReittia
+  .kohti:
+    LDA.L V2_BO_KeskiX
+    SEC
+    SBC.W Enemy_XPosition
     STA.B DP_Temp12
-    PHX
-    LDX.W OAMStack
-    CPX.W #$0200-8
-    BCS .taynna
+    LDA.L V2_BO_KeskiY
     SEC
-    SBC.W #$0704
-    STA.W OAMLow,X
+    SBC.W Enemy_YPosition
+    STA.B DP_Temp14
+    LDA.B DP_Temp12                     ; onko pää jo lähellä: neliö riittää
+    CLC
+    ADC.W #!BO_Lahella
+    CMP.W #!BO_Lahella*2
+    BCS +
     LDA.B DP_Temp14
-    STA.W OAMLow+2,X
-    TYA
-    BEQ .loppu
-    LDA.B DP_Temp12
+    CLC
+    ADC.W #!BO_Lahella
+    CMP.W #!BO_Lahella*2
+    BCC .renkaaseen
++   JSL CalculateAngleOf_12_14_Offset
     SEC
-    SBC.W #$0108
-    STA.W OAMLow+4,X
-    ADC.W #$0007                        ; C = 1, joten + 8
-    STA.W OAMLow+8,X
+    SBC.W #$0018                        ; keskipiste jää oikealle: rengas kiertää myötäpäivään
+    AND.W #$00FF
+    JMP V2_BO_UiKohti
+  .renkaaseen:
+    LDA.B DP_Temp12                     ; säde alussa: arvio etäisyydestä, pitempi + 3/8 lyhyemmästä
+    BPL +
+    EOR.W #$FFFF
+    INC
++   STA.B DP_Temp16
     LDA.B DP_Temp14
-    STA.W OAMLow+10,X
-    EOR.W #$0002
-    STA.W OAMLow+6,X
-  .loppu:
+    BPL +
+    EOR.W #$FFFF
+    INC
++   CMP.B DP_Temp16
+    BCS +
+    PHA
+    LDA.B DP_Temp16
+    PLX
+    STX.B DP_Temp16
++   PHA                                 ; $16 = lyhyempi
+    LDA.B DP_Temp16
+    ASL
+    ADC.B DP_Temp16
+    LSR #3
+    STA.B DP_Temp16
+    PLA
+    CLC
+    ADC.B DP_Temp16
+    STA.L V2_BO_Sade
+    JSL CalculateAngleOf_12_14_Offset   ; suunta päästä keskipisteeseen: vastakkainen on pään paikka
+    CLC
+    ADC.W #$0080
+    AND.W #$00FF
+    STA.L V2_BO_Paikka
+    LDA.W #!V2_BO_RengasAika
+    STA.L V2_BO_Ajastin
+    LDA.W #!V2_BO_SylkyVali
+    STA.L V2_BO_Sylkyyn
+    LDA.W #!BO_Rengas
+    STA.L V2_BO_Tila
+    LDA.W #!BO_Aani_Pomo
+    JSL QueueSound_Lib2_Max6
+
+V2_BO_T_Rengas:
+    LDA.L V2_BO_Sade                    ; säde muuttuu vähitellen oikeaksi
+    CMP.W #!V2_BO_RengasSade
+    BEQ ++
+    BCC +
+    DEC
+    DEC
+    CMP.W #!V2_BO_RengasSade
+    BCS ++
+    LDA.W #!V2_BO_RengasSade
+    BRA ++
++   INC
+++  STA.L V2_BO_Sade
+    LDA.L V2_BO_Paikka
+    CLC
+    ADC.W #!V2_BO_RengasNopeus
+    AND.W #$00FF
+    STA.L V2_BO_Paikka
+    PHA
+    CLC
+    ADC.W #$0040
+    AND.W #$00FF
+    STA.L V2_BO_Kulma
+    PLA
+    ASL
+    TAX
+    LDA.L SineCosineTables_8bitSine_SignExtended,X
+    JSR .kertaaSade
+    CLC
+    ADC.L V2_BO_KeskiX
+    STA.W Enemy_XPosition
+    LDA.L SineCosineTables_NegativeCosine_SignExtended,X
+    JSR .kertaaSade
+    CLC
+    ADC.L V2_BO_KeskiY
+    STA.W Enemy_YPosition
+
+    LDA.W #$0002                        ; pään kuva
+    STA.W Enemy_layer
+    LDA.L V2_BO_Kulma
+    CLC
+    ADC.W #$0010
+    AND.W #$00E0
+    LSR #4
+    TAY
+    LDA.W Enemy_YPosition
+    CMP.W #!BO_Lattia
+    BCC .nakyy
+    LDA.W Enemy_properties
+    ORA.W #$0400
+    STA.W Enemy_properties
+    LDA.W #InstList_Botwoon_Hide
+    BRA .kuva
+  .nakyy:
+    LDA.W Enemy_properties
+    AND.W #$FBFF
+    STA.W Enemy_properties
+    LDA.L V2_BO_Sylkyyn
+    CMP.W #!V2_BO_SylkyVaro
+    BCC .suuAuki
+    LDA.W InstListPointers_Botwoon,Y
+    BRA .kuva
+  .suuAuki:
+    LDA.W InstListPointers_Botwoon_spit,Y
+  .kuva:
+    JSR V2_BO_PaanKuva
+    JSR V2_BO_Vartalo
+
+    LDA.L V2_BO_Sylkyyn
+    DEC
+    BPL +
+    LDA.W #$0000
++   STA.L V2_BO_Sylkyyn
+    BNE +
+    LDA.W Enemy_YPosition               ; lattian sisältä ei syljetä: odota, että pää nousee
+    CMP.W #!BO_Lattia-$10
+    BCS +
+    JSR V2_BO_SyljeJokaSuuntaan
++   LDA.L V2_BO_Ajastin
+    BEQ .poistuu
+    DEC
+    STA.L V2_BO_Ajastin
+    RTS
+  .poistuu:
+    LDA.L V2_BO_Paikka                  ; renkaasta lähdetään ylös, vasemmalta puolelta
+    CMP.W #$00C0
+    BCC +
+    JMP V2_BO_Kiertamaan
++   RTS
+  .kertaaSade:                          ; A = -256...256, palauttaa A * säde / 256. X säilyy
+    PHP
+    BPL +
+    EOR.W #$FFFF
+    INC
++   CMP.W #$0100
+    BCC +
+    LDA.W #$00FF
++   SEP #$20
+    STA.W $4202
+    LDA.L V2_BO_Sade
+    STA.W $4203
+    REP #$20
+    PHA
+    PLA
+    LDA.W $4216
+    CLC
+    ADC.W #$0080
+    XBA
+    AND.W #$00FF
+    PLP
+    BPL +
+    EOR.W #$FFFF
+    INC
++   RTS
+
+; Kahdeksan kuplaa pyörii renkaan paikalla.
+V2_BO_RenkaanKuplat:
+    LDA.W #!V2_BO_RengasSade
+    STA.L V2_BO_Sade
+    LDY.W #$00E0
+  .kupla:
     TYA
     CLC
-    ADC.W #$0004
-    ADC.W OAMStack
-    STA.W OAMStack
-  .taynna:
-    PLX
-  .paluu:
+    ADC.W NMI_FrameCounter
+    AND.W #$00FF
+    ASL
+    TAX
+    LDA.L SineCosineTables_NegativeCosine_SignExtended,X
+    JSR V2_BO_T_Rengas_kertaaSade
+    CLC
+    ADC.L V2_BO_KeskiY
+    CMP.W #!BO_Lattia
+    BCS .seuraava
+    SBC.W #$0003
+    STA.B DP_Temp14
+    LDA.L SineCosineTables_8bitSine_SignExtended,X
+    JSR V2_BO_T_Rengas_kertaaSade
+    CLC
+    ADC.L V2_BO_KeskiX
+    SEC
+    SBC.W #$0004
+    STA.B DP_Temp12
+    LDA.W #!BO_Kupla
+    JSR V2_BO_Sprite
+  .seuraava:
+    TYA
+    SEC
+    SBC.W #$0020
+    TAY
+    BPL .kupla
     RTS
 
-V2_BO_PilviOsuuko:
+; --- Energiapallot ---------------------------------------------------------------
+; Vartalo vie 13 ammuspaikkaa 18:sta, joten pallot ovat omia: ne liikutetaan, piirretään ja tarkistetaan tässä.
+V2_BO_SyljeJokaSuuntaan:
+    LDA.W #!V2_BO_SylkyVali
+    STA.L V2_BO_Sylkyyn
+    JSL GenerateRandomNumber            ; suunnat kiertyvät, joten turvapaikka vaihtuu joka kerralla
+    LSR
+    AND.W #$001F
+    PHA
+    LDA.L V2_BO_Ryhma
+    EOR.W #$0002
+    STA.L V2_BO_Ryhma
+    TAX
+    PLA
+    STA.L V2_BO_RyhmanKulma,X
+    TXA
+    ASL #3
+    TAX
+    LDY.W #$0008
+-   LDA.W Enemy_XPosition
+    XBA
+    STA.L V2_BO_PalloX,X
+    LDA.W Enemy_YPosition
+    XBA
+    STA.L V2_BO_PalloY,X
+    INX
+    INX
+    DEY
+    BNE -
+    LDA.W #!BO_Aani_Pomo
+    JSL QueueSound_Lib2_Max6
+    RTS
+
+V2_BO_Pallot:
+    LDX.W #(!BO_Palloja-1)*2
+  .pallo:
+    LDA.L V2_BO_PalloY,X
+    BNE +
+    JMP .seuraava
++   TXA                                 ; suunta = ryhmän kulma + $20 * paikka ryhmässä
+    AND.W #$0010
+    LSR #3
+    TAY
+    PHX
+    TYX
+    LDA.L V2_BO_RyhmanKulma,X
+    PLX
+    STA.B DP_Temp12
+    TXA
+    AND.W #$000E
+    ASL #4
+    ADC.B DP_Temp12
+    ASL
+    TXY
+    TAX
+    LDA.L SineCosineTables_NegativeCosine_SignExtended,X
+    STA.B DP_Temp14
+    LDA.L SineCosineTables_8bitSine_SignExtended,X
+    STA.B DP_Temp12
+    TYX
+    ASL                                 ; nopeus on 1,5 pikseliä ruudussa
+    CLC
+    ADC.B DP_Temp12
+    CMP.W #$8000
+    ROR
+    CLC
+    ADC.L V2_BO_PalloX,X
+    STA.L V2_BO_PalloX,X
+    XBA
+    AND.W #$00FF
+    STA.B DP_Temp12
+    SEC
+    SBC.W #$0024                        ; seinä
+    CMP.W #$00DC-$0024
+    BCS .pois
+    LDA.B DP_Temp14
+    ASL
+    CLC
+    ADC.B DP_Temp14
+    CMP.W #$8000
+    ROR
+    CLC
+    ADC.L V2_BO_PalloY,X
+    STA.L V2_BO_PalloY,X
+    XBA
+    AND.W #$00FF
+    STA.B DP_Temp14
+    SEC
+    SBC.W #$0038                        ; katto ja lattia
+    CMP.W #!BO_Lattia-$0038
+    BCS .pois
+
     LDA.W SamusInvincibilityTimer
-    BNE .paluu
-    LDA.L V2_BO_PilviX,X
+    BNE .piirra
+    LDA.B DP_Temp12
     SEC
     SBC.W SamusXPosition
     BPL +
     EOR.W #$FFFF
     INC
 +   SEC
-    SBC.W #!BO_PilviSade
+    SBC.W #!BO_PalloSade
     BMI +
     CMP.W SamusXRadius
-    BCS .paluu
-+   LDA.L V2_BO_PilviY,X
+    BCS .piirra
++   LDA.B DP_Temp14
     SEC
     SBC.W SamusYPosition
     BPL +
     EOR.W #$FFFF
     INC
 +   SEC
-    SBC.W #!BO_PilviSade
+    SBC.W #!BO_PalloSade
     BMI +
     CMP.W SamusYRadius
-    BCS .paluu
-+   PHX
-    LDA.W #!V2_BO_PilviVahinko
+    BCS .piirra
++   JSR V2_BO_PalloOsui
+  .pois:
+    LDA.W #$0000
+    STA.L V2_BO_PalloY,X
+    BRA .seuraava
+  .piirra:
+    LDA.B DP_Temp12
+    SEC
+    SBC.W #$0004
+    STA.B DP_Temp12
+    LDA.B DP_Temp14
+    SEC
+    SBC.W #$0005
+    STA.B DP_Temp14
+    LDA.W NMI_FrameCounter
+    LSR #2
+    AND.W #$0003
+    CLC
+    ADC.W #!BO_PalloLaatta
+    JSR V2_BO_Sprite
+  .seuraava:
+    DEX
+    DEX
+    BMI +
+    JMP .pallo
++   RTS
+
+; $12 = pallon X. X säilyy.
+V2_BO_PalloOsui:
+    PHX
+    LDA.B DP_Temp12
+    PHA
+    LDA.W #!V2_BO_SylkyVahinko
     JSL Suit_Damage_Division
     JSL Deal_A_Damage_to_Samus
-    PLX
     LDA.W #$0060
     STA.W SamusInvincibilityTimer
     LDA.W #$0005
     STA.W SamusKnockbackTimer
-    LDY.W #$0000                        ; poispäin pilvestä
-    LDA.L V2_BO_PilviX,X
+    LDY.W #$0000                        ; poispäin pallosta
+    PLA
     CMP.W SamusXPosition
     BCS +
     INY
 +   STY.W KnockbackXDirection
-  .paluu:
-    RTS
-
-; --- Virta -----------------------------------------------------------------------
-V2_BO_VirtaRuutu:
-    LDA.L V2_BO_Tila                    ; uusi veto ei ala syöksyn eikä pökerryksen aikana
-    CMP.W #!BO_Varoittaa
-    BEQ .seis
-    CMP.W #!BO_Syoksyy
-    BEQ .seis
-    CMP.W #!BO_Pokerryksissa
-    BNE +
-  .seis:
-    RTS
-+   LDA.L V2_BO_Virta
-    DEC
-    STA.L V2_BO_Virta
-    BPL +
-    LDY.W #!V2_BO_VirtaVali+!V2_BO_VirtaVaro+!V2_BO_VirtaAika
-    LDA.L V2_Vaihe
-    CMP.W #$0002
-    BNE ++
-    LDY.W #!V2_BO_VirtaRaivo+!V2_BO_VirtaVaro+!V2_BO_VirtaAika
-++  TYA
-    STA.L V2_BO_Virta
-  .paluu:
-    RTS
-+   CMP.W #!V2_BO_VirtaVaro+!V2_BO_VirtaAika
-    BEQ .varoitus
-    BCS .paluu
-    CMP.W #!V2_BO_VirtaAika
-    BCS .kuplat
-    PHA                                 ; veto: 256 = pikseli ruudussa
-    LDA.W #!V2_BO_VirtaVoima
-    EOR.L V2_BO_Suunta
-    XBA
-    PHA
-    AND.W #$FF00
-    STA.W ExtraSamusXSubDisplacement
-    PLA
-    AND.W #$00FF
-    BIT.W #$0080
-    BEQ ++
-    ORA.W #$FF00
-++  STA.W ExtraSamusXDisplacement
-    PLA
-    LDY.W #$000E                        ; vedon aikana kaksi vanaa riittää
-    BRA +
-  .kuplat:
-    LDY.W #$001E
-+   ASL
-    EOR.L V2_BO_Suunta                  ; laskuri pienenee: käännä kulkusuunta
-    EOR.W #$FFFF
-    STA.B DP_Temp12
-    PHX
-    LDX.W OAMStack                      ; sama kuin V2_BO_Sprite, mutta 16 kuplaa kerralla
-    CPX.W #$0200-16*4+1
-    BCS .taynna
-  .kupla:
-    LDA.B DP_Temp12
-    CLC
-    ADC.W .x,Y
-    AND.W #$00FF
-    CMP.W #$0020
-    BCC +
-    CMP.W #$00E8
-    BCS +
-    ORA.W .y,Y
-    STA.W OAMLow,X
-    LDA.W #!BO_Kupla
-    STA.W OAMLow+2,X
-    INX
-    INX
-    INX
-    INX
-+   DEY
-    DEY
-    BPL .kupla
-    STX.W OAMStack
-  .taynna:
     PLX
     RTS
-  .varoitus:
-    LDY.W #$0000
-    JSL GenerateRandomNumber
-    BIT.W #$0010
-    BEQ +
-    DEY
-+   TYA
-    STA.L V2_BO_Suunta
-    LDA.W #!BO_Aani_Virta
-    JSL QueueSound_Lib2_Max6
-    RTS
-  .x:                                   ; neljä neljän kuplan vanaa
-    dw   0,   7,  14,  21, 130, 137, 144, 151,  60,  67,  74,  81, 190, 197, 204, 211
-  .y:                                   ; ylätavussa, kuten OAMissa
-    dw $5400, $5600, $5400, $5200, $7400, $7200, $7400, $7600, $9400, $9600, $9400, $9200, $B400, $B200, $B400, $B600
 warnpc !ROM_V2_BO_Oma_Loppu+1
