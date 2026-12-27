@@ -1,0 +1,50 @@
+# Crystal Flash, vaikea: piikeistä on otettava yksi osuma, ja vain täysi energia riittää seuraavien piikkien yli.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 29 8 30 11
+energia 99
+plm TG_PLM_Este 18 8 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B......BBBB.......VBBBBBBBBB...B
+B......BBBB.......VBBBBBBBBB...B
+B......BBBB.......VBBBBBBBBB...B
+B......BBBB.......VBBBBBBBBB...B
+B......CCCC.......VCCCCCCCCC...B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFLFF^^^^FF===FFF^^^^FFFFFFLlB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 4 taso4

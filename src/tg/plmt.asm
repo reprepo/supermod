@@ -2,8 +2,9 @@
 ;
 ; Tekniikan rutiini ohjaa niitä muuttujilla, ja lähtöviiva palauttaa ne alkutilaan, kun tekniikka nollaa muuttujat.
 
+TGP_Hyokkays = !TG_TekniikanMuisti+$36   ; 1 = charge-hyökkäys on käynnissä
 TGP_Taulut  = !TG_TekniikanMuisti+$38    ; bitit: osutut taulut
-TGP_Osumat  = !TG_TekniikanMuisti+$3A    ; bitit: taulut, joihin osui tällä ruudulla (tekniikka kirjoittaa, taulu kuittaa)
+TGP_Esilla  = !TG_TekniikanMuisti+$3A    ; bitit: näkyvät taulut
 TGP_Kiinni  = !TG_TekniikanMuisti+$3C    ; 1 = X-Ray-ovi on sulkeutunut Samuksen päälle
 TGP_Auki    = !TG_TekniikanMuisti+$3E    ; 1 = esteet ja X-Ray-ovi ovat auki
 
@@ -179,6 +180,114 @@ TGP_Esi_Este:
     RTS
 +   LDA.W #TGP_Lista_EsteAukeaa
     JMP TGP_Listaan
+
+; === Maalitaulu: spiraali, johon charge-hyökkäyksen on osuttava =============
+; Hyökkäysten ammukset kulkevat lohkojen läpi eivätkä törmää mihinkään, joten taulu vertaa itse niiden paikkaan.
+; PLM:n arvo on taulun bitti (yksi bitti 0001-8000). Taulu on näkyvissä, kun sen bitti on muuttujassa TGP_Esilla.
+!TG_TauluSade = 14              ; osuma, kun ammuksen keskikohta on enintään näin kaukana taulun keskeltä (x ja y)
+
+TG_PLM_Taulu:
+    dw RTS_84B3CF, TGP_Lista_TauluPiilossa
+
+TGP_Lista_TauluPiilossa:
+    dw Instruction_PLM_PreInstruction_inY, TGP_Esi_Taulu
+    dw $0001, TGP_Kuva_TauluPiilossa
+    dw Instruction_PLM_Sleep
+TGP_Lista_TauluEsilla:
+    dw $0001, TGP_Kuva_TauluEsilla
+    dw Instruction_PLM_Sleep
+TGP_Lista_TauluOsuma:
+    dw Instruction_PLM_QueueSound_Y_Lib2_Max6 : db $09
+    dw $0001, TGP_Kuva_TauluOsuma
+    dw Instruction_PLM_Sleep
+
+TGP_Kuva_TauluPiilossa:
+    dw $0001, $00FF, $0000
+TGP_Kuva_TauluEsilla:
+    dw $0001, $01AF, $0000
+TGP_Kuva_TauluOsuma:
+    dw $0001, $0315, $0000
+
+TGP_TauluListat:
+    dw TGP_Lista_TauluPiilossa, TGP_Lista_TauluEsilla, TGP_Lista_TauluOsuma
+
+; PLM_Vars = piirretty tila * 2: 0 piilossa, 2 esillä, 4 osuttu.
+TGP_Esi_Taulu:
+    LDY.W #$0000
+    LDA.L TGP_Esilla
+    AND.W PLM_RoomArgs,X
+    BEQ .tila
+    LDA.L TGP_Hyokkays
+    BEQ +
+    JSR .osuma
++   LDY.W #$0002
+    LDA.L TGP_Taulut
+    AND.W PLM_RoomArgs,X
+    BEQ .tila
+    LDY.W #$0004
+  .tila:
+    TYA
+    CMP.W PLM_Vars,X
+    BEQ .paluu
+    STA.W PLM_Vars,X
+    LDA.W TGP_TauluListat,Y
+    STA.W PLM_InstListPointers,X
+    LDA.W #1
+    STA.L PLMExtra_InstructionTimers,X
+  .paluu:
+    RTS
+
+  .osuma:
+    JSL Calculate_PLM_Block_Coordinates
+    LDA.W PLM_XBlock
+    ASL #4
+    CLC
+    ADC.W #8
+    STA.B DP_Temp12
+    LDA.W PLM_YBlock
+    ASL #4
+    CLC
+    ADC.W #8
+    STA.B DP_Temp14
+    LDY.W #$0006
+-   LDA.W SamusProjectile_Types,Y
+    BEQ +
+    LDA.W SamusProjectile_XPositions,Y
+    SEC
+    SBC.B DP_Temp12
+    CLC
+    ADC.W #!TG_TauluSade
+    CMP.W #!TG_TauluSade*2+1
+    BCS +
+    LDA.W SamusProjectile_YPositions,Y
+    SEC
+    SBC.B DP_Temp14
+    CLC
+    ADC.W #!TG_TauluSade
+    CMP.W #!TG_TauluSade*2+1
+    BCS +
+    LDA.L TGP_Taulut
+    ORA.W PLM_RoomArgs,X
+    STA.L TGP_Taulut
+    RTS
++   DEY
+    DEY
+    BPL -
+    RTS
+
+; === Pelin portti: yläosa kiinteäksi =========================================
+; X = portin PLM, säilyy. Huoneen alussa portin yläosa on kiinteä, mutta uudestaan sulkeutuneena ammuttava: silloin säde pysähtyisi
+; siihen eikä gate glitch onnistuisi.
+TGP_PortinYlaosa:
+    PHX
+    LDA.W PLM_BlockIndices,X
+    TAX
+    LDA.L LevelData,X
+    AND.W #$0FFF
+    ORA.W #$8000
+    STA.L LevelData,X
+    PLX
+    RTL
 
 TGP_KoodiLoppu:
 warnpc !ROM_TG_84_Loppu+1

@@ -87,16 +87,15 @@ XR_Ruutu:
     LDA.L TGP_Kiinni
     AND.L XR_Kyykky
     BEQ .paluu
-    LDA.W Pose
-    CMP.W #$0001
-    BEQ .nousi
+    LDA.W MovementType                          ; seisoo, tai juoksee, jos suunta on vielä pohjassa
+    AND.W #$00FF
     CMP.W #$0002
-    BEQ .nousi
+    BCC .nousi
     LDA.L XR_Painettu
     BNE .ohi
     LDA.W #!XR_Myohaan
     STA.L XR_Odotus
-    RTL
+    BRA .jalkeen                                ; käännös voi alkaa jo tällä ruudulla
   .nousi:
     JSR .kohta
     BPL +

@@ -1,0 +1,50 @@
+# Gate glitch, normaali: vihreä portti ja superohjus.
+merkisto _koulu.txt
+koko 1 1
+laatasto A
+ovi vasen 8 0
+alku 7 12
+lahto 9
+maali 1 8 2 11
+plm PLMEntries_downwardsClosedGate 4 7 0x8000
+plm PLMEntries_downwardsGateShotblock 4 7 8
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+BBBBV..........B
+BBBBV..........B
+BBBBV..........B
+BCCCV..........B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BlLFFFFFFLFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 9 8 viiva
+0 4 taso3

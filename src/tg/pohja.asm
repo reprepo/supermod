@@ -454,6 +454,8 @@ TG_Energia:
 
 ; Samus koskee oveen: seuraava taso, tai lista, jos sitä ei ole. Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
 TG_OviOsuma:
+    LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
+    BNE .paluu
     JSR TG_TasonNumero
     CMP.W #!TG_Tasoja-1
     BCS .listaan
@@ -471,6 +473,7 @@ TG_OviOsuma:
   .mene:
     LDX.W #$0000
     JSL TG_Siirry
+  .paluu:
     SEC
     RTL
 

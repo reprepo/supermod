@@ -68,6 +68,9 @@ v 56v piikki
 # Lohkot: speed (palautuva) ja mureneva (palautuva)
 s B6 murtuva 0E
 m BC murtuva 00
+# Superohjus- ja power bomb -lohko, eivät palaudu
+S 9F ammuttava 0B
+O 57 ammuttava 09
 # Tausta
 , 80
 b 310
