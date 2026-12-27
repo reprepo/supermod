@@ -43,6 +43,7 @@ TG_Silmukka:
     BEQ +
     JSR TG_AlustaHuone
 +   LDA.L TG_Siirto
+    ORA.L TG_MalliPyynto                        ; Start avaisi tauon uudestaan ennen mallia, eikä se enää sulkeutuisi
     BNE .siirtyy
     JSR TG_LueNauha
     BRA .paluu

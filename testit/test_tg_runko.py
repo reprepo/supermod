@@ -186,6 +186,22 @@ class Tauko(unittest.TestCase):
         odota_huone(peli)
         self.assertEqual(peli.lue("SamusXPosition"), 40)
 
+    def test_start_heti_tauon_jalkeen_ei_jumita_mallin_pyyntoa(self):
+        """Startia painetaan juuri, kun X on sulkenut tauon eikä malli ole vielä alkanut."""
+        peli = harjoitus(WJ2)
+        self.tauolle(peli)
+        peli.paina("x")
+        peli.aja_pelitilaan(0x12)
+        while peli.lue("GameState") == 0x12:
+            ennen = peli.tallenna()
+            peli.aja(1)
+        for viive in range(3):
+            with self.subTest(viive=viive):
+                peli.lataa(ennen)
+                peli.aja(viive)
+                peli.aja(2, "start")
+                peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 900)
+
     def test_start_jatkaa_harjoitusta(self):
         peli = harjoitus(WJ1)
         self.tauolle(peli)
