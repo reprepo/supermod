@@ -3,7 +3,8 @@
 ; Jokainen huone, myös kuoleman jälkeen, ladataan samalla tavalla kuin pelin alku (GameState 6). Siksi alkutila on aina
 ; täsmälleen sama, ja mallisuoritus toistuu samanlaisena.
 
-!TG_Huoneita   = 60
+!TG_Tekniikoita = 36            ; paikkoja listassa ja tallennuksessa: kolme sivua
+!TG_Huoneita   = !TG_Tekniikoita*5
 !TG_Tasoja     = 5
 !TG_Listaan    = $FFFF          ; TG_Kohde
 !TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
@@ -26,6 +27,11 @@
 !TGT_Nauha   = 24
 !TGT_OviX    = 27             ; paikka maaliovella: samat neljä tietoa samassa järjestyksessä kuin alusta !TGT_AlkuX
 !TGT_OviAsento = 35           ; 1 = katsoo oikealle, 2 = vasemmalle
+!TGT_Kentta  = 37             ; 3 tavua ja laatasto
+!TGT_Viholliset = 41          ; pankissa $A1
+!TGT_Joukko  = 43             ; pankissa $B4
+!TGT_Plmt    = 45             ; pankissa $8F
+!TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
 
 ; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
 !TGK_Esineet  = 0
@@ -41,16 +47,15 @@ macro TG_Tekniikka(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys)
     dw <esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>
 endmacro
 
-macro TG_HuoneenOtsikko(nimi, leveys, korkeus, laatasto)
+; Huoneen otsikko on yhteinen kaikille samankokoisille huoneille. Tila on RAMissa (TG_TeeTila), koska pankissa $8F ei ole tilaa
+; 180 huoneen tiloille. Peli lukee otsikot pankin $8F kautta, ja siellä osoitteet $0000-$1FFF ovat työmuistia.
+macro TG_HuoneenOtsikko(leveys, korkeus)
     db $F8, $00, $02, $1D, <leveys>, <korkeus>, $70, $A0, $00
     dw TG_Ovet
-    dw Use_StatePointer_inX
-    dl Kentta_<nimi>
-    db <laatasto>, $00, 3               ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
-    dw FX_EiMitaan, !EiVihollisia, !EiVihollisjoukkoa
-    db $00, $00
-    dw $0001, $0000, $0000, TG_PLM_<nimi>, $0000, TG_SetupASM
+    dw TG_TilaRAMista
 endmacro
+
+TG_HuoneenTila = $7E1ADD        ; 26 tavua. Peli kirjoittaa näihin vain asetusvalikossa eikä lue niitä koskaan
 
 org !ROM_TG_83_Alku
 TG_Ovi:                                 ; ei vie mihinkään: BR_OviKohde vaihtaa huoneen itse
@@ -63,6 +68,10 @@ TG_Ovet:
 TG_SetupASM:
     JSL TG_KoulunTyyli
     RTS
+TG_TilaRAMista:
+    JSL TG_TeeTila
+    LDX.W #TG_HuoneenTila
+    JMP.W Use_StatePointer_inX
 warnpc !ROM_Kulku_8F_Loppu+1
 
 org Load_Door_Header_positive-$4B                ; $82DE17: LDX.W DoorPointer : LDA.W $0000,X
@@ -86,12 +95,40 @@ TG_OvenHuone:
     PLX
     RTL
 
+; Huoneen tila pelin muodossa. Kutsu: huoneen otsikko latauksessa, DB = $8F.
+TG_TeeTila:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Kentta,X
+    STA.W TG_HuoneenTila
+    LDA.L $B80000+!TGT_Kentta+2,X               ; pankki ja laatasto
+    STA.W TG_HuoneenTila+$02
+    LDA.W #$0300                                ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
+    STA.W TG_HuoneenTila+$04
+    LDA.W #FX_EiMitaan
+    STA.W TG_HuoneenTila+$06
+    LDA.L $B80000+!TGT_Viholliset,X
+    STA.W TG_HuoneenTila+$08
+    LDA.L $B80000+!TGT_Joukko,X
+    STA.W TG_HuoneenTila+$0A
+    STZ.W TG_HuoneenTila+$0C                    ; tausta kulkee kentän tahdissa
+    LDA.W #$0001                                ; koko huone näkyy
+    STA.W TG_HuoneenTila+$0E
+    STZ.W TG_HuoneenTila+$10
+    STZ.W TG_HuoneenTila+$12
+    LDA.L $B80000+!TGT_Plmt,X
+    STA.W TG_HuoneenTila+$14
+    STZ.W TG_HuoneenTila+$16
+    LDA.W #TG_SetupASM
+    STA.W TG_HuoneenTila+$18
+    RTL
+
 ; === Huoneeseen =============================================================
 
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
-; A = huone 0-59, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
+; A = huone 0-179, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
 TG_Siirry:
     PHA
     LDA.L TG_Siirto
@@ -324,6 +361,7 @@ TG_AlustaHuone:
     JSR BR_AsetaAsento
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
+    JSL TG_AlustaVesi
     JSL TG_AlustaNaytto
     JSL TG_AlustaMalli
     RTS
@@ -381,6 +419,7 @@ TG_Ruutu:
     JSL TG_MalliRuutu
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
+    JSL TG_VedenRuutu
     JSL TG_Naytto
     RTL
 

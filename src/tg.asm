@@ -8,6 +8,7 @@ incsrc "tg/ennatykset.asm"    ; tallennus
 incsrc "tg/lista.asm"         ; valikon rivi ja lista
 incsrc "tg/varusteet.asm"     ; omien varusteiden sivu
 incsrc "tg/paluu.asm"         ; harjoittelusta OPTION MODE -ruutuun
+incsrc "tg/vesi.asm"          ; vesi huoneissa, joissa on asetus vesi
 incsrc "tg/tyyli.asm"         ; koulun värit ja laatat
 incsrc "tg/plmt.asm"          ; ovi ja este, joita tekniikat ohjaavat
 TG_KoodiLoppu:

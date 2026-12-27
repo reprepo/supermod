@@ -90,15 +90,15 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 ; Training Grounds (tg.asm). Tämä lohko nollautuu käynnistyksessä: $7FFBC0-FBDF
 TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin 2
 TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmoden
-TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-11, sen jälkeen kytkimet
+TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-35, sen jälkeen kytkimet
 TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4
 ; Listan avaaminen alustaa nämä. Alueella on suurten huoneiden tausta, mutta Training Groundsin huoneet ovat niin pieniä
 ; (enintään 40 ruutua, tarkistaa tyokalut/tg.py), etteivät ne yllä tähän: $7FF000-F9FF
 !TG_RAM_Alku     = $7FF000
 !TG_RAM_Loppu    = $7FF9FF
-TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-59
+TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-179
 TG_Siirto        = $7FF002  ; 0 = ei siirtymää, 1 = kuva pimenee ja sitten huoneeseen TG_Kohde
-TG_Kohde         = $7FF004  ; huone 0-59, $FFFF = listaan
+TG_Kohde         = $7FF004  ; huone 0-179, $FFFF = listaan
 TG_Uusi          = $7FF006  ; 1 = huone on juuri ladattu eikä Samusta ole vielä alustettu
 TG_Kesken        = $7FF008  ; 1 = lähtöviiva on ylitetty ja kello käy
 TG_Aika          = $7FF00A  ; yrityksen ruudut
@@ -134,13 +134,18 @@ TG_Tekniikka     = $7FF042  ; tekniikan taulukon osoite, 3 tavua
 TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
 TG_VarusteKohta  = $7FF048  ; varustesivun kohdistin
 TG_Paluulla      = $7FF04A  ; 1 = Samus tuli maaliovesta tai pääsi maaliin: reitti alkuun on auki, kunnes lähtöviiva ylitetään
+TG_ListaSivu     = $7FF04C  ; listan sivu 0-2, 12 tekniikkaa sivulla
+TG_Vesi          = $7FF04E  ; vedenpinta pikseleinä huoneen yläreunasta, 0 = huoneessa ei ole vettä
 !TG_TekniikanMuisti = $7FF050 ; 64 tavua nykyisen tekniikan omia muuttujia. Nollautuu, kun huone latautuu
 !TG_TekniikanMuistiKoko = $40
-TG_Ennatykset    = $7FF090  ; 60 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
+TG_VesiTaulut    = $7FF090  ; veden värin kaksi HDMA-taulukkoa, 16 tavua kumpikin
+TG_VesiOlio      = $7FF0B0  ; ja niitä näyttävä HDMA-olio
+TG_VesiVuoro     = $7FF0B2  ; 0 tai 16: taulukko, joka kirjoitetaan seuraavaksi
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 ; Paluu harjoittelusta OPTION MODE -ruutuun (paluu.asm). Säilyy uudelleenkäynnistyksen yli, koska se nollaa vain pankin $7E ja
 ; alueen $7FFB00-FFFF. Muulloin sisältö on satunnainen, ja siksi tunnisteessa on kaksi sanaa.
+TG_Ennatykset    = $7FF800  ; 180 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
 TG_PaluuTunniste = $7FF7C0
 TG_PaluuVaihe    = $7FF7C4
 TG_PaluuAsetukset = $7FF7C6 ; UpBinding-AimUpBinding, 11 sanaa
@@ -194,7 +199,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Huoneet
 !ROM_Huoneet_B8_Alku  = $B8E000
-!ROM_Huoneet_B8_Loppu = $B8FFFF
+!ROM_Huoneet_B8_Loppu = $B8E7FF
 !ROM_Huoneet_83_Alku  = $83AD66  ; ovien otsikot ja FX
 !ROM_Huoneet_83_Loppu = $83CFFF
 !ROM_Huoneet_84_Alku  = $84EFD3  ; PLM:t
@@ -207,6 +212,8 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
 !ROM_TG_B8_Loppu      = $B8DFFF
+!ROM_TG_B8_2_Alku     = $B8E800  ; huoneiden tiedot, jotka eivät mahdu rungon lohkoon
+!ROM_TG_B8_2_Loppu    = $B8FFFF
 !ROM_TG_82_Alku       = $82FC80  ; valikon tilat
 !ROM_TG_82_Loppu      = $82FDFF
 !ROM_TG_84_Alku       = $84F400  ; erän 3 omat PLM:t
@@ -221,6 +228,14 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Tekniikat_Alku  = $80CE00
 !ROM_TG_Tekniikat_Loppu = $80FDFF
 ; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
+!ROM_TG_Tekniikat2_Alku  = $83E400
+!ROM_TG_Tekniikat2_Loppu = $83FFFF
+!ROM_TG_Tekniikat3_Alku  = $87CC00
+!ROM_TG_Tekniikat3_Loppu = $87FFFF
+!ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
+!ROM_TG_A1_Loppu      = $A1FFFF
+!ROM_TG_B4_Alku       = $B4F4B8  ; ja niiden kuvat ja paletit
+!ROM_TG_B4_Loppu      = $B4FFFF
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF
 !ROM_TG_Data2_Alku    = $DED1C0
@@ -229,6 +244,16 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Data3_Loppu   = $DFFFFF
 !ROM_TG_Data4_Alku    = $89EC00
 !ROM_TG_Data4_Loppu   = $89FFFF
+!ROM_TG_Data5_Alku    = $8EE600
+!ROM_TG_Data5_Loppu   = $8EFFFF
+!ROM_TG_Data6_Alku    = $8AE980
+!ROM_TG_Data6_Loppu   = $8AFFFF
+!ROM_TG_Data7_Alku    = $AFEC00
+!ROM_TG_Data7_Loppu   = $AFFFFF
+!ROM_TG_Data8_Alku    = $ACEE00
+!ROM_TG_Data8_Loppu   = $ACFFFF
+!ROM_TG_Data9_Alku    = $B0EE00
+!ROM_TG_Data9_Loppu   = $B0FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin

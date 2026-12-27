@@ -1,8 +1,9 @@
 ; Asetusvalikon rivi TRAINING GROUNDS ja lista, josta valitaan tekniikka ja taso.
 ; Listan avaaminen, häivytys ja sulkeminen ovat devmoden listan kanssa yhteisiä (devmode.asm): TG_Valikossa kertoo, kumpi on auki.
 
-!TG_Tekniikoita = 12
+!TG_Sivulla    = 12             ; tekniikoita sivulla. TG_Sivuja (tyokalut/tg.py) = sivut, joilla on jotain
 !TG_Kytkimia   = 3              ; hidastus, napit ja omat varusteet. Samassa järjestyksessä kuin TG_Hidastus ja sitä seuraavat muuttujat
+!TG_RiviSivu   = 4              ; sivun numero, kun sivuja on monta
 !TG_RiviEka    = 5              ; tekniikat rivistä 5 alaspäin, puolivälissä tyhjä rivi (TG_KohdanRivi)
 !TG_RiviSelite = 19
 !TG_RiviKytkin = 21
@@ -78,13 +79,33 @@ TG_ListanOsoitin:
 
 ; A = kohta (tekniikka tai kytkin) -> A = sen rivi ja C = 0. X ja Y säilyvät.
 TG_KohdanRivi:
-    CMP.W #!TG_Tekniikoita/2
+    CMP.W #!TG_Tekniikoita
+    BCC +
+    ADC.W #!TG_RiviKytkin-!TG_Tekniikoita-1     ; C = 1
+    CLC
+    RTS
++
+-   CMP.W #!TG_Sivulla
+    BCC +
+    SBC.W #!TG_Sivulla
+    BRA -
++   CMP.W #!TG_Sivulla/2
     BCC +
     INC                                         ; tyhjä rivi puolivälissä
-+   CMP.W #!TG_Tekniikoita+1
-    BCC +
-    ADC.W #!TG_RiviKytkin-!TG_RiviEka-!TG_Tekniikoita-2     ; C = 1
+    CLC
 +   ADC.W #!TG_RiviEka
+    RTS
+
+; DP_Temp1A = sivun ensimmäinen tekniikka ja DP_Temp1C = seuraavan sivun ensimmäinen. A muuttuu.
+TG_SivunRajat:
+    LDA.L TG_ListaSivu
+    ASL
+    ADC.L TG_ListaSivu
+    ASL
+    ASL
+    STA.B DP_Temp1A
+    ADC.W #!TG_Sivulla
+    STA.B DP_Temp1C
     RTS
 
 ; Asetusvalikosta avattaessa: kytkimet oletuksiin ja ennätykset muistiin.
@@ -112,7 +133,7 @@ TG_ListastaHuoneeseen:
     LDX.W #$0000
     JML TG_AloitaListalta
 
-; Palauttaa A = valittu huone 0-59.
+; Palauttaa A = valittu huone 0-179.
 TG_ValittuHuone:
     LDA.L TG_Kohta
     ASL
@@ -164,7 +185,20 @@ TG_PiirraLista:
     PHB
     PHK
     PLB
+    LDA.L TG_Kohta                              ; tekniikan kohdalla sivu on aina se, jolla tekniikka on
+    CMP.W #!TG_Tekniikoita
+    BCS .sivu
+    LDX.W #$0000
+-   CMP.W #!TG_Sivulla
+    BCC +
+    SBC.W #!TG_Sivulla
+    INX
+    BRA -
++   TXA
+    STA.L TG_ListaSivu
+  .sivu:
     JSR TG_PiirraOtsikko
+    JSR TG_PiirraSivu
     LDX.W #(!TG_Tasoja-1)*4                     ; tasojen numerot: 5 on laatta $65
     LDA.W #$0060+!TG_Tasoja
 -   STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
@@ -174,7 +208,8 @@ TG_PiirraLista:
     DEX
     DEX
     BPL -
-    LDY.W #$0000
+    JSR TG_SivunRajat
+    LDY.B DP_Temp1A
   .tekniikka:                                   ; vain valmiit tekniikat näkyvät
     JSR TG_OnkoTekniikkaa
     BEQ .ohi
@@ -194,7 +229,7 @@ TG_PiirraLista:
     PLY
   .ohi:
     INY
-    CPY.W #!TG_Tekniikoita
+    CPY.B DP_Temp1C
     BNE .tekniikka
     STZ.B DP_Temp16
     LDA.W #TG_Kytkinnimet_varusteet
@@ -212,6 +247,25 @@ TG_PiirraLista:
     JSR TG_PiirraValinta
     PLB
     RTL
+
+; L PAGE 1 OF 3 R, kun sivuja on monta.
+TG_PiirraSivu:
+    LDA.W #TG_Sivuja
+    CMP.W #$0002
+    BCC .paluu
+    STZ.B DP_Temp16
+    LDA.W #TG_Tekstit_sivu
+    STA.B DP_Temp12
+    LDX.W #TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX)
+    JSR TG_ValikkoTeksti
+    LDA.L TG_ListaSivu
+    CLC
+    ADC.W #$0061                                ; numero 1
+    STA.L !TG_Kartta+TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX+7)
+    LDA.W #$0060+TG_Sivuja
+    STA.L !TG_Kartta+TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX+12)
+  .paluu:
+    RTS
 
 ; Y = tekniikka, säilyy. Palauttaa X = sen paikka taulukossa TG_Tekniikat, A = osoitteen alku ja Z = 0, kun se on olemassa.
 TG_OnkoTekniikkaa:
@@ -245,8 +299,14 @@ TG_ValikkoTeksti:
 
 ; Tankit: täysi = taso on suoritettu, tyhjä = tekemättä. Taso, jota ei vielä ole, jää tyhjäksi.
 TG_PiirraTasot:
-    LDY.W #$0000                                ; tekniikka
-    STZ.B DP_Temp14                             ; huone * 2
+    JSR TG_SivunRajat
+    LDY.B DP_Temp1A                             ; tekniikka
+    LDA.B DP_Temp1A
+    ASL
+    ASL
+    ADC.B DP_Temp1A
+    ASL
+    STA.B DP_Temp14                             ; huone * 2
   .tekniikka:
     TYA
     JSR TG_KohdanRivi
@@ -282,7 +342,7 @@ TG_PiirraTasot:
     CMP.W #!TG_Tasoja
     BNE .taso
     INY
-    CPY.W #!TG_Tekniikoita
+    CPY.B DP_Temp1C
     BNE .tekniikka
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
@@ -446,7 +506,7 @@ TG_ValikkoLuku:
     STA.L !TG_Kartta+4,X
     RTS
 
-; Joka ruudulla. Kohdistin: tekniikat 0-11, sitten kytkimet.
+; Joka ruudulla. Kohdistin: sivun tekniikat, sitten kytkimet. L ja R vaihtavat sivua.
 TG_Lista:
     PHB
     PHK
@@ -464,12 +524,20 @@ TG_Lista:
     BIT.W #$0800
     BNE .ylos
     BIT.W #$0400
-    BNE .alas
-    BIT.W #$0300
-    BEQ .paluu
-    LDA.L TG_Kohta
+    BEQ +
+    JMP .alas
++   BIT.W #$0030
+    BEQ +
+    JMP .sivulle
++   BIT.W #$0300
+    BNE +
+    JMP .paluu
++   LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
-    BCS .vaihda
+    BCC +
+    JMP .vaihda
++   LDY.W #!TG_Tasoja                           ; seuraava taso, joka on olemassa
+  .tasoa:
     LDA.B DP_Controller1New
     BIT.W #$0200
     BNE .vasen
@@ -486,28 +554,43 @@ TG_Lista:
     LDA.W #!TG_Tasoja-1
   .taso:
     STA.L TG_Taso
-    BRA .siirtyi
+    JSR TG_OnkoTaso
+    BNE +
+    DEY
+    BNE .tasoa
++   JMP .siirtyi
   .ylos:
+    JSR TG_SivunRajat
     LDA.L TG_Kohta
     TAY
--   DEY
-    BPL +
-    LDY.W #!TG_Tekniikoita+!TG_Kytkimia-1
-+   JSR .kelpaako
+-   CPY.B DP_Temp1A                             ; sivun ylärivin yläpuolella on viimeinen kytkin
+    BNE +
+    LDY.W #!TG_Tekniikoita+!TG_Kytkimia
+    BRA ++
++   CPY.W #!TG_Tekniikoita                      ; ja kytkinten yläpuolella sivun viimeinen tekniikka
+    BNE ++
+    LDY.B DP_Temp1C
+++  DEY
+    JSR .kelpaako
     BEQ -
     BRA .kohta
   .alas:
+    JSR TG_SivunRajat
     LDA.L TG_Kohta
     TAY
 -   INY
-    CPY.W #!TG_Tekniikoita+!TG_Kytkimia
+    CPY.B DP_Temp1C
+    BNE +
+    LDY.W #!TG_Tekniikoita
++   CPY.W #!TG_Tekniikoita+!TG_Kytkimia
     BCC +
-    LDY.W #$0000
+    LDY.B DP_Temp1A
 +   JSR .kelpaako
     BEQ -
   .kohta:
     TYA
     STA.L TG_Kohta
+    JSR TG_RajaaTaso
   .siirtyi:
     LDA.W #$0037
     JSL QueueSound_Lib1_Max6
@@ -526,6 +609,36 @@ TG_Lista:
     BEQ .paluu                                  ; tasoa ei vielä ole
     LDX.W #!Dev_TilaTaistelu
     BRA .tilaan
+  .sivulle:
+    LDY.W #TG_Sivuja
+    CPY.W #$0002
+    BCS +
+    JMP .paluu
++   BIT.W #$0020
+    BNE .edellinen
+    LDA.L TG_ListaSivu
+    INC
+    CMP.W #TG_Sivuja
+    BCC .sivu
+    LDA.W #$0000
+    BRA .sivu
+  .edellinen:
+    LDA.L TG_ListaSivu
+    DEC
+    BPL .sivu
+    LDA.W #TG_Sivuja-1
+  .sivu:
+    STA.L TG_ListaSivu
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCS .piirra                                 ; kytkimet ovat joka sivulla
+    JSR TG_KohdanSivulle
+    JSR TG_RajaaTaso
+  .piirra:
+    LDA.W #$0037
+    JSL QueueSound_Lib1_Max6
+    JSL TG_PiirraLista
+    JMP .paluu
   .vaihda:
     SBC.W #!TG_Tekniikoita
     ASL
@@ -558,8 +671,68 @@ TG_Lista:
 +   REP #$02
     RTS
 
+; Palauttaa Z = 0, kun valittu taso on olemassa. X muuttuu.
+TG_OnkoTaso:
+    JSR TG_ValittuHuone
+    ASL
+    TAX
+    LDA.L TG_Tasot,X
+    RTS
+
+; Tekniikalla voi olla alle viisi tasoa: viimeinen olemassa oleva, kun valittua ei ole. Kytkimillä taso säilyy.
+TG_RajaaTaso:
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCS .paluu
+-   JSR TG_OnkoTaso
+    BNE .paluu
+    LDA.L TG_Taso
+    BEQ .paluu
+    DEC
+    STA.L TG_Taso
+    BRA -
+  .paluu:
+    RTS
+
+; Sivu vaihtui: sama rivi uudella sivulla, tai lähin tekniikka sen yläpuolella, tai sivun ensimmäinen. A = vanha kohta.
+TG_KohdanSivulle:
+-   CMP.W #!TG_Sivulla
+    BCC +
+    SBC.W #!TG_Sivulla
+    BRA -
++   PHA
+    JSR TG_SivunRajat
+    PLA
+    CLC
+    ADC.B DP_Temp1A
+    TAY
+-   JSR TG_OnkoTekniikkaa
+    BNE .loytyi
+    CPY.B DP_Temp1A
+    BEQ .alas
+    DEY
+    BRA -
+  .alas:
+    INY
+    CPY.B DP_Temp1C
+    BEQ .tyhja
+    JSR TG_OnkoTekniikkaa
+    BEQ .alas
+  .loytyi:
+    TYA
+    STA.L TG_Kohta
+    RTS
+  .tyhja:                                       ; sivulla ei ole mitään
+    LDA.W #!TG_Tekniikoita
+    STA.L TG_Kohta
+    RTS
+
 TG_Nimet:                                       ; samassa järjestyksessä kuin TEKNIIKAT (tyokalut/tg.py)
-    dw .n0,.n1,.n2,.n3,.n4,.n5,.n6,.n7,.n8,.n9,.n10,.n11
+    dw .n0,.n1,.n2,.n3,.n4,.n5
+    dw .n6,.n7,.n8,.n9,.n10,.n11
+    dw .n12,.n13,.n14,.n15,.n16,.n17
+    dw .n18,.n19,.n20,.n21,.n22,.n23
+    dw .n24,.n25,.n26,.n27,.n28,.n29
   .n0: db "WALL JUMP",0
   .n1: db "BOMB JUMP",0
   .n2: db "MOCKBALL",0
@@ -572,6 +745,24 @@ TG_Nimet:                                       ; samassa järjestyksessä kuin 
   .n9: db "X-RAY CLIMB",0
   .n10: db "CRYSTAL FLASH",0
   .n11: db "CHARGE COMBOS",0
+  .n12: db "CROUCH JUMP",0
+  .n13: db "MID-AIR MORPH",0
+  .n14: db "DAMAGE BOOST",0
+  .n15: db "GRAVITY JUMP",0
+  .n16: db "DOUBLE BOMB JUMP",0
+  .n17: db "SPEEDBALL",0
+  .n18: db "CONT. WALL JUMP",0
+  .n19: db "CONT. DIAGONAL BJ",0
+  .n20: db "CEILING BOMB JUMP",0
+  .n21: db "MOONFALL",0
+  .n22: db "GRAPPLE JUMP",0
+  .n23: db "KRAID QUICK KILL",0
+  .n24: db "TEMPORARY BLUE",0
+  .n25: db "SPIKE SUIT",0
+  .n26: db "CRYSTAL SPARK",0
+  .n27: db "ICE CLIP",0
+  .n28: db "KAGO",0
+  .n29: db "MURDER BEAM",0
 TG_Kytkinnimet:
   .hidastus: db "SLOW MOTION",0
   .napit:    db "SHOW BUTTONS",0

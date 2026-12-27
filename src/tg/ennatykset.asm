@@ -1,66 +1,86 @@
-; Ennätysten tallennus. Lohko on tallennuspaikkojen jälkeen vapaassa muistissa, eikä pelin tallennuksiin kosketa.
-; Rikkinäinen tai puuttuva lohko tarkoittaa, ettei ennätyksiä ole.
+; Ennätysten tallennus. Lohkot ovat tallennuspaikkojen jälkeen vapaassa muistissa, eikä pelin tallennuksiin kosketa.
+; Rikkinäinen tai puuttuva lohko tarkoittaa, ettei sen ennätyksiä ole.
+;
+; Lohko 1 on sama kuin versiossa, jossa oli 12 tekniikkaa, joten sen ennätykset säilyvät. Uudemmat tekniikat ovat lohkossa 2.
+; Lohkon alussa on "TG", muodon versio, summa ja tyhjä sana.
 
-!TGE_SRAM     = $701400
-!TGE_Tunniste = !TGE_SRAM       ; "TG" ja muodon versio
-!TGE_Versio   = !TGE_SRAM+2
-!TGE_Summa    = !TGE_SRAM+4
-!TGE_Data     = !TGE_SRAM+8     ; 60 sanaa kuten TG_Ennatykset
+!TGE_Lohko1 = $701400           ; tekniikat 0-11: 60 sanaa
+!TGE_Lohko2 = $701480           ; tekniikat 12-35: 120 sanaa
+!TGE_Raja   = 60                ; lohkon 2 ensimmäinen huone
 
 org TG_NaytonLoppu
 
-TG_LueEnnatykset:
-    LDA.L !TGE_Tunniste
+; Aliohjelmat yhdelle lohkolle: huoneet <eka> - <eka>+<maara>-1.
+macro TGE_Lohko(nro, versio, eka, maara)
+TGE_Lue<nro>:
+    LDA.L !TGE_Lohko<nro>
     CMP.W #$4754
     BNE .tyhja
-    LDA.L !TGE_Versio
-    CMP.W #$0001
+    LDA.L !TGE_Lohko<nro>+2
+    CMP.W #<versio>
     BNE .tyhja
-    LDX.W #(!TG_Huoneita*2)-2
--   LDA.L !TGE_Data,X
-    STA.L TG_Ennatykset,X
+    LDX.W #(<maara>*2)-2
+-   LDA.L !TGE_Lohko<nro>+8,X
+    STA.L TG_Ennatykset+(<eka>*2),X
     DEX
     DEX
     BPL -
-    JSR TG_LaskeSumma
-    CMP.L !TGE_Summa
-    BNE .tyhja
-    RTL
+    JSR TGE_Summa<nro>
+    CMP.L !TGE_Lohko<nro>+4
+    BEQ .paluu
   .tyhja:
-    LDX.W #(!TG_Huoneita*2)-2
+    LDX.W #(<maara>*2)-2
     LDA.W #$0000
--   STA.L TG_Ennatykset,X
+-   STA.L TG_Ennatykset+(<eka>*2),X
     DEX
     DEX
     BPL -
-    RTL
+  .paluu:
+    RTS
 
-TG_TallennaEnnatykset:
-    LDX.W #(!TG_Huoneita*2)-2
--   LDA.L TG_Ennatykset,X
-    STA.L !TGE_Data,X
+TGE_Tallenna<nro>:
+    LDX.W #(<maara>*2)-2
+-   LDA.L TG_Ennatykset+(<eka>*2),X
+    STA.L !TGE_Lohko<nro>+8,X
     DEX
     DEX
     BPL -
-    JSR TG_LaskeSumma
-    STA.L !TGE_Summa
+    JSR TGE_Summa<nro>
+    STA.L !TGE_Lohko<nro>+4
     LDA.W #$4754
-    STA.L !TGE_Tunniste
-    LDA.W #$0001
-    STA.L !TGE_Versio
+    STA.L !TGE_Lohko<nro>
+    LDA.W #<versio>
+    STA.L !TGE_Lohko<nro>+2
     RTS
 
 ; Järjestyksestä riippuva summa: kahden ennätyksen vaihtuminen keskenäänkin huomataan.
-TG_LaskeSumma:
-    LDX.W #(!TG_Huoneita*2)-2
+TGE_Summa<nro>:
+    LDX.W #(<maara>*2)-2
     LDA.W #$5A17
 -   ASL
     ADC.W #$0000
-    EOR.L TG_Ennatykset,X
+    EOR.L TG_Ennatykset+(<eka>*2),X
     DEX
     DEX
     BPL -
     RTS
+endmacro
+
+%TGE_Lohko(1, 1, 0, !TGE_Raja)
+%TGE_Lohko(2, 2, !TGE_Raja, !TG_Huoneita-!TGE_Raja)
+
+TG_LueEnnatykset:
+    JSR TGE_Lue1
+    JSR TGE_Lue2
+    RTL
+
+; Vain lohko, jossa huoneen ennätys on.
+TG_TallennaEnnatykset:
+    LDA.L TG_Huone
+    CMP.W #!TGE_Raja
+    BCS +
+    JMP TGE_Tallenna1
++   JMP TGE_Tallenna2
 
 ; Palauttaa Z = 0, kun käytössä on jotain, minkä kanssa ennätystä ei saa.
 TG_OnkoApuja:

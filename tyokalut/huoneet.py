@@ -21,7 +21,7 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu")   # Training Groundsin asetukset, jotka tulkitsee tg.py
+LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "vihollinen")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,

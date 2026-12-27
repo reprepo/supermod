@@ -476,6 +476,7 @@ TG_Tekstit:
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0
+  .sivu:     db "L PAGE   OF   R",0         ; numerot: TG_PiirraSivu
   .early:    db "EARLY",0
   .good:     db "GOOD",0
   .late:     db "LATE",0
