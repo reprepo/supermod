@@ -1,28 +1,35 @@
-; Vaikeutettu Bomb Torizo.
-; - Askelten välissä pomo valitsee itse hyökkäyksen: pallot, kaaret, hyppy tai raivossa ryntäys (V2_BT_Valitse).
-; - Pallot kimpoavat seinistä ja jäävät lattialle miinoiksi.
-; - Jokainen alastulo lähettää paineaallon kumpaankin suuntaan ja murentaa lattian lohkoja hetkeksi piikeiksi.
-; - Raivossa pomo ryntää: huone pimenee, pomo kyyristyy, juoksee ja loikkaa lopuksi Samuksen yli. Alta pääsee pakoon.
+; Vaikeutettu Bomb Torizo. Lattialla se taistelee kuten tavallisesti, mutta välillä se siirtyy kattoon (V2_BT_KattoRuutu):
+; - Pomo kyyristyy ja huutaa, ja katosta varisee pölyä. Sitten se hyppää kattoon, kiipeää siellä pää alaspäin ja tiputtaa pommeja.
+; - Riittävä määrä osumia pudottaa sen, ja se on hetken tainnoksissa. Muuten se laskeutuu itse.
+; - Raivossa se kiipeää Samuksen päälle, pudottautuu ja juoksee päin. Juoksun ali pääsee pallona.
+; Pudotuskohdan näkee aina ennalta katosta varisevasta pölystä.
 
 !BT_Kappale = 5                         ; taistelumusiikki
-!BT_LattiaRivi = 13
-!BT_LattiaAlku = 2                      ; ensimmäinen lohko oven jälkeen
-!BT_LattiaLeveys = 13
-!BT_LattiaLohko = $83B0                 ; huoneen lattian lohko: vain näitä murennetaan
 !BT_Aani_Huuto = $0027                  ; pomon oma huuto, kirjasto 2
 !BT_Aani_Rysays = $0024                 ; superohjuksen räjähdys, kirjasto 2
+!BT_KattoY = $0034                      ; katon alapinta on $30
 
-; Hyökkäysten numerot
-!BT_Ei = 0
-!BT_Pallot = 1
-!BT_Kaaret = 2
-!BT_Hyppy = 3
-!BT_Ryntays = 4
+V2_BT_Tila    = !V2_PomonMuisti+$00     ; kattoliikkeen vaihe, alla
+V2_BT_Ajastin = !V2_PomonMuisti+$02
+V2_BT_Kunto   = !V2_PomonMuisti+$04     ; kunto, kun pomo tarttui kattoon
+V2_BT_Pommiin = !V2_PomonMuisti+$06     ; ruutuja seuraavaan pommiin
+V2_BT_Tainnos = !V2_PomonMuisti+$08     ; 1 = osumat pudottivat
+V2_BT_Odotus  = !V2_PomonMuisti+$0A     ; ruutuja edellisestä kattoliikkeestä
+
+!BT_Varoitus = 0
+!BT_Nousu = 1
+!BT_Kiipeily = 2
+!BT_Irtoaa = 3
+!BT_Putoaa = 4
+!BT_Maassa = 5
+!BT_JuoksuVaroitus = 6
+!BT_Juoksu = 7
+!BT_Seina = 8
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_BombTorizo+$18         ; mainAI
     dw V2_BT_Main
-org EnemyHeaders_BombTorizo+$1C         ; hurtAI: osuma ei pysäytä vaikeutettua pomoa
+org EnemyHeaders_BombTorizo+$1C         ; hurtAI: osuma ei pysäytä kattoliikettä eikä valoa
     dw V2_BT_Hurt
 
 org InitAI_Torizo_GTCode-$05            ; alustuksen loppu: JSL Spawn_BombTorizoHaze
@@ -55,18 +62,9 @@ org Instruction_Torizo_SpawnTorizoLandingDustClouds     ; alastulo: PHY : LDY.W 
     JMP.W V2_BT_Alastulo
     NOP
 
-org Instruction_Torizo_SpawnBombTorizosChozoOrbs        ; PHY : LDY.W #...
-    JMP.W V2_BT_Pallot
-    NOP
-
-macro V2_BT_KaariaKaskyyn(lista)         ; dw Instruction_Common_TimerInY,$0004
-org <lista>+$04
-    dw V2_BT_KaskyKaaria
-endmacro
-    %V2_BT_KaariaKaskyyn(InstList_Torizo_FacingLeft_SonicBooms_LeftFootForward_0)
-    %V2_BT_KaariaKaskyyn(InstList_Torizo_FacingLeft_SonicBooms_RightFootForward_0)
-    %V2_BT_KaariaKaskyyn(InstList_Torizo_FacingRight_SonicBooms_LeftFootForward_0)
-    %V2_BT_KaariaKaskyyn(InstList_Torizo_FacingRight_SonicBooms_RightFootForward_0)
+org Instruction_Torizo_CallY_OrY2_ForBombTorizoAttack   ; takahypyn jälkeen: TYA : INC #4
+    JMP.W V2_BT_Hyokkays
+    NOP #2
 
 ; === Pomon omassa pankissa ===================================================
 org !ROM_V2_BT_Oma_Alku
@@ -74,7 +72,12 @@ org !ROM_V2_BT_Oma_Alku
 V2_BT_Hurt:
     JSL HurtAI_BombTorizo
     LDA.L BR_Vaikea
-    BNE V2_BT_Main
+    BEQ .paluu
+    LDA.W Torizo_function,X
+    CMP.W #V2_BT_Katossa
+    BEQ V2_BT_Main
+    JSL V2_BT_Ruutu
+  .paluu:
     RTL
 
 V2_BT_Main:
@@ -84,6 +87,10 @@ V2_BT_Main:
     BEQ +
     JSL V2_BT_Ruutu
 +   RTL
+
+V2_BT_Katossa:                          ; Torizo_function koko kattoliikkeen ajan
+    JSL V2_BT_KattoRuutu
+    RTS
 
 V2_BT_RaivoAlkaa:
     LDA.L BR_Vaikea
@@ -100,35 +107,12 @@ V2_BT_Alastulo:
     LDA.L BR_Vaikea
     BEQ .tavallinen
     LDA.W AreaIndex                     ; sama käsky on Golden Torizolla
-    BNE .kultainen
-    JSL V2_BT_Tomahdys
-    BRA .tavallinen
-  .kultainen:
+    BEQ .tavallinen
     JSL V2_GT_Tomahdys
   .tavallinen:
     PHY
     LDY.W #EnemyProjectile_TorizoLandingDustCloud_RightFoot
     JMP.W Instruction_Torizo_SpawnTorizoLandingDustClouds+$04
-
-; Kolme palloa: yksi Samusta kohti, muut sattumanvaraisesti.
-V2_BT_Pallot:
-    PHY
-    LDA.L BR_Vaikea
-    BNE .vaikea
-    LDY.W #EnemyProjectile_BombTorizoChozoOrbs
-    JMP.W Instruction_Torizo_SpawnBombTorizosChozoOrbs+$04
-  .vaikea:
-    LDA.W #$0001
-    LDY.W #V2_Ammus_Pallo
-    JSL SpawnEnemyProjectileY_ParameterA_XGraphics
-    LDA.W #$0000
-    LDY.W #V2_Ammus_Pallo
-    JSL SpawnEnemyProjectileY_ParameterA_XGraphics
-    LDA.W #$0000
-    LDY.W #V2_Ammus_Pallo
-    JSL SpawnEnemyProjectileY_ParameterA_XGraphics
-    PLY
-    RTL
 
 ; Käsky jokaisen askeleen alussa. Y = seuraava käsky.
 V2_BT_Askel:
@@ -139,65 +123,88 @@ V2_BT_Askel:
     BCS .paluu
     JMP.W Instruction_Torizo_SpawnLowHealthInitialDroolIfHealthIsLow+$08
   .vaikea:
-    JSL V2_BT_Valitse                   ; A = hyökkäys
-    CMP.W #!BT_Ei
-    BEQ .paluu
-    CMP.W #!BT_Ryntays
-    BEQ .ryntays
-    CMP.W #!BT_Hyppy
-    BEQ .hyppy
-    PHA
-    TYA                                 ; hyökkäyslista palaa tähän askeleeseen
-    STA.L Torizo_linkInstruction,X
-    JSR .jalka
-    PLA
-    DEC
-    BEQ +
-    TYA
-    CLC
-    ADC.W #$0008
-    TAY
-+   LDA.W .hyokkaykset,Y
-    TAY
+    JSL V2_BT_AloitaKatto               ; C = 1: kattoliike alkoi, ja sen käskylista on asetettu
+    BCC .paluu
+  .kattoon:
+    LDA.W #V2_BT_Katossa
+    STA.W Torizo_function,X
+    LDY.W Enemy_instList,X
   .paluu:
     RTL
-  .hyppy:
-    LDY.W #InstList_Torizo_FacingLeft_JumpingForwards_0
-    LDA.W Torizo_graphicalProperties,X
-    BPL .paluu
-    LDY.W #InstList_Torizo_FacingRight_JumpingForwards_0
-    RTL
-  .ryntays:
-    LDY.W #V2_BT_RyntaysVasen
-    LDA.W Torizo_graphicalProperties,X
-    BPL .paluu
-    LDY.W #V2_BT_RyntaysOikea
-    RTL
-  .jalka:                               ; Y = suunta ja edessä oleva jalka: bitit $8000 ja $2000
-    LDA.W Torizo_graphicalProperties,X
-    AND.W #$A000
-    XBA
-    LSR #4                              ; $80 -> 8, $20 -> 2
-    CMP.W #$0008
-    BCC +
-    SBC.W #$0004
-+   TAY
-    RTS
-  .hyokkaykset:                         ; vasen/vasen jalka, vasen/oikea, oikea/oikea, oikea/vasen
-    dw InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0, InstList_Torizo_FacingLeft_SpewingChozoOrbs_RightFootFwd_0
-    dw InstList_Torizo_FacingRight_SpewingChozoOrbs_RightFootFwd_0, InstList_Torizo_FacingRight_SpewingChozoOrbs_LeftFootFwd_0
-    dw InstList_Torizo_FacingLeft_SonicBooms_LeftFootForward_0, InstList_Torizo_FacingLeft_SonicBooms_RightFootForward_0
-    dw InstList_Torizo_FacingRight_SonicBooms_RightFootForward_0, InstList_Torizo_FacingRight_SonicBooms_LeftFootForward_0
 
-; Ryntäys: varoitus, juoksu (V2_BT_Juoksu) ja joko loikka tai törmäys seinään.
-macro V2_BT_RyntaysListat(nimi, suunta, jalka1, jalka2, kaannos)
-V2_BT_Ryntays<nimi>:
-    dw Instruction_Common_Enemy0FB2_InY, Function_Torizo_Movement_Attacking
-    dw V2_BT_KaskyVaroitus
-    dw !V2_BT_RyntaysVaroitus,ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_0
-    dw V2_BT_KaskyValo
-    dw Instruction_Common_Enemy0FB2_InY, V2_BT_Juoksu
-V2_BT_Juoksu<nimi>:
+; Käsky takahypyn jälkeen, ennen palloja tai ääniaaltoja, jotka kestävät jopa 11 sekuntia. Y = seuraava käsky.
+V2_BT_Hyokkays:
+    LDA.L BR_Vaikea
+    BEQ .tavallinen
+    JSL V2_BT_AloitaKatto
+    BCS V2_BT_Askel_kattoon
+  .tavallinen:
+    TYA
+    INC #4
+    JMP.W Instruction_Torizo_CallY_OrY2_ForBombTorizoAttack+$05
+
+; Kattokuvat. Peli piirtää kuvasta vain tyhjän ja tutkii osumat käännetystä laatikosta. V2_BT_Piirra lukee viimeisen sanan
+; ja piirtää sen osoittaman alkuperäisen kuvan ylösalaisin.
+V2_BT_Tyhja:
+    dw $0000
+; Leveämpi kuin lattialla: ohjus lähtee hitaasti, ja pomo ehtisi muuten alta ammutun ohjuksen ohi.
+V2_BT_RajatLeft:
+    dw $0001, -20, -21, 14, 39, EnemyTouch_Torizo, EnemyShot_Torizo_Normal
+V2_BT_RajatRight:
+    dw $0001, -14, -21, 20, 39, EnemyTouch_Torizo, EnemyShot_Torizo_Normal
+
+macro V2_BT_Kuva(nimi, suunta, kuva)
+V2_BT_Kuva_<nimi>:
+    dw $0001, $0000, $0000, V2_BT_Tyhja, V2_BT_Rajat<suunta>, <kuva>
+endmacro
+macro V2_BT_Kuvat(suunta)
+    %V2_BT_Kuva(<suunta>Riippuu, <suunta>, ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_0)
+    %V2_BT_Kuva(<suunta>R1, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_RightLegMoving_1)
+    %V2_BT_Kuva(<suunta>R2, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_RightLegMoving_2)
+    %V2_BT_Kuva(<suunta>R3, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_RightLegMoving_3)
+    %V2_BT_Kuva(<suunta>R4, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_RightLegMoving_4)
+    %V2_BT_Kuva(<suunta>L1, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_LeftLegMoving_1)
+    %V2_BT_Kuva(<suunta>L2, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_LeftLegMoving_2)
+    %V2_BT_Kuva(<suunta>L3, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_LeftLegMoving_3)
+    %V2_BT_Kuva(<suunta>L4, <suunta>, ExtendedSpritemaps_Torizo_Walking<suunta>_LeftLegMoving_4)
+endmacro
+V2_BT_KattoKuvat:
+    %V2_BT_Kuvat(Left)
+    %V2_BT_Kuvat(Right)
+V2_BT_KattoKuvatLoppu:
+
+; Käskylistat ovat vain kuvia ja ääniä. Vaihe vaihtuu rutiinissa V2_BT_KattoRuutu.
+macro V2_BT_Listat(suunta, jalka1, jalka2)
+V2_BT_Lista_<suunta>Kyyry:
+    dw $0001,ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_0
+    dw Instruction_Common_Sleep
+V2_BT_Lista_<suunta>Nousu:
+    dw $0004,ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_1
+    dw $0004,ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_2
+V2_BT_Lista_<suunta>Riippuu:
+    dw $0001,V2_BT_Kuva_<suunta>Riippuu
+    dw Instruction_Common_Sleep
+V2_BT_Lista_<suunta>Kiipeily:
+    dw Instruction_Torizo_PlayTorizoFootstepsSFX
+    dw $0006,V2_BT_Kuva_<suunta>R1
+    dw $0006,V2_BT_Kuva_<suunta>R2
+    dw $0006,V2_BT_Kuva_<suunta>R3
+    dw $0006,V2_BT_Kuva_<suunta>R4
+    dw Instruction_Torizo_PlayTorizoFootstepsSFX
+    dw $0006,V2_BT_Kuva_<suunta>L1
+    dw $0006,V2_BT_Kuva_<suunta>L2
+    dw $0006,V2_BT_Kuva_<suunta>L3
+    dw $0006,V2_BT_Kuva_<suunta>L4
+    dw Instruction_Common_GotoY, V2_BT_Lista_<suunta>Kiipeily
+V2_BT_Lista_<suunta>Putoaa:
+    dw $0008,V2_BT_Kuva_<suunta>Riippuu
+    dw $0001,ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_1
+    dw Instruction_Common_Sleep
+V2_BT_Lista_<suunta>Maassa:
+    dw Instruction_Torizo_PlayTorizoFootstepsSFX
+    dw Instruction_Torizo_SpawnTorizoLandingDustClouds
+    dw Instruction_Common_GotoY, V2_BT_Lista_<suunta>Kyyry
+V2_BT_Lista_<suunta>Juoksu:
     dw Instruction_Torizo_PlayTorizoFootstepsSFX
     dw $0003,ExtendedSpritemaps_Torizo_Walking<suunta>_<jalka1>LegMoving_1
     dw $0003,ExtendedSpritemaps_Torizo_Walking<suunta>_<jalka1>LegMoving_2
@@ -208,65 +215,10 @@ V2_BT_Juoksu<nimi>:
     dw $0003,ExtendedSpritemaps_Torizo_Walking<suunta>_<jalka2>LegMoving_2
     dw $0003,ExtendedSpritemaps_Torizo_Walking<suunta>_<jalka2>LegMoving_3
     dw $0003,ExtendedSpritemaps_Torizo_Walking<suunta>_<jalka2>LegMoving_4
-    dw Instruction_Common_GotoY, V2_BT_Juoksu<nimi>
-V2_BT_Seina<nimi>:
-    dw Instruction_Common_Enemy0FB2_InY, Function_Torizo_Movement_Attacking
-    dw V2_BT_KaskySeina
-    dw !V2_BT_SeinaTauko,ExtendedSpritemaps_Torizo_Jumping_Falling_Facing<suunta>_0
-    dw V2_BT_KaskyKaannos
-    dw InstList_Torizo_Facing<suunta>_Faceless_<kaannos>
-    dw Instruction_Common_GotoY, InstList_Torizo_Facing<suunta>_<kaannos>
+    dw Instruction_Common_GotoY, V2_BT_Lista_<suunta>Juoksu
 endmacro
-    %V2_BT_RyntaysListat(Vasen, Left, Right, Left, TurningLeft)
-    %V2_BT_RyntaysListat(Oikea, Right, Left, Right, TurningRight)
-
-V2_BT_KaskyKaaria:                      ; kaaria tulee pareittain
-    JSL Instruction_Common_TimerInY
-    LDA.L BR_Vaikea
-    BEQ +
-    LDA.W #!V2_BT_KaariPareja
-    STA.W Enemy_loopCounter,X
-+   RTL
-V2_BT_KaskyVaroitus:
-    JSL V2_BT_Varoitus
-    RTL
-V2_BT_KaskyValo:
-    JSL V2_ValoPaalle
-    RTL
-V2_BT_KaskySeina:
-    JSL V2_BT_Rysays
-    RTL
-V2_BT_KaskyKaannos:                     ; päättömällä on omat käskylistansa
-    BIT.W Torizo_behavioralProperties,X
-    BVS .paaton
-    INY
-    INY
-    RTL
-  .paaton:
-    LDA.W $0000,Y
-    TAY
-    RTL
-
-; Liikerutiini juoksun aikana, joka ruudulla.
-V2_BT_Juoksu:
-    JSL V2_BT_JuoksuAskel               ; A = 0 jatkuu, 1 seinä, 2 loikka
-    TAY
-    BEQ .paluu
-    LDA.W Torizo_graphicalProperties,X
-    ASL                                 ; C = oikealle
-    TYA
-    ROL
-    ASL
-    TAY
-    LDA.W .listat-4,Y
-    STA.W Enemy_instList,X
-    LDA.W #$0001
-    STA.W Enemy_instTimer,X
-  .paluu:
-    RTS
-  .listat:                              ; vasen, oikea
-    dw V2_BT_SeinaVasen, V2_BT_SeinaOikea
-    dw InstList_Torizo_FacingLeft_JumpingForwards_0, InstList_Torizo_FacingRight_JumpingForwards_0
+    %V2_BT_Listat(Left, Right, Left)
+    %V2_BT_Listat(Right, Left, Right)
 warnpc !ROM_V2_BT_Oma_Loppu+1
 
 ; === Yhteinen koodipankki ====================================================
@@ -285,6 +237,10 @@ V2_BT_Alusta:
     LDA.W #!V2_BT_Valo
     LDY.W #!V2_BT_RaivoValo
     JSL V2_ValoAlusta
+    LDA.W #V2_BT_Piirra                 ; huoneen vaihto poistaa tämän
+    STA.W EnemyGraphicsDrawnHook
+    LDA.W #V2_BT_Piirra>>16
+    STA.W EnemyGraphicsDrawnHook+2
     RTL
 
 ; Patsas on murentunut. Huone sammuu, ja pimeässä näkyy vain pomo, jonka silmät aukeavat.
@@ -304,6 +260,8 @@ V2_BT_Taistelu:
     BEQ .musiikki
     LDA.W #$0001
     STA.L V2_Vaihe
+    LDA.W #!V2_BT_KattoVali-!V2_BT_EnsimmainenKatto
+    STA.L V2_BT_Odotus
     JSL V2_ValoPaalle
     JSR V2_BT_Huuto
   .musiikki:
@@ -344,6 +302,8 @@ V2_BT_Raivo:
     LDA.W #!V2_BT_RaivonHiljaisuus
     LDY.W #!BT_Kappale
     JSL V2_AloitaRaivo
+    LDA.W #!V2_BT_KattoValiRaivossa     ; raivo alkaa katosta
+    STA.L V2_BT_Odotus
     JSR V2_BT_Huuto
     PLY
     PLX
@@ -359,16 +319,9 @@ V2_BT_Ruutu:
     BEQ .valmis
     LDA.W Enemy_health,X
     BEQ .kuoli
-    LDA.W Torizo_function,X             ; kaikki liikkeet nopeutuvat, kun käskyn ajastin kuluu välillä kaksi kerralla
-    CMP.W #Function_Torizo_NormalMovement
-    BNE .valmis
-    LDA.W NMI_FrameCounter
-    AND.W #!V2_BT_NopeusMaski
-    BNE .valmis
-    LDA.W Enemy_instTimer,X
-    CMP.W #$0002
-    BCC .valmis
-    DEC.W Enemy_instTimer,X
+    LDA.L V2_BT_Odotus
+    INC
+    STA.L V2_BT_Odotus
   .valmis:
     RTL
   .kuoli:
@@ -379,245 +332,479 @@ V2_BT_Ruutu:
     JSL QueueMusicDataOrTrack_8FrameDelay
     RTL
 
-; Valitsee hyökkäyksen askeleen alussa. Palauttaa A:ssa numeron. X ja Y säilyvät.
-V2_BT_Valitse:
+; Askeleen alussa tai takahypyn jälkeen: onko aika nousta kattoon? C = 1: kyllä, ja vaihe ja käskylista on asetettu. X ja Y säilyvät.
+V2_BT_AloitaKatto:
     PHY
-    LDA.L V2_Askeleet
-    INC
-    STA.L V2_Askeleet
-    CMP.W #!V2_BT_AskeliaValissa
-    BCC .ei
-    LDA.W SamusXPosition                ; vain kun Samus on edessä. Pomo kääntyy itse
+    LDY.W #!V2_BT_KattoVali
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BNE +
+    LDY.W #!V2_BT_KattoValiRaivossa
++   STY.B DP_Temp12
+    LDA.L V2_BT_Odotus
+    CMP.B DP_Temp12
+    BCC .paluu
+    LDA.W #$0000
+    STA.L V2_BT_Tainnos
+    JSR V2_BT_Huuto2
+    LDA.W #!BT_Varoitus
+    JSR V2_BT_Siirry
+    SEC
+  .paluu:
+    PLY
+    RTL
+
+V2_BT_Huuto2:                           ; X säilyy
+    PHX
+    JSR V2_BT_Huuto
+    PLX
+    RTS
+
+; Vaihe A alkaa: ajastin ja käskylista pomon suunnan mukaan. X = vihollinen, säilyy.
+V2_BT_Siirry:
+    PHX
+    STA.L V2_BT_Tila
+    ASL
+    TAX
+    LDA.L .ajat,X
+    STA.L V2_BT_Ajastin
+    TXA
+    ASL
+    PLX
+    TAY
+    LDA.W Torizo_graphicalProperties,X
+    BPL +
+    INY
+    INY
++   PHX
+    TYX
+    LDA.L .listat,X
+    PLX
+    STA.W Enemy_instList,X
+    LDA.W #$0001
+    STA.W Enemy_instTimer,X
+    RTS
+  .ajat:
+    dw !V2_BT_KattoVaroitus, 0, !V2_BT_KattoAika, !V2_BT_PudotusVaroitus, 0
+    dw !V2_BT_LaskuTauko, !V2_BT_RyntaysVaroitus, 0, !V2_BT_SeinaTauko
+  .listat:
+    dw V2_BT_Lista_LeftKyyry, V2_BT_Lista_RightKyyry
+    dw V2_BT_Lista_LeftNousu, V2_BT_Lista_RightNousu
+    dw V2_BT_Lista_LeftKiipeily, V2_BT_Lista_RightKiipeily
+    dw V2_BT_Lista_LeftRiippuu, V2_BT_Lista_RightRiippuu
+    dw V2_BT_Lista_LeftPutoaa, V2_BT_Lista_RightPutoaa
+    dw V2_BT_Lista_LeftMaassa, V2_BT_Lista_RightMaassa
+    dw V2_BT_Lista_LeftKyyry, V2_BT_Lista_RightKyyry
+    dw V2_BT_Lista_LeftJuoksu, V2_BT_Lista_RightJuoksu
+    dw V2_BT_Lista_LeftMaassa, V2_BT_Lista_RightMaassa
+
+; Kattoliikkeen yksi ruutu. X = vihollinen.
+V2_BT_KattoRuutu:
+    PHX
+    LDA.L V2_BT_Tila
+    ASL
+    TAX
+    LDA.L .vaiheet,X
+    PLX
+    STA.B DP_Temp12
+    PEA.W .paluu-1
+    JMP.W (DP_Temp12)
+  .paluu:
+    RTL
+  .vaiheet:
+    dw V2_BT_T_Varoitus, V2_BT_T_Nousu, V2_BT_T_Kiipeily, V2_BT_T_Irtoaa, V2_BT_T_Putoaa
+    dw V2_BT_T_Maassa, V2_BT_T_JuoksuVaroitus, V2_BT_T_Juoksu, V2_BT_T_Maassa
+
+; Ajastin kuluu. Z = 1: aika loppui
+V2_BT_Aika:
+    LDA.L V2_BT_Ajastin
+    DEC
+    STA.L V2_BT_Ajastin
+    RTS
+
+V2_BT_T_Varoitus:
+    JSR V2_BT_Poly
+    JSR V2_BT_Aika
+    BNE .paluu
+    LDA.W #!BT_Nousu
+    JSR V2_BT_Siirry
+  .paluu:
+    RTS
+
+V2_BT_T_Nousu:
+    LDA.W #-!V2_BT_NousuNopeus
+    JSR V2_BT_LiikuPystyyn
+    BCC .paluu
+    JSR V2_BT_Tarahdys
+    LDA.W Enemy_health,X
+    STA.L V2_BT_Kunto
+    LDA.W #!V2_BT_PommiVali
+    STA.L V2_BT_Pommiin
+    JSR V2_BT_KohtiSamusta
+    LDA.W #!BT_Kiipeily
+    JSR V2_BT_Siirry
+  .paluu:
+    RTS
+
+V2_BT_T_Kiipeily:
+    LDA.L V2_BT_Kunto                   ; riittävä määrä osumia pudottaa
+    SEC
+    SBC.W Enemy_health,X
+    CMP.W #!V2_BT_PudottavaVahinko
+    BCC +
+    LDA.W #$0001
+    STA.L V2_BT_Tainnos
+    BRA V2_BT_Pudota
++   JSR V2_BT_Aika
+    BEQ .irti
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BEQ .raivo
+    LDA.W #!V2_BT_KiipeilyNopeus
+    JSR V2_BT_LiikuEteen
+    BCC .pommi
+    LDA.W Torizo_graphicalProperties,X  ; seinä: takaisin
+    EOR.W #$8000
+    STA.W Torizo_graphicalProperties,X
+    JSR V2_BT_VaihdaLista
+    BRA .pommi
+  .raivo:                               ; Samuksen päälle ja siitä alas
+    LDA.L V2_BT_Ajastin
+    CMP.W #!V2_BT_KattoAika-!V2_BT_RaivoKattoAika
+    BCS +
+    LDA.W SamusXPosition
     SEC
     SBC.W Enemy_XPosition,X
-    EOR.W Torizo_graphicalProperties,X
-    BPL .ei
-    LDY.W #$0010
-    LDA.W Torizo_behavioralProperties,X
-    ASL
-    BMI .arvo                           ; pää on poissa
-    LDY.W #$0008
-    BCS .arvo                           ; vatsa on poissa
-    LDY.W #$0000
-  .arvo:
-    PHY
-    JSL GenerateRandomNumber
-    AND.W #$0007
     CLC
-    ADC.B $01,S
-    PLY
+    ADC.W #$0006
+    CMP.W #$000C
+    BCC .irti
++   JSR V2_BT_KaannyKohti
+    LDA.W #!V2_BT_KiipeilyRaivossa
+    JSR V2_BT_LiikuEteen
+    BCC .pommi
+    LDA.L V2_BT_Ajastin                 ; Samus on nurkassa
+    CMP.W #!V2_BT_KattoAika-!V2_BT_RaivoKattoAika
+    BCC .irti
+    BRA .pommi
+  .pommi:
+    LDA.L V2_BT_Pommiin
+    DEC
+    STA.L V2_BT_Pommiin
+    BNE .paluu
+    LDA.W #!V2_BT_PommiVali
+    STA.L V2_BT_Pommiin
+    PHX
+    LDY.W #V2_Ammus_Pommi
+    JSL SpawnEnemyProjectileY_ParameterA_XGraphics
+    PLX
+  .paluu:
+    RTS
+  .irti:
+    LDA.W #!BT_Irtoaa
+    JMP.W V2_BT_Siirry
+
+V2_BT_T_Irtoaa:
+    JSR V2_BT_Poly
+    JSR V2_BT_Aika
+    BEQ V2_BT_Pudota
+    RTS
+
+V2_BT_Pudota:
+    LDA.W #$0100
+    STA.W Torizo_YVelocity,X
+    LDA.W #!BT_Putoaa
+    JMP.W V2_BT_Siirry
+
+V2_BT_T_Putoaa:
+    LDA.W Torizo_YVelocity,X
+    JSR V2_BT_LiikuPystyyn
+    BCS .maassa
+    LDA.W Torizo_YVelocity,X
+    ADC.W #!V2_BT_PudotusPainovoima
+    CMP.W #!V2_BT_PudotusNopein
+    BCC +
+    LDA.W #!V2_BT_PudotusNopein
++   STA.W Torizo_YVelocity,X
+    RTS
+  .maassa:
+    JSR V2_BT_Tarahdys
+    JSR V2_BT_KohtiSamusta
+    LDA.L V2_BT_Tainnos
+    BNE .tainnoksissa
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BNE .kavelemaan
+    LDA.W #!V2_BT_RyntaysVaroitus+30    ; juoksun alku sytyttää valon jo aiemmin
+    PHX
+    JSL V2_ValoPois
+    PLX
+    JSR V2_BT_Huuto2
+    LDA.W #!BT_JuoksuVaroitus
+    JMP.W V2_BT_Siirry
+  .tainnoksissa:
+    LDA.W #!BT_Maassa
+    JSR V2_BT_Siirry
+    LDA.W #!V2_BT_TainnosAika
+    STA.L V2_BT_Ajastin
+    RTS
+  .kavelemaan:
+    LDA.W #!BT_Maassa
+    JMP.W V2_BT_Siirry
+
+V2_BT_T_JuoksuVaroitus:
+    JSR V2_BT_Aika
+    BNE .paluu
+    JSL V2_ValoPaalle
+    LDX.W EnemyIndex
+    LDA.W #!BT_Juoksu
+    JSR V2_BT_Siirry
+  .paluu:
+    RTS
+
+V2_BT_T_Juoksu:
+    LDA.W #!V2_BT_RyntaysNopeus
+    JSR V2_BT_LiikuEteen
+    BCC .paluu
+    JSR V2_BT_Tarahdys
+    LDA.W #!BT_Seina
+    JSR V2_BT_Siirry
+  .paluu:
+    RTS
+
+; Lattialla paikallaan. Lopuksi tavallinen taistelu jatkuu kävelystä.
+V2_BT_T_Maassa:
+    JSR V2_BT_Aika
+    BNE .paluu
+    JSR V2_BT_KohtiSamusta
+    LDA.W #Function_Torizo_NormalMovement
+    STA.W Torizo_function,X
+    LDA.W #Function_Torizo_Movement_Walking
+    STA.W Torizo_movementFunction,X
+    STZ.W Torizo_XVelocity,X
+    LDA.W #$0100
+    STA.W Torizo_YVelocity,X
+    LDA.W #$0000
+    STA.L Torizo_turnAroundTimer,X
+    STA.L V2_BT_Odotus
+    LDA.W Torizo_graphicalProperties,X
+    ASL                                 ; C = oikealle
+    LDA.W #$0000
+    ROL
+    BIT.W Torizo_behavioralProperties,X
+    BVC +
+    ORA.W #$0002                        ; pää on poissa
++   ASL
     PHX
     TAX
-    LDA.L .arvat,X
+    LDA.L .kavely,X
     PLX
-    AND.W #$00FF
-    BEQ .kavele
-    CMP.W #!BT_Kaaret
-    BNE +
-    LDY.W Missiles                      ; kuten alkuperäinen: kun ohjukset ovat vähissä, tulee palloja, joista niitä saa
-    CPY.W #$0005
-    BCS +
-    LDA.W #!BT_Pallot
-+   STA.L V2_Hyokkays
-    CMP.W #!BT_Hyppy
-    BNE +
-    JSR V2_BT_Loikkaa
-+   LDA.W #$0000
-    STA.L V2_Askeleet
-    LDA.L V2_Hyokkays
-    PLY
-    RTL
-  .kavele:
-  .ei:
-    LDA.W #!BT_Ei
-    PLY
-    RTL
-  .arvat:                               ; taistelu, raivo ja päätön: kahdeksan yhtä todennäköistä
-    db !BT_Ei, !BT_Pallot, !BT_Pallot, !BT_Pallot, !BT_Kaaret, !BT_Hyppy, !BT_Hyppy, !BT_Hyppy
-    db !BT_Pallot, !BT_Pallot, !BT_Kaaret, !BT_Hyppy, !BT_Hyppy, !BT_Ryntays, !BT_Ryntays, !BT_Ryntays
-    db !BT_Ei, !BT_Hyppy, !BT_Hyppy, !BT_Hyppy, !BT_Ryntays, !BT_Ryntays, !BT_Ryntays, !BT_Ryntays
+    STA.W Enemy_instList,X
+    LDA.W #$0001
+    STA.W Enemy_instTimer,X
+  .paluu:
+    RTS
+  .kavely:
+    dw InstList_Torizo_FacingLeft_Walking_LeftLegMoving, InstList_Torizo_FacingRight_Walking_RightLegMoving
+    dw InstList_Torizo_FacingLeft_Faceless_Walking_LeftLegMoving, InstList_Torizo_FacingRight_Faceless_Walking_RightLegMoving
 
-; Hyppy siihen, missä Samus on nyt. Ilmassa ollaan noin 50 ruutua.
-V2_BT_Loikkaa:
-    LDA.W SamusXPosition
-    SEC
-    SBC.W Enemy_XPosition,X
-    STA.B DP_Temp12
-    ASL
-    ASL
-    CLC
-    ADC.B DP_Temp12
-    BPL .oikealle
-    CMP.W #-!V2_BT_HypynNopein
-    BCS .aseta
-    LDA.W #-!V2_BT_HypynNopein
-    BRA .aseta
-  .oikealle:
-    CMP.W #!V2_BT_HypynNopein
-    BCC .aseta
-    LDA.W #!V2_BT_HypynNopein
-  .aseta:
-    STA.W Torizo_XVelocity,X
-    LDA.W #-!V2_BT_HypynNousu
-    STA.W Torizo_YVelocity,X
-    LDA.W #!V2_BT_HypynPainovoima
-    STA.W Torizo_YAcceleration,X
+; Suunta Samusta kohti.
+V2_BT_KohtiSamusta:
+    LDA.W Enemy_XPosition,X
+    CMP.W SamusXPosition                ; C = 1: Samus on vasemmalla
+    LDA.W Torizo_graphicalProperties,X
+    AND.W #$1FFF
+    BCS +
+    ORA.W #$8000
++   STA.W Torizo_graphicalProperties,X
     RTS
 
-V2_BT_Varoitus:
-    PHX
-    PHY
-    LDA.W #!V2_BT_RyntaysVaroitus+30    ; juoksun alku sytyttää valon jo aiemmin
-    JSL V2_ValoPois
-    JSR V2_BT_Huuto
-    PLY
-    PLX
-    RTL
-
-; Yksi ruutu juoksua. Palauttaa A: 0 = jatkuu, 1 = seinä, 2 = loikka alkaa. X = vihollinen.
-V2_BT_JuoksuAskel:
-    LDA.W SamusXPosition
-    SEC
-    SBC.W Enemy_XPosition,X
-    STA.B DP_Temp12
+; Sama, ja kiipeilyn kuva vaihtuu, jos suunta muuttui.
+V2_BT_KaannyKohti:
+    LDA.W Torizo_graphicalProperties,X
+    PHA
+    JSR V2_BT_KohtiSamusta
+    PLA
     EOR.W Torizo_graphicalProperties,X
-    BPL .juokse                         ; Samus on jo takana
-    LDA.B DP_Temp12
     BPL +
+V2_BT_VaihdaLista:
+    LDY.W #V2_BT_Lista_LeftKiipeily
+    LDA.W Torizo_graphicalProperties,X
+    BPL ++
+    LDY.W #V2_BT_Lista_RightKiipeily
+++  TYA
+    STA.W Enemy_instList,X
+    LDA.W #$0001
+    STA.W Enemy_instTimer,X
++   RTS
+
+; A = nopeus eteenpäin. C = 1: seinä
+V2_BT_LiikuEteen:
+    LDY.W Torizo_graphicalProperties,X
+    BMI +
     EOR.W #$FFFF
     INC
-+   CMP.W #!V2_BT_LoikanEtaisyys
-    BCS .juokse
-    JSR .nopeus
-    STA.W Torizo_XVelocity,X
-    LDA.W #-!V2_BT_LoikanNousu
-    STA.W Torizo_YVelocity,X
-    LDA.W #!V2_BT_HypynPainovoima
-    STA.W Torizo_YAcceleration,X
-    LDA.W #$0002
-    RTL
-  .juokse:
-    STZ.B DP_Temp12
-    STZ.B DP_Temp14
-    JSR .nopeus
-    BPL +
-    DEC.B DP_Temp14
-+   STA.B DP_Temp13
++   JSR V2_BT_Matka
     JSL MoveEnemyRightBy_14_12_IgnoreSlopes
-    LDA.W #$0000
-    ROL                                 ; C = seinä
-    RTL
-  .nopeus:
-    LDA.W Torizo_graphicalProperties,X
-    BMI +
-    LDA.W #-!V2_BT_RyntaysNopeus
-    RTS
-+   LDA.W #!V2_BT_RyntaysNopeus
     RTS
 
-; Törmäys seinään: tärähdys ja lattia murenee.
-V2_BT_Rysays:
-    PHX
-    PHY
+; A = nopeus alaspäin. C = 1: lattia tai katto
+V2_BT_LiikuPystyyn:
+    JSR V2_BT_Matka
+    JSL MoveEnemyDownBy_14_12
+    RTS
+
+V2_BT_Matka:                            ; $14.$12 = A / 256
+    STZ.B DP_Temp12
+    STZ.B DP_Temp14
+    CMP.W #$8000
+    BCC +
+    DEC.B DP_Temp14
++   STA.B DP_Temp13
+    RTS
+
+V2_BT_Tarahdys:
     LDA.W #$0004
     STA.W EarthquakeType
     LDA.W #$0020
     STA.W EarthquakeTimer
+    PHX
     LDA.W #!BT_Aani_Rysays
     JSL QueueSound_Lib2_Max6
-    JSR V2_BT_MurennaLattiaa
-    PLY
     PLX
-    RTL
-
-; Alastulo hypystä: paineaallot kumpaankin suuntaan ja lattia murenee.
-V2_BT_Tomahdys:
-    PHX
-    PHY
-    LDA.W #$0000
-    LDY.W #V2_Ammus_Aalto
-    JSL SpawnEnemyProjectileY_ParameterA_XGraphics
-    LDA.W #$0001
-    LDY.W #V2_Ammus_Aalto
-    JSL SpawnEnemyProjectileY_ParameterA_XGraphics
-    JSR V2_BT_MurennaLattiaa
-    PLY
-    PLX
-    RTL
-
-; Kaksi vierekkäistä lohkoa Samuksen alta ja raivossa lisäksi kaksi muualta.
-V2_BT_MurennaLattiaa:
-    LDA.W SamusXPosition
-    SEC
-    SBC.W #$0008
-    LSR #4
-    JSR V2_BT_MurennaPari
-    LDA.L V2_Vaihe
-    CMP.W #$0002
-    BNE .valmis
-    JSL GenerateRandomNumber
-    AND.W #$0007
-    CLC
-    ADC.W #!BT_LattiaAlku+2
-    JSR V2_BT_MurennaPari
-  .valmis:
     RTS
 
-; A = vasen sarake
-V2_BT_MurennaPari:
-    PHA
-    JSR V2_BT_MurennaLohko
-    PLA
-    INC
-V2_BT_MurennaLohko:
-    CMP.W #!BT_LattiaAlku
-    BCC .paluu
-    CMP.W #!BT_LattiaAlku+!BT_LattiaLeveys
-    BCS .paluu
-    ADC.W #!BT_LattiaRivi*16
-    STA.W CurrentBlockIndex
-    LDY.W #$0000                        ; montako lohkoa on jo rikki
-    LDX.W #$004E
--   LDA.W PLM_IDs,X
-    CMP.W #V2_PLM_Murenee
-    BNE +
-    INY
-+   DEX
-    DEX
-    BPL -
-    LDA.L V2_Vaihe
-    CMP.W #$0002
-    BEQ .raivo
-    CPY.W #!V2_BT_LohkojaKerralla
-    BCS .paluu
-  .raivo:
-    CPY.W #!V2_BT_LohkojaRaivossa
-    BCS .paluu
-    LDA.W #V2_PLM_Murenee
-    JSL Spawn_PLM_to_CurrentBlockIndex
+; Katosta varisee pölyä pomon kohdalla.
+V2_BT_Poly:
+    LDA.W NMI_FrameCounter
+    AND.W #$0001
+    BNE .paluu
+    PHX
+    LDY.W #V2_Ammus_Poly
+    JSL SpawnEnemyProjectileY_ParameterA_RoomGraphics
+    PLX
   .paluu:
     RTS
 
+; EnemyGraphicsDrawnHook: kutsutaan joka ruudulla, kun kaikki on piirretty. Kattokuvan sisältö ylösalaisin.
+V2_BT_Piirra:
+    PEA.W $AAAA                         ; kutsuja palauttaa pankin
+    PLB
+    PLB
+    LDA.W Enemy_ID
+    CMP.W #EnemyHeaders_BombTorizo
+    BNE .paluu
+    LDA.W Enemy_properties
+    BIT.W #$0300                        ; näkymätön tai poistettu
+    BNE .paluu
+    LDX.W Enemy_spritemap
+    CPX.W #V2_BT_KattoKuvat
+    BCC .paluu
+    CPX.W #V2_BT_KattoKuvatLoppu
+    BCS .paluu
+    LDY.W $000A,X
+    LDA.W $0000,Y
+    STA.B DP_Temp1A                     ; kuvan osia
+    INY
+    INY
+    LDX.W OAMStack
+  .osa:
+    LDA.W Enemy_XPosition
+    SEC
+    SBC.W Layer1XPosition
+    CLC
+    ADC.W $0000,Y
+    STA.B DP_Temp14
+    LDA.W Enemy_YPosition
+    SEC
+    SBC.W Layer1YPosition
+    SEC
+    SBC.W $0002,Y
+    STA.B DP_Temp12
+    PHY
+    LDA.W $0004,Y
+    TAY
+    LDA.W $0000,Y
+    BEQ .osaValmis
+    STA.B DP_Temp18                     ; spritejä
+    INY
+    INY
+  .sprite:
+    CPX.W #$0200
+    BCS .taynna
+    JSR V2_BT_PiirraSprite
+    INX #4
+    INY #5
+    DEC.B DP_Temp18
+    BNE .sprite
+  .osaValmis:
+    PLA
+    CLC
+    ADC.W #$0008
+    TAY
+    DEC.B DP_Temp1A
+    BNE .osa
+    STX.W OAMStack
+  .paluu:
+    RTL
+  .taynna:
+    PLA
+    LDA.W #$01FC
+    STA.W OAMStack
+    RTL
+
+; X = paikka OAM:ssa, Y = sprite: X-siirto (9 bittiä, $8000 = iso), Y-siirto (tavu), laatta ja ominaisuudet.
+V2_BT_PiirraSprite:
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp16
+    LDA.W $0000,Y
+    CLC
+    ADC.B DP_Temp14
+    STA.W OAMLow,X
+    BIT.W #$0100
+    BEQ +
+    LDA.B (DP_Temp16)
+    ORA.L MapOfOAMIndex_highXPosBit,X
+    STA.B (DP_Temp16)
++   LDA.W $0002,Y
+    AND.W #$00FF
+    CMP.W #$0080
+    BCC +
+    ORA.W #$FF00
++   EOR.W #$FFFF                        ; -y - koko = ~y + 1 - koko
+    SEC
+    ADC.B DP_Temp12
+    SEC
+    SBC.W #$0008
+    PHA
+    LDA.W $0000,Y
+    BPL .pieni
+    LDA.B (DP_Temp16)
+    ORA.L MapOfOAMIndex_sizeBit,X
+    STA.B (DP_Temp16)
+    PLA
+    SEC
+    SBC.W #$0008
+    BRA +
+  .pieni:
+    PLA
++   CMP.W #$00E0                        ; kuvan ylä- tai alapuolella
+    BCC +
+    CMP.W #$FFF1
+    BCS +
+    LDA.W #$00F0
++   SEP #$20
+    STA.W OAMLow+1,X
+    REP #$20
+    LDA.W $0003,Y
+    EOR.W #$8000
+    STA.W OAMLow+2,X
+    RTS
 warnpc !ROM_V2_BT_85_Loppu+1
 
 ; === Lattian lohko ===========================================================
-; Lohko pysyy koko ajan kiinteänä, vain pinta muuttuu piikeiksi. Samus tai pomo ei voi jäädä sen sisään.
+; Vain Golden Torizo käyttää tätä.
 org !ROM_V2_BT_84_Alku
-
-V2_PLM_Murenee:
-    dw V2_PLM_Alku, V2_PLM_Lista
-
-V2_PLM_Alku:                            ; Y = PLM
-    LDX.W PLM_BlockIndices,Y
-    LDA.L LevelData,X
-    CMP.W #!BT_LattiaLohko
-    BNE .pois
-    STA.W PLM_Vars,Y
-    RTS
-  .pois:
-    LDA.W #$0000
-    STA.W PLM_IDs,Y
-    RTS
 
 V2_PLM_Lista:
     dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
@@ -646,105 +833,99 @@ warnpc !ROM_V2_BT_84_Loppu+1
 ; Ominaisuudet: $8000 = ammuttavissa, $4000 = ei katoa osumasta, $2000 = ei osu Samukseen, alimmat 12 bittiä = vahinko.
 org !ROM_V2_BT_86_Alku
 
-V2_Ammus_Pallo:
-    dw V2_Pallo_Alku, V2_Pallo_Liike, InstList_EnemyProjectile_TorizoChozoOrbs_Left
-    db 7, 7
+V2_Ammus_Pommi:
+    dw V2_Pommi_Alku, V2_Pommi_Kadessa, V2_Pommi_Lista
+    db 6, 6
     dw $9008, $0000, InstList_EnemyProjectile_Shot_TorizoChozoOrbs
-V2_Ammus_Miina:
-    dw V2_Pallo_Alku, V2_Miina_Odota, InstList_EnemyProjectile_TorizoChozoOrbs_Left
-    db 7, 7
-    dw $9008, $0000, InstList_EnemyProjectile_Shot_TorizoChozoOrbs
-V2_Ammus_Aalto:
-    dw V2_Aalto_Alku, V2_Aalto_Liike, V2_Aalto_Lista
-    db 6, 8
-    dw $1008, $0000, InstList_EnemyProjectile_Delete
+V2_Ammus_Poly:
+    dw V2_Poly_Alku, V2_Poly_Liike, V2_Poly_Lista
+    db 0, 0
+    dw $3000, $0000, InstList_EnemyProjectile_Delete
 
-; Y = ammus. EnemyProjectile_InitParam0: 1 = kohti Samusta
-V2_Pallo_Alku:
-    LDA.W EnemyProjectile_InitParam0
-    BEQ +
-    JMP.W UNUSED_InitializeTorizoChozoOrbToTargetSamus
-+   JMP.W InitAI_EnemyProjectile_BombTorizoChozoOrbs
+; Y = ammus
+V2_Pommi_Alku:
+    LDA.W #!V2_BT_PommiKadessa
+    STA.W EnemyProjectile_Var0,Y
+    TYX
+V2_Pommi_Paikka:                        ; X = ammus. Pomon alaspäin roikkuvan pään alla
+    LDY.W EnemyIndex
+    LDA.W Torizo_graphicalProperties,Y
+    ASL
+    LDA.W Enemy_XPosition,Y
+    BCC +
+    ADC.W #2*!V2_BT_PaaSiirto-1
++   SEC
+    SBC.W #!V2_BT_PaaSiirto
+    STA.W EnemyProjectile_XPositions,X
+    LDA.W Enemy_YPosition,Y
+    CLC
+    ADC.W #$0030
+    STA.W EnemyProjectile_YPositions,X
+    RTS
 
-; X = ammus
-V2_Pallo_Liike:
-    JSR.W Move_EnemyProjectile_Horizontally
-    BCC .pysty
-    LDA.W EnemyProjectile_XVelocity,X
-    EOR.W #$FFFF
-    INC
-    STA.W EnemyProjectile_XVelocity,X
-  .pysty:
+; X = ammus. Pommi näkyy hetken pomon kädessä ennen kuin se putoaa.
+V2_Pommi_Kadessa:
+    DEC.W EnemyProjectile_Var0,X
+    BNE V2_Pommi_Paikka
+    LDA.W #V2_Pommi_Putoaa
+    STA.W EnemyProjectile_PreInstructions,X
+    STZ.W EnemyProjectile_XVelocity,X
+    STZ.W EnemyProjectile_YVelocity,X
+    RTS
+
+V2_Pommi_Putoaa:
     JSR.W Move_EnemyProjectile_Vertically
-    BIT.W EnemyProjectile_YVelocity,X
-    BMI .ilmassa
-    BCS .lattia
-  .ilmassa:
+    BCS .rajahda
     LDA.W EnemyProjectile_YVelocity,X
     CLC
-    ADC.W #$0012
+    ADC.W #!V2_BT_PommiPainovoima
     STA.W EnemyProjectile_YVelocity,X
     RTS
-  .lattia:
-    LDA.W EnemyProjectile_YPositions,X
-    AND.W #$FFF0
-    ORA.W #$0006
-    STA.W EnemyProjectile_YPositions,X
-    LDA.W EnemyProjectile_Var1,X        ; raivossa pallo pomppaa kerran ennen kuin jää lattialle
-    BNE .miinaksi
-    LDA.L V2_Vaihe
-    CMP.W #$0002
-    BNE .miinaksi
-    INC.W EnemyProjectile_Var1,X
-    LDA.W #$FE00
-    STA.W EnemyProjectile_YVelocity,X
-    RTS
-  .miinaksi:
-    PHX
-    LDY.W #$0000
-    LDX.W #$0022
--   LDA.W EnemyProjectile_ID,X
-    CMP.W #V2_Ammus_Miina
-    BNE +
-    INY
-+   DEX
-    DEX
-    BPL -
-    PLX
-    CPY.W #!V2_BT_Miinoja
-    BCS V2_Miina_Rajahda
-    LDA.W #V2_Ammus_Miina
-    STA.W EnemyProjectile_ID,X
-    LDA.W #V2_Miina_Odota
-    STA.W EnemyProjectile_PreInstructions,X
-    LDA.W #!V2_BT_MiinaAika
-    STA.W EnemyProjectile_Var0,X
-    RTS
-
-V2_Miina_Odota:
-    DEC.W EnemyProjectile_Var0,X
-    BEQ V2_Miina_Rajahda
-    LDA.W EnemyProjectile_Var0,X
-    CMP.W #!V2_BT_MiinaVilkku
-    BNE .paluu
-    LDA.W #V2_Miina_Vilkkuu
-    BRA V2_AsetaLista
-  .paluu:
-    RTS
-
-V2_Miina_Rajahda:
+  .rajahda:
+    LDA.W #!V2_BT_RajahdysSade*$0101
+    STA.W EnemyProjectile_Radii,X
     LDA.W #InstList_EnemyProjectile_TorizoChozoOrbs_BreakOnFloor
-V2_AsetaLista:
+V2_AsetaLista:                          ; myös Golden Torizo
     STA.W EnemyProjectile_InstListPointers,X
     LDA.W #$0001
     STA.W EnemyProjectile_InstructionTimers,X
     RTS
 
-V2_Miina_Vilkkuu:
-    dw $0006,EnemyProjSpritemaps_Blank_Default
-    dw $0006,EnemyProjSpritemaps_TorizoChozoOrbs_0
-    dw Instruction_EnemyProjectile_GotoY, V2_Miina_Vilkkuu
+V2_Pommi_Lista:
+    dw $0055,EnemyProjSpritemaps_TorizoChozoOrbs_0
+    dw Instruction_EnemyProjectile_GotoY, V2_Pommi_Lista
 
+V2_Poly_Alku:
+    LDX.W EnemyIndex
+    LDA.W RandomNumberSeed
+    XBA
+    AND.W #$001F
+    SEC
+    SBC.W #$0010
+    CLC
+    ADC.W Enemy_XPosition,X
+    STA.W EnemyProjectile_XPositions,Y
+    LDA.W #!BT_KattoY
+    STA.W EnemyProjectile_YPositions,Y
+    LDA.W #$0000
+    STA.W EnemyProjectile_YVelocity,Y
+    RTS
+
+V2_Poly_Liike:
+    LDA.W EnemyProjectile_YVelocity,X
+    CLC
+    ADC.W #$0010
+    STA.W EnemyProjectile_YVelocity,X
+    JMP.W Move_EnemyProjectile_Vertically
+
+V2_Poly_Lista:
+    dw $0008,EnemyProjSpritemaps_TorizoLandingDustCloud_Right_1
+    dw $0008,EnemyProjSpritemaps_TorizoLandingDustCloud_Right_0
+    dw $0008,EnemyProjSpritemaps_TorizoLandingDustCloud_Right_2
+    dw $0008,EnemyProjSpritemaps_TorizoLandingDustCloud_Right_3
+    dw Instruction_EnemyProjectile_Delete
+
+; Vain Golden Torizo käyttää tätä.
 ; Paineaalto lattiaa pitkin. EnemyProjectile_InitParam0: 0 = vasemmalle, 1 = oikealle
 V2_Aalto_Alku:
     LDX.W EnemyIndex
