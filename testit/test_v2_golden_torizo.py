@@ -3,8 +3,8 @@ import random
 import unittest
 from pathlib import Path
 
-from ajuri import Peli, alkuperaiset_symbolit, rakenna
-from kierros import GOLDEN_TORIZO, ammu_kunnes, poistu, siirra
+from ajuri import Peli, alkuperaiset_symbolit, rakenna, symbolit
+from kierros import DRAYGON, GOLDEN_TORIZO, ammu_kunnes, poistu, siirra
 from pudotukset import pudotukset
 from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
@@ -176,6 +176,41 @@ class Taistelu(Tapaus):
         self.peli.aja_kunnes(lambda: self.kestaen(lambda: ammukset(self.peli, "EnemyProjectile_GoldenTorizoEgg")), 4000)
 
 
+class Ammuslaskuri(Tapaus):
+    """Laskuri on hetken nollana kesken ruudun. Ruudun lopussa sen pitää olla oikein, tai Samus voisi ampua liikaa tai ei lainkaan."""
+
+    def tarkista(self, ruutuja, *napit, ase=0):
+        peli = self.peli
+        for ruutu in range(ruutuja):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("Missiles", 200)
+            peli.kirjoita("SuperMissiles", 50)
+            peli.kirjoita("SelectedHUDItem", ase)
+            peli.aja(1, *napit, *(("x",) if ruutu % 10 < 4 else ()))
+            if not peli.lue("NMI_Request", 1):
+                continue                                        # ruutu on vielä kesken
+            tyypit = peli.lue_tavut("SamusProjectile_Types", 10)
+            elossa = sum(any(tyypit[n:n + 2]) for n in range(0, 10, 2))
+            self.assertEqual((peli.lue("V2_GT_Laskuri"), peli.lue("SamusProjectile_ProjectileCounter")), (0, elossa), ruutu)
+            self.kaytossa = max(self.kaytossa, elossa)
+
+    def test_laskuri_on_oikein_kuolemien_yli(self):
+        for ensin in (GOLDEN, BOMB):
+            for ase in (0, 1, 2):
+                with self.subTest(ensin=ensin, ase=ase):
+                    self.kaytossa = 0
+                    self.peli.lataa(self.alku)
+                    self.tarkista(120, "vasen", ase=ase)
+                    for kumpi in (ensin, 1 - ensin):
+                        self.kirjoita(kumpi, "Enemy_health", 0)
+                        self.kirjoita(kumpi, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))
+                        kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
+                        self.tarkista(420, "oikea", ase=ase)
+                        self.assertEqual(self.lue(kumpi, "Enemy_ID"), 0)
+                        self.tarkista(120, "vasen", ase=ase)
+                    self.assertGreater(self.kaytossa, 1)
+
+
 class Raivo(Tapaus):
     def raivo_alkaa(self, kuolee):
         jaa = 1 - kuolee
@@ -253,20 +288,58 @@ class Alku(unittest.TestCase):
         self.assertGreater(taustan_kirkkaus(peli), 0)
 
 
-class KevytPiirto(unittest.TestCase):
-    """Kahden Torizon huoneessa piirto ja osumat lasketaan kevyemmin. Tuloksen pitää olla sama kuin alkuperäisillä rutiineilla."""
-    KOHDAT = (("Determine_Which_Enemies_to_Process_resetIndex", 0, 6),
-              ("Enemy_vs_Projectile_CollisionHandling_ExtendedSpritemap_nonZeroCounter", -7, 7),
-              ("WriteEnemyOAM_IfNotFrozenOrInvincibleFrame_offScreen", -6, 4))
+def rom_paikka(osoite_):
+    return (osoite_ >> 16 & 0x7F) * 0x8000 + (osoite_ & 0x7FFF)
 
-    def alkuperaisilla_rutiineilla(self):
-        rom, alku = bytearray(rakenna.ROM.read_bytes()), Path(rakenna.ALKUP_ROM).read_bytes()
+
+class KevytPiirto(unittest.TestCase):
+    """Kahden Torizon huoneessa piirto ja osumat lasketaan kevyemmin. Tuloksen pitää olla sama kuin pelin omilla rutiineilla."""
+
+    def test_muiden_huoneiden_rutiineihin_ei_tule_lisakuormaa(self):
+        """Näitä ajetaan joka huoneessa joka ruudulla, ja tavallinen peli on valmiiksi hidastumisen rajalla."""
+        rom, alku = rakenna.ROM.read_bytes(), Path(rakenna.ALKUP_ROM).read_bytes()
         nimet = alkuperaiset_symbolit()
-        for nimi, siirto, koko in self.KOHDAT:
-            osoite_ = nimet[nimi]
-            paikka = (osoite_ >> 16 & 0x7F) * 0x8000 + (osoite_ & 0x7FFF) + siirto
-            self.assertNotEqual(rom[paikka:paikka + koko], alku[paikka:paikka + koko], nimi)
-            rom[paikka:paikka + koko] = alku[paikka:paikka + koko]
+        hyppy = rom_paikka(nimet["Determine_Which_Enemies_to_Process_resetIndex"]) - 3      # Draygonin ja Spore Spawnin haara
+        for eka, vika in (("Draw_Samus_Projectiles_Enemies_and_EnemyProjectiles", "Record_EnemySpawnData"),
+                          ("Determine_Which_Enemies_to_Process", "NormalEnemyFrozenAI"),
+                          ("EnemyCollisionHandling", "Enemy_vs_Samus_CollisionHandling_ExtendedSpritemap")):
+            for paikka in range(rom_paikka(nimet[eka]), rom_paikka(nimet[vika])):
+                if paikka not in (hyppy + 1, hyppy + 2):
+                    self.assertEqual(rom[paikka], alku[paikka], f"{eka}: {paikka:X}")
+
+    def test_draygonin_vihollislista_on_sama_kuin_pelin_oman_silmukan(self):
+        """Ensimmäisen paikan käsittelee oma rutiini, jos huone tutkii myös kuvan ulkopuoliset viholliset."""
+        rom = bytearray(rakenna.ROM.read_bytes())
+        nimet = alkuperaiset_symbolit()
+        hyppy = rom_paikka(nimet["Determine_Which_Enemies_to_Process_resetIndex"]) - 3
+        rom[hyppy + 1:hyppy + 3] = (nimet["Determine_Which_Enemies_to_Process_loopProcessOffscreen"] & 0xFFFF).to_bytes(2, "little")
+        polku = rakenna.RAKENNUS / "pelin_lista.sfc"
+        polku.write_bytes(rom)
+        peli = pomohuoneeseen(DRAYGON, 1)
+        self.assertEqual(peli.lue("GlobalOffScreenEnemyProcessingFlag"), 0xFFFF)
+        alku = peli.tallenna()
+
+        def listat(peli):
+            """Listat ja viholliset, kun yksi paikka on tavallinen, aineeton, poistettava, tyhjä tai uudelleen syntyvä."""
+            tulos = []
+            for paikka in (0, 1, 31):
+                for tunnus, ominaisuudet in ((None, 0x2000), (None, 0x2400), (None, 0x2200), (0, 0x2000), (osoite(peli, "EnemyHeaders_Respawn"), 0)):
+                    peli.lataa(alku)
+                    if tunnus is not None:
+                        peli.kirjoita(torizo(peli, paikka, "Enemy_ID"), tunnus)
+                    peli.kirjoita(torizo(peli, paikka, "Enemy_properties"), ominaisuudet)
+                    peli.aja(2)
+                    tulos.append([peli.lue_tavut(nimi, koko) for nimi, koko in (
+                        ("ActiveEnemyIndices", 0x44), ("InteractiveEnemyIndices", 0x44), ("Enemy_ID", 0x800))])
+            return tulos
+        oma = listat(peli)
+        self.assertEqual(oma, listat(Peli(polku)))
+        self.assertGreater(len({str(t) for t in oma}), 5, "tapaukset eroavat toisistaan")
+
+    def pelin_omilla_rutiineilla(self):
+        rom = bytearray(rakenna.ROM.read_bytes())
+        for nimi in ("V2_GT_KumpiPiirtaa", "V2_GT_LaskuriPois"):
+            rom[rom_paikka(symbolit()[nimi])] = 0x60            # RTS: peli piirtää itse eikä ammuslaskuria nollata
         polku = rakenna.RAKENNUS / "raskas_torizo.sfc"
         polku.write_bytes(rom)
         return polku
@@ -281,14 +354,18 @@ class KevytPiirto(unittest.TestCase):
                 tulos.append((x, oam[4 * n + 1], oam[4 * n + 2], oam[4 * n + 3], bitit >> 1))
         return tulos
 
-    def ruudut(self, peli, tilat):
+    def ruudut(self, peli, tilat, oma_lista):
         for tila, napit in tilat:
             peli.lataa(tila)
+            self.assertEqual(peli.lue("GlobalOffScreenEnemyProcessingFlag"), 1)
+            if not oma_lista:
+                peli.kirjoita("GlobalOffScreenEnemyProcessingFlag", 0)
             alku = peli.lue("NMI_FrameCounter")
             peli.aja(2, *napit)
             valmis = peli.lue("NMI_Request", 1) and peli.lue("NMI_FrameCounter") == alku + 2    # kumpikaan ruutu ei myöhästynyt
             yield valmis, self.spritet(peli), [peli.lue_tavut(nimi, koko) for nimi, koko in (
-                ("Enemy_ID", 0x80), ("SamusProjectile_Types", 10), ("EnemyProjectile_ID", 0x24), ("SamusXPosition", 2), ("Energy", 2))]
+                ("Enemy_ID", 0x80), ("SamusProjectile_Types", 10), ("EnemyProjectile_ID", 0x24), ("SamusXPosition", 2), ("Energy", 2),
+                ("SamusProjectile_ProjectileCounter", 2))]
 
     def test_kevyt_ja_alkuperainen_antavat_saman_tuloksen(self):
         peli, arpa, tilat, suunta = taisteluun(1), random.Random(5), [], "vasen"
@@ -301,8 +378,8 @@ class KevytPiirto(unittest.TestCase):
             if ruutu % 5 == 0:
                 tilat.append((peli.tallenna(), napit))
             peli.aja(1, *napit)
-        kevyet = list(self.ruudut(peli, tilat))
-        raskaat = list(self.ruudut(Peli(self.alkuperaisilla_rutiineilla()), tilat))
+        kevyet = list(self.ruudut(peli, tilat, True))
+        raskaat = list(self.ruudut(Peli(self.pelin_omilla_rutiineilla()), tilat, False))
         vertailuja = 0
         for n, (kevyt, raskas) in enumerate(zip(kevyet, raskaat)):
             if not (kevyt[0] and raskas[0]):
