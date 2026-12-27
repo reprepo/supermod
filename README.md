@@ -1,6 +1,6 @@
 # Super Metroid: boss rush
 
-Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, samalla energialla alusta loppuun ja kelloa vastaan.
+Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, ilman tallennuksia ja kelloa vastaan.
 Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta.
 
 **[Lataa uusin patch](https://github.com/reprepo/supermod/releases/latest)** ja ota se käyttöön [ohjeen](#patchin-käyttöönotto) mukaan.

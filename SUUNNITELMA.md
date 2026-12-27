@@ -1,6 +1,6 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1 on julkaistu GitHub Releases -sivulla. V2:n vaikeutetut versiot tehdään kaikista kymmenestä
+Päivitetty 27.12.2026. Tila: V1 (1.0) on julkaistu GitHub Releases -sivulla. V2:n vaikeutetut versiot tehdään kaikista kymmenestä
 pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
@@ -201,7 +201,7 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
   Mother Brain.
 - Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
 - HARD-tilassa valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen, eli viidennestä pomosta alkaen joka välissä. Pomoja ei
-  lievennetä.
+  lievennetä. Täydennykset ovat pienemmät kuin tavallisella kierroksella: 750 energiaa, 50 ohjusta ja 25 superohjusta.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
 Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
