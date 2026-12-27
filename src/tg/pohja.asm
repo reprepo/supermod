@@ -310,6 +310,8 @@ TG_Ruutu:
     LDA.L TG_Kohde
     CMP.W #!TG_Listaan
     BNE +
+    LDA.W #$0000
+    STA.L TG_Siirto
     JML Dev_Listaan
 +   JSL Dev_SiivoaKuva
     JML TG_Lataa

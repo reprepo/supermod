@@ -48,11 +48,11 @@ class Valikko(unittest.TestCase):
     def test_nuolet_kiertavat_rivit_naytossa_olevassa_jarjestyksessa(self):
         peli = asetusvalikko()
         korkeudet = []
-        for _ in range(7):
+        for _ in range(8):
             korkeudet.append(peli.lue("GameOptionsMenuObject_YPositions") or peli.lue(
                 peli.osoite("GameOptionsMenuObject_YPositions") + 14))
             peli.paina("alas")
-        self.assertEqual(korkeudet, [0x30, 0x48, 0x68, 0x80, 0x98, 0xB0, 0x30])
+        self.assertEqual(korkeudet, [0x30, 0x48, 0x60, 0x78, 0x88, 0xA0, 0xB8, 0x30])
         peli.paina("ylos")
         self.assertEqual(peli.lue("MenuOptionIndex"), 0)
         peli.paina("ylos")
@@ -84,7 +84,7 @@ class Valikko(unittest.TestCase):
         peli = asetusvalikko()
         alussa = peli.lue_tavut("GameOptionsMenuTilemap", 0x800)
         # ohjaimen asetuksissa paluu on toiseksi viimeinen rivi, erikoisasetuksissa viimeinen
-        for painallukset, tila, paluu in ((4, 7, 2), (5, 8, 1)):
+        for painallukset, tila, paluu in ((5, 7, 2), (6, 8, 1)):
             for _ in range(painallukset):
                 peli.paina("alas")
             peli.paina("a")
@@ -103,12 +103,12 @@ class Valikko(unittest.TestCase):
     def test_kielen_vaihto_korostaa_oikean_rivin(self):
         peli = asetusvalikko()
         paletti = lambda rivi: peli.lue(peli.osoite("GameOptionsMenuTilemap") + rivi * 64 + 8) & 0x1C00
-        self.assertEqual([paletti(r) for r in (5, 8, 12, 13, 15, 16)], [0, 0, 0, 0, 0x400, 0x400])
-        for _ in range(3):
+        self.assertEqual([paletti(r) for r in (5, 8, 11, 14, 15, 16, 17)], [0, 0, 0, 0, 0, 0x400, 0x400])
+        for _ in range(4):
             peli.paina("alas")
         peli.paina("a")
         self.assertEqual(peli.lue("AltText"), 1)
-        self.assertEqual([paletti(r) for r in (5, 8, 12, 13, 15, 16)], [0, 0, 0x400, 0x400, 0, 0])
+        self.assertEqual([paletti(r) for r in (5, 8, 11, 14, 15, 16, 17)], [0, 0, 0, 0x400, 0x400, 0, 0])
 
 
 class Kello(unittest.TestCase):

@@ -852,9 +852,6 @@ TG_Tauko:
     BEQ .paluu
     LDA.W #$0001
     STA.L TG_MalliPyynto
-    LDA.W #$1000                                ; tauko sulkeutuu kuten Startista
-    TSB.B DP_Controller1New
-    TSB.B DP_Controller1Input
     BRA .paluu
   .listaan:
     JSR Dev_NollaaObjektit

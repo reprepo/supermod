@@ -1,0 +1,208 @@
+"""Training Groundsin runko: valikkorivi, lista, huone, yritys, maali, ovi, tauko, hidastus, kuolema ja ennätykset."""
+import unittest
+
+from ajuri import Peli
+from kierros import aloita_kierros
+from test_valikko import asetusvalikko
+from tgapu import (ASETUKSET, HIDASTUS, LISTA, NAPIT, RIVI_TG, aja_malli, harjoitus, huoneeseen, lista, listalle, odota_huone,
+                   odota_lista)
+
+WJ1, WJ2 = 0, 1
+
+
+def pelaa_maaliin(peli):
+    """Wall jump, taso 2, pelaajan napeilla: samat kuin mallissa."""
+    import tg
+    for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "walljump_2.txt"):
+        for _ in range(ruutuja):
+            ennen = peli.lue("TG_Ruudut")
+            while peli.lue("TG_Ruudut") == ennen:
+                peli.aja(1, *[n for n, b in tg.NAPIT.items() if bitit & b])
+            if peli.lue("TG_Maalissa"):
+                return
+
+
+class Lista(unittest.TestCase):
+    def test_rivi_avaa_listan_ja_b_palaa(self):
+        peli = asetusvalikko()
+        while peli.lue("MenuOptionIndex") != RIVI_TG:
+            peli.paina("alas")
+        peli.paina("a")
+        odota_lista(peli)
+        self.assertEqual(peli.lue("TG_Valikossa"), 1)
+        peli.paina("b")
+        peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == ASETUKSET, 300)
+
+    def test_kohdistin_ohittaa_puuttuvat_tekniikat(self):
+        peli = lista()
+        kohdat = set()
+        for _ in range(16):
+            kohdat.add(peli.lue("TG_Kohta"))
+            peli.paina("alas")
+        for kohta in kohdat - {HIDASTUS, NAPIT}:
+            self.assertNotEqual(peli.lue("TG_Kohta"), None)
+            self.assertLess(kohta, 12)
+        self.assertTrue({0, HIDASTUS, NAPIT} <= kohdat)
+
+    def test_taso_vaihtuu_ja_kiertaa(self):
+        peli = lista()
+        for odotettu in (1, 2, 3, 4, 0):
+            peli.paina("oikea")
+            self.assertEqual(peli.lue("TG_Taso"), odotettu)
+        peli.paina("vasen")
+        self.assertEqual(peli.lue("TG_Taso"), 4)
+
+    def test_kytkimet(self):
+        peli = lista()
+        peli.kirjoita("TG_Kohta", HIDASTUS)
+        peli.paina("a")
+        self.assertEqual(peli.lue("TG_Hidastus"), 1)
+        peli.kirjoita("TG_Kohta", NAPIT)
+        peli.paina("oikea")
+        self.assertEqual(peli.lue("TG_NaytaNapit"), 0)
+
+
+class Huone(unittest.TestCase):
+    def test_viiva_aloittaa_ajan_ja_paluu_aloittaa_alusta(self):
+        peli = harjoitus(WJ2)
+        peli.aja(60)
+        self.assertEqual((peli.lue("TG_Kesken"), peli.lue("TG_OhjeNakyy")), (0, 1))
+        peli.aja(40, "oikea")
+        self.assertEqual((peli.lue("TG_Kesken"), peli.lue("TG_OhjeNakyy")), (1, 0))
+        peli.aja(200)
+        self.assertGreater(peli.lue("TG_Aika"), 190)
+        peli.aja(60, "vasen")
+        peli.aja(45, "oikea")
+        self.assertLess(peli.lue("TG_Aika"), 60)
+
+    def test_maali_tekee_ennatyksen_ja_ovi_palaa_listaan(self):
+        """Tasoa 3 ei ehkä ole vielä: ovi vie sinne tai listaan."""
+        peli = harjoitus(WJ2)
+        pelaa_maaliin(peli)
+        self.assertEqual(peli.lue("TG_Maalissa"), 2)
+        aika = peli.lue("TG_Aika")
+        self.assertEqual(peli.lue(peli.osoite("TG_Ennatykset") + 2 * WJ2), aika)
+        sram = peli.sram()
+        self.assertEqual(sram[0x1400:0x1402], b"TG")
+        peli.aja(30)
+        peli.paina("x")
+        peli.aja(30)
+        peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 200, "oikea")
+        peli.aja_kunnes(lambda: not peli.lue("TG_Siirto") and peli.lue("GameState") in (2, 8), 900)
+
+    def test_ennatys_sailyy_ja_rikkinainen_lohko_nollataan(self):
+        for riko in (False, True):
+            with self.subTest(riko=riko):
+                peli = harjoitus(WJ2)
+                pelaa_maaliin(peli)
+                aika = peli.lue("TG_Aika")
+                if riko:
+                    peli.kirjoita(0x701408 + 2 * WJ2, aika + 1)
+                sram = peli.sram()[0x1400:0x1500]
+                peli = Peli()
+                peli.kirjoita_tavut(0x701400, sram)
+                listalle(peli)
+                self.assertEqual(peli.lue(peli.osoite("TG_Ennatykset") + 2 * WJ2), 0 if riko else aika)
+
+    def test_hidastettu_maali_ei_ole_ennatys(self):
+        peli = harjoitus(WJ2)
+        peli.kirjoita("TG_Hidastus", 1)
+        ruutu = peli.ruutu
+        pelaa_maaliin(peli)
+        self.assertEqual(peli.lue("TG_Maalissa"), 1)
+        self.assertGreater(peli.ruutu - ruutu, 2 * peli.lue("TG_Aika"))
+        self.assertEqual(peli.lue(peli.osoite("TG_Ennatykset") + 2 * WJ2), 0)
+
+    def test_hidastus_ei_hukkaa_yhden_ruudun_painallusta(self):
+        for viive in (0, 1):
+            with self.subTest(viive=viive):
+                peli = harjoitus(WJ2)
+                peli.kirjoita("TG_Hidastus", 1)
+                peli.aja(41 + viive)
+                peli.aja(1, "a")
+                peli.aja(6)
+                self.assertIn(peli.lue("MovementType") & 0xFF, (2, 6))
+
+    def test_energia_ei_lopu_helpoilla_tasoilla(self):
+        peli = harjoitus(WJ2)
+        peli.kirjoita("Energy", 0)
+        peli.aja(5)
+        self.assertEqual((peli.lue("Energy"), peli.lue("TG_Siirto")), (99, 0))
+
+    def test_kuolema_aloittaa_vaikean_huoneen_alusta(self):
+        peli = harjoitus(WJ2)
+        peli.kirjoita("TG_Huone", 3)                # kuolema katsoo vain tason numeroa
+        peli.kirjoita("Energy", 0)
+        peli.aja(5)
+        self.assertEqual(peli.lue("TG_Siirto"), 1)
+
+
+class Tauko(unittest.TestCase):
+    def tauolle(self, peli):
+        peli.aja(30)
+        peli.aja_pelitilaan(0xF, hakkaa=("start",))
+        peli.aja(40)
+
+    def test_select_palaa_listaan(self):
+        peli = harjoitus(WJ1)
+        self.tauolle(peli)
+        peli.paina("select")
+        odota_lista(peli)
+        self.assertEqual((peli.lue("TG_Tila"), peli.lue("TG_Valikossa"), peli.lue("TG_Kohta")), (0, 1, 0))
+        huoneeseen(peli, WJ2)
+        self.assertEqual(peli.lue("TG_Huone"), WJ2)
+
+    def test_x_kaynnistaa_mallin_ja_nappi_lopettaa_sen(self):
+        peli = harjoitus(WJ2)
+        self.tauolle(peli)
+        peli.paina("x")
+        peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 900)
+        peli.aja(100)
+        self.assertGreater(peli.lue("SamusXPosition"), 60)
+        peli.paina("a")
+        peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 100)
+        peli.aja(10)
+        odota_huone(peli)
+        self.assertEqual(peli.lue("SamusXPosition"), 40)
+
+    def test_start_jatkaa_harjoitusta(self):
+        peli = harjoitus(WJ1)
+        self.tauolle(peli)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(8)
+        peli.aja(40)
+        self.assertEqual((peli.lue("TG_Siirto"), peli.lue("TG_Huone")), (0, WJ1))
+
+
+class Asetukset(unittest.TestCase):
+    def test_malli_toimii_omilla_napeilla(self):
+        peli = harjoitus(WJ2)
+        hyppy, juoksu = peli.lue("JumpBinding"), peli.lue("DashBinding")
+        peli.kirjoita("JumpBinding", juoksu)
+        peli.kirjoita("DashBinding", hyppy)
+        self.assertEqual(aja_malli(peli)[0], 1)
+
+
+class MuutTilat(unittest.TestCase):
+    def test_tavallinen_peli_harjoituksen_jalkeen(self):
+        peli = harjoitus(WJ1)
+        peli.aja(60)
+        Tauko.tauolle(self, peli)
+        peli.paina("select")
+        odota_lista(peli)
+        peli.paina("b")
+        peli.asetusvalikkoon()                      # pelatun harjoituksen jälkeen listalta palataan alkuruutuun
+        self.assertEqual((peli.lue("TG_Tila"), peli.lue("BR_Tila")), (0, 0))
+        while peli.lue("MenuOptionIndex") != 0:
+            peli.paina("alas")
+        peli.kirjoita("SRAMMirror_LoadingGameState", 5)
+        peli.aja_pelitilaan(8, hakkaa=("start",))
+        self.assertEqual((peli.lue("TG_Tila"), peli.lue("CollectedItems")), (0, 0))
+
+    def test_boss_rush_ei_ole_harjoitus(self):
+        peli = aloita_kierros()
+        self.assertEqual(peli.lue("TG_Tila"), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

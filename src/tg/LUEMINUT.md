@@ -1,0 +1,67 @@
+# Training Grounds: uusi tekniikka tai huone
+
+Kaikki tekniikkaan kuuluva on sen omissa tiedostoissa, joten eri tekniikoita voi tehdä yhtä aikaa. Runkoon ei tarvitse koskea:
+tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
+
+| Tiedosto | Sisältö |
+|---|---|
+| `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua |
+| `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5 |
+| `testit/mallit/<nimi>.py` | Funktiot `taso_<N>(n)`, jotka pelaavat mallisuorituksen |
+| `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
+
+Nimet (sama järjestys kuin listassa): `walljump`, `bombjump`, `mockball`, `shinespark`, `shortcharge`, `yksiseina`, `vinobomb`,
+`springball`, `gateglitch`, `xrayclimb`, `crystalflash`, `charge`. Esimerkki kaikesta: `walljump`.
+
+## Huone
+
+Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
+
+- `alku X Y`: Samuksen sarake ja lattian rivi. `lahto X`: lähtöviivan sarake, alun oikealla puolella.
+- `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
+- `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
+- Viivan ylitys oikealle nollaa kellon, varusteet ja energian. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
+- Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.
+- Jokaisesta kohdasta pääsee takaisin alkuun ilman opetettavaa tekniikkaa. Tasoilla 1–3 ei voi kuolla.
+
+## Tekniikan tiedosto
+
+```
+TG_walljump:
+    %TG_Tekniikka(esineet, säteet, ohjukset, superit, power bombit, WJ_Ruutu, WJ_Yritys)
+    dw .o1, .o2, .o3, .o4, .o5          ; ohje tasoittain, 0 = ei ohjetta
+  .o1: db "SPIN JUMP INTO THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
+```
+
+- Ohje: enintään 3 riviä ja 26 merkkiä rivillä. Napit pelaajan omien asetusten mukaan: `!N_Ammu`, `!N_Hyppy`, `!N_Juoksu`, `!N_Peru`,
+  `!N_Valitse`, `!N_TahtaaAlas`, `!N_TahtaaYlos`. Suunnat: `!N_Vasen`, `!N_Oikea`, `!N_Ylos`, `!N_Alas`.
+- `WJ_Ruutu` (tai 0) ajetaan joka ruudulla Samuksen liikkeen jälkeen, myös kun aika on pysäytetty. `WJ_Yritys` (tai 0) ajetaan
+  lähtöviivalla. Molemmat: 16-bittinen tila, DB on oma pankki, loppuun `RTL`. Rekisterit saa muuttaa.
+- Omat muuttujat: `!TG_TekniikanMuisti`, 64 tavua, nollataan huoneen latauksessa. `TG_Ruudut` on juokseva ruutunumero.
+- Omien nimien alkuun tekniikan lyhenne (`WJ_`): nimet ovat yhteisiä koko modille.
+
+Palaute, kaikki `JSL`:
+
+| Rutiini | Käyttö |
+|---|---|
+| `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. GOOD, putki kasvaa |
+| `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
+| `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
+| `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
+
+Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.
+
+## Mallisuoritus ja testit
+
+`testit/mallit/<nimi>.py`:n funktio saa Nauhoitin-olion: `n.aja(ruutuja, "oikea", "a")`, `n.kunnes(ehto, napit)`, `n.x`, `n.y`,
+`n.liike`, `n.lue(nimi)`, ja kokeiluun `n.tallenna()`, `n.lataa()` ja `n.kokeile()`. Napit ovat pelin oletusasetuksen napit: `a` hyppy,
+`b` juoksu, `x` ampuminen, `y` peruutus, `l` ja `r` tähtäys.
+
+```
+PY=/home/reino/dev/supermod/tools/venv/bin/python
+$PY testit/mallitekija.py walljump 2 --kuvat <väliaikaiskansio>     # tekee nauhan ja kuvan 30 ruudun välein
+$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin
+```
+
+Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
+loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py`.
