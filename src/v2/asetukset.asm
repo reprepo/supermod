@@ -163,20 +163,13 @@
 !V2_PH_RaivoValo    = 5
 !V2_PH_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu esittelyn ajaksi
 
-!V2_PH_LiikeMaski   = $0001     ; ylimääräinen liikeaskel: $0001 = joka toinen ruutu, $0003 = joka neljäs
-!V2_PH_SyoksyMaski  = $0003
-!V2_PH_SyoksyAika   = 270       ; syöksyn enimmäiskesto, tavallisena 360
-
-!V2_PH_PiiloAika    = 130       ; ruutuja pimeässä, kun liekkikehä kiristyy
-!V2_PH_RengasSade   = $60       ; kehän säde alussa
-!V2_PH_RengasPienin = $0C
-!V2_PH_RengasOdotus = 40        ; kehä vilkkuu vaarattomana ennen kiristymistä
-!V2_PH_RengasNopeus = $0140     ; säde pienenee, 1/256 pikseliä ruudussa
-!V2_PH_RengasRaivo  = $01A0
-
-!V2_PH_ViereenPiilo = 50        ; ruutuja pimeässä ennen silmää
-!V2_PH_SilmaAika    = 40        ; vain silmä näkyy, sitten pomo ilmestyy
-!V2_PH_Vieressa     = $0048     ; etäisyys Samuksesta
+!V2_PH_HaamuOdotus  = 60        ; ruutuja pimeässä ennen haamuja. Laattojen lataus vie 14
+!V2_PH_HaamuKierroksia = 3      ; montako kertaa haamut ilmestyvät ennen kuin alkuperäinen taistelu jatkuu
+!V2_PH_HaamuNopeus  = 12        ; / 16. Kerrotaan matkalla (tulos: 256 = pikseli ruudussa)
+!V2_PH_HaamuPerusnopeus = $0010
+!V2_PH_HaamuAlin    = $88       ; haamu ei mene lattian läpi
+!V2_PH_HaamuKatoaa  = 34        ; ruutuja osumasta siihen, kun haamut alkavat taas näkyä
+!V2_PH_HaamuValahdys = 8        ; niistä näkyvissä. Oikea on silloin valkoinen
 
 !V2_PH_RaivonHiljaisuus = 170
 !V2_PH_RaivoAaltoja = 5         ; aaltoja raivon alussa, tavallisena 8
