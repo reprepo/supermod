@@ -389,6 +389,18 @@ Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alka
 - **Lähtöviiva:** sen ylittäminen aloittaa uuden yrityksen: kello nollautuu, energia ja ammukset palautuvat huoneen alkuarvoihin ja
   portit ja lohkot palaavat paikoilleen.
 - **Maali:** tulos ja mahdollinen ennätys näkyvät ruudulla, ja ovi vie seuraavalle tasolle. Listaan pääsee tauolta Selectillä.
+- **Tasojen väliset ovet** (käyttäjän päätökset 27.12.2026): saman tekniikan tasot 1–5 ovat peräkkäin, ja niiden välillä on ovet
+  molempiin suuntiin. Eri tekniikoita ei yhdistetä.
+  - Eteenpäin pääsee vain maalin kautta. Tasolla 1 ei ole maalia, joten sen ovi on vapaasti käytettävissä. Tason 5 maaliovi vie listaan.
+  - Taaksepäin pääsee aina, ja Samus tulee edellisen tason maaliovelle. Kello ei käynnisty ennen lähtöviivaa.
+  - Maaliovelta pääsee alkuun ilman tekniikkaa. Esteet ovat auki, ja laava ja piikit on tarvittaessa peitetty, kunnes lähtöviiva
+    ylitetään. Sama reitti aukeaa, kun maali on saavutettu.
+  - Yhden seinän wall jumpin, gate glitchin, X-Ray climbin ja charge-hyökkäysten tasolla 1 ovi on vasemmalla alun vieressä, koska
+    oikealle ei pääsisi ilman tekniikkaa tai maalitaulu olisi oven paikalla.
+- **Listalta pois:** B vie aina OPTION MODE -ruutuun, myös harjoituksen jälkeen, joten harjoittelusta pääsee suoraan boss rushiin
+  (käyttäjän päätös 27.12.2026). Peli käynnistyy silloin pimeässä uudestaan ja valitsee saman tallennuspaikan (`src/tg/paluu.asm`).
+  Testi `test_tg_paluu` vertaa työmuistia, tallennusta, musiikkia ja kuvaa samaan aloitukseen ilman harjoitusta. Devmoden lista
+  käynnistää pelin yhä alusta.
 - **Tunnelma:** rauhallinen Chozojen koulu, sama tyyli kaikissa huoneissa ja hiljainen musiikki. Seinät ja lattiat erottuvat selvästi.
 - Pelin tekstit ovat englanniksi kuten muuallakin modissa.
 
@@ -414,12 +426,12 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 | 1 | Mockball | Pitkä vauhti, yksi rako | Lyhyt vauhti | Kaksi rakoa, laava välissä | Mockball rakoon ja suoraan wall jump -kuiluun |
 | 1 | Shinespark | Suoraan ylös | Sivulle ja vinoon | Lataus ajoissa ahtaaseen aukkoon | Lataus, mockball raosta, shinespark ennen kuin lataus loppuu |
 | 2 | Short charge | Vähän tavallista lyhyempi rata | Puolikas rata | Hyvin lyhyt rata | Short charge, wall jump ja shinespark |
-| 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä piikkien yllä | Yhden seinän nousu ja mockball ylhäällä |
+| 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä laavan yllä | Yhden seinän nousu laavan yltä ja mockball ylhäällä |
 | 2 | Vino bomb jump | Kapean raon yli | Leveän raon yli | Laavan yli tasanteelle | Vino bomb jump, bomb jump ylös ja wall jump |
-| 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Piikkien yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
-| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti ahtaasta paikasta | Portti auki ja mockball läpi |
+| 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Laavan yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
+| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti piikkien takana | Sininen portti ja heti perään vihreä piikkien takana |
 | 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
-| 3 | Crystal Flash | Huone antaa oikean tilanteen | Ammukset säästettävä itse | Laavan reunalla | Bomb jump tasanteelle ja siellä Crystal Flash |
+| 3 | Crystal Flash | Huone antaa oikean tilanteen | Lohkoihin kuluu ammuksia, ja loput on säästettävä | Piikeistä yksi osuma, ja täysi energia vie seuraavien yli | Lohkot, osuma piikeistä ja Crystal Flash kapealla pylväällä |
 | 3 | Charge-hyökkäykset | Yksi ase, yksi kohde | Kaikki neljä asetta | Kohteet piikkien takana | Hyökkäys kesken wall jump -nousun |
 
 ### Tekninen toteutus
@@ -434,10 +446,29 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Testit:** sama mallisuoritus ajetaan testissä. Näin jokainen taso todistetaan läpäistäväksi.
 - **Wall jumpin palkki:** peli hyväksyy hypyn, kun Samus on ensin pyörinyt seinän vieressä poispäin ohjaten ja seinään on alle 8 pikseliä
   (`WallJump_Check`). Palkki lasketaan tästä ikkunasta.
+- **Mockball** (mitattu pelissä): alas kahdesti ilmassa hyppynappi pohjassa painallusten välissä, ja sitten eteen. Ikkuna on 9 ruutua ennen
+  laskeutumista: pallon on kosketettava lattiaa, kun muuttuminen on kesken. Mockball kulkee 5,25 pikseliä ruudussa ja tavallinen
+  pallo 3,25, joten raon mureneva lattia erottaa ne.
+- **Bomb jump** (mitattu pelissä): toinen pommi ensimmäisen räjähtäessä (ikkuna 6 ruutua) ja sitten yksi jokaisen nousun huipun jälkeen
+  (noin 25 ruutua). Palkin ikkuna lasketaan jokaiselle pommille erikseen.
+- **Shinespark:** lataus vaatii 30 laatan juoksun ja kestää 180 ruutua. Lento vie yhden energian ruudussa ja loppuu, kun energiaa on 29,
+  joten kahden lennon huone antaa energiaa 199. Ajoitusta ei ole, joten palkin sijaan kerrotaan, mikä meni vikaan.
+- **Lähtöviiva** toimii vain 8 laatan päässä alun korkeudesta, koska sama sarake voi olla kuilun yläpäässä.
 - **Crystal Flash ja charge-hyökkäykset** eivät ole ajoituksesta kiinni. Palkin sijaan kerrotaan, mikä ehto puuttui. Crystal Flash: tasan L, R,
-  alas ja ampumisnappi pohjassa, energiaa enintään 50, varatankit tyhjät ja vähintään 10 jokaista ammusta. Charge-hyökkäys: power bombit
-  valittuina ja Chargen lisäksi vain yksi ase.
-- **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
+  alas ja ampumisnappi pohjassa sillä ruudulla, jolla räjähdys loppuu, energiaa enintään 50, varatankit tyhjät, 10 ohjusta, 10
+  superohjusta ja 11 power bombia ennen laskemista. Samuksen on oltava täsmälleen räjähdyksen kohdalla. Charge-hyökkäys: power bombit
+  valittuina, Chargen lisäksi vain yksi ase ja nappi pohjassa 120 ruutua. Hyökkäysten ammukset kulkevat lohkojen läpi, joten taulut
+  vertaavat itse niiden paikkaan.
+- **Gate glitch** (mitattu pelissä): sininen portti aukeaa säteellä noin 3–4 ruudun ajan juuri ennen kosketusta. Vihreä aukeaa vain
+  yhdellä ruudulla, ja Samuksen on osuttava porttiin vauhdilla: pieni hyppy 2–5 pikselin päästä onnistuu aina, juosten vain noin joka
+  kolmas. Vihreä vaatii, että nappi on portin vasemmalla puolella.
+  Käyttäjän päätös 27.12.2026: vihreä portti pysyy tasolla 3, vaikka se on tarkempi kuin muiden tekniikoiden taso 3, koska se on
+  oikea temppu.
+- **X-Ray climb** (mitattu pelissä): käännöksen ikkuna on viisi ruutua, kaksi ennen X-Rayn irrotusta ja kaksi sen jälkeen. Neljä askelta
+  nostaa yhden laatan. Huoneessa on oma ovi, joka sulkeutuu Samuksen päälle, ja seinästä pääsee aina pois kävelemällä.
+- **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei laske omiksi varusteiksi. Start painetaan heti
+  hypyn alussa ja palloksi mennään kuvan himmetessä (31 ruutua), koska hyppy onnistuu vain, jos pallo nousee vielä kuvan palatessa.
+  Ikkuna on enintään 13 ruutua, ja hyppy nousee noin kaksi kertaa niin korkealle kuin tavallinen.
 - **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset vievät noin 150 tavua, ja niillä on oma
   tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei kosketa. Rikkinäinen lohko nollataan.
 - **ROM-tila:** kartat vievät arviolta 24 kt. Vapaana on 17 kt pankissa $CE ja 22 kt pankeissa $DE ja $DF. Huoneiden otsikot
@@ -445,6 +476,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **RAM:** Training Grounds ja boss rush eivät ole koskaan yhtä aikaa päällä, joten pomojen muistia voi käyttää uudestaan.
 
 ### Vaiheet
+
+Koodi, 60 huonetta ja mallisuoritukset ovat valmiina kaikista vaiheista haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|
@@ -455,8 +488,6 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Riskit
 
-- **X-Ray climb** alkaa siitä, että Samus jää sulkeutuvan oven sisään. Modi estää sen nyt tarkoituksella, joten huone tarvitsee oman
-  ovijärjestelyn. Tämä kokeillaan ennen kuin muita erän 3 huoneita tehdään.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 

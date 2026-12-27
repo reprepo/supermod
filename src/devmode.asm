@@ -3,7 +3,7 @@
 ; Listalta alkaa boss rush, jossa on vain yksi taistelu: varusteet kuten oikealla kierroksella siinä kohdassa, mikään kyky ei puutu.
 ; Voitto, kuolema ja tauolla painettu Select palaavat listaan. Dev_Tila on 1 vain taistelun ajan, ja jokainen koukku tarkistaa
 ; sen. Asetusvalikon avaaminen nollaa sen, eikä taistelun jälkeen pääse listalta muualle kuin pelin käynnistykseen. Siksi mikään
-; ei voi jäädä päälle tavalliseen peliin tai kierrokseen.
+; ei voi jäädä päälle tavalliseen peliin tai kierrokseen. Harjoittelusta palataan asetusvalikkoon: tg/paluu.asm.
 
 ; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus ja 11-14 muut kytkimet.
 !Dev_Palsta      = 5
@@ -70,6 +70,7 @@ Dev_Valikkotilat:
 Dev_LataaAsetukset:
     LDA.W #$0000
     STA.L Dev_Tila
+    STA.L TG_Tila
     JMP GameOptionsMenu_1_LoadingOptionsMenu
 
 ; Salainen yhdistelmä. L, R ja X eivät tee asetusvalikossa mitään.
@@ -77,15 +78,18 @@ Dev_Asetusvalikko:
     LDA.B DP_Controller1Input
     AND.W #$0030
     CMP.W #$0030
-    BNE .tavallinen
+    BNE Dev_Asetusvalikko_tavallinen
     LDA.B DP_Controller1New
     BIT.W #$0040
-    BEQ .tavallinen
+    BEQ Dev_Asetusvalikko_tavallinen
+    LDA.W #$0000
+    STA.L TG_Valikossa
+Dev_AvaaLista:                                  ; TG_Valikossa = kumpi lista
     LDA.W #$0038
     JSL QueueSound_Lib1_Max6
     LDA.W #!Dev_TilaHaivytys
     BRA Dev_VaihdaTila
-  .tavallinen:
+Dev_Asetusvalikko_tavallinen:
     JMP GameOptionsMenu_3_OptionsMenu
 
 Dev_VaihdaTila:
@@ -135,9 +139,16 @@ Dev_Avaus:
     LDY.W #Dev_Osoitin
     JSR Spawn_GameOptionsMenu_Object
     LDY.W #GameOptionsMenu_Objects_OPTION_MODE_Border
-    JSR Spawn_GameOptionsMenu_Object
+    LDA.L TG_Valikossa
+    BEQ +
+    LDY.W #TG_Kehys
++   JSR Spawn_GameOptionsMenu_Object
+    LDA.L TG_Valikossa
+    BNE +
     JSL Dev_PiirraLista
-    LDA.W #!Dev_TilaKirkastus
+    BRA ++
++   JSL TG_PiirraLista
+++  LDA.W #!Dev_TilaKirkastus
     JMP Dev_VaihdaTila
 
 Dev_Kirkastus:
@@ -151,7 +162,11 @@ Dev_Kirkastus:
 +   RTS
 
 Dev_ListaTila:
+    LDA.L TG_Valikossa
+    BNE +
     JSL Dev_Lista
+    RTS
++   JSL TG_Lista
     RTS
 
 Dev_PoistuTila:
@@ -162,18 +177,29 @@ Dev_PoistuTila:
     LDA.W #$0001
     JMP Dev_VaihdaTila
   .kaynnistys:                                  ; taistelu on muuttanut pelin muistia: puhdas alku kuten Game Overin jälkeen
-    JML SoftReset
+    LDA.L TG_Valikossa
+    BEQ ++
+    JSL TG_MuistaPaluu                          ; harjoittelusta palataan kuitenkin OPTION MODE -ruutuun
+++  JML SoftReset
 +   RTS
 
 Dev_TaisteluTila:
     JSR Dev_Pimenna
     BEQ +
+    LDA.L TG_Valikossa
+    BNE ++
     JSL Dev_AloitaTaistelu
 +   RTS
+++  JSL TG_ListastaHuoneeseen
+    RTS
 
 Dev_Osoitin:
     dw Setup_MenuSelectionMissile, Dev_OsoitinPaikka, InstList_GameOptionsMenu_MenuSelectionMissile
 Dev_OsoitinPaikka:                              ; X = objekti
+    LDA.L TG_Valikossa
+    BEQ +
+    JMP TG_OsoitinPaikka
++
     LDY.W #$0010                                ; tekstin vasemmalla puolella
     LDA.L Dev_Kohta
     CMP.W #!Dev_EkaKytkin
@@ -708,6 +734,7 @@ Dev_LatausOdotus:
     JSL EnableNMI                               ; korvattu käsky
     LDX.B #$14
     LDA.L Dev_Tila
+    ORA.L TG_Tila
     BEQ +
     LDX.B #$01
 +   RTL
@@ -745,19 +772,26 @@ Dev_GameOver:
 ; GameState_14_DeathSequence_BlackOutSurroundings.
 Dev_SiivoaPeli:
     LDA.L Dev_Tila
+    ORA.L TG_Tila
     BNE .taistelusta
     RTL
   .taistelusta:
     LDA.W #$0000
     STA.L Dev_Tila
+    STA.L TG_Tila
     STA.L Dev_Loppu
+    JSL Dev_SiivoaKuva
+    LDA.W #$0000                                ; lista on taistelun jälkeen hiljaa: musiikin lataus kestäisi yli sekunnin,
+    JSL QueueMusicDataOrTrack_8FrameDelay       ; ja pomon oma musiikki pitäisi sitten ladata uudestaan
+    RTL
+
+; Kesken jääneen pelin äänet, keskeytykset ja kuvan tehosteet pois.
+Dev_SiivoaKuva:
     STZ.W DisableSounds
     STZ.W PowerBombExplosionStatus
     STZ.W TimeIsFrozenFlag
     JSL Cancel_Sound_Effects
     JSL Dev_TyhjennaMusiikkijono                ; voiton musiikki voi olla vielä lataamatta
-    LDA.W #$0000                                ; lista on taistelun jälkeen hiljaa: musiikin lataus kestäisi yli sekunnin,
-    JSL QueueMusicDataOrTrack_8FrameDelay       ; ja pomon oma musiikki pitäisi sitten ladata uudestaan
     JSL DisableHVCounterInterrupts
     STZ.B DP_IRQCmd
     STZ.W LayerBlending_DefaultConfig

@@ -1,0 +1,55 @@
+# Crystal Flash, hyvin vaikea: lohkot, yksi osuma piikeistä ja Crystal Flash kapealla pylväällä.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 29 8 30 11
+energia 99
+plm TG_PLM_Este 24 8 0
+ovi vasen 8 1
+paluu 9 10 9 10 .
+paluu 12 10 12 10 .
+paluu 15 12 27 12 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B........BBBBB..........VBBBBBBB
+B........BBBBB..........VBBBBBBB
+B........BBBBB..........VBBBBBBB
+B........BBBBB..........VBBBBBBB
+B........BBBBB..........VCCCCCCB
+B........BBBBB.................B
+B........CCCCC.................B
+B........S..O......==..........B
+B......FFFFFFFF....VW..........B
+BFFFLFFFFFFFFFF^^^^^^^^^^^^^FLlB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 29 8 viiva
+0 3 taso5

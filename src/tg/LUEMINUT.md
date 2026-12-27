@@ -1,0 +1,92 @@
+# Training Grounds: uusi tekniikka tai huone
+
+Kaikki tekniikkaan kuuluva on sen omissa tiedostoissa, joten eri tekniikoita voi tehdä yhtä aikaa. Runkoon ei tarvitse koskea:
+tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
+
+| Tiedosto | Sisältö |
+|---|---|
+| `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua |
+| `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5 |
+| `testit/mallit/<nimi>.py` | Funktiot `taso_<N>(n)`, jotka pelaavat mallisuorituksen |
+| `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
+
+Nimet (sama järjestys kuin listassa): `walljump`, `bombjump`, `mockball`, `shinespark`, `shortcharge`, `yksiseina`, `vinobomb`,
+`springball`, `gateglitch`, `xrayclimb`, `crystalflash`, `charge`. Esimerkki kaikesta: `walljump`.
+
+## Huone
+
+Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
+
+- `alku X Y`: Samuksen sarake ja lattian rivi. `lahto X`: lähtöviivan sarake, alun oikealla puolella.
+- `ovi vasen|oikea RIVI NUMERO`: ovi 0 vie seuraavalle tasolle (tasolta 5 listaan) ja ovi 1 edelliselle. Tasolla 1 on vain ovi 0, ja sille
+  pääsee ilman tekniikkaa. Muilla tasoilla ovi 0 on maalissa ja ovi 1 alun puolella. Oven edessä on oltava lattia.
+- `paluu X0 Y0 X1 Y1 MERKKI`: nämä laatat ovat toisin, kun Samus tuli maaliovesta tai pääsi maaliin. Merkin sijaan `kivi` = sama kuva
+  mutta kiinteä, esimerkiksi laavan päällä mureneva lattia. Lähtöviiva palauttaa kartan laatat, myös
+  särkyneet. PLM-esteet ovat silloin auki itsestään. Vauhtilohkot (`s`) eivät palaudu itsestään, joten ne tarvitsevat tämän rivin.
+- `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
+- `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
+- `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
+- Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
+  kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
+- Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.
+- Jokaisesta kohdasta, myös maaliovelta, pääsee takaisin alkuun ilman opetettavaa tekniikkaa. Tasoilla 1–3 ei voi kuolla.
+
+## Tekniikan tiedosto
+
+```
+TG_walljump:
+    %TG_Tekniikka(esineet, säteet, ohjukset, superit, power bombit, WJ_Ruutu, WJ_Yritys)
+    dw .o1, .o2, .o3, .o4, .o5          ; ohje tasoittain, 0 = ei ohjetta
+  .o1: db "SPIN JUMP INTO THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
+```
+
+- Ohje: enintään 3 riviä ja 26 merkkiä rivillä. Napit pelaajan omien asetusten mukaan: `!N_Ammu`, `!N_Hyppy`, `!N_Juoksu`, `!N_Peru`,
+  `!N_Valitse`, `!N_TahtaaAlas`, `!N_TahtaaYlos`. Suunnat: `!N_Vasen`, `!N_Oikea`, `!N_Ylos`, `!N_Alas`.
+- `WJ_Ruutu` (tai 0) ajetaan joka ruudulla Samuksen liikkeen jälkeen, myös kun aika on pysäytetty. `WJ_Yritys` (tai 0) ajetaan
+  lähtöviivalla. Molemmat: 16-bittinen tila, DB on oma pankki, loppuun `RTL`. Rekisterit saa muuttaa.
+- Omat muuttujat: `!TG_TekniikanMuisti`, 64 tavua, nollataan huoneen latauksessa. `TG_Ruudut` on juokseva ruutunumero.
+- Omien nimien alkuun tekniikan lyhenne (`WJ_`): nimet ovat yhteisiä koko modille.
+
+Palaute, kaikki `JSL`:
+
+| Rutiini | Käyttö |
+|---|---|
+| `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. GOOD, putki kasvaa |
+| `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
+| `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
+| `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
+| `TG_VirheTeksti` | `TG_Virhe` ja `TG_Palaute` samalla kutsulla: putki nollautuu, ja teksti A kertoo syyn |
+
+Muut apurutiinit, kaikki `JSL`:
+
+| Rutiini | Käyttö |
+|---|---|
+| `TG_TasoX` | Palauttaa X = tason numero kertaa kaksi: taso 1 = 0 ja taso 5 = 8. A muuttuu |
+| `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
+
+Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
+
+| PLM | Toiminta |
+|---|---|
+| `TG_PLM_Este` | Neljän laatan pylväs. Poissa, kun `TGP_Auki` = 1, ja takaisin, kun se nollataan |
+| `TG_PLM_Taulu` | Maalitaulu, arvo = oma bitti. Näkyy, kun bitti on muuttujassa `TGP_Esilla`. Charge-hyökkäyksen osuma asettaa sen muuttujaan `TGP_Taulut` |
+| `TG_PLM_Paluu` | Paluureitin laatat. `tyokalut/tg.py` tekee nämä asetuksesta `paluu`, joten niitä ei kirjoiteta karttaan |
+| `TG_PLM_XrayOvi` | Ovi, joka sulkeutuu Samuksen päälle. `TGP_Kiinni` = 1, kun hän on sisällä |
+
+Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.
+
+## Mallisuoritus ja testit
+
+`testit/mallit/<nimi>.py`:n funktio saa Nauhoitin-olion: `n.aja(ruutuja, "oikea", "a")`, `n.kunnes(ehto, napit)`, `n.x`, `n.y`,
+`n.liike`, `n.lue(nimi)`, ja kokeiluun `n.tallenna()`, `n.lataa()` ja `n.kokeile()`. Napit ovat pelin oletusasetuksen napit: `a` hyppy,
+`b` juoksu, `x` ampuminen, `y` peruutus, `l` ja `r` tähtäys.
+
+```
+PY=/home/reino/dev/supermod/tools/venv/bin/python
+$PY testit/mallitekija.py walljump 2 --kuvat <väliaikaiskansio>     # tekee nauhan ja kuvan 30 ruudun välein
+$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin
+```
+
+Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
+`$PY testit/paluureitti.py walljump_2`. Jos reittiä ei löydy, avaa sitä asetuksella `paluu`. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
+loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py`.

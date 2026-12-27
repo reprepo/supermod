@@ -1,0 +1,112 @@
+# Yhden seinän wall jump, vapaa: korkea seinä oikealla, vasen on liian kaukana. Ei maalia.
+merkisto _koulu.txt
+koko 2 3
+laatasto A
+alku 2 43
+lahto 5
+ovi vasen 39 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B...................KFFFFFFFFFFF
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+B...................VWBBBBBBBBBB
+FFFFFLFFFFFFFFFFFFFFVWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,bbb,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,bb,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bb,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,bbb,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,bbb,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 39 viiva
+0 34 taso1
+24 4 chozo h

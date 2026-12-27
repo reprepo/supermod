@@ -1,0 +1,27 @@
+# Tehty: testit/mallitekija.py
+84 oikea
+46 oikea a
+4 vasen
+15 vasen a
+22 oikea a
+4 vasen
+1 vasen a
+67 vasen
+23 oikea
+46 oikea a
+4 vasen
+15 vasen a
+22 oikea a
+4 vasen
+15 vasen a
+22 oikea a
+4 vasen
+15 vasen a
+22 oikea a
+4 vasen
+15 vasen a
+22 oikea a
+4 vasen
+9 vasen a
+60 oikea a
+30

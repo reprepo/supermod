@@ -1,0 +1,85 @@
+# X-Ray climb, hyvin vaikea: ensin seinän sisällä tasanteelle, siitä wall jump kuilua ylös.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+ovi oikea 4 0
+alku 2 28
+lahto 4
+maali 13 4 14 7
+plm TG_PLM_XrayOvi 9 24 0
+ovi vasen 24 1
+paluu 13 18 14 18 F
+paluu 6 28 7 28 F
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBBVW...LlB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BCCCCCCCVW...VWC
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B........KKKK^^B
+B........uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+BFFFLF^^FFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 24 viiva
+tausta 13 4 viiva
+0 19 taso5

@@ -1,0 +1,129 @@
+# Chozojen koulu (laatasto A): kaikkien Training Grounds -huoneiden merkistö.
+#
+# Kivilaji kertoo, mistä on kyse, ja muoto sanoo saman ilman värejä:
+#   ruskea hiekkakivi, tiili    tavallinen seinä ja lattia
+#   vaalea kivi, sileä pylväs   tässä kohdassa käytetään tekniikkaa (wall jump -seinä, raon reuna)
+#   jade, pylväs                lähtöviiva ja maali
+#   valkoiset piikit ja laava   vaara
+# Tausta on aina tumma ja sininen.
+
+# Paletti, ensimmäinen väri, värit RRGGBB
+[paletti]
+# 4: jade
+4 1 A8D8A0 4C8C64 1C4838 B0F0C8 58B088 2C6850 0C2820
+# 5: hiekkakivi. 1-3 oli laavan kajo
+5 1 C09050 886038 503420 D8B080 A07C58 645040 181410
+# 7: tausta. Oli tummanpunainen
+7 1 2C4460 203450 101C30 283C58 182840 0C1424 000000 34506C 24384C 101C2C 000000 283C58 182840
+# 6: vaalea kivi
+6 1 D8C890 A89860 685C38 F0ECD8 B8B09C 787060 24221C
+
+# Uusi laatta, lähde, paletti, Samuksen takana vai edessä
+[kopiot]
+310 1EF 7 takana
+311 1CD 7 takana
+312 1A0 4 takana
+313 1CB 4 takana
+314 1CB 4 edessa
+315 1AF 4 edessa
+316 191 4 edessa
+317 1CE 7 takana
+330 1A2 6 edessa
+331 1CB 6 edessa
+332 191 6 edessa
+333 1C1 6 edessa
+# Samuksen takana: seinä, jonka sisällä hän on, ja sama maalina
+334 1A2 6 takana
+335 191 4 takana
+
+[merkit]
+. FF
+# Tavallinen rakenne
+B 1EF kiintea
+T 1CB kiintea
+F 191 kiintea
+C 1CD kiintea
+P 1A2 kiintea
+Q 1A2h kiintea
+# Vaalea kivi: tekniikan paikka. V ja W ovat pylvään puolikkaat, K yksittäinen lohko, = reuna
+V 330 kiintea
+W 330h kiintea
+K 331 kiintea
+= 332 kiintea
+# X-Ray climbin seinä: Samus näkyy sen edessä. x = sulkeutuvan oven aukko (src/tg/plmt.asm), j = maali seinän sisällä
+u 334 kiintea
+U 334h kiintea
+j 335 kiintea
+x FF rinne 01
+# Lähtöviivan ja maalin jadelattia
+L 314 kiintea
+l 316 kiintea
+# Vaarat
+^ 56 piikki
+v 56v piikki
+> 9Ch piikki
+< 9C piikki
+# Laava on lohkoja: pelin oma laava piirtyisi ajoituspalkin ja ohjeiden tilalle
+~ 151|152 piikki
+# Lohkot: speed (palautuva) ja mureneva (palautuva)
+s B6 murtuva 0F
+m BC murtuva 00
+# Superohjus- ja power bomb -lohko, eivät palaudu
+S 9F ammuttava 0B
+O 57 ammuttava 09
+# Tausta
+, 80
+b 310
+c 311
+d 317
+o 2D8
+p 2C2
+q 2C2h
+i 2C0
+@ 2CF
+
+[leimat]
+# Lähtöviiva: jadepylväs Samuksen takana, viisi laattaa
+viiva:
+313
+312
+312
+312
+312
+# Tasomerkit kaiverretaan vasempaan seinään ohjeen viereen, pystyriviin kohtaan 0 <alun rivi - 9>: palavia on alhaalta
+# lukien tason verran. Merkit ovat kiinteitä, joten ilmaan niitä ei panna
+taso1:
+1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+315/kiintea
+taso2:
+1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+315/kiintea
+315/kiintea
+taso3:
+1AF/kiintea
+1AF/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+taso4:
+1AF/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+taso5:
+315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+# Chozo-patsas maalissa. Kädessä ei ole palloa, koska pelissä se tarkoittaa esinettä
+chozo:
+. 45 46
+64 65 66
+47 48 49

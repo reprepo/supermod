@@ -40,6 +40,12 @@ class Rakennus(unittest.TestCase):
             with self.subTest(nimi), mock.patch.object(rakenna, nimi, self.kansio / "olematon"):
                 self.epaonnistu("puuttuu: .*olematon")
 
+    def test_paallekkaiset_rom_lohkot_kerrotaan(self):
+        lohkot = "!ROM_A_Alku = $89DF00\n!ROM_A_Loppu = $89EBFF\n!ROM_B_Alku = ${}\n!ROM_B_Loppu = $89FFFF\n"
+        rakenna.tarkista_lohkot(lohkot.format("89EC00"))
+        with self.assertRaisesRegex(rakenna.RakennusVirhe, "ROM_A ja ROM_B"):
+            rakenna.tarkista_lohkot(lohkot.format("89EBFF"))
+
     def test_vaara_rom_ei_jata_vanhaa_tulosta(self):
         vaara = self.kansio / "vaara.sfc"
         vaara.write_bytes(bytes(1024))

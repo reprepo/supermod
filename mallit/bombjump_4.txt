@@ -1,0 +1,44 @@
+# Tehty: testit/mallitekija.py
+44 oikea
+3
+1 alas
+12
+1 alas
+12
+1 x
+52
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+31
+1 x
+51
+1 x
+12
+44 oikea

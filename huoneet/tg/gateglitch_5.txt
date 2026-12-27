@@ -1,0 +1,87 @@
+# Gate glitch, hyvin vaikea: ensin sininen portti, sitten vihreä kapealta paikalta piikkien yli.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+ovi vasen 24 0
+alku 2 12
+lahto 4
+maali 1 24 2 27
+plm PLMEntries_downwardsClosedGate 9 23 0x8000
+plm PLMEntries_downwardsGateShotblock 9 23 0
+plm PLMEntries_downwardsClosedGate 3 23 0x8000
+plm PLMEntries_downwardsGateShotblock 3 23 8
+ovi vasen 8 1
+paluu 5 28 6 28 F
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFF.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB...KKB
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BBBBBBBBBB.....B
+BCCVCCCCCVKK...B
+BBBV.....V.....B
+BCCV.....V.....B
+B..............B
+B............KKB
+B..............B
+B..............B
+B..............B
+BlLFF^^FFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 2 24 viiva
+0 3 taso5

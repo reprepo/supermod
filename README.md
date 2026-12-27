@@ -75,6 +75,23 @@ vasemmalla tai oikealla NORMAL tilaan **HARD**. Aloita sitten kierros kuten tava
 - **Täydennykset ovat pienemmät:** 750 energiaa tai 50 ohjusta ja 25 superohjusta. Ennen Kraidia ammuksista saa 100 ohjusta.
 - **Kuolemasta kierros alkaa alusta** samalla vaikeudella. Tulosten otsikko on HARD CLEAR, joten ajat erottaa tavallisista.
 
+## Harjoittelutila: Training Grounds
+
+Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shinespark. Valitse OPTION MODE -ruudussa
+**TRAINING GROUNDS**, sitten listasta tekniikka ja taso. Kaikki tasot ovat auki heti.
+
+- **Viisi tasoa:** 1 on vapaata harjoittelua ilman maalia, ja 2–5 vaikeutuvat. Tasoilla 1–3 ei voi kuolla. Tasoilla 4 ja 5 on
+  piikkejä ja laavaa, ja kuolemasta sama huone alkaa heti alusta.
+- **Ovista pääsee tasolta toiselle.** Maalin ovi vie seuraavalle tasolle ja alun puolella oleva ovi edelliselle. Tasolta 1 pääsee
+  eteenpäin milloin vain, ja tason 5 maaliovi vie listaan.
+- **Vihreä pylväs on lähtöviiva ja maali.** Viivan ylitys aloittaa ajan alusta. Jos epäonnistut, kävele takaisin.
+- **Palkki näyttää ajoituksen:** olitko ajoissa (GOOD), liian aikaisin (EARLY) vai myöhässä (LATE). Jos tekniikka ei ole
+  ajoituksesta kiinni, peli kertoo, mikä puuttui.
+- **Mallisuoritus:** paina tauolla X, niin peli näyttää huoneen itse ja napit näkyvät ruudulla. Selectillä pääsee tauolta listaan.
+- **Listan alaosassa** ovat hidastus (SLOW MOTION), nappien näyttö (SHOW BUTTONS) ja omat varusteet (EQUIPMENT). Hidastettuna tai
+  omilla varusteilla ennätys ei tallennu.
+- **Ennätykset tallentuvat** pelin tallennustiedostoon, mutta tallennuspaikkoihin ei kosketa.
+
 ## Rakentaminen itse
 
 Rakennus toimii Linuxissa ja vaatii Python 3:n. Tee työkaluille kansio, jossa on nämä:

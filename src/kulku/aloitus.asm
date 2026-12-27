@@ -111,7 +111,10 @@ BR_LataaAloituspaikka:
     BNE .bossRush
     JML LoadFromLoadStation
   .bossRush:
-    LDA.W #$0001
+    LDA.L TG_Tila
+    BEQ +
+    JML TG_LataaAloituspaikka
++   LDA.W #$0001
     STA.W SaveStationLockoutFlag
     LDA.W #Huone_Aloitus
     STA.W RoomPointer

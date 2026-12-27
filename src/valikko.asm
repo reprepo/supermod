@@ -2,9 +2,9 @@
 ;
 ; Valikko asettaa BR_Tilan. Kello käy, kun BR_KelloKay = 1. Tulokset näkyvät, kun BR_Valmis = 2.
 
-; === Asetusvalikko: uusi rivi BOSS RUSH =====================================
+; === Asetusvalikko: uudet rivit BOSS RUSH ja TRAINING GROUNDS =====================================
 ; Sisäiset numerot 0-4 ovat samat kuin alkuperäisessä, koska peli käyttää niitä
-; muuallakin; BOSS RUSH on numero 5, ja nuolten järjestys tulee taulukoista.
+; muuallakin; BOSS RUSH on numero 5 ja TRAINING GROUNDS 6. Nuolten järjestys tulee taulukoista.
 
 org GameOptionsMenu_1_LoadingOptionsMenu+$AA    ; $82ECBB: LDX #$07FE ennen kartan kopiointia
     JSR BR_MuokkaaValikko
@@ -20,23 +20,23 @@ org PreInstruction_MenuSelectionMissile_pointers+$04    ; osoittimen paikat
 org PreInstruction_MenuSelectionMissile_pointers+$16
     dw BR_ValikonOsoitin
 
-; Kielirivit ovat siirtyneet kaksi laattaa alas.
+; Kielirivit ovat siirtyneet alas: ENGLISH riville 14 ja JAPANESE riville 16.
 org Set_Language_Text_Option_Highlight+$05
-    LDX.W #$0308
+    LDX.W #$0388
 org Set_Language_Text_Option_Highlight+$11
-    LDX.W #$0348
+    LDX.W #$03C8
 org Set_Language_Text_Option_Highlight+$1D
-    LDX.W #$03C8
+    LDX.W #$0408
 org Set_Language_Text_Option_Highlight+$29
-    LDX.W #$0408
+    LDX.W #$0448
 org Set_Language_Text_Option_Highlight+$37
-    LDX.W #$0308
+    LDX.W #$0388
 org Set_Language_Text_Option_Highlight+$43
-    LDX.W #$0348
-org Set_Language_Text_Option_Highlight+$4F
     LDX.W #$03C8
-org Set_Language_Text_Option_Highlight+$5B
+org Set_Language_Text_Option_Highlight+$4F
     LDX.W #$0408
+org Set_Language_Text_Option_Highlight+$5B
+    LDX.W #$0448
 
 org !ROM_Valikko_82_Alku
 
@@ -81,16 +81,18 @@ BR_MuokkaaValikko:
     DEX
     DEX
     BPL -
+    JSR TG_ValikonTeksti
     JSR V2_ValikonTeksti
     LDX.W #$07FE                                ; korvattu käsky
     RTS
 
   .siirrot:     ; lähde, kohde; rivi 3 on tyhjä
     dw  6*$40, 5*$40,   7*$40, 6*$40,   3*$40, 7*$40    ; START GAME   6 -> 5
-    dw 18*$40,19*$40,  17*$40,18*$40,   3*$40,17*$40    ; CONTROLLER  17 -> 18
-    dw 13*$40,15*$40,  14*$40,16*$40                    ; JAPANESE    13 -> 15
-    dw 10*$40,12*$40,  11*$40,13*$40                    ; ENGLISH     10 -> 12
-    dw  3*$40,10*$40,   3*$40,11*$40,   3*$40,14*$40    ; SPECIAL pysyy rivillä 21
+    dw 22*$40,23*$40,  21*$40,22*$40,   3*$40,21*$40    ; SPECIAL     21 -> 22
+    dw 18*$40,20*$40,  17*$40,19*$40,   3*$40,18*$40    ; CONTROLLER  17 -> 19
+    dw 14*$40,17*$40,  13*$40,16*$40,   3*$40,13*$40    ; JAPANESE    13 -> 16
+    dw 11*$40,15*$40,  10*$40,14*$40                    ; ENGLISH     10 -> 14
+    dw  3*$40,10*$40                                    ; TRAINING GROUNDS tulee riville 11
     dw $FFFF
   .bossRush:    ; valikon fontin merkit ovat kahden laatan korkuisia
     dw $000B,$0000,$002B,$002B,$000F,$000D,$002D,$002B,$0021
@@ -120,9 +122,9 @@ BR_ValikonNuolet:
   .valmis:
     JMP GameOptionsMenu_3_OptionsMenu_checkB
   .seuraava:
-    db 5,2,3,4,0,1
+    db 5,2,3,4,0,6,1
   .edellinen:
-    db 4,5,1,2,3,0
+    db 4,6,1,2,3,0,5
 
 BR_ValikonToiminnot:
     dw GameOptionsMenu_StartGame
@@ -131,9 +133,10 @@ BR_ValikonToiminnot:
     dw Start_GameOptionsMenu_DissolveTransition
     dw Start_GameOptionsMenu_DissolveTransition
     dw BR_ValitseBossRush
+    dw TG_ValikostaListaan
 
 BR_ValikonOsoitin:
-    dw $0018,$0030, $0018,$0068, $0018,$0080, $0018,$0098, $0018,$00B0, $0018,$0048
+    dw $0018,$0030, $0018,$0078, $0018,$0088, $0018,$00A0, $0018,$00B8, $0018,$0048, $0018,$0060
 
 ; Kierroksen alustaa BR_AloitaPeli, kun valikko on häipynyt.
 BR_ValitseBossRush:
@@ -170,6 +173,7 @@ BR_LataaTauko:
     DEX
     DEX
     BPL -
+    JSL TG_TaukoPainikkeet
     JSR Update_PauseMenu_L_R_Start_VRAMTilemap
   .valmis:
     RTS
@@ -247,7 +251,8 @@ BR_NollaaKello:
 
 BR_PeliRuutu:
     LDA.L BR_Tila
-    BEQ .valmis
+    DEC
+    BNE .muu
     PHB
     PHK
     PLB
@@ -262,10 +267,16 @@ BR_PeliRuutu:
     PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
+  .muu:                                         ; 0 = tavallinen peli, 2 = harjoitushuone
+    BMI .valmis
+    JSL TG_HUD
+    BRA .valmis
 
 BR_TaukoRuutu:
     LDA.L BR_Tila
     BEQ .valmis
+    LDA.L TG_Tila
+    BNE .harjoitus
     PHB
     PHK
     PLB
@@ -277,6 +288,9 @@ BR_TaukoRuutu:
     PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
+  .harjoitus:
+    JSL TG_Tauko
+    BRA .valmis
 
 BR_LaskeAikaa:
     LDA.L BR_Valmis
@@ -346,11 +360,11 @@ BR_PiirraKello:
     STA.L HUDTilemap_Row1Minimap,X
     LDA.W BR_HUD_Numero,X
     STA.L HUDTilemap_Row2Minimap,X
-    LDA.W #!Laatta_Tyhja
-    STA.L HUDTilemap_Row3Minimap,X
     DEX
     DEX
     BPL .tyhjenna
+    LDA.W #!Laatta_Tyhja                        ; kello peittää muut viisi
+    STA.L HUDTilemap_Row3Minimap+10
     LDA.W #BR_HUD_Ylarivi>>16                   ; kartan yläreunan pisteviiva on kerroksen ylimmällä rivillä
     STA.B DP_Temp14
     LDX.W #BR_HUD_Ylarivi
