@@ -7,7 +7,7 @@ import luuranko as piirros
 from kierros import CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
 from rakenna import ALKUP_ROM
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
 HI_JUMP = 0x0100                        # esinebitti, ei kyvyn numero kuten kierros.HI_JUMP
 LATTIA = 0x9B                           # Samuksen korkeus lattialla
@@ -17,6 +17,7 @@ LENTAA, TAHTAA, AMPUU, SYOKSY_VARO, SYOKSYY, KUOLEE = range(18, 30, 2)
 OHJUS, SUPER, SADE = 0x8100, 0x8200, 0x8010
 ETEEN, SYLKEE = 6, 8
 TAHTAYS_LUKKO = 22
+KUOLO, MURINA, HUUTO, LUUT, OSUMA, LATAUS, LASER = 0x25, 0x2B, 0x74, 0x75, 0x54, 0x20, 0x67     # ääniefektien kirjasto 2
 TAHTAYSPISTE = 0x23E2                    # laatta ja ominaisuudet
 
 
@@ -105,6 +106,16 @@ def osu(peli, tyyppi, vahinko=100):
     return ennen - peli.lue("Enemy_health")
 
 
+def aanet_kunnes(peli, ehto, enintaan=900):
+    """Äänet siihen ruutuun asti, jolla ehto täyttyy."""
+    kuultu = set()
+    for _ in range(enintaan):
+        kuultu |= kuuntele(peli, 2, 1, lambda: elossa(peli, 1))
+        if ehto():
+            return kuultu
+    raise AssertionError("ehto ei täyttynyt: " + peli.tilanne())
+
+
 def tilaan(peli, uusi, lista, ajastin):
     peli.kirjoita("V2_CR_Tila", uusi)
     peli.kirjoita("V2_CR_Ajastin", ajastin)
@@ -162,6 +173,16 @@ class Alkutaistelu(unittest.TestCase):
         elossa(peli, 60)
         self.assertGreater(alussa - peli.lue("Enemy_XPosition"), 80)
         self.assertLess(peli.lue("V2_CR_Rynnakko"), 0x8000, "rynnäkkö loppuu")
+
+    def test_rynnakko_ja_raivo_alkavat_huudolla(self):
+        peli = self.peli
+        hereille(peli, ETEEN, "StepForward")
+        peli.kirjoita("V2_CR_Rynnakko", 1)
+        self.assertIn(HUUTO, aanet_kunnes(peli, lambda: peli.lue("V2_CR_Rynnakko") >= 0x8000, 10))
+        siirra(peli, 0x490, LATTIA, enintaan=200)
+        peli.kirjoita("V2_CR_Rynnakko", 2000)
+        peli.kirjoita("Enemy_XPosition", 0x550)
+        self.assertIn(HUUTO, aanet_kunnes(peli, lambda: peli.lue("V2_Vaihe") == 2, 10))
 
     def test_osuma_suuhun_pysayttaa_rynnakon(self):
         peli = self.peli
@@ -240,6 +261,20 @@ class Tulo(unittest.TestCase):
         elossa(peli, 5)
         self.assertEqual(peli.lue("BR_Pomo"), CROCOMIRE)
 
+    def test_musiikki_vaikenee_sulamiseen_ja_alkaa_kun_luuranko_tulee(self):
+        peli = alku(sulanut)
+        aanet_kunnes(peli, lambda: peli.lue("MusicTrackIndex") == 0, 60)
+        elossa(peli, 120)
+        self.assertEqual(peli.lue("MusicTrackIndex"), 0)
+        luuranko_esiin(peli)
+        aanet_kunnes(peli, lambda: peli.lue("MusicTrackIndex") == 5, 60)
+        elossa(peli, 25)
+        osu(peli, OHJUS, 9999)
+        aanet_kunnes(peli, lambda: tila(peli) == MAKAA, 400)
+        aanet_kunnes(peli, lambda: peli.lue("MusicTrackIndex") == 0, 60)
+        aanet_kunnes(peli, lambda: tila(peli) == LENTAA)
+        aanet_kunnes(peli, lambda: peli.lue("MusicTrackIndex") == 5, 60)
+
     def test_luukku_ja_oikea_reuna_ovat_kiinni(self):
         peli = alku(luuranko)
         huone = peli.lue("RoomPointer")
@@ -264,6 +299,55 @@ class Luuranko(unittest.TestCase):
     def setUp(self):
         self.peli = alku(luuranko)
         elossa(self.peli, 25)
+
+    def test_iskusta_ja_osumasta_kuuluu_aani(self):
+        peli = self.peli
+        siirra(peli, 0x2D0, LATTIA)
+        peli.kirjoita("Enemy_XPosition", 0x290)
+        tilaan(peli, SEISOO, "Seisoo", 1)
+        self.assertIn(MURINA, aanet_kunnes(peli, lambda: tila(peli) == VAROITTAA, 60))
+        self.assertIn(LUUT, aanet_kunnes(peli, lambda: tila(peli) == ISKEE, 60))
+        self.assertIn(OSUMA, kuuntele(peli, 2, 2, lambda: osu(peli, OHJUS)))
+
+    def test_ryntayksesta_kuuluu_aani(self):
+        peli = self.peli
+        siirra(peli, 0x3E0, LATTIA)
+        alussa = peli.tallenna()
+        for torjuttu in (False, True):
+            with self.subTest(torjuttu=torjuttu):
+                peli.lataa(alussa)
+                peli.kirjoita("Enemy_XPosition", 0x260)
+                tilaan(peli, SEISOO, "Seisoo", 1)
+                self.assertIn(HUUTO, aanet_kunnes(peli, lambda: tila(peli) == RYNT_VARO, 10))
+                aanet_kunnes(peli, lambda: tila(peli) == RYNTAA, 90)
+                if torjuttu:
+                    self.assertIn(HUUTO, kuuntele(peli, 2, 4, lambda: osu(peli, SUPER, 700)))
+                    self.assertEqual(tila(peli), PERUUTTAA)
+                else:
+                    self.assertLessEqual({MURINA, KUOLO}, aanet_kunnes(peli, lambda: tila(peli) != RYNTAA, 250))
+                    self.assertGreater(peli.lue("EarthquakeTimer"), 0)
+
+    def test_luuranko_lahestyy_samusta(self):
+        peli = self.peli
+        siirra(peli, 0x3A0, LATTIA)
+        peli.kirjoita("Enemy_XPosition", 0x270)
+        tilaan(peli, SEISOO, "Seisoo", 60)
+        elossa(peli, 50)
+        self.assertEqual(tila(peli), SEISOO)
+        self.assertGreater(peli.lue("Enemy_XPosition"), 0x274)
+
+    def test_ylaisku_ja_alaisku_arvotaan(self):
+        peli = self.peli
+        siirra(peli, 0x2D0, LATTIA)
+        peli.kirjoita("Enemy_XPosition", 0x290)
+        alussa, iskut = peli.tallenna(), set()
+        for siemen in range(1, 20):
+            peli.lataa(alussa)
+            peli.kirjoita("RandomNumberSeed", siemen * 0x1235 & 0xFFFF)
+            tilaan(peli, SEISOO, "Seisoo", 1)
+            aanet_kunnes(peli, lambda: tila(peli) == VAROITTAA, 60)
+            iskut.add(peli.lue("Enemy_instList") >= osoite(peli, "V2_CR_L_AlaVaro"))
+        self.assertEqual(iskut, {False, True})
 
     def test_heikko_ohjukselle_superille_ja_ladatulle_sateelle(self):
         for tyyppi, odotettu in ((OHJUS, 100), (SUPER, 100), (SADE, 100), (0x8000, 0)):
@@ -627,6 +711,7 @@ class Halkeamat(unittest.TestCase):
             peli.kirjoita("Enemy_health", raja)
             elossa(peli, 5)
             self.assertGreater(peli.lue("V2_CR_SiruAika"), 0, "luusta lentää siruja")
+            self.assertGreater(sum(spriteja(peli, 0x2FCC + n) for n in range(4)), 2, "sirut näkyvät")
             elossa(peli, 60)
             self.nayttaa(vaihe)
 
@@ -689,6 +774,71 @@ class Paa(unittest.TestCase):
         alussa = peli.ruutu
         peli.aja_kunnes(lambda: kestaa(peli) and tila(peli) == AMPUU, 200)
         self.assertGreaterEqual(peli.ruutu - alussa, 40, "ennakkomerkki")
+
+    def paan_spriteja(self):
+        """Spritet, jotka ovat pään paikalla."""
+        peli = self.peli
+        oam = peli.lue_tavut("OAMLow", 512)
+        x, y = peli.lue("Enemy_XPosition") - peli.lue("Layer1XPosition"), peli.lue("Enemy_YPosition") - peli.lue("Layer1YPosition")
+        return sum(abs(oam[n] + 4 - x) < 32 and abs(oam[n + 1] + 4 - y) < 32 and oam[n + 3] & 1 and oam[n + 2] >= 0x60
+                   for n in range(0, 512, 4))
+
+    def test_paa_nakyy_ja_pyorii_lentaessaan(self):
+        peli = self.peli
+        siirra(peli, 0x300, LATTIA)
+        asennot, paikat = set(), set()
+        for _ in range(60):
+            elossa(peli, 1)
+            asennot.add(peli.lue("V2_CR_Asento") & 3)
+            paikat.add((peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition")))
+            kuvassa = peli.lue("Enemy_XPosition") - peli.lue("Layer1XPosition")
+            if 0x20 <= kuvassa <= 0xE0:
+                self.assertGreater(self.paan_spriteja(), 8)
+        self.assertEqual(asennot, {0, 1, 2, 3})
+        self.assertGreater(len(paikat), 20)
+
+    def test_laukauksesta_kuuluu_lataus_ja_laser(self):
+        self.tahtaykseen()
+        self.assertLessEqual({LATAUS, LASER}, aanet_kunnes(self.peli, lambda: tila(self.peli) == AMPUU, 200))
+
+    def test_syoksy_huutaa_osuu_paikallaan_seisovaan_ja_tarahtaa(self):
+        peli = self.peli
+        siirra(peli, 0x300, LATTIA)
+        peli.kirjoita("V2_CR_Vuoro", 2)
+        self.assertIn(HUUTO, aanet_kunnes(peli, lambda: tila(peli) == SYOKSY_VARO))
+        aanet_kunnes(peli, lambda: tila(peli) == SYOKSYY, 100)
+        alussa = peli.tallenna()
+        self.assertIn(KUOLO, aanet_kunnes(peli, lambda: tila(peli) == LENTAA, 100))
+        peli.lataa(alussa)
+        self.assertGreater(vahinko(peli, 60), 0)
+
+    def test_paa_lentaa_samuksen_molemmille_puolille(self):
+        peli = self.peli
+        siirra(peli, 0x300, LATTIA)
+        elossa(peli, 30)
+        alussa, puolet = peli.tallenna(), set()
+        for siemen in range(1, 20):
+            peli.lataa(alussa)
+            peli.kirjoita("RandomNumberSeed", siemen * 0x1235 & 0xFFFF)
+            peli.kirjoita("V2_CR_Tila", AMPUU)
+            peli.kirjoita("V2_CR_Ajastin", 1)
+            peli.kirjoita("V2_CR_LaserPituus", 0)
+            peli.kirjoita("V2_CR_Toinen", 1)
+            aanet_kunnes(peli, lambda: tila(peli) == LENTAA, 10)
+            puolet.add(peli.lue("V2_CR_KohdeX") > peli.lue("SamusXPosition"))
+        self.assertEqual(puolet, {False, True})
+
+    def test_kuoleva_paa_rajahtelee(self):
+        peli = self.peli
+        siirra(peli, 0x300, LATTIA)
+        osu(peli, OHJUS, 9999)
+        self.assertEqual(tila(peli), KUOLEE)
+        rajahdyksia, kuultu = set(), set()
+        for _ in range(40):
+            kuultu |= kuuntele(peli, 2, 1, lambda: elossa(peli, 1))
+            rajahdyksia |= {ammus(peli, n, "XPositions") for n in ammukset(peli, "EnemyProjectile_MiscDust")}
+        self.assertIn(KUOLO, kuultu)
+        self.assertGreater(len(rajahdyksia), 2, "räjähdykset ovat eri kohdissa")
 
     def test_laser_osuu_paikallaan_seisovaan(self):
         self.tahtaykseen()

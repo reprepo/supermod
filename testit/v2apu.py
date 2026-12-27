@@ -31,6 +31,12 @@ def taustan_kirkkaus(peli):
     return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for i in range(0, 0xC0, 2) for siirto in (0, 5, 10))
 
 
+def spriteoliot(peli):
+    """Pölyn, räjähdysten ja muiden pelin omien spriteolioiden paikat."""
+    lue = lambda nimi, n: peli.lue(peli.osoite("SpriteObjects_" + nimi) + 2 * n)
+    return [(lue("XPositions", n), lue("YPositions", n)) for n in range(32) if lue("InstListPointers", n)]
+
+
 def etumerkilla(arvo):
     return arvo - 0x10000 if arvo & 0x8000 else arvo
 

@@ -5,13 +5,14 @@ import unittest
 from ajuri import rakenna
 from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
 from test_v2_golden_torizo import HarvinaisetTilanteet, Ruutuvertailu
-from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
 LATTIA = 0x1D0
 PALOJA = 36
 GRAPPLE = 4
 SAMUKSEN_PALETTI = 4
+KARJUNTA = 0x73                         # ääniefektien kirjasto 2
 TUMMA = 501                               # johdon tummien värien summa
 
 
@@ -880,6 +881,30 @@ class Voitto(Alku):
 
     def test_voittaa_pelkalla_charge_sateella(self):
         self.voita_sateella(0x1000)
+
+
+class Karjunta(RaivonApu):
+    def test_taistelu_ja_raivo_alkavat_karjunnalla(self):
+        self.peli = peli = pomohuoneeseen(DRAYGON, 1)
+        self.kunnes_funktio("Function_DraygonBody_FightIntro_Dance", 400)
+        peli.kirjoita("DraygonBody_functionTimer", 0x4CE)
+        self.assertIn(KARJUNTA, self.aanet(2, 10))
+        self.assertEqual(peli.lue("V2_Vaihe"), 1)
+        peli.kirjoita("Enemy_health", 2999)
+        self.assertIn(KARJUNTA, self.aanet(2, 5))
+        self.assertEqual(peli.lue("V2_Vaihe"), 2)
+
+    def test_pienet_rajahtavat_kun_draygon_kuolee(self):
+        peli = self.peli
+        self.raivoon()
+        for _ in range(60):
+            self.ruutu()
+        peli.kirjoita("Enemy_health", 0)
+        paikat = [(pienen(peli, n, "XPosition"), pienen(peli, n, "YPosition")) for n in pienet(peli)]
+        self.assertEqual(len(paikat), 4)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 3, 5)
+        for x, y in paikat:
+            self.assertTrue([a for a, b in spriteoliot(peli) if abs(etumerkilla(a) - etumerkilla(x)) < 12 and abs(b - y) < 12])
 
 
 if __name__ == "__main__":

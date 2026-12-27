@@ -3,7 +3,7 @@ import unittest
 
 from ajuri import rakenna, symbolit
 from kierros import KRAID, ammu_kunnes, aseta_funktio, aseta_kyvyt, odota_funktiota, poistu, siirra
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
 
 KIVI = "V2_Ammus_KraidinKivi"
 VASEN, OIKEA = 7, 14                                             # tasanteiden vasemmat sarakkeet rivillä 18
@@ -176,6 +176,12 @@ class Taistelu(unittest.TestCase):
             if tasanne(peli) == EHJA:
                 break
         self.assertIn(aika, range(455, 500), "palaa kahdeksassa sekunnissa")
+
+    def test_hajoava_tasanne_polyaa_samuksen_jaloista(self):
+        peli = self.peli
+        self.seiso(0x88)
+        self.kunnes(lambda: tasanne(peli) != EHJA, 100)
+        self.assertTrue([x for x, y in spriteoliot(peli) if abs(x - peli.lue("SamusXPosition")) < 16 and 0x110 < y < 0x140])
 
     def test_tarisevan_tasanteen_kuva_on_sama_mutta_alempana(self):
         kuva = self.peli.vram()
