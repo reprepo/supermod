@@ -429,6 +429,14 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Testit:** sama mallisuoritus ajetaan testissä. Näin jokainen taso todistetaan läpäistäväksi.
 - **Wall jumpin palkki:** peli hyväksyy hypyn, kun Samus on ensin pyörinyt seinän vieressä poispäin ohjaten ja seinään on alle 8 pikseliä
   (`WallJump_Check`). Palkki lasketaan tästä ikkunasta.
+- **Mockball** (mitattu pelissä): alas kahdesti ilmassa hyppynappi pohjassa painallusten välissä, ja sitten eteen. Ikkuna on 9 ruutua ennen
+  laskeutumista: pallon on kosketettava lattiaa, kun muuttuminen on kesken. Mockball kulkee 5,25 pikseliä ruudussa ja tavallinen
+  pallo 3,25, joten raon mureneva lattia erottaa ne.
+- **Bomb jump** (mitattu pelissä): toinen pommi ensimmäisen räjähtäessä (ikkuna 6 ruutua) ja sitten yksi jokaisen nousun huipun jälkeen
+  (noin 25 ruutua). Palkin ikkuna lasketaan jokaiselle pommille erikseen.
+- **Shinespark:** lataus vaatii 30 laatan juoksun ja kestää 180 ruutua. Lento vie yhden energian ruudussa ja loppuu, kun energiaa on 29,
+  joten kahden lennon huone antaa energiaa 199. Ajoitusta ei ole, joten palkin sijaan kerrotaan, mikä meni vikaan.
+- **Lähtöviiva** toimii vain 8 laatan päässä alun korkeudesta, koska sama sarake voi olla kuilun yläpäässä.
 - **Crystal Flash ja charge-hyökkäykset** eivät ole ajoituksesta kiinni. Palkin sijaan kerrotaan, mikä ehto puuttui. Crystal Flash: tasan L, R,
   alas ja ampumisnappi pohjassa sillä ruudulla, jolla räjähdys loppuu, energiaa enintään 50, varatankit tyhjät, 10 ohjusta, 10
   superohjusta ja 11 power bombia ennen laskemista. Samuksen on oltava täsmälleen räjähdyksen kohdalla. Charge-hyökkäys: power bombit
@@ -447,6 +455,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **RAM:** Training Grounds ja boss rush eivät ole koskaan yhtä aikaa päällä, joten pomojen muistia voi käyttää uudestaan.
 
 ### Vaiheet
+
+Koodi, huoneet ja mallisuoritukset ovat valmiina vaiheista 1, 2 ja 4 haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|

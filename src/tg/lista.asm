@@ -2,7 +2,7 @@
 ; Listan avaaminen, häivytys ja sulkeminen ovat devmoden listan kanssa yhteisiä (devmode.asm): TG_Valikossa kertoo, kumpi on auki.
 
 !TG_Tekniikoita = 12
-!TG_Kytkimia   = 2              ; hidastus ja napit
+!TG_Kytkimia   = 3              ; hidastus, napit ja omat varusteet. Samassa järjestyksessä kuin TG_Hidastus ja sitä seuraavat muuttujat
 !TG_RiviEka    = 5              ; tekniikat rivistä 5 alaspäin
 !TG_RiviSelite = 18
 !TG_RiviKytkin = 20
@@ -11,8 +11,12 @@
 !TG_ReunaX     = 31             ; oikealle tasatut tekstit päättyvät ennen tätä
 !TG_VTyhja     = $000F
 !TG_VPois      = $0400          ; paletti 1
+!TG_VKulta     = $1400          ; paletti 5: otsikko, kun kaikki on suoritettu
 !TG_Suoritettu = $0098          ; täysi energiatankki
 !TG_Tekematta  = $0C99          ; tyhjä tankki, paletti 3
+; Omat varusteet aluksi
+!TG_KaikkiEsineet = $F32F
+!TG_KaikkiSateet  = $100B       ; ei Spazeria: se ei toimi Plasman kanssa
 
 org !ROM_TG_82_Alku
 
@@ -51,6 +55,11 @@ TG_Kehys:
     dw Instruction_GameOptionsMenu_GotoY, .kuvat
 
 TG_OsoitinPaikka:                               ; X = objekti. Rivin vasemmalla puolella
+    LDA.L TG_Sivu
+    BEQ +
+    JSL TG_VarusteenPaikka
+    RTS
++
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCC +
@@ -79,6 +88,10 @@ TG_AlustaLista:
     STA.L TG_Taso
     INC
     STA.L TG_NaytaNapit
+    LDA.W #!TG_KaikkiEsineet
+    STA.L TG_OmatEsineet
+    LDA.W #!TG_KaikkiSateet
+    STA.L TG_OmatSateet
     JSL TG_LueEnnatykset
     RTL
 
@@ -100,24 +113,47 @@ TG_ValittuHuone:
 !TG_Kartta = GameOptionsMenuTilemap
 function TG_ListanPaikka(rivi, sarake) = (rivi*$40)+(sarake*2)  ; siirto kartassa
 
-TG_PiirraLista:
-    PHB
-    PHK
-    PLB
-    LDX.W #(21*$40)-2                           ; rivit 4-24 tyhjiksi
+; Rivit 4-24 tyhjiksi ja otsikko. DB = $B8.
+TG_PiirraOtsikko:
+    LDX.W #(21*$40)-2
     LDA.W #!TG_VTyhja
 -   STA.L !TG_Kartta+(4*$40),X
     DEX
     DEX
     BPL -
+    LDA.W #$43BF                                ; kulta: kirkas ja tumma
+    STA.L Palettes+(5*$20)+(13*2)
+    LDA.W #$125B
+    STA.L Palettes+(5*$20)+(14*2)
+    STZ.B DP_Temp16
+    LDX.W #(!TG_Huoneita*2)-2
+-   LDA.L TG_Tasot,X
+    BEQ +
+    LDA.L TG_Ennatykset,X
+    BEQ .kesken
++   DEX
+    DEX
+    BPL -
+    LDA.W #!TG_VKulta
+    STA.B DP_Temp16
+  .kesken:
     LDX.W #(!TG_OtsikonPituus*2)-2
 -   LDA.L TG_ValikonTeksti_yla,X
+    ORA.B DP_Temp16
     STA.L !TG_Kartta+(1*$40)+(8*2),X
     LDA.L TG_ValikonTeksti_ala,X
+    ORA.B DP_Temp16
     STA.L !TG_Kartta+(2*$40)+(8*2),X
     DEX
     DEX
     BPL -
+    RTS
+
+TG_PiirraLista:
+    PHB
+    PHK
+    PLB
+    JSR TG_PiirraOtsikko
     LDX.W #(!TG_Tasoja-1)*4                     ; tasojen numerot: 5 on laatta $65
     LDA.W #$0060+!TG_Tasoja
 -   STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
@@ -150,9 +186,13 @@ TG_PiirraLista:
     INY
     CPY.W #!TG_Tekniikoita
     BNE .tekniikka
+    STZ.B DP_Temp16
+    LDA.W #TG_Kytkinnimet_varusteet
+    STA.B DP_Temp12
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+2,!TG_NimiX)
+    JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_hidastus
     STA.B DP_Temp12
-    STZ.B DP_Temp16
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_napit
@@ -261,6 +301,8 @@ TG_PiirraValinta:
     LDA.L TG_NaytaNapit
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,22)
     JSR .arvo
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+2,22)
+    JSR TG_PiirraVarustekytkin
     LDX.W #$003E
     LDA.W #!TG_VTyhja
 -   STA.L !TG_Kartta+(!TG_RiviSelite*$40),X
@@ -272,7 +314,10 @@ TG_PiirraValinta:
     CMP.W #!TG_Tekniikoita
     BCC .taso
     SBC.W #!TG_Tekniikoita
-    ASL
+    CMP.W #!TG_Kytkimia-1
+    BNE +
+    ADC.L TG_OmatVarusteet                      ; oletus tai omat. C = 1
++   ASL
     TAX
     LDA.W TG_Selitteet,X
     BRA .selite
@@ -397,6 +442,10 @@ TG_Lista:
     PHB
     PHK
     PLB
+    LDA.L TG_Sivu
+    BEQ +
+    JMP TG_Varusteet
++
     LDA.B DP_Controller1New
     BIT.W #$8000
     BEQ +
@@ -472,7 +521,13 @@ TG_Lista:
     SBC.W #!TG_Tekniikoita
     ASL
     TAX
-    LDA.L TG_Hidastus,X
+    CPX.W #(!TG_Kytkimia-1)*2
+    BNE +
+    LDA.B DP_Controller1New
+    BIT.W #$1080
+    BEQ +
+    JMP TG_AvaaVarusteet
++   LDA.L TG_Hidastus,X
     EOR.W #$0001
     STA.L TG_Hidastus,X
     BRA .siirtyi
@@ -511,12 +566,15 @@ TG_Nimet:                                       ; samassa järjestyksessä kuin 
 TG_Kytkinnimet:
   .hidastus: db "SLOW MOTION",0
   .napit:    db "SHOW BUTTONS",0
+  .varusteet: db "EQUIPMENT",0
   .paalla:   db "ON ",0
   .pois:     db "OFF",0
 TG_Selitteet:                                   ; samassa järjestyksessä kuin kytkimet
-    dw .hidastus, .napit
+    dw .hidastus, .napit, 0, .vakio, .omat
   .hidastus: db "HALF SPEED. NO RECORDS.",0
   .napit:    db "SHOWS WHAT YOU PRESS.",0
+  .vakio:    db "DEFAULT ITEMS FOR EACH ROOM.",0
+  .omat:     db "CUSTOM ITEMS. NO RECORDS.",0
   .tyhja:    db "NO RECORD YET",0
   .putki:    db "BEST     IN A ROW",0
 TG_Tasonimet:
@@ -529,7 +587,7 @@ TG_Tasonimet:
 
 ; ASCII $20-$5F valikon pienenä fonttina
 TG_ValikkoMerkit:
-    db $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F, $8A,$8B,$0F,$0F,$0F,$89,$88,$0F
+    db $0F,$84,$0F,$0F,$0F,$0F,$0F,$89, $8A,$8B,$0F,$86,$0F,$87,$88,$0F
     db $60,$61,$62,$63,$64,$65,$66,$67, $68,$69,$8C,$0F,$0F,$0F,$0F,$0F
     db $0F,$6A,$6B,$6C,$6D,$6E,$6F,$70, $71,$72,$73,$74,$75,$76,$77,$78
     db $79,$7A,$7B,$7C,$7D,$7E,$7F,$80, $81,$82,$83,$0F,$0F,$0F,$0F,$0F

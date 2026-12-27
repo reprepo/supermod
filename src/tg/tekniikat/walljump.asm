@@ -15,9 +15,11 @@ WJ_EdLiike    = !TG_TekniikanMuisti+4    ; MovementType edellisellä ruudulla
 
 TG_walljump:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, WJ_Ruutu, 0)
-    dw .o1, .o2, 0, 0, 0
+    dw .o1, .o2, .o2, .o4, .o5
   .o1: db "SPIN JUMP INTO THE WALL",!N_Rivi,"HOLD AWAY FROM THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
   .o2: db "KICK FROM WALL TO WALL",!N_Rivi,"HOLD AWAY FROM THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
+  .o4: db "MIND THE SPIKES",!N_Rivi,"HOLD AWAY FROM THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
+  .o5: db "MOCKBALL IN. WALL JUMP UP",!N_Rivi,"THEN RUN AND SHINESPARK",!N_Rivi,"UP TO THE LEDGE",0
 WJ_Poispain: db "HOLD AWAY FROM THE WALL",0
 
 WJ_Ruutu:

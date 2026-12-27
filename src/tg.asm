@@ -6,6 +6,7 @@ incsrc "tg/malli.asm"         ; napit, hidastus ja mallisuoritus
 incsrc "tg/naytto.asm"        ; HUDin napit, tekstit, kello ja ajoituspalkki
 incsrc "tg/ennatykset.asm"    ; tallennus
 incsrc "tg/lista.asm"         ; valikon rivi ja lista
+incsrc "tg/varusteet.asm"     ; omien varusteiden sivu
 incsrc "tg/tyyli.asm"         ; koulun värit ja laatat
 incsrc "tg/plmt.asm"          ; ovi ja este, joita tekniikat ohjaavat
 TG_KoodiLoppu:
