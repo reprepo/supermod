@@ -301,7 +301,9 @@ TGP_Esi_Paluu:
     CMP.W PLM_Vars,X
     BEQ .paluu
     STA.W PLM_Vars,X
+    JSR .vapauta
     LDY.W PLM_RoomArgs,X
+    LDA.W PLM_Vars,X
     LSR
     BCS +
     LDA.W $0000,Y                               ; toinen lista: määrä, laatat ja nolla ohi
@@ -317,6 +319,31 @@ TGP_Esi_Paluu:
     JSL Calculate_PLM_Block_Coordinates
     JSR DrawPLM_HardCoded
   .paluu:
+    RTS
+
+; Murenevat lohkot, jotka särkyivät juuri ennen maalia, palautuisivat hetken päästä paluureitin päälle. Siksi näiden laattojen
+; muut PLM:t poistetaan. X säilyy.
+  .vapauta:
+    LDY.W PLM_RoomArgs,X
+    LDA.W $0000,Y                               ; laattoja
+    ASL
+    ADC.W PLM_BlockIndices,X
+    STA.B DP_Temp12
+    LDY.W #$004E
+-   LDA.W PLM_IDs,Y
+    BEQ +
+    CMP.W #PLMEntries_nothing                   ; toinen paluureitti
+    BEQ +
+    LDA.W PLM_BlockIndices,Y
+    CMP.W PLM_BlockIndices,X
+    BCC +
+    CMP.B DP_Temp12
+    BCS +
+    LDA.W #$0000
+    STA.W PLM_IDs,Y
++   DEY
+    DEY
+    BPL -
     RTS
 
 ; === Pelin portti: yläosa kiinteäksi =========================================
