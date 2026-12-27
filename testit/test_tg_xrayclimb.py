@@ -60,6 +60,29 @@ class XrayClimb(unittest.TestCase):
                 self.askel()
                 self.assertEqual(self.n.y, LATTIALLA - ASKEL)
 
+    def test_seinasta_paasee_myos_kyykysta(self):
+        for askelia in (0, 1, 2, 3, 7):
+            for esineet in (None, 0):                       # huoneen omat, ilman mitään
+                with self.subTest(askelia=askelia, esineet=esineet):
+                    self.setUp()
+                    for kerta in range(askelia):
+                        self.askel(kerta)
+                    if esineet is not None:
+                        self.n.peli.kirjoita("EquippedItems", esineet)
+                    self.n.aja(3, "alas")
+                    self.n.aja(10)
+                    self.assertEqual(self.n.liike, 5)
+                    self.n.aja(130, "vasen")
+                    self.assertEqual((self.n.y, self.n.lue("TGP_Kiinni")), (LATTIALLA, 0))
+                    self.assertLess(self.n.x, OVI - 16)
+
+    def test_lyhyt_kaannos_kyykyssa_ei_siirra_ulos(self):
+        self.n.aja(3, "alas")
+        self.n.aja(10)
+        self.n.aja(8, "vasen")
+        self.n.aja(20)
+        self.assertEqual((self.n.lue("TGP_Kiinni"), self.n.liike), (1, 5))
+
 
 if __name__ == "__main__":
     unittest.main()
