@@ -1669,6 +1669,7 @@ V2_DR_PienenAmmus:
 warnpc !ROM_V2_DR_86_Loppu+1
 
 org !ROM_V2_DR_8D_Alku
-V2_DR_AmmuksenKuva:
+V2_DR_AmmuksenKuva:                     ; pelin oma muoto, ei DR_Palan: 2x2 laattaa, keskikohta ammuksen paikassa
     dw $0001
+    dw $81F8 : db $F8 : dw $20DE
 warnpc !ROM_V2_DR_8D_Loppu+1

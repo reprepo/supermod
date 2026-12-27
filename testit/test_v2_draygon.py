@@ -506,6 +506,22 @@ class Raivo(Taistelu):
         self.assertEqual(syoksyt, {0, 1})
         self.assertGreaterEqual(laukaukset, 3)
 
+    def test_pienen_ammus_nakyy(self):
+        peli = self.peli
+        self.raivoon()
+        kuvassa = 0
+        for _ in range(1500):
+            self.ruutu()
+            oam = peli.lue_tavut("OAMLow", 512)
+            kuvat = [(oam[n], oam[n + 1]) for n in range(0, 512, 4) if oam[n + 1] < 0xE0 and oam[n + 2] == 0xDE]
+            for n in ammukset(peli, "V2_DR_PienenAmmus"):
+                x = ammus(peli, n, "XPositions") - peli.lue("Layer1XPosition") - 8
+                y = ammus(peli, n, "YPositions") - peli.lue("Layer1YPosition") - 8
+                if 0 <= x < 240 and 32 <= y < 208:
+                    kuvassa += 1
+                    self.assertTrue(any(abs(x - a) <= 8 and abs(y - b) <= 8 for a, b in kuvat), (x, y, kuvat))
+        self.assertGreater(kuvassa, 30)
+
     def test_pienet_voi_tuhota_eika_uusia_tule(self):
         peli = self.peli
         self.raivoon()
