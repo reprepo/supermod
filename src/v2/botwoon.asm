@@ -488,10 +488,28 @@ V2_BO_Ui:
     INY
 +   STA.W Enemy_YPosition
     PHY
-    JSR.W Function_Botwoon_Head_MovingAround
+    LDA.W #$0002
+    STA.W Enemy_layer
+    LDA.W Enemy_properties
+    AND.W #$FBFF
+    STA.W Enemy_properties
+    JSR V2_BO_KuvanSuunta
+    LDA.W InstListPointers_Botwoon,Y
+    JSR V2_BO_PaanKuva
     JSR V2_BO_Vartalo
     PLA
     CMP.W #$0001
+    RTS
+
+; Palauttaa Y = paikka pään kuvien taulukossa. Pelin oma valinta jättää kuvan ennalleen, kun pomo ui tasan vasemmalle:
+; pää katsoisi yläreunassa taaksepäin.
+V2_BO_KuvanSuunta:
+    LDA.L V2_BO_Kulma
+    CLC
+    ADC.W #$0010
+    AND.W #$00E0
+    LSR #4
+    TAY
     RTS
 
 ; --- Rengas ----------------------------------------------------------------------
@@ -606,12 +624,7 @@ V2_BO_T_Rengas:
 
     LDA.W #$0002                        ; pään kuva
     STA.W Enemy_layer
-    LDA.L V2_BO_Kulma
-    CLC
-    ADC.W #$0010
-    AND.W #$00E0
-    LSR #4
-    TAY
+    JSR V2_BO_KuvanSuunta
     LDA.W Enemy_YPosition
     CMP.W #!BO_Lattia
     BCC .nakyy
