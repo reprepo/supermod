@@ -276,6 +276,28 @@ class Sade(Taistelu):
                     self.assertLess(osuma, 75, "säde osui")
                 self.assertTrue(perilla())
 
+    def test_varoitus_alkaa_suusta_ja_sade_syttyy_pisteiden_kohdalle(self):
+        def paikat():
+            return [(ammus(self.peli, n, "XPositions"), ammus(self.peli, n, "YPositions"))
+                    for n in ammukset(self.peli, "V2_MB_Ammus_Sade")]
+        alku = self.peli.tallenna()
+        for x in (0x70, 0xC0):
+            with self.subTest(x=x):
+                self.peli.lataa(alku)
+                self.sade(x)
+                suu = self.peli.lue("V2_MB_SadeAlkuX"), self.peli.lue("V2_MB_SadeAlkuY")
+                self.kunnes(lambda: len(paikat()) == 9, 15)
+                pisteet = paikat()
+                self.assertIn(suu, pisteet)
+                self.kunnes(lambda: self.peli.lue("V2_MB_SadePaalla") == 2, 60)
+                self.ruutu()
+                sade = paikat()
+                self.assertEqual(len(sade), 8, "suun piste ei muutu säteeksi")
+                pisteet.remove(suu)
+                for piste, pala in zip(sorted(pisteet), sorted(sade)):
+                    self.assertLess(abs(piste[0] - pala[0]), 6)
+                    self.assertEqual(piste[1], pala[1])
+
     def test_raivossa_sade_palaa_toiselta_puolelta(self):
         self.raivoon()
         self.hyokkaykseen("Sade")
