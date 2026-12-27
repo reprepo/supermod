@@ -696,11 +696,16 @@ class HarvinainenRuutu(HarvinaisetTilanteet, Ruutuvertailu):
             for n in [n for n in range(18) if n != malli][:lisaa]:
                 for kentta in kentat:
                     peli.kirjoita(peli.osoite("EnemyProjectile_" + kentta) + 2 * n, ammus(peli, malli, kentta))
+                # neljän spriten kuva, joka ei vaihdu kesken: taulukko täyttyy, olipa malli mikä tahansa
+                peli.kirjoita(peli.osoite("EnemyProjectile_SpritemapPointers") + 2 * n,
+                              osoite(peli, "EnemyProjSpritemaps_CrocomiresProjectile_0"))
+                peli.kirjoita(peli.osoite("EnemyProjectile_InstructionTimers") + 2 * n, 0x60)
                 peli.kirjoita(peli.osoite("EnemyProjectile_Properties") + 2 * n, ammus(peli, malli, "Properties") & ~0x1000)  # taka-ala
                 peli.kirjoita(peli.osoite("EnemyProjectile_XPositions") + 2 * n, peli.lue("Layer1XPosition") + 40 + 10 * n)
                 peli.kirjoita(peli.osoite("EnemyProjectile_YPositions") + 2 * n, peli.lue("Layer1YPosition") + 100)
             peli.aja(2)
             maarat.append(len(self.spritet(peli)))
+        self.assertGreater(max(maarat), 110, f"taulukko täyttyi: {maarat}")
         self.assertGreater(min(maarat), 60, maarat)
 
 

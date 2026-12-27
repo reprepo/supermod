@@ -4,8 +4,9 @@ import unittest
 
 from ajuri import rakenna, symbolit
 from kierros import kaada, poistu, siirra
+from huoneet_kuva import tiedostokohta
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
-from v2apu import osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
+from v2apu import kuuntele, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
 BOTWOON = 5
 KUNTO, TAVALLINEN_KUNTO, RAIVORAJA = 3700, 3000, 1600
@@ -15,6 +16,8 @@ KESKELLA, SADE = (0x80, 0x7C), 0x30     # rengas
 LATTIAN_ALLA = 0xCC
 KUPLAT = 0x3C41, 0x3C42                 # kupla sykkii
 GRAVITY = 0x20
+KUPLIEN_AANI, POMON_AANI = 0x0F, 0x7C    # ääniefektien kirjasto 2
+JASENIA = 13
 PIMEA = 150                              # hiekkaputousten neljä väriä vaihtuvat aina, mutta tässä huoneessa niitä ei näy
 
 
@@ -68,6 +71,23 @@ def pallot(peli):
     return [(peli.lue(x + n) >> 8, peli.lue(y + n) >> 8) for n in range(0, 32, 2) if peli.lue(y + n)]
 
 
+def jasenet(peli):
+    """Vartalon jäsenten paikat ja kuvien suunnat (0 = ylös, 2 = oikealle) hännästä alkaen."""
+    kohdat = [peli.lue(peli.osoite("Botwoon_projectileIndices") + 2 * n) for n in range(JASENIA)]
+    lue = lambda nimi, kohta: peli.lue(peli.osoite(nimi) + kohta)
+    return [(lue("EnemyProjectile_XPositions", k), lue("EnemyProjectile_YPositions", k),
+             lue("CinematicSpriteObject_YSubPosition", k + 2) // 2 & 7) for k in kohdat]
+
+
+def suunta(mista, mihin):
+    """Kahdeksasosina: 0 = ylös, 2 = oikealle."""
+    return round(math.atan2(mihin[0] - mista[0], mista[1] - mihin[1]) / (math.pi / 4)) % 8
+
+
+def ero(a, b):
+    return min((a - b) % 8, (b - a) % 8)
+
+
 def spriteja_laatoilla(peli, laatat):
     return sum(spriteja(peli, laatta) for laatta in laatat)
 
@@ -117,6 +137,14 @@ class Reiat(unittest.TestCase):
             elossa(peli, 2)
             self.assertGreater(taustan_kirkkaus(peli), 2 * PIMEA)
 
+    def test_pomon_vari_kertoo_kunnon(self):
+        peli = taistelussa()
+        varit = lambda: peli.lue_tavut(peli.osoite("Palettes") + 0x1E0, 0x20)
+        ehja = varit()
+        peli.kirjoita("Enemy_health", RAIVORAJA + 100)
+        elossa(peli, 30)
+        self.assertNotEqual(varit(), ehja)
+
     def test_ennen_raivoa_ei_ole_uusia_hyokkayksia(self):
         peli = taistelussa()
         x = peli.lue("SamusXPosition")
@@ -157,6 +185,64 @@ class Raivo(unittest.TestCase):
             self.assertNotEqual(peli.lue("Botwoon_function"), osoite(peli, "Function_Botwoon_Spitting"))
         self.assertEqual(nahdyt, {KIERTAA, LAHESTYY, RENGAS})
         self.assertEqual(paikat, {True, False}, "paikka vaihtelee")
+
+    def test_uinti_jatkuu_samaan_suuntaan_kun_raivo_alkaa(self):
+        peli = pomohuoneeseen(BOTWOON, 1)
+        odota(peli, lambda: peli.lue("V2_Vaihe") == 1)
+        peli.kirjoita("Enemy_health", RAIVORAJA - 1)
+        paikat = []
+        while tila(peli) != KIERTAA:
+            self.assertLess(len(paikat), 1500)
+            paikat.append(paikka(peli))
+            elossa(peli, 1)
+        alku = paikka(peli)
+        elossa(peli, 4)
+        self.assertLessEqual(ero(suunta(paikat[-4], alku), suunta(alku, paikka(peli))), 1)
+
+    def test_pomo_ui_yhtenaisena_ja_kuvat_osoittavat_menosuuntaan(self):
+        peli = raivossa()
+        rom, kuvat = rakenna.ROM.read_bytes(), {}               # pään kuvan käskylista: suunta
+        for nimi in ("InstListPointers_Botwoon", "InstListPointers_Botwoon_spit"):
+            kohta = tiedostokohta(peli.osoite(nimi))
+            kuvat |= {int.from_bytes(rom[kohta + 2 * n:][:2], "little"): n for n in range(8)}
+        paikat, vaarin, paa_vaarin = [paikka(peli)], 0, 0
+        elossa(peli, 40)                                        # vartalo tulee vielä ulos reiästä
+        for _ in range(1500):
+            elossa(peli, 1)
+            paikat.append(paikka(peli))
+            if len(paikat) < 40:
+                continue
+            self.assertLess(math.dist(*paikat[-2:]), 6, "pää ei hyppää")
+            self.assertGreater(sum(math.dist(a, b) for a, b in zip(paikat[-31:], paikat[-30:])), 30, "pomo ei pysähdy")
+            osat = jasenet(peli)
+            for (x, y, kuva), seuraava in zip(osat, osat[1:] + [paikat[-1]]):
+                self.assertLess(math.dist((x, y), seuraava[:2]), 15, "vartalo ei katkea")
+                if y < LATTIAN_ALLA and (x, y) != seuraava[:2]:
+                    vaarin += ero(kuva, suunta((x, y), seuraava)) > 2
+            if paikat[-1][1] < LATTIAN_ALLA:
+                kuva = kuvat[max(lista for lista in kuvat if lista <= peli.lue("Enemy_instList"))]
+                paa_vaarin += ero(kuva, suunta(paikat[-5], paikat[-1])) > 2
+        self.assertEqual(vaarin, 0, "jäsenen kuva osoittaa väärään suuntaan")
+        self.assertEqual(paa_vaarin, 0, "pään kuva osoittaa väärään suuntaan")
+
+    def test_uusista_hyokkayksista_kuuluu_aani(self):
+        peli = raivossa()
+        ruutu = lambda: elossa(peli, 1)
+        for ehto, aani in ((lambda: tila(peli) == LAHESTYY, KUPLIEN_AANI), (lambda: tila(peli) == RENGAS, POMON_AANI),
+                           (lambda: len(pallot(peli)) == 8, POMON_AANI)):
+            for _ in range(1000):
+                kuultu = kuuntele(peli, 2, 1, ruutu)
+                if ehto():
+                    break
+            self.assertIn(aani, kuultu)
+
+    def test_pallojen_suunnat_vaihtuvat(self):
+        peli = raivossa()
+        kulmat = set()
+        for _ in range(1500):
+            elossa(peli, 1)
+            kulmat |= {peli.lue(peli.osoite("V2_BO_RyhmanKulma") + n) for n in (0, 2)}
+        self.assertGreater(len(kulmat), 4)
 
     def test_kuplat_nayttavat_renkaan_ennen_kuin_pomo_lahtee_sinne(self):
         peli = raivossa()
