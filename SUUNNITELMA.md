@@ -384,6 +384,10 @@ Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alka
 - **Lähtöviiva:** sen ylittäminen aloittaa uuden yrityksen: kello nollautuu, energia ja ammukset palautuvat huoneen alkuarvoihin ja
   portit ja lohkot palaavat paikoilleen.
 - **Maali:** tulos ja mahdollinen ennätys näkyvät ruudulla, ja ovi vie seuraavalle tasolle. Listaan pääsee tauolta Selectillä.
+- **Listalta pois:** B vie aina OPTION MODE -ruutuun, myös harjoituksen jälkeen, joten harjoittelusta pääsee suoraan boss rushiin
+  (käyttäjän päätös 27.12.2026). Peli käynnistyy silloin pimeässä uudestaan ja valitsee saman tallennuspaikan (`src/tg/paluu.asm`).
+  Testi `test_tg_paluu` vertaa työmuistia, tallennusta, musiikkia ja kuvaa samaan aloitukseen ilman harjoitusta. Devmoden lista
+  käynnistää pelin yhä alusta.
 - **Tunnelma:** rauhallinen Chozojen koulu, sama tyyli kaikissa huoneissa ja hiljainen musiikki. Seinät ja lattiat erottuvat selvästi.
 - Pelin tekstit ovat englanniksi kuten muuallakin modissa.
 
@@ -460,7 +464,7 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Vaiheet
 
-Koodi, huoneet ja mallisuoritukset ovat valmiina vaiheista 1, 2 ja 4 haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
+Koodi, 60 huonetta ja mallisuoritukset ovat valmiina kaikista vaiheista haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|

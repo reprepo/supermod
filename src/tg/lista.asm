@@ -72,6 +72,7 @@ TG_OsoitinPaikka:                               ; X = objekti. Rivin vasemmalla 
     LDA.W #$0010
     STA.W GameOptionsMenuObject_XPositions,X
     RTS
+TG_82Loppu:
 warnpc !ROM_TG_82_Loppu+1
 
 org TG_EnnatystenLoppu
