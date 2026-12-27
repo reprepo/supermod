@@ -161,11 +161,13 @@ V2_DR_Ruutu:
     LDA.W NMI_FrameCounter
     STA.L V2_DR_Laskuri
     STX.B DP_Temp12
+    CPX.W #$0000                        ; alustuksen jälkeen aina, olipa ruutulaskuri mikä tahansa
+    BEQ ++
     SEC
     SBC.B DP_Temp12
     CMP.W #$0010
     BCC +
-    JSR V2_DR_JohdonLaatat              ; huoneeseen tultiin tai tauko päättyi: tauko lataa huoneen omat laatat takaisin
+++  JSR V2_DR_JohdonLaatat              ; huoneeseen tultiin tai tauko päättyi: tauko lataa huoneen omat laatat takaisin
 +
     LDA.L V2_Vaihe
     CMP.W #$0003
@@ -240,12 +242,22 @@ V2_DR_Pistorasia:
     LDA.L V2_DR_Sahko
     INC
     STA.L V2_DR_Sahko
+    CMP.W #!V2_DR_SahkonKesto
+    BCS .paastaa
     SEC
     RTL
+  .paastaa:                             ; ote irtoaa kuten Draygonin kuollessa: ensin Grapple, sitten Samus. Draygon lentää ylös
+    LDA.W #GrappleBeamFunction_Dropped
+    STA.W GrappleBeam_Function
+    LDA.W #Function_DraygonBody_GrabbedSamus_FlailTail_FlyStraightUp
+    STA.W DraygonBody_function
+    BRA .ei
   .irti:                                ; Samus rimpuili irti, vaikka Grapple on vielä kiinni: peli unohtaisi sen
     LDA.W #Function_DraygonBody_GrabbedSamus_FlyStraightUp
     STA.W DraygonBody_function
     STZ.W GrappleConnectedFlags
+    LDA.W #GrappleBeamFunction_Dropped  ; isku ei jatku
+    STA.W GrappleBeam_Function
   .ei:
     LDA.W #$0000
     STA.L V2_DR_Sahko
@@ -414,6 +426,7 @@ V2_DR_Johto:
 !DR_KameraY = DP_Temp26
 !DR_Raja = DP_Temp28
 !DR_Pakko = DP_Temp2A
+!DR_Tilaa = $01FD-(!DR_Paloja*4)        ; OAMissa on tilaa koko johdolle, jos paikka on tätä pienempi
 
 V2_DR_Juuri:
     LDA.W #!DR_JohtoX                   ; takapuoli on katseen vastakkaisella puolella
@@ -644,8 +657,8 @@ V2_DR_LaskeMuut:
     SEC
     SBC.B !DR_Viimeinen
     CLC
-    ADC.W #$0008
-    CMP.W #$0011
+    ADC.W #$0004
+    CMP.W #$0009
     BCS +
     LDA.W #$0000                        ; kasassa olevista paloista piirretään vain ne, jotka näkyvät erikseen
     STA.L V2_DR_SpriteKuva,X
@@ -712,12 +725,21 @@ V2_DR_PiirraJohto:
     INC
     INC
     STA.B !DR_Raja
-    JSR .riippuvat                      ; pala ilman ja lattian välissä
-    LDX.B !DR_Raja
+    PHY
+    JSR .riippuva                       ; pala ilman ja lattian välissä
+    PLX
+    LDA.W V2_DR_Vuoro
+    BNE ++
+    JSR .tayte
+++  LDX.B !DR_Raja
     CPX.W #!DR_Paloja*2
     BEQ +
-    JSR .tayte
+    PHY
     JSR .lattialla
+    PLX
+    LDA.W V2_DR_Vuoro
+    BEQ +
+    JSR .tayte
 +   STY.W OAMStack
     JSR .koot
     PHK
@@ -811,6 +833,12 @@ V2_DR_PiirraJohto:
     BNE -
     RTS
   .riippuva:
+    CPY.W #!DR_Tilaa                    ; tavallisesti koko johto mahtuu
+    BCC .seuraavaPala
+    LDA.B !DR_Raja
+    JSR .mahtuvat
+    BCC .valmis
+  .seuraavaPala:
     LDA.W V2_DR_SpriteY,X
     SEC
     SBC.B !DR_KameraY
@@ -827,8 +855,6 @@ V2_DR_PiirraJohto:
     CMP.W #$0100
     BCS .riippuvaReunassa
 -   ORA.B !DR_Apu
-    CPY.W #$01FC
-    BCS .valmis
     STA.W OAMLow,Y
     LDA.W V2_DR_SpriteKuva,X
     STA.W OAMLow+2,Y
@@ -837,7 +863,7 @@ V2_DR_PiirraJohto:
     INX
     INX
     CPX.B !DR_Raja
-    BNE .riippuva
+    BNE .seuraavaPala
   .valmis:
     RTS
   .riippuvaReunassa:
@@ -845,6 +871,28 @@ V2_DR_PiirraJohto:
     BCC .seuraavaRiippuva
     JSR .vasenReuna
     BRA -
+
+; A = viimeisen palan jälkeinen pala. Raja = A tai niin monta palaa kuin OAMiin mahtuu. C = 0, jos yhtään ei mahdu.
+  .mahtuvat:
+    STA.B !DR_Raja
+    STX.B !DR_Kuva
+    STY.B !DR_Apu
+    LDA.W #$01FC
+    SEC
+    SBC.B !DR_Apu
+    BEQ .eiMahdu
+    BCC .eiMahdu
+    LSR
+    CLC
+    ADC.B !DR_Kuva
+    CMP.B !DR_Raja
+    BCS +
+    STA.B !DR_Raja
+    SEC
++   RTS
+  .eiMahdu:
+    CLC
+    RTS
 
 ; Kokonaan lattialla olevat palat X:stä johdon loppuun.
   .lattialla:
@@ -854,6 +902,15 @@ V2_DR_PiirraJohto:
     CMP.W #$00E0
     BCS .valmis
     XBA
+    STA.B !DR_Apu
+    LDA.W #!DR_Paloja*2
+    STA.B !DR_Raja
+    CPY.W #!DR_Tilaa
+    BCC .lattiapala
+    PEI.B (!DR_Apu)
+    JSR .mahtuvat
+    PLA
+    BCC .valmis
     STA.B !DR_Apu
   .lattiapala:
     LDA.W V2_DR_SpriteKuva,X
@@ -867,12 +924,10 @@ V2_DR_PiirraJohto:
 -   ORA.B !DR_Apu
     STA.W OAMLow,Y
     INY #4
-    CPY.W #$01FC
-    BCS .valmis
   .seuraavaLattialla:
     INX
     INX
-    CPX.W #!DR_Paloja*2
+    CPX.B !DR_Raja
     BNE .lattiapala
     RTS
   .lattiaReunassa:
@@ -881,41 +936,65 @@ V2_DR_PiirraJohto:
     JSR .vasenReuna
     BRA -
 
-; Lattian palat seuraavat riippuvia ruudun myöhässä. Nopeassa liikkeessä niiden väliin jäävä aukko täytetään yhdellä palalla.
-; X = ensimmäinen kokonaan lattialla oleva pala.
+; Johdon osat lasketaan vuororuuduin, joten nopeassa liikkeessä niiden väliin jää aukko: riippuvan osan laskuruudulla lattian ja
+; toisella ruudulla riippuvan osan reunaan. Se täytetään yhdellä palalla. X = OAM-paikka, josta jälkimmäinen osa alkaa.
   .tayte:
-    LDA.W V2_DR_SpriteKuva,X
+    CPX.B !DR_Pakko                     ; osien palat ovat OAMissa peräkkäin, jos molemmista näkyy jotain
     BEQ .taynna
-    LDA.W V2_DR_SpriteX,X
-    SEC
-    SBC.W V2_DR_SpriteX-2,X
-    CLC
-    ADC.W #$0012
-    CMP.W #$0025
-    BCC .taynna
-    LDA.W V2_DR_SpriteX,X
-    CLC
-    ADC.W V2_DR_SpriteX-2,X
-    LSR
-    SEC
-    SBC.B !DR_KameraX
-    CMP.W #$0100
-    BCS .taynna
-    STA.B !DR_Apu
-    LDA.W #!DR_LattiaY+!DR_Siirto-8
-    SEC
-    SBC.B !DR_KameraY
-    CMP.W #$00E0
-    BCS .taynna
+    STX.B !DR_Apu
+    CPY.B !DR_Apu
+    BEQ .taynna
     CPY.W #$01FC
     BCS .taynna
-    XBA
-    ORA.B !DR_Apu
-    STA.W OAMLow,Y
-    LDA.W V2_DR_SpriteKuva,X
+    SEP #$20
+    LDA.W OAMLow+1,X
+    SEC
+    SBC.W OAMLow-3,X
+    STA.B !DR_Kuva
+    CLC
+    ADC.B #$11
+    CMP.B #$23
+    LDA.W OAMLow,X
+    BCS +
+    SBC.W OAMLow-4,X                    ; C = 0
+    INC
+    STA.B !DR_Apu
+    CLC
+    ADC.B #$11
+    CMP.B #$23
+    BCC .taynna
+    BRA ++
++   SBC.W OAMLow-4,X
+    STA.B !DR_Apu
+++  LDA.B !DR_Apu
+    CLC
+    ADC.B #$30
+    CMP.B #$61
+    BCS .taynna                         ; välissä on näkymättömiä paloja
+    LDA.B !DR_Apu
+    CMP.B #$80
+    ROR
+    BMI +
+    CLC
+    ADC.W OAMLow-4,X
+    BCS .taynna                         ; täytepala olisi kuvan sivureunan takana
+    BRA ++
++   CLC
+    ADC.W OAMLow-4,X
+    BCC .taynna
+++  STA.W OAMLow,Y
+    LDA.B !DR_Kuva
+    CMP.B #$80
+    ROR
+    CLC
+    ADC.W OAMLow-3,X
+    STA.W OAMLow+1,Y
+    REP #$20
+    LDA.W OAMLow-2,X
     STA.W OAMLow+2,Y
     INY #4
   .taynna:
+    REP #$20
     RTS
 
 ; Vaakapaikan yhdeksäs bitti spritelle Y. Palauttaa paikan alimmat kahdeksan bittiä.
@@ -1085,6 +1164,7 @@ org !ROM_V2_DR_A8_Alku
 !DR_P_Ajastin = Enemy_var1
 !DR_P_NopeusX = Enemy_var2              ; 1/256 pikseliä ruudussa
 !DR_P_NopeusY = Enemy_var3
+!DR_P_Lahella = Enemy_var4              ; Samus on lähellä tai power bomb räjähtää: osumat tarkistetaan joka ruudulla
 !DR_P_Huippu = $0180
 !DR_P_Kiihtyvyys = $0018               ; joka toisella ruudulla
 
@@ -1105,83 +1185,92 @@ V2_DR_PieniInit:
 +   STA.W !DR_P_Ajastin,X
     RTL
 
-V2_DR_PieniMain:
+V2_DR_PieniMain:                        ; tietopankki on jo tämä
     LDX.W EnemyIndex
-    PHK
-    PLB
     JSR .osuttavuus
-    LDY.W !DR_P_Tila,X
-    LDA.W .tilat,Y
-    STA.B DP_Temp12
-    JSR .suorita
+    LDA.W !DR_P_Tila,X
+    BNE +
+    JSR .leijuu
+    BRA .liiku
++   CMP.W #$0002
+    BNE +
+    JSR .varoittaa
+    BRA .liiku
++   JSR .syoksyy
+  .liiku:
     LDX.W EnemyIndex
     LDA.W !DR_P_NopeusX,X
     XBA
+    STA.B DP_Temp12
     AND.W #$FF00
     CLC
     ADC.W Enemy_XSubPosition,X
     STA.W Enemy_XSubPosition,X
-    LDA.W !DR_P_NopeusX,X
-    JSR .kokonaiset
-    ADC.W Enemy_XPosition,X
+    LDA.B DP_Temp12
+    AND.W #$00FF                        ; C säilyy
+    BIT.W #$0080
+    BEQ +
+    ORA.W #$FF00
++   ADC.W Enemy_XPosition,X
     STA.W Enemy_XPosition,X
     LDA.W !DR_P_NopeusY,X
     XBA
+    STA.B DP_Temp12
     AND.W #$FF00
     CLC
     ADC.W Enemy_YSubPosition,X
     STA.W Enemy_YSubPosition,X
-    LDA.W !DR_P_NopeusY,X
-    JSR .kokonaiset
-    ADC.W Enemy_YPosition,X
-    STA.W Enemy_YPosition,X
-    RTL
-  .suorita:
-    JMP.W (DP_Temp12)
-
-; Osumien tarkistus on pelin raskain osa vihollista kohti. Se tehdään joka ruudulla vain, kun Samus on lähellä, ja vuororuuduin, kun
-; Samuksen ammuksia on ilmassa: ammus ei ehdi vihollisen läpi kahdessa ruudussa.
-  .osuttavuus:
-    LDA.W Enemy_properties,X
-    AND.W #$FBFF
-    STA.W Enemy_properties,X
-    LDA.W PowerBombExplosionStatus
-    BNE .osuttava
-    LDA.W Enemy_XPosition,X
-    SEC
-    SBC.W SamusXPosition
-    CLC
-    ADC.W #$0028
-    CMP.W #$0051
-    BCS +
-    LDA.W Enemy_YPosition,X
-    SEC
-    SBC.W SamusYPosition
-    CLC
-    ADC.W #$0038
-    CMP.W #$0071
-    BCC .osuttava
-+   LDA.W SamusProjectile_ProjectileCounter
-    ORA.W SamusProjectile_BombCounter
-    BEQ +
-    LDA.W !DR_P_Numero,X
-    EOR.W NMI_FrameCounter
-    LSR
-    BCC .osuttava
-+   LDA.W Enemy_properties,X
-    ORA.W #$0400
-    STA.W Enemy_properties,X
-  .osuttava:
-    RTS
-  .tilat:
-    dw .leijuu,.varoittaa,.syoksyy
-  .kokonaiset:                          ; C säilyy
-    XBA
+    LDA.B DP_Temp12
     AND.W #$00FF
     BIT.W #$0080
     BEQ +
     ORA.W #$FF00
-+   RTS
++   ADC.W Enemy_YPosition,X
+    STA.W Enemy_YPosition,X
+    RTL
+
+; Osumien tarkistus on pelin raskain osa vihollista kohti. Se tehdään joka ruudulla vain, kun Samus on lähellä, ja vuororuuduin, kun
+; Samuksen ammuksia on ilmassa: ammus ei ehdi vihollisen läpi kahdessa ruudussa. Läheisyys tutkitaan vuororuuduin, kun suuntaa ei lasketa.
+  .osuttavuus:
+    LDA.W !DR_P_Numero,X
+    EOR.W NMI_FrameCounter
+    LSR
+    BCC .tutki
+    LDA.W !DR_P_Lahella,X
+    BNE .osuttava
+  .eiOsuttava:
+    LDA.W Enemy_properties,X
+    ORA.W #$0400
+    STA.W Enemy_properties,X
+    RTS
+  .tutki:
+    LDA.W Enemy_XPosition,X
+    SBC.W SamusXPosition                ; C = 0
+    CLC
+    ADC.W #$0029
+    CMP.W #$0051
+    BCS +
+    LDA.W Enemy_YPosition,X
+    SBC.W SamusYPosition                ; C = 0
+    CLC
+    ADC.W #$0039
+    CMP.W #$0071
+    BCC .lahella
++   LDA.W PowerBombExplosionStatus
+    BNE .lahella
+    STZ.W !DR_P_Lahella,X
+    LDA.W SamusProjectile_ProjectileCounter
+    ORA.W SamusProjectile_BombCounter
+    BEQ .eiOsuttava
+  .osuttava:
+    LDA.W Enemy_properties,X
+    AND.W #$FBFF
+    STA.W Enemy_properties,X
+    RTS
+  .lahella:
+    LDA.W #$0001
+    STA.W !DR_P_Lahella,X
+    BRA .osuttava
 
   .leijuu:
     LDA.W !DR_P_Numero,X                ; suunta ja vauhti lasketaan vuororuuduin
@@ -1329,7 +1418,7 @@ V2_DR_PieniMain:
     STA.W !DR_P_NopeusY,X
     RTS
   .sivulla:
-    dw -$0038,$0038,-$0060,$0060
+    dw -$0038,$0038,-$0046,$0046        ; kamera on Samuksen edellä: kauempana ampuva olisi puoliksi kuvan ulkopuolella
   .ylla:
     dw $0058,$0058,$0028,$0028
   .kiihdyta:                            ; A = nopeus, Temp12 = matka kohteeseen
@@ -1348,7 +1437,7 @@ V2_DR_PieniMain:
     LDA.W #-!DR_P_Huippu
 ++  RTS
 
-; Pelin oma piirto veisi neljältä pieneltä Draygonilta noin kymmenesosan ruudun ajasta. Tämä tekee saman kolmanneksessa siitä.
+; Pelin oma piirto veisi neljältä pieneltä Draygonilta noin kymmenesosan ruudun ajasta. Tämä tekee saman noin neljänneksessä siitä.
 V2_DR_PiirraPienet:
     PHB
     PHK
@@ -1398,24 +1487,7 @@ V2_DR_PiirraPienet:
     CLC
     ADC.B DP_Temp14
     STA.B DP_Temp14
-+   LDY.W #$0E00                        ; oma väri, osumasta valkoinen, jäässä sininen
-    LDA.W Enemy_flashTimer,X
-    BEQ +
-    LDA.W NumberOfTimesMainEnemyRoutineExecuted
-    AND.W #$0002
-    BEQ +
-    LDY.W #$0000
-    BRA ++
-+   LDA.W Enemy_freezeTimer,X
-    BEQ ++
-    LDY.W #$0C00
-    CMP.W #$005A
-    BCS ++
-    BIT.W #$0002
-    BNE ++
-    LDY.W #$0E00
-++  STY.B DP_Temp03
-    LDY.W Enemy_spritemap,X
++   LDY.W Enemy_spritemap,X
     LDA.W OAMStack
     CMP.W #$01D0
     BCS .ohi
@@ -1423,11 +1495,80 @@ V2_DR_PiirraPienet:
     SEC
     SBC.W #$0014
     CMP.W #$00D8
-    BCC .nopea
-    STZ.B DP_Temp00                     ; osa on kuvan sivun ulkopuolella: pelin oma piirto osaa sen
-    JSL AddSpritemapToOAM_WithBaseTileNumber_NoOffScreen
+    BCS +
+    LDA.W Enemy_flashTimer,X
+    BNE .osuma
+    JMP .nopea
++   LDA.W #$FFFF                        ; osa on kuvan sivun ulkopuolella
+    BRA .varovasti
   .ohi:
     RTS
+  .osuma:                               ; vilkkuu valkoisena
+    LDA.W NumberOfTimesMainEnemyRoutineExecuted
+    AND.W #$0002
+    BNE +
+    JMP .nopea
++   LDA.W #$F1FF
+
+; Hitaampi piirto: jokaisen palan reunat tutkitaan. A = värin maski. Piiloon jäävä pala menee kuvan alapuolelle, jotta OAM-paikat ja
+; siten koot ovat samat kuin nopeassa piirrossa.
+  .varovasti:
+    STA.B DP_Temp18
+    LDA.B DP_Temp12
+    XBA
+    AND.W #$FF00
+    SEC
+    SBC.W #$2000
+    STA.B DP_Temp12
+    LDA.B DP_Temp14
+    SEC
+    SBC.W #$0020
+    STA.B DP_Temp14
+    LDX.W OAMStack
+    LDA.W #$0008
+    STA.B DP_Temp1A
+  .pala:
+    LDA.W $0000,Y
+    AND.W #$FF00
+    CLC
+    ADC.B DP_Temp12
+    STA.B DP_Temp1C
+    LDA.W $0000,Y
+    AND.W #$00FF
+    CLC
+    ADC.B DP_Temp14
+    CMP.W #$0100
+    BCS .reunassa
+-   ORA.B DP_Temp1C
+    STA.W OAMLow,X
+    LDA.W $0002,Y
+    AND.B DP_Temp18
+    STA.W OAMLow+2,X
+    INX #4
+    INY #4
+    DEC.B DP_Temp1A
+    BNE .pala
+    TXA
+    STA.W OAMStack
+    SEC
+    SBC.W #$0020
+    TAX
+    JMP .koko
+  .reunassa:
+    CMP.W #-$000F
+    BCS +
+    LDA.W #$F000
+    STA.B DP_Temp1C
+    BRA -
++   PHA
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp16
+    LDA.B (DP_Temp16)
+    ORA.L MapOfOAMIndex_highXPosBit,X
+    STA.B (DP_Temp16)
+    PLA
+    AND.W #$00FF
+    BRA -
 
   .nopea:
     LDA.B DP_Temp12
@@ -1441,11 +1582,10 @@ V2_DR_PiirraPienet:
     CLC
     !i = 0
     while !i < 8
-        LDA.W $002A+(!i*4),Y
+        LDA.W $0000+(!i*4),Y
         ADC.B DP_Temp16
         STA.W OAMLow+(!i*4),X
-        LDA.W $002C+(!i*4),Y
-        ORA.B DP_Temp03
+        LDA.W $0002+(!i*4),Y
         STA.W OAMLow+2+(!i*4),X
         CLC
         !i #= !i+1
@@ -1453,6 +1593,7 @@ V2_DR_PiirraPienet:
     TXA
     ADC.W #$0020
     STA.W OAMStack
+  .koko:
     TXA                                 ; kuusi ensimmäistä ovat 16x16
     AND.W #$000C
     TAY
@@ -1470,50 +1611,28 @@ V2_DR_PiirraPienet:
     dd $00000AAA,$00002AA8,$0000AAA0,$0002AA80
 
 V2_DR_PieniVasemmalle:
-macro DR_Pala(koko,x,y,laatta,kaanto)
-    dw (<koko><<15)|((<x>)&$01FF)
-    db <y>
-    dw $2000|(<kaanto><<14)|<laatta>
-endmacro
-macro DR_Nopea(x,y,laatta,kaanto)       ; sama pala nopeaa piirtoa varten: paikat 32 pikseliä suurempina, jotta summa ei vuoda tavusta toiseen
-    dw (((<y>)+$20)<<8)|((<x>)+$20),$2000|(<kaanto><<14)|<laatta>
+macro DR_Pala(x,y,laatta,kaanto)        ; paikat ovat 32 pikseliä suurempina, jotta summa ei vuoda tavusta toiseen. Paletti on 7
+    dw (((<y>)+$20)<<8)|((<x>)+$20),$2E00|(<kaanto><<14)|<laatta>
 endmacro
 macro DR_PieniKuva(suunta,alas)         ; pää ja vartalo: kuusi 16x16- ja kaksi 8x8-spriteä. Käsiä ei piirretä, jotta spritet riittävät
-    dw $0008
     if <suunta> == 0
-        %DR_Pala(1,$00,-4,$D6,0)
-        %DR_Pala(1,-$10,-4,$D4,0)
-        %DR_Pala(1,$00,-20,$D2,0)
-        %DR_Pala(1,-$10,-20,$D0,0)
-        %DR_Pala(1,$04,-5+<alas>,$D8,0)
-        %DR_Pala(1,$02,2+<alas>,$DC,0)
-        %DR_Pala(0,$00,15+<alas>,$F6,0)
-        %DR_Pala(0,$00,7+<alas>,$F5,0)
-        %DR_Nopea($00,-4,$D6,0)
-        %DR_Nopea(-$10,-4,$D4,0)
-        %DR_Nopea($00,-20,$D2,0)
-        %DR_Nopea(-$10,-20,$D0,0)
-        %DR_Nopea($04,-5+<alas>,$D8,0)
-        %DR_Nopea($02,2+<alas>,$DC,0)
-        %DR_Nopea($00,15+<alas>,$F6,0)
-        %DR_Nopea($00,7+<alas>,$F5,0)
+        %DR_Pala($00,-4,$D6,0)
+        %DR_Pala(-$10,-4,$D4,0)
+        %DR_Pala($00,-20,$D2,0)
+        %DR_Pala(-$10,-20,$D0,0)
+        %DR_Pala($04,-5+<alas>,$D8,0)
+        %DR_Pala($02,2+<alas>,$DC,0)
+        %DR_Pala($00,15+<alas>,$F6,0)
+        %DR_Pala($00,7+<alas>,$F5,0)
     else
-        %DR_Pala(1,-$10,-4,$D6,1)
-        %DR_Pala(1,$00,-4,$D4,1)
-        %DR_Pala(1,-$10,-20,$D2,1)
-        %DR_Pala(1,$00,-20,$D0,1)
-        %DR_Pala(1,-$14,-5+<alas>,$D8,1)
-        %DR_Pala(1,-$12,2+<alas>,$DC,1)
-        %DR_Pala(0,-$08,15+<alas>,$F6,1)
-        %DR_Pala(0,-$08,7+<alas>,$F5,1)
-        %DR_Nopea(-$10,-4,$D6,1)
-        %DR_Nopea($00,-4,$D4,1)
-        %DR_Nopea(-$10,-20,$D2,1)
-        %DR_Nopea($00,-20,$D0,1)
-        %DR_Nopea(-$14,-5+<alas>,$D8,1)
-        %DR_Nopea(-$12,2+<alas>,$DC,1)
-        %DR_Nopea(-$08,15+<alas>,$F6,1)
-        %DR_Nopea(-$08,7+<alas>,$F5,1)
+        %DR_Pala(-$10,-4,$D6,1)
+        %DR_Pala($00,-4,$D4,1)
+        %DR_Pala(-$10,-20,$D2,1)
+        %DR_Pala($00,-20,$D0,1)
+        %DR_Pala(-$14,-5+<alas>,$D8,1)
+        %DR_Pala(-$12,2+<alas>,$DC,1)
+        %DR_Pala(-$08,15+<alas>,$F6,1)
+        %DR_Pala(-$08,7+<alas>,$F5,1)
     endif
 endmacro
   .kuva0:
@@ -1550,7 +1669,7 @@ V2_DR_PienenAmmus:
 warnpc !ROM_V2_DR_86_Loppu+1
 
 org !ROM_V2_DR_8D_Alku
-V2_DR_AmmuksenKuva:
+V2_DR_AmmuksenKuva:                     ; pelin oma muoto, ei DR_Palan: 2x2 laattaa, keskikohta ammuksen paikassa
     dw $0001
-    %DR_Pala(1,-$08,-8,$DE,0)
+    dw $81F8 : db $F8 : dw $20DE
 warnpc !ROM_V2_DR_8D_Loppu+1
