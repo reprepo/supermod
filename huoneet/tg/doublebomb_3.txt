@@ -1,0 +1,83 @@
+# Double bomb jump, normaali: korkea nousu hyllylle. Pylväs vaatii viisi nopeaa nousua peräkkäin.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+ovi oikea 13 0
+alku 2 29
+lahto 4
+maali 13 13 14 16
+ovi vasen 25 1
+plm TG_PLM_Este 11 13 0
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCBBBBB
+B..........BBBBB
+B..........BBBBB
+B..........BBBBB
+B..........BBBBB
+B..........BBBBB
+B..........BBBBB
+B..........CCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B........KKFFLLB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,
+,,,pq,,,,bbpq,,,
+
+[leimaukset]
+tausta 4 25 viiva
+tausta 13 13 viiva
+0 20 taso3
