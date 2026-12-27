@@ -11,10 +11,13 @@
 !KR_TasanneVasen = 7                    ; ja niiden vasemmat lohkot näissä sarakkeissa
 !KR_TasanneOikea = 14
 ; Täristessä tasanne vuorottelee kahta kuvaa, joista toinen on siirretty alas. Siirretty kuva lasketaan VRAMista luetuista
-; laatoista. Lohkoa ja laattoja eivät käytä huone eikä Kraid (laatat $200-$2FF ovat täällä HUDin ja $3E0-$3FF Kraidin selän).
+; laatoista. Laattoja on vain kolme, sillä näitä enempää ei ole vapaana: $200-$2FF on täällä HUDin ja muut ovat Kraidin eri
+; asentojen tai huoneen (testi TarinanLaatat käy ne läpi). Alkaen laatasta $280 kirjoitettu kuva jäisi seuraaviin huoneisiin.
 ; Tauko lataa huoneen omat laatat takaisin, joten kuva tehdään sen jälkeen uudelleen.
 !KR_TarinaLohko = $0146
-!KR_TarinaLaatta = $012B
+!KR_TarinaYlaV = $0145
+!KR_TarinaYlaO = $0147
+!KR_TarinaAla  = $0153                 ; sama vasemmalla ja oikealla
 !KR_TarinaSiirto = 2*2                  ; kaksi pikseliriviä
 V2_KR_Luettu       = $7E7A00            ; laatat $34B-$35C, $240 tavua
 V2_KR_Siirretty    = $7E7C40            ; neljä laattaa, $80 tavua
@@ -397,22 +400,37 @@ V2_KR_TeeKuva:
     DEX
     DEX
     BPL -
+    PHB
+    PHK
+    PLB
     LDX.W VRAMWriteStack
-    LDA.W #$0080
+    LDY.W #$0000
+-   LDA.W #$0020
     STA.B VRAMWrite_size,X
-    LDA.W #V2_KR_Siirretty
+    TYA                                 ; Y = 2 * laatta
+    ASL #4
+    CLC
+    ADC.W #V2_KR_Siirretty
     STA.B VRAMWrite_src,X
     LDA.W #V2_KR_Siirretty>>8
     STA.B VRAMWrite_src+1,X
-    LDA.W #!KR_TarinaLaatta<<4
+    LDA.W .kohteet,Y
     STA.B VRAMWrite_dest,X
     TXA
     CLC
     ADC.W #$0007
-    STA.W VRAMWriteStack
+    TAX
+    INY
+    INY
+    CPY.W #$0006
+    BNE -
+    STX.W VRAMWriteStack
+    PLB
     RTS
+  .kohteet:
+    dw !KR_TarinaYlaV<<4, !KR_TarinaYlaO<<4, !KR_TarinaAla<<4
   .lohko:
-    dw $3000|!KR_TarinaLaatta,$3000|(!KR_TarinaLaatta+1),$3000|(!KR_TarinaLaatta+2),$3000|(!KR_TarinaLaatta+3)
+    dw $3000|!KR_TarinaYlaV,$3000|!KR_TarinaYlaO,$3000|!KR_TarinaAla,$3000|!KR_TarinaAla
 
 ; C = 1, jos Samus tai lentävä kynsi on palaavan tasanteen kohdalla. X = PLM, säilyy. Rajoissa on varaa yhden ruudun liikkeelle.
 V2_KR_OnkoTiella:
