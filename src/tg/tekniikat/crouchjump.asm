@@ -18,18 +18,93 @@ CJ_Yli       = !TG_TekniikanMuisti+10   ; ruutuja siitä, kun lyhennetyn Samukse
 CJ_Kohta     = !TG_TekniikanMuisti+12   ; irrotuksen kohta ikkunassa + 1, 0 = ei vielä
 CJ_Vinossa   = !TG_TekniikanMuisti+14   ; 1 = huipulla painettiin alas ja eteen yhtä aikaa
 CJ_EdSuunta  = !TG_TekniikanMuisti+16   ; SamusYDirection edellisellä ruudulla: hyppynapin irrotus kääntää sen heti
+CJ_Noustu    = !TG_TekniikanMuisti+18   ; bitti jokaisesta reunasta, jolle on noustu crouch jumpilla
+CJ_Kerrottu  = !TG_TekniikanMuisti+20   ; 1 = kiinni olevasta pylväästä on jo kerrottu
 
 TG_crouchjump:
-    %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, CJ_Ruutu, 0)
+    %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, CJ_Ruutu, CJ_Aloita)
     dw .o1, .o1, .o3, .o4, .o5
   .o1: db "CROUCH ",!N_Alas," THEN HOLD JUMP ",!N_Hyppy,!N_Rivi,"PRESS ",!N_Alas," AT THE TOP",!N_Rivi,"THEN HOLD ",!N_Oikea,0
   .o3: db "THREE LEDGES",!N_Rivi,"CROUCH BEFORE EVERY JUMP",0
   .o4: db "SMALL STEPS",!N_Rivi,"THE LAVA IS DEADLY",0
   .o5: db "WALL JUMP UP THE SHAFT",!N_Rivi,"THEN TWO LEDGES",!N_Rivi,"OVER THE LAVA",0
+CJ_Reunat:    db "CROUCH JUMP EVERY LEDGE",0
 CJ_EiKyykkya: db "CROUCH BEFORE YOU JUMP",0
 CJ_Matala:    db "HOLD ",!N_Hyppy," UNTIL THE TOP",0
 CJ_Yhdessa:   db !N_Alas," ALONE FIRST, THEN FORWARD",0
 CJ_EteenHeti: db "FORWARD RIGHT AFTER ",!N_Alas,0
+
+; Reunojen lattiat tasoittain alhaalta ylös. Maalin edessä oleva pylväs aukeaa, kun kaikille on noustu crouch jumpilla: muuten
+; reunat voisi nousta helposti yhden seinän hypyllä. Sama kuin kartoissa: testit/test_tg_crouchjump.py tarkistaa.
+CJ_Lattiat:
+    dw .t1, .t2, .t3, .t4, .t5
+  .t1: dw 0
+  .t2: dw 21*16, 0
+  .t3: dw 35*16, 27*16, 19*16, 0
+  .t4: dw 35*16, 27*16, 19*16, 0
+  .t5: dw 19*16, 11*16, 0
+
+CJ_Aloita:
+    LDA.W #$0000
+    STA.L TGP_Auki
+    STA.L CJ_Noustu
+    STA.L CJ_Kerrottu
+    RTL
+
+; Samus seisoo reunalla. A = 1, jos hän nousi sille crouch jumpilla, muuten 0
+CJ_Reunalla:
+    STA.B DP_Temp1E
+    LDA.L TGP_Auki
+    BNE .paluu
+    JSL TG_TasoX
+    LDY.W CJ_Lattiat,X
+    LDA.W $0000,Y
+    BEQ .paluu
+    LDA.W SamusYPosition
+    CLC
+    ADC.W #21+4                                 ; keskikohdasta: laskeutuessa Samus voi olla vielä lyhennettynä
+    AND.W #$FFF0
+    STA.B DP_Temp1C
+    LDX.W #$0001                                ; reunan bitti
+  .seuraava:
+    LDA.W $0000,Y
+    CMP.B DP_Temp1C
+    BEQ .tama
+    INY
+    INY
+    TXA
+    ASL
+    TAX
+    LDA.W $0000,Y
+    BNE .seuraava
+    LDA.W #$0000                                ; alempana kuin mikään reuna: pylväästä saa kertoa taas
+    STA.L CJ_Kerrottu
+  .paluu:
+    RTS
+  .tama:
+    LDA.B DP_Temp1E
+    BEQ +
+    TXA
+    ORA.L CJ_Noustu
+    STA.L CJ_Noustu
++   LDA.W $0002,Y
+    BNE .paluu                                  ; ei vielä ylin reuna
+    TXA                                         ; kaikki bitit: ylimmän reunan bitti * 2 - 1
+    ASL
+    DEC
+    CMP.L CJ_Noustu
+    BEQ .auki
+    LDA.L CJ_Kerrottu
+    BNE .paluu
+    LDA.W #$0001
+    STA.L CJ_Kerrottu
+    LDA.W #CJ_Reunat
+    JSL TG_VirheTeksti
+    RTS
+  .auki:
+    LDA.W #$0001
+    STA.L TGP_Auki
+    RTS
 
 CJ_Ruutu:
     LDA.W SamusYPosition
@@ -45,8 +120,14 @@ CJ_Ruutu:
     CMP.W #$0006
     BEQ .ilmassa
     LDA.L CJ_Alku
-    BEQ .lopuksi
-    JSR .irrotus                                ; irrotus ja laskeutuminen voivat osua samaan ruutuun
+    BNE +
+    LDA.B DP_Temp1A                             ; seisoo tai kävelee
+    CMP.W #$0002
+    BCS .lopuksi
+    LDA.W #$0000
+    JSR CJ_Reunalla
+    BRA .lopuksi
++   JSR .irrotus                                ; irrotus ja laskeutuminen voivat osua samaan ruutuun
     JSR .laskeutui
     LDA.W #$0000
     STA.L CJ_Alku
@@ -194,7 +275,8 @@ CJ_Ruutu:
     DEC
     LDX.W #!CJ_Leveys
     JSL TG_Onnistui
-    RTS
+    LDA.W #$0001
+    JMP CJ_Reunalla
   .alas:
     LDA.W #CJ_EteenHeti
     BRA .neuvo

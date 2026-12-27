@@ -453,11 +453,47 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 - **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
   yli sadan huoneen omille tiloille.
 - **Vesi:** pelin omaa vettä ei voi piirtää, koska harjoitusten tekstit ovat samalla kerroksella. Vedestä on fysiikka ja sininen sävy.
+- **Crouch jump:** jokainen reuna on 8 laattaa korkea, joten tavallinen hyppy tai pelkkä kyykkyhyppy ei riitä. Tasoilla 2–5 maalin edessä
+  on pylväs, joka aukeaa vasta, kun kaikille reunoille on noustu crouch jumpilla: muuten yksi seinähyppy riittäisi.
+- **Double bomb jump** on sama liike kuin bomb jump, mutta tiukemmalla rytmillä. Käyttäjä päätti pitää sen omana rivinään: maalin portti
+  aukeaa, kun kaksi peräkkäistä nousua nostaa kaksi laattaa (ikkuna 14 ruutua).
+- **Mid-air morph:** raon suu on kahden laatan ja itse rako laatan korkuinen, joten siihen mahtuu vain pallona. Raot ovat 4–7 laatan
+  korkeudella. Tason 4 rakojen edessä on laavakuoppa, ja tasolla 5 ensimmäiseen rakoon noustaan wall jump -kuilua.
 - **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
   sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
+
+### Lopputasot
+
+Käyttäjän pyyntö 28.12.2026: "Lisää jokaiseen tekniikkaharjoittelukohtaan (esim. Jump) oma lopputaso, jossa hyödynnetään kaikkia opittuja
+tekniikoita."
+
+Käyttäjän päätökset:
+
+- Neljä lopputasoa: JUMPS, BALL, SPEED ja TRICKS. Kussakin tarvitaan sivun jokaista tekniikkaa. TRICKSin viimeinen osa on Kraid quick kill.
+- Suuri finaali tehdään viimeisenä: noin kahdeksan tärkeintä tekniikkaa, kaksi joka sivulta, ketjutettuna. Osaavalla pari minuuttia.
+- Taso koostuu osista, joiden välissä on ovi. Kuolema aloittaa osan alusta, mutta kello käy koko ajan. Ennätys on koko tason aika.
+- Lopputaso aukeaa, kun sivun jokaisesta tekniikasta on läpäisty vähintään taso 4. Suuri finaali aukeaa, kun neljä lopputasoa on läpäisty.
+
+- Osat järjestyksessä. Nuoli tarkoittaa, että tekniikasta jatketaan suoraan seuraavaan. Jos ketju ei toimi pelissä, se jaetaan kahteen osaan:
+
+| Lopputaso | Osat |
+|---|---|
+| JUMPS | 1. Wall jump → jatkuva wall jump → crouch jump. 2. Yhden seinän wall jump → damage boost. 3. Gravity jump → Spring Ball -hyppy. 4. Grapple jump |
+| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Ceiling bomb jump → jatkuva vino bomb jump |
+| SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
+| TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
+
+Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
+
+- Jos tekniikassa on vain kolme tasoa, vaaditaan niistä vaikein. Taso 5 tai ylempi kelpaa tason 4 sijaan.
+- Läpäisy on tallennettu ennätys: versiossa 3.0.0 tehdyt kelpaavat, mutta hidastuksella tai omilla varusteilla tehdyt eivät.
+- Lukittu rivi näkyy listalla, ja siitä selviää, mitä puuttuu (esimerkiksi 3/8). Mallisuoritus ja ohjeet ovat osakohtaisia.
+
+Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
+osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
 ### Tekninen toteutus
 

@@ -1,8 +1,11 @@
 """Crouch jumpin ja down-grabin tunnistus: palkin ikkuna on se, jossa alas-nuolen irrotus vie reunalle."""
 import functools
+import re
 import unittest
+from pathlib import Path
 
 import tgapu                    # lisää tyokalut-kansion polkuun
+import huoneet
 import tg
 from mallitekija import Nauhoitin
 
@@ -78,6 +81,58 @@ class Reuna(unittest.TestCase):
 
     def test_tavallinen_hyppy_ei_anna_palautetta(self):
         self.assertEqual(self.hyppy(30, alas=("a",))[1:], (9, self.hyppy(30, alas=("a",))[2], 5, ""))
+
+
+class Portti(unittest.TestCase):
+    """Maalin edessä oleva pylväs aukeaa vain, kun jokaiselle reunalle on noustu crouch jumpilla."""
+
+    def seinahypylla(self, taso, x):
+        """Yhden seinän hypyllä ylimmälle reunalle ja maalia kohti."""
+        n = Nauhoitin(tgapu.lista(), HUONE + taso - 2)
+        n.kunnes(lambda: n.x >= x, "oikea")
+        n.aja(1, "oikea", "a")
+        n.seinahyppy("oikea")
+        n.aja(18, "vasen", "a")
+        n.kunnes(lambda: n.liike in (0, 1), "oikea", "a")
+        return n
+
+    def test_seinahypylla_ei_paase_maaliin(self):
+        n = self.seinahypylla(2, 110)
+        self.assertLess(n.y, REUNA)
+        self.assertIn("EVERY LEDGE", tgapu.palaute(n.peli))
+        n.aja(120, "oikea")
+        self.assertEqual((n.lue("TGP_Auki"), n.maalissa), (0, False))
+
+    def test_yksi_reuna_kolmesta_ei_riita(self):
+        """Taso 3: kaksi ensimmäistä reunaa crouch jumpilla, viimeinen ilman."""
+        n = Nauhoitin(tgapu.lista(), HUONE + 1)
+        n.kunnes(lambda: n.x >= 40, "oikea")
+        n.peli.kirjoita("CJ_Noustu", 0b011)
+        n.kunnes(lambda: n.x >= 60, "oikea")
+        n.peli.kirjoita("SamusXPosition", 25 * 16)
+        n.peli.kirjoita("SamusYPosition", 19 * 16 - 22)
+        n.aja(40)
+        n.peli.kirjoita("CJ_Noustu", 0b011)
+        n.aja(40)
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+        n.peli.kirjoita("CJ_Noustu", 0b111)
+        n.aja(5)
+        self.assertEqual(n.lue("TGP_Auki"), 1)
+
+    def test_taulukko_on_sama_kuin_kartoissa(self):
+        """Pylväs seisoo taulukon ylimmällä reunalla, ja jokaisella rivillä on lattiaa, jonka päällä mahtuu seisomaan."""
+        koodi = (Path(__file__).parents[1] / "src/tg/tekniikat/crouchjump.asm").read_text(encoding="utf-8")
+        taulukot = dict(re.findall(r"^  \.t(\d): dw (.*)$", koodi, re.M))
+        self.assertEqual(taulukot.pop("1"), "0")
+        for taso, rivi in taulukot.items():
+            reunat = [int(osa.removesuffix("*16")) for osa in rivi.split(", ")[:-1]]
+            kartta = next(k for k in huoneet.kartat(huoneet.KARTAT / "tg") if k.nimi == f"crouchjump_{taso}")
+            este = next(sanat for _, sanat in kartta.lisat if sanat[:2] == ["plm", "TG_PLM_Este"])
+            self.assertEqual(int(este[3]) + 4, reunat[-1], kartta.nimi)
+            self.assertEqual(reunat, sorted(reunat, reverse=True), kartta.nimi)
+            ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in laatat] for laatat in kartta.etuala]
+            for y in reunat:
+                self.assertTrue(any(ilmaa[y - 1][x] and ilmaa[y - 3][x] and not ilmaa[y][x] for x in range(1, len(ilmaa[0]) - 1)))
 
 
 if __name__ == "__main__":
