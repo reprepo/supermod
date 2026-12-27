@@ -2,8 +2,8 @@
 ;
 ; Listalta alkaa boss rush, jossa on vain yksi taistelu: varusteet kuten oikealla kierroksella siinä kohdassa, mikään kyky ei puutu.
 ; Voitto, kuolema ja tauolla painettu Select palaavat listaan. Dev_Tila on 1 vain taistelun ajan, ja jokainen koukku tarkistaa
-; sen. Asetusvalikon avaaminen nollaa sen, eikä taistelun jälkeen pääse listalta muualle kuin pelin käynnistykseen (harjoittelusta: tg/paluu.asm). Siksi mikään
-; ei voi jäädä päälle tavalliseen peliin tai kierrokseen.
+; sen. Asetusvalikon avaaminen nollaa sen, eikä taistelun jälkeen pääse listalta muualle kuin pelin käynnistykseen. Siksi mikään
+; ei voi jäädä päälle tavalliseen peliin tai kierrokseen. Harjoittelusta palataan asetusvalikkoon: tg/paluu.asm.
 
 ; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus ja 11-14 muut kytkimet.
 !Dev_Palsta      = 5
