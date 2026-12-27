@@ -193,9 +193,10 @@ class Kartat(unittest.TestCase):
     def test_tasojen_paalla_mahtuu_seisomaan(self):
         """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois.
 
-        Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä."""
+        Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä.
+        Mid-air morphin rakojen suut ovat matalia, jotta niihin pääsee vain pallona."""
         for kartta in KAIKKI_KARTAT:
-            if kartta.nimi.startswith("vinobomb_"):
+            if kartta.nimi.startswith(("vinobomb_", "midairmorph_")):
                 continue
             leveys, korkeus = kartta.laattoja
             ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]
