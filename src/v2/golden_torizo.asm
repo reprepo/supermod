@@ -1090,8 +1090,12 @@ V2_DR_Jonot:
     STZ.W $0000,X
     STA.W EnemyIndex
     PHX
-    JSL V2_DR_PiirraVihollinen
-    PLX
+    CMP.W #$0080
+    BCS +
+    JSL V2_DR_PiirraVihollinen          ; vartalo ja silmä ovat taustakuvaa
+    BRA ++
++   JSL V2_DR_PiirraOsa
+++  PLX
     INX
     INX
     CPX.W Temp_DrawingQueueSizeBackup
@@ -1656,6 +1660,147 @@ V2_GT_PiirraSpriteoliot:                ; kuten DrawSpriteObjects
     DEY
     BNE .olio
     RTS
+
+; Draygonin häntä ja kädet: noin 30 spriteä. Kuva on sama kuin pelin rutiinista WriteEnemyOAM_IfNotFrozenOrInvincibleFrame, mutta
+; kun osa on kokonaan kuvassa ja mahtuu taulukkoon, sen spritet kirjoitetaan ilman reunojen tarkistusta. Kokonaan kuvan ulkopuolella
+; olevaa osaa ei lasketa. Draygon on siellä suuren osan taistelusta.
+!DR_SpritejaOsassa = 24                 ; enintään
+!DR_OsaVasemmalle = 44                  ; näin kaukana osan keskikohdasta spriten vasen yläkulma voi olla
+!DR_OsaOikealle = 28
+!DR_OsaYlos = 32
+!DR_OsaAlas = 35
+V2_DR_PiirraOsa:
+    LDX.W EnemyIndex
+    LDA.W Enemy_shakeTimer,X
+    ORA.W Enemy_freezeTimer,X
+    BEQ +
+    JML V2_DR_PiirraVihollinen
++   PHB
+    PEA.W $A5A5
+    PLB
+    PLB
+    LDA.W Enemy_XPosition,X
+    SEC
+    SBC.W Layer1XPosition
+    STA.W Temp_XPositionOnScreen
+    LDA.W Enemy_YPosition,X
+    SEC
+    SBC.W Layer1YPosition
+    STA.W Temp_YPositionOnScreen
+    LDA.W Enemy_flashTimer,X
+    BEQ +
+    LDA.W NumberOfTimesMainEnemyRoutineExecuted
+    AND.W #$0002
+    BEQ +
+    LDA.W #$0000
+    BRA ++
++   LDA.W Enemy_palette,X
+++  STA.B DP_Temp03
+    STZ.B DP_Temp00
+    LDY.W Enemy_spritemap,X
+    LDA.W $0000,Y
+    AND.W #$00FF
+    STA.W RemainingEnemySpritemapEntries
+    INY
+    INY
+  .osa:
+    LDA.W $0000,Y
+    CLC
+    ADC.W Temp_XPositionOnScreen
+    STA.B DP_Temp14
+    CLC
+    ADC.W #!DR_OsaOikealle+15
+    CMP.W #!DR_OsaOikealle+15+$100+!DR_OsaVasemmalle
+    BCS .seuraava
+    LDA.W $0002,Y
+    CLC
+    ADC.W Temp_YPositionOnScreen
+    STA.B DP_Temp12
+    CLC
+    ADC.W #!DR_OsaAlas+15
+    CMP.W #!DR_OsaAlas+15+$E0+!DR_OsaYlos
+    BCS .seuraava
+    PHY
+    LDA.W $0004,Y
+    TAY
+    LDA.B DP_Temp14
+    SEC
+    SBC.W #!GT_Reuna
+    CMP.W #$0100-(2*!GT_Reuna)
+    BCS .hitaasti
+    LDA.B DP_Temp12
+    SBC.W #!GT_Reuna-1                  ; C = 0
+    CMP.W #$0100-(2*!GT_Reuna)
+    BCS .hitaasti
+    LDA.W $0000,Y
+    CMP.W #!DR_SpritejaOsassa+1
+    BCS .hitaasti
+    ASL
+    TAX
+    ASL
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS .hitaasti
+    PHA
+    LDA.L .alut,X
+    PHA                                 ; hyppy kohtaan, josta alkaen spritejä on osan verran
+    LDX.W OAMStack
+    CLC
+    RTS
+  .valmis:
+    PLA
+    STA.W OAMStack
+  .piirretty:
+    PLY
+  .seuraava:
+    TYA
+    CLC
+    ADC.W #$0008
+    TAY
+    DEC.W RemainingEnemySpritemapEntries
+    BNE .osa
+    PLB
+    RTL
+  .hitaasti:
+    LDA.B DP_Temp12
+    BIT.W #$FF00
+    BNE +
+    JSL AddSpritemapToOAM_WithBaseTileNumber_8B22
+    BRA .piirretty
++   JSL AddSpritemapToOAM_WithBaseTileNumber_Offscreen_8B96
+    BRA .piirretty
+
+  .alut:
+    dw .valmis-1
+    !GT_n = 1
+    while !GT_n <= !DR_SpritejaOsassa
+        dw .s!GT_n-1
+        !GT_n #= !GT_n+1
+    endif
+
+; Kuten Torizon spritet rutiinissa V2_GT_Piirra, mutta 16x16-spriten kokobitti lisätään tässä.
+    !GT_n = !DR_SpritejaOsassa
+    while !GT_n > 0
+      .s!GT_n:
+        LDA.W (5*!GT_n)-3,Y
+        BPL +
+        LDA.L MapOfOAMIndexToHighOAM_address+(4*!GT_n)-4,X
+        STA.B DP_Temp16
+        LDA.B (DP_Temp16)
+        ORA.L MapOfOAMIndex_sizeBit+(4*!GT_n)-4,X
+        STA.B (DP_Temp16)
+        LDA.W (5*!GT_n)-3,Y
++       ADC.B DP_Temp14
+        STA.W OAMLow+(4*!GT_n)-4,X
+        LDA.W (5*!GT_n)-1,Y
+        ADC.B DP_Temp12
+        STA.W OAMLow+(4*!GT_n)-3,X
+        LDA.W 5*!GT_n,Y
+        ORA.B DP_Temp03
+        STA.W OAMLow+(4*!GT_n)-2,X
+        !GT_n #= !GT_n-1
+    endif
+    BRL .valmis
 warnpc !ROM_V2_GT_B4_Loppu+1
 
 org !ROM_V2_GT_84_Alku
