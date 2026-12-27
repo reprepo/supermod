@@ -111,6 +111,9 @@ class Taso:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
         if self.maali is None and not self.nimi.endswith("_1"):
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
+        for nimi, x, y, _ in self.plmt:                     # paluureitti poistaa laattojensa muut PLM:t (TGP_Esi_Paluu)
+            if any(rivi == y and x0 <= x < x0 + len(omat) for x0, rivi, _, omat in self.paluut):
+                raise Karttavirhe(f"{polku.name}: {nimi} on paluureitin laatalla {x}, {y}")
         ovet = [SEURAAVA] if self.nimi.endswith("_1") else [SEURAAVA, EDELLINEN]
         if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
             raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")

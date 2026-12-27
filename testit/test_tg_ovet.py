@@ -1,6 +1,9 @@
 """Saman tekniikan tasojen väliset ovet: eteen ja taakse, tulo maaliovelle ja paluureitti alkuun."""
 import json
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
 
 import tgapu                    # lisää tyokalut-kansion polkuun
 import paluureitti
@@ -138,6 +141,21 @@ class Maaliovelta(unittest.TestCase):
                 for x, y, uudet, _ in paluut:
                     self.assertEqual(tuple(peli.lue(peli.osoite("LevelData") + 2 * (y * leveys + x + k)) for k in range(len(uudet))),
                                      uudet, (x, y))
+
+    def test_paluureitin_laatalla_ei_saa_olla_muuta(self):
+        """Paluureitti poistaa laattojensa muut PLM:t, joten este tai portti samassa kohdassa katoaisi."""
+        with tempfile.TemporaryDirectory() as kansio:
+            kartat = Path(kansio) / "tg"
+            shutil.copytree(tg.KARTAT, kartat)
+            polku = kartat / "mockball_4.txt"
+            teksti = polku.read_text(encoding="utf-8")
+            for sarake, kielletty in ((45, False), (46, True), (53, True), (54, False)):
+                polku.write_text(teksti.replace("\n[kartta]", f"plm TG_PLM_Este {sarake} 11 0\n\n[kartta]", 1), encoding="utf-8")
+                with self.subTest(sarake):
+                    if kielletty:
+                        self.assertRaisesRegex(tg.Karttavirhe, "paluureitin laatalla", tg.Taso, polku)
+                    else:
+                        tg.Taso(polku)
 
 
 class ValmisVauhti(unittest.TestCase):
