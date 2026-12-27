@@ -75,7 +75,20 @@
 !V2_KR_Vahinko      = 4
 
 ; --- Crocomire ---
-!V2_CR_Vahinko      = 4
+!V2_CR_Vahinko      = 7
+!V2_CR_Valo         = 10
+!V2_CR_RaivoValo    = 6
+!V2_CR_LuuKunto     = 4000      ; luuranko: ohjus 100, superohjus 300
+!V2_CR_LuuRaivo     = 2000      ; tämän alla iskuja tulee kaksi peräkkäin
+!V2_CR_Kavely       = $0060     ; nopeudet: 256 = pikseli ruudussa
+!V2_CR_Ryntays      = $0280
+!V2_CR_Iskunopeus   = $0380
+!V2_CR_Peruutus     = $0100
+!V2_CR_KavelyAika   = 50        ; väli ennen seuraavaa hyökkäystä
+!V2_CR_IskuVaro     = 34        ; ennakkomerkit
+!V2_CR_ToinenVaro   = 24
+!V2_CR_RyntVaro     = 48
+!V2_CR_RyntTorju    = 600       ; näin iso vahinko pysäyttää ryntäyksen
 
 ; --- Phantoon ---
 !V2_PH_Vahinko      = 4
