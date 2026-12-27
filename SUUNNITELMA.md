@@ -223,7 +223,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
-| 6 | Botwoon | Harhautus väärästä reiästä, happovana | Ei palaa reikiin | Vesivirta vetää |
+| 6 | Botwoon | Ei uusia: ui rei'issä ja sylkee kuten NORMALissa | Ei palaa reikiin, vaan pyörii renkaana ja sylkee energiapalloja joka suuntaan | Pimeys, kun pomo on piilossa |
 | 7 | Draygon | Ei uusia: liikkeet, kunto ja vahinko kuten NORMALissa | Neljä pientä Draygonia | Sähköjohto estää Grapple-voiton tykeillä, pimeys |
 | 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
@@ -273,8 +273,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
   on vain git-historiassa. Liikkeet, tykit, kunto ja vahinko ovat kuten NORMALissa.
   - **Sähköjohto** roikkuu pomon takapuolesta ja ylettyy aina lattiaan, jota pitkin loppu laahaa. Johto ei itse satuta.
-  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, ja Samus menettää 90 energiaa sekunnissa (NORMALissa pomo ottaa vahinkoa).
-    Johto on tumma ja syttyy vilkkumaan iskun ajaksi.
+  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, mutta se päästää Samuksen irti puolen sekunnin sähköiskun jälkeen. Isku vie
+    Samukselta noin 45 energiaa (käyttäjän päätös 27.12.2026). NORMALissa pomo ottaa vahinkoa eikä päästä irti. Johto on tumma ja
+    syttyy vilkkumaan iskun ajaksi.
   - **Pimeys:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa. Tykit eivät ammu, kun huone on
     täysin musta.
   - **Raivo** alkaa puolesta kunnosta (3000). Silloin tulevat kerran neljä pientä Draygonia: kaksi syöksyy Samusta kohti
@@ -302,10 +303,13 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   näkyy kuvassa: muuten se kävelee lähemmäs, koska Samuksen kääntyessä kamera jää paikalleen. Ryntäys ei yllä oikeaan nurkkaan,
   joten sinne asti ehtinyt ryntäys jatkuu varoitetulla iskulla. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten
   vaikeutettuna pomon palettia ei kopioida turhaan joka ruudulla.
-- **Botwoon:** kun pomo on piilossa, huone on musta. Pää kurkistaa väärästä reiästä, ja siniset kuplat näyttävät oikean. Raivo alkaa
-  piilosta, eikä pomo sen jälkeen palaa reikiin. Syöksyn suunta lukittuu 20 ruutua ennen lähtöä, ja seinään tai lattiaan osuttuaan
-  pomo on hetken pökerryksissä. Pomo ei syöksy, kun virta vetää, Samus on seinän vieressä tai kulma olisi loiva: niissä ei aina
-  ehtisi väistää. Silloin se sylkee. Vartalo vie 13 ammuspaikkaa, joten pilvet ja kuplat piirretään suoraan spriteiksi.
+- **Botwoon** (käyttäjän uusi idea 27.12.2026, vanhat vaikeutukset poistettiin): ennen raivoa taistelu on kuten NORMALissa,
+  mutta huone on musta, kun pomo on piilossa. Raivo alkaa piilosta, eikä pomo sen jälkeen palaa reikiin. Se kiertelee ylhäällä
+  ja ui sitten renkaaksi, jonka paikka arvotaan joka kerralla: huoneen keskellä tai Samuksen ympärillä. Kuplat näyttävät renkaan
+  50 ruutua ennen kuin pomo lähtee sitä kohti, eikä rengas enää seuraa Samusta. Vartalo on vajaa puolet renkaasta, joten ulos
+  pääsee juoksemalla jommallekummalle puolelle. Molemmat puolet ovat kiinni kerralla enintään noin 10 ruutua, ilman Gravity
+  Suitia noin 20. Lattialla seisovan Samuksen ympärillä renkaan alaosa kulkee lattian sisässä. Suu aukeaa ennen kahdeksan pallon
+  sylkyä, ja suunnat kiertyvät joka kerralla. Vartalo vie 13 ammuspaikkaa 18:sta, joten pallot ovat omia eivätkä pelin ammuksia.
 - **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 1, 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
   Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat ja arvonta ovat samat. Täydennykset ovat pienemmät
   kuin NORMALissa: 750 energiaa tai 50 ohjusta ja 25 superohjusta (kahdessa ensimmäisessä hallissa 100 ohjusta). Jos mikään kyky
