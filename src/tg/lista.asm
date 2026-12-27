@@ -118,16 +118,12 @@ TG_PiirraLista:
     DEX
     DEX
     BPL -
-    LDX.W #8
--   LDA.W .numerot,X
-    PHX
-    PHA
-    TXA
-    ASL
-    TAX
-    PLA
-    STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
-    PLX
+    LDX.W #(!TG_Tasoja-1)*4                     ; tasojen numerot: 5 on laatta $65
+    LDA.W #$0060+!TG_Tasoja
+-   STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
+    DEC
+    DEX
+    DEX
     DEX
     DEX
     BPL -
@@ -166,10 +162,8 @@ TG_PiirraLista:
     JSR TG_PiirraValinta
     PLB
     RTL
-  .numerot:
-    dw $0061,$0062,$0063,$0064,$0065
 
-; Y = tekniikka, säilyy. Palauttaa Z = 0, kun se on olemassa.
+; Y = tekniikka, säilyy. Palauttaa X = sen paikka taulukossa TG_Tekniikat, A = osoitteen alku ja Z = 0, kun se on olemassa.
 TG_OnkoTekniikkaa:
     TYA
     STA.B DP_Temp12
@@ -340,17 +334,7 @@ TG_PiirraValinta:
 
 ; A = ruutuja, X = kohta kartassa.
 TG_ValikkoAika:
-    LDY.W #$0000
--   CMP.W #60*60
-    BCC +
-    SBC.W #60*60
-    INY
-    BRA -
-+   STA.W $4204
-    SEP #$20
-    LDA.B #60
-    STA.W $4206
-    REP #$20
+    JSR TG_JaaAika
     TYA
     ORA.W #$0060
     STA.L !TG_Kartta,X

@@ -151,21 +151,20 @@ TG_HaeTiedot:
     LDA.L TG_Tasot,X
     STA.L TG_HuoneTiedot
     JSR TG_TasonNumero
-    LDA.L TG_Tekniikat,X
+    TXY
+    JSR TG_OnkoTekniikkaa
     STA.L TG_Tekniikka
     LDA.L TG_Tekniikat+1,X
     STA.L TG_Tekniikka+1
     RTS
 
-; A = tason numero 0-4, X = tekniikan paikka taulukossa TG_Tekniikat.
+; A = tason numero 0-4, X = tekniikan numero.
 TG_TasonNumero:
     LDX.W #$0000
     LDA.L TG_Huone
 -   CMP.W #!TG_Tasoja
     BCC +
     SBC.W #!TG_Tasoja
-    INX
-    INX
     INX
     BRA -
 +   RTS
@@ -372,9 +371,7 @@ TG_Lahtoviiva:
     STA.L TG_Maalissa
     INC
     STA.L TG_Kesken
-    LDA.L TG_OmatVarusteet
-    ORA.L TG_Hidastus
-    ORA.L TG_Malli
+    JSR TG_OnkoApuja
     BEQ +
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta

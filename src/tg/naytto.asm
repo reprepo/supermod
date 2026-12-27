@@ -73,7 +73,7 @@ TG_NaytaOhje:
     BEQ .ohje
     LDX.W #(!TGR_Malli*$40)+(25*2)
     LDY.W #6
-    JSR TG_PiirraKelloRivi_tausta
+    JSR TG_PiirraTausta
     LDX.W #(!TGR_Malli*$40)+(26*2)
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
@@ -83,20 +83,16 @@ TG_NaytaOhje:
     LDA.W #$0001
     STA.L TG_OhjeNakyy
     LDA.W #(2*2)
-    LDX.W #28*2
+    LDX.W #28
     JSR TG_PiirraPaneeli
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
-    LDA.L TG_Huone                              ; tekniikan nimi ja taso
-    LDY.W #$0000
--   CMP.W #!TG_Tasoja
-    BCC +
-    SBC.W #!TG_Tasoja
-    INY
-    INY
-    BRA -
-+   PHA
-    LDA.W TG_Nimet,Y
+    JSR TG_TasonNumero                          ; tekniikan nimi ja taso
+    PHA
+    TXA
+    ASL
+    TAX
+    LDA.W TG_Nimet,X
     LDX.W #TG_Paikka(7,3)
     JSR TG_OmaTeksti
     PLA
@@ -124,19 +120,27 @@ TG_NaytaOhje:
     LDA.W #TG_Tekstit_paras
     JSR TG_OmaTeksti
     JSR TG_TasonNumero
-    CMP.W #$0000
-    BEQ .putki
+    TAY
     JSR TG_HuoneenEnnatys
     LDX.W #TG_Paikka(13,8)
+    CPY.W #$0000
+    BEQ +
     JMP TG_PiirraAika
-  .putki:
-    JSR TG_HuoneenEnnatys
-    LDX.W #TG_Paikka(13,8)
-    JMP TG_PiirraLuku
++   JMP TG_PiirraLuku
   .paluu:
     RTS
 
-; Musta paneeli riveille 6-14. A = ensimmäinen sarake * 2, X = leveys * 2.
+; Musta tausta yhdelle riville. X = kohta TG_Riveissä, Y = leveys laattoina.
+TG_PiirraTausta:
+    LDA.W #!TG_Tausta
+-   STA.L TG_Rivit,X
+    INX
+    INX
+    DEY
+    BNE -
+    RTS
+
+; Musta paneeli riveille 6-14. A = ensimmäinen sarake * 2, X = leveys laattoina.
 TG_PiirraPaneeli:
     STA.B DP_Temp12
     STX.B DP_Temp14
@@ -150,13 +154,7 @@ TG_PiirraPaneeli:
     ADC.W #!TGR_Paneeli*$40
     TAX
     LDY.B DP_Temp14
--   LDA.W #!TG_Tausta
-    STA.L TG_Rivit,X
-    INX
-    INX
-    DEY
-    DEY
-    BNE -
+    JSR TG_PiirraTausta
     LDA.B DP_Temp12
     CLC
     ADC.W #$0040
@@ -197,7 +195,7 @@ TG_MaaliNaytto:
 +   LDA.W #$0038
     JSL QueueSound_Lib1_Max6
     LDA.W #(8*2)
-    LDX.W #15*2
+    LDX.W #15
     JSR TG_PiirraPaneeli
     LDX.W #14-!TG_EkaRivi                 ; tulos on riveillä 7-13
     JSR TG_TyhjennaRivi
@@ -483,17 +481,17 @@ TG_PiirraKelloRivi:
     BEQ .putki
     LDX.W #22*2
     LDY.W #9
-    JSR .tausta
+    JSR TG_PiirraTausta
     LDX.W #23*2
     LDA.L TG_Aika
     JMP TG_PiirraAika
   .putki:
     LDX.W #2*2
     LDY.W #14
-    JSR .tausta
+    JSR TG_PiirraTausta
     LDX.W #20*2
     LDY.W #10
-    JSR .tausta
+    JSR TG_PiirraTausta
     LDA.W #TG_Tekstit_putki
     LDX.W #3*2
     JSR TG_OmaTeksti
@@ -506,14 +504,6 @@ TG_PiirraKelloRivi:
     JSR TG_HuoneenEnnatys
     LDX.W #26*2
     JMP TG_PiirraLuku
-  .tausta:
-    LDA.W #!TG_Tausta
--   STA.L TG_Rivit,X
-    INX
-    INX
-    DEY
-    BNE -
-    RTS
 
 ; Palauttaa A = nykyisen huoneen ennätys.
 TG_HuoneenEnnatys:
@@ -523,9 +513,9 @@ TG_HuoneenEnnatys:
     LDA.L TG_Ennatykset,X
     RTS
 
-; A = ruutuja, X = kohta TG_Riveissä: 0:12.34. DB = $B8.
-TG_PiirraAika:
-    STX.B DP_Temp1C
+; A = ruutuja. Palauttaa Y = minuutit, $4214 = sekunnit ja $4216 = loput ruudut. X säilyy.
+; Jakolasku kestää 16 sykliä: paluu vie niistä 9, joten lue tulos aikaisintaan 7 syklin päästä.
+TG_JaaAika:
     LDY.W #$0000
 -   CMP.W #60*60
     BCC +
@@ -537,7 +527,13 @@ TG_PiirraAika:
     LDA.B #60
     STA.W $4206
     REP #$20
-    TYA                                         ; jakolasku kestää 16 sykliä
+    RTS
+
+; A = ruutuja, X = kohta TG_Riveissä: 0:12.34. DB = $B8.
+TG_PiirraAika:
+    STX.B DP_Temp1C
+    JSR TG_JaaAika
+    TYA
     JSR BR_Numerot
     LDA.W $4216
     PHA
@@ -680,9 +676,7 @@ TG_PutkiKasvaa:
 +   JSR TG_TasonNumero
     CMP.W #$0000
     BNE .paluu
-    LDA.L TG_OmatVarusteet
-    ORA.L TG_Hidastus
-    ORA.L TG_Malli
+    JSR TG_OnkoApuja
     BNE .paluu
     LDA.L TG_Putki
     JSL TG_TarkistaPutki
@@ -704,7 +698,7 @@ TG_PiirraPalkki:
     JSR TG_TyhjennaRivi
     LDX.W #(!TGR_Palkki*$40)+(1*2)
     LDY.W #24
-    JSR TG_PiirraKelloRivi_tausta
+    JSR TG_PiirraTausta
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.L TG_PalkkiTulos
@@ -832,7 +826,6 @@ TG_Tauko:
     PHK
     PLB
     JSR TG_TyhjennaHUD
-    LDA.W #TG_TaukoOhje>>16
     LDX.W #$000A
 -   LDA.W TG_TaukoOhje,X
     STA.L HUDTilemap_Row1Minimap,X
