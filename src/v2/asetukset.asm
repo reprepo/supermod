@@ -218,6 +218,13 @@
 !V2_DR_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu
 !V2_DR_PimeysKesto  = 240       ; ruutuja mustaa. Loppu alkutanssista näkyy raivon himmeässä valossa
 !V2_DR_RaivonHiljaisuus = 150
+!V2_DR_SahkonVahinko = 6        ; Grapple tykissä: energiaa ruudussa ennen pukua. Gravity jakaa neljällä: 90 sekunnissa
+!V2_DR_PienenKunto  = 300       ; ragen pienet Draygonit. Kunto ja vahinko ovat samat kuin pelin tavallisella Evirillä
+!V2_DR_PienenVahinko = 100
+!V2_DR_PienenVali   = 240       ; ruutuja saman pienen Draygonin hyökkäysten välissä
+!V2_DR_PienenPorrastus = 60     ; pienet Draygonit hyökkäävät vuorotellen
+!V2_DR_PienenVaroitus = 40      ; vilkkuu ja tärisee näin monta ruutua ennen hyökkäystä
+!V2_DR_PienenSyoksy = 60        ; ruutuja syöksyä, 3,5 pikseliä ruudussa
 
 ; --- Golden Torizo ---
 ; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
