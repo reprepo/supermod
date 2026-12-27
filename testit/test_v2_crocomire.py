@@ -387,6 +387,47 @@ class Luuranko(unittest.TestCase):
         self.assertLess(energia - peli.lue("Energy"), 100)
         self.tottelee(peli)
 
+    def kuvassa(self):
+        """Luurangon keskikohta kuvan vasemmasta reunasta."""
+        return self.peli.lue("Enemy_XPosition") - self.peli.lue("Layer1XPosition")
+
+    def test_isku_alkaa_vasta_kun_luuranko_nakyy(self):
+        """Samus on kääntynyt juostuaan oikealle: kamera ei seuraa, ja iskun päässä oleva luuranko on kuvan ulkopuolella."""
+        peli = self.peli
+        siirra(peli, 0x320, LATTIA)
+        elossa(peli, 30)
+        alussa = peli.tallenna()
+        for tapaus, uusi, lista, kunto in (("ensimmäinen isku", SEISOO, "Seisoo", 6000), ("sarjan toinen isku", ISKEE, "YlaIsku", 1500)):
+            with self.subTest(tapaus):
+                peli.lataa(alussa)
+                peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") - 40)
+                peli.kirjoita("Enemy_health", kunto)
+                peli.kirjoita("V2_CR_Toinen", 0)
+                tilaan(peli, uusi, lista, 1)
+                self.assertLess(peli.lue("SamusXPosition") - peli.lue("Enemy_XPosition"), 0xA0, "iskun päässä")
+                peli.aja_kunnes(lambda: kestaa(peli) and tila(peli) == VAROITTAA, 90)
+                self.assertGreaterEqual(self.kuvassa(), 16)
+
+    def test_pakeneva_samus_ei_esta_hyokkayksia(self):
+        """Samus juoksee karkuun, kääntyy ja ampuu. Luuranko ei jää kävelemään, vaan iskee tai ryntää."""
+        peli, tauko, hyokkayksia, edellinen = self.peli, 0, 0, SEISOO
+        for ruutu in range(2400):
+            vaihe = ruutu % 160
+            napit = ("oikea", "b") if vaihe < 34 else ("vasen",) if vaihe < 38 else ("x",) if ruutu % 12 < 4 else ()
+            if peli.lue("SamusXPosition") > 0x3D0:
+                napit = ("vasen", "b", "a") if ruutu % 60 < 40 else ("vasen", "b")
+            peli.kirjoita("Enemy_health", 7000)
+            elossa(peli, 1, *napit)
+            nyt = tila(peli)
+            alkoi = nyt in (VAROITTAA, RYNT_VARO) and nyt != edellinen
+            hyokkayksia += alkoi
+            if nyt == VAROITTAA and alkoi:
+                self.assertGreaterEqual(self.kuvassa(), 16)
+            tauko = 0 if alkoi else tauko + 1
+            self.assertLess(tauko, 360, "luuranko ei hyökkää")
+            edellinen = nyt
+        self.assertGreater(hyokkayksia, 5)
+
     def test_vahissa_voimissa_kaksi_iskua(self):
         for kunto, odotettu in ((6000, 1), (1500, 2)):
             peli = self.peli
