@@ -682,12 +682,18 @@ Dev_SiivoaPeli:
     LDA.B #$09
     STA.B DP_BGModeSize
     REP #$20
-    LDX.W #$00FE                                ; valikon objektit
+    JSR Dev_NollaaObjektit
+    RTL
+
+; Valikon objektit ovat samassa muistissa kuin taistelun ammukset. Tämä on ajettava ennen kuin GameState on 2: se käsittelee
+; objektit joka ruudulla ja hyppäisi ammusten jättämiin osoitteisiin.
+Dev_NollaaObjektit:
+    LDX.W #$00FE
 -   STZ.W $1A8D,X
     DEX
     DEX
     BPL -
-    RTL
+    RTS
 
 ; === Taistelun aikana =======================================================
 
@@ -883,6 +889,7 @@ Dev_Tauko:
     LDA.W GameState
     CMP.W #$000F                                ; ei enää, jos Start on jo sulkemassa taukoa
     BNE .paluu
+    JSR Dev_NollaaObjektit
     LDA.W #$0002
     STA.W GameState
     LDA.W #!Dev_TilaHaivytys
