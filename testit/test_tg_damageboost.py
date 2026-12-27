@@ -117,6 +117,43 @@ class Huoneet(unittest.TestCase):
                 break
         return not n.lue("TG_Siirto") and n.y < rivi * 16
 
+    def test_laavakuilun_yli_ei_paase_seinahypylla(self):
+        """Juoksuhyppy vastakkaiseen seinään ja siitä seinähyppy takaisin sen päälle."""
+        for taso, vasen, oikea, rivi, toinen in ((4, 26, 29, 25, 26), (5, 33, 37, 24, 27)):
+            n = Nauhoitin(tgapu.lista(), huone(taso))
+            for nimi, arvo in (("X", vasen * 16 + 8), ("Y", rivi * 16 - tg.LATTIASTA)):
+                n.peli.kirjoita(f"Samus{nimi}Position", arvo)
+                n.peli.kirjoita(f"SamusPrevious{nimi}Position", arvo)
+            n.aja(40)
+            alku = n.tallenna()
+            for hyppy in range(0, 12, 2):
+                n.lataa(alku)
+                n.kunnes(lambda: n.x >= oikea * 16 - hyppy, "oikea", "b")
+                if not self.seinaan(n):
+                    continue
+                seinalla = n.tallenna()
+                for odota in range(0, 8, 2):
+                    for viive in (1, 3, 5):
+                        with self.subTest(taso=taso, hyppy=hyppy, odota=odota, viive=viive):
+                            n.lataa(seinalla)
+                            for napit in [("oikea", "a")] * odota + [("vasen",)] * viive + [("vasen", "a")] * 8 + [("oikea", "a")] * 90:
+                                n.aja(1, *napit)
+                                if malli.maassa(n) or n.lue("TG_Siirto"):
+                                    break
+                            self.assertFalse(malli.maassa(n) and not n.lue("TG_Siirto") and n.y < toinen * 16, f"x {n.x}, y {n.y}")
+
+    def seinaan(self, n):
+        """Juoksuhyppy, kunnes seinä pysäyttää Samuksen. False, jos hän putoaa ensin laavaan."""
+        ennen = None
+        for ruutu in range(130):
+            n.aja(1, "oikea", "b", "a")
+            if n.lue("TG_Siirto") or (ruutu > 10 and malli.maassa(n)):
+                return False
+            if ruutu > 10 and n.x == ennen:
+                return True
+            ennen = n.x
+        return False
+
     def test_putoaminen_ei_tapa_helpoilla_tasoilla(self):
         for taso in (1, 2, 3):
             kartta = (tg.KARTAT / f"damageboost_{taso}.txt").read_text(encoding="utf-8").split("[kartta]")[1].split("[tausta]")[0]

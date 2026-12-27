@@ -1,17 +1,18 @@
 # Damage boost, vaikea: kaksi lentoa laavan yli. Ensimmäinen ripper liikkuu. Alun matala katto vie vauhdin.
+# Toinen kuilu on niin leveä, ettei juoksuhyppy yllä vastakkaiseen seinään, josta pääsisi seinähypyllä ylös.
 merkisto _koulu.txt
 koko 4 2
 laatasto A
 alku 2 27
 lahto 5
 ovi oikea 22 0
-maali 41 21 62 25
+maali 42 21 62 25
 energia 40
 ovi vasen 23 1
 vihollinen Ripper 18 17 0 2800 0 20 1
 vihollinen Ripper 27 20
 paluu 13 30 25 30 F
-paluu 29 30 38 30 F
+paluu 29 30 39 30 F
 paluu 13 26 15 26 F
 
 [kartta]
@@ -41,11 +42,11 @@ B.........KKK..................................................B
 B.........BBB..................................................B
 B.........BBB..................................................B
 B.........BBB.............KKK..................................B
-B.........BBB.............BBB..........FFLllllllllllllllllllllll
-FFFFFLFFFFBBB.............BBB..........BBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBB.............BBB..........BBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBB.............BBB..........BBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBB~~~~~~~~~~~~~BBB~~~~~~~~~~BBBBBBBBBBBBBBBBBBBBBBBBB
+B.........BBB.............BBB...........FFLlllllllllllllllllllll
+FFFFFLFFFFBBB.............BBB...........BBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBB.............BBB...........BBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBB.............BBB...........BBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBB~~~~~~~~~~~~~BBB~~~~~~~~~~~BBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 [tausta]
@@ -83,6 +84,6 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 41 22 viiva
+tausta 42 22 viiva
 tausta 5 23 viiva
 0 18 taso4
