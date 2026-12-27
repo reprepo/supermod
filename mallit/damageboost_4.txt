@@ -28,4 +28,4 @@
 12
 12 a
 41 oikea a
-13 oikea
+18 oikea
