@@ -79,7 +79,8 @@ class KytkinPoisPaalta(Taistelu):
         for ruutu in range(1500):
             if ruutu == 700:
                 peli.kirjoita(paan_kunto(peli), 4000)
-            self.assertIn(self.ruutu(suojassa=False), (0, 5, 15, 20, 30, 40, 100), "alkuperäiset vahingot")
+            # 200 = kaksi punaisen säteen palaa samalla ruudulla: peli tarkistaa suoja-ajan vain kerran ennen kaikkia ammuksia ($A0:98A4)
+            self.assertIn(self.ruutu(suojassa=False), (0, 5, 15, 20, 30, 40, 100, 200), "alkuperäiset vahingot")
             self.assertNotIn(self.funktio(), omat)
         self.assertEqual(lattia(peli), ennen)
         self.assertEqual(peli.lue_tavut("V2_Pimea", 0x0E), bytes(0x0E))

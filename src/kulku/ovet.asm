@@ -311,8 +311,11 @@ BR_KaannaSamus:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
+    LDA.W DisableMinimap                        ; 1 = pelin oma esto pomon huoneessa: ei tehtävää
+    DEC
+    BEQ +
     JSR BR_MerkitseKartta
-    JSL BR_TeeValinta
++   JSL BR_TeeValinta
     JSL BR_KykyViesti
     JSL BR_OnkoPomoKesken
     BCC .paluu
@@ -337,7 +340,7 @@ BR_Ruutu:
 
 ; Kello peittää pikkukartan, joten boss rushissa peli ei piirrä sitä (Update_Minimap, noin 7,5 juovaa joka ruudulla). Käyty ruutu
 ; merkitään tässä samalla kaavalla kuin siinä. DisableMinimap = $8000 + Samuksen ruutu huoneessa, joten merkintä tehdään vain,
-; kun ruutu vaihtuu. Peli nollaa sen ovissa. 1 on pelin oma esto pomon huoneessa: silloin ei merkitä mitään.
+; kun ruutu vaihtuu. Peli nollaa sen ovissa.
 BR_MerkitseKartta:
     LDA.W SamusYPosition
     AND.W #$FF00
@@ -348,9 +351,6 @@ BR_MerkitseKartta:
     ORA.B DP_Temp12
     ORA.W #$8000
     CMP.W DisableMinimap
-    BEQ .paluu
-    LDX.W DisableMinimap
-    CPX.W #$0001
     BEQ .paluu
     STA.W DisableMinimap
     LDA.W SamusXPosition                        ; huoneen ulkopuolella ei ole karttaa
