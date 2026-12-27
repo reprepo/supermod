@@ -4,6 +4,7 @@ from tg import TASOJA
 
 LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
 HIDASTUS, NAPIT = 12, 13                                # TG_Kohta
+PALAUTERIVI = 20                                        # !TGR_Palkki
 
 
 def listalle(peli):
@@ -73,3 +74,12 @@ def nouse_askelmat(n, ylarivi, raja=48):
         if n.y < ylarivi * 16:
             return
     raise TimeoutError(f"askelmia ei päässyt ylös: x {n.x}, y {n.y}")
+
+
+def palaute(peli):
+    """Ohjeen paikalla näkyvä palauteteksti, isot kirjaimet ja numerot. Palautteen aikana pelin fontin merkit luetaan ROMista."""
+    osoite = peli.osoite("TG_Merkit")
+    kohta = (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
+    merkit = {peli._rom[kohta + ord(m) - 0x20]: m for m in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ "}
+    rivi = peli.lue_tavut(peli.osoite("TG_Rivit") + PALAUTERIVI * 64, 64)
+    return "".join(merkit.get(m, " ") for m in rivi[::2]).strip()

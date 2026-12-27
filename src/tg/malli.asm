@@ -73,6 +73,7 @@ TG_TaukoNapit:
     BEQ +
     JSR TG_LueNauha
     LDA.L TG_MalliPyynto                        ; X tauolla: peli sulkee tauon, kun Startia pidetään pohjassa
+    ORA.L TG_Siirto                             ; tai pelaaja lopetti tauolla käyvän mallin
     BEQ +
     LDA.W #$1000
     STA.B DP_Controller1Input

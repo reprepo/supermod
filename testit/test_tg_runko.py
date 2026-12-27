@@ -8,6 +8,7 @@ from tgapu import (ASETUKSET, HIDASTUS, LISTA, NAPIT, RIVI_TG, aja_malli, harjoi
                    odota_lista)
 
 WJ1, WJ2 = 0, 1
+SB2 = 36                                                # Spring Ball -hyppy, helppo
 
 
 def pelaa_maaliin(peli):
@@ -243,10 +244,10 @@ class MalliTauolta(unittest.TestCase):
     def test_spring_ball_hidastettuna(self):
         self.maaliin(SB2, hidastus=True)
 
-    def test_nappi_himmennyksen_aikana_lopettaa_mallin(self):
+    def test_nappi_lopettaa_mallin_myos_tauolla(self):
         peli = harjoitus(SB2)
         peli.kirjoita("TG_MalliPyynto", 1)
-        for tila in (0xC, 0x12):
+        for tila in (0xC, 0xF, 0x12):
             peli.aja_kunnes(lambda: peli.lue("GameState") == tila and peli.lue("TG_Malli") == 2, 1200)
             ennen = peli.tallenna()
             with self.subTest(tila=tila):

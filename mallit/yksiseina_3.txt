@@ -12,4 +12,4 @@
 22 oikea a
 4 vasen
 9 vasen a
-63 oikea a
+74 oikea a

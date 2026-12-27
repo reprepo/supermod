@@ -61,27 +61,27 @@ class Hyppy(unittest.TestCase):
         self.assertLess(korkeus, 110)
 
     def palaute(self, n):
-        """Tekstin osoite, jonka tekniikka näytti tauon jälkeen."""
+        """Teksti, jonka tekniikka näytti tauon jälkeen."""
         n.aja(2)
         self.assertEqual(n.lue("TG_Putki"), 0)
-        return n.lue("TG_PalauteTeksti")
+        return tgapu.palaute(n.peli)
 
     def test_palautteet(self):
         n = ilmaan()
         alku = n.tallenna()
         tauolle(n)
         pois_tauolta(n)
-        self.assertEqual(self.palaute(n), n.peli.osoite("SB_EiPaalla") & 0xFFFF)
+        self.assertEqual(self.palaute(n), "TURN SPRING BALL ON")
         n.lataa(alku)
         tauolle(n, pallo=False)
         malli.kytke(n)
         n.kunnes(lambda: malli.tila(n) == 0x12, enintaan=60)
-        self.assertEqual(self.palaute(n), n.peli.osoite("SB_EiPallo") & 0xFFFF)
+        self.assertEqual(self.palaute(n), "MORPH WHILE IT FADES")
         n.lataa(alku)
         tauolle(n, start=28)
         malli.kytke(n)
         n.kunnes(lambda: malli.tila(n) == 0x12, enintaan=60)
-        self.assertEqual(self.palaute(n), n.peli.osoite("SB_EiNouse") & 0xFFFF)
+        self.assertEqual(self.palaute(n), "PAUSE EARLIER IN THE JUMP")
 
     def test_spring_ball_lahtee_pois_kun_samus_nousee_seisomaan(self):
         n = ilmaan()
@@ -89,6 +89,8 @@ class Hyppy(unittest.TestCase):
         malli.laskeudu(n)
         self.assertEqual(n.lue("EquippedItems"), SPRING | MORPH)
         malli.nouse_seisomaan(n)
+        n.aja(6, "ylos")                                         # kyykystä
+        n.aja(10)
         self.assertEqual((n.lue("EquippedItems"), n.lue("CollectedItems")), (MORPH, SPRING | MORPH))
         self.assertEqual(n.lue("TG_OmatVarusteet"), 0)          # tauolla kytkeminen ei ole omien varusteiden käyttöä
 

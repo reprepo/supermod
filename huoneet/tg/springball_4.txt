@@ -21,8 +21,8 @@ BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
 B........................BBBBBBBBBBBBBBBBBBBBBBB
 B........................BBBBBBBBBBBBBBBBBBBBBBB
 B........................BBBBBBCCCCCCCCCCCCCCCCB
-B........................BBBBBB................B
-B........................BBBBBB................B
+B........................BBBBBB..............BBB
+B........................BBBBBB..............CCB
 B........................BBBBBB................B
 B........................BBBBBB................B
 B........................======................B
