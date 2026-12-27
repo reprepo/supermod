@@ -118,6 +118,8 @@ Dev_Avaus:
     JMP Dev_VaihdaTila
 
 Dev_Kirkastus:
+    JSL CheckIfMusicIsQueued                    ; musiikin lataus pysäyttää pelin, ja sen aikana painettu nappi jäisi huomaamatta
+    BCS +
     JSL HandleFadingIn
     LDA.B DP_Brightness
     AND.W #$000F
@@ -145,8 +147,6 @@ Dev_PoistuTila:
 Dev_TaisteluTila:
     JSR Dev_Pimenna
     BEQ +
-    JSL CheckIfMusicIsQueued
-    BCS +
     JSL Dev_AloitaTaistelu
 +   RTS
 
@@ -225,9 +225,10 @@ Dev_RaivoRajat:
     dw  3300    ; Golden Torizo: 13500
     dw  4500    ; Ridley:      18000, rajumpi alle 9000:ssa
     dw     0    ; Mother Brain: jokaisella vaiheella oma kunto: Dev_MBRajat
-; Indeksi on MotherBrainBody_form: 0 = lasissa, 1-3 = toinen vaihe, 4 = kolmas vaihe
+; Indeksi on MotherBrainBody_form: 0 = lasissa (3000), 1-3 = toinen vaihe (18000), 4 = kolmas vaihe (36000). Kunto täyttyy
+; kolmatta vaihetta varten jo muodon 3 aikana.
 Dev_MBRajat:
-    dw   100,  4400,  4400,  4400,  9000
+    dw   100,  4400,  4400,  4400,  4400
 
 ; === Lista ==================================================================
 
