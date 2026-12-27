@@ -29,11 +29,11 @@ DBJ_Hukka    = !TG_TekniikanMuisti+12    ; TG_Ruudut, jolla pommi viimeksi meni 
 TG_doublebomb:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, DBJ_Ruutu, DBJ_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
-  .o1: db "BOMB ",!N_Ammu," AND ONE AS IT BLOWS",!N_Rivi,"THEN ONE AT EVERY PEAK",!N_Rivi,"DO NOT WAIT TO FALL",0
+  .o1: db "AS A BALL LAY A BOMB ",!N_Ammu,!N_Rivi,"AND ONE MORE AS IT BLOWS",!N_Rivi,"THEN RIGHT AT EVERY PEAK",0
   .o2: db "FASTER THAN A BOMB JUMP",!N_Rivi,"BOMB ",!N_Ammu," RIGHT AT EACH PEAK",!N_Rivi,"A FAST LIFT OPENS THE GATE",0
   .o3: db "FIVE FAST LIFTS IN A ROW",!N_Rivi,"OPEN THE GATE",0
-  .o4: db "NINE FAST LIFTS IN A ROW",!N_Rivi,"STAY OFF THE SPIKES",0
-  .o5: db "FIVE FAST LIFTS IN A ROW",!N_Rivi,"THEN WALL JUMP OUT",0
+  .o4: db "NINE FAST LIFTS IN A ROW",!N_Rivi,"OPEN THE GATE",!N_Rivi,"STAY OFF THE SPIKES",0
+  .o5: db "FIVE FAST LIFTS IN A ROW",!N_Rivi,"OPEN THE GATE",!N_Rivi,"THEN WALL JUMP OUT",0
 DBJ_Portti: db "LIFT FASTER TO OPEN THE GATE",0
 DBJ_Tahti:  db "KEEP A STEADY PACE",0
 DBJ_Toinen: db "NEXT BOMB AS THE FIRST BLOWS",0
