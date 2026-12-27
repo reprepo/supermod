@@ -44,7 +44,10 @@ CH_Vaiheet5:
     dw !Ice, $0007, 0
 
 CH_Yritys:
-    LDA.W #$0000
+    JSR CH_OnkoHyokkays                         ; ennen viivaa ammuttu ei kelpaa: se säästäisi latauksen ajan ja power bombin
+    BEQ +
+    JSR CH_PoistaHyokkays
++   LDA.W #$0000
     STA.L TGP_Auki
     STA.L TGP_Hyokkays
     STA.L CH_Laukesi
@@ -145,13 +148,7 @@ CH_Ruutu:
     STA.L CH_Kesto
     RTL
   .poista:
-    LDX.W #$0006
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
+    JSR CH_PoistaHyokkays
     RTL
 
   .eiHyokkaysta:
@@ -209,6 +206,16 @@ CH_Ruutu:
     STA.L CH_Loppu
     RTL
 
+CH_PoistaHyokkays:
+    LDX.W #$0006
+-   LDA.W SamusProjectile_Types,X
+    BEQ +
+    JSL Clear_Projectile
++   DEX
+    DEX
+    BPL -
+    RTS
+
 CH_Kaikki:                                      ; Z = kaikkiin vaiheen tauluihin on osuttu
     LDA.L TGP_Taulut
     AND.L TGP_Esilla
@@ -251,6 +258,14 @@ CH_Neuvo:
     LDA.W SelectedHUDItem
     CMP.W #$0003
     BNE .viesti
+    LDY.W #CH_T_Sateet                          ; vain omilla varusteilla: säteitä on oltava Chargen lisäksi tasan yksi
+    LDA.W EquippedBeams
+    AND.W #$000F
+    BEQ .viesti
+    DEC
+    AND.W EquippedBeams
+    AND.W #$000F
+    BNE .viesti
   .paluu:
     RTS
   .kesken:
@@ -258,6 +273,8 @@ CH_Neuvo:
     BNE .paluu
     CPX.W #!CH_Lahella
     BCC .paluu
+    CPX.W #!CH_Lataus
+    BCS .paluu                                  ; pito riitti, syy oli muu
     LDA.W SelectedHUDItem
     CMP.W #$0003
     BNE .paluu
@@ -270,4 +287,5 @@ CH_Neuvo:
 CH_T_Huti:      db "NOT ALL ORBS WERE HIT",0
 CH_T_Loppuivat: db "OUT OF POWER BOMBS",0
 CH_T_Valitse:   db "SELECT POWER BOMBS",0
+CH_T_Sateet:    db "USE CHARGE AND ONE BEAM",0
 CH_T_Pidempaan: db "KEEP HOLDING IT",0
