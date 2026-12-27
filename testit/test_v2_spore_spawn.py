@@ -1,12 +1,13 @@
 """Vaikeutettu Spore Spawn: laskeutuminen pimeässä, myrkkypilvi ja raivon hakeutuvat itiöt."""
+import math
 import unittest
 
 from kierros import SPORE_SPAWN, kaada, poistu, siirra
 from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
-PILVEN_LAATAT = (0x2F70, 0x2F72, 0x2F74, 0x6F70, 0x6F72, 0x6F74)
-PILVEN_HUIPPU = 0x220
-TAYNNA = 208
+PILVEN_LAATAT = (0x2F70, 0x2F72, 0x2F74, 0x6F72)
+TAYNNA = 240                            # suurin säde: koko huone
+KUNTO, RAIVORAJA = 1200, 500
 LATTIA = 0x2CB
 
 
@@ -19,14 +20,37 @@ def huoneeseen(vaikea):
 
 
 def pilvi(peli):
-    return peli.lue("V2_SS_Pilvi") >> 8
+    """Kuvassa näkyvän pilven säde pikseleinä."""
+    return peli.lue("V2_SS_Nakyva")
+
+
+def keskus(peli):
+    return peli.lue("V2_SS_PilviX"), peli.lue("V2_SS_PilviY")
+
+
+def aseta_sade(peli, sade):
+    peli.kirjoita("V2_SS_Pilvi", sade * 256)
 
 
 def moykyt(peli):
-    """Pilven reunan näkyvien möykkyjen paikat kuvassa."""
-    oam = peli.lue_tavut("OAMLow", 512)
-    return [(oam[n], oam[n + 1]) for n in range(0, 512, 4)
+    """Pilven reunan näkyvien möykkyjen paikat kuvassa. Vasemman reunan yli menevän paikka on negatiivinen."""
+    oam, ylatavut = peli.lue_tavut("OAMLow", 512), peli.lue_tavut("OAMHigh", 32)
+    return [(oam[n] - 256 * (ylatavut[n // 16] >> n // 4 % 4 * 2 & 1), oam[n + 1]) for n in range(0, 512, 4)
             if oam[n + 1] < 0xE0 and int.from_bytes(oam[n + 2:n + 4], "little") in PILVEN_LAATAT]
+
+
+def juovien_kuorma(peli):
+    """Eniten spritejä ja kahdeksan pikselin laattoja yhdellä kuvan juovalla."""
+    oam, ylatavut = peli.lue_tavut("OAMLow", 512), peli.lue_tavut("OAMHigh", 32)
+    spritet, laatat = [0] * 256, [0] * 256
+    for n in range(128):
+        bitit = ylatavut[n // 4] >> n % 4 * 2
+        koko, x = 16 if bitit & 2 else 8, oam[4 * n] - 256 * (bitit & 1)
+        nakyvia = sum(-8 < x + 8 * i < 256 for i in range(koko // 8))
+        for juova in range(oam[4 * n + 1], oam[4 * n + 1] + koko):
+            spritet[juova % 256] += nakyvia > 0
+            laatat[juova % 256] += nakyvia
+    return max(spritet[:224]), max(laatat[:224])
 
 
 class KytkinPoisPaalta(unittest.TestCase):
@@ -67,7 +91,7 @@ class Taistelu(unittest.TestCase):
         self.kunnes(lambda: self.peli.lue("V2_Vaihe") == 1, 500)
 
     def auki(self):
-        """Kuori on juuri auennut, ja pilvi alkaa laskeutua."""
+        """Kuori on juuri auennut, ja pilvi alkaa levitä."""
         self.taisteluun()
         self.ruutu()
         self.peli.kirjoita("Enemy_instTimer", 120)              # lyhentää odotusta
@@ -92,7 +116,7 @@ class Taistelu(unittest.TestCase):
 
     def test_laskeutuu_pimeassa_ja_hiljaisuudessa(self):
         peli = self.peli
-        self.assertEqual(peli.lue("Enemy_health"), 1800)
+        self.assertEqual(peli.lue("Enemy_health"), KUNTO)
         self.kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 100)
         pimeassa = taustan_kirkkaus(peli)
         self.taisteluun()
@@ -116,53 +140,120 @@ class Taistelu(unittest.TestCase):
             varoitus += 1
             self.assertLess(varoitus, 80)
         self.assertGreaterEqual(varoitus, 40)
-        self.assertEqual(moykyt(peli), [])
+        self.kunnes(lambda: pilvi(peli), 10)
+        x, y = keskus(peli)
+        self.assertEqual((x, y), (peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition")), "pilvi alkaa ytimestä")
+        self.assertLess(pilvi(peli), 10)
 
-    def test_pilvi_tayttaa_huoneen_ja_kuori_pysyy_auki(self):
+    def test_pilvi_leviaa_ytimesta_ja_kuori_pysyy_auki(self):
         peli = self.peli
         self.auki()
-        kunto, hitaita, laskuri, edellinen, nahty = peli.lue("Enemy_health"), 0, peli.lue("NMI_FrameCounter"), 0, set()
-        for _ in range(900):
-            self.ruutu()
+        kunto, hitaita, laskuri, edellinen = peli.lue("Enemy_health"), 0, peli.lue("NMI_FrameCounter"), 0
+        ydin = peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition")
+        tavoitti = {}
+        for ruutu in range(700):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.aja(1, *(("x",) if ruutu % 8 < 4 else ()))     # ammukset kuormittavat peliä
             nyt = peli.lue("NMI_FrameCounter")
             hitaita += nyt == laskuri
             laskuri = nyt
             self.assertGreaterEqual(pilvi(peli), edellinen)
             edellinen = pilvi(peli)
+            for sade in (90, 230):
+                if edellinen >= sade:
+                    tavoitti.setdefault(sade, ruutu)
             self.assertFalse(liikkuu(peli))
-            reuna = PILVEN_HUIPPU + edellinen - peli.lue("Layer1YPosition")
-            if 50 < reuna < 210:                                # möykyt kulkevat reunan mukana koko kuvan leveydellä
-                self.assertGreaterEqual(len(moykyt(peli)), 16)
-                self.assertTrue(all(abs(y + 8 - reuna) < 16 for _, y in moykyt(peli)))
-                nahty.add(reuna)
-        self.assertGreater(len(nahty), 90)
-        self.assertEqual((edellinen, moykyt(peli), peli.lue("Enemy_health")), (TAYNNA, [], kunto))
+            self.assertEqual(keskus(peli), ydin)
+            for x, y in moykyt(peli) if edellinen > 20 else ():
+                etaisyys = math.dist((x + 8, y + 9 + peli.lue("Layer1YPosition")), ydin)
+                self.assertLess(abs(etaisyys - edellinen), 9, "möykyt ovat pilven reunalla")
+        self.assertEqual((edellinen, peli.lue("Enemy_health")), (TAYNNA, kunto))
         self.assertLessEqual(hitaita, 3)
+        self.assertIn(tavoitti[90], range(110, 160), "lattialla seisova ehtii reagoida noin 2 sekuntia")
+        self.assertIn(tavoitti[230], range(270, 370))
 
-    def test_pilvi_nakyy_vihreana_reunansa_ylapuolella(self):
+    def test_vahinko_tulee_juuri_silta_alueelta_jonka_kuva_nayttaa(self):
+        """Samus viedään eri suuntiin ytimestä juuri reunan sisä- ja ulkopuolelle."""
         peli = self.peli
         self.auki()
-        self.kunnes(lambda: pilvi(peli) == 90, 300)
-        reuna = PILVEN_HUIPPU + 90 - peli.lue("Layer1YPosition")
-        kuva = peli.kuva().convert("RGB")
-        vihreys = lambda rivit: sum(kuva.getpixel((x, y))[1] for y in rivit for x in range(40, 80)) / (40 * len(rivit))
-        self.assertGreater(vihreys(range(40, reuna - 40)), vihreys(range(reuna + 16, reuna + 40)) + 40)
-        self.assertEqual(kuva.getpixel((160, 4)), (0, 0, 0), "HUD ei värjäydy")
+        self.kunnes(lambda: pilvi(peli) >= 40, 200)
+        x, y = keskus(peli)
+        alku, tutkittu = peli.tallenna(), 0
+        for kulma in range(0, 360, 30):
+            for sade in (60, 100, 150):
+                dx, dy = math.cos(math.radians(kulma)), math.sin(math.radians(kulma))
+                for ero, sisalla in ((-14, True), (14, False)):
+                    sx, sy = round(x + (sade + ero) * dx), round(y + (sade + ero) * dy)
+                    if not (0x20 < sx < 0xE0 and 0x238 < sy < 0x2C8):
+                        continue
+                    tutkittu += 1
+                    peli.lataa(alku)
+                    peli.kirjoita("Energy", 1000)
+                    peli.kirjoita("SubUnitEnergy", 0)
+                    for _ in range(25):
+                        aseta_sade(peli, sade)
+                        peli.kirjoita("SamusXPosition", sx)
+                        peli.kirjoita("SamusYPosition", sy)
+                        peli.kirjoita("SamusInvincibilityTimer", 0x60)
+                        peli.aja(1)
+                    self.assertEqual(peli.lue("Energy") < 1000, sisalla, (kulma, sade, ero))
+        self.assertGreater(tutkittu, 20)
 
-    def test_energia_laskee_vain_pilvessa(self):
+    def kuva_sateella(self, alku, sade):
+        """Kuva samasta hetkestä, kun pilvi on annetun kokoinen."""
+        self.peli.lataa(alku)
+        for _ in range(12):
+            aseta_sade(self.peli, sade)
+            self.ruutu()
+        return self.peli.kuva().convert("RGB")
+
+    def test_kuvassa_varjaytyy_juuri_pilven_ympyra(self):
+        peli = self.peli
+        self.auki()
+        self.kunnes(lambda: pilvi(peli) >= 10, 60)
+        alku, (x, y) = peli.tallenna(), keskus(peli)
+        y -= peli.lue("Layer1YPosition")
+        ilman = self.kuva_sateella(alku, 4)
+        for sade in (30, 50, 75, 110, 160):
+            kuva, sisalla, muuttui = self.kuva_sateella(alku, sade), 0, 0
+            for px in range(0, 256, 2):
+                for py in range(0, 224, 2):
+                    etaisyys, sama = math.dist((px, py), (x, y)), kuva.getpixel((px, py)) == ilman.getpixel((px, py))
+                    if etaisyys > sade + 14 or py < 31:
+                        self.assertTrue(sama, ("ulkopuoli ja HUD eivät muutu", sade, px, py))
+                    elif etaisyys < sade - 6 and py > 64 and abs(px - x) > 50:
+                        sisalla += 1                            # pomon sivulla ja katon varren alla näkyy huoneen tausta
+                        muuttui += not sama
+            self.assertGreaterEqual(muuttui, sisalla * 0.97, sade)
+
+    def test_pilvi_ei_vie_pomosta_paloja(self):
+        """Konsoli piirtää juovalle enintään 32 spriteä ja 34 laattaa. Liian tiheät möykyt jättäisivät pomoon aukkoja."""
+        peli = self.peli
+        self.taisteluun()
+        alku = peli.tallenna()
+        for odotus in (0, 120, 205, 300):                       # pomo aukeaa eri paikoissa
+            peli.lataa(alku)
+            for _ in range(odotus):
+                self.ruutu()
+            peli.kirjoita("Enemy_instTimer", 2)
+            self.kunnes(lambda: pilvi(peli), 200)
+            while pilvi(peli) < 120:
+                self.ruutu()
+                spriteja, laattoja = juovien_kuorma(peli)
+                self.assertLessEqual(spriteja, 32, (odotus, pilvi(peli)))
+                self.assertLessEqual(laattoja, 34, (odotus, pilvi(peli)))
+
+    def test_energia_laskee_15_sekunnissa(self):
         peli = self.peli
         self.auki()
         siirra(peli, 0x35, LATTIA)
-        for korkeus, pilvessa in ((120, False), (TAYNNA, True)):
-            self.kunnes(lambda: pilvi(peli) >= korkeus, 500)
-            alku = peli.tallenna()
-            peli.kirjoita("Energy", 1000)
-            for _ in range(160):
-                peli.kirjoita("SamusInvincibilityTimer", 0x60)
-                peli.kirjoita("V2_SS_Pilvi", korkeus * 256)
-                peli.aja(1)
-            self.assertAlmostEqual(1000 - peli.lue("Energy"), 20 if pilvessa else 0, delta=1)
-            peli.lataa(alku)
+        self.kunnes(lambda: pilvi(peli) == TAYNNA, 500)
+        peli.kirjoita("Energy", 1000)
+        for _ in range(160):
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.aja(1)
+        self.assertAlmostEqual(1000 - peli.lue("Energy"), 40, delta=1)
 
     def test_osuma_sulkee_kuoren_ja_pilvi_haihtuu(self):
         peli = self.peli
@@ -177,7 +268,7 @@ class Taistelu(unittest.TestCase):
             ruutuja += 1
             self.assertLessEqual(peli.lue("V2_SS_Pilvi"), edellinen)
             edellinen = peli.lue("V2_SS_Pilvi")
-        self.assertIn(ruutuja, range(90, 240), "pilvi haihtuu muutamassa sekunnissa")
+        self.assertIn(ruutuja, range(120, 200), "pilvi haihtuu muutamassa sekunnissa")
         self.assertEqual(moykyt(peli), [])
         for _ in range(300):
             self.ruutu()
@@ -192,9 +283,10 @@ class Taistelu(unittest.TestCase):
         for ladattu in (False, True):
             for n in range(130):
                 peli.kirjoita("Energy", 1499)
+                peli.kirjoita("SamusInvincibilityTimer", 0x60)
                 peli.aja(1, *(("x",) if n < (90 if ladattu else 2) else ()))
                 for ammus_ in range(0, 10, 2):
-                    if peli.lue(peli.osoite("SamusProjectile_Types") + ammus_) and (n > 90 or not ladattu):
+                    if peli.lue(peli.osoite("SamusProjectile_Types") + ammus_) and (n >= 90 or not ladattu):
                         for suunta in "XY":
                             peli.kirjoita(peli.osoite(f"SamusProjectile_{suunta}Positions") + ammus_,
                                           peli.lue(f"Enemy_{suunta}Position"))
@@ -215,7 +307,7 @@ class Taistelu(unittest.TestCase):
     def test_tauko_ei_sotke_pilvea(self):
         peli = self.peli
         self.auki()
-        self.kunnes(lambda: pilvi(peli) == 90, 300)
+        self.kunnes(lambda: pilvi(peli) >= 70, 300)
         laatat = peli.vram()[2 * 0x7700:2 * 0x7760]
         self.assertTrue(any(laatat))
         peli.aja(1, "start")
@@ -231,7 +323,7 @@ class Taistelu(unittest.TestCase):
     def test_raivossa_itiot_hakeutuvat_samukseen(self):
         peli = self.peli
         self.taisteluun()
-        peli.kirjoita("Enemy_health", 690)
+        peli.kirjoita("Enemy_health", RAIVORAJA - 10)
         self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
         siirra(peli, 0x80, 0x2CB)
         self.kunnes(lambda: ammukset(peli, "EnemyProjectile_SporeSpawnSpores"), 600)
