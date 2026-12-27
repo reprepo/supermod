@@ -139,7 +139,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   sininen, koska superohjuksia ei siellä vielä ole. Pomohuoneiden siniset ovet aukeavat vasta voiton jälkeen.
   Bomb Torizon ovi sulkeutuu heti: alkuperäisen viiveen aikana Samus ehtisi palata oviaukkoon ja jäisi oven sisään.
 - Crocomiren happoaltaissa on askelmat (`BR_CrocomirenAskelmat`), jotta niistä pääsee tavallisella hypyllä ilman Hi-Jumpia.
-  Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump tai seinähyppy.
+  Vasemmalle ovelle pääsee samoin, mutta kattoluukkuun tarvitaan Hi-Jump tai seinähyppy. Happo vahingoittaa tarkoituksella myös
+  voiton jälkeen ja voi tappaa.
 - Boss rushissa kamera tasataan ennen oven siirtymää myös sivusuunnassa (`BR_TasaaKamera`). Peli tasaa sen vain oven suuntaan nähden
   poikittain, ja modin ovet ovat sivuovia, mutta Crocomiren kattoluukusta poistutaan ylös kamera kesken ruudun. Ilman tasausta
   taustan siirtymä jäi vinoon ja kaikki seuraavat huoneet piirtyivät väärin, erityisesti kun ovea tai lohkoa ammuttiin.
@@ -147,11 +148,13 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - Mother Brain: kuoleman jälkeen ovi räjähtää auki ilman itsetuhoa, kelloa ja pakotapahtumaa.
 - Mother Brainin toisen vaiheen lopun sateenkaarisäde jättää Samukselle yhden energian. Se vie noin 300 energiaa, eikä sitä voi
   väistää. Automaattiset varatankit laukeavat silti kuten alkuperäisessä. Muut iskut tappavat, ja tavallisessa pelissä myös säde.
+  Säde toistuu niin kauan kuin energiaa on sen jälkeen vähintään 400: täysillä tankeilla neljä kertaa. Tämä on tarkoituksellista.
 - Jos automaattisten varatankkien pitäisi laueta, kun kuva himmenee taukoon tai kirkastuu siitä, boss rushissa tankeista siirtyy
   yksi energia ja ne laukeavat vasta tauon jälkeen seuraavasta osumasta. Alkuperäisessä pelissä kuva jää silloin himmeäksi tai
   mustaksi, tai peli jumittuu.
 - Mother Brainin huoneen Rinkat pudottavat ohjuksia, kun niitä on alle 20 eikä lasi ole vielä rikki. Lasi ja zebetiitit hajoavat vain
-  ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä.
+  ohjuksilla, ja alkuperäisessä huoneessa mikään ei pudota niitä. Joskus Rinka pudottaa energiaa. Sekin on tarkoituksellista, myös
+  HARD-tilassa.
 - Testit ampuvat pomon kuoliaaksi, kun sen kunto on pudotettu yhteen (`testit/kierros.py`). Oikeat taistelut testaa pelaaja.
 
 ### Devmode
@@ -163,7 +166,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 - **Varusteet** ovat kuten kierroksella siinä kohdassa, energia ja ammukset täynnä. Mikään kyky ei puutu.
 - **Paluu listaan:** voitosta noin 2,5 sekunnin päästä, kuolemasta Game Overin sijaan ja tauolta painamalla Select. Kohdistin on
   samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus. Kuolemasta uuteen taisteluun menee noin viisi
-  sekuntia: kuoleman animaatio ohitetaan, lista on taistelun jälkeen hiljaa eikä saman pomon musiikkia ladata uudestaan.
+  sekuntia: kuoleman animaatio ohitetaan, lista on taistelun jälkeen hiljaa eikä saman pomon musiikkia ladata uudestaan. Mother
+  Brainin taistelu alkaa kuitenkin aina samalla musiikilla kuin kierroksella, koska peli jumittuisi muuten lasin hajotessa.
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
 - **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa, ja vaikeutettuna
@@ -204,9 +208,11 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
 - Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
   Mother Brain.
 - Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
-- HARD-tilassa valintahalli on jokaisen pomon jälkeen, paitsi Kraidin. Pomoja ei lievennetä. Täydennykset ovat pienemmät kuin
-  tavallisella kierroksella: 750 energiaa, 50 ohjusta ja 25 superohjusta.
-- V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
+- HARD-tilassa valintahalli on jokaisen pomon jälkeen, paitsi Kraidin. Täydennykset ovat pienemmät kuin tavallisella kierroksella:
+  750 energiaa, 50 ohjusta ja 25 superohjusta.
+- Pomoja ei lievennetä. Ainoa poikkeus on Spore Spawn, jonka osuman vahinko laskettiin 72:sta 48:aan, samaksi kuin Bomb Torizolla
+  (käyttäjän päätös 27.12.2026).
+- V2 tehdään haarassa `feat/v2-pomot`. Se yhdistetään päähaaraan vasta, kun käyttäjä on pelannut HARDin ja hyväksynyt sen.
 
 Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 
@@ -255,8 +261,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
-- **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Kun
-  paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
+- **Draygon:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa (käyttäjän päätös 27.12.2026).
+  Tykit ovat hiljaa koko tanssin. Syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät
+  paikan. Kun paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
   ampumaan Draygonia, ja raivossa syöksyjä tulee kaksi peräkkäin. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
   tulee, ja pöly varoittaa laukauksesta. Varoitettu laukaus tulee aina, vaikka ammuksia olisi
   jo paljon. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä.

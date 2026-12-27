@@ -216,7 +216,8 @@
 !V2_DR_RaivoRaja    = 2600
 !V2_DR_Valo         = 9
 !V2_DR_RaivoValo    = 4
-!V2_DR_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu alkutanssin ajaksi
+!V2_DR_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu
+!V2_DR_PimeysKesto  = 240       ; ruutuja mustaa. Loppu alkutanssista näkyy raivon himmeässä valossa
 
 !V2_DR_SyoksyKiihtyvyys = $0030 ; kaarisyöksyn nopeus vähintään. Tavallisena $0018, ja jokainen osuma lisää 8
 !V2_DR_LimaNopeus   = $8000     ; limahyökkäyksen vaakanopeus: 1 + tämä/65536 pikseliä, tavallisena 1
