@@ -166,7 +166,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
 - **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa. Mother Brainin lasi on rikki,
-  zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla.
+  zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla. HARDissa kunto putoaa pomon oman
+  raivorajan alle, kun taistelu alkaa.
 - `Dev_Tila` on 1 vain taistelun ajan, ja asetusvalikon avaaminen nollaa sen. Taistelun jälkeen listalta pääsee vain alkuruutuun
   pelin uudelleenkäynnistyksen kautta. Siksi mitään ei jää päälle tavalliseen peliin tai kierrokseen. Kytkimet nollautuvat silloin.
 - V2 liittyy devmodeen vain tiedoston lohkosta "Liitoskohta vaikeutetuille pomoille": rivi DIFFICULTY ja raivovaiheen rajat.
@@ -233,8 +234,8 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Draygon ja Golden Torizo ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
-vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
+Kaikki muut paitsi Botwoon ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
+tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
@@ -252,8 +253,9 @@ vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
-- **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Vasen ylätykki
-  pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
+- **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Kun
+  paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
+  tulee. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
   yhtä aikaa, koska useammasta peli hidastuu enemmän kuin alkuperäisessä.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateessa
   katonrajaan syttyy kuusi liekkiä yhdeksään sarakkeeseen, ja kolmen sarakkeen aukko vaihtuu joka aallossa. Häntäloikka vie huoneen päästä
@@ -274,6 +276,11 @@ vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa.
   Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Jos mikään kyky ei puutu,
   tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen
   valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja pimenevänä.
+- **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
+  alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
+  kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva
+  ja vahinko: lohkot pysyvät kiinteinä, eikä aukkoa tule säteen aikana. Kolmannessa vaiheessa uutta on vain viuhka. Kun toisen vaiheen
+  kunto on kerran loppunut, sen uhat eivät palaa, vaikka peli käyttää samaa muotoa vielä vauvametroidin aikana.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
 

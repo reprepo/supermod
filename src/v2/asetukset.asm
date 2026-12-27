@@ -246,6 +246,7 @@
 
 !V2_DR_TuliVali     = 170       ; vasen ja yksi oikea tykki ampuvat yhtä aikaa
 !V2_DR_RaivoTuliVali = 120
+!V2_DR_TuliValossa  = 45        ; tykit ovat hiljaa pimeässä ja vielä vähintään tämän ajan sen jälkeen
 !V2_DR_KorjausAika  = 900       ; rikottu tykki korjautuu
 !V2_DR_KorjausVaroitus = 90
 
@@ -258,9 +259,10 @@
 !V2_GT_RaivoValo    = 5
 !V2_GT_RaivonHiljaisuus = 170
 !V2_GT_AmmuksiaEnintaan = 5     ; palloja ei tule lisää, kun ammuksia on näin monta. Yli kuudesta peli hidastuu
-!V2_GT_NopeusMaski  = $0003     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
+!V2_GT_NopeusMaski  = $0001     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
 !V2_GT_RaivoNopeusMaski = $0001
 !V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
+!V2_GT_RaivoAskelia = 1
 !V2_GT_SateidenMatka = $0070    ; silmäsäteet vain, kun Samus on näin lähellä
 
 !V2_GT_HypynNousu   = $0540
@@ -323,4 +325,33 @@
 !V2_RI_LaavanNopeus = $0060
 
 ; --- Mother Brain ---
-!V2_MB_Vahinko      = 4
+!V2_MB_Vahinko      = 5
+!V2_MB_Kunto        = 20000     ; toinen vaihe. Alkuperäisessä 18000
+!V2_MB_RaivoRaja    = 9000
+!V2_MB_Valo         = 8
+!V2_MB_RaivoValo    = 3
+!V2_MB_RaivonHiljaisuus = 150
+!V2_MB_OsumaVilkku  = $000C     ; lasin osuma sammuttaa huoneen, kun pää on vilkkunut korkeintaan ruudun
+!V2_MB_OsumaPimeys  = 10
+!V2_MB_ViuhkaPimeys = 48        ; huone on pimeänä, kunnes ensimmäiset renkaat lähtevät
+!V2_MB_ViuhkaVali   = 40        ; ensimmäisestä viuhkasta toiseen
+!V2_MB_ViuhkaKulma  = $000C     ; puolet renkaiden välistä, 256 = täysi ympyrä
+!V2_MB_ViuhkaYlin   = $0058     ; ylöspäin lähteviä renkaita ei ammuta
+!V2_MB_ViuhkaEnintaan = 240
+!V2_MB_SadeVaroitus = 50        ; pisteviiva näkyy ennen sädettä
+!V2_MB_SadeKesto    = 60
+!V2_MB_SadeTauko    = 20
+!V2_MB_SadeKeski    = $00A4     ; tästä vasemmalla olevaa Samusta säde uhkaa vasemmalta
+!V2_MB_SadeVasenAlku   = $0050
+!V2_MB_SadeVasenLoppu  = $00A0  ; tästä oikealle on turvassa
+!V2_MB_SadeOikeaAlku   = $0150  ; seinän takana: säde osuu ensin seinään ja laskeutuu lattialle
+!V2_MB_SadeOikeaLoppu  = $00C0
+!V2_MB_SadeSeina    = $00EE
+!V2_MB_SateenVahinko = 240
+!V2_MB_LattiaAlku   = 500
+!V2_MB_LattiaVali   = 700
+!V2_MB_RaivoLattiaVali = 480
+!V2_MB_LattiaVaroitus = 9       ; hehkun välähdyksiä, 8 ruutua kukin
+!V2_MB_LattiaKesto  = 14        ; happo on näkyvissä 10 ruutua x tämä
+!V2_MB_ToinenAukko  = 5         ; raivossa toinen aukko on näin monen lohkon päässä
+!V2_MB_HaponVahinko = 2         ; energiaa ruudussa ennen puvun jakoa

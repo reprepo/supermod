@@ -314,6 +314,22 @@ class Luuranko(unittest.TestCase):
         tilaan(peli, RYNT_VARO, "RyntVaro", 5)
         self.assertEqual(vahinko(peli, 130), 0)
 
+    def test_seinan_vieressa_samus_ei_jaa_luurankoon_kiinni(self):
+        """Luuranko tulee Samuksen päälle: osuma heittää hänet oikealle, ja hän tottelee taas ohjausta."""
+        peli = alku(sulanut)
+        pohja = peli.tallenna()
+        for x in (0x215, 0x235, 0x260):
+            for napit in ((), ("vasen", "x")):
+                with self.subTest(x=x, napit=napit):
+                    peli.lataa(pohja)
+                    siirra(peli, x, LATTIA)
+                    peli.aja_kunnes(lambda: kestaa(peli) and kuolinvaihe(peli) == 0x48, 900)
+                    elossa(peli, 100, *napit)           # vika näkyi vasta, kun samoja nappeja pidettiin pitkään
+                    paikka = peli.lue("SamusXPosition")
+                    elossa(peli, 60, "oikea", "b")
+                    self.assertGreater(peli.lue("SamusXPosition"), paikka + 0x40)
+                    self.assertGreater(peli.lue("SamusYPosition"), 0x60)
+
     def test_vahissa_voimissa_kaksi_iskua(self):
         for kunto, odotettu in ((6000, 1), (1500, 2)):
             peli = self.peli

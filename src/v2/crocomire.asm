@@ -1414,12 +1414,11 @@ V2_CR_Seina:
     ADC.W SamusXRadius
     CMP.W SamusXPosition
     BCC .paluu
-    PHA
+    BEQ .paluu
+    STA.W SamusXPosition                ; ennen osumaa: heitto suuntautuu sen mukaan, kummalla puolella keskikohtaa Samus on
     LDA.W SamusInvincibilityTimer
-    BNE +
+    BNE .paluu                          ; työntö vain osumasta: jatkuvana se jättäisi Samuksen ilmaan
     JSL NormalEnemyTouchAI_NoDeathCheck_External
-+   PLA
-    STA.W SamusXPosition
     LDA.W #$0004
     STA.W ExtraSamusXDisplacement
     LDA.W #$FFFF
