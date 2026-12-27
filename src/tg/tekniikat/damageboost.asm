@@ -24,13 +24,13 @@ DB_EdSuuntaY  = !TG_TekniikanMuisti+20   ; SamusYDirection edellisellä ruudulla
 TG_damageboost:
     %TG_Tekniikka(0, 0, 0, 0, 0, DB_Ruutu, 0)
     dw .o1, .o2, .o3, .o4, .o5
-  .o1: db "FACE THE RIPPER, JUMP UP",!N_Rivi,"AS IT HITS, KEEP ",!N_Hyppy," DOWN",!N_Rivi,"AND PRESS AWAY FROM IT",0
-  .o2: db "FACE ",!N_Vasen," UNDER THE RIPPER",!N_Rivi,"JUMP UP. AS IT HITS YOU",!N_Rivi,"PRESS ",!N_Oikea," AND KEEP ",!N_Hyppy," DOWN",0
+  .o1: db "FACE THE RIPPER, JUMP UP",!N_Rivi,"AS IT HITS, KEEP HOLDING ",!N_Hyppy,!N_Rivi,"AND PRESS AWAY FROM IT",0
+  .o2: db "FACE ",!N_Vasen," UNDER THE RIPPER",!N_Rivi,"JUMP UP. AS IT HITS YOU",!N_Rivi,"PRESS ",!N_Oikea," AND KEEP HOLDING ",!N_Hyppy,0
   .o3: db "TWO BOOSTS IN A ROW",!N_Rivi,"WAIT UNTIL YOU STOP",!N_Rivi,"FLASHING IN BETWEEN",0
   .o4: db "BOOST OVER THE LAVA",!N_Rivi,"THE FIRST RIPPER MOVES",0
   .o5: db "BOOST, WALL JUMP UP",!N_Rivi,"AND BOOST AGAIN",0
-DB_Irti:  db "LET GO BEFORE IT HITS",0
-DB_Hyppy: db "KEEP JUMP DOWN TOO",0
+DB_Irti:  db "LET GO OF FORWARD SOONER",0
+DB_Hyppy: db "KEEP HOLDING JUMP TOO",0
 DB_Pois:  db "PRESS AWAY AS IT HITS",0
 
 DB_Ruutu:

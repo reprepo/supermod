@@ -61,7 +61,7 @@ class Ajoitus(unittest.TestCase):
         self.assertEqual(self.yrita(0, jalkeen=40)[3:], (5, 0))
 
     def test_puuttuva_nappi_kerrotaan(self):
-        for napit, teksti in ((("vasen",), "KEEP JUMP DOWN TOO"), (("a",), "PRESS AWAY AS IT HITS")):
+        for napit, teksti in ((("vasen",), "KEEP HOLDING JUMP TOO"), (("a",), "PRESS AWAY AS IT HITS")):
             with self.subTest(napit):
                 self.assertEqual(self.yrita(0, *napit, jalkeen=25)[3], 0)
                 self.assertEqual(tgapu.palaute(alla()[0].peli), teksti)
@@ -72,7 +72,7 @@ class Ajoitus(unittest.TestCase):
         n.kunnes(lambda: n.lue("SamusKnockbackTimer"), "oikea", enintaan=400)
         self.assertGreaterEqual(n.lue("KnockbackDirection"), 4)
         n.aja(3, "vasen", "a")
-        self.assertEqual(tgapu.palaute(n.peli), "LET GO BEFORE IT HITS")
+        self.assertEqual(tgapu.palaute(n.peli), "LET GO OF FORWARD SOONER")
 
 
 class Huoneet(unittest.TestCase):
