@@ -175,6 +175,26 @@ class MallinAlku(unittest.TestCase):
                 self.assertEqual(peli.lue("TG_Maalissa"), 1)
 
 
+class Ohje(unittest.TestCase):
+    def test_tasojen_ohjeet_mahtuvat_tauosta_kertovan_rivin_ylapuolelle(self):
+        """Ohje alkaa riviltä 10, rivi 13 jää tyhjäksi ja rivillä 14 lukee, että poistuminen on tauolla."""
+        peli = lista()
+
+        def rom(osoite, tavuja):
+            kohta = (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
+            return peli._rom[kohta:kohta + tavuja]
+        katsottu = 0
+        for i in range(12):
+            tiedot = int.from_bytes(rom(peli.osoite("TG_Tekniikat") + 3 * i, 3), "little")
+            for taso in range(5):
+                ohje = int.from_bytes(rom(tiedot + 14 + 2 * taso, 2), "little")         # !TGK_Ohjeet
+                if ohje:
+                    teksti = rom(tiedot & 0xFF0000 | ohje, 120).split(b"\0")[0]
+                    self.assertLessEqual(teksti.count(b"\n"), 2, (i, taso + 1, teksti))
+                    katsottu += 1
+        self.assertGreater(katsottu, 40)
+
+
 class Tauko(unittest.TestCase):
     def tauolle(self, peli):
         peli.aja(30)
@@ -189,6 +209,30 @@ class Tauko(unittest.TestCase):
         self.assertEqual((peli.lue("TG_Tila"), peli.lue("TG_Valikossa"), peli.lue("TG_Kohta")), (0, 1, 0))
         huoneeseen(peli, WJ2)
         self.assertEqual(peli.lue("TG_Huone"), WJ2)
+
+    def painikkeet(self, peli):
+        """Tauon alareunan rivi 26 tekstinä."""
+        rivi = peli.lue_tavut(peli.osoite("PauseMenuTilemap") + 26 * 64, 64)
+        sanat = [int.from_bytes(rivi[i:i + 2], "little") for i in range(0, 64, 2)]
+        return "".join(chr(sana - 0x2430 + 65) if 0x2430 <= sana < 0x244A else " " if sana == 0x2801 else "?" for sana in sanat)
+
+    def test_tauko_kertoo_napit_eika_start_muuta_niita(self):
+        peli = harjoitus(WJ1)
+        self.tauolle(peli)
+        napit = " LEAVE ROOM  RESUME  WATCH DEMO "
+        self.assertEqual(self.painikkeet(peli), napit)
+        for _ in range(20):
+            peli.aja(1, "start")
+            if peli.lue("GameState") == 0x10:
+                break
+        peli.aja(1)
+        self.assertEqual((peli.lue("GameState"), self.painikkeet(peli)), (0x10, napit))
+        self.assertEqual(peli.lue("PauseMenu_ButtonPressedHighlightTimer"), 0)
+
+    def test_boss_rushin_tauolla_on_pelin_oma_painike(self):
+        peli = aloita_kierros()
+        self.tauolle(peli)
+        self.assertEqual(self.painikkeet(peli), " " * 12 + "?" * 8 + " " * 12)
 
     def test_x_kaynnistaa_mallin_ja_nappi_lopettaa_sen(self):
         peli = harjoitus(WJ2)
