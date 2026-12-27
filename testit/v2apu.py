@@ -31,3 +31,9 @@ def taustan_kirkkaus(peli):
 
 def etumerkilla(arvo):
     return arvo - 0x10000 if arvo & 0x8000 else arvo
+
+
+def spriteja(peli, laatta):
+    """Montako kuvassa olevaa spriteä käyttää annettua laattaa ja ominaisuuksia."""
+    oam = peli.lue_tavut("OAMLow", 512)
+    return sum(oam[n + 1] < 0xE0 and int.from_bytes(oam[n + 2:n + 4], "little") == laatta for n in range(0, 512, 4))

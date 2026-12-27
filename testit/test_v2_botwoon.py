@@ -3,7 +3,7 @@ import unittest
 
 from kierros import kaada, poistu, siirra
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
 BOTWOON = 5
 KUNTO, TAVALLINEN_KUNTO, RAIVORAJA = 3700, 3000, 1600
@@ -11,6 +11,7 @@ LATTIA = 0xBB
 REIAT, PIILOSSA, KIERTAA, VAROITTAA, SYOKSYY, SYLKEE, POKERRYKSISSA = range(0, 14, 2)       # V2_BO_Tila
 REIKIEN_PAIKAT = {0x00: (0x40, 0x70), 0x08: (0x80, 0xB0), 0x10: (0xA0, 0x60), 0x18: (0xE0, 0x90)}
 VAROITUS, VETO = 50, 150                # virta
+KUPLA = 0x3C25
 PILVEN_AIKA, PILVI_VAARATON = 180, 24
 PIMEA = 150                              # hiekkaputousten neljä väriä vaihtuvat aina, mutta tässä huoneessa niitä ei näy
 
@@ -237,6 +238,17 @@ class Raivo(unittest.TestCase):
             elossa(peli, 1)
             ruutuja += 1
         self.assertGreater(ruutuja, 55)
+
+    def test_kuplat_nayttavat_virran_ennen_vetoa(self):
+        peli = taistelussa()
+        peli.kirjoita("V2_BO_Virta", VAROITUS + VETO + 13)
+        elossa(peli, 10)
+        self.assertEqual(spriteja(peli, KUPLA), 0)
+        nakyi = 0
+        for _ in range(VAROITUS - 5):
+            elossa(peli, 1)
+            nakyi += spriteja(peli, KUPLA) > 0
+        self.assertGreater(nakyi, 30)
 
     def test_virta_ei_ala_syoksyn_aikana(self):
         peli = raivossa()

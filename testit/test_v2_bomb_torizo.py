@@ -157,6 +157,18 @@ class Taistelu(unittest.TestCase):
         self.assertIn(numero, miinat())
         peli.aja_kunnes(lambda: (turvassa(), numero not in miinat())[1], 60)
 
+    def test_miina_vilkkuu_ennen_rajahdysta(self):
+        peli = self.peli
+        kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")
+        siirra(peli, 0x30, 0xB8)
+        lista = osoite(peli, "V2_Miina_Vilkkuu")
+        vilkkuu = 0
+        for _ in range(600):
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.aja(1)
+            vilkkuu += any(lista <= ammus(peli, n, "InstListPointers") < lista + 12 for n in ammukset(peli, "V2_Ammus_Miina"))
+        self.assertGreater(vilkkuu, 50)
+
     def test_miinan_voi_ampua_kyykysta(self):
         peli = self.peli
         kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")

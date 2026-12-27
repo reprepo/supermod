@@ -191,11 +191,16 @@ class Taistelu(unittest.TestCase):
         peli.kirjoita("Enemy_health", RAIVORAJA - 100)
         katoa(peli, "HidingBeforeFigure8_Hiding")
         odota(peli, "Enraged_Rage")
-        laskuri = set()
+        peli.aja_kunnes(lambda: peli.lue("Phantoon_rageRoundCounter"), 200)
+        laskuri, pimeaa = [peli.lue("Phantoon_rageRoundCounter")], []
         while peli.lue("Phantoon_function") == toiminto(peli, "Enraged_Rage"):
             peli.kirjoita("Energy", 1499)
-            laskuri.add(peli.lue("Phantoon_rageRoundCounter"))
+            pimeaa.append(peli.lue("V2_Pimea") > 0)
             peli.aja(1)
+            if peli.lue("Phantoon_rageRoundCounter") != laskuri[-1]:
+                laskuri.append(peli.lue("Phantoon_rageRoundCounter"))
+                if len(laskuri) > 2:                                    # ensimmäinen aalto alkaa heti raivosta
+                    self.assertGreaterEqual(sum(pimeaa[-40:]), 20, "huone sammuu ennen aaltoa")
         self.assertEqual(len(laskuri) - 1, 5, laskuri)
 
 
