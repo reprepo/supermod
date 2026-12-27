@@ -3,7 +3,7 @@ import unittest
 
 from ajuri import Peli
 from kierros import (CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, MOTHER_BRAIN, POMOT, SPORE_SPAWN, TILA, aloita_kierros,
-                     ammu_kunnes, huone, kaada, odota_funktiota, odota_ohjaus, pomon_aseet, pomon_huone, pomon_kyvyt,
+                     ammu_kunnes, huone, kaada, mother_brainin_toiseen_vaiheeseen, odota_funktiota, odota_ohjaus, pomon_aseet, pomon_huone, pomon_kyvyt,
                      samus_ohjattavissa, siirra, taustan_vinous, tila)
 from test_saapuminen import PAIKAT
 from test_valikko import asetusvalikko, hud
@@ -278,6 +278,99 @@ class Taukohetket(unittest.TestCase):
 
 for _numero, _pomo in enumerate(POMOT):
     setattr(Taukohetket, f"test_{_numero + 1:02}_{_pomo[0]}", lambda self, numero=_numero: self.tauolta(numero))
+
+
+def jonossa(peli):
+    """Musiikkijonossa odottavat raidat ja lataukset ($FFxx)."""
+    alku, loppu = peli.lue("APU_MusicQueueStartIndex"), peli.lue("APU_MusicQueueNextIndex")
+    return [peli.lue(peli.osoite("APU_MusicQueueEntries") + n % 16)
+            for n in range(alku, loppu if loppu >= alku else loppu + 16, 2)]
+
+
+class Musiikki(unittest.TestCase):
+    """Äänipiiri kaatuu, jos peli soittaa raidan, jota ladatussa musiikissa ei ole. Peli jumittuu silloin seuraavaan lataukseen."""
+
+    def tarkista_aanipiiri(self, peli):
+        """Lataa musiikin. Tila palautetaan."""
+        tilanne = peli.tallenna()
+        paikka = peli.lue("APU_MusicQueueNextIndex")
+        for arvo in (0, 0xFF24):
+            peli.kirjoita(peli.osoite("APU_MusicQueueEntries") + paikka, arvo)
+            peli.kirjoita(peli.osoite("APU_MusicQueueTimers") + paikka, 8)
+            paikka = (paikka + 2) % 16
+        peli.kirjoita("APU_MusicQueueNextIndex", paikka)
+        peli.aja(200)
+        ruutu = peli.lue("NMI_FrameCounter")
+        peli.aja(5)
+        self.assertNotEqual(peli.lue("NMI_FrameCounter"), ruutu, "äänipiiri ei vastaa")
+        peli.lataa(tilanne)
+
+    def toiseen_vaiheeseen(self, peli):
+        self.assertEqual(peli.lue("MusicDataIndex"), 0x24, "sama musiikki kuin kierroksella")
+        mother_brainin_toiseen_vaiheeseen(peli)
+        self.assertEqual((peli.lue("MusicDataIndex"), peli.lue("MusicTrackIndex")), (0x21, 5))
+
+    def kuole(self, peli):
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 0)
+
+    def tauolta(self, peli):
+        for _ in range(20):                                         # Samus on hetken lukittuna, eikä taukoa silloin saa
+            peli.paina("start")
+            if peli.lue("GameState") != 8:
+                break
+            peli.aja(30)
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        peli.paina("select")
+
+    def mother_brain_uudestaan(self, lopeta):
+        """Taistelu loppuu, kun musiikki on vaihtumassa, juuri vaihtunut tai soi. Uuden taistelun toinen vaihe alkaa silti."""
+        peli = pomolista()
+        taisteluun(peli, MOTHER_BRAIN)
+        siirra(peli, 0xD0, 0x8B, askel=8)
+        peli.kirjoita("SRAMMirror_Event", peli.lue("SRAMMirror_Event") | 4)
+        peli.kirjoita(paan_kunto(peli), 0)
+        hetket = {}
+        for nimi, ehto in (("raita jonossa", lambda: 6 in jonossa(peli)), ("lataus jonossa", lambda: 0xFF21 in jonossa(peli)),
+                           ("ladattu", lambda: peli.lue("MusicDataIndex") == 0x21), ("soi", lambda: peli.lue("MusicTrackIndex") == 5)):
+            peli.aja_kunnes(ehto, 2400)
+            hetket[nimi] = peli.tallenna()
+        for nimi, hetki in hetket.items():
+            with self.subTest(nimi):
+                peli.lataa(hetki)
+                lopeta(peli)
+                odota_lista(peli)
+                peli.aja(30)
+                kaynnista(peli)
+                self.toiseen_vaiheeseen(peli)
+
+    def test_mother_brain_uudestaan_kuolemasta(self):
+        self.mother_brain_uudestaan(self.kuole)
+
+    def test_mother_brain_uudestaan_tauolta(self):
+        self.mother_brain_uudestaan(self.tauolta)
+
+    def voiton_jalkeen(self, numero):
+        """Oikea voitto, sama pomo uudestaan ja sitten Mother Brain: sen huoneessa ei ole omaa musiikkia."""
+        peli = pomolista()
+        taisteluun(peli, numero, RAIVO, KUOLEMATON, AMMUKSET)
+        musiikki = peli.lue("MusicDataIndex")
+        kaada(peli, numero)
+        odota_lista(peli, 1200)
+        self.tarkista_aanipiiri(peli)
+        kaynnista(peli)
+        self.assertEqual(peli.lue("MusicDataIndex"), musiikki)
+        peli.aja(200)
+        self.tarkista_aanipiiri(peli)
+        self.tauolta(peli)
+        odota_lista(peli)
+        taisteluun(peli, MOTHER_BRAIN)
+        self.toiseen_vaiheeseen(peli)
+
+
+for _numero, _pomo in enumerate(POMOT):
+    setattr(Musiikki, f"test_voiton_jalkeen_{_numero + 1:02}_{_pomo[0]}", lambda self, numero=_numero: self.voiton_jalkeen(numero))
 
 
 class Avut(unittest.TestCase):

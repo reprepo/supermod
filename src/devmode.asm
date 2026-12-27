@@ -13,6 +13,8 @@
 !Dev_VoitonViive = 150          ; ruutuja voitosta kuvan pimenemiseen
 !Dev_OviX        = $0027        ; tähän Samus päätyy vasemman reunan ovesta
 !Dev_Crocomire   = 3            ; BR_Pomo
+!Dev_MotherBrain = 9
+!Dev_MotherBraininMusiikki = $0024 ; sama kuin kierroksella: Ridleyn musiikki jää ladatuksi
 !Dev_MBLasi      = $0024        ; tapahtumat 2 ja 5: Mother Brainin lasi on rikki ja zebetiitit tuhottu
 !Dev_CrocoRaivoX = $0580        ; Crocomiren paikka raivovaiheesta aloitettaessa. Taistelu alkaa muuten paikasta $0480
 !Dev_CrocoSilta  = $0640        ; tässä silta romahtaa
@@ -629,6 +631,18 @@ Dev_MenePomoon:
     LDA.W #$0000                                ; peittämässä sitä
     JSL QueueMusicDataOrTrack_8FrameDelay
     PLX
+    CPX.W #!Dev_MotherBrain*2
+    BNE +
+    LDA.L Dev_Musiikki                          ; lasin hajotessa peli soittaa raidan 6. Kaikissa musiikeissa sitä ei ole, ja silloin
+    CMP.W #!Dev_MotherBraininMusiikki           ; äänipiiri kaatuisi ja peli jumittuisi seuraavaan lataukseen
+    BEQ +
+    LDA.W #!Dev_MotherBraininMusiikki
+    STA.L Dev_Musiikki
+    ORA.W #$FF00
+    PHX
+    JSL QueueMusicDataOrTrack_8FrameDelay
+    PLX
++
     LDA.L Dev_Musiikki                          ; pelin lataus unohti tämän. Saman pomon musiikkia ei ladata uudestaan
     STA.W MusicDataIndex
     LDA.W #$0001
