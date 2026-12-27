@@ -107,6 +107,8 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_Kulku_8F_Loppu   = $8FFFFF
 !ROM_Kulku_94_Alku    = $94B19F  ; ovien törmäykset
 !ROM_Kulku_94_Loppu   = $94C7FF
+!ROM_Kulku_A5_Alku    = $A5FFC0  ; Draygonin kuolema. $A5F95A-FFBF on vaikeutettujen pomojen
+!ROM_Kulku_A5_Loppu   = $A5FFFF
 
 ; Huoneet
 !ROM_Huoneet_B8_Alku  = $B8E000
