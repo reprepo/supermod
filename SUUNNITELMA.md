@@ -461,6 +461,10 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
+- **Gravity jump** (mitattu pelissä): peli kulkee Startin jälkeen 31 ruutua kuvan himmetessä, ja hyppy painetaan silloin. Tauolla puku
+  pois, ja hyppynappi on pohjassa, kun kuva palaa. Mitä myöhemmin hyppy alkaa, sitä korkeammalle Samus nousee: 1. ruudulla 148 ja
+  30. ruudulla 382 pikseliä. Tavallinen hyppy nousee puvun kanssa 111 ja ilman 49. Palkin ikkuna on ne viimeiset ruudut, jotka riittävät
+  tason kielekkeelle. Puku palaa, kun Samus seisoo. Aukot ovat kaukana seinistä tai piikkien välissä, jotta seinähypyillä ei pääse ylös.
 
 ### Tekninen toteutus
 

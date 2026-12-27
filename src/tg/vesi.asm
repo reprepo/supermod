@@ -6,6 +6,7 @@
 !TGV_VesiHUD   = 32             ; HUDin ruuturivit, joiden päälle väri ei tule
 !TGV_VesiSini  = $88            ; sininen 8 ja ...
 !TGV_VesiVihrea = $43           ; ... vihreä 3
+!TGV_ReunaRiveja = 3            ; BG3-rivit, jotka jäävät tekstirivien (naytto.asm) ulkopuolelle mutta näkyvät kuvassa
 !TGV_VesiKoko  = 16             ; tavua taulukossa
 
 org TG_PaluunLoppu
@@ -51,8 +52,44 @@ TG_VedenRuutu:
     LDA.L TG_VesiVuoro
     EOR.W #!TGV_VesiKoko
     STA.L TG_VesiVuoro
+    LDA.L TG_VesiEdTila
+    TAX
+    LDA.W GameState
+    STA.L TG_VesiEdTila
+    CMP.W #$0012
+    BNE +
+    CPX.W #$0012
+    BEQ +
+    LDX.W #(!TG_Riveja*2)-2                     ; paluu tauolta: tekstirivit heti, muuten väri tulisi rivi kerrallaan
+    LDA.W #$0001
+-   STA.L TG_Likaiset,X
+    DEX
+    DEX
+    BPL -
++   LDA.L TG_Kierto
+    CMP.W #!TGV_ReunaRiveja
+    BCS .paluu
+    ASL
+    TAX
+    PHB
+    PHK
+    PLB
+    LDA.W TG_VedenReunat,X
+    LDX.W #TG_VedenReunat>>16
+    STX.B DP_Temp14
+    LDX.W #TG_VedenTyhja
+    LDY.W #$0040
+    JSR BR_JonotaRivi
+    PLB
   .paluu:
     RTL
+
+; Pelin tyhjä BG3-laatta on musta, ja sen kohdalle väri ei tule. Rivit vaihdetaan läpinäkyviksi samassa tahdissa kuin tekstirivit,
+; jolloin ne palaavat myös tauon jälkeen.
+TG_VedenReunat: dw $5800+(4*$20), $5800+(27*$20), $5800+(28*$20)
+TG_VedenTyhja:
+    fillword !TG_Tyhja
+    fill 64
 
 ; Kirjoittaa taulukon TG_VesiVuoro. Taulukon rivi on ruuturivien määrä (1-127), sininen ja vihreä. Nolla lopettaa, ja viimeinen
 ; väri jää voimaan kuvan loppuun.
