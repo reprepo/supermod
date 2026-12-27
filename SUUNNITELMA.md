@@ -165,7 +165,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
   samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus.
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
-- **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa. Mother Brainin lasi on rikki,
+- **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa, ja vaikeutettuna
+  suoraan luurangosta, joka tulee seinän läpi, kun Samus menee vasemmalle. Mother Brainin lasi on rikki,
   zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla. HARDissa kunto putoaa pomon oman
   raivorajan alle, kun taistelu alkaa.
 - `Dev_Tila` on 1 vain taistelun ajan, ja asetusvalikon avaaminen nollaa sen. Taistelun jälkeen listalta pääsee vain alkuruutuun

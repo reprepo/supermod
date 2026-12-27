@@ -164,6 +164,27 @@ V2_CR_Init:
     STA.L V2_CR_Rynnakko
 +   RTL
 
+; Devmoden START IN RAGE: taistelu alkaa luurangosta. Kutsutaan kerran taistelun alussa. Sulaminen ohitetaan, ja alkuperäinen
+; koodi jatkaa kohdasta, jossa pomo on vajonnut happoon. Luuranko tulee seinän läpi, kun Samus menee vasemmalle.
+V2_CR_SuoraanLuurankoon:
+    LDA.W #$0002                        ; raivo on alkanut: devmode ei enää laske kuntoa
+    STA.L V2_Vaihe
+    LDA.W #$003A
+    STA.W Crocomire_deathSequenceIndex
+    LDA.W #$0240                        ; vain hetki happojoessa
+    STA.W Enemy_XPosition
+    LDA.W #$0118
+    STA.W Enemy_YPosition
+    LDA.W Enemy_properties
+    ORA.W #$0C00                        ; aineeton, ja liikkuu myös kuvan ulkopuolella
+    STA.W Enemy_properties
+    LDA.W Enemy_properties+$40          ; kieli piiloon
+    ORA.W #$0500
+    STA.W Enemy_properties+$40
+    LDA.W #$0010
+    STA.W Enemy_YHitboxRadius
+    RTL
+
 ; X = 0, DB = $A4
 V2_CR_Main:
     LDA.L BR_Vaikea
