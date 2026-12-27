@@ -1,7 +1,8 @@
 ; Vaikeutettu Phantoon. Alkuperäiset toiminnot säilyvät, ja tämä koodi reagoi niiden vaihtumiseen (V2_PH_Vaihtui).
 ; - Esittely käydään pimeässä ja hiljaisuudessa. Huone sammuu aina, kun pomo on piilossa.
-; - Syöksyn jälkeen, ennen seuraavaa kierrosta, tulee kolme samannäköistä haamua. Ne kulkevat Samusta kohti ja satuttavat koskettaessa.
-;   Yksi on oikea. Osuma siihen siirtää kaikki takaisin kauas, ja oikea arvotaan uudestaan. Ammukset menevät väärien läpi.
+; - Syöksyn jälkeen, ennen seuraavaa kierrosta, tulee kolme samannäköistä haamua kolmiona Samuksen ympärille: kaksi yläviistoon ja yksi
+;   suoraan alle, lattian läpi. Ne kulkevat Samusta kohti ja satuttavat koskettaessa. Yksi on oikea. Osuma siihen siirtää kaikki
+;   takaisin kauas, ja oikea arvotaan uudestaan. Ammukset menevät väärien läpi.
 ; - Raivossa liekkiaaltoja tulee koko ajan. Huone sammuu varoitukseksi ennen jokaista.
 
 !PH_Kappale = 5
@@ -13,6 +14,11 @@
 !PH_LaattaAlku = $0130                  ; taustan laatat $130-$17F
 !PH_TyhjaLaatta = $0180                 ; niiden perässä taulukossa: haamun 16x16-palojen läpinäkyvät kulmat
 !PH_LaattoinaRuudussa = 10
+!PH_Leveys = 80                         ; haamun kuva
+!PH_Korkeus = 112
+!PH_Alhaalla = 2                        ; alhaalta tulevan haamun paikka taulukoissa. 0 on vasemmalla ja 4 oikealla
+!PH_Siirto = 128                        ; haamu voi olla kuvan ulkopuolella, joten paikat ovat muistissa tämän verran suurempia
+!PH_Ylin = 8                            ; ylempänä taustakerroksen haamu näkyisi myös kuvan alareunassa
 
 ; Haamuvaiheen tilat
 !PH_Valmistelu = 2
@@ -33,7 +39,7 @@ V2_PH_Oikea      = !V2_PomonMuisti+$0A  ; oikean haamun paikka taulukoissa: 0, 2
 V2_PH_Tausta     = !V2_PomonMuisti+$0C  ; haamu, jonka taustakerros piirtää. Arvotaan erikseen, joten se ei paljasta oikeaa
 V2_PH_Osuma      = !V2_PomonMuisti+$12  ; 1 = jokin ammus osui oikeaan haamuun
 V2_PH_Osui       = !V2_PomonMuisti+$14  ; 1 = haamut katosivat, koska oikeaan osui
-V2_PH_X          = !V2_PomonMuisti+$20  ; 256 = pikseli
+V2_PH_X          = !V2_PomonMuisti+$20  ; 128 = pikseli, -128...383. Luetaan rutiineilla V2_PH_LueX ja LueY
 V2_PH_Y          = !V2_PomonMuisti+$26
 V2_PH_Nopeus     = !V2_PomonMuisti+$2C  ; 256 = pikseli ruudussa
 
@@ -457,45 +463,25 @@ V2_PH_H_Valmistelu:
     STA.W VRAMReadStack
     RTS
 
-; Haamut kauas Samuksesta. Oikea ja taustakerroksen haamu arvotaan.
+; Uusi kierros. Oikea ja taustakerroksen haamu arvotaan. Taustakerros on yläviistosta tuleva, koska lattian laatat peittäisivät sen ja
+; sen kuva kiertyisi alareunan yli yläreunaan. Oikea arvotaan siitä riippumatta, joten taustakerros ei paljasta mitään.
 V2_PH_AsetaHaamut:
-    LDX.W #$0004
--   LDA.W .x,X
-    STA.L V2_PH_X,X
-    LDA.W .y,X
-    STA.L V2_PH_Y,X
-    DEX
-    DEX
-    BPL -
-    JSR .arvo
-    STA.L V2_PH_Oikea
-    JSR .arvo
-    STA.L V2_PH_Tausta
-    LDX.W #$0004                        ; nopeus on suhteessa matkaan, joten kaikki ehtivät perille suunnilleen yhtä aikaa
--   JSR V2_PH_Suunta
-    LDA.B DP_Temp12
-    JSR V2_Itseisarvo
-    STA.B DP_Temp12
-    LDA.B DP_Temp14
-    JSR V2_Itseisarvo
-    LSR
-    CLC
-    ADC.B DP_Temp12
-    CMP.W #$0100
+    JSL GenerateRandomNumber            ; oikea = 0, 2 tai 4. Alin bitti vuorottelee, joten sitä ei käytetä
+    LSR #3
+    AND.W #$001F
+-   CMP.W #$0003
     BCC +
-    LDA.W #$00FF
-+   SEP #$20
-    STA.W $4202
-    LDA.B #!V2_PH_HaamuNopeus
-    STA.W $4203
-    REP #$20
-    PHA
-    PLA
-    LDA.W $4216
-    LSR #4
-    CLC
-    ADC.W #!V2_PH_HaamuPerusnopeus
-    STA.L V2_PH_Nopeus,X
+    SBC.W #$0003
+    BRA -
++   ASL
+    STA.L V2_PH_Oikea
+    JSL GenerateRandomNumber
+    AND.W #$0020
+    LSR #3
+    STA.L V2_PH_Tausta
+    LDX.W #$0004
+    LDA.W #!V2_PH_HaamuNopeus           ; matkat ovat yhtä pitkät, joten kaikki ovat perillä yhtä aikaa
+-   STA.L V2_PH_Nopeus,X
     DEX
     DEX
     BPL -
@@ -516,23 +502,36 @@ V2_PH_AsetaHaamut:
     LDA.W #!PH_Aani_Spiraali
     JSL QueueSound_Lib3_Max6
     RTS
-  .arvo:                                ; A = 0, 2 tai 4. Alin bitti vuorottelee, joten sitä ei käytetä
-    JSL GenerateRandomNumber
-    LSR #3
-    AND.W #$001F
--   CMP.W #$0003
-    BCC +
-    SBC.W #$0003
-    BRA -
-+   ASL
+
+; Kolmio Samuksen ympärille
+V2_PH_Kolmio:
+    LDX.W #$0004
+-   LDA.W .x,X
+    CLC
+    ADC.W SamusXPosition
+    ASL #7
+    STA.L V2_PH_X,X
+    LDA.W .y,X
+    CLC
+    ADC.W SamusYPosition
+    CMP.W #!PH_Siirto+!PH_Ylin
+    BCS +
+    LDA.W #!PH_Siirto+!PH_Ylin
++   ASL #7
+    STA.L V2_PH_Y,X
+    DEX
+    DEX
+    BPL -
     RTS
   .x:
-    dw $3000, $8000, $D000
+    dw !PH_Siirto-!V2_PH_KolmioSivulla, !PH_Siirto, !PH_Siirto+!V2_PH_KolmioSivulla
   .y:
-    dw $4000, $3800, $4000
+    dw !PH_Siirto-!V2_PH_KolmioYlhaalla, !PH_Siirto+!V2_PH_KolmioAlhaalla, !PH_Siirto-!V2_PH_KolmioYlhaalla
 
-; Haamut kirkastuvat pimeässä huoneessa. Sen aikana ne eivät satuta eikä niihin osu.
+; Haamut kirkastuvat pimeässä huoneessa. Sen aikana ne eivät satuta eikä niihin osu. Kolmio pysyy Samuksen ympärillä, joten hän ei ole
+; kosketusetäisyydellä, kun haamut lähtevät, vaikka juoksisi tai hyppäisi.
 V2_PH_H_Ilmestyy:
+    JSR V2_PH_Kolmio
     LDA.W #$0006                        ; 32 ruutua: väreistä neljäsosa kerralla
     STA.B DP_Temp12
     PHB
@@ -573,6 +572,12 @@ V2_PH_H_Kulkee:
     JSR V2_PH_Suunta
     JSR V2_PH_Koskeeko
     BCS .katoaa
+    LDA.B DP_Temp12                     ; kulman laskentaan mahtuu 255 pikseliä, ja matka voi olla pidempi
+    CMP.W #$8000
+    ROR.B DP_Temp12
+    LDA.B DP_Temp14
+    CMP.W #$8000
+    ROR.B DP_Temp14
     PHX
     JSL CalculateAngleOf_12_14_Offset
     PLX
@@ -592,24 +597,20 @@ V2_PH_H_Kulkee:
     JSR .kerro
     CLC
     ADC.L V2_PH_Y,X
-    CMP.W #!V2_PH_HaamuAlin<<8
-    BCC +
-    LDA.W #!V2_PH_HaamuAlin<<8
-+   CMP.W #$2800                        ; koko haamu pysyy kuvassa
+    CMP.W #(!PH_Siirto+!PH_Ylin)<<7
     BCS +
-    LDA.W #$2800
+    LDA.W #(!PH_Siirto+!PH_Ylin)<<7
++   CPX.W #!PH_Alhaalla                 ; vain alhaalta tuleva menee lattian läpi
+    BEQ +
+    CMP.W #(!PH_Siirto+!V2_PH_HaamuAlin)<<7
+    BCC +
+    LDA.W #(!PH_Siirto+!V2_PH_HaamuAlin)<<7
 +   STA.L V2_PH_Y,X
     TYA
     JSR .kerro
     CLC
     ADC.L V2_PH_X,X
-    CMP.W #$2800
-    BCS +
-    LDA.W #$2800
-+   CMP.W #$D800
-    BCC +
-    LDA.W #$D800
-+   STA.L V2_PH_X,X
+    STA.L V2_PH_X,X
     DEX
     DEX
     BPL .haamu
@@ -624,7 +625,7 @@ V2_PH_H_Kulkee:
     STA.L V2_PH_Haamut
     JSR V2_PH_Valayta
     JMP V2_PH_Piirra
-  .kerro:                               ; A = -256...256, $18 = nopeus / 2. Palauttaa A * nopeus / 256. X ja Y säilyvät
+  .kerro:                               ; A = -256...256, $18 = nopeus / 2. Palauttaa A * nopeus / 512, koska 128 = pikseli. X ja Y säilyvät
     CMP.W #$0000
     PHP
     JSR V2_Itseisarvo
@@ -639,7 +640,8 @@ V2_PH_H_Kulkee:
     PHA
     PLA
     LDA.W $4216
-    LSR #7
+    XBA
+    AND.W #$00FF
     PLP
     JMP V2_Itseisarvo
 
@@ -692,16 +694,15 @@ V2_PH_HaamutPois:
     STA.W Enemy_instTimer+$80
     RTS
 
-; Haamun X paikka pikseleinä
+; Haamun X paikka pikseleinä, voi olla negatiivinen
 V2_PH_LueX:
     LDA.L V2_PH_X,X
-    XBA
-    AND.W #$00FF
-    RTS
+    BRA +
 V2_PH_LueY:
     LDA.L V2_PH_Y,X
-    XBA
-    AND.W #$00FF
++   LSR #7
+    SEC
+    SBC.W #!PH_Siirto
     RTS
 
 ; $12, $14 = matka haamusta X Samukseen
@@ -797,7 +798,24 @@ V2_PH_Piirra:
     CMP.L V2_PH_Tausta
     BEQ .ohi
     PHX
-    JSR V2_PH_PiirraSpriteina
+    JSR V2_PH_LueX                      ; vasen yläkulma. Spritet näkyvät pikselin alempana kuin tausta
+    SEC
+    SBC.W Layer1XPosition
+    SEC
+    SBC.W #$0028
+    STA.B DP_Temp12
+    JSR V2_PH_LueY
+    SEC
+    SBC.W Layer1YPosition
+    SEC
+    SBC.W #$0029
+    STA.B DP_Temp14
+    LDA.B DP_Temp1A
+    CPX.W #!PH_Alhaalla
+    BNE +
+    ORA.W #$1000                        ; lattian laattojen eteen: muuten se näkyisi vasta, kun se jo koskettaa
++   STA.B DP_Temp1C
+    JSL V2_PH_PiirraSpriteina
     PLX
     LDA.B DP_Temp1A
     CLC
@@ -840,54 +858,6 @@ V2_PH_Valayta:
   .paluu:
     RTS
 
-; X = haamu, $1A = paletti. Haamu mahtuu aina kokonaan kuvaan, joten X:n yhdeksättä bittiä ei tarvita.
-V2_PH_PiirraSpriteina:
-    JSR V2_PH_LueX
-    SEC
-    SBC.W Layer1XPosition
-    STA.B DP_Temp12
-    LDA.L V2_PH_Y,X
-    AND.W #$FF00
-    ORA.B DP_Temp12
-    SEC
-    SBC.W #$2928                        ; vasen yläkulma: Y ylätavussa, X alatavussa. Spritet näkyvät pikselin alempana kuin tausta
-    STA.B DP_Temp12
-    LDX.W OAMStack
-    CPX.W #$0200-(V2_PH_Palat_loppu-V2_PH_Palat)+1
-    BCS .taynna
-    LDY.W #V2_PH_Palat_pienet-V2_PH_Palat-4
-  .iso:
-    LDA.W V2_PH_Palat,Y
-    CLC
-    ADC.B DP_Temp12
-    STA.W OAMLow,X
-    LDA.W V2_PH_Palat+2,Y
-    ORA.B DP_Temp1A
-    STA.W OAMLow+2,X
-    LDA.L MapOfOAMIndexToHighOAM_address,X
-    STA.B DP_Temp14
-    LDA.B (DP_Temp14)
-    ORA.L MapOfOAMIndex_sizeBit,X
-    STA.B (DP_Temp14)
-    INX #4
-    DEY #4
-    BPL .iso
-    LDY.W #V2_PH_Palat_loppu-V2_PH_Palat_pienet-4
-  .pieni:
-    LDA.W V2_PH_Palat_pienet,Y
-    CLC
-    ADC.B DP_Temp12
-    STA.W OAMLow,X
-    LDA.W V2_PH_Palat_pienet+2,Y
-    ORA.B DP_Temp1A
-    STA.W OAMLow+2,X
-    INX #4
-    DEY #4
-    BPL .pieni
-    STX.W OAMStack
-  .taynna:
-    RTS
-
 ; Mistä taustan laatasta mihinkin spritelaattaan kopioidaan. Järjestys tekee vasemmasta puoliskosta 16x16-paloja.
 V2_PH_Lahdelaatat:
     dw $0140, $0141, $0132, $0133, $0142, $0143, $0150, $0151, $0160, $0161, $0152, $0153
@@ -905,18 +875,9 @@ V2_PH_Kohdelaatat:
     dw $019A, $019B, $018C, $018D, $019C, $019D, $0184, $0188, $0194, $0198
     dw $0160, $0161
 
-; Haamun palat: paikka vasemmasta yläkulmasta (Y ylätavussa), laatta ja ominaisuudet. Oikea puoli on peilattu, silmä ei.
-V2_PH_Palat:                            ; 16x16
-    dw $0008, $2160, $0038, $6160, $0018, $2162, $0028, $6162, $1008, $2164, $1038, $6164
-    dw $1018, $2166, $1028, $6166, $2008, $2168, $2038, $6168, $2018, $216A, $2028, $616A
-    dw $3008, $216C, $3038, $616C, $3018, $216E, $3028, $616E, $4008, $2180, $4038, $6180
-    dw $4018, $2182, $5008, $2184, $5038, $6184, $5018, $2186, $5028, $6186, $6008, $2188
-    dw $6038, $6188, $6018, $218A, $6028, $618A
-  .pienet:                              ; 8x8
-    dw $4028, $219C, $4828, $219D, $4030, $6182, $4830, $6192, $1800, $218C, $2000, $218D
-    dw $2800, $A18C, $1848, $618C, $2048, $618D, $2848, $E18C
-  .loppu:
+warnpc !ROM_V2_PH_85_Loppu+1
 
+org !ROM_V2_PH_86_Alku
 ; Pomon häivytys. Alkuperäinen laskee 16 väriä joka toisella ruudulla, ja peli hidastuu, jos ruudulla on paljon liekkejä. Tässä
 ; lasketaan puolet väreistä joka ruudulla, joten kesto on sama. $12 = askelia. Palauttaa C = 0, jos alkuperäinen hoitaa häivytyksen.
 V2_PH_Himmene:
@@ -981,4 +942,152 @@ V2_PH_Kirkastu:
     INC.W Phantoon_paletteChangeNumerator
     BRA .tehty
 
-warnpc !ROM_V2_PH_85_Loppu+1
+warnpc !ROM_V2_PH_86_Loppu+1
+
+org !ROM_V2_PH_89_Alku
+; Yksi spriten pala, jos se on kuvassa. X = paikka OAMissa, Y = pala, $12 ja $14 = haamun vasen yläkulma, $1C = ominaisuudet.
+; Yläreunan yli menevä pala olisi HUDin alla, joten sitä ei piirretä.
+macro PH_Pala(palat, iso)
+    LDA.W <palat>,Y
+    AND.W #$00FF
+    CLC
+    ADC.B DP_Temp12
+    CMP.W #$0100
+    BCC ?nakyy
+    CMP.W #$FFF9-(8*<iso>)
+    BCC ?ohi
+  ?nakyy:
+    STA.B DP_Temp16
+    LDA.W <palat>+1,Y
+    AND.W #$00FF
+    CLC
+    ADC.B DP_Temp14
+    CMP.W #$00E0
+    BCS ?ohi
+    XBA
+    SEP #$20
+    LDA.B DP_Temp16
+    REP #$20
+    STA.W OAMLow,X
+    LDA.W <palat>+2,Y
+    ORA.B DP_Temp1C
+    STA.W OAMLow+2,X
+if <iso>
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp18
+    LDA.B (DP_Temp18)
+    ORA.L MapOfOAMIndex_sizeBit,X
+    BIT.B DP_Temp16
+    BPL ?oikealla
+    ORA.L MapOfOAMIndex_highXPosBit,X
+  ?oikealla:
+    STA.B (DP_Temp18)
+else
+    BIT.B DP_Temp16
+    BPL ?oikealla
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp18
+    LDA.B (DP_Temp18)
+    ORA.L MapOfOAMIndex_highXPosBit,X
+    STA.B (DP_Temp18)
+  ?oikealla:
+endif
+    INX #4
+  ?ohi:
+    DEY #4
+endmacro
+
+; $12, $14 = haamun vasen yläkulma kuvassa, $1C = paletti ja etusija. Haamu voi olla osittain tai kokonaan kuvan ulkopuolella.
+; Kokonaan näkyvä piirretään nopeammin: palojen tutkiminen yksitellen hidastaisi peliä.
+V2_PH_PiirraSpriteina:
+    LDA.B DP_Temp14
+    CMP.W #$00E0
+    BCS .eiNakyisi
+    LDX.W OAMStack
+    CPX.W #$0200-(V2_PH_Palat_loppu-V2_PH_Palat)+1
+    BCS .paluu
+    PHB
+    PHK
+    PLB
+    CMP.W #$00E0-!PH_Korkeus+1
+    BCS .osittain
+    LDA.B DP_Temp12
+    CMP.W #$0100-!PH_Leveys+1
+    BCS +
+    JMP .kokonaan
++   CMP.W #$0100
+    BCC .osittain
+    CMP.W #$10000-!PH_Leveys+1
+    BCS .osittain
+    PLB
+  .paluu:
+    RTL
+  .eiNakyisi:                           ; lattian alla, tai yläreuna on HUDinkin yläpuolella
+    BPL .paluu
+    LDX.W OAMStack
+    CPX.W #$0200-(V2_PH_Palat_loppu-V2_PH_Palat)+1
+    BCS .paluu
+    PHB
+    PHK
+    PLB
+  .osittain:
+    LDY.W #V2_PH_Palat_pienet-V2_PH_Palat-4
+  .iso:
+    %PH_Pala(V2_PH_Palat, 1)
+    BMI +
+    JMP .iso
++   LDY.W #V2_PH_Palat_loppu-V2_PH_Palat_pienet-4
+  .pieni:
+    %PH_Pala(V2_PH_Palat_pienet, 0)
+    BMI .valmis
+    JMP .pieni
+
+  .kokonaan:
+    LDA.B DP_Temp14
+    XBA
+    ORA.B DP_Temp12
+    STA.B DP_Temp12                     ; Y ylätavussa, X alatavussa
+    LDY.W #V2_PH_Palat_pienet-V2_PH_Palat-4
+-   LDA.W V2_PH_Palat,Y
+    CLC
+    ADC.B DP_Temp12
+    STA.W OAMLow,X
+    LDA.W V2_PH_Palat+2,Y
+    ORA.B DP_Temp1C
+    STA.W OAMLow+2,X
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp18
+    LDA.B (DP_Temp18)
+    ORA.L MapOfOAMIndex_sizeBit,X
+    STA.B (DP_Temp18)
+    INX #4
+    DEY #4
+    BPL -
+    LDY.W #V2_PH_Palat_loppu-V2_PH_Palat_pienet-4
+-   LDA.W V2_PH_Palat_pienet,Y
+    CLC
+    ADC.B DP_Temp12
+    STA.W OAMLow,X
+    LDA.W V2_PH_Palat_pienet+2,Y
+    ORA.B DP_Temp1C
+    STA.W OAMLow+2,X
+    INX #4
+    DEY #4
+    BPL -
+  .valmis:
+    STX.W OAMStack
+    PLB
+    RTL
+
+; Haamun palat: paikka vasemmasta yläkulmasta (Y ylätavussa), laatta ja ominaisuudet. Oikea puoli on peilattu, silmä ei.
+V2_PH_Palat:                            ; 16x16
+    dw $0008, $2160, $0038, $6160, $0018, $2162, $0028, $6162, $1008, $2164, $1038, $6164
+    dw $1018, $2166, $1028, $6166, $2008, $2168, $2038, $6168, $2018, $216A, $2028, $616A
+    dw $3008, $216C, $3038, $616C, $3018, $216E, $3028, $616E, $4008, $2180, $4038, $6180
+    dw $4018, $2182, $5008, $2184, $5038, $6184, $5018, $2186, $5028, $6186, $6008, $2188
+    dw $6038, $6188, $6018, $218A, $6028, $618A
+  .pienet:                              ; 8x8
+    dw $4028, $219C, $4828, $219D, $4030, $6182, $4830, $6192, $1800, $218C, $2000, $218D
+    dw $2800, $A18C, $1848, $618C, $2048, $618D, $2848, $E18C
+  .loppu:
+warnpc !ROM_V2_PH_89_Loppu+1

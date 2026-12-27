@@ -281,10 +281,14 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   vain git-historiassa. Muuten taistelu on kuten NORMALissa, paitsi kunto, vahinko, pimeys ja raivon liekkiaallot.
   - **Haamut** tulevat syöksyn jälkeen ennen seuraavaa kierrosta, myös raivossa. Ne kirkastuvat pimeässä, kulkevat Samusta kohti ja
     ovat perillä 2-3 sekunnissa. Kaikki kolme satuttavat koskettaessa, ja ammukset menevät väärien läpi.
+  - Haamut tulevat kolmiona Samuksen ympäriltä (käyttäjän pyyntö 28.12.2026): kaksi yläviistosta ja yksi suoraan alta lattian läpi.
+    Kolmio on aina saman muotoinen, joten seinän vieressä haamu alkaa kuvan ulkopuolelta. Kun haamut ilmestyvät, kolmio kulkee Samuksen
+    mukana, eikä kukaan ole lähtiessä lähellä. Alhaalta tuleva näkyy lattian edessä vain noin puoli sekuntia ennen kosketusta. Siihen
+    osuu Wave-säteellä jo lattian läpi, mutta ohjuksella vain viime hetkellä. Seinän takana olevaan osuu samoin vain säteellä.
   - Osuma oikeaan tekee tavallisen vahingon, välähtää ja siirtää kaikki takaisin kauas. Myös tavallinen säde siirtää, vaikka se ei
     vahingoita: muuten haamuja ei voisi torjua ilman ohjuksia. Kosketus siirtää samoin. Kolmannen kerran jälkeen kierros jatkuu.
   - Yksi haamu on taustakerros ja kaksi on tehty spriteistä, koska taustakerroksia on vain yksi. Ne ovat pikselilleen samat. Oikea
-    arvotaan erikseen, joten piirtotapa ei paljasta sitä. Laatat luetaan videomuistista pelin aikana, joten patchissa ei ole pelin kuvia.
+    arvotaan erikseen, joten piirtotapa ei paljasta sitä. Taustakerros on aina yläviistosta tuleva, koska lattia peittäisi sen. Laatat luetaan videomuistista pelin aikana, joten patchissa ei ole pelin kuvia.
   - Pomon paletti 7 ei himmene huoneen mukana. Huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys
     lasketaan kahdessa osassa, koska alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
 - **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
