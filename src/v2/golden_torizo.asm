@@ -1410,9 +1410,17 @@ V2_Ammus_BombSivallus:
 V2_GT_Ammus:                            ; X = ammus
     JSR.W Process_Enemy_Projectile
     RTL
-V2_GT_PiirraAmmus:                      ; X = ammus
+; X = ammus. Jos kaikki sen spritet eivät mahdu, se jää piirtämättä: täysi taulukko alkaisi alusta, ja koko kuva katoaisi ruuduksi.
+V2_GT_PiirraAmmus:
+    LDY.W EnemyProjectile_SpritemapPointers,X
+    LDA.W $0000,Y                       ; spritejen määrä
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS +
     JSR.W Draw_EnemyProjectile
-    RTL
++   RTL
 V2_GT_Tarina:                           ; palauttaa $22 ja $24 = ruudun tärinän siirtymät
     JSR.W Get_Values_for_Screen_Shaking
     RTL
