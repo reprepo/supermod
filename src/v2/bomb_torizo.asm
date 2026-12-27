@@ -58,10 +58,6 @@ BT_KuolaaKuusi:
 org Instruction_Torizo_SpawnLowHealthInitialDroolIfHealthIsLow      ; jokaisen askeleen alussa: LDA.W Enemy.health,X
     JMP.W V2_BT_Askel
 
-org Instruction_Torizo_SpawnTorizoLandingDustClouds     ; alastulo: PHY : LDY.W #...
-    JMP.W V2_BT_Alastulo
-    NOP
-
 org Instruction_Torizo_CallY_OrY2_ForBombTorizoAttack   ; takahypyn jälkeen: TYA : INC #4
     JMP.W V2_BT_Hyokkays
     NOP #2
@@ -69,7 +65,12 @@ org Instruction_Torizo_CallY_OrY2_ForBombTorizoAttack   ; takahypyn jälkeen: TY
 ; === Pomon omassa pankissa ===================================================
 org !ROM_V2_BT_Oma_Alku
 
+; Golden Torizon huoneessa on vaikeutettuna toinen Bomb Torizo, jonka koodi on tiedostossa golden_torizo.asm.
 V2_BT_Hurt:
+    LDA.W AreaIndex
+    BEQ +
+    JMP.W V2_GT_BombHurt
++
     JSL HurtAI_BombTorizo
     LDA.L BR_Vaikea
     BEQ .paluu
@@ -81,6 +82,10 @@ V2_BT_Hurt:
     RTL
 
 V2_BT_Main:
+    LDA.W AreaIndex
+    BEQ +
+    JMP.W V2_GT_BombMain
++
     LDX.W EnemyIndex
     JSR.W (Torizo_function,X)
     LDA.L BR_Vaikea
@@ -103,17 +108,6 @@ V2_BT_RaivoAlkaa:
     JSL V2_BT_Raivo
     RTL
 
-V2_BT_Alastulo:
-    LDA.L BR_Vaikea
-    BEQ .tavallinen
-    LDA.W AreaIndex                     ; sama käsky on Golden Torizolla
-    BEQ .tavallinen
-    JSL V2_GT_Tomahdys
-  .tavallinen:
-    PHY
-    LDY.W #EnemyProjectile_TorizoLandingDustCloud_RightFoot
-    JMP.W Instruction_Torizo_SpawnTorizoLandingDustClouds+$04
-
 ; Käsky jokaisen askeleen alussa. Y = seuraava käsky.
 V2_BT_Askel:
     LDA.L BR_Vaikea
@@ -123,6 +117,8 @@ V2_BT_Askel:
     BCS .paluu
     JMP.W Instruction_Torizo_SpawnLowHealthInitialDroolIfHealthIsLow+$08
   .vaikea:
+    LDA.W AreaIndex                     ; Golden Torizon huoneessa ei kiivetä kattoon
+    BNE .paluu
     JSL V2_BT_AloitaKatto               ; C = 1: kattoliike alkoi, ja sen käskylista on asetettu
     BCC .paluu
   .kattoon:
@@ -136,12 +132,18 @@ V2_BT_Askel:
 V2_BT_Hyokkays:
     LDA.L BR_Vaikea
     BEQ .tavallinen
+    LDA.W AreaIndex
+    BNE .kaksiTorizoa
     JSL V2_BT_AloitaKatto
     BCS V2_BT_Askel_kattoon
   .tavallinen:
     TYA
     INC #4
     JMP.W Instruction_Torizo_CallY_OrY2_ForBombTorizoAttack+$05
+  .kaksiTorizoa:                        ; vain toinen ampuu kerrallaan
+    JSR.W V2_GT_SaaAmpua
+    BCS .tavallinen
+    JMP.W V2_GT_OhitaKaksi
 
 ; Kattokuvat. Peli piirtää kuvasta vain tyhjän ja tutkii osumat käännetystä laatikosta. V2_BT_Piirra lukee viimeisen sanan
 ; ja piirtää sen osoittaman alkuperäisen kuvan ylösalaisin.
@@ -280,8 +282,13 @@ V2_BT_VertaaVatsa:
     CMP.W #$015E
     RTL
   .vaikea:
+    LDA.W AreaIndex
+    BNE V2_BT_EiHajoa
     LDA.W Enemy_health,X
     CMP.W #!V2_BT_RaivoRaja
+    RTL
+V2_BT_EiHajoa:                          ; Golden Torizon huoneessa: laatat ovat molempien yhteiset
+    SEC
     RTL
 
 V2_BT_VertaaPaa:
@@ -291,6 +298,8 @@ V2_BT_VertaaPaa:
     CMP.W #$0064
     RTL
   .vaikea:
+    LDA.W AreaIndex
+    BNE V2_BT_EiHajoa
     LDA.W Enemy_health,X
     CMP.W #!V2_BT_PaaRaja
     RTL

@@ -237,7 +237,11 @@ BR_OnkoPomoKuollut:
     BEQ .crocomire
     CMP.W #RoomHeader_MotherBrain
     BEQ .motherBrain
-    LDA.W Enemy_health
+    CMP.W #RoomHeader_GoldenTorizo
+    BNE +
+    LDA.L BR_Vaikea         ; vaikeutettuna toinen Torizo voi olla vielä elossa (src/v2/golden_torizo.asm)
+    BNE .vaihe
++   LDA.W Enemy_health
     BEQ .kuollut
   .elossa:
     CLC
@@ -245,6 +249,7 @@ BR_OnkoPomoKuollut:
   .crocomire:               ; sillä ei ole kuntoa. Vaikeutettuna taistelu jatkuu sulamisen jälkeen (src/v2/crocomire.asm)
     LDA.L BR_Vaikea
     BEQ +
+  .vaihe:
     LDA.L V2_Vaihe
     CMP.W #$0003
     BEQ .kuollut
