@@ -55,6 +55,8 @@ u 334 kiintea
 U 334h kiintea
 j 335 kiintea
 x FF rinne 01
+# Tumma kolo vihollista varten: kiinteä, joten Samus ei mahdu siihen eikä sen kohdalla putoa kesken nousun
+n FF kiintea
 # Lähtöviivan ja maalin jadelattia
 L 314 kiintea
 l 316 kiintea
