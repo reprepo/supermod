@@ -5,7 +5,7 @@
 ; pallon pitää olla valmis sitä ennen. Vasen reuna = aikaa oli reilusti, oikea reuna = viimeinen ruutu.
 
 !MM_Leveys    = 16
-!MM_Kesto     = 5               ; ruutuja, jotka muuttuminen kestää
+!MM_Kesto     = 7               ; ruutuja painalluksesta siihen, että pallo on valmis ja ehtii rakoon (mitattu)
 !MM_Painovoima = $001C          ; pikseliä ruudussa * 256 (SamusYAcceleration ilmassa)
 !MM_Etaisyys  = 112             ; näin läheltä rakoon yritetään
 
@@ -15,7 +15,7 @@ MM_Y         = !TG_TekniikanMuisti+4    ; ja sen lattia
 MM_Suunta    = !TG_TekniikanMuisti+6    ; 0 = rakoon mennään oikealle, 1 = vasemmalle
 MM_Kohta     = !TG_TekniikanMuisti+8
 MM_Ylsi      = !TG_TekniikanMuisti+10   ; 1 = pallo kävi raon korkeudella
-MM_Pallona   = !TG_TekniikanMuisti+12   ; 1 = tässä hypyssä mentiin palloksi
+MM_Ylin      = !TG_TekniikanMuisti+12   ; hypyn ylin kohta
 
 TG_midairmorph:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, MM_Ruutu, 0)
@@ -65,6 +65,14 @@ MM_Ruutu:
   .lento:
     LDA.W #$0000
     STA.L MM_X
+    LDA.L MM_EdLiike
+    JSR .ilmassa
+    BCC +                                       ; hyppy alkoi
+    LDA.W SamusYPosition
+    CMP.L MM_Ylin
+    BCS .lopuksi
++   LDA.W SamusYPosition
+    STA.L MM_Ylin
     BRA .lopuksi
 
   .muuttuu:
@@ -101,17 +109,17 @@ MM_Ruutu:
     SBC.W SamusXPosition
     JSR .suuntaan
     CMP.W #-12
-    BPL .lopuksi
+    BPL .lopuksi2
     LDA.L MM_Kohta
     LDX.W #!MM_Leveys
     JSL TG_Onnistui
     BRA .unohda
   .alla:
     CMP.W #16
-    BCC .lopuksi
+    BCC .lopuksi2
     LDA.W SamusYDirection
     CMP.W #$0001
-    BEQ .lopuksi
+    BEQ .lopuksi2
     LDA.W #MM_Matala
     TAX
     LDA.L MM_Ylsi
@@ -122,7 +130,8 @@ MM_Ruutu:
   .unohda:
     LDA.W #$0000
     STA.L MM_X
-    BRA .lopuksi
+  .lopuksi2:
+    JMP .lopuksi
 
 ; C = 1, jos liike A on hyppy, pyörähdys, putoaminen tai seinähyppy. A säilyy
   .ilmassa:
@@ -260,9 +269,24 @@ MM_Ruutu:
     STA.L MM_Kohta
     RTS
   .eiYlla:
+    LDA.L MM_Ylin
+    CLC
+    ADC.W #7
+    CMP.L MM_Y
+    BCC .ohitettu
     LDA.W #$0000
     STA.L MM_Kohta
     RTS
+  .ohitettu:                                    ; hyppy ylsi raolle, mutta Samus on jo pudonnut sen ohi
+    LDA.W SamusYPosition
+    SEC
+    SBC.L MM_Y
+    CLC
+    ADC.W #7                                    ; pallon alareuna
+    LSR
+    LSR
+    CLC
+    ADC.W #!MM_Leveys+4
   .myohassa:
     LDX.W #!MM_Leveys
     JSL TG_Ohi

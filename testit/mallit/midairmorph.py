@@ -14,7 +14,7 @@ def palloksi(n):
 
 def rakoon(n, suunta="oikea"):
     """Pallo vierii raon läpi, ja Samus nousee seisomaan, kun yläpuolella on tilaa."""
-    n.kunnes(lambda: n.lue("SamusYDirection") == 0 and n.liike == 4, suunta, "a", enintaan=60)
+    n.kunnes(lambda: n.lue("SamusYDirection") == 0 and n.liike == 4, suunta, "a", enintaan=150)
 
 
 def seisomaan(n, x):
@@ -36,11 +36,11 @@ def pystysta(n, x, painallus):
 
 
 def taso_1(n):
-    pystysta(n, 148, 22)
+    pystysta(n, 128, 22)
     n.kunnes(lambda: n.x >= 252, "oikea")
     n.kunnes(lambda: n.lue("SamusYDirection") == 0, enintaan=80)
     seisomaan(n, 262)
-    pystysta(n, 308, 24)
+    pystysta(n, 286, 24)
     n.aja(20, "oikea")
 
 
