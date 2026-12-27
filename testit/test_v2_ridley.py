@@ -1,0 +1,271 @@
+"""Vaikeutettu Ridley: pimeä alku, tulisade, häntäloikka, laavan nousu, raivo ja kuolinkohtaus kesken uusien hyökkäysten."""
+import unittest
+
+from kierros import ammu_kunnes, kaada, poistu, siirra
+from v2apu import ammukset, ammus, osoite, pomohuoneeseen
+
+RIDLEY = 8
+TASANNE = 0x19B                         # Samuksen korkeus tasanteella
+SARAKKEET = [0x48 + 16 * n for n in range(9)]
+LAAVA_ALHAALLA, LAAVA_YLHAALLA = 0x1B8, 0x1A2
+RAIVORAJA = 9000
+
+
+def funktio(peli):
+    return peli.lue("Ridley_function")
+
+
+def takaseina(peli):
+    """Huoneen takaseinän paletin 7 kirkkaus. Muissa paleteissa peli hehkuttaa laavan valoa himmennyksestä huolimatta."""
+    varit = peli.lue_tavut(peli.osoite("Palettes") + 0xE0, 0x20)
+    return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for i in range(0, 0x20, 2) for siirto in (0, 5, 10))
+
+
+def nakyvia_vareja(peli):
+    """Taustan paletin 2 värit, jotka eivät ole mustia."""
+    varit = peli.lue_tavut(peli.osoite("Palettes") + 0x40, 0x20)
+    return sum(varit[i:i + 2] != bytes(2) for i in range(0, 0x20, 2))
+
+
+def liekit(peli, esirutiini):
+    return [n for nimi in ("EnemyProjectile_V2Liekki", "EnemyProjectile_V2Palo") for n in ammukset(peli, nimi)
+            if ammus(peli, n, "PreInstructions") == osoite(peli, esirutiini)]
+
+
+class Alku(unittest.TestCase):
+    vaikea = 1
+
+    def setUp(self):
+        self.peli = pomohuoneeseen(RIDLEY, self.vaikea)
+
+    def ruutu(self, *napit):
+        """Yksi ruutu niin, ettei Samus kuole eikä lennä osumista."""
+        self.peli.kirjoita("Energy", 1499)
+        self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
+        self.peli.aja(1, *napit)
+
+    def kunnes(self, ehto, enintaan):
+        for _ in range(enintaan):
+            self.ruutu()
+            if ehto():
+                return
+        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
+
+    def kunnes_funktio(self, nimi, enintaan):
+        self.kunnes(lambda: funktio(self.peli) == osoite(self.peli, nimi), enintaan)
+
+    def taisteluun(self):
+        self.kunnes(lambda: self.peli.lue("Ridley_fightMode") == 1, 420)
+        siirra(self.peli, 0x80, TASANNE)
+
+
+class KytkinPoisPaalta(Alku):
+    vaikea = 0
+
+    def test_taistelussa_ei_ole_mitaan_uutta(self):
+        peli = self.peli
+        self.assertEqual(peli.lue("Enemy_health"), 18000)
+        self.taisteluun()
+        self.kunnes(lambda: peli.lue("FX_BaseYPosition") == LAAVA_ALHAALLA, 400)
+        for ruutu in range(1500):
+            energia = peli.lue("Energy")
+            peli.aja(1)
+            if ruutu == 700:
+                peli.kirjoita("Enemy_health", RAIVORAJA - 100)
+            self.assertNotIn(energia - peli.lue("Energy"), (18, 37, 38, 50), "alkuperäinen vahinko on 15, 30 tai 40")
+            peli.kirjoita("Energy", 1499)
+            self.assertLess(funktio(peli), osoite(peli, "V2_RI_Init"))
+            self.assertEqual(peli.lue("FX_BaseYPosition"), LAAVA_ALHAALLA)
+        self.assertEqual(peli.lue_tavut("V2_Pimea", 0x0E), bytes(0x0E))
+
+    def test_pomon_voi_kaataa(self):
+        kaada(self.peli, RIDLEY)
+
+
+class Esittely(Alku):
+    def test_huone_on_musta_ja_hiljainen_kunnes_ridley_karjaisee(self):
+        peli = self.peli
+        self.assertEqual(peli.lue("Enemy_health"), 20000)
+        valoisa = nakyvia_vareja(peli)
+        self.kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 90)
+        self.kunnes_funktio("Function_Ridley_FadeInEye", 200)
+        self.assertLess(nakyvia_vareja(peli), valoisa / 2)
+        self.assertEqual(takaseina(peli), 0)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 1, 200)
+        self.ruutu()
+        self.assertGreaterEqual(nakyvia_vareja(peli), valoisa - 1)
+        self.assertGreater(takaseina(peli), 0)
+        self.kunnes(lambda: peli.lue("MusicTrackIndex") == 5, 60)
+
+
+class Taistelu(Alku):
+    def setUp(self):
+        super().setUp()
+        self.taisteluun()
+        self.peli.kirjoita("V2_RI_Laava", 3000)                 # laava pysyy poissa, ellei testi muuta tätä
+
+    def hyokkaykseen(self, vuoro):
+        """vuoro: 0 = seuraava uusi hyökkäys on sade, 1 = loikka"""
+        self.peli.kirjoita("V2_Hyokkays", vuoro)
+        self.peli.kirjoita("V2_Askeleet", 9)
+        self.peli.kirjoita("Ridley_function", osoite(self.peli, "Function_Ridley_DecideAction"))
+        self.ruutu()
+
+    def raivoon(self):
+        self.peli.kirjoita("Enemy_health", RAIVORAJA - 100)
+        self.kunnes(lambda: self.peli.lue("V2_Vaihe") == 2, 200)
+
+    def laavaan(self):
+        self.kunnes(lambda: self.peli.lue("FX_BaseYPosition") == LAAVA_ALHAALLA, 400)
+        self.peli.kirjoita("V2_RI_Laava", 1)
+        self.kunnes(lambda: self.peli.lue("V2_RI_LaavaTila") == 1, 900)
+
+    def kuole(self):
+        """Kunto loppuu juuri nyt. Kuolinkohtauksen pitää päästä loppuun ja huoneesta ulos."""
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 0)
+        for ruutu in range(3000):
+            self.ruutu()
+            if peli.lue("BR_Pomo") > RIDLEY:
+                break
+        else:
+            self.fail("Ridley ei kuollut: " + peli.tilanne())
+        self.assertEqual(peli.lue("V2_Vaihe"), 3)
+        self.assertEqual((peli.lue("V2_Pimea"), peli.lue("V2_ValoTaso"), peli.lue("V2_Hiljaisuus")), (0, 0, 0))
+        self.assertFalse(liekit(peli, "V2_RI_LiekkiPalaa"))
+        self.assertGreaterEqual(peli.lue("FX_BaseYPosition"), LAAVA_ALHAALLA, "laava ei jää ylös")
+        peli.kirjoita("SamusInvincibilityTimer", 0)
+        poistu(peli, RIDLEY)
+
+    def test_sateessa_on_aukko_ja_se_vaihtuu(self):
+        peli = self.peli
+        self.hyokkaykseen(0)
+        self.assertEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.assertGreater(peli.lue("V2_Pimea"), 30, "pimeys varoittaa")
+        aukot = []
+        for _ in range(2):
+            self.kunnes(lambda: len(liekit(peli, "V2_RI_LiekkiRoikkuu")) == 6, 250)
+            paikat = {ammus(peli, n, "XPositions") for n in liekit(peli, "V2_RI_LiekkiRoikkuu")}
+            aukko = [n for n, x in enumerate(SARAKKEET) if x not in paikat]
+            self.assertEqual(aukko, list(range(aukko[0], aukko[0] + 3)), "kolme vierekkäistä saraketta on vapaina")
+            aukot.append(aukko[0])
+            for _ in range(15):                                 # liekit roikkuvat ensin paikallaan
+                self.assertTrue(liekit(peli, "V2_RI_LiekkiRoikkuu"))
+                self.ruutu()
+            self.kunnes(lambda: not liekit(peli, "V2_RI_LiekkiRoikkuu"), 60)
+        self.assertNotEqual(*aukot)
+        self.kunnes(lambda: funktio(peli) != osoite(peli, "V2_RI_F_Sade"), 200)
+        self.kunnes(lambda: not liekit(peli, "V2_RI_LiekkiPutoaa"), 100)
+        self.assertFalse(liekit(peli, "V2_RI_LiekkiPalaa"), "liekit jäävät palamaan vasta raivossa")
+
+    def test_loikka_kulkee_huoneen_yli_ja_sen_ali_mahtuu(self):
+        peli = self.peli
+        siirra(peli, 0x48, TASANNE)
+        peli.kirjoita("Enemy_XPosition", 0x60)
+        self.hyokkaykseen(1)
+        self.kunnes_funktio("Function_Ridley_Pogo_WaitAtPosition", 120)
+        self.ruutu()
+        self.assertGreater(peli.lue("V2_Pimea"), 30, "pimeys varoittaa")
+        paikat, laki, hanta = [], 0x200, peli.osoite("RidleyTail_YPosition") + 6 * 0x14
+        edellinen = None
+        for _ in range(500):
+            if not peli.lue("V2_RI_Loikkia"):
+                break
+            self.ruutu()
+            siirra(peli, 0xC8 if peli.lue("Enemy_XPosition") < 0x80 else 0x48, TASANNE, askel=16)
+            nyt = funktio(peli)
+            if nyt != edellinen and nyt == osoite(peli, "Function_Ridley_Pogo_Ascending"):
+                paikat.append(peli.lue("Enemy_XPosition"))
+            if nyt != edellinen and edellinen == osoite(peli, "Function_Ridley_Pogo_Ascending"):
+                laki = min(laki, peli.lue(hanta))
+            edellinen = nyt
+        self.assertGreaterEqual(len(paikat), 3)
+        self.assertGreater(max(paikat) - min(paikat), 0x40, "loikat vievät huoneen poikki")
+        self.assertLess(laki + 14, TASANNE - 21, "hännän kärki nousee seisovan Samuksen pään yli")
+
+    def test_laava_varoittaa_nousee_tasanteelle_ja_laskee(self):
+        peli = self.peli
+        self.laavaan()
+        for _ in range(70):
+            self.ruutu()
+            self.assertEqual(peli.lue("FX_BaseYPosition"), LAAVA_ALHAALLA)
+            self.assertTrue(peli.lue("EarthquakeTimer"), "maa tärisee")
+        self.kunnes(lambda: peli.lue("FX_BaseYPosition") == LAAVA_YLHAALLA, 90)
+        self.kunnes(lambda: peli.lue("FX_BaseYPosition") == LAAVA_ALHAALLA, 260)
+        self.kunnes(lambda: peli.lue("V2_RI_LaavaTila") == 0, 100)
+        self.assertGreater(peli.lue("V2_RI_Laava"), 600, "seuraavaan nousuun on aikaa")
+
+    def test_laava_ei_vie_kaikkea_energiaa(self):
+        """Laavan yläpuolelle pääsee hypyillä. Paikallaankin seisova menettää vain osan energiastaan."""
+        peli = self.peli
+        self.laavaan()
+        peli.kirjoita("Energy", 1499)
+        menetys = 0
+        while peli.lue("V2_RI_LaavaTila"):
+            siirra(peli, 0x80, TASANNE)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.kirjoita("Enemy_XPosition", 0x40)
+            energia = peli.lue("Energy")
+            peli.aja(1)
+            menetys += max(0, energia - peli.lue("Energy"))
+        self.assertLess(menetys, 200)
+
+    def test_raivo_alkaa_pimeydella_ja_sateella_ja_liekit_jaavat_palamaan(self):
+        peli = self.peli
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 100)
+        valo = takaseina(peli)
+        self.raivoon()
+        self.assertEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.kunnes(lambda: liekit(peli, "V2_RI_LiekkiPalaa"), 260)
+        palava = liekit(peli, "V2_RI_LiekkiPalaa")[0]
+        self.kunnes(lambda: peli.lue("MusicTrackIndex") == 5 and not peli.lue("V2_Pimea"), 260)
+        self.assertLess(takaseina(peli), valo)
+        self.assertGreater(takaseina(peli), 0)
+        self.kunnes(lambda: palava not in liekit(peli, "V2_RI_LiekkiPalaa"), 260)
+
+    def test_loikan_jalki_palaa_raivossa(self):
+        peli = self.peli
+        self.raivoon()
+        self.kunnes(lambda: funktio(peli) != osoite(peli, "V2_RI_F_Sade"), 700)
+        self.hyokkaykseen(1)
+        self.kunnes(lambda: ammukset(peli, "EnemyProjectile_V2Palo"), 300)
+
+    def test_kuolee_kesken_sateen(self):
+        self.hyokkaykseen(0)
+        self.kunnes(lambda: liekit(self.peli, "V2_RI_LiekkiRoikkuu"), 200)
+        self.kuole()
+
+    def test_kuolee_kesken_loikan(self):
+        self.raivoon()
+        self.kunnes(lambda: funktio(self.peli) != osoite(self.peli, "V2_RI_F_Sade"), 700)
+        self.hyokkaykseen(1)
+        self.kunnes_funktio("Function_Ridley_Pogo_Ascending", 300)
+        self.kuole()
+
+    def test_kuolee_laavan_ollessa_ylhaalla(self):
+        self.laavaan()
+        self.kunnes(lambda: self.peli.lue("FX_BaseYPosition") == LAAVA_YLHAALLA, 200)
+        self.kuole()
+
+    def test_kuolee_raivon_alun_pimeydessa_pitaessaan_samusta(self):
+        peli = self.peli
+        self.kunnes(lambda: peli.lue("Ridley_holdingSamus"), 2500)
+        peli.kirjoita("Enemy_health", RAIVORAJA - 100)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 300)
+        self.assertFalse(peli.lue("Ridley_holdingSamus"), "raivo ei ala otteen aikana")
+        self.kunnes(lambda: peli.lue("Ridley_holdingSamus"), 4000)
+        self.kuole()
+
+    def test_voitto_ilman_ammuksia(self):
+        """Ladattu säde riittää: pomon kunto laskee joka osumalla loppuun asti."""
+        peli = self.peli
+        for nimi in ("Missiles", "SuperMissiles", "PowerBombs"):
+            peli.kirjoita(nimi, 0)
+        kunto = peli.lue("Enemy_health")
+        self.assertGreater(kunto, 1000)
+        ammu_kunnes(peli, lambda: peli.lue("Enemy_health") == 0, ohjuksilla=False)
+        self.kuole()
+
+
+if __name__ == "__main__":
+    unittest.main()
