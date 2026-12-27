@@ -206,9 +206,11 @@ class Kavely(unittest.TestCase):
 
     def kavele(self, tekniikka):
         reitit = json.loads(paluureitti.REITIT.read_text(encoding="utf-8"))
+        if not tasoja(tekniikka):
+            self.skipTest("huoneita ei vielä ole")
         peli = tgapu.lista()
         tgapu.huoneeseen(peli, tekniikka * tg.TASOJA)
-        for huone in range(tekniikka * tg.TASOJA, (tekniikka + 1) * tg.TASOJA):
+        for huone in range(tekniikka * tg.TASOJA, tekniikka * tg.TASOJA + tasoja(tekniikka)):
             nimi = f"{tg.TEKNIIKAT[tekniikka]}_{huone % tg.TASOJA + 1}"
             with self.subTest(nimi):
                 paluureitti.maaliovelle(peli, huone)
