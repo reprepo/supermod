@@ -4,6 +4,7 @@ koko 2 2
 laatasto A
 alku 4 11
 lahto 6
+ovi oikea 17 0
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

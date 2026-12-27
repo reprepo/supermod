@@ -44,6 +44,13 @@ def odota_huone(peli, enintaan=900):
     return peli.aja_kunnes(lambda: peli.lue("GameState") == 8 and not peli.lue("TG_Uusi") and not peli.lue("TG_Siirto"), enintaan)
 
 
+def vaihda_huone(peli, huone):
+    """Huoneesta toisen alkuun ilman listaa: sama siirtymä kuin ovesta."""
+    peli.kirjoita("TG_Kohde", huone)
+    peli.kirjoita("TG_Siirto", 1)
+    odota_huone(peli)
+
+
 def harjoitus(huone):
     peli = lista()
     huoneeseen(peli, huone)

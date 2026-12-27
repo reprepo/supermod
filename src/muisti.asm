@@ -133,9 +133,11 @@ TG_Sivu          = $7FF040  ; 1 = listaruudussa on varustesivu
 TG_Tekniikka     = $7FF042  ; tekniikan taulukon osoite, 3 tavua
 TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
 TG_VarusteKohta  = $7FF048  ; varustesivun kohdistin
+TG_Paluulla      = $7FF04A  ; 1 = Samus tuli maaliovesta tai pääsi maaliin: reitti alkuun on auki, kunnes lähtöviiva ylitetään
 !TG_TekniikanMuisti = $7FF050 ; 64 tavua nykyisen tekniikan omia muuttujia. Nollautuu, kun huone latautuu
 !TG_TekniikanMuistiKoko = $40
 TG_Ennatykset    = $7FF090  ; 60 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
+TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 ; Paluu harjoittelusta OPTION MODE -ruutuun (paluu.asm). Säilyy uudelleenkäynnistyksen yli, koska se nollaa vain pankin $7E ja

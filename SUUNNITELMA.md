@@ -386,6 +386,14 @@ Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alka
 - **Lähtöviiva:** sen ylittäminen aloittaa uuden yrityksen: kello nollautuu, energia ja ammukset palautuvat huoneen alkuarvoihin ja
   portit ja lohkot palaavat paikoilleen.
 - **Maali:** tulos ja mahdollinen ennätys näkyvät ruudulla, ja ovi vie seuraavalle tasolle. Listaan pääsee tauolta Selectillä.
+- **Tasojen väliset ovet** (käyttäjän päätökset 27.12.2026): saman tekniikan tasot 1–5 ovat peräkkäin, ja niiden välillä on ovet
+  molempiin suuntiin. Eri tekniikoita ei yhdistetä.
+  - Eteenpäin pääsee vain maalin kautta. Tasolla 1 ei ole maalia, joten sen ovi on vapaasti käytettävissä. Tason 5 maaliovi vie listaan.
+  - Taaksepäin pääsee aina, ja Samus tulee edellisen tason maaliovelle. Kello ei käynnisty ennen lähtöviivaa.
+  - Maaliovelta pääsee alkuun ilman tekniikkaa. Esteet ovat auki, ja laava ja piikit on tarvittaessa peitetty, kunnes lähtöviiva
+    ylitetään. Sama reitti aukeaa, kun maali on saavutettu.
+  - Yhden seinän wall jumpin, gate glitchin, X-Ray climbin ja charge-hyökkäysten tasolla 1 ovi on vasemmalla alun vieressä, koska
+    oikealle ei pääsisi ilman tekniikkaa tai maalitaulu olisi oven paikalla.
 - **Listalta pois:** B vie aina OPTION MODE -ruutuun, myös harjoituksen jälkeen, joten harjoittelusta pääsee suoraan boss rushiin
   (käyttäjän päätös 27.12.2026). Peli käynnistyy silloin pimeässä uudestaan ja valitsee saman tallennuspaikan (`src/tg/paluu.asm`).
   Testi `test_tg_paluu` vertaa työmuistia, tallennusta, musiikkia ja kuvaa samaan aloitukseen ilman harjoitusta. Devmoden lista

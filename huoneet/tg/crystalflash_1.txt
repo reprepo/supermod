@@ -5,6 +5,7 @@ laatasto A
 alku 2 12
 lahto 4
 energia 50
+ovi oikea 8 0
 
 [kartta]
 BBBBBBBBBBBBBBBB

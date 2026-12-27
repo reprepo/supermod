@@ -10,6 +10,8 @@ plm PLMEntries_downwardsClosedGate 9 23 0x8000
 plm PLMEntries_downwardsGateShotblock 9 23 0
 plm PLMEntries_downwardsClosedGate 3 23 0x8000
 plm PLMEntries_downwardsGateShotblock 3 23 8
+ovi vasen 8 1
+paluu 5 28 6 28 F
 
 [kartta]
 BBBBBBBBBBBBBBBB
