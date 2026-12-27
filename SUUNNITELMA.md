@@ -296,8 +296,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat ja arvonta ovat samat. Täydennykset ovat pienemmät
   kuin NORMALissa: 750 energiaa tai 50 ohjusta ja 25 superohjusta (kahdessa ensimmäisessä hallissa 100 ohjusta). Jos mikään kyky
   ei puutu, tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset.
-  Bomb Torizon jälkeen näin on aina, koska mitään ei vielä puutu. Ridleyn jälkeen valinta on hallissa, ja viimeinen käytävä pysyy
-  tyhjänä ja pimenevänä.
+  Bomb Torizon jälkeen mitään ei vielä puutu, ja tarjolla on Hi-Jump tai Spazer etuajassa (käyttäjän päätös 27.12.2026). Jos sen
+  ottaa, toinen niistä puuttuu Spore Spawnin jälkeen ja on silloin tarjolla. Ridleyn jälkeen valinta on hallissa, ja viimeinen
+  käytävä pysyy tyhjänä ja pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
   alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
   kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva

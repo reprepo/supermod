@@ -142,8 +142,8 @@ BR_AnnaAseet:
 BR_Valintahallit:
     db 0, 2,1,0,1,2, 1,2,1,2,0
 
-; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi pomojen 8-9 kyvyistä etuajassa. Jos Samuksella on
-; jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
+; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi kyky etuajassa: Bomb Torizon jälkeen Hi-Jump tai
+; Spazer, muulloin yksi pomojen 8-9 kyvyistä. Jos Samuksella on jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
 BR_TarjoaKyky:
     LDA.L BR_Pomo
     TAX
@@ -158,8 +158,6 @@ BR_TarjoaKyky:
     JSL GenerateRandomNumber    ; puuttuva arvottiin samalla ruudulla: tarjous ei saa riippua siitä
     LDA.W #$0001
     STA.L BR_Valinta
-    CMP.L BR_Pomo
-    BEQ .paluu                  ; Bomb Torizon jälkeen mitään ei vielä puutu, eikä kykyä anneta etuajassa
     LDA.W #!Kykyja
   .puuttuvat:
     PHA
@@ -180,8 +178,12 @@ BR_TarjoaKyky:
     BNE .puuttuvat
     JSR BR_Arvo
     BNE .tarjoa
+    LDX.W #BR_Arvonta1
+    LDA.L BR_Pomo
+    DEC
+    BEQ +
     LDX.W #BR_Arvonta4
-    JSR BR_KeraaEhdokkaat
++   JSR BR_KeraaEhdokkaat
     JSR BR_Arvo
   .tarjoa:
     STA.L BR_ValintaKyky
