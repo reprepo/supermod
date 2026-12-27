@@ -48,8 +48,11 @@ class Pako(unittest.TestCase):
 
     def test_tavallisessa_pelissa_pako_alkaa(self):
         """Todistaa samalla, että tarkistus tunnistaa jokaisen merkin."""
-        _, merkit = self.kuolema(boss_rush=0)
+        peli, merkit = self.kuolema(boss_rush=0)
         self.assertEqual(merkit, KAIKKI)
+        peli.kirjoita("EarthquakeTimer", 0)
+        peli.aja(1)
+        self.assertIn("järistys", pakon_merkit(peli), "järistys alkaa uudestaan, kun se loppuu")
 
 
 if __name__ == "__main__":

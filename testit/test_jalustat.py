@@ -7,6 +7,7 @@ from huoneet_kuva import tiedostokohta
 
 VALINTAHALLIT = (2, 4, 5, 6, 7, 8, 9)   # 5, 7 ja 9 vain vaikeutetuilla pomoilla
 KANSI, ESINEEN_RIVI = 0x8057, 7
+VALKOINEN = (255, 255, 255)
 NIMET = ("MORPH", "BOMB", "CHARGE", "HI-JUMP", "SPAZER", "VARIA", "SPEED", "ICE", "WAVE", "GRAPPLE", "GRAVITY", "SPACE",
          "SPRING", "PLASMA", "SCREW", "X-RAY")
 # Pelin oma kuva kullekin kyvylle (pankki $89), sama järjestys
@@ -51,6 +52,40 @@ class Jalustat(unittest.TestCase):
                 self.assertEqual(self.nimet(), ["ENERGY", "AMMO", "HI-JUMP"])
                 kamera = self.peli.lue("Layer1XPosition")
                 self.assertTrue(kamera <= JALUSTAT[0] * 16 and JALUSTAT[2] * 16 + 16 <= kamera + 256, kamera)
+
+    def nimet_kuvassa(self):
+        """Kunkin jalustan yläpuolella näkyvät valkoiset pikselit suhteessa jalustaan."""
+        kuva, kamera = self.peli.kuva(), self.peli.lue("Layer1XPosition")
+        return [{(x, y) for x in range(-24, 40) for y in range(100, 109) if kuva.getpixel((sarake * 16 - kamera + x, y)) == VALKOINEN}
+                for sarake in JALUSTAT]
+
+    def test_nimet_nakyvat_kuvassa_omien_jalustojensa_ylla(self):
+        self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+        kuvat, kamerat = [], []
+        for x in (0xE8, 0x108):
+            self.peli.kavele_oikealle(x)
+            self.peli.aja(40)
+            kamerat.append(self.peli.lue("Layer1XPosition"))
+            kuvat.append(self.nimet_kuvassa())
+        self.assertNotEqual(*kamerat)
+        self.assertEqual(*kuvat, "nimet pysyvät jalustojen kohdalla, kun kamera liikkuu")
+        for nimi, pikselit in zip(("ENERGY", "AMMO", "HI-JUMP"), kuvat[0]):
+            self.assertGreater(len(pikselit), 15 * len(nimi), nimi)
+            vasen, oikea = min(x for x, _ in pikselit), max(x for x, _ in pikselit)
+            self.assertLess(abs((vasen + oikea) / 2 - 8), 9, f"{nimi} on jalustan keskellä")
+
+    def test_taydennyksesta_kuuluu_aani(self):
+        for valinta, aani in ((1, 2), (2, 3)):                  # suuri energiapallo ja ohjus
+            with self.subTest(valinta=valinta):
+                self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+                hyppaa_jalustalle(self.peli, valinta)
+                self.peli.kirjoita_tavut("APU_SoundQueueLib2", bytes(16))
+                kuultu = set()
+                for _ in range(16):
+                    self.peli.aja(1)
+                    kuultu |= set(self.peli.lue_tavut("APU_SoundQueueLib2", 16))
+                self.assertEqual(self.valittu(), valinta)
+                self.assertIn(aani, kuultu)
 
     def test_jokaisella_kyvylla_on_oma_kuva_ja_nimi(self):
         rom = rakenna.ROM.read_bytes()

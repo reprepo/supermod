@@ -2,11 +2,11 @@
 ; kolme jalustaa: energiaa, ammuksia tai yksi puuttuva kyky. Täydennyksen ottaja jää ilman kykyä, ja se voi tulla tarjolle
 ; myöhemmin uudestaan. Kaikki arvottavat pomot ja uloskäynnit onnistuvat ilman näitä kykyjä.
 
-!Valinta_Energiaa      = 750
-!Valinta_Ohjuksia      = 50
+!Valinta_Energiaa      = 1500    ; täyttää tavalliset tankit aina: maksimi on 1499. Varatankit eivät täyty
+!Valinta_Ohjuksia      = 100
 !Valinta_OhjuksiaAlussa = 100    ; ensimmäinen halli, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
 !Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa
-!Valinta_Superohjuksia = 25
+!Valinta_Superohjuksia = 50      ; sama kuin maksimi
 
 org BR_PomokorjauksetLoppu
 
