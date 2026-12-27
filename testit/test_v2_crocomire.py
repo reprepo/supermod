@@ -330,6 +330,19 @@ class Luuranko(unittest.TestCase):
                     self.assertGreater(peli.lue("SamusXPosition"), paikka + 0x40)
                     self.assertGreater(peli.lue("SamusYPosition"), 0x60)
 
+    def test_speed_boosterin_vauhdissa_samus_ei_nouse_luurangon_eteen(self):
+        """Vauhdissa osuma ei vahingoita eikä anna suoja-aikaa, joten työntö voisi toistua joka ruudulla."""
+        peli = alku(luuranko)
+        elossa(peli, 200)
+        for _ in range(240):
+            peli.kirjoita("ContactDamageIndex", 1)
+            elossa(peli, 1, "vasen", "b")
+            self.assertGreater(peli.lue("SamusYPosition"), LATTIA - 8)
+        paikka = peli.lue("SamusXPosition")
+        self.assertLess(paikka - peli.lue("Enemy_XPosition"), 0x80, "Samus juoksi luurankoa vasten")
+        elossa(peli, 40, "oikea", "b")
+        self.assertGreater(peli.lue("SamusXPosition"), paikka + 0x20)
+
     def test_vahissa_voimissa_kaksi_iskua(self):
         for kunto, odotettu in ((6000, 1), (1500, 2)):
             peli = self.peli

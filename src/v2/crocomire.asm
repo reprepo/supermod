@@ -1419,6 +1419,8 @@ V2_CR_Seina:
     LDA.W SamusInvincibilityTimer
     BNE .paluu                          ; työntö vain osumasta: jatkuvana se jättäisi Samuksen ilmaan
     JSL NormalEnemyTouchAI_NoDeathCheck_External
+    LDA.W SamusInvincibilityTimer       ; Speed Boosterin vauhdissa osuma ei vahingoita eikä anna suoja-aikaa
+    BEQ .paluu
     LDA.W #$0004
     STA.W ExtraSamusXDisplacement
     LDA.W #$FFFF
