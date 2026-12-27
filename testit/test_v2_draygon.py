@@ -217,10 +217,6 @@ class Johto(Taistelu):
         y = [peli.lue(peli.osoite("V2_DR_SpriteY") + 2 * n) for n in range(riippuvia + 1)]
         for a in range(riippuvia):
             self.assertLessEqual(max(abs(x[a + 1] - x[a]), abs(y[a + 1] - y[a])), 17, "palat ovat kiinni toisissaan")
-        spritet = sorted(x for x, y in johdon_spritet(peli) if y == LATTIA - 8 - peli.lue("Layer1YPosition") - 1 or
-                         y == LATTIA - 8 - peli.lue("Layer1YPosition"))
-        for a, b in zip(spritet, spritet[1:]):
-            self.assertLessEqual(b - a, 26, "lattialla johdossa ei ole aukkoja")
         return riippuvia
 
     def test_johto_ylettyy_aina_lattiaan_ja_on_tumma(self):
@@ -235,6 +231,28 @@ class Johto(Taistelu):
         self.assertGreater(naky, 300)
         self.assertGreater(max(riippuvia) - min(riippuvia), 5, "osa johdosta makaa lattialla, kun Draygon on matalalla")
         self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+
+    def test_piirretyssa_johdossa_ei_ole_aukkoja(self):
+        """Mittaa piirretyistä spriteistä, myös mutkasta nopeassa liikkeessä. Kuvan reunat eivät ole mukana."""
+        leveita = nakyvia = 0
+        for _ in range(1800):
+            self.ruutu()
+            osat, irti = [], {s for s in johdon_spritet(self.peli) if 8 <= s[0] <= 232}
+            if len(irti) < 5:
+                continue
+            nakyvia += 1
+            while irti:
+                pino = [irti.pop()]
+                osat.append(list(pino))
+                while pino:
+                    x, y = pino.pop()
+                    vieressa = {s for s in irti if max(abs(s[0] - x), abs(s[1] - y)) <= 16 + 6}
+                    irti -= vieressa
+                    pino += vieressa
+                    osat[-1] += vieressa
+            leveita += len(osat) > 1
+        self.assertGreater(nakyvia, 500)
+        self.assertLessEqual(leveita, 4, "yli kuuden pikselin aukko saa näkyä vain yksittäisissä ruuduissa")
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
         peli = self.peli

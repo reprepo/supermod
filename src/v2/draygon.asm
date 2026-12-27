@@ -644,8 +644,8 @@ V2_DR_LaskeMuut:
     SEC
     SBC.B !DR_Viimeinen
     CLC
-    ADC.W #$0008
-    CMP.W #$0011
+    ADC.W #$0004
+    CMP.W #$0009
     BCS +
     LDA.W #$0000                        ; kasassa olevista paloista piirretään vain ne, jotka näkyvät erikseen
     STA.L V2_DR_SpriteKuva,X
@@ -712,12 +712,21 @@ V2_DR_PiirraJohto:
     INC
     INC
     STA.B !DR_Raja
+    PHY
     JSR .riippuvat                      ; pala ilman ja lattian välissä
-    LDX.B !DR_Raja
+    PLX
+    LDA.W V2_DR_Vuoro
+    BNE ++
+    JSR .tayte
+++  LDX.B !DR_Raja
     CPX.W #!DR_Paloja*2
     BEQ +
-    JSR .tayte
+    PHY
     JSR .lattialla
+    PLX
+    LDA.W V2_DR_Vuoro
+    BEQ +
+    JSR .tayte
 +   STY.W OAMStack
     JSR .koot
     PHK
@@ -881,41 +890,65 @@ V2_DR_PiirraJohto:
     JSR .vasenReuna
     BRA -
 
-; Lattian palat seuraavat riippuvia ruudun myöhässä. Nopeassa liikkeessä niiden väliin jäävä aukko täytetään yhdellä palalla.
-; X = ensimmäinen kokonaan lattialla oleva pala.
+; Johdon osat lasketaan vuororuuduin, joten nopeassa liikkeessä niiden väliin jää aukko: riippuvan osan laskuruudulla lattian ja
+; toisella ruudulla riippuvan osan reunaan. Se täytetään yhdellä palalla. X = OAM-paikka, josta jälkimmäinen osa alkaa.
   .tayte:
-    LDA.W V2_DR_SpriteKuva,X
+    CPX.B !DR_Pakko                     ; osien palat ovat OAMissa peräkkäin, jos molemmista näkyy jotain
     BEQ .taynna
-    LDA.W V2_DR_SpriteX,X
-    SEC
-    SBC.W V2_DR_SpriteX-2,X
-    CLC
-    ADC.W #$0012
-    CMP.W #$0025
-    BCC .taynna
-    LDA.W V2_DR_SpriteX,X
-    CLC
-    ADC.W V2_DR_SpriteX-2,X
-    LSR
-    SEC
-    SBC.B !DR_KameraX
-    CMP.W #$0100
-    BCS .taynna
-    STA.B !DR_Apu
-    LDA.W #!DR_LattiaY+!DR_Siirto-8
-    SEC
-    SBC.B !DR_KameraY
-    CMP.W #$00E0
-    BCS .taynna
+    STX.B !DR_Apu
+    CPY.B !DR_Apu
+    BEQ .taynna
     CPY.W #$01FC
     BCS .taynna
-    XBA
-    ORA.B !DR_Apu
-    STA.W OAMLow,Y
-    LDA.W V2_DR_SpriteKuva,X
+    SEP #$20
+    LDA.W OAMLow+1,X
+    SEC
+    SBC.W OAMLow-3,X
+    STA.B !DR_Kuva
+    CLC
+    ADC.B #$11
+    CMP.B #$23
+    LDA.W OAMLow,X
+    BCS +
+    SBC.W OAMLow-4,X                    ; C = 0
+    INC
+    STA.B !DR_Apu
+    CLC
+    ADC.B #$11
+    CMP.B #$23
+    BCC .taynna
+    BRA ++
++   SBC.W OAMLow-4,X
+    STA.B !DR_Apu
+++  LDA.B !DR_Apu
+    CLC
+    ADC.B #$30
+    CMP.B #$61
+    BCS .taynna                         ; välissä on näkymättömiä paloja
+    LDA.B !DR_Apu
+    CMP.B #$80
+    ROR
+    BMI +
+    CLC
+    ADC.W OAMLow-4,X
+    BCS .taynna                         ; täytepala olisi kuvan sivureunan takana
+    BRA ++
++   CLC
+    ADC.W OAMLow-4,X
+    BCC .taynna
+++  STA.W OAMLow,Y
+    LDA.B !DR_Kuva
+    CMP.B #$80
+    ROR
+    CLC
+    ADC.W OAMLow-3,X
+    STA.W OAMLow+1,Y
+    REP #$20
+    LDA.W OAMLow-2,X
     STA.W OAMLow+2,Y
     INY #4
   .taynna:
+    REP #$20
     RTS
 
 ; Vaakapaikan yhdeksäs bitti spritelle Y. Palauttaa paikan alimmat kahdeksan bittiä.
