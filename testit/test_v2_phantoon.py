@@ -68,11 +68,9 @@ class KytkinPoisPaalta(unittest.TestCase):
         self.assertEqual(peli.lue_tavut(peli.osoite("V2_PH_Funktio"), 0x60), bytes(0x60))
 
 
-def haamuissa(vaikka_raivo=False):
+def haamuissa():
     """Haamut ovat juuri lähteneet liikkeelle, eikä muita ammuksia ole."""
     peli = taistelussa(1)
-    if vaikka_raivo:
-        peli.kirjoita("V2_Vaihe", 2)
     katoa(peli, "HidingBeforeFigure8_Hiding")
     odota_tilaa(peli, KULKEE)
     tyhjenna(peli)
@@ -229,7 +227,7 @@ class Haamut(unittest.TestCase):
                             peli.aja(8, tahtays)
                             if peli.lue("V2_PH_Haamut") != KULKEE:
                                 break
-                        self.assertEqual(peli.lue("V2_PH_Haamut"), KATOAA)
+                        peli.aja_kunnes(lambda: peli.lue("V2_PH_Haamut") == KATOAA, 20)        # viimeinen laukaus on vielä matkalla
                         self.assertEqual(peli.lue("Energy"), 1000)
 
     def test_osuma_valayttaa_vain_oikean(self):
