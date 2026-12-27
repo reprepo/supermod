@@ -247,6 +247,10 @@ vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa.
 - **Golden Torizo:** pomo nappaa edestä tulevan ohjuksen ja heittää sen takaisin. Kädet ylhäällä häneen tehoaa kaikki, ja selkään
   osuu aina. Seuraavat neljä sekuntia hän ei nappaa vaan loikkaa, joten ohjuksia ei voi hyödyntää loputtomasti. Yläkertaan lentää
   hakeutuva ohjus jo ennen raivoa.
+- **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
+  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Jos mikään kyky ei puutu,
+  tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen
+  valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja pimenevänä.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
 
