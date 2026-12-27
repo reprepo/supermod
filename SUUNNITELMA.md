@@ -268,8 +268,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
   on vain git-historiassa. Liikkeet, tykit, kunto ja vahinko ovat kuten NORMALissa.
   - **Sähköjohto** roikkuu pomon takapuolesta ja ylettyy aina lattiaan, jota pitkin loppu laahaa. Johto ei itse satuta.
-  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, ja Samus menettää 90 energiaa sekunnissa (NORMALissa pomo ottaa vahinkoa).
-    Johto on tumma ja syttyy vilkkumaan iskun ajaksi.
+  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, mutta se päästää Samuksen irti puolen sekunnin sähköiskun jälkeen. Isku vie
+    Samukselta noin 45 energiaa (käyttäjän päätös 27.12.2026). NORMALissa pomo ottaa vahinkoa eikä päästä irti. Johto on tumma ja
+    syttyy vilkkumaan iskun ajaksi.
   - **Pimeys:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa. Tykit eivät ammu, kun huone on
     täysin musta.
   - **Raivo** alkaa puolesta kunnosta (3000). Silloin tulevat kerran neljä pientä Draygonia: kaksi syöksyy Samusta kohti
