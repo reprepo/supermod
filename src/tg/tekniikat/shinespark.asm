@@ -51,6 +51,9 @@ SS_Ruutu:
     LDA.B DP_Controller1Input
     BIT.W #$0400
     BEQ .valmis
+    LDA.W SpecialSamusPaletteType               ; ladattuna saa kyykistyä
+    CMP.W #!SS_Ladattu
+    BEQ .valmis
     LDA.W SamusBoostCounter
     AND.W #$00FF
     CMP.W #$0002
