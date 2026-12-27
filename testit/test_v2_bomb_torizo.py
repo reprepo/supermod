@@ -1,14 +1,14 @@
-"""Vaikeutettu Bomb Torizo: valikon kytkin, uudet hyökkäykset, valo ja se, ettei mikään muutu, kun kytkin on pois päältä."""
+"""Vaikeutettu Bomb Torizo: valikon kytkin, kattoliike, raivo ja se, ettei mikään muutu, kun kytkin on pois päältä."""
 import unittest
 
 from ajuri import Peli
 from kierros import kaada, kierros_valikosta, kulje, odota_ohjaus, siirra
 from v2apu import ammukset, ammus, osoite, taustan_kirkkaus
 
-LATTIA = 0xD0
-LATTIAN_LOHKO = 0x83B0
-PIIKKI = 0xA056
-OSUMA = 48                              # pallon vahinko: 8 x kerroin 6
+OSUMA = 48                              # pommin ja pallon vahinko: 8 x kerroin 6
+LATTIALLA = 0xA0                        # pomon Y
+KATOSSA = 0x60
+NOUSU, KIIPEILY, IRTOAA, PUTOAA, MAASSA, JUOKSUN_VAROITUS, JUOKSU, SEINA = range(1, 9)     # V2_BT_Tila
 
 
 def taisteluun(peli, vaikea):
@@ -36,11 +36,6 @@ def aloita(alku):
     return peli
 
 
-def lattia(peli):
-    rivi = peli.lue_tavut(peli.osoite("LevelData") + 13 * 32, 32)
-    return [int.from_bytes(rivi[i:i + 2], "little") for i in range(0, 32, 2)]
-
-
 def kaskylista(peli, nimi):
     """Pomo siirtyy annettuun käskylistaan ja jatkaa sen jälkeen kävelyä vasemmalle."""
     peli.kirjoita("Torizo_linkInstruction", osoite(peli, "InstList_Torizo_FacingLeft_Walking_RightLegMoving"))
@@ -48,16 +43,34 @@ def kaskylista(peli, nimi):
     peli.kirjoita("Enemy_instTimer", 1)
 
 
-def hyppy_samusta_kohti(peli):
-    ero = peli.lue("SamusXPosition") - peli.lue("Enemy_XPosition")
-    peli.kirjoita("Torizo_XVelocity", max(-0x380, min(0x380, ero * 5)) & 0xFFFF)
-    peli.kirjoita("Torizo_YVelocity", 0xFC00)
-    peli.kirjoita("Torizo_YAcceleration", 0x28)
-    kaskylista(peli, "InstList_Torizo_FacingLeft_JumpingForwards_0")
+def suojaa(peli):
+    peli.kirjoita("Energy", 99)
+    peli.kirjoita("SamusInvincibilityTimer", 0x60)
 
 
-def odota_maahan(peli):
-    peli.aja_kunnes(lambda: ammukset(peli, "V2_Ammus_Aalto"), 120)
+def katossa(peli):
+    """Kattoliike on käynnissä: varoituksesta siihen, että pomo taas kävelee."""
+    return peli.lue("Torizo_function") == osoite(peli, "V2_BT_Katossa")
+
+
+def odota_tilaa(peli, tila, enintaan=400):
+    peli.aja_kunnes(lambda: (suojaa(peli), katossa(peli) and peli.lue("V2_BT_Tila") == tila)[1], enintaan)
+
+
+def kattoon(peli, tila=KIIPEILY, samus=0x40):
+    """Pomo lähtee kattoon seuraavalla askeleella. Palaa, kun annettu vaihe alkaa."""
+    siirra(peli, samus, 0xB8)
+    peli.kirjoita("Enemy_XPosition", 0xB0)
+    kaskylista(peli, "InstList_Torizo_FacingLeft_Walking_RightLegMoving")
+    peli.kirjoita("V2_BT_Odotus", 2000)
+    odota_tilaa(peli, tila)
+
+
+def raivoon(peli):
+    peli.kirjoita("Enemy_health", 999)
+    peli.aja_kunnes(lambda: (suojaa(peli), peli.lue("V2_Vaihe") == 2)[1], 900)
+    odota_tilaa(peli, SEINA, 1200)      # raivon alun kattoliike loppuun
+    peli.aja_kunnes(lambda: (suojaa(peli), not katossa(peli))[1], 80)
 
 
 class Kytkin(unittest.TestCase):
@@ -116,146 +129,265 @@ class KytkinPoisPaalta(unittest.TestCase):
             peli.kirjoita("Missiles", 10 if ruutu < 700 else 3)
             peli.aja(1, *(("oikea",) if ruutu % 200 < 60 else ("vasen",) if ruutu % 200 > 150 else ()))
             self.assertIn(peli.lue("Energy"), (89, 91, 99), "alkuperäinen vahinko on 8 tai 10")
-            for nimi in ("V2_Ammus_Pallo", "V2_Ammus_Miina", "V2_Ammus_Aalto"):
+            self.assertFalse(katossa(peli))
+            for nimi in ("V2_Ammus_Pommi", "V2_Ammus_Poly"):
                 self.assertFalse(ammukset(peli, nimi))
-        self.assertEqual(lattia(peli)[2:15], [LATTIAN_LOHKO] * 13)
         self.assertEqual(peli.lue_tavut("V2_Pimea", 0x10), bytes(0x10))
+
+
+class Katto(unittest.TestCase):
+    def setUp(self):
+        self.peli = aloita(vaikea_taistelu)
+
+    def aja(self, ruutuja, *napit):
+        for _ in range(ruutuja):
+            suojaa(self.peli)
+            self.peli.aja(1, *napit)
+
+    def test_pomo_nousee_kattoon_itse_ja_varoittaa_ensin(self):
+        peli = self.peli
+        siirra(peli, 0x40, 0xB8)
+        odota_tilaa(peli, 0, 1500)
+        varoitus = peli.ruutu
+        self.aja(20)
+        self.assertEqual(peli.lue("Enemy_YPosition"), LATTIALLA)
+        polyt = ammukset(peli, "V2_Ammus_Poly")
+        self.assertTrue(polyt)
+        for n in polyt:
+            self.assertLessEqual(abs(ammus(peli, n, "XPositions") - peli.lue("Enemy_XPosition")), 16)
+        odota_tilaa(peli, NOUSU)
+        self.assertGreaterEqual(peli.ruutu - varoitus, 40)
+        odota_tilaa(peli, KIIPEILY, 30)
+        self.assertEqual(peli.lue("Enemy_YPosition"), KATOSSA)
+
+    def test_kiipeaa_seinalta_seinalle_ja_laskeutuu_itse(self):
+        peli = self.peli
+        kattoon(peli)
+        paikat = []
+        while peli.lue("V2_BT_Tila") == KIIPEILY:
+            paikat.append(peli.lue("Enemy_XPosition"))
+            self.assertEqual(peli.lue("Enemy_YPosition"), KATOSSA)
+            self.aja(1)
+            self.assertLess(len(paikat), 400)
+        self.assertLess(min(paikat), 0x40)
+        self.assertGreater(max(paikat[paikat.index(min(paikat)):]), 0x90)
+        self.assertEqual(peli.lue("V2_BT_Tila"), IRTOAA)
+        paikka = peli.lue("Enemy_XPosition")
+        self.aja(30)                    # pomo on paikallaan, ja pöly näyttää pudotuskohdan
+        self.assertEqual((peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition")), (paikka, KATOSSA))
+        self.assertTrue(ammukset(peli, "V2_Ammus_Poly"))
+        peli.aja_kunnes(lambda: (suojaa(peli), not katossa(peli))[1], 120)
+        self.assertEqual(peli.lue("Enemy_YPosition"), LATTIALLA)
+
+    def test_pomo_piirtyy_katossa_ylosalaisin(self):
+        peli = self.peli
+
+        def pomo():
+            """Pomon spritet: pystysuunnassa käännetyt ja muut. Laatat $100-$1FF, paletit 1 ja 2."""
+            oam = peli.lue_tavut("OAMLow", 512)
+            kaannetyt = [0, 0]
+            for n in range(0, 512, 4):
+                arvo = int.from_bytes(oam[n + 2:n + 4], "little")
+                if oam[n + 1] < 0xE0 and arvo & 0x100 and arvo >> 9 & 7 in (1, 2):
+                    kaannetyt[arvo >> 15] += 1
+            return kaannetyt
+
+        siirra(peli, 0x40, 0xB8)
+        self.aja(2)
+        tavallisia, kaannettyja = pomo()
+        self.assertGreater(tavallisia, 20)
+        kattoon(peli)
+        self.aja(10)
+        katossa_tavallisia, katossa_kaannettyja = pomo()
+        self.assertGreater(katossa_kaannettyja, 20)
+        self.assertGreater(katossa_kaannettyja, 3 * katossa_tavallisia)
+        self.assertGreater(tavallisia, 3 * kaannettyja)
+
+    def test_pommi_nakyy_putoaa_ja_rajahtaa(self):
+        peli = self.peli
+        kattoon(peli, samus=0xD8)
+        peli.aja_kunnes(lambda: (suojaa(peli), ammukset(peli, "V2_Ammus_Pommi"))[1], 80)
+        numero = ammukset(peli, "V2_Ammus_Pommi")[0]
+        korkeus = ammus(peli, numero, "YPositions")
+        self.aja(20)
+        self.assertLessEqual(abs(ammus(peli, numero, "YPositions") - korkeus), 1)
+        lista = osoite(peli, "InstList_EnemyProjectile_TorizoChozoOrbs_BreakOnFloor")
+        peli.aja_kunnes(lambda: (suojaa(peli), lista <= ammus(peli, numero, "InstListPointers") < lista + 0x27)[1], 80)
+        self.assertGreater(ammus(peli, numero, "YPositions"), 0xC0)
+        peli.aja_kunnes(lambda: (suojaa(peli), numero not in ammukset(peli, "V2_Ammus_Pommi"))[1], 60)
+
+    def test_pommi_vahingoittaa_samusta(self):
+        peli = self.peli
+        kattoon(peli)
+        peli.aja_kunnes(lambda: (suojaa(peli), ammukset(peli, "V2_Ammus_Pommi"))[1], 80)
+        numero = ammukset(peli, "V2_Ammus_Pommi")[0]
+        siirra(peli, ammus(peli, numero, "XPositions"), 0xB8)
+        peli.kirjoita("Energy", 99)
+        peli.kirjoita("SamusInvincibilityTimer", 0)
+        for _ in range(90):
+            peli.kirjoita(peli.osoite("SamusXPosition"), ammus(peli, numero, "XPositions") or 0x80)
+            peli.aja(1)
+            if peli.lue("Energy") < 99:
+                break
+        self.assertEqual(peli.lue("Energy"), 99 - OSUMA)
+
+    def ammu_alas(self, ohjuksilla):
+        """Samus seisoo pomon alla ja ampuu ylöspäin. Palauttaa osumat, joilla pomo putosi."""
+        peli = self.peli
+        kattoon(peli)
+        if ohjuksilla:
+            peli.paina("select", pohjassa=3, jalkeen=3)
+        kunto = alussa = peli.lue("Enemy_health")
+        osumia = 0
+        for ruutu in range(290):
+            if peli.lue("V2_BT_Tila") != KIIPEILY:
+                break
+            peli.kirjoita("SamusXPosition", peli.lue("Enemy_XPosition"))
+            self.aja(1, "ylos", *(("x",) if ruutu % 8 < 2 else ()))
+            osumia += peli.lue("Enemy_health") < kunto
+            kunto = peli.lue("Enemy_health")
+        return osumia, alussa - kunto
+
+    def test_nelja_ohjusta_pudottaa_pomon_tainnoksiin(self):
+        peli = self.peli
+        self.assertEqual(self.ammu_alas(True), (4, 400))
+        self.assertEqual(peli.lue("V2_BT_Tila"), PUTOAA)
+        odota_tilaa(peli, MAASSA, 60)
+        paikka = peli.lue("Enemy_XPosition")
+        self.aja(80)
+        self.assertTrue(katossa(peli))
+        self.assertEqual((peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition")), (paikka, LATTIALLA))
+        peli.aja_kunnes(lambda: (suojaa(peli), not katossa(peli))[1], 30)
+
+    def test_tavallinen_sade_yltaa_kattoon(self):
+        osumia, vahinko = self.ammu_alas(False)
+        self.assertGreaterEqual(osumia, 5)
+        self.assertEqual(vahinko, osumia * 20)
+
+    def test_pomo_voi_kuolla_katossa(self):
+        peli = self.peli
+        kattoon(peli)
+        self.aja(10)
+        peli.kirjoita("Enemy_health", 100)
+        peli.kirjoita("V2_BT_Kunto", 100)
+        self.ammu_alas_jatka()
+        self.assertEqual(peli.lue("Enemy_health"), 0)
+        peli.aja_kunnes(lambda: (suojaa(peli), peli.lue("BR_Pomo") == 1)[1], 900)
+        self.assertEqual(peli.lue("V2_Vaihe"), 3)
+        peli.aja(600)
+        self.assertTrue(kulje(peli, "vasen", 1500, hyppien=True))
+
+    def ammu_alas_jatka(self):
+        peli = self.peli
+        peli.paina("select", pohjassa=3, jalkeen=3)
+        for ruutu in range(200):
+            if not peli.lue("Enemy_health"):
+                return
+            peli.kirjoita("SamusXPosition", peli.lue("Enemy_XPosition"))
+            self.aja(1, "ylos", *(("x",) if ruutu % 8 < 2 else ()))
+
+
+class Raivo(unittest.TestCase):
+    def setUp(self):
+        self.peli = aloita(vaikea_taistelu)
+
+    def test_raivo_alkaa_kun_vatsa_hajoaa(self):
+        peli = self.peli
+        kirkkaana = taustan_kirkkaus(peli)
+        peli.kirjoita("Enemy_health", 999)
+        peli.aja_kunnes(lambda: (suojaa(peli), peli.lue("V2_Vaihe") == 2)[1], 900)
+        self.assertEqual(taustan_kirkkaus(peli), 0)
+        peli.aja_kunnes(lambda: (suojaa(peli), peli.lue("V2_Pimea") == 0)[1], 400)
+        peli.aja(2)
+        self.assertLess(taustan_kirkkaus(peli), kirkkaana)
+
+    def test_raivo_alkaa_katosta(self):
+        peli = self.peli
+        siirra(peli, 0x40, 0xB8)
+        peli.kirjoita("Enemy_health", 999)
+        peli.aja_kunnes(lambda: (suojaa(peli), peli.lue("V2_Vaihe") == 2)[1], 900)
+        odota_tilaa(peli, KIIPEILY, 200)
+
+    def test_kattoliike_tulee_ennen_takahypyn_hyokkaysta(self):
+        peli = self.peli
+        peli.kirjoita("V2_BT_Odotus", 2000)
+        peli.kirjoita("Enemy_XPosition", 0x99)
+        siirra(peli, 0x80, 0xB8)
+        kaskylista(peli, "InstList_Torizo_FacingLeft_JumpingBackward_RightFootFwd_4")
+        odota_tilaa(peli, 0, 5)
+
+    def pudotus(self, samus):
+        """Raivoava pomo on pysähtynyt Samuksen päälle. Pommeja ei tule, jotta testi näkee vain pudotuksen ja juoksun."""
+        peli = self.peli
+        raivoon(peli)
+        kattoon(peli, KIIPEILY, samus)
+        peli.kirjoita("V2_BT_Pommiin", 1000)
+        odota_tilaa(peli, IRTOAA)
+        self.assertLessEqual(abs(peli.lue("Enemy_XPosition") - samus), 8)
+
+    def test_pudottautuu_samuksen_paalle_ja_juoksee_pain(self):
+        peli = self.peli
+        self.pudotus(0x80)
+        alku = peli.ruutu
+        kohta = peli.lue("Enemy_XPosition")
+        odota_tilaa(peli, PUTOAA)
+        self.assertGreaterEqual(peli.ruutu - alku, 40)
+        siirra(peli, 0xC0, 0xB8)
+        odota_tilaa(peli, JUOKSUN_VAROITUS)
+        self.assertEqual((peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition")), (kohta, LATTIALLA))
+        peli.aja(2)
+        self.assertEqual(taustan_kirkkaus(peli), 0)
+        alku = peli.ruutu
+        odota_tilaa(peli, JUOKSU)
+        self.assertGreaterEqual(peli.ruutu - alku, 40)
+        peli.aja(2)
+        self.assertGreater(taustan_kirkkaus(peli), 0)
+        odota_tilaa(peli, SEINA)
+        self.assertGreater(peli.lue("Enemy_XPosition"), 0xC8)
+        peli.aja_kunnes(lambda: (suojaa(peli), not katossa(peli))[1], 80)
+
+    def test_pudotuksen_ja_juoksun_voi_vaistaa(self):
+        """Samus kävelee pois alta ja menee palloksi: pomo juoksee yli osumatta."""
+        peli = self.peli
+        self.pudotus(0x80)
+        peli.kirjoita("SamusInvincibilityTimer", 0)
+        peli.kirjoita("Energy", 99)
+        for _ in range(80):
+            if peli.lue("SamusXPosition") >= 0xC0:
+                break
+            peli.aja(1, "oikea")
+        peli.paina("alas", pohjassa=3, jalkeen=8)
+        peli.paina("alas", pohjassa=3, jalkeen=8)
+        peli.aja_kunnes(lambda: peli.lue("V2_BT_Tila") == SEINA, 200)
+        self.assertGreater(peli.lue("Enemy_XPosition"), peli.lue("SamusXPosition"))
+        self.assertEqual(peli.lue("Energy"), 99)
+
+    def test_nurkassa_oleva_samus_ei_esta_pudotusta(self):
+        peli = self.peli
+        raivoon(peli)
+        kattoon(peli, KIIPEILY, 0x25)
+        alku = peli.ruutu
+        odota_tilaa(peli, IRTOAA, 200)
+        self.assertLess(peli.ruutu - alku, 200)
 
 
 class Taistelu(unittest.TestCase):
     def setUp(self):
         self.peli = aloita(vaikea_taistelu)
 
-    def test_pallot_jaavat_miinoiksi_ja_niita_on_enintaan_nelja(self):
-        peli = self.peli
-        siirra(peli, 0x40, 0xB8)
-        eniten = 0
-        for _ in range(3):
-            kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")
-            for _ in range(130):
-                peli.kirjoita("Energy", 99)
-                peli.kirjoita("V2_Askeleet", 0)
-                peli.kirjoita("SamusInvincibilityTimer", 0x60)
-                peli.aja(1)
-                eniten = max(eniten, len(ammukset(peli, "V2_Ammus_Miina")))
-        self.assertEqual(eniten, 4)
-
-    def test_miina_rajahtaa_itsestaan(self):
-        peli = self.peli
-        kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")
-        miinat = lambda: ammukset(peli, "V2_Ammus_Miina")
-        def turvassa():
-            peli.kirjoita("SamusInvincibilityTimer", 0x60)
-            peli.kirjoita("V2_Askeleet", 0)
-        peli.aja_kunnes(lambda: (turvassa(), miinat())[1], 200)
-        numero = miinat()[0]
-        aikaa = ammus(peli, numero, "Var0")
-        self.assertGreater(aikaa, 400)
-        for _ in range(aikaa - 1):
-            turvassa()
-            peli.aja(1)
-        self.assertIn(numero, miinat())
-        peli.aja_kunnes(lambda: (turvassa(), numero not in miinat())[1], 60)
-
-    def test_miina_vilkkuu_ennen_rajahdysta(self):
-        peli = self.peli
-        kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")
-        siirra(peli, 0x30, 0xB8)
-        lista = osoite(peli, "V2_Miina_Vilkkuu")
-        vilkkuu = 0
-        for _ in range(600):
-            peli.kirjoita("SamusInvincibilityTimer", 0x60)
-            peli.aja(1)
-            vilkkuu += any(lista <= ammus(peli, n, "InstListPointers") < lista + 12 for n in ammukset(peli, "V2_Ammus_Miina"))
-        self.assertGreater(vilkkuu, 50)
-
-    def test_miinan_voi_ampua_kyykysta(self):
-        peli = self.peli
-        kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")
-        siirra(peli, 0x30, 0xB8)
-        peli.aja_kunnes(lambda: (peli.kirjoita("SamusInvincibilityTimer", 0x60), ammukset(peli, "V2_Ammus_Miina"))[1], 200)
-        numero = ammukset(peli, "V2_Ammus_Miina")[0]
-        peli.kirjoita(peli.osoite("EnemyProjectile_XPositions") + 2 * numero, 0x58)
-        peli.kirjoita("Enemy_XPosition", 0xD0)
-        peli.paina("oikea", pohjassa=2)
-        peli.paina("alas", pohjassa=2, jalkeen=12)
-        for _ in range(12):
-            peli.kirjoita("SamusInvincibilityTimer", 0x60)
-            peli.paina("x", pohjassa=2, jalkeen=4)
-        self.assertNotIn(numero, ammukset(peli, "V2_Ammus_Miina"))
-
     def test_samalla_ruudulla_sattuu_vain_kerran(self):
         peli = self.peli
         siirra(peli, 0x40, 0xB8)
         kaskylista(peli, "InstList_Torizo_FacingLeft_SpewingChozoOrbs_LeftFootFwd_0")
-        peli.aja_kunnes(lambda: len(ammukset(peli, "V2_Ammus_Pallo")) >= 3, 200)
-        for numero in ammukset(peli, "V2_Ammus_Pallo"):
+        pallot = lambda: ammukset(peli, "EnemyProjectile_BombTorizoChozoOrbs")
+        peli.aja_kunnes(lambda: len(pallot()) >= 3, 200)
+        for numero in pallot():
             for kentta, arvo in (("XPositions", 0x40), ("YPositions", 0xB8)):
                 peli.kirjoita(peli.osoite("EnemyProjectile_" + kentta) + 2 * numero, arvo)
         peli.kirjoita("SamusInvincibilityTimer", 0)
         peli.kirjoita("Energy", 99)
         peli.aja(3)
         self.assertEqual(peli.lue("Energy"), 99 - OSUMA)
-
-    def test_alastulo_lahettaa_aallot_kumpaankin_suuntaan(self):
-        peli = self.peli
-        siirra(peli, 0x70, 0xB8)
-        hyppy_samusta_kohti(peli)
-        odota_maahan(peli)
-        aallot = ammukset(peli, "V2_Ammus_Aalto")
-        alussa = [ammus(peli, n, "XPositions") for n in aallot]
-        peli.aja(10)
-        liike = sorted(ammus(peli, n, "XPositions") - x for n, x in zip(aallot, alussa))
-        self.assertEqual(len(liike), 2)
-        self.assertLess(liike[0], -8)
-        self.assertGreater(liike[1], 8)
-
-    def test_lattia_varoittaa_muuttuu_piikeiksi_ja_palaa(self):
-        peli = self.peli
-        siirra(peli, 0x70, 0xB8)
-        hyppy_samusta_kohti(peli)
-        odota_maahan(peli)
-        alku = peli.ruutu
-        siirra(peli, 0x28, 0xA0)
-        piikit = lambda: lattia(peli).count(PIIKKI)
-        self.assertEqual(piikit(), 0)
-        self.assertNotEqual(lattia(peli)[2:15], [LATTIAN_LOHKO] * 13)
-        peli.aja_kunnes(piikit, 200)
-        self.assertGreaterEqual(peli.ruutu - alku, 60)
-        self.assertLessEqual(piikit(), 6)
-        # Pomo ei hyppää uudestaan, joten lattia korjaantuu
-        def paikallaan():
-            peli.kirjoita("Energy", 99)
-            peli.kirjoita("V2_Askeleet", 0)
-        peli.aja_kunnes(lambda: (paikallaan(), lattia(peli)[2:15] == [LATTIAN_LOHKO] * 13)[1], 900)
-
-    def test_ryntaysta_edeltaa_pimeys_ja_tauko(self):
-        peli = self.peli
-        siirra(peli, 0x40, 0xB8)
-        kirkkaana = taustan_kirkkaus(peli)
-        kaskylista(peli, "V2_BT_RyntaysVasen")
-        paikka = peli.lue("Enemy_XPosition")
-        peli.aja(3)
-        self.assertGreater(kirkkaana, 0)
-        self.assertEqual(taustan_kirkkaus(peli), 0)
-        ruudut = 0
-        while abs(peli.lue("Enemy_XPosition") - paikka) < 4:
-            peli.aja(1)
-            ruudut += 1
-        self.assertGreaterEqual(ruudut, 35)
-        self.assertGreater(taustan_kirkkaus(peli), 0)
-
-    def test_raivo_alkaa_kun_vatsa_hajoaa(self):
-        peli = self.peli
-        kirkkaana = taustan_kirkkaus(peli)
-        peli.kirjoita("Enemy_health", 999)
-        def suojattu():
-            peli.kirjoita("Energy", 99)
-        peli.aja_kunnes(lambda: (suojattu(), peli.lue("V2_Vaihe") == 2)[1], 900)
-        self.assertEqual(taustan_kirkkaus(peli), 0)
-        peli.aja_kunnes(lambda: (suojattu(), peli.lue("V2_Pimea") == 0)[1], 400)
-        peli.aja(2)
-        self.assertLess(taustan_kirkkaus(peli), kirkkaana)
 
     def test_kuoleman_jalkeen_pomot_ovat_yha_vaikeita(self):
         peli = self.peli

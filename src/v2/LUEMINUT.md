@@ -46,7 +46,7 @@ A, X ja Y ovat kaikissa rutiineissa 16-bittisiä.
 | `V2_Hiljenna` | Musiikki vaiti A ruutua, sitten kappale Y |
 | `V2_AloitaRaivo` | Raivovaihe: pimeys ja hiljaisuus A ruutua, sitten himmeämpi valo ja kappale Y |
 
-Esimerkit: `bomb_torizo.asm` (käskylistat, hyökkäyksen valinta, lattian murentaminen) ja `spore_spawn.asm` (omat grafiikat, viuhka).
+Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, viuhka).
 
 ## Sudenkuopat
 

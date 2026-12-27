@@ -11,37 +11,42 @@
 ; Tavallisena: kunto 800, vatsa hajoaa alle 350:ssä ja pää alle 100:ssa. Ohjus vie 100.
 !V2_BT_Kunto        = 2400
 !V2_BT_RaivoRaja    = 1000      ; vatsa hajoaa ja raivovaihe alkaa
-!V2_BT_PaaRaja      = 300       ; pää hajoaa: enää hyppyjä ja ryntäyksiä
-!V2_BT_NopeusMaski  = $0001     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset, $FFFF = lähes alkuperäiset
-!V2_BT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
+!V2_BT_PaaRaja      = 300       ; pää hajoaa
 !V2_BT_Valo         = 10        ; huoneen valo taistelussa
 !V2_BT_RaivoValo    = 5         ; huoneen valo raivovaiheessa
+!V2_BT_RaivonHiljaisuus = 170   ; musiikki vaikenee ja huone on musta raivovaiheen alussa
 
-!V2_BT_Miinoja      = 4         ; enintään lattialla. Ammuspaikkoja on yhteensä 18
-!V2_BT_MiinaAika    = 420       ; miina räjähtää itsestään tämän jälkeen
-!V2_BT_MiinaVilkku  = 60        ; ja vilkkuu sitä ennen näin kauan
+!V2_BT_KattoVali    = 300       ; pomo nousee kattoon ensimmäisellä askeleella tai takahypyn jälkeen, kun edellisestä on näin kauan
+!V2_BT_EnsimmainenKatto = 120   ; taistelun alusta
+!V2_BT_KattoValiRaivossa = 180  ; ja heti raivon alussa
+!V2_BT_KattoVaroitus = 45       ; pomo on kyyryssä ja katosta varisee pölyä
+!V2_BT_NousuNopeus  = $0500
+!V2_BT_KattoAika    = 300       ; sitten pomo laskeutuu itse
+!V2_BT_KiipeilyNopeus = $0100
+!V2_BT_PudottavaVahinko = 400   ; tämän verran osumia pudottaa pomon katosta: neljä ohjusta
+!V2_BT_TainnosAika  = 90        ; ja se on näin kauan paikallaan
+!V2_BT_PommiVali    = 50
+!V2_BT_PommiKadessa = 24        ; pommi näkyy ennen putoamista
+!V2_BT_PaaSiirto    = 8         ; pommi on pään kohdalla, näin kaukana pomon keskeltä
+!V2_BT_PommiPainovoima = $0018
+!V2_BT_RajahdysSade = 14
+!V2_BT_PudotusVaroitus = 45     ; pomo pysähtyy, ja pölyä varisee siihen, mihin se pudottautuu
+!V2_BT_PudotusPainovoima = $0038
+!V2_BT_PudotusNopein = $0700
+!V2_BT_LaskuTauko   = 24
+; Raivossa pomo tavoittelee Samusta katossa, pudottautuu ja juoksee päin.
+!V2_BT_RaivoKattoAika = 90      ; ennen tätä se ei pudottaudu
+!V2_BT_KiipeilyRaivossa = $0200
+!V2_BT_RyntaysVaroitus = 45     ; huone on pimeä ja pomo kyyryssä ennen juoksua
+!V2_BT_RyntaysNopeus = $0300
+!V2_BT_SeinaTauko   = 50        ; seinään törmännyt pomo on paikallaan
 
+; Vain Golden Torizo käyttää näitä.
 !V2_BT_AaltoAlku    = $0100     ; paineaallon nopeus alussa
 !V2_BT_AaltoKiihtyvyys = $000A
 !V2_BT_AaltoNopein  = $02C0
-
-!V2_BT_HypynNousu   = $0400     ; hyppy eteenpäin
-!V2_BT_HypynPainovoima = $0028
-!V2_BT_HypynNopein  = $0380     ; vaakanopeuden yläraja
-
-!V2_BT_KaariPareja  = 2         ; ääniaaltopareja yhdessä hyökkäyksessä, tavallisena 4
-
-!V2_BT_RyntaysVaroitus = 60     ; huone on pimeä ja pomo kyyryssä ennen ryntäystä. NopeusMaski lyhentää tätä: 60 -> 40 ruutua
-!V2_BT_RyntaysNopeus = $0300
-!V2_BT_LoikanEtaisyys = $0048   ; ryntäys päättyy loikkaan Samuksen yli, kun matkaa on näin vähän
-!V2_BT_LoikanNousu  = $0480
-!V2_BT_SeinaTauko   = 50        ; seinään törmännyt pomo seisoo paikallaan
-
-!V2_BT_LohkojaKerralla = 4      ; lattian lohkoja (13) murenee enintään näin monta yhtä aikaa
-!V2_BT_LohkojaRaivossa = 6
-!V2_BT_LohkonVaroitus = 6       ; lohko tärisee ennen piikkejä 12 ruutua x tämä
+!V2_BT_LohkonVaroitus = 6       ; lattian lohko tärisee ennen piikkejä 12 ruutua x tämä
 !V2_BT_PiikkienAika = 150
-!V2_BT_RaivonHiljaisuus = 170   ; musiikki vaikenee ja huone on musta raivovaiheen alussa
 
 ; --- Spore Spawn ---
 !V2_SS_Vahinko      = 16        ; osuma vie tavallisena 12 ja itiö 4
