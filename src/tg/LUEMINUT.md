@@ -50,6 +50,14 @@ Palaute, kaikki `JSL`:
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
 | `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
 
+Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
+
+| PLM | Toiminta |
+|---|---|
+| `TG_PLM_Este` | Neljän laatan pylväs. Poissa, kun `TGP_Auki` = 1, ja takaisin, kun se nollataan |
+| `TG_PLM_Taulu` | Maalitaulu, arvo = oma bitti. Näkyy, kun bitti on muuttujassa `TGP_Esilla`. Charge-hyökkäyksen osuma asettaa sen muuttujaan `TGP_Taulut` |
+| `TG_PLM_XrayOvi` | Ovi, joka sulkeutuu Samuksen päälle. `TGP_Kiinni` = 1, kun hän on sisällä |
+
 Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.
 
 ## Mallisuoritus ja testit
