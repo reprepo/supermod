@@ -87,6 +87,59 @@ V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene e
 !V2_PomonMuistiKoko = $60
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
 
+; Training Grounds (tg.asm). Tämä lohko nollautuu käynnistyksessä: $7FFBC0-FBDF
+TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin myös 1
+TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmoden
+TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-11, sen jälkeen kytkimet
+TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4
+; Listan avaaminen alustaa nämä. Alueella on suurten huoneiden tausta, mutta Training Groundsin huoneet ovat niin pieniä
+; (enintään !TG_EnitenRuutuja), etteivät ne yllä tähän: $7FF000-F9FF
+!TG_RAM_Alku     = $7FF000
+!TG_RAM_Loppu    = $7FF9FF
+!TG_EnitenRuutuja = 40
+TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-59
+TG_Siirto        = $7FF002  ; 0 = ei siirtymää, 1 = kuva pimenee ja sitten huoneeseen TG_Kohde
+TG_Kohde         = $7FF004  ; huone 0-59, $FFFF = listaan
+TG_Uusi          = $7FF006  ; 1 = huone on juuri ladattu eikä Samusta ole vielä alustettu
+TG_Kesken        = $7FF008  ; 1 = lähtöviiva on ylitetty ja kello käy
+TG_Aika          = $7FF00A  ; yrityksen ruudut
+TG_Maalissa      = $7FF00C  ; 1 = maali saavutettu, 2 = ja se on uusi ennätys
+TG_Putki         = $7FF00E  ; onnistumisia peräkkäin
+TG_EdellinenX    = $7FF010
+TG_EiEnnatysta   = $7FF012  ; 1 = hidastus, mallisuoritus tai omat varusteet ovat olleet käytössä yrityksen aikana
+TG_Ruudut        = $7FF014  ; pelin laskemat ruudut huoneen alusta. Ei kasva hidastuneella ruudulla
+TG_Hidastus      = $7FF016  ; kytkin: 1 = puolinopeus
+TG_NaytaNapit    = $7FF018  ; kytkin
+TG_OmatVarusteet = $7FF01A  ; kytkin
+TG_OmatEsineet   = $7FF01C  ; bitit kuin CollectedItems
+TG_OmatSateet    = $7FF01E  ; ja CollectedBeams
+TG_Napit         = $7FF020  ; napit, jotka peli tällä ruudulla sai: pelaajan tai mallin
+; Mallisuoritus
+TG_Malli         = $7FF022  ; 0 = ei, 1 = alkaa, kun huone on ladattu, 2 = käynnissä, 3 = loppunut
+TG_MalliOsoite   = $7FF024  ; seuraava nauhan rivi, 3 tavua
+TG_MalliKesto    = $7FF028  ; ruutuja jäljellä tällä rivillä
+TG_MalliNapit    = $7FF02A  ; pohjassa olevat napit pelin oletusasetuksin
+TG_MalliViive    = $7FF02C  ; ruutuja mallin alkuun tai lopusta poistumiseen
+TG_MalliOhjaus   = $7FF02E  ; nauhoitus ja testit: 1 = napit tulevat muuttujasta TG_MalliNapit eivätkä ROMista
+TG_MalliPyynto   = $7FF030  ; 1 = tauolla pyydettiin mallisuoritusta
+; Tekstit ja palaute
+TG_PalkkiArvo    = $7FF032  ; ruutuja ikkunan alusta, negatiivinen = liian aikaisin
+TG_PalkkiLeveys  = $7FF034  ; ikkunan leveys ruutuina, 0 = palkkia ei näytetä
+TG_PalkkiTulos   = $7FF036  ; 0 = EARLY, 1 = GOOD, 2 = LATE
+TG_Kierto        = $7FF038  ; rivi, joka lähetetään seuraavaksi varmuuden vuoksi
+TG_OhjeNakyy     = $7FF03A
+TG_Vari          = $7FF03C  ; tekstin paletti ja prioriteetti
+TG_RivinAlku     = $7FF03E
+TG_NapitLaatat   = $7FF040
+TG_Tekniikka     = $7FF042  ; tekniikan taulukon osoite, 3 tavua
+TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
+!TG_TekniikanMuisti = $7FF050 ; 64 tavua nykyisen tekniikan omia muuttujia. Nollautuu, kun huone latautuu
+!TG_TekniikanMuistiKoko = $40
+TG_Ennatykset    = $7FF090  ; 60 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
+TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
+TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
+TG_Puskuri       = $7FF780  ; yksi rivi tekstiä ennen keskitystä, 32 sanaa
+
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
 !Huone_OviY = $008B
@@ -116,17 +169,17 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 
 ; Kulku
 !ROM_Kulku_B8_Alku    = $B8A000
-!ROM_Kulku_B8_Loppu   = $B8DFFF
+!ROM_Kulku_B8_Loppu   = $B8AFFF
 !ROM_Kulku_82_Alku    = $82FC00
-!ROM_Kulku_82_Loppu   = $82FDFF
+!ROM_Kulku_82_Loppu   = $82FC7F
 !ROM_Kulku_83_Alku    = $83D000  ; ovien otsikot
-!ROM_Kulku_83_Loppu   = $83FFFF
+!ROM_Kulku_83_Loppu   = $83DFFF
 !ROM_Kulku_84_Alku    = $84F800  ; PLM:t
 !ROM_Kulku_84_Loppu   = $84F9FF
 !ROM_Kulku_85_Alku    = $859643  ; viestiruutu
 !ROM_Kulku_85_Loppu   = $859FFF
 !ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
-!ROM_Kulku_8F_Loppu   = $8FFFFF
+!ROM_Kulku_8F_Loppu   = $8FF8FF
 !ROM_Kulku_94_Alku    = $94B19F  ; ovien törmäykset
 !ROM_Kulku_94_Loppu   = $94C7FF
 !ROM_Kulku_A5_Alku    = $A5FFC0  ; Draygonin kuolema. $A5F95A-FFBF on vaikeutettujen pomojen
@@ -138,11 +191,36 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_Huoneet_83_Alku  = $83AD66  ; ovien otsikot ja FX
 !ROM_Huoneet_83_Loppu = $83CFFF
 !ROM_Huoneet_84_Alku  = $84EFD3  ; PLM:t
-!ROM_Huoneet_84_Loppu = $84F7FF
+!ROM_Huoneet_84_Loppu = $84F3FF
 !ROM_Huoneet_8F_Alku  = $8FE99B  ; huoneiden otsikot
-!ROM_Huoneet_8F_Loppu = $8FF7FF
+!ROM_Huoneet_8F_Loppu = $8FEBFF
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
-!ROM_Huoneet_CE_Loppu = $CEFFFF
+!ROM_Huoneet_CE_Loppu = $CEBBFF
+
+; Training Grounds
+!ROM_TG_B8_Alku       = $B8B000  ; runko
+!ROM_TG_B8_Loppu      = $B8DFFF
+!ROM_TG_82_Alku       = $82FC80  ; valikon tilat
+!ROM_TG_82_Loppu      = $82FDFF
+!ROM_TG_84_Alku       = $84F400  ; erän 3 omat PLM:t
+!ROM_TG_84_Loppu      = $84F7FF
+!ROM_TG_83_Alku       = $83E000  ; yhteinen ovi
+!ROM_TG_83_Loppu      = $83E0FF
+!ROM_TG_8F_Alku       = $8FEC00  ; huoneiden otsikot ja PLM-luettelot (tyokalut/tg.py)
+!ROM_TG_8F_Loppu      = $8FF7FF
+!ROM_TG_8F_2_Alku     = $8FF900
+!ROM_TG_8F_2_Loppu    = $8FFFFF
+; Jokaisella tekniikalla on 1 kt: !ROM_TG_<nimi>_Alku ja _Loppu, järjestys tiedostossa tyokalut/tg.py
+!ROM_TG_Tekniikat     = $80CE00
+; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
+!ROM_TG_Data1_Alku    = $CEBC00
+!ROM_TG_Data1_Loppu   = $CEFFFF
+!ROM_TG_Data2_Alku    = $DED1C0
+!ROM_TG_Data2_Loppu   = $DEFFFF
+!ROM_TG_Data3_Alku    = $DFD4DF
+!ROM_TG_Data3_Loppu   = $DFFFFF
+!ROM_TG_Data4_Alku    = $89DF00
+!ROM_TG_Data4_Loppu   = $89FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin
@@ -246,4 +324,4 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF, $89:DF00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:FE00-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).

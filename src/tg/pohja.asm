@@ -1,0 +1,456 @@
+; Training Groundsin huoneen kulku: lataus, lähtöviiva, maali, kuolema ja ovi.
+;
+; Jokainen huone, myös kuoleman jälkeen, ladataan samalla tavalla kuin pelin alku (GameState 6). Siksi alkutila on aina
+; täsmälleen sama, ja mallisuoritus toistuu samanlaisena.
+
+!TG_Huoneita   = 60
+!TG_Tasoja     = 5
+!TG_Listaan    = $FFFF          ; TG_Kohde
+!TG_KelloKatto = 35999          ; 9:59.98
+!TG_Haivytys   = 2              ; kirkkausaskelia ruudussa
+
+; Huoneen tiedot (tyokalut/tg.py): siirrot taulukossa TG_Tiedot_<nimi>
+!TGT_Otsikko = 0
+!TGT_AlkuX   = 2
+!TGT_AlkuY   = 4
+!TGT_KameraX = 6
+!TGT_KameraY = 8
+!TGT_Lahto   = 10
+!TGT_MaaliX0 = 12
+!TGT_MaaliY0 = 14
+!TGT_MaaliX1 = 16
+!TGT_MaaliY1 = 18
+!TGT_Energia = 20
+!TGT_Nauha   = 22
+
+; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
+!TGK_Esineet  = 0
+!TGK_Sateet   = 2
+!TGK_Ohjukset = 4
+!TGK_Superit  = 6
+!TGK_Pommit   = 8
+!TGK_Ruutu    = 10
+!TGK_Yritys   = 12
+!TGK_Ohjeet   = 14
+
+macro TG_Tekniikka(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys)
+    dw <esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>
+endmacro
+
+macro TG_HuoneenOtsikko(nimi, leveys, korkeus, laatasto)
+    db $F8, $00, $02, $1D, <leveys>, <korkeus>, $70, $A0, $00
+    dw TG_Ovet
+    dw Use_StatePointer_inX
+    dl Kentta_<nimi>
+    db <laatasto>, $00, 3               ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
+    dw FX_EiMitaan, !EiVihollisia, !EiVihollisjoukkoa
+    db $00, $00
+    dw $0001, $0000, $0000, TG_PLM_<nimi>, $0000, TG_SetupASM
+endmacro
+
+org !ROM_TG_83_Alku
+TG_Ovi:                                 ; ei vie mihinkään: BR_OviKohde vaihtaa huoneen itse
+    %BR_Ovi(Huone_Aloitus, 4, $01, $06, 0, 0, 0)
+warnpc !ROM_TG_83_Loppu+1
+
+org !ROM_Kulku_8F_Loppu-$1F             ; kulun lohkon loppu
+TG_Ovet:
+    dw TG_Ovi
+TG_SetupASM:
+    JSL TG_KoulunTyyli
+    RTS
+warnpc !ROM_Kulku_8F_Loppu+1
+
+org !ROM_TG_B8_Alku
+
+; === Huoneeseen =============================================================
+
+; A = huone 0-59, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
+TG_Siirry:
+    PHA
+    LDA.L TG_Siirto
+    BNE .kesken
+    TXA
+    STA.L TG_Malli
+    PLA
+    STA.L TG_Kohde
+    LDA.W #$0001
+    STA.L TG_Siirto
+    STZ.W ScreenFadeDelay
+    STZ.W ScreenFadeCounter
+    RTL
+  .kesken:
+    PLA
+    RTL
+
+; Listalta. Kuva on pimeä. A = huone, X = TG_Malli.
+TG_AloitaListalta:
+    STA.L TG_Kohde
+    TXA
+    STA.L TG_Malli
+    LDA.W #$0001
+    STA.L BR_Tila
+    STA.L TG_Tila
+    STA.L Dev_Pelattu
+    LDA.W #$0000
+    STA.L BR_Vaikea
+    JSL BR_AlustaKierros
+    STZ.W ReserveEnergy
+    STZ.W MaxReserveEnergy
+    STZ.W ReserveTankMode
+    STZ.W HyperBeam
+    STZ.W GameOptionsMenuIndex
+    STZ.W MenuOptionIndex
+; Kuva on pimeä: TG_Kohde latautuu.
+TG_Lataa:
+    LDA.L TG_Kohde
+    STA.L TG_Huone
+    JSR TG_HaeTiedot
+    JSR TG_AnnaVarusteet
+    LDA.W #$0000
+    STA.L TG_Siirto
+    LDX.W #!TG_TekniikanMuistiKoko-2
+-   STA.L !TG_TekniikanMuisti,X
+    DEX
+    DEX
+    BPL -
+    INC
+    STA.L TG_Uusi
+    LDA.W #$0006
+    STA.W GameState
+    RTL
+
+; TG_HuoneTiedot ja TG_Tekniikka huoneen TG_Huone mukaan.
+TG_HaeTiedot:
+    LDA.L TG_Huone
+    ASL
+    TAX
+    LDA.L TG_Tasot,X
+    STA.L TG_HuoneTiedot
+    LDA.L TG_Huone
+    LDX.W #$0000
+-   CMP.W #!TG_Tasoja
+    BCC +
+    SBC.W #!TG_Tasoja
+    INX
+    INX
+    INX
+    BRA -
++   LDA.L TG_Tekniikat,X
+    STA.L TG_Tekniikka
+    LDA.L TG_Tekniikat+1,X
+    STA.L TG_Tekniikka+1
+    RTS
+
+; Tason numero 0-4.
+TG_TasonNumero:
+    LDA.L TG_Huone
+-   CMP.W #!TG_Tasoja
+    BCC +
+    SBC.W #!TG_Tasoja
+    BRA -
++   RTS
+
+; Osoitin tekniikan taulukkoon: LDA.B [DP_Temp12],Y
+TG_TekniikkaDP:
+    LDA.L TG_Tekniikka
+    STA.B DP_Temp12
+    LDA.L TG_Tekniikka+1
+    STA.B DP_Temp13
+    RTS
+
+TG_AnnaVarusteet:
+    PHY
+    JSR TG_TekniikkaDP
+    LDY.W #!TGK_Esineet
+    LDA.B [DP_Temp12],Y
+    TAX
+    LDA.L TG_OmatVarusteet
+    BEQ +
+    LDA.L TG_OmatEsineet
+    TAX
++   STX.W CollectedItems
+    STX.W EquippedItems
+    LDY.W #!TGK_Sateet
+    LDA.B [DP_Temp12],Y
+    TAX
+    LDA.L TG_OmatVarusteet
+    BEQ +
+    LDA.L TG_OmatSateet
+    TAX
++   STX.W CollectedBeams
+    STX.W EquippedBeams
+    LDY.W #!TGK_Ohjukset
+    LDA.B [DP_Temp12],Y
+    STA.W Missiles
+    STA.W MaxMissiles
+    LDY.W #!TGK_Superit
+    LDA.B [DP_Temp12],Y
+    STA.W SuperMissiles
+    STA.W MaxSuperMissiles
+    LDY.W #!TGK_Pommit
+    LDA.B [DP_Temp12],Y
+    STA.W PowerBombs
+    STA.W MaxPowerBombs
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Energia,X
+    STA.W Energy
+    CMP.W #99
+    BCS +
+    LDA.W #99
++   STA.W MaxEnergy
+    PLY
+    RTS
+
+; Pelin lataus. Kutsu: BR_LataaAloituspaikka.
+TG_LataaAloituspaikka:
+    LDA.W #$0001
+    STA.W SaveStationLockoutFlag
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Otsikko,X
+    STA.W RoomPointer
+    LDA.W #TG_Ovi
+    STA.W DoorPointer
+    STZ.W DoorBTS
+    LDA.L $B80000+!TGT_KameraX,X
+    STA.W Layer1XPosition
+    STA.W Layer2ScrollY+1
+    STZ.W BG1XOffset
+    LDA.L $B80000+!TGT_KameraY,X
+    STA.W Layer1YPosition
+    STA.W BG1YOffset
+    STZ.B DP_BG1XScroll
+    STZ.B DP_BG1YScroll
+    LDA.L $B80000+!TGT_AlkuX,X
+    STA.W SamusXPosition
+    STA.W SamusPreviousXPosition
+    LDA.L $B80000+!TGT_AlkuY,X
+    STA.W SamusYPosition
+    STA.W SamusPreviousYPosition
+    STZ.W AreaIndex
+    STZ.W LoadStationIndex
+    STZ.W DisableMinimap
+    JSL LoadMirrorOfCurrentAreasMapExplored
+    RTL
+
+; Huoneen ensimmäinen ruutu, kuva on vielä pimeä.
+TG_AlustaHuone:
+    LDA.W #$0000
+    STA.L TG_Uusi
+    STA.L TG_Kesken
+    STA.L TG_Aika
+    STA.L TG_Maalissa
+    STA.L TG_Putki
+    STA.L TG_Ruudut
+    STA.L TG_PalkkiLeveys
+    STA.L TG_EiEnnatysta
+    STA.L TG_MalliPyynto
+    STA.L TG_OhjeNakyy
+    LDA.W #$0001                                ; aloituksen fanfaari lukitsisi Samuksen
+    JSL Run_Samus_Command
+    LDA.W #$0003
+    JSL QueueMusicDataOrTrack_8FrameDelay
+    STZ.W SamusXSubPosition
+    STZ.W SamusYSubPosition
+    STZ.W NMI_FrameCounter
+    LDA.W #$0001                                ; seisoo, oikealle
+    JSR BR_AsetaAsento
+    LDA.W SamusXPosition
+    STA.L TG_EdellinenX
+    JSL TG_AlustaNaytto
+    JSL TG_AlustaMalli
+    RTS
+
+; === Joka ruudulla ==========================================================
+
+; Samus on jo liikkunut. Kutsu: BR_Ruutu.
+TG_Ruutu:
+    LDA.L TG_Siirto
+    BEQ .pelataan
+    LDA.W GameState
+    CMP.W #$0008
+    BEQ +
+    RTL
++   LDA.W #$0001                                ; häivytyksen aikana ei kuolla
+    CMP.W Energy
+    BCC +
+    STA.W Energy
++   LDY.W #!TG_Haivytys
+-   JSL HandleFadingOut
+    DEY
+    BNE -
+    LDA.B DP_Brightness
+    AND.W #$0080
+    BNE .pimea
+    RTL
+  .pimea:
+    JSL EnableNMI
+    LDA.L TG_Kohde
+    CMP.W #!TG_Listaan
+    BNE +
+    JML Dev_Listaan
++   JSL Dev_SiivoaKuva
+    JML TG_Lataa
+
+  .pelataan:
+    LDA.L TG_MalliPyynto
+    BEQ +
+    LDA.W GameState                             ; tauolta tultaessa kuva kirkastuu ensin
+    CMP.W #$0008
+    BNE +
+    LDA.L TG_Huone
+    LDX.W #$0001
+    JML TG_Siirry
++   LDA.L TG_Ruudut
+    INC
+    STA.L TG_Ruudut
+    JSR TG_Lahtoviiva
+    JSR TG_Kello
+    LDY.W #!TGK_Ruutu
+    JSR TG_KutsuTekniikkaa
+    JSR TG_Maali
+    JSL TG_MalliRuutu
+    LDA.W SamusXPosition
+    STA.L TG_EdellinenX
+    JSL TG_Naytto
+    RTL
+
+; Y = !TGK_Ruutu tai !TGK_Yritys. Rutiini on tekniikan pankissa ja päättyy käskyyn RTL. Sen DB on sama pankki.
+TG_KutsuTekniikkaa:
+    JSR TG_TekniikkaDP
+    LDA.B [DP_Temp12],Y
+    BEQ .paluu
+    STA.B DP_Temp12
+    PHB
+    SEP #$20
+    LDA.B DP_Temp14
+    PHA
+    PLB
+    REP #$20
+    PHK
+    PEA.W .palaa-1
+    JML [DP_Temp12]
+  .palaa:
+    PLB
+  .paluu:
+    RTS
+
+; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen.
+TG_Lahtoviiva:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L TG_EdellinenX
+    CMP.L $B80000+!TGT_Lahto,X
+    BCS .paluu
+    LDA.W SamusXPosition
+    CMP.L $B80000+!TGT_Lahto,X
+    BCC .paluu
+    LDA.W #$0000
+    STA.L TG_Aika
+    STA.L TG_Maalissa
+    STA.L TG_PalkkiLeveys
+    INC
+    STA.L TG_Kesken
+    LDA.L TG_OmatVarusteet
+    ORA.L TG_Hidastus
+    ORA.L TG_Malli
+    BEQ +
+    LDA.W #$0001
++   STA.L TG_EiEnnatysta
+    JSR TG_AnnaVarusteet
+    LDY.W #!TGK_Yritys
+    JSR TG_KutsuTekniikkaa
+    JSL TG_YritysAlkoi
+  .paluu:
+    RTS
+
+TG_Kello:
+    LDA.L TG_Kesken
+    BEQ .paluu
+    LDA.L TG_Hidastus
+    BEQ +
+    LDA.W #$0001
+    STA.L TG_EiEnnatysta
++   LDA.L TG_Aika
+    CMP.W #!TG_KelloKatto
+    BCS .paluu
+    INC
+    STA.L TG_Aika
+  .paluu:
+    RTS
+
+TG_Maali:
+    LDA.L TG_Kesken
+    BEQ .paluu
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.W SamusXPosition
+    CMP.L $B80000+!TGT_MaaliX0,X
+    BCC .paluu
+    CMP.L $B80000+!TGT_MaaliX1,X
+    BEQ +
+    BCS .paluu
++   LDA.W SamusYPosition
+    CMP.L $B80000+!TGT_MaaliY0,X
+    BCC .paluu
+    CMP.L $B80000+!TGT_MaaliY1,X
+    BEQ +
+    BCS .paluu
++   LDA.W #$0000
+    STA.L TG_Kesken
+    INC
+    STA.L TG_Maalissa
+    LDA.L TG_Aika
+    JSL TG_TarkistaAika
+    BCC +
+    LDA.W #$0002
+    STA.L TG_Maalissa
++   JSL TG_MaaliNaytto
+  .paluu:
+    RTS
+
+; Ennen kuin peli katsoo, loppuiko energia. Kutsu: Dev_Energia, vain kun TG_Tila = 1.
+TG_Energia:
+    LDA.W Energy
+    BEQ .loppui
+    BPL .paluu
+  .loppui:
+    LDA.W #$0001
+    STA.W Energy
+    JSR TG_TasonNumero
+    CMP.W #$0003
+    BCS .alusta
+    LDA.W MaxEnergy                             ; tasoilla 1-3 ei kuolla
+    STA.W Energy
+  .paluu:
+    RTL
+  .alusta:
+    LDA.L TG_Huone
+    LDX.W #$0000
+    JML TG_Siirry
+
+; Samus koskee oveen: seuraava taso, tai lista, jos sitä ei ole. Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
+TG_OviOsuma:
+    JSR TG_TasonNumero
+    CMP.W #!TG_Tasoja-1
+    BCS .listaan
+    LDA.L TG_Huone
+    INC
+    ASL
+    TAX
+    LDA.L TG_Tasot,X
+    BEQ .listaan
+    TXA
+    LSR
+    BRA .mene
+  .listaan:
+    LDA.W #!TG_Listaan
+  .mene:
+    LDX.W #$0000
+    JSL TG_Siirry
+    SEC
+    RTL
+
+TG_PohjanLoppu:

@@ -1,0 +1,197 @@
+"""Training Groundsin huoneet ja mallisuoritukset asm-muotoon.
+
+  tg.py --ulos <kansio>       kirjoittaa tg_huoneet.asm:n ja pakatut kentät ja nauhat
+
+Tekniikka on mukana, kun tiedosto src/tg/tekniikat/<nimi>.asm on olemassa, ja taso, kun huoneet/tg/<nimi>_<taso>.txt on olemassa.
+Muodot on kuvattu tiedostossa src/tg/LUEMINUT.md.
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+import huoneet
+from huoneet import Karttavirhe, RUUTU
+from huoneet_pakkaus import pakkaa
+
+REPO = Path(__file__).resolve().parent.parent
+KARTAT = REPO / "huoneet/tg"
+MALLIT = REPO / "mallit"
+KOODI = REPO / "src/tg/tekniikat"
+# Järjestys on sama kuin listassa ja tallennuksessa: sitä ei saa muuttaa julkaisun jälkeen.
+TEKNIIKAT = ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "yksiseina", "vinobomb", "springball",
+             "gateglitch", "xrayclimb", "crystalflash", "charge")
+TASOJA = 5
+TEKNIIKAN_TILA = 0x400
+LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
+OLETUSENERGIA = 99
+# Pelin oletusnapit: sama järjestys kuin ohjaimen biteissä.
+NAPIT = {"b": 0x8000, "y": 0x4000, "select": 0x2000, "start": 0x1000, "ylos": 0x0800, "alas": 0x0400, "vasen": 0x0200,
+         "oikea": 0x0100, "a": 0x0080, "x": 0x0040, "l": 0x0020, "r": 0x0010}
+
+
+def napit_biteiksi(napit):
+    return sum(NAPIT[n] for n in set(napit))
+
+
+def lue_nauha(polku):
+    """Rivi on '<ruutuja> [napit]', esim. '12 oikea b'. Palauttaa [(ruutuja, bitit)]."""
+    rivit = []
+    for n, rivi in enumerate(Path(polku).read_text(encoding="utf-8").splitlines(), 1):
+        sanat = rivi.split("#")[0].split()
+        if not sanat:
+            continue
+        if not sanat[0].isdigit() or not int(sanat[0]) or not set(sanat[1:]) <= set(NAPIT):
+            raise Karttavirhe(f"{Path(polku).name}:{n}: odotettiin '<ruutuja> [napit]'")
+        rivit.append((int(sanat[0]), napit_biteiksi(sanat[1:])))
+    return rivit
+
+
+def kirjoita_nauha(polku, ruudut, otsikko=""):
+    """ruudut = napit joka ruudulla (joukko nimiä). Peräkkäiset samanlaiset yhdistetään."""
+    rivit, alku = [], 0
+    for k in range(1, len(ruudut) + 1):
+        if k == len(ruudut) or ruudut[k] != ruudut[alku]:
+            napit = " ".join(n for n in NAPIT if n in ruudut[alku])
+            rivit.append(f"{k - alku} {napit}".rstrip())
+            alku = k
+    Path(polku).write_text("".join(f"# {r}\n" for r in otsikko.splitlines()) + "\n".join(rivit) + "\n", encoding="utf-8")
+
+
+def nauha_tavuiksi(rivit):
+    """Rivi on napit (sana) ja ruudut (tavu, 1-255). Nolla ruutua lopettaa."""
+    ulos = b""
+    for ruutuja, bitit in rivit:
+        while ruutuja:
+            osa = min(ruutuja, 255)
+            ulos += bitit.to_bytes(2, "little") + bytes([osa])
+            ruutuja -= osa
+    return ulos + b"\0\0\0"
+
+
+class Taso:
+    def __init__(self, polku):
+        self.nimi = polku.stem
+        self.kartta = kartta = huoneet.lue_kartta(polku)
+        self.alku = self.lahto = self.maali = None
+        self.energia, self.plmt = OLETUSENERGIA, []
+        leveys, korkeus = kartta.laattoja
+        for missa, sanat in kartta.lisat:
+            try:
+                luvut = [int(s) for s in sanat[1:]] if sanat[0] != "plm" else [int(s, 0) for s in sanat[2:]]
+            except ValueError:
+                raise Karttavirhe(f"{missa}: odotettiin lukuja") from None
+            maara = {"alku": 2, "lahto": 1, "maali": 4, "energia": 1, "plm": 3}[sanat[0]]
+            if len(luvut) != maara:
+                raise Karttavirhe(f"{missa}: '{sanat[0]}' tarvitsee {maara} lukua")
+            if sanat[0] == "plm":
+                self.plmt.append((sanat[1], *luvut))
+            else:
+                setattr(self, sanat[0], luvut[0] if maara == 1 else luvut)
+        if self.alku is None or self.lahto is None:
+            raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
+        if self.maali is None and not self.nimi.endswith("_1"):
+            raise Karttavirhe(f"{polku.name}: maali puuttuu")
+        x, y = self.alku
+        if not (0 <= x < leveys and 3 <= y < korkeus) or x >= self.lahto:
+            raise Karttavirhe(f"{polku.name}: alku on huoneen ulkopuolella tai lähtöviivan oikealla puolella")
+        for rivi in range(y - 3, y + 1):
+            kiintea = kartta.etuala[rivi][x][0] >> 12 != 0
+            if kiintea != (rivi == y):
+                raise Karttavirhe(f"{polku.name}: alkupaikassa ei ole lattiaa tai Samus ei mahdu siihen")
+
+    def otsikko(self):
+        k = self.kartta
+        plmt = [f"    dw {nimi} : db {x}, {y} : dw {arvo}" for nimi, x, y, arvo in self.plmt]
+        return [f"TG_Huone_{self.nimi}:", f"    %TG_HuoneenOtsikko({self.nimi}, {k.leveys}, {k.korkeus}, ${k.laatasto:02X})",
+                f"TG_PLM_{self.nimi}:", *plmt, "    dw $0000"], 11 + 2 + 26 + 6 * len(plmt) + 2
+
+    def tiedot(self, malli):
+        x, y = self.alku
+        maali = [RUUTU * self.maali[0], RUUTU * self.maali[1], RUUTU * self.maali[2] + 15, RUUTU * self.maali[3] + 15] \
+            if self.maali else [0xFFFF, 0xFFFF, 0, 0]
+        luvut = [RUUTU * x + 8, RUUTU * y - LATTIASTA, x // RUUTU * 256, (y - 1) // RUUTU * 256, RUUTU * self.lahto, *maali,
+                 self.energia]
+        return [f"TG_Tiedot_{self.nimi}:", f"    dw TG_Huone_{self.nimi}, " + ", ".join(map(str, luvut)),
+                f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}"]
+
+
+def lue_lohkot():
+    """Vapaan tilan jako tiedostosta src/muisti.asm: nimi -> (alku, loppu)."""
+    luvut = {nimi: int(arvo, 16) for nimi, arvo in
+             re.findall(r"^!(ROM_TG_\w+)\s*=\s*\$([0-9A-F]{6})", (REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M)}
+    return {nimi[:-5]: (arvo, luvut[nimi[:-5] + "_Loppu"]) for nimi, arvo in luvut.items() if nimi.endswith("_Alku")}
+
+
+def sijoita(kappaleet, lohkot, mita):
+    """Ensimmäinen lohko, johon kappale mahtuu. kappaleet = [(rivit, koko)]. Palauttaa asm-rivit."""
+    vapaat = [[nimi, loppu - alku + 1, []] for nimi, (alku, loppu) in lohkot]
+    for rivit, koko in sorted(kappaleet, key=lambda k: -k[1]):
+        lohko = next((v for v in vapaat if v[1] >= koko), None)
+        if lohko is None:
+            raise Karttavirhe(f"Training Grounds: {mita} eivät mahdu varattuihin lohkoihin (muisti.asm)")
+        lohko[1] -= koko
+        lohko[2] += rivit
+    ulos = []
+    for nimi, vapaata, rivit in vapaat:
+        ulos += [f"; {nimi}: vapaata {vapaata} tavua", f"org !{nimi}_Alku", *rivit, f"warnpc !{nimi}_Loppu+1"]
+    return ulos
+
+
+def kaanna(tulos):
+    tulos = Path(tulos)
+    tulos.mkdir(parents=True, exist_ok=True)
+    lohkot = lue_lohkot()
+    asm = ["; Tehty työkalulla tyokalut/tg.py. Älä muokkaa."]
+    tasot = {}
+    for polku in sorted(KARTAT.glob("*.txt")):
+        if polku.name.startswith("_"):
+            continue
+        osuma = re.fullmatch(r"([a-z]+)_([1-5])", polku.stem)
+        if not osuma or osuma[1] not in TEKNIIKAT:
+            raise Karttavirhe(f"{polku.name}: nimen pitää olla <tekniikka>_<taso 1-5>")
+        if not (KOODI / f"{osuma[1]}.asm").is_file():
+            raise Karttavirhe(f"{polku.name}: tiedostoa src/tg/tekniikat/{osuma[1]}.asm ei ole")
+        tasot[polku.stem] = Taso(polku)
+
+    data, otsikot, tiedot = [], [], []
+    for nimi, taso in tasot.items():
+        nauha = MALLIT / f"{nimi}.txt"
+        malli = nauha.is_file()
+        pakattu = pakkaa(taso.kartta.data())
+        (tulos / f"tg_{nimi}.bin").write_bytes(pakattu)
+        data.append(([f"Kentta_{nimi}:", f'incbin "tg_{nimi}.bin" ; {len(pakattu)} tavua'], len(pakattu)))
+        if malli:
+            tavut = nauha_tavuiksi(lue_nauha(nauha))
+            (tulos / f"tg_nauha_{nimi}.bin").write_bytes(tavut)
+            data.append(([f"TG_Nauha_{nimi}:", f'incbin "tg_nauha_{nimi}.bin" ; {len(tavut)} tavua'], len(tavut)))
+        otsikot.append(taso.otsikko())
+        tiedot += taso.tiedot(malli)
+    asm += sijoita(data, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_Data")], "kentät ja nauhat")
+    asm += sijoita(otsikot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_8F")], "huoneiden otsikot")
+
+    asm += ["org TG_KoodiLoppu", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
+    for tekniikka in TEKNIIKAT:
+        nimet = [f"{tekniikka}_{t}" for t in range(1, TASOJA + 1)]
+        asm.append("    dw " + ", ".join(f"TG_Tiedot_{n}" if n in tasot else "0" for n in nimet))
+    asm += tiedot + ["TG_Tekniikat:      ; tekniikan taulukko, 0 = tekniikkaa ei vielä ole"]
+    olemassa = [t for t in TEKNIIKAT if (KOODI / f"{t}.asm").is_file()]
+    asm += [f"    dl {'TG_' + t if t in olemassa else '0'}" for t in TEKNIIKAT] + ["warnpc !ROM_TG_B8_Loppu+1"]
+    for k, tekniikka in enumerate(TEKNIIKAT):
+        if tekniikka in olemassa:
+            asm += [f"!TG_Alku #= !ROM_TG_Tekniikat+({k}*{TEKNIIKAN_TILA})", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"',
+                    f"warnpc !ROM_TG_Tekniikat+({k + 1}*{TEKNIIKAN_TILA})"]
+    (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
+
+
+def main():
+    parseri = argparse.ArgumentParser(description="Tekee Training Groundsin huoneet ja mallisuoritukset asm-muotoon.")
+    parseri.add_argument("--ulos", required=True)
+    try:
+        kaanna(parseri.parse_args().ulos)
+    except Karttavirhe as virhe:
+        sys.exit(f"Virhe kartassa: {virhe}")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,8 @@
 ; Kutsutaan huoneen setup-ASM:stä: silloin laatasto on ladattu, mutta huonetta ei ole vielä piirretty.
 ; Tiedosto sijoitetaan pankkiin, josta JSL onnistuu. A, X ja Y muuttuvat, 16-bittinen tila.
 
+org TG_ListanLoppu
+
 TG_KoulunTyyli:
     PHB
     PHK

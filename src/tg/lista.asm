@@ -1,0 +1,545 @@
+; Asetusvalikon rivi TRAINING GROUNDS ja lista, josta valitaan tekniikka ja taso.
+; Listan avaaminen, häivytys ja sulkeminen ovat devmoden listan kanssa yhteisiä (devmode.asm): TG_Valikossa kertoo, kumpi on auki.
+
+!TG_Tekniikoita = 12
+!TG_Kytkimia   = 2              ; hidastus ja napit
+!TG_RiviEka    = 5              ; tekniikat rivistä 5 alaspäin
+!TG_RiviSelite = 18
+!TG_RiviKytkin = 20
+!TG_NimiX      = 3
+!TG_TasoX      = 22             ; tasot sarakkeissa 22, 24, 26, 28 ja 30
+!TG_ReunaX     = 31             ; oikealle tasatut tekstit päättyvät ennen tätä
+!TG_VTyhja     = $000F
+!TG_VPois      = $0400          ; paletti 1
+!TG_Suoritettu = $0098          ; täysi energiatankki
+!TG_Tekematta  = $0C99          ; tyhjä tankki, paletti 3
+
+org !ROM_TG_82_Alku
+
+; Kutsu: BR_MuokkaaValikko, DB = $82.
+TG_ValikonTeksti:
+    LDX.W #.ala-.yla-2
+-   LDA.W .yla,X
+    STA.L GameOptionsTilemap_Options+(11*$40)+8,X
+    LDA.W .ala,X
+    STA.L GameOptionsTilemap_Options+(12*$40)+8,X
+    DEX
+    DEX
+    BPL -
+    RTS
+  .yla:                         ; TRAINING GROUNDS. Merkit ovat kahden laatan korkuisia
+    dw $002C,$000D,$000A,$0022,$0027,$0022,$0027,$000C,$000F,$000C,$000D,$0000,$002D,$0027,$000D,$002B
+  .ala:
+    dw $0011,$003A,$001A,$0011,$0037,$0011,$0037,$0030,$000F,$0030,$003A,$0010,$0010,$0037,$001D,$003B
+!TG_OtsikonPituus = 16
+
+TG_ValikostaListaan:
+    JSL TG_AlustaLista
+    LDA.W #$0001
+    STA.L TG_Valikossa
+    JMP Dev_AvaaLista
+
+; Listan leveä kehys: sama kuva kuin DATA CLEAR MODE -ruudussa.
+TG_Kehys:
+    dw .alustus, RTS_828C10, .kuvat
+  .alustus:
+    LDA.W #$0080
+    STA.W GameOptionsMenuObject_XPositions,Y
+    JMP Common_Border_Setup
+  .kuvat:
+    dw $0090, TitleMenuSpritemaps_4A_BorderAround_DATA_CLEAR_MODE
+    dw Instruction_GameOptionsMenu_GotoY, .kuvat
+
+TG_OsoitinPaikka:                               ; X = objekti. Rivin vasemmalla puolella
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCC +
+    ADC.W #!TG_RiviKytkin-!TG_RiviEka-!TG_Tekniikoita-1
++   CLC
+    ADC.W #!TG_RiviEka
+    ASL #3
+    ADC.W #$0004
+    STA.W GameOptionsMenuObject_YPositions,X
+    LDA.W #$0010
+    STA.W GameOptionsMenuObject_XPositions,X
+    RTS
+warnpc !ROM_TG_82_Loppu+1
+
+org TG_EnnatystenLoppu
+
+; Asetusvalikosta avattaessa: kytkimet oletuksiin ja ennätykset muistiin.
+TG_AlustaLista:
+    LDX.W #TG_Rivit-!TG_RAM_Alku-2
+    LDA.W #$0000
+-   STA.L !TG_RAM_Alku,X
+    DEX
+    DEX
+    BPL -
+    STA.L TG_Kohta
+    STA.L TG_Taso
+    INC
+    STA.L TG_NaytaNapit
+    JSL TG_LueEnnatykset
+    RTL
+
+; Kuva on pimeä.
+TG_ListastaHuoneeseen:
+    JSR TG_ValittuHuone
+    LDX.W #$0000
+    JML TG_AloitaListalta
+
+; Palauttaa A = valittu huone 0-59.
+TG_ValittuHuone:
+    LDA.L TG_Kohta
+    ASL
+    ASL
+    ADC.L TG_Kohta
+    ADC.L TG_Taso
+    RTS
+
+!TG_Kartta = GameOptionsMenuTilemap
+
+TG_PiirraLista:
+    PHB
+    PHK
+    PLB
+    LDX.W #(21*$40)-2                           ; rivit 4-24 tyhjiksi
+    LDA.W #!TG_VTyhja
+-   STA.L !TG_Kartta+(4*$40),X
+    DEX
+    DEX
+    BPL -
+    LDX.W #(!TG_OtsikonPituus*2)-2
+-   LDA.L TG_ValikonTeksti_yla,X
+    STA.L !TG_Kartta+(1*$40)+(8*2),X
+    LDA.L TG_ValikonTeksti_ala,X
+    STA.L !TG_Kartta+(2*$40)+(8*2),X
+    DEX
+    DEX
+    BPL -
+    LDX.W #8
+-   LDA.W .numerot,X
+    PHX
+    PHA
+    TXA
+    ASL
+    TAX
+    PLA
+    STA.L !TG_Kartta+(4*$40)+(!TG_TasoX*2),X
+    PLX
+    DEX
+    DEX
+    BPL -
+    LDY.W #$0000
+  .tekniikka:                                   ; vain valmiit tekniikat näkyvät
+    JSR TG_OnkoTekniikkaa
+    BEQ .ohi
+    PHY
+    TYA
+    ASL
+    TAX
+    LDA.W TG_Nimet,X
+    STA.B DP_Temp12
+    TYA
+    CLC
+    ADC.W #!TG_RiviEka
+    ASL #6
+    ADC.W #!TG_NimiX*2
+    TAX
+    STZ.B DP_Temp16
+    JSR TG_ValikkoTeksti
+    PLY
+  .ohi:
+    INY
+    CPY.W #!TG_Tekniikoita
+    BNE .tekniikka
+    LDA.W #TG_Kytkinnimet_hidastus
+    STA.B DP_Temp12
+    STZ.B DP_Temp16
+    LDX.W #(!TG_RiviKytkin*$40)+(!TG_NimiX*2)
+    JSR TG_ValikkoTeksti
+    LDA.W #TG_Kytkinnimet_napit
+    STA.B DP_Temp12
+    LDX.W #((!TG_RiviKytkin+1)*$40)+(!TG_NimiX*2)
+    JSR TG_ValikkoTeksti
+    JSR TG_PiirraValinta
+    PLB
+    RTL
+  .numerot:
+    dw $0061,$0062,$0063,$0064,$0065
+
+; Y = tekniikka, säilyy. Palauttaa Z = 0, kun se on olemassa.
+TG_OnkoTekniikkaa:
+    TYA
+    STA.B DP_Temp12
+    ASL
+    ADC.B DP_Temp12
+    TAX
+    LDA.L TG_Tekniikat,X
+    RTS
+
+; DP_Temp12 = teksti (ASCII, pankki $B8), X = kohta kartassa, DP_Temp16 = paletti. DB = $B8.
+TG_ValikkoTeksti:
+    LDY.W #$0000
+-   LDA.B (DP_Temp12),Y
+    AND.W #$00FF
+    BEQ .paluu
+    PHY
+    TAY
+    LDA.W TG_ValikkoMerkit-$20,Y
+    PLY
+    AND.W #$00FF
+    ORA.B DP_Temp16
+    STA.L !TG_Kartta,X
+    INX
+    INX
+    INY
+    BRA -
+  .paluu:
+    RTS
+
+; Tankit: täysi = taso on suoritettu, tyhjä = tekemättä. Taso, jota ei vielä ole, jää tyhjäksi.
+TG_PiirraTasot:
+    LDY.W #$0000                                ; tekniikka
+    STZ.B DP_Temp14                             ; huone * 2
+  .tekniikka:
+    TYA
+    CLC
+    ADC.W #!TG_RiviEka
+    ASL #6
+    ADC.W #(!TG_TasoX*2)-2
+    STA.B DP_Temp16                             ; tason vasen puoli
+    STZ.B DP_Temp18                             ; taso
+  .taso:
+    LDX.B DP_Temp16
+    LDA.W #!TG_VTyhja
+    STA.L !TG_Kartta,X                          ; edellisen kohdan sulut pois
+    STA.L !TG_Kartta+4,X
+    LDX.B DP_Temp14
+    LDA.L TG_Tasot,X
+    BEQ .seuraava
+    LDA.L TG_Ennatykset,X
+    BNE +
+    LDA.W #!TG_Tekematta
+    BRA ++
++   LDA.W #!TG_Suoritettu
+++  LDX.B DP_Temp16
+    STA.L !TG_Kartta+2,X
+  .seuraava:
+    INC.B DP_Temp14
+    INC.B DP_Temp14
+    LDA.B DP_Temp16
+    CLC
+    ADC.W #$0004
+    STA.B DP_Temp16
+    LDA.B DP_Temp18
+    INC
+    STA.B DP_Temp18
+    CMP.W #!TG_Tasoja
+    BNE .taso
+    INY
+    CPY.W #!TG_Tekniikoita
+    BNE .tekniikka
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCS .paluu
+    ADC.W #!TG_RiviEka                          ; sulut valitun tason ympärille
+    ASL #5
+    ADC.L TG_Taso
+    ADC.L TG_Taso
+    ADC.W #!TG_TasoX-1
+    ASL
+    TAX
+    LDA.W #$008A
+    STA.L !TG_Kartta,X
+    LDA.W #$008B
+    STA.L !TG_Kartta+4,X
+  .paluu:
+    RTS
+
+; Kaikki, mikä muuttuu kohdistimen mukana: tasot, kytkinten arvot ja seliterivi.
+TG_PiirraValinta:
+    JSR TG_PiirraTasot
+    LDA.L TG_Hidastus
+    LDX.W #(!TG_RiviKytkin*$40)+(22*2)
+    JSR .arvo
+    LDA.L TG_NaytaNapit
+    LDX.W #((!TG_RiviKytkin+1)*$40)+(22*2)
+    JSR .arvo
+    LDX.W #$003E
+    LDA.W #!TG_VTyhja
+-   STA.L !TG_Kartta+(!TG_RiviSelite*$40),X
+    DEX
+    DEX
+    BPL -
+    STZ.B DP_Temp16
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCC .taso
+    SBC.W #!TG_Tekniikoita
+    ASL
+    TAX
+    LDA.W TG_Selitteet,X
+    BRA .selite
+  .taso:
+    LDA.L TG_Taso
+    ASL
+    TAX
+    LDA.W TG_Tasonimet,X
+  .selite:
+    STA.B DP_Temp12
+    LDX.W #(!TG_RiviSelite*$40)+(!TG_NimiX*2)
+    JSR TG_ValikkoTeksti
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCS .paluu
+    JSR TG_ValittuHuone
+    ASL
+    TAX
+    LDA.L TG_Tasot,X
+    BEQ .paluu
+    LDA.L TG_Ennatykset,X
+    BEQ .eiEnnatysta
+    PHA
+    LDA.L TG_Taso
+    BEQ .putki
+    LDA.W #TG_Tekstit_paras
+    STA.B DP_Temp12
+    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-12)*2)
+    JSR TG_ValikkoTeksti
+    PLA
+    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-7)*2)
+    JMP TG_ValikkoAika
+  .putki:
+    LDA.W #TG_Selitteet_putki
+    STA.B DP_Temp12
+    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-17)*2)
+    JSR TG_ValikkoTeksti
+    PLA
+    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-12)*2)
+    JMP TG_ValikkoLuku
+  .eiEnnatysta:
+    LDA.W #TG_Selitteet_tyhja
+    STA.B DP_Temp12
+    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-13)*2)
+    JMP TG_ValikkoTeksti
+  .paluu:
+    RTS
+  .arvo:
+    STZ.B DP_Temp16
+    CMP.W #$0000
+    BNE +
+    LDA.W #!TG_VPois
+    STA.B DP_Temp16
+    LDA.W #TG_Kytkinnimet_pois
+    BRA ++
++   LDA.W #TG_Kytkinnimet_paalla
+++  STA.B DP_Temp12
+    JMP TG_ValikkoTeksti
+
+; A = ruutuja, X = kohta kartassa.
+TG_ValikkoAika:
+    LDY.W #$0000
+-   CMP.W #60*60
+    BCC +
+    SBC.W #60*60
+    INY
+    BRA -
++   STA.W $4204
+    SEP #$20
+    LDA.B #60
+    STA.W $4206
+    REP #$20
+    TYA
+    ORA.W #$0060
+    STA.L !TG_Kartta,X
+    LDA.W #$008C                                ; :
+    STA.L !TG_Kartta+2,X
+    LDA.W #$0088                                ; .
+    STA.L !TG_Kartta+8,X
+    LDA.W $4214
+    PHX
+    PHA
+    LDX.W $4216
+    LDA.W BR_Sadasosat,X
+    AND.W #$00FF
+    STA.B DP_Temp12
+    PLA
+    JSR BR_PienetNumerot
+    PLX
+    STA.L !TG_Kartta+4,X
+    TYA
+    STA.L !TG_Kartta+6,X
+    PHX
+    LDA.B DP_Temp12
+    JSR BR_PienetNumerot
+    PLX
+    STA.L !TG_Kartta+10,X
+    TYA
+    STA.L !TG_Kartta+12,X
+    RTS
+
+; A = 0-999, X = kohta.
+TG_ValikkoLuku:
+    LDY.W #$0000
+-   CMP.W #100
+    BCC +
+    SBC.W #100
+    INY
+    BRA -
++   PHA
+    TYA
+    BEQ +
+    ORA.W #$0060
+    STA.L !TG_Kartta,X
++   PLA
+    PHX
+    JSR BR_PienetNumerot
+    PLX
+    STA.L !TG_Kartta+2,X
+    TYA
+    STA.L !TG_Kartta+4,X
+    RTS
+
+; Joka ruudulla. Kohdistin: tekniikat 0-11, sitten kytkimet.
+TG_Lista:
+    PHB
+    PHK
+    PLB
+    LDA.B DP_Controller1New
+    BIT.W #$8000
+    BNE .poistu
+    BIT.W #$1080
+    BNE .valitse
+    BIT.W #$0800
+    BNE .ylos
+    BIT.W #$0400
+    BNE .alas
+    BIT.W #$0300
+    BEQ .paluu
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCS .vaihda
+    LDA.B DP_Controller1New
+    BIT.W #$0200
+    BNE .vasen
+    LDA.L TG_Taso
+    INC
+    CMP.W #!TG_Tasoja
+    BCC .taso
+    LDA.W #$0000
+    BRA .taso
+  .vasen:
+    LDA.L TG_Taso
+    DEC
+    BPL .taso
+    LDA.W #!TG_Tasoja-1
+  .taso:
+    STA.L TG_Taso
+    BRA .siirtyi
+  .ylos:
+    LDA.L TG_Kohta
+    TAY
+-   DEY
+    BPL +
+    LDY.W #!TG_Tekniikoita+!TG_Kytkimia-1
++   JSR .kelpaako
+    BEQ -
+    BRA .kohta
+  .alas:
+    LDA.L TG_Kohta
+    TAY
+-   INY
+    CPY.W #!TG_Tekniikoita+!TG_Kytkimia
+    BCC +
+    LDY.W #$0000
++   JSR .kelpaako
+    BEQ -
+  .kohta:
+    TYA
+    STA.L TG_Kohta
+  .siirtyi:
+    LDA.W #$0037
+    JSL QueueSound_Lib1_Max6
+    JSR TG_PiirraValinta
+  .paluu:
+    PLB
+    RTL
+  .valitse:
+    LDA.L TG_Kohta
+    CMP.W #!TG_Tekniikoita
+    BCS .vaihda
+    JSR TG_ValittuHuone
+    ASL
+    TAX
+    LDA.L TG_Tasot,X
+    BEQ .paluu                                  ; tasoa ei vielä ole
+    LDX.W #!Dev_TilaTaistelu
+    BRA .tilaan
+  .vaihda:
+    SBC.W #!TG_Tekniikoita
+    ASL
+    TAX
+    LDA.L TG_Hidastus,X
+    EOR.W #$0001
+    STA.L TG_Hidastus,X
+    BRA .siirtyi
+  .poistu:
+    LDX.W #!Dev_TilaPoistu
+  .tilaan:
+    STX.W GameOptionsMenuIndex
+    STZ.W ScreenFadeDelay
+    STZ.W ScreenFadeCounter
+    LDA.W #$0038
+    JSL QueueSound_Lib1_Max6
+    BRA .paluu
+
+; Y = kohta. Palauttaa Z = 1, kun kohdassa ei ole mitään: tekniikkaa ei vielä ole.
+  .kelpaako:
+    CPY.W #!TG_Tekniikoita
+    BCS +
+    JMP TG_OnkoTekniikkaa
++   REP #$02
+    RTS
+
+TG_Nimet:                                       ; samassa järjestyksessä kuin TEKNIIKAT (tyokalut/tg.py)
+    dw .n0,.n1,.n2,.n3,.n4,.n5,.n6,.n7,.n8,.n9,.n10,.n11
+  .n0: db "WALL JUMP",0
+  .n1: db "BOMB JUMP",0
+  .n2: db "MOCKBALL",0
+  .n3: db "SHINESPARK",0
+  .n4: db "SHORT CHARGE",0
+  .n5: db "ONE-WALL JUMP",0
+  .n6: db "DIAGONAL BOMB JUMP",0
+  .n7: db "SPRING BALL JUMP",0
+  .n8: db "GATE GLITCH",0
+  .n9: db "X-RAY CLIMB",0
+  .n10: db "CRYSTAL FLASH",0
+  .n11: db "CHARGE COMBOS",0
+TG_Kytkinnimet:
+  .hidastus: db "SLOW MOTION",0
+  .napit:    db "SHOW BUTTONS",0
+  .paalla:   db "ON ",0
+  .pois:     db "OFF",0
+TG_Selitteet:                                   ; samassa järjestyksessä kuin kytkimet
+    dw .hidastus, .napit
+  .hidastus: db "HALF SPEED. NO RECORDS.",0
+  .napit:    db "SHOWS WHAT YOU PRESS.",0
+  .tyhja:    db "NO RECORD YET",0
+  .putki:    db "BEST     IN A ROW",0
+TG_Tasonimet:
+    dw .t1,.t2,.t3,.t4,.t5
+  .t1: db "1 FREE",0
+  .t2: db "2 EASY",0
+  .t3: db "3 NORMAL",0
+  .t4: db "4 HARD",0
+  .t5: db "5 VERY HARD",0
+
+; ASCII $20-$5F valikon pienenä fonttina
+TG_ValikkoMerkit:
+    db $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F, $8A,$8B,$0F,$0F,$0F,$89,$88,$0F
+    db $60,$61,$62,$63,$64,$65,$66,$67, $68,$69,$8C,$0F,$0F,$0F,$0F,$0F
+    db $0F,$6A,$6B,$6C,$6D,$6E,$6F,$70, $71,$72,$73,$74,$75,$76,$77,$78
+    db $79,$7A,$7B,$7C,$7D,$7E,$7F,$80, $81,$82,$83,$0F,$0F,$0F,$0F,$0F
+
+TG_ListanLoppu:

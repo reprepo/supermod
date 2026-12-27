@@ -1,0 +1,12 @@
+; Training Grounds: harjoittelutila tekniikoille. Ohje uuden tekniikan ja huoneen tekemiseen: src/tg/LUEMINUT.md.
+; TG_Tila on 1 vain huoneen aikana, ja jokainen koukku tarkistaa sen. Tavallinen peli ja boss rush eivät muutu.
+
+incsrc "tg/pohja.asm"         ; huoneen lataus, lähtöviiva, maali, kuolema ja ovi
+incsrc "tg/malli.asm"         ; napit, hidastus ja mallisuoritus
+incsrc "tg/naytto.asm"        ; HUDin napit, tekstit, kello ja ajoituspalkki
+incsrc "tg/ennatykset.asm"    ; tallennus
+incsrc "tg/lista.asm"         ; valikon rivi ja lista
+incsrc "tg/tyyli.asm"         ; koulun värit ja laatat
+TG_KoodiLoppu:
+warnpc !ROM_TG_B8_Loppu+1
+incsrc "tg_huoneet.asm"       ; tyokalut/tg.py: kentät, otsikot, taulukot ja tekniikoiden tiedostot

@@ -14,3 +14,4 @@ incsrc "valikko.asm"  ; valikko, kello, tulosten näyttö
 incsrc "devmode.asm"  ; piilotettu lista yksittäisten pomojen kokeiluun
 incsrc "huoneet.asm"  ; uudet huoneet
 incsrc "v2.asm"       ; vaikeutetut pomot
+incsrc "tg.asm"       ; Training Grounds

@@ -114,6 +114,10 @@ org BR_AloitusLoppu
 ; Valitsee oven kohteen nykyisen huoneen mukaan. C = ovi on kiinni, muuten A = oven otsikko.
 ; Aloituskammion, hallin ja käytävän oikea ovi vie eteenpäin, ja voitetun pomon jokainen ovi halliin tai tuloshuoneeseen.
 BR_OviKohde:
+    LDA.L TG_Tila
+    BEQ +
+    JML TG_OviOsuma
++
     LDX.W CurrentBlockIndex
     LDA.L BTS,X
     AND.W #$007F
@@ -269,8 +273,16 @@ BR_KorjaaPaikka:
 ; Kesken jäänyt liike lopetetaan kuten rutiineissa SuperSpecialProspectivePoseCmd_1 ja _2: muuten esim. shinespark jatkuisi
 ; oven jälkeen seisoma-asennossa väärään suuntaan.
 BR_KaannaSamus:
+    LDA.W SamusXPosition
+    AND.W #$0080
+    BEQ +
+    LDA.W #$0001
++   INC                     ; 1 = seisoo, oikealle, 2 = vasemmalle
+; A = asento
+BR_AsetaAsento:
     PHX
     PHY
+    PHA
     JSL Cancel_SpeedBoosting
     STZ.W SamusBoostTimer                   ; edellinen ei nollaa tätä shinesparkista, ja puku jäisi siniseksi
     JSL LoadSamusSuitPalette
@@ -288,12 +300,8 @@ BR_KaannaSamus:
     STA.W MovementHandler
     LDA.W #SamusPoseInputHandler_Normal
     STA.W PoseInputHandler
-    LDY.W #$0001            ; seisoo, oikealle
-    LDA.W SamusXPosition
-    BIT.W #$0080
-    BEQ +
-    INY                     ; seisoo, vasemmalle
-+   STY.W Pose
+    PLA
+    STA.W Pose
     JSL InitializeSamusPose_1
     JSL Set_Samus_AnimationFrame_if_PoseChanged
     LDA.W Pose
@@ -311,7 +319,11 @@ BR_KaannaSamus:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
-    JSL BR_TeeValinta
+    LDA.L TG_Tila
+    BEQ +
+    JSL TG_Ruutu
+    BRA .paluu
++   JSL BR_TeeValinta
     JSL BR_KykyViesti
     JSL BR_OnkoPomoKesken
     BCC .paluu

@@ -88,6 +88,7 @@ def rakenna():
     tee_alkuperaiset_nimet()
 
     aja(sys.executable, REPO / "tyokalut/huoneet.py", "--rom", ALKUP_ROM, "--ulos", GENEROITU)
+    aja(sys.executable, REPO / "tyokalut/tg.py", "--ulos", GENEROITU)
     aja(sys.executable, REPO / "tyokalut/luuranko.py", "--rom", ALKUP_ROM, "--sym", ALKUP_SYM, "--ulos", GENEROITU)
 
     # Keskeneräinen ROM ei saa jäädä valmiin nimelle, jos jokin vaihe epäonnistuu.
