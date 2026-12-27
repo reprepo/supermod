@@ -242,12 +242,22 @@ V2_DR_Pistorasia:
     LDA.L V2_DR_Sahko
     INC
     STA.L V2_DR_Sahko
+    CMP.W #!V2_DR_SahkonKesto
+    BCS .paastaa
     SEC
     RTL
+  .paastaa:                             ; ote irtoaa kuten Draygonin kuollessa: ensin Grapple, sitten Samus. Draygon lentää ylös
+    LDA.W #GrappleBeamFunction_Dropped
+    STA.W GrappleBeam_Function
+    LDA.W #Function_DraygonBody_GrabbedSamus_FlailTail_FlyStraightUp
+    STA.W DraygonBody_function
+    BRA .ei
   .irti:                                ; Samus rimpuili irti, vaikka Grapple on vielä kiinni: peli unohtaisi sen
     LDA.W #Function_DraygonBody_GrabbedSamus_FlyStraightUp
     STA.W DraygonBody_function
     STZ.W GrappleConnectedFlags
+    LDA.W #GrappleBeamFunction_Dropped  ; isku ei jatku
+    STA.W GrappleBeam_Function
   .ei:
     LDA.W #$0000
     STA.L V2_DR_Sahko

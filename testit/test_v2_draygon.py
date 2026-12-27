@@ -287,86 +287,159 @@ class Johto(Taistelu):
 
 
 class Sahko(Taistelu):
-    def test_draygon_ei_ota_vahinkoa_ja_samus_menettaa_90_sekunnissa(self):
+    def irti(self):
+        return self.peli.lue("MovementType", 1) != 0x1A
+
+    def test_draygon_paastaa_irti_eika_ota_vahinkoa(self):
         peli = self.peli
         self.sahkoiskuun()
-        peli.aja(4, "x")
-        kunto, energia, valot = peli.lue("Enemy_health"), peli.lue("Energy"), set()
-        for _ in range(120):
+        kunto, energia, valot, ruutuja = peli.lue("Enemy_health"), peli.lue("Energy"), set(), 0
+        while not self.irti() and ruutuja < 200:
             peli.aja(1, "x")
-            valot.add(johdon_kirkkaus(peli))
+            ruutuja += 1
+            if 3 < peli.lue("V2_DR_Sahko"):
+                valot.add(johdon_kirkkaus(peli))
             self.assertEqual(peli.lue("Enemy_health"), kunto)
             self.assertEqual(peli.lue("Enemy_flashTimer"), 0, "Draygon ei välähdä kuin osumasta")
-        self.assertAlmostEqual(energia - peli.lue("Energy"), 180, delta=3)
+        self.assertAlmostEqual(ruutuja, 30, delta=4)
+        self.assertAlmostEqual(energia - peli.lue("Energy"), 45, delta=2)
         self.assertGreater(min(valot), 1.5 * TUMMA)
         self.assertGreater(len(valot), 1, "valo vilkkuu")
-        self.assertGreater(peli.lue("V2_DR_Sahko"), 100)
+        self.assertEqual(peli.lue("GrappleConnectedFlags"), 0)
+        energia = peli.lue("Energy")
+        peli.aja(12, "x")                                       # nappi jää pohjaan, mutta isku ei jatku
+        self.assertEqual(peli.lue("Energy"), energia)
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA, "johto on taas tumma")
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 600)
 
-    def test_taistelu_jatkuu_kun_samus_paastaa_irti(self):
+    def test_irtoaa_huoneen_joka_laidalla_ja_samus_tottelee(self):
+        peli = self.peli
+        for lippu in (0x8802, 0x8804, 0x8806, 0x8808):
+            riko(peli, lippu)
+        for _ in range(40):
+            self.ruutu()
+        alku, tarttui = peli.tallenna(), 0
+        for suunta, x, y, napit in ((0, 0x58, 0x100, ()), (0, 0x58, 0xA0, ()), (1, 0x1A8, 0x140, ()), (1, 0x1A8, 0xE0, ()),
+                                    (0, 0x70, 0x120, ()), (1, 0x190, 0x160, ()), (0, 0x70, 0x100, ("l",)), (1, 0x190, 0x140, ("r",)),
+                                    (0, 0x70, 0x140, ("r",)), (1, 0x190, 0x120, ("l",))):
+            for dy in (0, 0x10, -0x10):
+                peli.lataa(alku)
+                self.otteeseen(suunta, x, y + dy)
+                peli.kirjoita("SelectedHUDItem", GRAPPLE)
+                for _ in range(3):
+                    self.ruutu()
+                for _ in range(24):
+                    peli.kirjoita("Enemy_XPosition", x)
+                    peli.kirjoita("Enemy_YPosition", y + dy)
+                    peli.kirjoita("Energy", 1499)
+                    peli.aja(1, "x", *napit)
+                    if peli.lue("V2_DR_Sahko"):
+                        break
+                else:
+                    continue
+                tarttui += 1
+                for _ in range(34):
+                    peli.aja(1, "x", *napit)
+                self.assertTrue(self.irti())
+                for _ in range(120):
+                    self.ruutu()
+                self.assertEqual(peli.lue("GrappleBeam_Function"), osoite(peli, "GrappleBeamFunction_Inactive"))
+                self.assertTrue(0x15 <= peli.lue("SamusXPosition") <= 0x1EB and 0x40 < peli.lue("SamusYPosition") <= 0x1C0)
+                liike = 0
+                for nappi in ("vasen", "oikea"):
+                    ennen = peli.lue("SamusXPosition")
+                    for _ in range(30):
+                        peli.kirjoita("SamusInvincibilityTimer", 0x60)
+                        peli.aja(1, nappi)
+                    liike = max(liike, abs(peli.lue("SamusXPosition") - ennen))
+                self.assertGreater(liike, 10)
+        self.assertGreater(tarttui, 5)
+
+    def test_samus_paastaa_itse_irti_ennen_draygonia(self):
         peli = self.peli
         self.sahkoiskuun()
-        peli.aja(60, "x")
+        peli.aja(8, "x")
         self.kunnes(lambda: not peli.lue("V2_DR_Sahko"), 10)
         for _ in range(8):
             self.ruutu()
-        self.assertEqual(johdon_kirkkaus(peli), TUMMA, "johto on taas tumma")
-        self.kunnes(lambda: peli.lue("MovementType", 1) != 0x1A, 2000)
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+        self.assertFalse(self.irti(), "ote jatkuu")
+        self.kunnes(self.irti, 2000)
         self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
 
-    def test_taistelu_jatkuu_kun_samus_rimpuilee_irti_kesken_sahkoiskun(self):
+    def test_rimpuilu_irti_kesken_sahkoiskun(self):
         peli = self.peli
         self.sahkoiskuun()
-        for n in range(400):
-            peli.kirjoita("Energy", 1499)
+        peli.kirjoita("DraygonEscapeButtonCounter", 60 - 4)      # raja on 60
+        for n in range(12):
             peli.aja(1, "x", "ylos" if n & 1 else "alas")
-            if peli.lue("MovementType", 1) != 0x1A:
-                break
-        else:
-            self.fail("Samus ei päässyt irti")
-        for _ in range(60):                                     # Grapplen nappi jää pohjaan
-            peli.kirjoita("Energy", 1499)
-            peli.aja(1, "x")
-        self.assertEqual(peli.lue("V2_DR_Sahko"), 0)
+        self.assertTrue(self.irti())
+        self.assertEqual((peli.lue("V2_DR_Sahko"), peli.lue("GrappleConnectedFlags")), (0, 0))
         self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
 
     def test_samus_voi_kuolla_sahkoiskuun(self):
         peli = self.peli
         self.sahkoiskuun()
-        peli.kirjoita("Energy", 60)
-        peli.kirjoita("ReserveEnergy", 0)
-        for _ in range(120):
+        alku = peli.tallenna()
+        kuolemia = 0
+        for energia in (10, 38, 40, 41, 42, 43, 44, 45, 46):    # myös juuri irtoamishetkellä
+            peli.lataa(alku)
+            peli.kirjoita("Energy", energia)
+            peli.kirjoita("ReserveEnergy", 0)
+            for _ in range(50):
+                peli.aja(1, "x")
+            if peli.lue("Energy") == 0:
+                kuolemia += 1
+                peli.aja_kunnes(lambda: peli.lue("GameState") == 0x1A, 1200)
+            else:
+                self.assertTrue(self.irti())
+        self.assertGreaterEqual(kuolemia, 5)
+
+    def test_raivossa(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 2999)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        self.sahkoiskuun()
+        kunto = peli.lue("Enemy_health")
+        for _ in range(40):
+            peli.kirjoita("Energy", 1499)
             peli.aja(1, "x")
-        self.assertEqual(peli.lue("Energy"), 0)
-        peli.aja_kunnes(lambda: peli.lue("GameState") == 0x1A, 1200)
+        self.assertTrue(self.irti())
+        self.assertEqual((peli.lue("Enemy_health"), len(pienet(peli))), (kunto, 4))
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 600)
 
 
 class Tauko(Taistelu):
     def tauolla(self, *napit):
-        """Käy tauolla ja palaa. Napit pysyvät pohjassa sen jälkeen."""
+        """Käy tauolla ja palaa. Napit pysyvät koko ajan pohjassa."""
         peli = self.peli
         peli.aja(1, "start", *napit)
-        peli.aja_pelitilaan(0x0F)
-        peli.aja(30)
-        peli.aja(20, "start")
-        peli.aja_pelitilaan(0x08)
-        for _ in range(20):
-            peli.kirjoita("Energy", 1499)
-            peli.aja(1, *napit)
+        for tila, painettu, ruutuja in ((0x0F, (), 30), (0x08, ("start",), 20)):
+            for _ in range(300):
+                if peli.lue("GameState") == tila:
+                    break
+                peli.aja(1, *painettu, *napit)
+            self.assertEqual(peli.lue("GameState"), tila)
+            for _ in range(ruutuja):
+                peli.aja(1, *napit)
 
     def test_sahkoiskun_aikana(self):
         peli = self.peli
         self.sahkoiskuun()
-        peli.aja(30, "x")
-        self.tauolla("x")
-        self.assertEqual(peli.lue("Enemy_health"), 6000)
-        for _ in range(60):
-            peli.kirjoita("Energy", 1499)
-            peli.aja(1, "x")
-        self.kunnes(lambda: not peli.lue("V2_DR_Sahko"), 30)    # nappi ylös
-        for _ in range(16):
-            self.ruutu()
-        self.assertEqual(johdon_kirkkaus(peli), TUMMA)
-        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
+        alku = peli.tallenna()
+        for ruutuja in (0, 8, 20):                              # kuva himmenee noin 24 ruutua, ja isku jatkuu sen ajan
+            peli.lataa(alku)
+            peli.aja(1 + ruutuja, "x")
+            energia = peli.lue("Energy") + peli.lue("V2_DR_Sahko") * 3 // 2
+            self.tauolla("x")
+            self.assertEqual(peli.lue("Enemy_health"), 6000)
+            for _ in range(40):
+                peli.aja(1, "x")
+            self.assertAlmostEqual(energia - peli.lue("Energy"), 45, delta=3)
+            self.assertNotEqual(peli.lue("MovementType", 1), 0x1A, "Draygon päästi irti")
+            self.assertEqual(johdon_kirkkaus(peli), TUMMA)
+            self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
 
     def test_raivossa(self):
         peli = self.peli
