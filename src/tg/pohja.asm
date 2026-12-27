@@ -130,6 +130,8 @@ TG_Lataa:
     LDA.L TG_Kohde
     STA.L TG_Huone
     JSR TG_HaeTiedot
+    JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
+    STA.L TG_Taso
     JSR TG_AnnaVarusteet
     LDA.W #$0000
     STA.L TG_Siirto

@@ -92,8 +92,7 @@ class Huone(unittest.TestCase):
         peli.aja(45, "oikea")
         self.assertLess(peli.lue("TG_Aika"), 60)
 
-    def test_maali_tekee_ennatyksen_ja_ovi_palaa_listaan(self):
-        """Tasoa 3 ei ehkä ole vielä: ovi vie sinne tai listaan."""
+    def test_maali_tekee_ennatyksen_ja_ovi_vie_seuraavalle_tasolle(self):
         peli = harjoitus(WJ2)
         pelaa_maaliin(peli)
         self.assertEqual(peli.lue("TG_Maalissa"), 2)
@@ -106,6 +105,14 @@ class Huone(unittest.TestCase):
         peli.aja(30)
         peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 200, "oikea")
         peli.aja_kunnes(lambda: not peli.lue("TG_Siirto") and peli.lue("GameState") in (2, 8), 900)
+        self.assertEqual(peli.lue("TG_Huone"), WJ2 + 1)
+        odota_huone(peli)
+        peli.aja(30)
+        peli.aja_pelitilaan(0xF, hakkaa=("start",))
+        peli.aja(40)
+        peli.paina("select")
+        odota_lista(peli)
+        self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_Taso")), (0, 2), "kohdistin on tasolla, jolta poistuttiin")
 
     def test_ennatys_sailyy_ja_rikkinainen_lohko_nollataan(self):
         for riko in (False, True):
