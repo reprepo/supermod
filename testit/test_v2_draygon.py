@@ -3,7 +3,7 @@ import unittest
 
 from ajuri import rakenna
 from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
 LATTIA = 0x1D0
@@ -78,24 +78,11 @@ def johdon_kirkkaus(peli):
     return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for i in range(2, 32, 2) for siirto in (0, 5, 10))
 
 
-class Alku(unittest.TestCase):
+class Alku(Pomotesti):
     vaikea = 1
 
     def setUp(self):
         self.peli = pomohuoneeseen(DRAYGON, self.vaikea)
-
-    def ruutu(self):
-        """Yksi ruutu niin, ettei Samus kuole eikä lennä osumista."""
-        self.peli.kirjoita("Energy", 1499)
-        self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
-        self.peli.aja(1)
-
-    def kunnes(self, ehto, enintaan):
-        for _ in range(enintaan):
-            self.ruutu()
-            if ehto():
-                return
-        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
 
     def kunnes_funktio(self, nimi, enintaan):
         self.kunnes(lambda: funktio(self.peli) == osoite(self.peli, nimi), enintaan)
