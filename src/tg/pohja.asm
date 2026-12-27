@@ -178,6 +178,15 @@ TG_TekniikkaDP:
     STA.B DP_Temp13
     RTS
 
+; Palauttaa Z = 0, kun käytössä ovat omat varusteet. Malli on nauhoitettu huoneen varusteilla.
+TG_OmatKaytossa:
+    LDA.L TG_Malli
+    BEQ +
+    LDA.W #$0000
+    RTL
++   LDA.L TG_OmatVarusteet
+    RTL
+
 TG_AnnaVarusteet:
     PHY
     JSR TG_TekniikkaDP
@@ -192,7 +201,7 @@ TG_AnnaVarusteet:
     LDY.W #!TGK_Sateet
     LDA.B [DP_Temp12],Y
     TAY
-    LDA.L TG_OmatVarusteet
+    JSL TG_OmatKaytossa
     BEQ +
     LDA.L TG_OmatEsineet
     TAX

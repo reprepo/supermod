@@ -325,5 +325,5 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-CDFF, $80:FE00-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
 ; Rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.

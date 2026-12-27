@@ -78,7 +78,7 @@ CH_AloitaVaihe:
     STA.L TGP_Taulut
     LDA.W $0002,X
     STA.L TGP_Esilla
-    LDA.L TG_OmatVarusteet
+    JSL TG_OmatKaytossa
     BNE .paluu
     LDA.W $0000,X
     ORA.W #!Charge
