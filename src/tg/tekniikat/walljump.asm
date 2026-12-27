@@ -77,8 +77,7 @@ WJ_Ruutu:
     AND.W #$0300
     BNE .myohassa
     LDA.W #WJ_Poispain
-    JSL TG_Palaute
-    JSL TG_Virhe
+    JSL TG_VirheTeksti
     BRA .nollaa
 
   .avautuu:

@@ -7,7 +7,6 @@
 ;   Plasma  kiertää ja laajenee koko ruudun kokoiseksi. Suunta riippuu siitä, minne Samus katsoo
 ; Taso etenee vaiheittain: vaihe antaa säteen ja näyttää sen taulut, ja kaikkiin on osuttava samalla hyökkäyksellä.
 
-!CH_EkaHuone = 11*5             ; tekniikan numero * tasoja
 !CH_Lataus   = 120              ; ruutuja, joiden jälkeen hyökkäys lähtee
 !CH_Lahella  = 60               ; tästä alkaen napin irrotus lasketaan yritykseksi
 !CH_Odotus   = 100              ; ruutuja viestistä huoneen alkuun
@@ -44,28 +43,20 @@ CH_Vaiheet4:
 CH_Vaiheet5:
     dw !Ice, $0007, 0
 
-CH_Taso:                                        ; palauttaa X = (taso - 1) * 2
-    LDA.L TG_Huone
-    SEC
-    SBC.W #!CH_EkaHuone
-    ASL
-    TAX
-    RTS
-
 CH_Yritys:
     LDA.W #$0000
     STA.L TGP_Auki
     STA.L TGP_Hyokkays
     STA.L CH_Laukesi
     STA.L CH_Loppu
-    JSR CH_Taso
+    JSL TG_TasoX
     LDA.W CH_Tasot,X
     JSR CH_AloitaVaihe
     JSR CH_AnnaPommit
     RTL
 
 CH_AnnaPommit:
-    JSR CH_Taso
+    JSL TG_TasoX
     LDA.W CH_Pommit,X
     STA.W PowerBombs
     STA.W MaxPowerBombs
@@ -101,9 +92,8 @@ CH_Ruutu:
     DEC
     STA.L CH_Loppu
     BNE .paluu
-    LDA.L TG_Huone
     LDX.W #$0000
-    JSL TG_Siirry
+    JSL TG_Uudestaan
   .paluu:
     RTL
 +   LDA.L CH_Vaihe
@@ -148,7 +138,7 @@ CH_Ruutu:
     STA.L TGP_Auki
     RTL
   .kesken:
-    JSR CH_Taso
+    JSL TG_TasoX
     CPX.W #4*2
     BNE .paluu
     LDA.W #!CH_KestoEnintaan
@@ -186,7 +176,7 @@ CH_Ruutu:
     TAX
     LDA.W $0000,X
     BNE .seuraava
-    JSR CH_Taso
+    JSL TG_TasoX
     CPX.W #0
     BNE .paluu2
     LDA.W #$0000                                ; vapaa taso alkaa alusta
@@ -196,19 +186,18 @@ CH_Ruutu:
   .seuraava:
     TXA
     JSR CH_AloitaVaihe
-    JSR CH_Taso
+    JSL TG_TasoX
     CPX.W #2*2
     BCS .paluu2
     JSR CH_AnnaPommit
   .paluu2:
     RTL
   .huti:
-    JSL TG_Virhe
     LDA.W #$0000
     STA.L TGP_Taulut
     LDA.W #CH_T_Huti
-    JSL TG_Palaute
-    JSR CH_Taso
+    JSL TG_VirheTeksti
+    JSL TG_TasoX
     CPX.W #2*2
     BCS +
     JSR CH_AnnaPommit
@@ -274,10 +263,8 @@ CH_Neuvo:
     BNE .paluu
     LDY.W #CH_T_Pidempaan
   .viesti:
-    PHY
-    JSL TG_Virhe
-    PLA
-    JSL TG_Palaute
+    TYA
+    JSL TG_VirheTeksti
     RTS
 
 CH_T_Huti:      db "NOT ALL ORBS WERE HIT",0

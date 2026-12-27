@@ -47,6 +47,5 @@ YS_Ruutu:
     CMP.B DP_Temp12
     BEQ .paluu
     LDA.W #YS_Vaihtui
-    JSL TG_Palaute
-    JSL TG_Virhe
+    JSL TG_VirheTeksti
     RTL

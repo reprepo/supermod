@@ -112,8 +112,7 @@ SC_Ruutu:
     DEC
     STA.L SC_Kierros
     LDA.W #SC_Pidempaan
-    JSL TG_Palaute
-    JSL TG_Virhe
+    JSL TG_VirheTeksti
     BRA .kuva
   .kesken:
     LDA.L SC_Kierros
