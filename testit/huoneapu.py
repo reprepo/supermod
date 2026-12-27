@@ -99,7 +99,7 @@ def kuvaa(kansio):
         peli.kavele_oikealle(0x100)
         peli.aja(60, "oikea")
         peli.kuva(kansio / f"halli_{voitot}_oikea.png")
-    for voitot, kyky in ((2, 4), (4, 9), (6, 12), (8, 15)):
+    for voitot, kyky in ((2, 4), (4, 9), (5, 6), (6, 12), (7, 13), (8, 15), (9, 14)):
         peli.mene("Ovi_HuoneHalli", voitot, kyky=kyky)
         peli.kavele_oikealle(0xE0)
         peli.aja(3)
