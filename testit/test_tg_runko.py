@@ -316,6 +316,21 @@ class Tauko(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("GameState") == 8 and not peli.lue("TG_Siirto"), 900)
         self.assertEqual(peli.lue("SamusXPosition"), 40)
 
+    def test_ylospain_lentavat_vihollisen_ammukset_eivat_jumita_taukoa(self):
+        """Huoneen tila tehdään latauksessa samaan muistiin, jossa pelin aikana ovat ammusten nopeudet. Tauolta palatessa ja X-Rayssa
+        peli lukee tilaa, joten sen on oltava silloin jo muualla."""
+        peli = tgapu.harjoitus(0)
+        for k in range(18):
+            peli.kirjoita(peli.osoite("EnemyProjectile_YVelocity") + 2 * k, 0xFF00)
+        tila = 0x8F0000 + peli.lue("RoomStatePointer")
+        self.assertGreaterEqual(tila, 0x8F8000)
+        peli.aja_pelitilaan(0xF, hakkaa=("start",))
+        peli.aja(20)
+        peli.aja_pelitilaan(8, hakkaa=("start",))
+        ennen = peli.lue("TG_Ruudut")
+        peli.aja(30)
+        self.assertGreater(peli.lue("TG_Ruudut"), ennen + 20)
+
     def test_start_jatkaa_harjoitusta(self):
         peli = harjoitus(WJ1)
         self.tauolle(peli)

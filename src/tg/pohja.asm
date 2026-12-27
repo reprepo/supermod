@@ -57,7 +57,9 @@ macro TG_HuoneenOtsikko(leveys, korkeus)
     dw TG_TilaRAMista
 endmacro
 
-TG_HuoneenTila = $7E1ADD        ; 26 tavua. Peli kirjoittaa näihin vain asetusvalikossa eikä lue niitä koskaan
+; 26 tavua, voimassa vain latauksen ajan: pelin aikana samassa kohdassa ovat vihollisten ammusten pystynopeudet
+; (EnemyProjectile_YVelocity). Siksi TG_AlustaHuone vaihtaa tilan ROMissa olevaan.
+TG_HuoneenTila = $7E1ADD
 
 org !ROM_TG_83_Alku
 TG_Ovi:                                 ; ei vie mihinkään: BR_OviKohde vaihtaa huoneen itse
@@ -355,6 +357,8 @@ TG_AlustaHuone:
     STA.L TG_EiEnnatysta
     STA.L TG_MalliPyynto
     STA.L TG_OhjeNakyy
+    LDA.W #Tila_Aloitus                         ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
+    STA.W RoomStatePointer                      ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten kaikista harjoitushuoneista
     LDA.W #$0001                                ; aloituksen fanfaari lukitsisi Samuksen
     JSL Run_Samus_Command
     JSL Clear_PaletteFXObjects                  ; ja latauksen sininen hehku jatkuisi 2 sekuntia
