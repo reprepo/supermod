@@ -98,6 +98,35 @@ class Maaliovelta(unittest.TestCase):
         peli.aja(125)
         self.assertEqual(tgapu.palaute(peli), "")
 
+    def test_portin_neuvo_nakyy_kunnes_portti_aukeaa(self):
+        ensimmainen = tg.TEKNIIKAT.index("gateglitch") * tg.TASOJA
+        for taso_, neuvo in ((2, "SHOOT THE BUTTON ABOVE"), (3, "HIT THE BUTTON WITH A SUPER"), (4, "HIT THE BUTTON WITH A SUPER")):
+            with self.subTest(taso_):
+                peli = self.saavu(ensimmainen + taso_ - 1)
+                peli.aja(200)                                   # sitä ennen lukee, mille tasolle tultiin
+                self.assertEqual(tgapu.palaute(peli), neuvo)
+                peli.paina("select", jalkeen=10)
+                peli.aja(14, "oikea")
+                peli.aja(8)
+                peli.aja(10, "ylos")
+                peli.aja(4, "ylos", "x")
+                peli.aja(170)
+                self.assertEqual((peli.lue("GG_Kiinni"), tgapu.palaute(peli)), (0, ""))
+
+    def test_reunalta_voi_pudota_kun_laava_ei_nay_ylhaalta(self):
+        for taso_, ylhaalla in ((4, 91), (5, 331)):
+            with self.subTest(taso_):
+                huone = tg.TEKNIIKAT.index("yksiseina") * tg.TASOJA + taso_ - 1
+                peli = tgapu.harjoitus(huone)
+                paluureitti.maaliovelle(peli, huone)
+                for nimi, arvo in (("X", 20 * 16 + 14), ("Y", ylhaalla)):
+                    peli.kirjoita(f"Samus{nimi}Position", arvo)
+                    peli.kirjoita(f"SamusPrevious{nimi}Position", arvo)
+                energia = peli.lue("Energy")
+                peli.aja(20, "vasen")
+                peli.aja(400)
+                self.assertEqual((peli.lue("SamusYPosition"), peli.lue("Energy")), (alkupaikka(huone)[1], energia))
+
     def test_kuolema_ja_malli_alkavat_huoneen_alusta(self):
         for syy in ("kuolema", "malli"):
             with self.subTest(syy):

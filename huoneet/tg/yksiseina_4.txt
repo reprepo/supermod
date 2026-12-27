@@ -8,6 +8,7 @@ ovi oikea 3 0
 maali 23 2 30 6
 energia 60
 ovi vasen 39 1
+paluu 11 43 19 43 F
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

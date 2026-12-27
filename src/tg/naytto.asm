@@ -721,6 +721,31 @@ TG_Palaute:
     PLB
     RTL
 
+; Gate glitch: maaliovelta tultaessa portti on kiinni ja Samus napin puolella. Neuvo näkyy, kunnes portti aukeaa. C = 1: vihreä nappi.
+; Täällä eikä tiedostossa gateglitch.asm, koska tekniikan 1024 tavua ovat täynnä.
+TG_NeuvoPortti:
+    LDY.W #.sininen
+    BCC +
+    LDY.W #.vihrea
++   LDA.L TG_Paluulla
+    BEQ .paluu
+    LDA.L TG_PalkkiAika                         ; ensin lukee, mille tasolle tultiin
+    BNE .paluu
+    LDA.L GG_Kiinni
+    BEQ .paluu
+    LDA.L GG_Raja
+    BPL .paluu
+    PHB
+    PHK
+    PLB
+    TYA
+    JSL TG_Palaute
+    PLB
+  .paluu:
+    RTL
+  .sininen: db "SHOOT THE BUTTON ABOVE",0
+  .vihrea:  db "HIT THE BUTTON WITH A SUPER",0
+
 TG_PutkiKasvaa:
     LDA.L TG_Putki
     CMP.W #999
