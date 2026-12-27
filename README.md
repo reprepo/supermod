@@ -82,6 +82,8 @@ Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shines
 
 - **Viisi tasoa:** 1 on vapaata harjoittelua ilman maalia, ja 2–5 vaikeutuvat. Tasoilla 1–3 ei voi kuolla. Tasoilla 4 ja 5 on
   piikkejä ja laavaa, ja kuolemasta sama huone alkaa heti alusta.
+- **Ovista pääsee tasolta toiselle.** Maalin ovi vie seuraavalle tasolle ja alun puolella oleva ovi edelliselle. Tasolta 1 pääsee
+  eteenpäin milloin vain, ja tason 5 maaliovi vie listaan.
 - **Vihreä pylväs on lähtöviiva ja maali.** Viivan ylitys aloittaa ajan alusta. Jos epäonnistut, kävele takaisin.
 - **Palkki näyttää ajoituksen:** olitko ajoissa (GOOD), liian aikaisin (EARLY) vai myöhässä (LATE). Jos tekniikka ei ole
   ajoituksesta kiinni, peli kertoo, mikä puuttui.

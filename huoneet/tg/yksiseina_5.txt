@@ -7,6 +7,8 @@ lahto 5
 ovi oikea 18 0
 maali 45 17 62 21
 energia 60
+ovi vasen 39 1
+paluu 36 22 41 22 kivi
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

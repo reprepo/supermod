@@ -8,6 +8,7 @@ lahto 4
 maali 9 5 10 8
 plm TG_PLM_XrayOvi 9 8 0
 plm TG_PLM_Este 10 8 0
+ovi vasen 8 1
 
 [kartta]
 BBBBBBBBBBBBBBBB

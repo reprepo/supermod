@@ -6,6 +6,10 @@ ovi oikea 10 0
 alku 2 27
 lahto 5
 maali 54 9 62 13
+ovi vasen 23 1
+paluu 21 23 22 26 .
+paluu 38 14 50 14 F
+paluu 51 9 52 13 .
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

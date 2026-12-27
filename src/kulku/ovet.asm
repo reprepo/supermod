@@ -379,7 +379,7 @@ BR_MerkitseKartta:
     AND.W #$00FF
     SEC                                         ; kartan ylin rivi on tyhjä
     ADC.W RoomMapY
-    ASL #2
+    ASL #5
     STA.B DP_Temp12
     LDA.W SamusXPosition
     XBA
@@ -387,27 +387,18 @@ BR_MerkitseKartta:
     CLC
     ADC.W RoomMapX
     PHA
-    AND.W #$0020                                ; kartan oikea puolisko on 128 tavua myöhemmin
-    ASL #2
+    AND.W #$0020                                ; kartan oikea puolisko on 1024 ruutua myöhemmin
+    ASL #5
     ADC.B DP_Temp12
     STA.B DP_Temp12
-    LDA 1,S
-    AND.W #$001F
-    LSR #3
-    CLC
-    ADC.B DP_Temp12
-    TAX
     PLA
-    AND.W #$0007
-    TAY
-    LDA.W #$0080
-    CPY.W #$0000
--   BEQ +
-    LSR
-    DEY
-    BRA -
-+   SEP #$20
-    ORA.W MapTilesExplored,X
+    AND.W #$001F
+    ADC.B DP_Temp12
+    EOR.W #$0007                                ; tavun vasen ruutu on ylin bitti
+    JSL BitIndexToByteIndexAndBitmask
+    SEP #$20
+    LDA.W MapTilesExplored,X
+    ORA.W Bitmask
     STA.W MapTilesExplored,X
     REP #$20
   .paluu:

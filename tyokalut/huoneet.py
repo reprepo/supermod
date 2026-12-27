@@ -21,7 +21,7 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet")   # Training Groundsin asetukset, jotka tulkitsee tg.py
+LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,
@@ -137,6 +137,7 @@ class Kartta:
         self.etuala = []
         self.tausta = None
         self.ovia = 0                        # näin monta ovea huoneen ovilistassa pitää olla
+        self.ovien_paikat = []               # (puoli, ylin rivi, numero)
 
     @property
     def laattoja(self):
@@ -286,7 +287,7 @@ def lue_kartta(polku):
                 if umpinainen and kerros == "kartta" and ruutu[0] >> 12 == TYYPIT["kiintea"]:
                     kartta.tausta[y + dy][x + dx] = umpinainen[0]
 
-    kartta.ovien_paikat = [(puoli, rivi) for _, puoli, rivi, _ in ovet]
+    kartta.ovien_paikat = [(puoli, rivi, numero) for _, puoli, rivi, numero in ovet]
     kartta.ovia = max((numero + 1 for *_, numero in ovet), default=0)
     for missa, puoli, rivi, numero in ovet:
         if not 0 <= rivi <= korkeus - 4:

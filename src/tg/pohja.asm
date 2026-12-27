@@ -6,6 +6,7 @@
 !TG_Huoneita   = 60
 !TG_Tasoja     = 5
 !TG_Listaan    = $FFFF          ; TG_Kohde
+!TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
 !TG_KelloKatto = 35999          ; 9:59.98
 !TG_Haivytys   = 2              ; kirkkausaskelia ruudussa
 
@@ -23,6 +24,8 @@
 !TGT_Energia = 20
 !TGT_Esineet = 22             ; $FFFF = tekniikan varusteet
 !TGT_Nauha   = 24
+!TGT_OviX    = 27             ; paikka maaliovella: samat neljä tietoa samassa järjestyksessä kuin alusta !TGT_AlkuX
+!TGT_OviAsento = 35           ; 1 = katsoo oikealle, 2 = vasemmalle
 
 ; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
 !TGK_Esineet  = 0
@@ -88,7 +91,7 @@ TG_OvenHuone:
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
-; A = huone 0-59, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
+; A = huone 0-59, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
 TG_Siirry:
     PHA
     LDA.L TG_Siirto
@@ -128,19 +131,29 @@ TG_AloitaListalta:
 ; Kuva on pimeä: TG_Kohde latautuu.
 TG_Lataa:
     LDA.L TG_Kohde
+    AND.W #$00FF
     STA.L TG_Huone
+    LDA.L TG_Kohde
+    AND.W #!TG_Maaliovelle
+    XBA
+    STA.L TG_Paluulla
+    JSR TG_TasonNumero
+    STA.L TG_Taso                               ; lista avautuu sen tason kohdalta, jolle ovista on kuljettu
     JSR TG_HaeTiedot
     JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
     STA.L TG_Taso
     JSR TG_AnnaVarusteet
     LDA.W #$0000
     STA.L TG_Siirto
+    STA.L TG_PaluuKierros
     LDX.W #!TG_TekniikanMuistiKoko-2
 -   STA.L !TG_TekniikanMuisti,X
     DEX
     DEX
     BPL -
-    INC
+    LDA.L TG_Paluulla
+    STA.L TGP_Auki
+    LDA.W #$0001
     STA.L TG_Uusi
     LDA.W #$0006
     STA.W GameState
@@ -254,6 +267,13 @@ TG_LataaAloituspaikka:
     LDA.W #TG_Ovi
     STA.W DoorPointer
     STZ.W DoorBTS
+    LDA.L TG_Paluulla
+    BEQ +
+    TXA
+    CLC
+    ADC.W #!TGT_OviX-!TGT_AlkuX
+    TAX
++
     LDA.L $B80000+!TGT_KameraX,X
     STA.W Layer1XPosition
     STA.W Layer2ScrollY+1
@@ -296,7 +316,14 @@ TG_AlustaHuone:
     STZ.W SamusXSubPosition
     STZ.W SamusYSubPosition
     STZ.W NMI_FrameCounter
-    LDA.W #$0001                                ; seisoo, oikealle
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_OviAsento,X
+    TAY
+    LDA.L TG_Paluulla
+    BNE +
+    LDY.W #$0001                                ; alussa oikealle
++   TYA
     JSR BR_AsetaAsento
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
@@ -403,17 +430,46 @@ TG_Lahtoviiva:
     LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
+    STA.L TG_Paluulla                           ; särkyneet lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
     INC
     STA.L TG_Kesken
+    INC
+    CLC
+    ADC.L TG_PaluuKierros
+    STA.L TG_PaluuKierros
     JSR TG_OnkoApuja
     BEQ +
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
+    JSR TG_PoistaVauhti
     JSR TG_AnnaVarusteet
     LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
   .paluu:
+    RTS
+
+; Yritys alkaa ilman valmista vauhtia: muuten latauksen voisi hakea viivan takaa ja säästää sen ajan kellosta.
+; Oikeassa yrityksessä kumpaakaan ei vielä ole, joten se ei muutu. Kesken lennon viivan ylittänyt ei saa ennätystä.
+TG_PoistaVauhti:
+    LDA.W SamusBoostTimer
+    CMP.W #$0400                                ; ylätavu = vauhtiporras, 4 = täysi
+    BCC +
+    JSL Cancel_SpeedBoosting
+    STZ.W SamusBoostTimer
++   LDA.W SpecialSamusPaletteType
+    CMP.W #$0002
+    BCS .lento
+    STZ.W SpecialPaletteTimer                   ; hyppy katsoo vain tätä: lataus voi olla tallessa, vaikka Samus ei välky
+    CMP.W #$0001                                ; shinesparkin lataus
+    BNE .paluu
+    STZ.W SpecialSamusPaletteType
+    JSL LoadSamusSuitPalette
+  .paluu:
+    RTS
+  .lento:
+    LDA.W #$0001
+    STA.L TG_EiEnnatysta
     RTS
 
 TG_Kello:
@@ -452,6 +508,7 @@ TG_Maali:
     STA.L TG_Kesken
     INC
     STA.L TG_Maalissa
+    STA.L TG_Paluulla                           ; reitti takaisin alkuun aukeaa
     LDA.L TG_Aika
     JSL TG_TarkistaAika
     BCC +
@@ -480,10 +537,20 @@ TG_Energia:
     LDX.W #$0000
     JML TG_Uudestaan
 
-; Samus koskee oveen: seuraava taso, tai lista, jos sitä ei ole. Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
+; Samus koskee oveen. Ovi 0: seuraavan tason alkuun, tai listaan, jos sitä ei ole. Ovi 1: edellisen tason maaliovelle.
+; Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
 TG_OviOsuma:
     LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
     BNE .paluu
+    LDX.W CurrentBlockIndex
+    LDA.L BTS,X
+    AND.W #$007F
+    BEQ .eteen
+    LDA.L TG_Huone
+    DEC
+    ORA.W #!TG_Maaliovelle
+    BRA .mene
+  .eteen:
     JSR TG_TasonNumero
     CMP.W #!TG_Tasoja-1
     BCS .listaan

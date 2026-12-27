@@ -7,6 +7,9 @@ alku 2 28
 lahto 4
 maali 13 4 14 7
 plm TG_PLM_XrayOvi 9 24 0
+ovi vasen 24 1
+paluu 13 18 14 18 F
+paluu 6 28 7 28 F
 
 [kartta]
 BBBBBBBBBBBBBBBB

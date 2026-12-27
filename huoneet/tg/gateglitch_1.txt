@@ -8,6 +8,7 @@ plm PLMEntries_downwardsClosedGate 10 7 0x8000
 plm PLMEntries_downwardsGateShotblock 10 7 0
 plm PLMEntries_downwardsClosedGate 22 7 0x8000
 plm PLMEntries_downwardsGateShotblock 22 7 8
+ovi vasen 8 0
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

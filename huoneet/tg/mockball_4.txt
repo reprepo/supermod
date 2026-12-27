@@ -7,6 +7,9 @@ energia 50
 alku 2 11
 lahto 4
 maali 58 7 62 10
+ovi vasen 7 1
+paluu 19 11 24 11 kivi
+paluu 46 11 53 11 kivi
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

@@ -302,8 +302,11 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   - **Juovan 34 laattaa:** kun ne loppuvat, SNES jättää pois Draygonin ja Samuksen osia eikä johtoa. Siksi lattialla makaava osa on
     lyhyt, ja pienen Draygonin alaosa kootaan ROMin laatoista yhdeksi kuvaksi, joka vie juovalta neljä laattaa eikä yhdeksää.
     Laatat palautetaan pomon kuollessa, koska hautaavat Evirit käyttävät niitä.
-  - **Rajat:** johdon laatat ovat suun vaahdon neljän viimeisen kuvan paikalla, joten vaahto katoaa HARDissa hieman aiemmin. Raivossa
-    peli hidastuu hetkittäin, eniten kun pomo ampuu limaa ja kaikki pienet ovat elossa.
+  - **Rajat:** johdon laatat ovat suun vaahdon neljän viimeisen kuvan paikalla, joten vaahto katoaa HARDissa hieman aiemmin.
+  - **Hidastelu:** ruutu kulkee samaa kevyttä reittiä kuin Golden Torizon huoneessa (`V2_GT_Kehys`), ja hännän ja käsien spritet
+    piirretään nopeammin tai jätetään laskematta, kun ne ovat kuvan ulkopuolella. Lopputulos on sama kuin pelin rutiineilla. Kun
+    Samus ampuu ja kaikki pienet ovat elossa, hitaita ruutuja on raivossa säteellä 14 % (ennen kevennystä 31 %, NORMAL 10 %) ja
+    superohjuksilla 8 % (24 %, NORMAL 3 %). Ennen raivoa niitä on enintään suunnilleen yhtä paljon kuin NORMALissa.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
   ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sade alkaa vain Samuksen ollessa
   alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa
@@ -316,7 +319,7 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen
   kuten NORMALissa. Bomb Torizo ei kiipeä kattoon, eikä sen vatsa tai pää hajoa, koska pomot jakavat samat laatat. Samasta syystä
   Golden Torizo munii vasta jäätyään yksin. Vain toinen hyökkää kerrallaan, ja vahingoittavia ammuksia on enintään neljä, jottei peli
-  hidastu. Koko ruudun kulku on tässä huoneessa oma (`V2_GT_Kehys`): se tekee samat asiat kuin pelin rutiini, mutta ohittaa tyhjät
+  hidastu. Koko ruudun kulku on tässä huoneessa ja HARD-Draygonin huoneessa oma (`V2_GT_Kehys`): se tekee samat asiat kuin pelin rutiini, mutta ohittaa tyhjät
   paikat ja piirtää pomot nopeammin. Muiden huoneiden yhteisiin rutiineihin ei saa lisätä koukkuja, koska tavallinen pelikin on
   hidastumisen rajalla. Testi vertaa koko työmuistia ja spritejä pelin omiin rutiineihin. Hitaita ruutuja on ammuttaessa säteellä
   11 % (NORMAL 18 %), ladatulla säteellä 2 % (7 %), ohjuksilla 4 % (10 %) ja superohjuksilla 2 % (4 %). Jos 128 spritepaikkaa ei riitä,
@@ -386,6 +389,14 @@ Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alka
 - **Lähtöviiva:** sen ylittäminen aloittaa uuden yrityksen: kello nollautuu, energia ja ammukset palautuvat huoneen alkuarvoihin ja
   portit ja lohkot palaavat paikoilleen.
 - **Maali:** tulos ja mahdollinen ennätys näkyvät ruudulla, ja ovi vie seuraavalle tasolle. Listaan pääsee tauolta Selectillä.
+- **Tasojen väliset ovet** (käyttäjän päätökset 27.12.2026): saman tekniikan tasot 1–5 ovat peräkkäin, ja niiden välillä on ovet
+  molempiin suuntiin. Eri tekniikoita ei yhdistetä.
+  - Eteenpäin pääsee vain maalin kautta. Tasolla 1 ei ole maalia, joten sen ovi on vapaasti käytettävissä. Tason 5 maaliovi vie listaan.
+  - Taaksepäin pääsee aina, ja Samus tulee edellisen tason maaliovelle. Kello ei käynnisty ennen lähtöviivaa.
+  - Maaliovelta pääsee alkuun ilman tekniikkaa. Esteet ovat auki, ja laava ja piikit on tarvittaessa peitetty, kunnes lähtöviiva
+    ylitetään. Sama reitti aukeaa, kun maali on saavutettu.
+  - Yhden seinän wall jumpin, gate glitchin, X-Ray climbin ja charge-hyökkäysten tasolla 1 ovi on vasemmalla alun vieressä, koska
+    oikealle ei pääsisi ilman tekniikkaa tai maalitaulu olisi oven paikalla.
 - **Listalta pois:** B vie aina OPTION MODE -ruutuun, myös harjoituksen jälkeen, joten harjoittelusta pääsee suoraan boss rushiin
   (käyttäjän päätös 27.12.2026). Peli käynnistyy silloin pimeässä uudestaan ja valitsee saman tallennuspaikan (`src/tg/paluu.asm`).
   Testi `test_tg_paluu` vertaa työmuistia, tallennusta, musiikkia ja kuvaa samaan aloitukseen ilman harjoitusta. Devmoden lista

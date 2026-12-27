@@ -66,7 +66,7 @@ v 56v piikki
 # Laava on lohkoja: pelin oma laava piirtyisi ajoituspalkin ja ohjeiden tilalle
 ~ 151|152 piikki
 # Lohkot: speed (palautuva) ja mureneva (palautuva)
-s B6 murtuva 0E
+s B6 murtuva 0F
 m BC murtuva 00
 # Superohjus- ja power bomb -lohko, eivät palaudu
 S 9F ammuttava 0B

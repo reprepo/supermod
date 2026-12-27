@@ -1,0 +1,220 @@
+"""Saman tekniikan tasojen väliset ovet: eteen ja taakse, tulo maaliovelle ja paluureitti alkuun."""
+import json
+import unittest
+
+import tgapu                    # lisää tyokalut-kansion polkuun
+import paluureitti
+import tg
+
+VARUSTEET = ("Energy", "Missiles", "SuperMissiles", "PowerBombs", "EquippedItems", "EquippedBeams")
+KYTKIMET = ("TG_Hidastus", "TG_NaytaNapit", "TG_OmatVarusteet")
+
+
+def taso(huone):
+    return tg.Taso(tg.KARTAT / f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{huone % tg.TASOJA + 1}.txt")
+
+
+def puoli(huone, numero):
+    return next(p for p, _, n in taso(huone).kartta.ovien_paikat if n == numero)
+
+
+def ovesta(peli, numero):
+    """Kävelee lähellä olevalle ovelle, ampuu sen auki ja menee läpi. Palauttaa huoneen, johon tuli."""
+    suunta = puoli(peli.lue("TG_Huone"), numero)
+    peli.aja(60, suunta)
+    peli.aja(10)
+    peli.paina("x", jalkeen=25)
+    peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 300, suunta)
+    tgapu.odota_huone(peli)
+    return peli.lue("TG_Huone")
+
+
+def paikka(peli):
+    return peli.lue("SamusXPosition"), peli.lue("SamusYPosition")
+
+
+def alkupaikka(huone):
+    x, y = taso(huone).alku
+    return x * 16 + 8, y * 16 - tg.LATTIASTA
+
+
+def ovipaikka(huone):
+    x, y, _ = taso(huone).ovi
+    return x * 16 + 8, y * 16 - tg.LATTIASTA
+
+
+class Ovet(unittest.TestCase):
+    def molempiin_suuntiin(self, tekniikka):
+        for huone in range(tekniikka * tg.TASOJA + 1, (tekniikka + 1) * tg.TASOJA):
+            with self.subTest(huone=huone):
+                edellinen = huone - 1
+                peli = tgapu.harjoitus(edellinen)
+                varusteet = [peli.lue(nimi) for nimi in VARUSTEET]
+                tgapu.vaihda_huone(peli, huone)
+                self.assertEqual(ovesta(peli, tg.EDELLINEN), edellinen)
+                for ruutuja in (1, 60):         # Samus pysyy paikallaan eikä kello käynnisty
+                    peli.aja(ruutuja)
+                    self.assertEqual(paikka(peli), ovipaikka(edellinen))
+                    self.assertEqual([peli.lue(n) for n in ("TG_Kesken", "TG_Aika", "TG_Maalissa", "TG_Malli")], [0] * 4)
+                self.assertEqual(peli.lue("PoseXDirection") & 0xFF, 4 if puoli(edellinen, tg.SEURAAVA) == "oikea" else 8)
+                self.assertEqual([peli.lue(nimi) for nimi in VARUSTEET], varusteet)
+                self.assertEqual(peli.lue("TG_Taso"), edellinen % tg.TASOJA)
+                self.assertEqual(ovesta(peli, tg.SEURAAVA), huone)
+                self.assertEqual(paikka(peli), alkupaikka(huone))
+                self.assertEqual(peli.lue_tavut("TG_Ennatykset", 120), bytes(120))
+
+
+def _lisaa():
+    for k, nimi in enumerate(tg.TEKNIIKAT):
+        setattr(Ovet, f"test_{nimi}", lambda self, k=k: self.molempiin_suuntiin(k))
+
+
+_lisaa()
+
+
+class Maaliovelta(unittest.TestCase):
+    def saavu(self, huone):
+        """Seuraavan tason ovesta taaksepäin huoneen maaliovelle."""
+        peli = tgapu.harjoitus(huone + 1)
+        self.assertEqual(ovesta(peli, tg.EDELLINEN), huone)
+        return peli
+
+    def test_kytkimet_ja_omat_varusteet_sailyvat(self):
+        peli = tgapu.lista()
+        for nimi, arvo in zip(KYTKIMET, (1, 0, 1)):
+            peli.kirjoita(nimi, arvo)
+        peli.kirjoita("TG_OmatEsineet", 0x1004)
+        tgapu.huoneeseen(peli, 2)
+        self.assertEqual(ovesta(peli, tg.EDELLINEN), 1)
+        self.assertEqual([peli.lue(nimi) for nimi in KYTKIMET], [1, 0, 1])
+        self.assertEqual(peli.lue("EquippedItems"), 0x1004)
+
+    def test_kuolema_ja_malli_alkavat_huoneen_alusta(self):
+        for syy in ("kuolema", "malli"):
+            with self.subTest(syy):
+                peli = self.saavu(3)
+                if syy == "kuolema":
+                    peli.kirjoita("Energy", 0)
+                else:
+                    peli.kirjoita("TG_MalliPyynto", 1)
+                peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 60)
+                tgapu.odota_huone(peli)
+                self.assertEqual((paikka(peli), peli.lue("TG_Paluulla"), peli.lue("TG_Huone")), (alkupaikka(3), 0, 3))
+
+    def test_paluureitti_on_auki_lahtoviivaan_asti(self):
+        """Maaliovesta tultaessa ja alusta alettaessa laatat ovat oikein, ja lähtöviiva palauttaa ne."""
+        for huone in range(len(tg.TEKNIIKAT) * tg.TASOJA):
+            tiedot = taso(huone)
+            if not tiedot.paluut or huone % tg.TASOJA == tg.TASOJA - 1:     # tason 5 maaliovi vie listaan
+                continue
+            with self.subTest(tiedot.nimi):
+                peli = self.saavu(huone)
+                leveys = tiedot.kartta.laattoja[0]
+
+                def laatat():
+                    return [tuple(peli.lue(peli.osoite("LevelData") + 2 * (y * leveys + x + k)) for k in range(len(omat)))
+                            for x, y, _, omat in tiedot.paluut]
+                self.assertEqual(laatat(), [uudet for *_, uudet, _ in tiedot.paluut])
+                x, y = alkupaikka(huone)
+                for nimi, arvo in (("X", x), ("Y", y)):
+                    peli.kirjoita(f"Samus{nimi}Position", arvo)
+                    peli.kirjoita(f"SamusPrevious{nimi}Position", arvo)
+                peli.kirjoita("TG_EdellinenX", x)
+                peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 120, "oikea")
+                peli.aja(3)
+                self.assertEqual(laatat(), [omat for *_, omat in tiedot.paluut])
+
+
+class ValmisVauhti(unittest.TestCase):
+    """Vauhtia tai latausta ei voi hakea ennen lähtöviivaa eikä viedä ovesta seuraavaan huoneeseen."""
+
+    def lataa(self, peli):
+        peli.kirjoita("SpecialSamusPaletteType", 1)
+        peli.kirjoita("SpecialPaletteTimer", 180)
+
+    def tila(self, peli):
+        return peli.lue("SpecialSamusPaletteType"), peli.lue("SpecialPaletteTimer"), peli.lue("SamusBoostTimer") >> 8
+
+    def test_lahtoviiva_poistaa_latauksen(self):
+        for tekniikka in ("shinespark", "shortcharge"):
+            for taso in range(1, tg.TASOJA):
+                with self.subTest((tekniikka, taso + 1)):
+                    peli = tgapu.harjoitus(tg.TEKNIIKAT.index(tekniikka) * tg.TASOJA + taso)
+                    self.lataa(peli)
+                    peli.aja(2)
+                    self.assertEqual(peli.lue("SpecialSamusPaletteType"), 1)
+                    peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 120, "oikea")
+                    self.assertEqual(self.tila(peli), (0, 0, 0))
+                    self.assertEqual((peli.lue("TG_EiEnnatysta"), peli.lue("TG_Putki")), (0, 0))
+
+    def test_ovi_poistaa_latauksen(self):
+        peli = tgapu.harjoitus(tg.TEKNIIKAT.index("shinespark") * tg.TASOJA + 1)
+        self.lataa(peli)
+        peli.aja(2)
+        tgapu.vaihda_huone(peli, tg.TEKNIIKAT.index("shinespark") * tg.TASOJA + 2)
+        self.assertEqual(self.tila(peli), (0, 0, 0))
+
+
+class Kavely(unittest.TestCase):
+    """Maaliovelta pääsee alkuun kävellen ja hyppien, ilman osumaa ja ilman tekniikoita. Reitit etsii testit/paluureitti.py."""
+
+    def kavele(self, tekniikka):
+        reitit = json.loads(paluureitti.REITIT.read_text(encoding="utf-8"))
+        peli = tgapu.lista()
+        tgapu.huoneeseen(peli, tekniikka * tg.TASOJA)
+        for huone in range(tekniikka * tg.TASOJA, (tekniikka + 1) * tg.TASOJA):
+            nimi = f"{tg.TEKNIIKAT[tekniikka]}_{huone % tg.TASOJA + 1}"
+            with self.subTest(nimi):
+                paluureitti.maaliovelle(peli, huone)
+                for liike in reitit[nimi].split():
+                    self.assertTrue(paluureitti.liiku(peli, liike), (liike, paikka(peli)))
+                self.assertTrue(paluureitti.Matka(peli, nimi).perilla(), paikka(peli))
+
+
+class SarkyneetLohkot(unittest.TestCase):
+    def test_vauhtilohkot_palaavat_vasta_lahtoviivalla(self):
+        """Itsestään palautuva lohko jätti Samuksen sisäänsä, jos juoksu loppui sen kohdalla."""
+        for taso_ in range(2, 6):
+            with self.subTest(taso_):
+                huone = tg.TEKNIIKAT.index("shortcharge") * tg.TASOJA + taso_ - 1
+                tiedot = taso(huone)
+                peli = tgapu.harjoitus(huone)
+                leveys = tiedot.kartta.laattoja[0]
+                x, y, _, omat = tiedot.paluut[0]
+                self.assertEqual({arvo >> 12 for arvo in omat}, {0xB})
+                paikat = [peli.osoite("LevelData") + 2 * ((y + r) * leveys + x + s) for r in range(4) for s in range(2)]
+                lohkot = [peli.lue(p) for p in paikat]
+                peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 120, "oikea")
+                peli.aja(5)
+                self.assertEqual([peli.lue(p) for p in paikat], lohkot)
+                lattia = (y + 4) * 16 - tg.LATTIASTA          # täydessä vauhdissa lohkojen eteen
+                for nimi, arvo in (("XPosition", x * 16 - 60), ("YPosition", lattia)):
+                    peli.kirjoita(f"Samus{nimi}", arvo)
+                    peli.kirjoita(f"SamusPrevious{nimi}", arvo)
+                for _ in range(60):
+                    peli.kirjoita("SamusRunningMomentumFlag", 1)
+                    peli.kirjoita("SamusBoostTimer", 0x0401)
+                    peli.aja(1, "oikea", "b")
+                    if peli.lue("SamusXPosition") > x * 16 + 8:
+                        break
+                self.assertGreater(peli.lue("SamusXPosition"), x * 16 + 8)
+                peli.aja(600)
+                self.assertNotEqual([peli.lue(p) for p in paikat], lohkot)
+                paikalla = peli.lue("SamusXPosition")
+                peli.aja(20, "vasen")
+                self.assertLess(peli.lue("SamusXPosition"), paikalla - 10, "Samus on jumissa")
+                peli.kirjoita("SamusXPosition", tiedot.alku[0] * 16 + 8)
+                peli.kirjoita("SamusYPosition", tiedot.alku[1] * 16 - tg.LATTIASTA)
+                peli.aja(3)
+                kierros = peli.lue("TG_PaluuKierros")
+                peli.aja_kunnes(lambda: peli.lue("TG_PaluuKierros") != kierros, 120, "oikea")
+                peli.aja(5)
+                self.assertEqual([peli.lue(p) for p in paikat], lohkot)
+
+
+for _k, _nimi in enumerate(tg.TEKNIIKAT):
+    setattr(Kavely, f"test_{_nimi}", lambda self, k=_k: self.kavele(k))
+
+
+if __name__ == "__main__":
+    unittest.main()

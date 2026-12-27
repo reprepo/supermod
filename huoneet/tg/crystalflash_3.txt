@@ -8,6 +8,9 @@ lahto 4
 maali 29 8 30 11
 energia 50
 plm TG_PLM_Este 26 8 0
+ovi vasen 8 1
+paluu 10 10 10 10 .
+paluu 13 10 13 10 .
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
