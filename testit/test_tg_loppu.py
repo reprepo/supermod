@@ -83,7 +83,8 @@ class Lista(unittest.TestCase):
     def test_vaatimuksissa_ovat_kaikki_sivun_tekniikat(self):
         tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")}
         ryhmat = tg.vaatimukset("lopputricks", tasot)
-        self.assertIn(["murderbeam_3"], ryhmat)                 # vaikein, kun tasoa 4 ei ole
+        vaikein = max(t for t in tasot if t.startswith("murderbeam_"))      # taso 4, tai vaikein, jos sitä ei ole
+        self.assertIn([vaikein], ryhmat)
         self.assertIn(["xrayclimb_4", "xrayclimb_5", "iceclip_1", "iceclip_2"], ryhmat)
         self.assertEqual(tg.vaatimukset(tg.FINAALI, tasot), [[f"{LOPPU}_{OSIA}"]])
 
