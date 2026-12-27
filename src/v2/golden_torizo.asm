@@ -61,6 +61,10 @@ org Instruction_GoldenTorizo_SpawnSuperMissile      ; PHY : LDY.W #...
 org Goto_GoldenTorizoHealthBasedPaletteHandling+$03 ; JSL GoldenTorizo_HealthBasedPalette_Handling
     JSL V2_GT_Varit
 
+org Instruction_GoldenTorizo_SpawnChozoOrbs+$01 ; LDY.W #EnemyProjectile_GoldenTorizoChozoOrbs : JSL SpawnEnemyProjectileY_ParameterA_XGraphics
+    JSL V2_GT_Pallo
+    NOP #3
+
 ; === Pomon omassa pankissa ===================================================
 org !ROM_V2_GT_Oma_Alku
 
@@ -456,6 +460,39 @@ V2_GT_Loikkaa:
     STA.W Torizo_YAcceleration,X
     RTL
 
+; Yksi pallo suusta. Vaikeutettu pomo jättää sen väliin, jos ammuksia on jo paljon: muuten peli hidastuu. A ja X säilyvät.
+V2_GT_Pallo:
+    PHA
+    LDA.L BR_Vaikea
+    BEQ .sylje
+    JSR V2_GT_Tilaa
+    BCS .sylje
+    PLA
+    RTL
+  .sylje:
+    PLA
+    LDY.W #EnemyProjectile_GoldenTorizoChozoOrbs
+    JML SpawnEnemyProjectileY_ParameterA_XGraphics
+
+; C = 1, jos uusi ammus mahtuu. X säilyy.
+V2_GT_Tilaa:
+    PHX
+    LDY.W #$0000
+    LDX.W #$0022
+-   LDA.W EnemyProjectile_ID,X
+    BEQ +
+    INY
++   DEX
+    DEX
+    BPL -
+    PLX
+    CPY.W #!V2_GT_AmmuksiaEnintaan
+    BCS +
+    SEC
+    RTS
++   CLC
+    RTS
+
 ; Alastulo hypystä: paineaallot kumpaankin suuntaan ja lattia murenee. X ja Y säilyvät.
 V2_GT_Tomahdys:
     PHX
@@ -464,6 +501,9 @@ V2_GT_Tomahdys:
     LDA.L V2_Vaihe
     CMP.W #$0002
     BNE +
+    JSR V2_GT_Tilaa
+    LDY.W #$0001
+    BCC +
     LDY.W #$0003                        ; raivossa kaksi paria: 3-2 ja 1-0
 +   TYA
   .aalto:

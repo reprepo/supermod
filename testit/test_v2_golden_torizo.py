@@ -72,13 +72,13 @@ class Taistelu(unittest.TestCase):
         self.peli.aja_kunnes(lambda: ammus(self.peli, n, "PreInstructions") == osoite(self.peli, "V2_Ohjus_Liike"), 80)
 
     def test_taistelu_alkaa_taydella_kunnolla_ja_himmeassa_valossa(self):
-        self.assertEqual(self.peli.lue("Enemy_health"), 18000)
+        self.assertEqual(self.peli.lue("Enemy_health"), 16000)
         self.assertEqual(self.peli.lue("V2_Vaihe"), 1)
         self.assertGreater(taustan_kirkkaus(self.peli), 0)
 
     def test_nappaa_edesta_tulevan_ohjuksen_ja_heittaa_sen(self):
         ammu_pomoon(self.peli, OHJUS)
-        self.assertEqual(self.peli.lue("Enemy_health"), 18000)
+        self.assertEqual(self.peli.lue("Enemy_health"), 16000)
         self.assertTrue(self.peli.lue("Torizo_behavioralProperties") & 0x1000, "kädet ylhäällä")
         self.peli.aja_kunnes(lambda: ammukset(self.peli, "V2_Ammus_Ohjus"), 60)
         n, = ammukset(self.peli, "V2_Ammus_Ohjus")
@@ -94,7 +94,7 @@ class Taistelu(unittest.TestCase):
     def test_toista_ohjusta_ei_napata_heti_vaan_pomo_loikkaa(self):
         self.peli.kirjoita("V2_GT_NappausTauko", 200)
         ammu_pomoon(self.peli, SUPEROHJUS)
-        self.assertEqual(self.peli.lue("Enemy_health"), 18000)
+        self.assertEqual(self.peli.lue("Enemy_health"), 16000)
         self.assertEqual(self.peli.lue("Torizo_movementFunction"), osoite(self.peli, "Function_Torizo_Movement_Jumping_Falling"))
         self.assertFalse(ammukset(self.peli, "V2_Ammus_Ohjus"))
 

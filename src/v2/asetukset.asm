@@ -182,11 +182,12 @@
 ; --- Golden Torizo ---
 ; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
 !V2_GT_Vahinko      = 5         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
-!V2_GT_Kunto        = 18000
+!V2_GT_Kunto        = 16000
 !V2_GT_RaivoRaja    = 8000
 !V2_GT_Valo         = 10
 !V2_GT_RaivoValo    = 5
 !V2_GT_RaivonHiljaisuus = 170
+!V2_GT_AmmuksiaEnintaan = 5     ; palloja ei tule lisää, kun ammuksia on näin monta. Yli kuudesta peli hidastuu
 !V2_GT_NopeusMaski  = $0003     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
 !V2_GT_RaivoNopeusMaski = $0001
 !V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
