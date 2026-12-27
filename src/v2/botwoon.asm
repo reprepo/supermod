@@ -859,19 +859,24 @@ V2_BO_VirtaRuutu:
     BEQ ++
     ORA.W #$FF00
 ++  STA.W ExtraSamusXDisplacement
-    PLA
-    ASL                                 ; vedon aikana kuplat kiitävät
-    CLC
-  .kuplat:
-    STA.B DP_Temp20
     LDA.W NMI_FrameCounter              ; vartalon kulmat lasketaan tällä ruudulla: V2_BO_Vartalo
     AND.W #$0003
-    BEQ .paluu
-    LDY.W #$0006
-  .kupla:
-    LDA.B DP_Temp20
+    BNE ++
+    PLA
+    RTS
+++  PLA
+  .kuplat:
+    ASL
     EOR.L V2_BO_Suunta                  ; laskuri pienenee: käännä kulkusuunta
     EOR.W #$FFFF
+    STA.B DP_Temp12
+    PHX
+    LDX.W OAMStack                      ; sama kuin V2_BO_Sprite, mutta 16 kuplaa kerralla
+    CPX.W #$0200-16*4+1
+    BCS .taynna
+    LDY.W #$001E
+  .kupla:
+    LDA.B DP_Temp12
     CLC
     ADC.W .x,Y
     AND.W #$00FF
@@ -879,14 +884,20 @@ V2_BO_VirtaRuutu:
     BCC +
     CMP.W #$00E8
     BCS +
-    STA.B DP_Temp12
-    LDA.W .y,Y
-    STA.B DP_Temp14
+    ORA.W .y,Y
+    STA.W OAMLow,X
     LDA.W #!BO_Kupla
-    JSR V2_BO_Sprite
+    STA.W OAMLow+2,X
+    INX
+    INX
+    INX
+    INX
 +   DEY
     DEY
     BPL .kupla
+    STX.W OAMStack
+  .taynna:
+    PLX
     RTS
   .varoitus:
     LDY.W #$0000
@@ -899,8 +910,8 @@ V2_BO_VirtaRuutu:
     LDA.W #!BO_Aani_Virta
     JSL QueueSound_Lib2_Max6
     RTS
-  .x:
-    dw 0, 130, 60, 190
-  .y:
-    dw $0054, $0074, $0094, $00B4
+  .x:                                   ; neljä neljän kuplan vanaa
+    dw   0,   7,  14,  21, 130, 137, 144, 151,  60,  67,  74,  81, 190, 197, 204, 211
+  .y:                                   ; ylätavussa, kuten OAMissa
+    dw $5400, $5600, $5400, $5200, $7400, $7200, $7400, $7600, $9400, $9600, $9400, $9200, $B400, $B200, $B400, $B600
 warnpc !ROM_V2_BO_Oma_Loppu+1
