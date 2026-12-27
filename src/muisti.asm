@@ -129,8 +129,7 @@ TG_PalkkiTulos   = $7FF036  ; 0 = EARLY, 1 = GOOD, 2 = LATE
 TG_Kierto        = $7FF038  ; rivi, joka lähetetään seuraavaksi varmuuden vuoksi
 TG_OhjeNakyy     = $7FF03A
 TG_Vari          = $7FF03C  ; tekstin paletti ja prioriteetti
-TG_RivinAlku     = $7FF03E
-TG_NapitLaatat   = $7FF040
+TG_PalkkiAika    = $7FF03E  ; ruutuja, jotka palkki tai palaute vielä näkyy
 TG_Tekniikka     = $7FF042  ; tekniikan taulukon osoite, 3 tavua
 TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
 !TG_TekniikanMuisti = $7FF050 ; 64 tavua nykyisen tekniikan omia muuttujia. Nollautuu, kun huone latautuu
@@ -138,7 +137,6 @@ TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
 TG_Ennatykset    = $7FF090  ; 60 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
-TG_Puskuri       = $7FF780  ; yksi rivi tekstiä ennen keskitystä, 32 sanaa
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030

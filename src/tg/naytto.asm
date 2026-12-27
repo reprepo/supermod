@@ -6,26 +6,24 @@
 !TG_Riveja     = 22             ; BG3-rivit 5-26
 !TG_EkaRivi    = 5
 !TG_Tyhja      = $2C0E          ; läpinäkyvä
-!TG_Valkoinen  = $2C00          ; paletti 3
+!TG_Tausta     = $2C0F          ; musta
+!TG_Valkoinen  = $3800          ; paletti 6, väri asetetaan itse
 !TG_Oranssi    = $3C00          ; paletti 7
-!TG_Vihrea     = $3800          ; paletti 6, väri asetetaan itse
-!TG_VihreaVari = $33EC
-; Omat laatat pelin tyhjien BG3-laattojen paikalla
-!TGL_Vasen     = $60
+!TG_Harmaa     = $3400          ; paletti 5
+!TGL_Palkki    = $2466          ; kaksi ruutua ajoituspalkissa (laatat.asm)
+!TGL_Ikkuna    = $3066
+!TGL_Merkki    = $2C67          ; vasen puolisko, seuraava laatta on oikea
+!TGL_Huuto     = $69
+!TGL_Ylos      = $60
 !TGL_Oikea     = $61
-!TGL_Ylos      = $62
-!TGL_Alas      = $63
-!TGL_Palkki    = $64            ; ikkunan ulkopuoli
-!TGL_Ikkuna    = $65
-!TGL_Merkki    = $66
-; Rivit (TG_Rivit)
+; Rivit (TG_Rivit) ja paneelit: ruudun rivi - !TG_EkaRivi
 !TGR_Kello     = 0
-!TGR_Ohje      = 2
-!TGR_Tulos     = 2
-!TGR_Palkki    = 18
-!TGR_Palaute   = 19
-!TG_PalkinSarake = 4
-!TG_PalkinLeveys = 25
+!TGR_Paneeli   = 1
+!TGR_PaneelinRiveja = 9
+!TGR_Palkki    = 20
+!TG_PalkinSarake = 8
+!TG_PalkinLaattoja = 16
+!TG_PalkinKesto = 120           ; ruutuja, jotka palkki tai palaute näkyy
 ; Merkit tekstien sisällä: näppäin pelaajan omien asetusten mukaan, suunnat ja rivinvaihto
 !N_Ammu    = $01
 !N_Hyppy   = $02
@@ -40,14 +38,11 @@
 !N_Ylos    = $0B
 !N_Alas    = $0C
 
-org Tiles_Standard_BG3+(!TGL_Vasen*$10)         ; väri 1 reuna, 2 täyttö, 3 musta tausta
-    db $FF,$EF,$FF,$DF,$FF,$81,$FF,$01,$FF,$81,$FF,$DF,$FF,$EF,$FF,$FF
-    db $FF,$F7,$FF,$FB,$FF,$81,$FF,$80,$FF,$81,$FF,$FB,$FF,$F7,$FF,$FF
-    db $FF,$F7,$FF,$E3,$FF,$C1,$FF,$F7,$FF,$F7,$FF,$F7,$FF,$F7,$FF,$FF
-    db $FF,$F7,$FF,$F7,$FF,$F7,$FF,$F7,$FF,$C1,$FF,$E3,$FF,$F7,$FF,$FF
-    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$E7,$FF,$E7,$FF,$FF,$FF,$FF,$FF,$FF
-    db $FF,$FF,$FF,$FF,$FF,$81,$FF,$81,$FF,$81,$FF,$81,$FF,$FF,$FF,$FF
-    db $C3,$FF,$C3,$FF,$C3,$FF,$C3,$FF,$C3,$FF,$C3,$FF,$C3,$FF,$C3,$FF
+macro TG_Kohta(nimi, rivi, sarake)              ; ruudun rivi ja sarake -> siirto TG_Riveissä
+!<nimi> = ((<rivi>-!TG_EkaRivi)*$40)+(<sarake>*2)
+endmacro
+
+incsrc "laatat.asm"
 
 org TG_MallinLoppu
 
@@ -72,18 +67,41 @@ TG_AlustaNaytto:
     PLB
     RTL
 
-; Tason ohje. DB = $B8.
+; Tason ohje, kunnes lähtöviiva ylittyy. Mallisuorituksen aikana vain sana DEMO. DB = $B8.
 TG_NaytaOhje:
-    LDA.W #$0001
-    STA.L TG_OhjeNakyy
     LDA.L TG_Malli
     BEQ .ohje
+    LDX.W #(!TGR_Palkki*$40)+(13*2)
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.W #TG_Tekstit_malli
-    LDX.W #!TGR_Ohje
     JMP TG_OmaTeksti
   .ohje:
+    LDA.W #$0001
+    STA.L TG_OhjeNakyy
+    LDA.W #(2*2)
+    LDX.W #28*2
+    JSR TG_PiirraPaneeli
+    LDA.W #!TG_Oranssi
+    STA.L TG_Vari
+    LDA.L TG_Huone                              ; tekniikan nimi ja taso
+    LDY.W #$0000
+-   CMP.W #!TG_Tasoja
+    BCC +
+    SBC.W #!TG_Tasoja
+    INY
+    INY
+    BRA -
++   PHA
+    LDA.W TG_Nimet,Y
+    LDX.W #((7-!TG_EkaRivi)*$40)+(3*2)
+    JSR TG_OmaTeksti
+    PLA
+    ASL
+    TAY
+    LDA.W TG_Tasonimet,Y
+    LDX.W #((7-!TG_EkaRivi)*$40)+(18*2)
+    JSR TG_OmaTeksti
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
     JSR TG_TasonNumero
@@ -93,67 +111,134 @@ TG_NaytaOhje:
     TAY
     JSR TG_TekniikkaDP
     LDA.B [DP_Temp12],Y
-    BEQ .paluu
+    BEQ +
     STA.B DP_Temp12
-    LDA.W #!TGR_Ohje
+    LDX.W #((9-!TG_EkaRivi)*$40)+(3*2)
     JSR TG_PiirraTeksti
++   JSR TG_HuoneenEnnatys
+    BEQ .paluu
+    LDX.W #((13-!TG_EkaRivi)*$40)+(3*2)
+    LDA.W #TG_Tekstit_paras
+    JSR TG_OmaTeksti
+    JSR TG_TasonNumero
+    CMP.W #$0000
+    BEQ .putki
+    JSR TG_HuoneenEnnatys
+    LDX.W #((13-!TG_EkaRivi)*$40)+(8*2)
+    JMP TG_PiirraAika
+  .putki:
+    JSR TG_HuoneenEnnatys
+    LDX.W #((13-!TG_EkaRivi)*$40)+(8*2)
+    JMP TG_PiirraLuku
   .paluu:
+    RTS
+
+; Musta paneeli riveille 6-14. A = ensimmäinen sarake * 2, X = leveys * 2.
+TG_PiirraPaneeli:
+    STA.B DP_Temp12
+    STX.B DP_Temp14
+    JSR TG_TyhjennaPaneeli
+    LDA.W #!TGR_PaneelinRiveja
+    STA.B DP_Temp16
+    LDX.B DP_Temp12
+  .rivi:
+    TXA
+    CLC
+    ADC.W #!TGR_Paneeli*$40
+    TAX
+    LDY.B DP_Temp14
+-   LDA.W #!TG_Tausta
+    STA.L TG_Rivit,X
+    INX
+    INX
+    DEY
+    DEY
+    BNE -
+    LDA.B DP_Temp12
+    CLC
+    ADC.W #$0040
+    STA.B DP_Temp12
+    TAX
+    DEC.B DP_Temp16
+    BNE .rivi
+    RTS
+
+TG_TyhjennaPaneeli:
+    LDX.W #!TGR_Paneeli
+-   JSR TG_TyhjennaRivi
+    INX
+    CPX.W #!TGR_Paneeli+!TGR_PaneelinRiveja
+    BNE -
     RTS
 
 TG_YritysAlkoi:
     PHB
     PHK
     PLB
-    LDA.L TG_OhjeNakyy
-    BEQ .palkki
-    LDA.L TG_Malli
-    BNE .palkki
     LDA.W #$0000
     STA.L TG_OhjeNakyy
-  .palkki:
-    LDX.W #!TGR_Ohje
-    LDY.W #6
-    LDA.L TG_OhjeNakyy
+    JSR TG_TyhjennaPaneeli
+    LDA.L TG_Malli
     BNE +
--   JSR TG_TyhjennaRivi
-    INX
-    DEY
-    BNE -
-+   LDX.W #!TGR_Palkki
+    LDX.W #!TGR_Palkki
     JSR TG_TyhjennaRivi
-    INX
-    JSR TG_TyhjennaRivi
-    PLB
++   PLB
     RTL
 
 TG_MaaliNaytto:
     PHB
     PHK
     PLB
+    JSR TG_PiirraKelloRivi
     LDA.L TG_Malli
-    BNE .paluu
-    LDA.W #!TG_Vihrea
+    BEQ +
+    JMP .paluu
++   LDA.W #$0038
+    JSL QueueSound_Lib1_Max6
+    LDA.W #(8*2)
+    LDX.W #15*2
+    JSR TG_PiirraPaneeli
+    LDX.W #14-!TG_EkaRivi                 ; tulos on riveillä 7-13
+    JSR TG_TyhjennaRivi
+    LDX.W #6-!TG_EkaRivi
+    JSR TG_TyhjennaRivi
+    LDA.W #!TG_Oranssi
     STA.L TG_Vari
-    LDA.W #TG_Tekstit_ennatys
-    LDX.W #!TGR_Tulos
-    JSR TG_TyhjennaRivi
-    INX
-    JSR TG_TyhjennaRivi
-    DEX
-    PHA
+    LDA.W #TG_Tekstit_maali
+    LDX.W #((8-!TG_EkaRivi)*$40)+(13*2)
+    JSR TG_OmaTeksti
     LDA.L TG_Maalissa
     CMP.W #$0002
-    BEQ .piirra
-    PLA
-    LDA.W #TG_Tekstit_maali
-    PHA
-  .piirra:
-    PLA
+    BNE +
+    LDA.W #TG_Tekstit_ennatys
+    LDX.W #((12-!TG_EkaRivi)*$40)+(11*2)
     JSR TG_OmaTeksti
-    LDA.W #$0001                                ; pelin oma esineen poimintaääni olisi pitkä: valikon hyväksyntä riittää
-    LDA.W #$0038
-    JSL QueueSound_Lib1_Max6
-    JSR TG_PiirraKelloRivi
++   LDA.W #!TG_Valkoinen
+    STA.L TG_Vari
+    LDA.W #TG_Tekstit_aika
+    LDX.W #((10-!TG_EkaRivi)*$40)+(9*2)
+    JSR TG_OmaTeksti
+    LDA.L TG_Aika
+    LDX.W #((10-!TG_EkaRivi)*$40)+(15*2)
+    JSR TG_PiirraAika
+    LDA.L TG_Maalissa
+    CMP.W #$0002
+    BEQ .paluu
+    LDA.L TG_EiEnnatysta
+    BEQ .paras
+    LDA.W #!TG_Harmaa
+    STA.L TG_Vari
+    LDA.W #TG_Tekstit_eiEnnatysta
+    LDX.W #((12-!TG_EkaRivi)*$40)+(11*2)
+    JSR TG_OmaTeksti
+    BRA .paluu
+  .paras:
+    LDA.W #TG_Tekstit_paras
+    LDX.W #((12-!TG_EkaRivi)*$40)+(9*2)
+    JSR TG_OmaTeksti
+    JSR TG_HuoneenEnnatys
+    LDX.W #((12-!TG_EkaRivi)*$40)+(15*2)
+    JSR TG_PiirraAika
   .paluu:
     PLB
     RTL
@@ -170,6 +255,15 @@ TG_Naytto:
     BEQ +
   .kello:
     JSR TG_PiirraKelloRivi
++   LDA.L TG_PalkkiAika
+    BEQ +
+    DEC
+    STA.L TG_PalkkiAika
+    BNE +
+    LDA.L TG_Malli
+    BNE +
+    LDX.W #!TGR_Palkki
+    JSR TG_TyhjennaRivi
 +   SEP #$20                                    ; BG3 näyttää HUDin kartan alaosaa, kuten boss rushin tuloksissa
     LDA.B #$5A
     STA.B DP_GameplayBG1TilemapAddrSize
@@ -181,7 +275,7 @@ TG_Naytto:
     LDA.W #$0000
     STA.L BG3XPosition
     STA.L BG3YPosition
-    LDA.W #!TG_VihreaVari
+    LDA.W #$7FFF
     STA.L Palettes_BG3P6FXPrimary
     JSR TG_LahetaRivit
     PLB
@@ -264,28 +358,32 @@ TG_RivinKohta:
 
 ; --- Tekstit ----------------------------------------------------------------
 
-; A = teksti pankissa $B8, X = rivi.
+; A = teksti pankissa $B8, X = siirto TG_Riveissä.
 TG_OmaTeksti:
     STA.B DP_Temp12
     PHK
     PHK
     PLA
     STA.B DP_Temp14
-    TXA
 
-; Piirtää tekstin rivi kerrallaan keskitettynä, väri TG_Vari. DP_Temp12-14 = teksti, A = rivi. Teksti päättyy nollaan.
+; Piirtää tekstin, väri TG_Vari. DP_Temp12-14 = teksti, X = siirto TG_Riveissä. Rivinvaihto jatkaa samasta sarakkeesta seuraavalta
+; riviltä, ja nolla lopettaa.
 TG_PiirraTeksti:
-    STA.L TG_RivinAlku
     LDY.W #$0000
   .rivi:
-    LDX.W #$0000                                ; laattoja puskurissa * 2
+    STX.B DP_Temp16
+    TXA
+    LSR #6
+    PHX
+    JSR TG_RivinKohta
+    PLX
   .merkki:
     LDA.B [DP_Temp12],Y
     AND.W #$00FF
-    BEQ .rivinLoppu
+    BEQ .paluu
     INY
     CMP.W #!N_Rivi
-    BEQ .rivinLoppu
+    BEQ .rivinvaihto
     CMP.W #!N_Vasen
     BCC .nappi
     CMP.W #$0020
@@ -296,22 +394,31 @@ TG_PiirraTeksti:
     PLX
     AND.W #$00FF
     ORA.L TG_Vari
-    BRA .lisaa
+  .kirjoita:
+    STA.L TG_Rivit,X
+    INX
+    INX
+    BRA .merkki
+  .rivinvaihto:
+    LDA.B DP_Temp16
+    CLC
+    ADC.W #$0040
+    TAX
+    BRA .rivi
   .suunta:
     PHX
+    ASL
     TAX
-    LDA.L .suunnat-!N_Vasen,X
+    LDA.L TG_SuuntaLaatat-(!N_Vasen*2),X
     PLX
-    AND.W #$00FF
-    ORA.W #!TG_Oranssi
-    BRA .lisaa
+    BRA .kirjoita
   .nappi:
     PHX
     ASL
     TAX
     LDA.W ShotBinding-2,X
-    LDX.W #.napitLoppu-.napit-4
--   CMP.L .napit,X
+    LDX.W #TG_NappiLaatatLoppu-TG_NappiLaatat-4
+-   CMP.L TG_NappiLaatat,X
     BEQ +
     DEX
     DEX
@@ -319,69 +426,22 @@ TG_PiirraTeksti:
     DEX
     BPL -
     LDX.W #$0000
-+   LDA.L .napit+2,X
++   LDA.L TG_NappiLaatat+2,X
     PLX
-  .lisaa:
-    STA.L TG_Puskuri,X
-    INX
-    INX
-    CPX.W #$0040
-    BCC .merkki
-    BRA .merkki_
-  .merkki_:
-    LDX.W #$003E
-    BRA .merkki
-  .rivinLoppu:
-    STA.B DP_Temp1A                             ; 0 = koko teksti loppui
-    STX.B DP_Temp16
-    TXA                                         ; sarake = (32 - pituus) / 2
-    LSR
-    EOR.W #$FFFF
-    SEC
-    ADC.W #$0020
-    AND.W #$FFFE
-    STA.B DP_Temp18
-    PHY
-    LDA.L TG_RivinAlku
-    TAX
-    JSR TG_TyhjennaRivi
-    INC
-    STA.L TG_RivinAlku
-    DEC
-    JSR TG_RivinKohta
-    TXA
-    CLC
-    ADC.B DP_Temp18
-    TAY
-    LDX.W #$0000
-  .kopioi:
-    CPX.B DP_Temp16
-    BCS .kopioitu
-    LDA.L TG_Puskuri,X
-    PHX
-    TYX
-    STA.L TG_Rivit,X
-    PLX
-    INX
-    INX
-    INY
-    INY
-    BRA .kopioi
-  .kopioitu:
-    PLY
-    LDA.B DP_Temp1A
-    BNE .rivi
+    BRA .kirjoita
+  .paluu:
     RTS
-  .suunnat:
-    db !TGL_Vasen, !TGL_Oikea, 0, !TGL_Ylos, !TGL_Alas
-  .napit:                                       ; ohjaimen bitti ja kirjain
-    dw $0080,!TG_Oranssi|$E0, $8000,!TG_Oranssi|$E1, $0040,!TG_Oranssi|$F7, $4000,!TG_Oranssi|$F8
-    dw $0020,!TG_Oranssi|$EB, $0010,!TG_Oranssi|$F1, $2000,!TG_Oranssi|$F2
-  .napitLoppu:
+
+TG_SuuntaLaatat:                                ; !N_Vasen - !N_Alas, painettu nappi
+    dw !TG_Oranssi|$4000|!TGL_Oikea, !TG_Oranssi|!TGL_Oikea, 0, !TG_Oranssi|!TGL_Ylos, !TG_Oranssi|$8000|!TGL_Ylos
+TG_NappiLaatat:                                 ; ohjaimen bitti ja painettu nappi
+    dw $0080,!TG_Oranssi|$58, $8000,!TG_Oranssi|$59, $0040,!TG_Oranssi|$5A, $4000,!TG_Oranssi|$5B
+    dw $0020,!TG_Oranssi|$5C, $0010,!TG_Oranssi|$5D, $2000,!TG_Oranssi|$64
+TG_NappiLaatatLoppu:
 
 ; ASCII $20-$5F BG3-laattoina. Tuntematon merkki on tyhjä.
 TG_Merkit:
-    db $0F,$FF,$0F,$0F,$0F,$0F,$0F,$FC, $0F,$0F,$0F,$0F,$FA,$CF,$FB,$72        ;  !"#$%&'()*+,-./
+    db $0F,!TGL_Huuto,$0F,$0F,$0F,$0F,$0F,$FC, $0F,$0F,$0F,$0F,$FA,$CF,$FB,$72        ;  !"#$%&'()*+,-./
     db $09,$00,$01,$02,$03,$04,$05,$06, $07,$08,$70,$0F,$0F,$0F,$0F,$FE        ; 0-9 :;<=>?
     db $0F,$E0,$E1,$E2,$E3,$E4,$E5,$E6, $E7,$E8,$E9,$EA,$EB,$EC,$ED,$EE        ; @A-O
     db $EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6, $F7,$F8,$F9,$0F,$0F,$0F,$0F,$0F        ; P-Z
@@ -389,72 +449,57 @@ TG_Merkit:
 TG_Tekstit:
   .malli:    db "DEMO",0
   .maali:    db "CLEAR",0
-  .ennatys:  db "NEW RECORD",0
+  .ennatys:  db "NEW BEST!",0
+  .eiEnnatysta: db "NO RECORD",0
   .aika:     db "TIME",0
-  .putki:    db "STREAK",0
+  .putki:    db "IN A ROW",0
   .paras:    db "BEST",0
   .early:    db "EARLY",0
   .good:     db "GOOD",0
   .late:     db "LATE",0
 
-; Teksti A pankista $B8 kohtaan X (siirto TG_Riveissä) ilman keskitystä. Palauttaa X = seuraava kohta.
-TG_Suoraan:
-    TAY
-  .merkki:
-    LDA.W $0000,Y
-    AND.W #$00FF
-    BEQ .paluu
-    PHX
-    TAX
-    LDA.L TG_Merkit-$20,X
-    AND.W #$00FF
-    ORA.L TG_Vari
-    PLX
-    STA.L TG_Rivit,X
-    INX
-    INX
-    INY
-    BRA .merkki
-  .paluu:
-    RTS
-
 ; --- Kello ja ennätys ---------------------------------------------------------
 
 TG_PiirraKelloRivi:
+    LDX.W #!TGR_Kello
+    JSR TG_TyhjennaRivi
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
-    LDA.W #!TGR_Kello
-    JSR TG_RivinKohta
     JSR TG_TasonNumero
     CMP.W #$0000
     BEQ .putki
-    LDA.W #TG_Tekstit_aika
-    LDX.W #(!TGR_Kello*$40)+(2*2)
-    JSR TG_Suoraan
-    LDX.W #(!TGR_Kello*$40)+(7*2)
+    LDX.W #22*2
+    LDY.W #9
+    JSR .tausta
+    LDX.W #23*2
     LDA.L TG_Aika
-    JSR TG_PiirraAika
-    LDA.W #TG_Tekstit_paras
-    LDX.W #(!TGR_Kello*$40)+(18*2)
-    JSR TG_Suoraan
-    JSR TG_HuoneenEnnatys
-    BEQ .paluu
-    LDX.W #(!TGR_Kello*$40)+(23*2)
     JMP TG_PiirraAika
   .putki:
+    LDX.W #2*2
+    LDY.W #14
+    JSR .tausta
+    LDX.W #20*2
+    LDY.W #10
+    JSR .tausta
     LDA.W #TG_Tekstit_putki
-    LDX.W #(!TGR_Kello*$40)+(2*2)
-    JSR TG_Suoraan
-    LDX.W #(!TGR_Kello*$40)+(9*2)
+    LDX.W #3*2
+    JSR TG_OmaTeksti
+    LDX.W #12*2
     LDA.L TG_Putki
     JSR TG_PiirraLuku
     LDA.W #TG_Tekstit_paras
-    LDX.W #(!TGR_Kello*$40)+(20*2)
-    JSR TG_Suoraan
+    LDX.W #21*2
+    JSR TG_OmaTeksti
     JSR TG_HuoneenEnnatys
-    LDX.W #(!TGR_Kello*$40)+(25*2)
+    LDX.W #26*2
     JMP TG_PiirraLuku
-  .paluu:
+  .tausta:
+    LDA.W #!TG_Tausta
+-   STA.L TG_Rivit,X
+    INX
+    INX
+    DEY
+    BNE -
     RTS
 
 ; Palauttaa A = nykyisen huoneen ennätys.
@@ -487,11 +532,11 @@ TG_PiirraAika:
     PHA
     TYA
     JSR .laatta
-    LDA.W #!TG_Valkoinen|!Laatta_Kaksoispiste
+    LDA.W #$2C00|!Laatta_Kaksoispiste
     JSR .laatta
     PLA
     JSR .pari
-    LDA.W #!TG_Valkoinen|!Laatta_Piste
+    LDA.W #$2C00|!Laatta_Piste
     JSR .laatta
     PLX
     LDA.W BR_Sadasosat,X
@@ -526,9 +571,9 @@ TG_PiirraLuku:
     BNE .sadat
     CMP.W BR_Numerot_laatat
     BNE +
-    LDA.W #!TG_Tyhja
+    LDA.W #!TG_Tausta
 +   PHA
-    LDA.W #!TG_Tyhja
+    LDA.W #!TG_Tausta
     BRA .kirjoita
   .sadat:
     PHA
@@ -592,7 +637,7 @@ TG_Virhe:
     STA.L TG_Putki
     RTL
 
-; Palauteteksti palkin alle. A = teksti kutsujan pankissa (DB).
+; Palauteteksti palkin paikalle, enintään 28 merkkiä. A = teksti kutsujan pankissa (DB).
 TG_Palaute:
     STA.B DP_Temp12
     PHB
@@ -602,10 +647,14 @@ TG_Palaute:
     PHB
     PHK
     PLB
+    LDX.W #!TGR_Palkki
+    JSR TG_TyhjennaRivi
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
-    LDA.W #!TGR_Palaute
+    LDX.W #(!TGR_Palkki*$40)+(2*2)
     JSR TG_PiirraTeksti
+    LDA.W #!TG_PalkinKesto
+    STA.L TG_PalkkiAika
     PLB
     RTL
 
@@ -630,82 +679,78 @@ TG_PutkiKasvaa:
 TG_AsetaPalkki:
     STA.L TG_PalkkiArvo
     TXA
-    CMP.W #!TG_PalkinLeveys-4
+    CMP.W #(!TG_PalkinLaattoja*2)-4
     BCC +
-    LDA.W #!TG_PalkinLeveys-4
+    LDA.W #(!TG_PalkinLaattoja*2)-4
 +   STA.L TG_PalkkiLeveys
     RTS
 
+; Sana ja palkki. Laatta on kaksi ruutua, joten ikkunan reunat pyöristyvät parillisiin.
 TG_PiirraPalkki:
-    LDA.W #!TG_PalkinLeveys                     ; ikkunan alku palkissa
+    LDX.W #!TGR_Palkki
+    JSR TG_TyhjennaRivi
+    LDX.W #(!TGR_Palkki*$40)+(1*2)
+    LDY.W #24
+    JSR TG_PiirraKelloRivi_tausta
+    LDA.W #!TG_Oranssi
+    STA.L TG_Vari
+    LDA.L TG_PalkkiTulos
+    ASL
+    TAX
+    LDA.W .sanat,X
+    LDX.W #(!TGR_Palkki*$40)+(2*2)
+    JSR TG_OmaTeksti
+
+    LDA.L TG_PalkkiLeveys                       ; ikkunan alku ja loppu laattoina
+    INC
+    LSR
+    STA.B DP_Temp14
+    LDA.W #!TG_PalkinLaattoja
     SEC
-    SBC.L TG_PalkkiLeveys
+    SBC.B DP_Temp14
     LSR
     STA.B DP_Temp12
     CLC
-    ADC.L TG_PalkkiLeveys
-    STA.B DP_Temp14                             ; ja loppu
-    LDA.B DP_Temp12
-    CLC
-    ADC.L TG_PalkkiArvo
-    BPL +
-    LDA.W #$0000
-+   CMP.W #!TG_PalkinLeveys
-    BCC +
-    LDA.W #!TG_PalkinLeveys-1
-+   STA.B DP_Temp16                             ; merkin paikka
-    LDX.W #!TGR_Palkki
-    JSR TG_TyhjennaRivi
+    ADC.B DP_Temp14
+    STA.B DP_Temp14
     LDX.W #(!TGR_Palkki*$40)+(!TG_PalkinSarake*2)
     LDY.W #$0000
   .laatta:
-    LDA.W #!TG_Valkoinen|!TGL_Palkki
+    LDA.W #!TGL_Palkki
     CPY.B DP_Temp12
     BCC +
     CPY.B DP_Temp14
     BCS +
-    LDA.W #!TG_Vihrea|!TGL_Ikkuna
-+   CPY.B DP_Temp16
-    BNE +
-    AND.W #$FF00
-    ORA.W #!TGL_Merkki
+    LDA.W #!TGL_Ikkuna
 +   STA.L TG_Rivit,X
     INX
     INX
     INY
-    CPY.W #!TG_PalkinLeveys
+    CPY.W #!TG_PalkinLaattoja
     BNE .laatta
 
-    LDX.W #!TGR_Palaute
-    JSR TG_TyhjennaRivi
-    LDA.L TG_PalkkiTulos
+    LDA.B DP_Temp12                             ; merkki ruutuina palkin alusta, jää reunaan
+    ASL
+    CLC
+    ADC.L TG_PalkkiArvo
+    BPL +
+    LDA.W #$0000
++   CMP.W #!TG_PalkinLaattoja*2
+    BCC +
+    LDA.W #(!TG_PalkinLaattoja*2)-1
++   LSR
+    PHP
     ASL
     TAX
-    LDA.W .varit,X
-    STA.L TG_Vari
-    LDA.W .sanat,X
-    LDX.W #(!TGR_Palaute*$40)+(12*2)
-    JSR TG_Suoraan
-    LDA.L TG_PalkkiTulos
-    CMP.W #$0001
-    BEQ .paluu
-    LDA.L TG_PalkkiArvo                         ; montako ruutua ohi
-    BMI .aikaisin
-    SEC
-    SBC.L TG_PalkkiLeveys
-    INC
-    BRA +
-  .aikaisin:
-    EOR.W #$FFFF
-    INC
-+   LDX.W #(!TGR_Palaute*$40)+(17*2)
-    JSR TG_PiirraLuku
-  .paluu:
+    LDA.W #!TGL_Merkki
+    PLP
+    ADC.W #$0000                                ; pariton ruutu on laatan oikea puolisko
+    STA.L TG_Rivit+(!TGR_Palkki*$40)+(!TG_PalkinSarake*2),X
+    LDA.W #!TG_PalkinKesto
+    STA.L TG_PalkkiAika
     RTS
   .sanat:
     dw TG_Tekstit_early, TG_Tekstit_good, TG_Tekstit_late
-  .varit:
-    dw !TG_Oranssi, !TG_Vihrea, !TG_Oranssi
 
 ; === HUD ====================================================================
 
@@ -737,32 +782,28 @@ TG_HUD:
     JSR TG_TyhjennaHUD
     LDA.L TG_NaytaNapit
     BEQ .paluu
-    LDY.W #.loppu-.napit-6
+    LDY.W #.loppu-.napit-8
   .nappi:
     LDX.W .napit,Y
     LDA.L TG_Napit
     AND.W .napit+2,Y
     BEQ +
     LDA.W .napit+4,Y
-    ORA.W #!TG_Oranssi
     BRA ++
-+   LDA.W .napit+4,Y
-    ORA.W #!Pal_Himmea|$2000
++   LDA.W .napit+6,Y
 ++  STA.L HUDTilemap,X
-    DEY
-    DEY
-    DEY
-    DEY
-    DEY
-    DEY
+    TYA
+    SEC
+    SBC.W #8
+    TAY
     BPL .nappi
   .paluu:
     PLB
     RTL
-  .napit:                                       ; paikka, ohjaimen bitti, laatta
-    dw !TG_HUD1+0,$0020,$EB, !TG_HUD1+4,$0800,!TGL_Ylos, !TG_HUD1+8,$0040,$F7, !TG_HUD1+10,$0010,$F1
-    dw !TG_HUD2+2,$0200,!TGL_Vasen, !TG_HUD2+6,$0100,!TGL_Oikea, !TG_HUD2+8,$4000,$F8, !TG_HUD2+10,$0080,$E0
-    dw !TG_HUD3+0,$2000,$F2, !TG_HUD3+4,$0400,!TGL_Alas, !TG_HUD3+8,$8000,$E1
+  .napit:                                       ; paikka, ohjaimen bitti, painettu ja ei painettu
+    dw !TG_HUD1+0,$0020,$3C5C,$3474, !TG_HUD1+2,$0800,$3C60,$3462, !TG_HUD1+8,$0040,$3C5A,$346C, !TG_HUD1+10,$0010,$3C5D,$3475
+    dw !TG_HUD2+0,$0200,$7C61,$7463, !TG_HUD2+4,$0100,$3C61,$3463, !TG_HUD2+6,$4000,$3C5B,$3473, !TG_HUD2+10,$0080,$3C58,$346A
+    dw !TG_HUD3+2,$0400,$BC60,$B462, !TG_HUD3+4,$2000,$3C64,$3465, !TG_HUD3+8,$8000,$3C59,$346B
   .loppu:
 
 ; Tauolla: Select palaa listaan, ja X käynnistää mallisuorituksen.

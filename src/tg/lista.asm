@@ -408,8 +408,9 @@ TG_Lista:
     PLB
     LDA.B DP_Controller1New
     BIT.W #$8000
-    BNE .poistu
-    BIT.W #$1080
+    BEQ +
+    JMP .poistu
++   BIT.W #$1080
     BNE .valitse
     BIT.W #$0800
     BNE .ylos

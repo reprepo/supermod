@@ -244,7 +244,7 @@ TG_AlustaHuone:
     STA.L TG_Maalissa
     STA.L TG_Putki
     STA.L TG_Ruudut
-    STA.L TG_PalkkiLeveys
+    STA.L TG_PalkkiAika
     STA.L TG_EiEnnatysta
     STA.L TG_MalliPyynto
     STA.L TG_OhjeNakyy
@@ -331,7 +331,7 @@ TG_KutsuTekniikkaa:
     REP #$20
     PHK
     PEA.W .palaa-1
-    JML [DP_Temp12]
+    JML.W [DP_Temp12]
   .palaa:
     PLB
   .paluu:
@@ -350,7 +350,6 @@ TG_Lahtoviiva:
     LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
-    STA.L TG_PalkkiLeveys
     INC
     STA.L TG_Kesken
     LDA.L TG_OmatVarusteet

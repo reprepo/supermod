@@ -16,8 +16,8 @@ WJ_Hypyssa    = !TG_TekniikanMuisti+4    ; 1 = edellisellä ruudulla oli jo sein
 TG_walljump:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, WJ_Ruutu, 0)
     dw .o1, .o2, 0, 0, 0
-  .o1: db "SPIN JUMP INTO A WALL",!N_Rivi,"PRESS AWAY FROM IT",!N_Rivi,"THEN PRESS ",!N_Hyppy,0
-  .o2: db "KICK OFF BOTH WALLS",!N_Rivi,"PRESS AWAY, THEN ",!N_Hyppy,0
+  .o1: db "SPIN JUMP INTO THE WALL",!N_Rivi,"HOLD AWAY FROM THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
+  .o2: db "KICK FROM WALL TO WALL",!N_Rivi,"HOLD AWAY FROM THE WALL",!N_Rivi,"AND PRESS ",!N_Hyppy,0
 
 WJ_Ruutu:
     LDA.W MovementType
