@@ -1,0 +1,82 @@
+# Mockball, normaali: vauhtia on vain 12 laattaa.
+merkisto _koulu.txt
+koko 2 2
+laatasto A
+ovi oikea 7 0
+alku 5 11
+lahto 7
+maali 29 7 30 10
+ovi vasen 11 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCBBBBBBBBCCCB
+B...................BBBBBBBB...B
+B...................BBBBBBBB...B
+B...................BBBBBBBB...B
+B...................BBBBBBBB...B
+B...................BBBBBBBB...B
+B...................BBBBBBBB...B
+B...................=CCCCCC=...B
+B..............................B
+B....FFLFFFFFFFFFFFFmmmmmmmmFLLB
+B...FBBBBBBBBBBBBBBB........BBBB
+B...CCCCCCCCCCCCCCCC........BBBB
+B...........................BBBB
+BFF.........................BBBB
+BBB.........................BBBB
+BBB.........................BBBB
+BBBFF.......................BBBB
+BBBBB.......................BBBB
+BBBBB.......................BBBB
+BBBBBFFFFFFFFFFFFFFFFFFFFFFFBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,bb
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,b,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,b,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+,,,pq,bb,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 7 7 viiva
+tausta 29 7 viiva
+0 2 taso3

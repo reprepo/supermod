@@ -1,0 +1,51 @@
+# X-Ray climb, helppo: seitsemän askelta jadelaattaan asti. Silloin seinä aukeaa, ja läpi pääsee kävelemällä.
+merkisto _koulu.txt
+koko 1 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 9 5 10 8
+plm TG_PLM_XrayOvi 9 8 0
+plm TG_PLM_Este 10 8 0
+ovi vasen 8 1
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B........uU....B
+B........uU....B
+B........uU....B
+B........uU....B
+B........jj....B
+B........xU....B
+B........xU....B
+B........xU....B
+B........xU....B
+BFFFLFFFFFFFlLlB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso2

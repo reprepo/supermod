@@ -76,6 +76,20 @@ def tee_alkuperaiset_nimet():
     kesken.replace(ALKUP_ASM)
 
 
+def tarkista_lohkot(teksti):
+    """src/muisti.asm jakaa vapaan ROM-tilan. Osat tarkistavat vain oman loppunsa, joten päällekkäisyys huomataan täällä."""
+    rajat = {}
+    for nimi, raja, osoite in re.findall(r"^!(ROM_\w+)_(Alku|Loppu)\s*=\s*\$([0-9A-Fa-f]{6})", teksti, re.M):
+        rajat.setdefault(nimi, {})[raja] = int(osoite, 16)
+    puuttuu = [nimi for nimi, r in rajat.items() if len(r) != 2 or r["Alku"] > r["Loppu"]]
+    if puuttuu:
+        raise RakennusVirhe(f"src/muisti.asm: ROM-lohkon alku tai loppu puuttuu tai ne ovat väärin päin: {', '.join(puuttuu)}")
+    lohkot = sorted((r["Alku"], r["Loppu"], nimi) for nimi, r in rajat.items())
+    for (_, loppu, eka), (alku, _, toka) in zip(lohkot, lohkot[1:]):
+        if alku <= loppu:
+            raise RakennusVirhe(f"src/muisti.asm: ROM-lohkot {eka} ja {toka} menevät päällekkäin kohdassa ${alku:06X}")
+
+
 def rakenna():
     for vanha in (ROM, BPS, SYM):       # ennen tarkistuksia: epäonnistunut rakennus ei saa jättää vanhaa tulosta
         vanha.unlink(missing_ok=True)
@@ -84,10 +98,12 @@ def rakenna():
             raise RakennusVirhe(f"Tiedosto puuttuu: {tarvittava}")
     if sha1(ALKUP_ROM) != ALKUP_SHA1:
         raise RakennusVirhe(f"Väärä alkuperäinen ROM: {ALKUP_ROM}")
+    tarkista_lohkot((REPO / "src/muisti.asm").read_text(encoding="utf-8"))
     GENEROITU.mkdir(parents=True, exist_ok=True)
     tee_alkuperaiset_nimet()
 
     aja(sys.executable, REPO / "tyokalut/huoneet.py", "--rom", ALKUP_ROM, "--ulos", GENEROITU)
+    aja(sys.executable, REPO / "tyokalut/tg.py", "--ulos", GENEROITU)
     aja(sys.executable, REPO / "tyokalut/luuranko.py", "--rom", ALKUP_ROM, "--sym", ALKUP_SYM, "--ulos", GENEROITU)
 
     # Keskeneräinen ROM ei saa jäädä valmiin nimelle, jos jokin vaihe epäonnistuu.

@@ -1,0 +1,52 @@
+# Gate glitch, vapaa: portit sulkeutuvat itse. Napista vasemmalta läpi ja oikealta takaisin. Sininen ja vihreä.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 12
+lahto 4
+plm PLMEntries_downwardsClosedGate 10 7 0x8000
+plm PLMEntries_downwardsGateShotblock 10 7 0
+plm PLMEntries_downwardsClosedGate 22 7 0x8000
+plm PLMEntries_downwardsGateShotblock 22 7 8
+ovi vasen 8 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.........V...........V........B
+B.........V...........V........B
+B.........V...........V........B
+B.........V...........V........B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso1
+28 9 chozo h

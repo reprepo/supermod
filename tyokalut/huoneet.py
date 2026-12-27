@@ -3,6 +3,9 @@
   huoneet.py --rom <ROM> --ulos <kansio>       kirjoittaa <nimi>.bin-tiedostot ja huoneet_kentat.asm:n
   huoneet.py --rom <ROM> --kuvat <kansio>      piirtää kartat PNG:ksi ilman emulaattoria (ei repoon!)
 
+Kansion omista kartoista tehdään huoneet_kentat.asm. Alikansion (huoneet/tg) kentät kääntää sen oma työkalu, ja täällä syntyy
+vain <alikansio>_tyyli.asm: merkistön omat värit ja laattakopiot.
+
 Kartan muoto on kuvattu tiedostossa huoneet/LUEMINUT.md.
 """
 
@@ -18,7 +21,8 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset")
+LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu")   # Training Groundsin asetukset, jotka tulkitsee tg.py
+OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,
     "jatkeV": 0x5, "jatkeP": 0xD, "pommitettava": 0xF, "murtuva": 0xB,
@@ -65,6 +69,41 @@ def lue_ruutu(sanat, missa):
     return lue_laatta(sanat[0], missa) | TYYPIT[tyyppi] << 12, bts
 
 
+def lue_varit(sanat, missa):
+    """['5', '1', 'C89848', ...] -> {värin numero 0-127: SNES-väri}. Sanat ovat paletti, ensimmäinen väri ja värit RRGGBB."""
+    if len(sanat) < 3:
+        raise Karttavirhe(f"{missa}: odotettiin 'paletti väri RRGGBB...'")
+    paletti, eka = (_kymmenluku(s, missa) for s in sanat[:2])
+    if not (0 <= paletti <= 7 and 0 <= eka and eka + len(sanat) - 2 <= 16):
+        raise Karttavirhe(f"{missa}: paletit ovat 0-7 ja värit 0-15")
+    varit = {}
+    for n, teksti in enumerate(sanat[2:]):
+        if len(teksti) != 6:
+            raise Karttavirhe(f"{missa}: väri '{teksti}' ei ole muotoa RRGGBB")
+        rgb = _luku(teksti, missa)
+        varit[paletti * 16 + eka + n] = sum((rgb >> 16 - 8 * k & 0xFF) >> 3 << 5 * k for k in range(3))
+    return varit
+
+
+def lue_kopio(sanat, missa):
+    """['3F0', '340', '2', 'takana'] -> (uusi laatta, (lähde, pois jäävät bitit, lisättävät bitit)). '-' jättää paletin ennalleen."""
+    if len(sanat) not in (3, 4) or (len(sanat) == 4 and sanat[3] not in ("takana", "edessa")):
+        raise Karttavirhe(f"{missa}: odotettiin 'laatta lähde paletti [takana|edessa]'")
+    uusi, lahde = (_luku(s, missa) for s in sanat[:2])
+    if max(uusi, lahde) > 0x3FF:
+        raise Karttavirhe(f"{missa}: laatta on yli 3FF")
+    pois = lisaa = 0
+    if sanat[2] != "-":
+        paletti = _kymmenluku(sanat[2], missa)
+        if not 0 <= paletti <= 7:
+            raise Karttavirhe(f"{missa}: paletit ovat 0-7")
+        pois, lisaa = 0x1C00, paletti << 10
+    if len(sanat) == 4:
+        pois |= 0x2000
+        lisaa |= 0x2000 if sanat[3] == "edessa" else 0
+    return uusi, (lahde, pois, lisaa)
+
+
 def lue_merkki(sanat, missa):
     """Kuten lue_ruutu, mutta laattoja voi olla monta: '13C|13Ch|13B|13Bh'. Ne vuorottelevat kartalla."""
     if not sanat:
@@ -91,9 +130,14 @@ class Kartta:
         self.laatasto = None
         self.merkit = {}
         self.leimat = {}
+        self.paletti = {}                    # omat värit: numero 0-127 -> SNES-väri
+        self.kopiot = {}                     # omat laatat: numero -> (lähde, pois jäävät bitit, lisättävät bitit)
+        self.tyyli = None                    # merkistö, jossa edelliset ovat
+        self.lisat = []                      # (missa, sanat): asetukset, joita tämä työkalu ei tulkitse
         self.etuala = []
         self.tausta = None
         self.ovia = 0                        # näin monta ovea huoneen ovilistassa pitää olla
+        self.ovien_paikat = []               # (puoli, ylin rivi, numero)
 
     @property
     def laattoja(self):
@@ -163,12 +207,23 @@ def lue_kartta(polku):
                     if not 0 <= numero < OVIA:
                         raise Karttavirhe(f"{missa}: oven numeron pitää olla 0-{OVIA - 1}")
                     ovet.append((missa, sanat[1], ylin, numero))
+                elif sanat[0] in LISAT:
+                    kartta.lisat.append((missa, sanat))
                 else:
                     raise Karttavirhe(f"{missa}: tuntematon asetus '{rivi.strip()}'")
             elif osio == "merkit":
                 if len(sanat[0]) != 1:
                     raise Karttavirhe(f"{missa}: merkin pitää olla yksi merkki")
                 kartta.merkit[sanat[0]] = lue_merkki(sanat[1:], missa)
+            elif osio in ("paletti", "kopiot"):
+                if not tiedosto.stem.startswith("_") or kartta.tyyli not in (None, tiedosto.stem[1:]):
+                    raise Karttavirhe(f"{missa}: osio [{osio}] saa olla vain yhdessä merkistössä")
+                kartta.tyyli = tiedosto.stem[1:]
+                if osio == "paletti":
+                    kartta.paletti.update(lue_varit(sanat, missa))
+                else:
+                    uusi, kopio = lue_kopio(sanat, missa)
+                    kartta.kopiot[uusi] = kopio
             elif osio == "leimat":
                 # "nimi:" aloittaa leiman, seuraavat rivit ovat sen rivejä: laatta[/tyyppi[/BTS]], '.' ohittaa.
                 if len(sanat) == 1 and sanat[0].endswith(":"):
@@ -216,6 +271,8 @@ def lue_kartta(polku):
     if "tausta" in rivit:
         kartta.tausta = ruudukko("tausta")
 
+    # Koulussa tyhjä tausta (merkki ,) seinään leimattujen laattojen taakse: niiden läpinäkyvistä kohdista näkyisi muuten pylväitä.
+    umpinainen = kartta.merkit.get(",") if kartta.kopiot and kartta.tausta else None
     for missa, kerros, x, y, nimi, peilattu in leimaukset:
         kohde = kartta.etuala if kerros == "kartta" else kartta.tausta
         if kohde is None or nimi not in kartta.leimat:
@@ -227,7 +284,10 @@ def lue_kartta(polku):
                 if not (0 <= x + dx < leveys and 0 <= y + dy < korkeus):
                     raise Karttavirhe(f"{missa}: leima '{nimi}' menee kartan yli")
                 kohde[y + dy][x + dx] = ruutu
+                if umpinainen and kerros == "kartta" and ruutu[0] >> 12 == TYYPIT["kiintea"]:
+                    kartta.tausta[y + dy][x + dx] = umpinainen[0]
 
+    kartta.ovien_paikat = [(puoli, rivi, numero) for _, puoli, rivi, numero in ovet]
     kartta.ovia = max((numero + 1 for *_, numero in ovet), default=0)
     for missa, puoli, rivi, numero in ovet:
         if not 0 <= rivi <= korkeus - 4:
@@ -267,14 +327,35 @@ def kaanna(kansio, tulos):
                 f"!Ovia_{kartta.nimi} = {kartta.ovia}",
                 f"Kentta_{kartta.nimi}:", f'incbin "{kartta.nimi}.bin" ; {len(pakattu)} tavua']
     (tulos / "huoneet_kentat.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
+    for alikansio in alikansiot(kansio):
+        (tulos / f"{alikansio.name}_tyyli.asm").write_text(tyyli_asm(kartat(alikansio)), encoding="utf-8")
+
+
+def tyyli_asm(kartat_):
+    """Merkistöjen omat värit ja laattakopiot: Tyyli_<merkistö>_Varit ja _Kopiot, lopussa $FFFF."""
+    asm = ["; Tehty työkalulla tyokalut/huoneet.py. Älä muokkaa."]
+    for nimi, kartta in {k.tyyli: k for k in kartat_ if k.tyyli}.items():
+        asm += [f"Tyyli_{nimi}_Varit:       ; kohta paletissa tavuina, väri"]
+        asm += [f"    dw ${2 * n:04X},${vari:04X}" for n, vari in sorted(kartta.paletti.items())]
+        asm += ["    dw $FFFF", f"Tyyli_{nimi}_Kopiot:      ; kohde ja lähde laattataulussa tavuina, säilyvät bitit, lisättävät bitit"]
+        asm += [f"    dw ${8 * uusi:04X},${8 * lahde:04X},${0xFFFF ^ pois:04X},${lisaa:04X}"
+                for uusi, (lahde, pois, lisaa) in sorted(kartta.kopiot.items())]
+        asm += ["    dw $FFFF"]
+    return "\n".join(asm) + "\n"
+
+
+def alikansiot(kansio):
+    return sorted(p for p in Path(kansio).iterdir() if p.is_dir())
 
 
 def piirra(rom, kansio, tulos):
     from huoneet_kuva import Laatasto, piirra_kentta
     rom = Path(rom).read_bytes()
     Path(tulos).mkdir(parents=True, exist_ok=True)
-    for kartta in kartat(kansio):
-        kuva = piirra_kentta(Laatasto(rom, kartta.laatasto), kartta.data(), kartta.leveys * RUUTU)
+    for kartta in [k for p in (Path(kansio), *alikansiot(kansio)) for k in kartat(p)]:
+        laatasto = Laatasto(rom, kartta.laatasto)
+        laatasto.muuta(kartta.paletti, kartta.kopiot)
+        kuva = piirra_kentta(laatasto, kartta.data(), kartta.leveys * RUUTU)
         kuva.save(Path(tulos) / f"{kartta.nimi}.png")
 
 

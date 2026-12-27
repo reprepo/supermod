@@ -1,0 +1,56 @@
+# Tehty: testit/mallitekija.py
+2 select
+46 oikea
+30
+3 alas
+3
+12 b
+2 vasen
+14
+3 alas
+3
+12 b
+2 oikea
+14
+3 alas
+3
+12 b
+2 vasen
+14
+3 alas
+3
+12 b
+2 oikea
+14
+3 alas
+3
+12 b
+2 vasen
+14
+3 alas
+3
+12 b
+2 oikea
+14
+3 alas
+3
+12 b
+2 vasen
+14
+3 alas
+3
+12 b
+2 oikea
+14
+3 alas
+3
+12 b
+2 vasen
+14
+3 alas
+3
+12 b
+2 oikea
+44
+40 vasen
+40

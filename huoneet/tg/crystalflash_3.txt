@@ -1,0 +1,54 @@
+# Crystal Flash, normaali: tunnelin lohkoihin kuluu yksi superohjus ja yksi power bomb, eikä enempää saa käyttää.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 29 8 30 11
+energia 50
+plm TG_PLM_Este 26 8 0
+ovi vasen 8 1
+paluu 10 10 10 10 .
+paluu 13 10 13 10 .
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.........BBBBBB..........VBBBBB
+B.........BBBBBB..........VBBBBB
+B.........BBBBBB..........VBBBBB
+B.........BBBBBB..........VBBBBB
+B.........BBBBBB..........VCCCCB
+B.........BBBBBB...............B
+B.........CCCCCC...............B
+B.........S..O.................B
+B.......FFFFFFFFFF.............B
+BFFFLFFFFFFFFFFFFFFF====FFFFFLlB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 29 8 viiva
+0 3 taso3

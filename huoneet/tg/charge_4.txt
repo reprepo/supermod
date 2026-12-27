@@ -1,0 +1,63 @@
+# Charge-hyökkäykset, vaikea: kapeat paikat piikkien välissä ja yksi power bomb sädettä kohti.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 29 8 30 11
+plm TG_PLM_Este 25 8 0
+plm TG_PLM_Taulu 4 6 1
+plm TG_PLM_Taulu 12 6 2
+plm TG_PLM_Taulu 11 5 4
+plm TG_PLM_Taulu 17 5 8
+plm TG_PLM_Taulu 14 3 16
+plm TG_PLM_Taulu 14 10 32
+plm TG_PLM_Taulu 26 10 64
+plm TG_PLM_Taulu 20 5 128
+ovi vasen 8 1
+paluu 6 12 7 12 F
+paluu 10 12 13 12 F
+paluu 16 12 19 12 F
+paluu 22 12 24 12 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B........................VBBBBBB
+B........................VBBBBBB
+B........................VBBBBBB
+B........................VBBBBBB
+B........................VCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFLF^^==^^^^==^^^^==^^^FFFFLlB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 29 8 viiva
+0 3 taso4

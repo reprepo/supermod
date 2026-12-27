@@ -33,6 +33,26 @@ eikä hän pääse sieltä kävellen pois. Yhden laatan kolo on vain pallolle.
 
 HUD peittää rivit 0-1, eivätkä rivit 14-15 näy yhden ruudun korkuisessa huoneessa: näkyvissä ovat rivit 2-13.
 
+## Chozojen koulu (`tg/`)
+
+Training Groundsin huoneet ovat kansiossa `tg/` ja käyttävät merkistöä `tg/_koulu.txt`. Tiedoston nimi on `<tekniikka>_<taso>.txt`.
+Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
+
+| Merkit | Näyttää | Merkitys |
+|---|---|---|
+| `B` `F` `C` `T` `P` `Q` | Ruskea hiekkakivi | Tavallinen seinä (`B`), lattia (`F`), katon alareuna (`C`), kulmakivi (`T`), pylväs (`PQ`) |
+| `V` `W` `K` `=` | Vaalea kivi | Tekniikan paikka: hyppyseinä (`VW`), kulmakivi (`K`), raon tai laukaisupaikan reuna (`=`) |
+| `L` `l`, leima `viiva` | Jade | Lähtöviiva ja maali: pylväs taustalla ja lattia sen alla. Maalin pylväs on alueen `maali` alkureunassa, jossa kello pysähtyy, ja jade jatkuu siitä ovelle. Ei mihinkään muuhun |
+| `^` `v` `<` `>` `~` | Valkoiset piikit ja laava | Vaara, vain tasoilla 4 ja 5. Laava on lohkoja, koska pelin oma laava piirtyisi tekstien tilalle |
+| `s` `m` | Pelin omat lohkot | Speed block ja mureneva lohko, molemmat palautuvat |
+| leimat `taso1`–`taso5` | Viisi spiraalia vasemmassa seinässä päällekkäin | Huoneen taso: palavien määrä. Paikka on aina `0 <alun rivi - 9>`, jolloin ne näkyvät ohjeen vieressä, kun huone alkaa |
+
+- Tausta on tumma ja sininen: pylväs `pq` kahdeksan laatan välein, koristenauha `d` ja sen alla tiiltä `b`, muuten tyhjää `,`.
+- `[paletti]` ja `[kopiot]` saavat olla vain merkistössä. Edellinen vaihtaa laataston värejä (`paletti väri RRGGBB...`), jälkimmäinen tekee
+  uuden laatan pelin laatasta (`uusi lähde paletti [takana|edessa]`, `-` = paletti ennallaan, `takana` = Samuksen takana). Rakennus tekee
+  niistä taulukot tiedostoon `tg_tyyli.asm`, ja `src/tg/tyyli.asm` kirjoittaa ne RAMiin, kun huone latautuu.
+- Asetukset `alku`, `lahto`, `maali`, `paluu`, `plm`, `esineet` ja `energia` tulkitsee `tyokalut/tg.py`.
+
 ## Uuden kartan käyttöönotto
 
 Kartasta `nimi.txt` syntyvät nimet `Kentta_nimi`, `!Laatasto_nimi`, `!Leveys_nimi` ja `!Korkeus_nimi`. Huoneen otsikko, tila,

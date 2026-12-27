@@ -76,7 +76,8 @@ class Kaynnistys(unittest.TestCase):
         peli.kirjoita_tavut("BR_Tila", merkki)
         # Kun muuttujilla on merkitys, roska voi muuttaa peliä: varsinaiset muuttujat jätetään nollaksi.
         peli.kirjoita_tavut("BR_Tila", bytes(16))
-        peli.kirjoita("Dev_Tila", 0)                # tämänkin nollaa asetusvalikko
+        peli.kirjoita("Dev_Tila", 0)                # nämäkin nollaa asetusvalikko
+        peli.kirjoita("TG_Tila", 0)
         merkki = peli.lue_tavut("BR_Tila", 0x300)
         peli.aloita_peli()
         self.assertEqual(peli.lue_tavut("BR_Tila", 0x300), merkki)

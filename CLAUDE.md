@@ -51,13 +51,18 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
 | `src/devmode.asm` | Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan. Käyttö: `SUUNNITELMA.md`, osio "Devmode" |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta, valintajalustat ja valo |
-| `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
+| `src/tg.asm`, `src/tg/` | Training Grounds: runko, lista, varustesivu, näyttö, mallisuoritus ja `tekniikat/<nimi>.asm`. Uusi tekniikka tai huone: `src/tg/LUEMINUT.md` |
+| `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md`. Training Groundsin huoneet: `huoneet/tg/<tekniikka>_<taso>.txt` |
+| `mallit/` | Mallisuoritusten nauhat. Tehdään työkalulla `testit/mallitekija.py`, ei käsin |
+| `tyokalut/tg.py` | Kääntää Training Groundsin huoneet ja nauhat ja tarkistaa ne |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>` |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
 | `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta |
+| `testit/tgapu.py`, `testit/mallitekija.py`, `testit/mallit/` | Training Groundsin testien apufunktiot ja mallisuoritusten pelaajat |
 
+- `src/muisti.asm` jakaa vapaan ROM-tilan, ja rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
   (`Enemy_health`). Testeissä käyvät molemmat muodot: `peli.lue("Enemy.health")` tai `peli.lue("Enemy_health")`.
 - `rakennus/generoitu` on asarin include-polku: `incbin "nimi.bin"` löytää sinne tehdyn tiedoston.

@@ -1,0 +1,79 @@
+# Bomb jump, vapaa: korkea huone. Ei maalia.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+alku 2 29
+lahto 4
+ovi oikea 25 0
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFF............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B............FFB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFF............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,
+,,,pq,,,,bbpq,,,
+
+[leimaukset]
+tausta 4 25 viiva
+0 20 taso1

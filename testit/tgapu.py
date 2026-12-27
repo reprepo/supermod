@@ -1,0 +1,92 @@
+"""Training Groundsin testien apufunktiot: listalle, huoneeseen ja mallin ohjaus RAMista."""
+from ajuri import Peli
+from tg import TASOJA
+
+LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
+HIDASTUS, NAPIT = 12, 13                                # TG_Kohta
+PALAUTERIVI = 20                                        # !TGR_Palkki
+
+
+def listalle(peli):
+    peli.asetusvalikkoon()
+    peli.aja(8)
+    for _ in range(10):
+        if peli.lue("MenuOptionIndex") == RIVI_TG:
+            break
+        peli.paina("alas")
+    peli.paina("a")
+    odota_lista(peli)
+
+
+def odota_lista(peli, enintaan=900):
+    ruutuja = peli.aja_kunnes(lambda: (peli.lue("GameState"), peli.lue("GameOptionsMenuIndex")) == (2, LISTA), enintaan)
+    peli.aja(4)
+    return ruutuja
+
+
+def lista():
+    peli = Peli()
+    peli.alkuun(listalle)
+    return peli
+
+
+def huoneeseen(peli, huone):
+    """Listalta huoneeseen valitsematta sitä napeilla."""
+    peli.kirjoita("TG_Kohta", huone // TASOJA)
+    peli.kirjoita("TG_Taso", huone % TASOJA)
+    peli.paina("a")
+    peli.aja_kunnes(lambda: peli.lue("GameState") != 2, 300)
+    odota_huone(peli)
+
+
+def odota_huone(peli, enintaan=900):
+    """Huone on alustettu ja Samus tottelee."""
+    return peli.aja_kunnes(lambda: peli.lue("GameState") == 8 and not peli.lue("TG_Uusi") and not peli.lue("TG_Siirto"), enintaan)
+
+
+def vaihda_huone(peli, huone):
+    """Huoneesta toisen alkuun ilman listaa: sama siirtymä kuin ovesta."""
+    peli.kirjoita("TG_Kohde", huone)
+    peli.kirjoita("TG_Siirto", 1)
+    odota_huone(peli)
+
+
+def harjoitus(huone):
+    peli = lista()
+    huoneeseen(peli, huone)
+    return peli
+
+
+def aja_malli(peli, enintaan=6000):
+    """Käynnistää huoneen mallin kuten tauolta ja ajaa, kunnes se loppuu. Palauttaa (maaliin pääsy, aika, putki)."""
+    peli.kirjoita("TG_MalliPyynto", 1)
+    peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 600)
+    tulos = [0, 0, 0]
+
+    def loppui():
+        tulos[0] = max(tulos[0], peli.lue("TG_Maalissa"))
+        tulos[1:] = peli.lue("TG_Aika"), max(tulos[2], peli.lue("TG_Putki"))
+        return peli.lue("TG_Malli") == 3
+    peli.aja_kunnes(loppui, enintaan)
+    return tuple(tulos)
+
+
+def nouse_askelmat(n, ylarivi, raja=48):
+    """Paluureitti alkuun: hyppii huoneen vasemman reunan askelmia vuorotellen vasemmalle ja oikealle, kunnes Samus on ylhäällä."""
+    for _ in range(8):
+        suunta = "vasen" if n.x > raja else "oikea"
+        n.aja(10)
+        n.aja(24, "a", suunta)
+        n.aja(36, suunta)
+        if n.y < ylarivi * 16:
+            return
+    raise TimeoutError(f"askelmia ei päässyt ylös: x {n.x}, y {n.y}")
+
+
+def palaute(peli):
+    """Ohjeen paikalla näkyvä palauteteksti, isot kirjaimet ja numerot. Palautteen aikana pelin fontin merkit luetaan ROMista."""
+    osoite = peli.osoite("TG_Merkit")
+    kohta = (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
+    merkit = {peli._rom[kohta + ord(m) - 0x20]: m for m in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ "}
+    rivi = peli.lue_tavut(peli.osoite("TG_Rivit") + PALAUTERIVI * 64, 64)
+    return "".join(merkit.get(m, " ") for m in rivi[::2]).strip()
