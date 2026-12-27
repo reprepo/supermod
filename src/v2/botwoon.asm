@@ -25,7 +25,6 @@
 V2_BO_Tila       = !V2_PomonMuisti+$00
 V2_BO_Ajastin    = !V2_PomonMuisti+$02
 V2_BO_Odotettu   = !V2_PomonMuisti+$04  ; tämä käynti piilossa on jo odotettu
-V2_BO_Alku       = !V2_PomonMuisti+$06
 V2_BO_Kulma      = !V2_PomonMuisti+$08  ; uintisuunta: 0 = ylös, $40 = oikealle
 V2_BO_Reitti     = !V2_PomonMuisti+$0A
 V2_BO_KeskiX     = !V2_PomonMuisti+$0C  ; renkaan keskipiste
@@ -78,7 +77,9 @@ V2_BO_Main:
   .elossa:
     LDA.L V2_Vaihe
     BNE +
-    JSR V2_BO_Alkupimeys
+    LDA.W #!V2_BO_PimeysAlku
+    LDY.W #!BO_Kappale
+    JSL V2_Alkupimeys
 +   LDA.L V2_BO_Tila
     TAX
     JSR.W (.tilat,X)
@@ -88,21 +89,6 @@ V2_BO_Main:
     RTL
   .tilat:
     dw V2_BO_T_Reiat, V2_BO_T_Piilossa, V2_BO_T_Kiertaa, V2_BO_T_Lahestyy, V2_BO_T_Rengas
-
-; Huone sammuu ja musiikki vaikenee ennen kuin pomo herää.
-V2_BO_Alkupimeys:
-    LDA.L V2_BO_Alku
-    INC
-    STA.L V2_BO_Alku
-    CMP.W #!V2_BO_PimeysAlku
-    BNE .paluu
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
-    LDY.W #!BO_Kappale
-    JSL V2_Hiljenna
-  .paluu:
-    RTS
 
 ; --- Reiästä reikään -----------------------------------------------------------
 V2_BO_T_Reiat:

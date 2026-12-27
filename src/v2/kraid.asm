@@ -120,17 +120,9 @@ V2_KR_Nousu:
     LDA.W Kraid_function
     CMP.W #Function_Kraid_MainLoop_Thinking
     BEQ .noussut
-    LDA.L V2_Askeleet
-    INC
-    STA.L V2_Askeleet
-    CMP.W #!V2_KR_PimeysAlku
-    BNE .paluu
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
+    LDA.W #!V2_KR_PimeysAlku            ; peli aloittaa musiikin itse, kun lattia alkaa täristä
     LDY.W #!KR_Kappale
-    JSL V2_Hiljenna                     ; peli aloittaa musiikin itse, kun lattia alkaa täristä
-  .paluu:
+    JSL V2_Alkupimeys
     RTL
   .noussut:
     LDA.W #$0000

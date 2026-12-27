@@ -20,7 +20,6 @@
 !PH_Katoaa     = 8
 
 V2_PH_Funktio    = !V2_PomonMuisti+$00  ; toiminto edellisellä ruudulla
-V2_PH_Alku       = !V2_PomonMuisti+$02  ; ruutuja huoneeseen tulosta
 V2_PH_Aalto      = !V2_PomonMuisti+$0E  ; ruutuja seuraavaan liekkiaaltoon
 V2_PH_AaltoPuoli = !V2_PomonMuisti+$10
 V2_PH_Puoli      = !V2_PomonMuisti+$16  ; häivytys: seuraavaksi laskettavan värin paikka paletissa
@@ -123,9 +122,12 @@ V2_PH_Main:
     JSR V2_PH_HaamuRuutu
     PLB
     RTL
-+
-    JSR V2_PH_Alkupimeys
-    LDA.W Phantoon_function
++   LDA.L V2_Vaihe
+    BNE +
+    LDA.W #!V2_PH_PimeysAlku
+    LDY.W #!PH_Kappale
+    JSL V2_Alkupimeys
++   LDA.W Phantoon_function
     CMP.L V2_PH_Funktio
     BEQ +
     JSR V2_PH_Vaihtui
@@ -164,23 +166,6 @@ V2_PH_Hurt:
     JML V2_PH_Main
   .alkuperainen:
     JML HurtAI_Phantoon
-
-; Huone sammuu ja musiikki vaikenee vähän sen jälkeen, kun Samus on tullut sisään.
-V2_PH_Alkupimeys:
-    LDA.L V2_PH_Alku
-    CMP.W #!V2_PH_PimeysAlku
-    BCS .paluu
-    INC
-    STA.L V2_PH_Alku
-    CMP.W #!V2_PH_PimeysAlku
-    BNE .paluu
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
-    LDY.W #!PH_Kappale
-    JSL V2_Hiljenna
-  .paluu:
-    RTS
 
 ; A = uusi toiminto. DB = $85.
 V2_PH_Vaihtui:

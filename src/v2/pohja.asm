@@ -164,6 +164,23 @@ V2_NollaaPomo:
     PLX
     RTL
 
+; Joka ruudulla ennen kuin pomo herää: ruudulla A huone sammuu ja musiikki vaikenee, kunnes pomo sytyttää valon. Y = taistelun
+; kappale. Palauttaa Z = 1 vain sillä ruudulla.
+V2_Alkupimeys:
+    STA.B DP_Temp12
+    LDA.L V2_Askeleet
+    INC
+    STA.L V2_Askeleet
+    CMP.B DP_Temp12
+    BNE .paluu
+    LDA.W #$7FFF
+    JSL V2_ValoPois
+    LDA.W #$7FFF
+    JSL V2_Hiljenna
+    LDA.W #$0000
+  .paluu:
+    RTL
+
 ; Raivovaihe alkaa: huone on musta ja musiikki vaiti A ruutua, ja sitten palaa himmeämpi valo ja kappale Y. X ja Y säilyvät.
 V2_AloitaRaivo:
     PHX

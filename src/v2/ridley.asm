@@ -163,16 +163,9 @@ V2_RI_Ruutu:
     BEQ .musiikkiAlkoi
     CMP.W #Function_Ridley_TransitionToFlying
     BEQ .alkaa
-    LDA.L V2_Askeleet
-    INC
-    STA.L V2_Askeleet
-    CMP.W #!V2_RI_PimeysAlku
-    BNE .paluu
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
+    LDA.W #!V2_RI_PimeysAlku
     LDY.W #!RI_Kappale
-    JSL V2_Hiljenna
+    JSL V2_Alkupimeys
     RTL
   .musiikkiAlkoi:                       ; peli jonotti kappaleen itse
     LDA.W #$0000
