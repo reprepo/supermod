@@ -2,14 +2,12 @@
 merkisto _koulu.txt
 koko 3 1
 laatasto A
-ovi oikea 9 0
-alku 2 13
+ovi oikea 7 0
+alku 2 11
 lahto 5
-maali 34 9 46 12
+maali 34 7 46 10
 
 [kartta]
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
 B..............................................B
@@ -22,6 +20,8 @@ B...........................ss.................B
 B...........................ss.................B
 B...........................ss.................B
 FFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlll
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
@@ -44,6 +44,6 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 5 9 viiva
-8 13 taso2
-tausta 45 9 viiva
+tausta 5 7 viiva
+8 11 taso2
+tausta 45 7 viiva
