@@ -205,7 +205,7 @@ class Ammuslaskuri(Tapaus):
                         self.kirjoita(kumpi, "Enemy_health", 0)
                         self.kirjoita(kumpi, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))
                         kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
-                        self.tarkista(420, "oikea", ase=ase)
+                        self.tarkista(700, "oikea", ase=ase)
                         self.assertEqual(self.lue(kumpi, "Enemy_ID"), 0)
                         self.tarkista(120, "vasen", ase=ase)
                     self.assertGreater(self.kaytossa, 1)

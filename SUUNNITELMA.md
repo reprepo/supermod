@@ -313,8 +313,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen
   kuten NORMALissa. Bomb Torizo ei kiipeä kattoon, eikä sen vatsa tai pää hajoa, koska pomot jakavat samat laatat. Samasta syystä
   Golden Torizo munii vasta jäätyään yksin. Vain toinen hyökkää kerrallaan, ja vahingoittavia ammuksia on enintään neljä, jottei peli
-  hidastu. Piirto ja osumien tarkistus on kevennetty vain tässä huoneessa, ja testi vertaa tulosta pelin omiin rutiineihin.
-  Hitaita ruutuja on silti ammuttaessa enemmän kuin NORMALissa: säteellä 22-33 % (NORMAL 7-18 %), ohjuksilla 11-20 % (NORMAL
+  hidastu. Piirto, vihollislista ja osumien tarkistus on kevennetty vain tässä huoneessa: muiden huoneiden yhteisiin rutiineihin
+  ei saa lisätä koukkuja, koska tavallinen pelikin on hidastumisen rajalla. Testi vertaa tulosta pelin omiin rutiineihin.
+  Hitaita ruutuja on silti ammuttaessa enemmän kuin NORMALissa: säteellä 23-26 % (NORMAL 7-18 %), ohjuksilla noin 13 % (NORMAL
   alle 3 %). SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on
   jo kuollut. Botti, joka kokeilee siirtoja etukäteen, voitti kahdeksan taistelua kahdeksasta, niistä viisi ilman Plasmaa ja yhden
   myös ilman superohjuksia.
