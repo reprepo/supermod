@@ -1,7 +1,7 @@
 ; Suojat, joita ilman Spazer ja Plasma yhtä aikaa kaataisivat pelin tai sotkisivat muistia (murder beam -harjoitus).
 ; Pelin sädetaulukoissa on 12 paikkaa, eikä niissä ole yhdistelmiä C-F. Vain murder beam on vaaraton: ladattu laukaus suoraan
 ; vasemmalle kaikilla viidellä säteellä. Sen ohjeosoitin on 0, joten peli jättää ammuksen paikoilleen.
-; Kaikissa muissa laukauksissa Plasma jää pois. Training Groundsin ulkopuolella suojat eivät muuta mitään.
+; Kaikissa muissa laukauksissa Plasma jää pois, eikä charge-hyökkäystä tule. Training Groundsin ulkopuolella suojat eivät muuta mitään.
 
 !TGS_Molemmat    = $000C         ; Spazer ja Plasma
 !TGS_Kaikki      = $100F         ; Charge, Wave, Ice, Spazer ja Plasma
@@ -43,9 +43,14 @@ TG_LadattuSade:
   .paluu:
     RTL
 
+; Säteiden hyökkäysrutiinit lukevat EquippedBeamsin vielä itse, joten Plasman poisto ei riitä: hyökkäystä ei tule, kuten ei muillakaan
+; yhdistelmillä. 0 = pelkkä Power Beam: ei hyökkäystä eikä power bombien kulutusta.
 TG_HyokkayksenSade:
     JSR TG_TurvallisetSateet
-    AND.W #$000F
+    CMP.W EquippedBeams
+    BEQ +
+    LDA.W #$0000
++   AND.W #$000F
     RTL
 
 ; A = EquippedBeams, mutta harjoitushuoneessa ilman Plasmaa, jos myös Spazer on päällä.

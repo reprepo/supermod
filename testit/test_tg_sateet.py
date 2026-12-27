@@ -20,7 +20,8 @@ def huoneessa():
 
 
 def tyypit(peli):
-    return [peli.lue(peli.osoite("SamusProjectile_Types") + 2 * i) for i in range(AMMUKSIA)]
+    """Ammusten tyypit ilman räjähdyksen bittejä: seinän vieressä laukaus osuu heti."""
+    return [peli.lue(peli.osoite("SamusProjectile_Types") + 2 * i) & 0xF0FF for i in range(AMMUKSIA)]
 
 
 class Sateet(unittest.TestCase):
@@ -82,6 +83,7 @@ class Sateet(unittest.TestCase):
                 self.peli.kirjoita("SelectedHUDItem", 3)
                 self.peli.kirjoita("SamusProjectile_FlareCounter", HYOKKAYS)
                 self.peli.aja(3, "x")
+                self.assertEqual(self.peli.lue("PowerBombs"), 4 if yhdistelma in (1, 2, 4, 8) else 5)
                 self.peli_kulkee()
 
     def test_murder_beam_jaa_paikoilleen(self):
@@ -95,6 +97,8 @@ class Sateet(unittest.TestCase):
     def test_muualla_kuin_harjoituksissa_sade_on_pelin_oma(self):
         for yhdistelma in range(16):
             for ladattu in (False, True):
+                if yhdistelma == 0xD and not ladattu:
+                    continue                                    # pelin oma laukaus poistaa itsensä samalla ruudulla
                 with self.subTest(yhdistelma=hex(yhdistelma), ladattu=ladattu):
                     self.alku(CHARGE | yhdistelma)
                     self.peli.kirjoita("TG_Tila", 0)
