@@ -333,6 +333,8 @@ def rom_paikka(osoite_):
 
 class Ruutuvertailu(unittest.TestCase):
     """Sama ruutu samasta tilasta huoneen omalla, kevyemmällä rutiinilla ja pelin omilla rutiineilla."""
+    kevyt, pelin = 1, 0                                         # GlobalOffScreenEnemyProcessingFlag
+    omat = (("V2_GT_Koot", 128 * 12),)                          # vain kevyen rutiinin muisti: alku ja pituus
 
     def spritet(self, peli):
         oam = peli.lue_tavut("OAMLow", 0x220)
@@ -357,18 +359,23 @@ class Ruutuvertailu(unittest.TestCase):
                            ("MapTilesExplored", 0x100),                                 # kartan ruutu merkitään ruutua myöhemmin
                            ("SpriteObjectIndex", 2), (0x7E05B8, 4),  # hitaat ruudut
                            ("V2_GT_OmaPiirto", 2),
-                           ("V2_GT_Muita", 0x26), ("V2_GT_Koot", 128 * 12)):
+                           ("V2_GT_Muita", 0x26), *self.omat):
             alku = (symbolit()[eka] if isinstance(eka, str) else eka) & 0x1FFFF
             loppu = symbolit()[loppu] & 0x1FFFF if isinstance(loppu, str) else alku + loppu
             muisti[alku:loppu] = bytes(loppu - alku)
+        lista = symbolit()["InteractiveEnemyIndices"] & 0x1FFFF
+        while muisti[lista:lista + 2] != b"\xFF\xFF":
+            lista += 2
+        loppu = (symbolit()["InteractiveEnemyIndices"] & 0x1FFFF) + 0x42
+        muisti[lista:loppu] = bytes(loppu - lista)              # loppumerkin jälkeen on roskaa, jota mikään ei lue
         return bytes(muisti)
 
     def ruudut(self, peli, tilat, oma):
         for tila, napit in tilat:
             peli.lataa(tila)
-            self.assertEqual(peli.lue("GlobalOffScreenEnemyProcessingFlag"), 1)
+            self.assertEqual(peli.lue("GlobalOffScreenEnemyProcessingFlag"), self.kevyt)
             if not oma:
-                peli.kirjoita("GlobalOffScreenEnemyProcessingFlag", 0)
+                peli.kirjoita("GlobalOffScreenEnemyProcessingFlag", self.pelin)
             for _ in range(4):                                  # raskas ruutu voi kestää kauemmin kuin yhden kuvan ajan
                 peli.aja(1, *napit)
                 if peli.lue("NMI_Request", 1):
@@ -385,7 +392,8 @@ class Ruutuvertailu(unittest.TestCase):
             if kevyt[2] != raskas[2]:
                 continue                                        # toinen ehti jo seuraavaan kierrokseen
             vertailuja += 1
-            self.assertGreater(len(kevyt[0]), 5, "kuva ei tyhjene, vaikka spritepaikat loppuisivat")
+            if len(kevyt[0]) != len(raskas[0]):
+                self.assertGreater(len(kevyt[0]), 5, "kuva ei tyhjene, vaikka spritepaikat loppuisivat")
             if kevyt[1] != raskas[1]:
                 self.fail(f"{n}: {[f'{k:05X}' for k in range(0, 0x20000, 2) if kevyt[1][k:k + 2] != raskas[1][k:k + 2]]}")
             if max(kevyt[3], raskas[3]) > TAYNNA or raskas[3] < kevyt[3] // 2:

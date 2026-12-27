@@ -1,8 +1,10 @@
 """Vaikeutettu Draygon: sähköjohto, pimeä alkutanssi ja raivon neljä pientä Draygonia."""
+import random
 import unittest
 
 from ajuri import rakenna
 from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
+from test_v2_golden_torizo import Ruutuvertailu
 from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
@@ -648,6 +650,61 @@ class Juovat(RaivonApu):
         self.assertEqual(len(pienet(self.peli)), 4)
         self.assertLessEqual(yli, 288)
         self.assertLessEqual(samusta, 12)
+
+
+class KevytRuutu(RaivonApu, Ruutuvertailu):
+    """Vaikeutetun Draygonin ruutu kulkee samaa kevyttä reittiä kuin Golden Torizon. Tuloksen pitää olla sama kuin pelin omilla
+    rutiineilla."""
+    kevyt, pelin, omat = 2, 0xFFFF, ()
+
+    def ammu(self, siemen, ruutuja, kunto, ase=0, napit=("x",), joka=0, kestava=False, pienten_kunto=None):
+        """Samus liikkuu ja ampuu satunnaisesti. Palauttaa joka joka:nnen ruudun (tallennus, napit) ja hitaiden ruutujen määrän."""
+        peli, arpa, tilat, suunta, hitaita = self.peli, random.Random(siemen), [], (), 0
+        for ruutu in range(ruutuja):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("Enemy_health", kunto)
+            peli.kirjoita("SelectedHUDItem", ase)
+            for nimi in ("Missiles", "SuperMissiles", "PowerBombs"):
+                peli.kirjoita(nimi, 50)
+            if kestava:                                         # ei otetta, joka estäisi liikkumisen
+                peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            if pienten_kunto:
+                for n in pienet(peli):
+                    peli.kirjoita(peli.osoite("Enemy_health") + 0x40 * n, pienten_kunto)
+            if ruutu % 24 == 0:
+                suunta = arpa.choice(((), ("vasen",), ("oikea",), ("a",), ("a", "vasen"), ("a", "oikea"), ("ylos",), ("alas",)))
+            nyt = suunta + (napit if ruutu % 10 < 4 else ())
+            if joka and ruutu % joka == 0 and peli.lue("NMI_Request", 1):
+                tilat.append((peli.tallenna(), nyt))
+            kuvia = peli.lue("NMI_FrameCounter")
+            peli.aja(1, *nyt)
+            hitaita += peli.lue("NMI_FrameCounter") == kuvia
+        return tilat, hitaita
+
+    def vertaa(self, *args, **kwargs):
+        tilat, _ = self.ammu(*args, joka=5, **kwargs)
+        self.vertaa_tilat(self.peli, tilat, len(tilat) // 2, len(tilat) // 3)
+
+    def test_sateella_ennen_raivoa(self):
+        self.vertaa(1, 500, 5900)
+
+    def test_ohjuksilla_ennen_raivoa(self):
+        self.vertaa(2, 500, 5900, ase=1)
+
+    def test_sateella_raivossa(self):
+        self.raivoon()
+        self.vertaa(3, 500, 2900, pienten_kunto=300)
+
+    def test_superohjuksilla_raivossa_kun_samus_ei_joudu_otteeseen(self):
+        self.raivoon()
+        self.vertaa(4, 500, 2900, ase=2, kestava=True, pienten_kunto=300)
+
+    def test_raivossa_ei_hidasta(self):
+        """Ennen kevennystä hitaita ruutuja oli noin 35 %, nyt noin 5 %. Tavallisessa taistelussa niitä on 5 %."""
+        self.raivoon()
+        hitaita = self.ammu(1, 700, 2900, kestava=True, pienten_kunto=300)[1] + self.ammu(2, 700, 2900, kestava=True, pienten_kunto=300)[1]
+        self.assertEqual(len(pienet(self.peli)), 4)
+        self.assertLess(hitaita / 1400, 0.15)
 
 
 class PienenLaatat(RaivonApu):

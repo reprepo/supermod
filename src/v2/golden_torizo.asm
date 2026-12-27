@@ -9,6 +9,7 @@
 V2_GT_Loppuneet = !V2_PomonMuisti+$00   ; montako Torizoa on kuollut loppuun asti
 V2_GT_Osuttu    = !V2_PomonMuisti+$02   ; viimeksi osuman saanut: $00 = Golden, $40 = Bomb. SHOW BOSS HEALTH näyttää sen kunnon
 V2_GT_OmaPiirto = !V2_PomonMuisti+$04   ; bitti 0: ruudun kulki V2_GT_Viholliset. Bitit 1 ja 2: Golden ja Bomb Torizo näkyvät
+V2_DR_Kerrosraja = !V2_PomonMuisti+$04  ; sama paikka: Draygon ei käytä sitä muuhun kuin tietoon, että ruutu kulki kevyttä reittiä
 V2_GT_Muita     = !V2_PomonMuisti+$06   ; Samuksen alle piirrettävien ammusten määrä kertaa kaksi
 V2_GT_Muut      = !V2_PomonMuisti+$08   ; ja niiden paikat, 18 sanaa
 
@@ -16,8 +17,9 @@ V2_GT_Muut      = !V2_PomonMuisti+$08   ; ja niiden paikat, 18 sanaa
 !GT_Bomb = $40                          ; Bomb Torizon vihollispaikka
 !GT_BombX = $00A0                       ; istuu lattialla, jonka yli Samus kulkee herättämään Golden Torizon
 !GT_BombY = $0183
-!GT_LaatikkoX = 96                      ; näin kaukaa ammus tai Samus ei voi osua Torizoon
-!GT_LaatikkoY = 96
+!GT_Laatikko = 100                      ; näin kaukaa ammus tai Samus ei voi osua Torizoon eikä Draygoniin
+!DR_PienenLaatikko = 64                 ; eikä pieneen Draygoniin
+!DR_Vihollisia = 8                      ; Draygonin huoneessa: pomon neljä osaa ja neljä pientä Draygonia
 !GT_Reuna         = $30                 ; osan yksikään sprite ei ole kauempana osan keskikohdasta
 !GT_SpritejaOsassa = 28
 !GT_Kokomuisteja = 128
@@ -786,7 +788,11 @@ V2_GT_OnkoSpriteolioita:
 ; --- Viholliset: kuten Main_Enemy_Routine ---
 V2_GT_Viholliset:
     LDA.W Enemy_properties2             ; harvinaiset tilanteet hoitaa peli
-    ORA.W Enemy_properties2+!GT_Bomb
+    !GT_n = 1
+    while !GT_n < !DR_Vihollisia
+        ORA.W Enemy_properties2+($40*!GT_n)
+        !GT_n #= !GT_n+1
+    endif
     AND.W #$0001
     ORA.W TimeIsFrozenFlag
     ORA.W DebugTimeIsFrozenForEnemies
@@ -848,8 +854,13 @@ V2_GT_Viholliset:
     BEQ +
     DEC.W Enemy_invincibilityTimer,X
     BRA .eiOsumia
++   LDA.W Enemy_ID,X
+    CMP.W #V2_DR_Pieni
+    BNE +
+    JSR V2_DR_Osumat
+    BRA ++
 +   JSR V2_GT_Osumat
-    LDX.W EnemyIndex
+++  LDX.W EnemyIndex
     LDA.W Enemy_ID,X
     BNE .eiOsumia
     BRL .piirretty
@@ -884,7 +895,12 @@ V2_GT_Viholliset:
     LDA.W DisableDrawingOfEnemies
     LSR
     BCS .piirretty
-    LDA.W #$0002
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    JSL V2_DR_Jonoon
+    BRA .piirretty
++   LDA.W #$0002
     CPX.W #$0000
     BEQ +
     ASL
@@ -912,62 +928,68 @@ V2_GT_Viholliset:
     PLB
     JML.W [EnemyAIPointer]
 
-; X = Torizo. Osumien tarkistus käy läpi kaikki pomon osumakohdat, joten se jää väliin, kun mikään ei ole lähellä.
-; Laatikko on kaikkia pomon kuvia suurempi.
-V2_GT_Osumat:
+; X = vihollinen. Pelin rutiini käy läpi kaikki osumakohdat, joten se jää väliin, kun mikään ei ole lähellä.
+macro V2_Osumat(osumat,laatikko)        ; laatikko: näin kaukaa ammus tai Samus ei voi osua vihollisen keskipisteestä mitattuna
     LDA.W SamusProjectile_ProjectileCounter
-    BEQ .pommit
+    BEQ ?pommit
     LDY.W #$0008
-  .ammus:
+?ammus:
     LDA.W SamusProjectile_Types,Y
-    BEQ .seuraava
+    BEQ ?seuraava
     LDA.W SamusProjectile_XPositions,Y
     SEC
     SBC.W Enemy_XPosition,X
     CLC
-    ADC.W #!GT_LaatikkoX
-    CMP.W #!GT_LaatikkoX*2
-    BCS .seuraava
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?seuraava
     LDA.W SamusProjectile_YPositions,Y
     SEC
     SBC.W Enemy_YPosition,X
     CLC
-    ADC.W #!GT_LaatikkoY
-    CMP.W #!GT_LaatikkoY*2
-    BCS .seuraava
-    JSL V2_GT_OsumatAmmuksiin
-    BRA .pommit
-  .seuraava:
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?seuraava
+    JSL <osumat>Ammuksiin
+    BRA ?pommit
+?seuraava:
     DEY
     DEY
-    BPL .ammus
-  .pommit:
+    BPL ?ammus
+?pommit:
     LDA.W SamusProjectile_BombCounter
-    BEQ +
-    JSL V2_GT_OsumatPommeihin
-+   LDA.W ContactDamageIndex            ; voltti nollaa Samuksen suojan kaukaakin
-    BNE .samus
+    BEQ ?+
+    JSL <osumat>Pommeihin
+?+  LDA.W ContactDamageIndex            ; voltti nollaa Samuksen suojan kaukaakin
+    BNE ?samus
     LDA.W SamusInvincibilityTimer
-    BNE .paluu
+    BNE ?paluu
     LDX.W EnemyIndex
     LDA.W SamusXPosition
     SEC
     SBC.W Enemy_XPosition,X
     CLC
-    ADC.W #!GT_LaatikkoX
-    CMP.W #!GT_LaatikkoX*2
-    BCS .paluu
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?paluu
     LDA.W SamusYPosition
     SEC
     SBC.W Enemy_YPosition,X
     CLC
-    ADC.W #!GT_LaatikkoY
-    CMP.W #!GT_LaatikkoY*2
-    BCS .paluu
-  .samus:
-    JSL V2_GT_OsumatSamukseen
-  .paluu:
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?paluu
+?samus:
+    JSL <osumat>Samukseen
+?paluu:
     RTS
+endmacro
+
+V2_GT_Osumat:                           ; Torizot ja Draygon
+    %V2_Osumat(V2_GT_Osumat,!GT_Laatikko)
+
+V2_DR_Osumat:                           ; pieni Draygon
+    %V2_Osumat(V2_DR_Osumat,!DR_PienenLaatikko)
 
 ; --- Piirto: kuten Draw_Samus_Projectiles_Enemies_and_EnemyProjectiles, mutta Torizot eivät kulje piirtojonon kautta ---
 V2_GT_Kuva:
@@ -1000,8 +1022,24 @@ V2_GT_Kuva:
         !GT_n #= !GT_n-1
     endif
     PLB
-    JSL DrawSamusAndProjectiles
-    JSR V2_GT_Piirra
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    LDX.W #0*2
+    LDA.W #3*2
+    STA.L V2_DR_Kerrosraja
+    JSR V2_DR_Jonot
++   JSL DrawSamusAndProjectiles
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    LDX.W #3*2
+    LDA.W #6*2
+    STA.L V2_DR_Kerrosraja
+    JSR V2_DR_Jonot
+    BRA ++
++   JSR V2_GT_Piirra
+++
     LDA.L V2_GT_Muita
     BEQ .valmis
     PHB
@@ -1024,7 +1062,20 @@ V2_GT_Kuva:
     PLB
   .valmis:
     PLB
-    RTS
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    PHB
+    PEA.W $A0A0
+    PLB
+    PLB
+    LDX.W #6*2
+    LDA.W #8*2
+    STA.L V2_DR_Kerrosraja
+    JSR V2_DR_Jonot
+    JSL Draw_Samus_Projectiles_Enemies_and_EnemyProjectiles_executeHook
+    PLB
++   RTS
   .ammus:                               ; X = ammus
     LDA.W EnemyProjectile_Properties,X
     BIT.W #$1000
@@ -1040,6 +1091,38 @@ V2_GT_Kuva:
     INX
     TXA
     STA.L V2_GT_Muita
+    RTS
+
+; Draygonin osat pelin piirtojonoista. Osien kerros vaihtuu taistelun aikana. X = ensimmäinen kerros ja V2_DR_Kerrosraja viimeistä
+; seuraava, molemmat kertaa kaksi. Peli piirtää Samuksen ennen kerrosta 3 ja muut kuin etualan ammukset ennen kerrosta 6.
+V2_DR_Jonot:
+    LDA.W EnemyDrawingQueues_Sizes,X
+    BEQ .seuraava
+    STA.W Temp_DrawingQueueSizeBackup
+    STZ.W EnemyDrawingQueues_Sizes,X
+    PHX
+    LDA.W AddressesForEnemyDrawingQueues,X
+    TAX
+    CLC
+    ADC.W Temp_DrawingQueueSizeBackup
+    STA.W Temp_DrawingQueueSizeBackup   ; tässä jonon lopun osoite
+-   LDA.W $0000,X
+    STZ.W $0000,X
+    STA.W EnemyIndex
+    PHX
+    JSL V2_DR_PiirraVihollinen
+    PLX
+    INX
+    INX
+    CPX.W Temp_DrawingQueueSizeBackup
+    BNE -
+    PLX
+  .seuraava:
+    INX
+    INX
+    TXA
+    CMP.L V2_DR_Kerrosraja
+    BNE V2_DR_Jonot
     RTS
 
 ; Näkyvät Torizot. Kuva on sama kuin pelin omasta rutiinista WriteEnemyOAM_IfNotFrozenOrInvincibleFrame.
@@ -1376,8 +1459,13 @@ V2_GT_Vihollislista:                    ; A = GlobalOffScreenEnemyProcessingFlag
     STZ.W Enemy_ID
     BRA .muut
 
-; Torizot. Muita vihollisia huoneessa ei ole.
+; Torizot tai Draygon. Muita vihollisia huoneessa ei ole.
   .torizot:
+    LDX.W #!GT_Bomb*2
+    DEC
+    BEQ +
+    LDX.W #!DR_Vihollisia*$40
++   STX.B DP_Temp12
     LDX.W #$0000
     TXY
   .torizo:
@@ -1408,7 +1496,7 @@ V2_GT_Vihollislista:                    ; A = GlobalOffScreenEnemyProcessingFlag
     CLC
     ADC.W #!GT_Bomb
     TAX
-    CPX.W #!GT_Bomb*2
+    CPX.B DP_Temp12
     BNE .torizo
     STY.W ActiveEnemyIndicesStackPointer
     LDA.W #$FFFF
@@ -1441,6 +1529,21 @@ V2_GT_OsumatSamukseen:
     RTL
 V2_GT_Kaskyt:
     JSR.W ProcessEnemyInstructions
+    RTL
+V2_DR_OsumatAmmuksiin:
+    JSR.W Enemy_vs_Projectile_CollisionHandling
+    RTL
+V2_DR_OsumatPommeihin:
+    JSR.W Enemy_vs_Bomb_CollisionHandling
+    RTL
+V2_DR_OsumatSamukseen:
+    JSR.W Enemy_vs_Samus_CollisionHandling
+    RTL
+V2_DR_Jonoon:                           ; EnemyIndex = vihollinen
+    JSR.W AddEnemyToDrawingQueue
+    RTL
+V2_DR_PiirraVihollinen:                 ; EnemyIndex = vihollinen
+    JSR.W WriteEnemyOAM_IfNotFrozenOrInvincibleFrame
     RTL
 warnpc !ROM_V2_GT_A0_Loppu+1
 
