@@ -1,0 +1,7 @@
+# Tehty: testit/mallitekija.py
+2 vasen
+20
+210 oikea x r
+1 oikea a x r
+31 oikea x r
+115 vasen
