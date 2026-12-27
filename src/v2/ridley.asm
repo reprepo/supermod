@@ -163,16 +163,9 @@ V2_RI_Ruutu:
     BEQ .musiikkiAlkoi
     CMP.W #Function_Ridley_TransitionToFlying
     BEQ .alkaa
-    LDA.L V2_Askeleet
-    INC
-    STA.L V2_Askeleet
-    CMP.W #!V2_RI_PimeysAlku
-    BNE .paluu
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
+    LDA.W #!V2_RI_PimeysAlku
     LDY.W #!RI_Kappale
-    JSL V2_Hiljenna
+    JSL V2_Alkupimeys
     RTL
   .musiikkiAlkoi:                       ; peli jonotti kappaleen itse
     LDA.W #$0000
@@ -483,16 +476,10 @@ V2_RI_Lattialiekki:
 ; A = korkeus, Y = ammus, InitParam1 = X. Liekki jää tulematta, jos ammuksia on jo liikaa.
 V2_RI_UusiLiekki:
     PHA
-    LDX.W #$0022
-    STZ.B DP_Temp12
--   LDA.W EnemyProjectile_ID,X
-    BEQ +
-    INC.B DP_Temp12
-+   DEX
-    DEX
-    BPL -
-    LDA.B DP_Temp12
-    CMP.W #!V2_RI_AmmuksiaEnintaan
+    PHY
+    JSR V2_LaskeAmmukset
+    CPY.W #!V2_RI_AmmuksiaEnintaan
+    PLY
     PLA
     BCS +
     JSL SpawnEnemyProjectileY_ParameterA_RoomGraphics

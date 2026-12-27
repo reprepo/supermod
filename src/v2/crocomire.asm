@@ -24,7 +24,8 @@
 !CR_Vasen = $0238                       ; luurangon liikkumisalue
 !CR_Oikea = $0378
 !CR_IskunOikea = $03B0                  ; iskiessään se pääsee pidemmälle, jotta käsi yltää oikealle seinälle asti
-!CR_PaanOikea = $03D0                   ; pään liikkumisalueen reuna
+!CR_PaanVasen = $0230                   ; pään liikkumisalueen reunat
+!CR_PaanOikea = $03D0
 !CR_Edessa = $0024                      ; vartalon etureuna, josta Samus ei pääse ohi
 !CR_Lyontimatka = $00A0
 !CR_IskunRako = $0050
@@ -708,8 +709,7 @@ V2_CR_Laser:
     STA.B DP_Temp22
     LDA.L V2_CR_LaserPituus
     TAY
-    LDA.W #$0000
-    STA.B DP_Temp24                     ; näkyviä paloja
+    STZ.B DP_Temp24                     ; näkyviä paloja
   .pala:
     LDA.W #$2200|!CR_LaattaOmat
     JSR V2_CR_LaserPala
@@ -757,20 +757,13 @@ V2_CR_LaserOsuuko:
 +   CMP.W SamusYRadius
     BCS .paluu
     PHY
-    LDA.W #!V2_CR_LaserVahinko
-    JSL Suit_Damage_Division
-    JSL Deal_A_Damage_to_Samus
-    PLY
-    LDA.W #$0060
-    STA.W SamusInvincibilityTimer
-    LDA.W #$0005
-    STA.W SamusKnockbackTimer
+    LDY.W #$0000
     LDA.L V2_CR_LaserDX
-    ASL
-    LDA.W #$0000
-    ADC.W #$0000
-    EOR.W #$0001                        ; 1 = säde kulkee oikealle
-    STA.W KnockbackXDirection
+    BMI +
+    INY                                 ; säde kulkee oikealle
++   LDA.W #!V2_CR_LaserVahinko
+    JSL V2_SatutaSamusta
+    PLY
   .paluu:
     RTS
 
@@ -925,13 +918,13 @@ V2_CR_AlaLentaa:
     LDA.W SamusXPosition
     CLC
     ADC.W #!V2_CR_PaaVieressa
-    CMP.W #$03D0
+    CMP.W #!CR_PaanOikea
     BCC .aseta
   .vasemmalle:
     LDA.W SamusXPosition
     SEC
     SBC.W #!V2_CR_PaaVieressa
-    CMP.W #$0230
+    CMP.W #!CR_PaanVasen
     BCS .aseta
     LDA.W SamusXPosition
     CLC
@@ -1047,9 +1040,9 @@ V2_CR_LiikutaPaata:
     STA.B DP_Temp12
     LDX.W #$0000
     JSR .akseli
-    CMP.W #$0230
+    CMP.W #!CR_PaanVasen
     BCS +
-    LDA.W #$0230
+    LDA.W #!CR_PaanVasen
     INC.B DP_Temp14
 +   CMP.W #!CR_PaanOikea
     BCC +
@@ -1106,7 +1099,7 @@ V2_CR_T_Tahtaa:
     LDA.L V2_CR_Ajastin
     BEQ .laukaus
     CMP.W #!V2_CR_TahtaysLukko
-    BCC .lukossa
+    BCC .piirra                         ; suunta on lukossa: viiva palaa koko ajan
     LDX.W #$0000                        ; katse Samukseen
     LDA.W SamusXPosition
     CMP.W Enemy_XPosition
@@ -1126,8 +1119,6 @@ V2_CR_T_Tahtaa:
   .piirra:
     JSR V2_CR_PiirraSilma
     JMP V2_CR_PiirraTahtays
-  .lukossa:                             ; suunta on lukossa: viiva palaa koko ajan
-    BRA .piirra
   .paluu:
     RTS
   .puolita:
@@ -1150,9 +1141,8 @@ V2_CR_T_Tahtaa:
 
 V2_CR_T_Ampuu:
     LDA.L V2_CR_Ajastin
-    BEQ +
-    RTS
-+   LDA.L V2_CR_LaserPituus
+    BNE .paluu
+    LDA.L V2_CR_LaserPituus
     BNE .paluu
     LDA.L V2_CR_Toinen                  ; vähissä voimissa kaksi laukausta peräkkäin
     BNE .lentoon
@@ -1252,7 +1242,7 @@ V2_CR_T_Kuolee:
     JSL Spawn_Hardcoded_PLM
     db $40, $03
     dw PLMEntries_clearCrocomireInvisibleWall
-    LDA.W #$0025
+    LDA.W #!CR_Aani_Kuolo
     JSL QueueSound_Lib2_Max6
     LDA.W #$004A
     STA.W Crocomire_deathSequenceIndex

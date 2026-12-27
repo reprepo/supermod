@@ -3,7 +3,7 @@ import math
 import unittest
 
 from kierros import SPORE_SPAWN, kaada, poistu, siirra
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 PILVEN_LAATAT = (0x2F70, 0x2F72, 0x2F74, 0x6F72)
 TAYNNA = 255                            # suurin säde: koko huone
@@ -74,15 +74,9 @@ class KytkinPoisPaalta(unittest.TestCase):
         self.assertEqual(peli.lue_tavut(peli.osoite("V2_SS_Pilvi"), 0x60), bytes(0x60))
 
 
-class Taistelu(unittest.TestCase):
+class Taistelu(Pomotesti):
     def setUp(self):
         self.peli = huoneeseen(1)
-
-    def ruutu(self):
-        """Yksi ruutu niin, ettei Samus kuole eikä lennä osumista."""
-        self.peli.kirjoita("Energy", 1499)
-        self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
-        self.peli.aja(1)
 
     def kunnes(self, ehto, enintaan):
         self.peli.aja_kunnes(lambda: (self.ruutu(), ehto())[1], enintaan)
