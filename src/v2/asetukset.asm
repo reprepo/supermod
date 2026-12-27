@@ -72,7 +72,7 @@
 !V2_SS_RaivonHiljaisuus = 150
 
 ; --- Kraid ---
-!V2_KR_Vahinko      = 32        ; tavallisena vatsa vie 20, kynsi ja piikki 10. Varia Suit puolittaa
+!V2_KR_Vahinko      = 20        ; tavallisena vatsa vie 20 ja kynsi 10. Varia Suit tulee vasta Kraidin jälkeen
 ; Tavallisena: kunto 1000. Kraid kasvaa täyteen kokoonsa, kun kuntoa on alle 7/8.
 !V2_KR_Kunto        = 3000
 !V2_KR_RaivoRaja    = 1200
@@ -88,7 +88,7 @@
 
 !V2_KR_KarjunnanKivet = 4
 !V2_KR_KiviVali     = 22        ; ruutuja kivien välissä
-!V2_KR_KiviaEnintaan = 4
+!V2_KR_AmmuksiaEnintaan = 4     ; kivi jää tulematta, jos ammuksia on näin monta. Useammasta peli hidastuu
 !V2_KR_KivenVaroitus = 45       ; kivi tärisee katonrajassa ennen putoamista
 !V2_KR_KivenPainovoima = $0018
 !V2_KR_KivenNopein  = $0400
