@@ -279,6 +279,18 @@ class Taistelu(Alku):
         self.kunnes(lambda: peli.lue("V2_RI_LaavaTila") == 0, 100)
         self.assertGreater(peli.lue("V2_RI_Laava"), 600, "seuraavaan nousuun on aikaa")
 
+    def test_laava_ja_valo_etenevat_osumien_aikana(self):
+        """Osuman vilkkuessa peli ajaa pomolle eri rutiinin. Jatkuva ampuminen ei saa pysäyttää laavaa eikä jättää huonetta mustaksi."""
+        peli = self.peli
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        peli.kirjoita("V2_Pimea", 60)
+        laava = peli.lue("V2_RI_Laava")
+        for _ in range(40):
+            peli.kirjoita("Enemy_flashTimer", 8)
+            peli.kirjoita("Enemy_AI", peli.lue("Enemy_AI") | 2)
+            self.ruutu()
+        self.assertEqual((peli.lue("V2_Pimea"), laava - peli.lue("V2_RI_Laava")), (20, 40))
+
     def test_laava_ei_vie_kaikkea_energiaa(self):
         """Laavan yläpuolelle pääsee hypyillä. Paikallaankin seisova menettää vain osan energiastaan."""
         peli = self.peli
