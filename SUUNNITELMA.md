@@ -176,7 +176,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
   raivorajan alle, kun taistelu alkaa.
 - `Dev_Tila` on 1 vain taistelun ajan, ja asetusvalikon avaaminen nollaa sen. Taistelun jälkeen listalta pääsee vain alkuruutuun
   pelin uudelleenkäynnistyksen kautta. Siksi mitään ei jää päälle tavalliseen peliin tai kierrokseen. Kytkimet nollautuvat silloin.
-- V2 liittyy devmodeen vain tiedoston lohkosta "Liitoskohta vaikeutetuille pomoille": rivi DIFFICULTY ja raivovaiheen rajat.
+- V2 liittyy devmodeen tiedoston lohkosta "Liitoskohta vaikeutetuille pomoille": rivi DIFFICULTY ja raivovaiheen rajat. Lisäksi
+  `Dev_PomonKunto` tuntee Golden Torizon kaksi pomoa.
 
 ## Vaiheet
 
@@ -200,21 +201,19 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
 
 - Vaikeus on "hyvin vaikea", eli se on tehty Super Metroidin osaajille.
-- Jokainen pomo saa uusia hyökkäyksiä, nopeamman ja arvaamattomamman käytöksen, raivovaiheen taistelun lopussa ja muuttuvan areenan.
-  Ei pelkkää lisäkestoa.
+- Pomolla on yksi selvä uusi idea ja yksi uusi asia raivovaiheessa. Muuten taistelu on kuten NORMALissa (käyttäjän päätös
+  27.12.2026). Crocomirella, Ridleyllä ja Mother Brainilla uutta on enemmän. Ei pelkkää lisäkestoa.
 - Jokaisella hyökkäyksellä on ennakkomerkki.
 - Kauhu lisääntyy vaikeammissa pomoissa. Keinot ovat yhä valo, hiljaisuus, ääni ja odotus, ei veri.
-- Vaikeutettu versio tehdään jokaisesta pomosta. Käyttäjä on arvioinut Bomb Torizon vaikeustason hyväksi.
-- Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
-  Mother Brain.
+- Vaikeutettu versio on jokaisesta pomosta. Pimeys säilyy kaikilla. Useimmilla on enemmän kuntoa ja kovempi vahinko.
 - Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
 - HARD-tilassa valintahalli on jokaisen pomon jälkeen, paitsi Kraidin. Täydennykset ovat pienemmät kuin tavallisella kierroksella:
   750 energiaa, 50 ohjusta ja 25 superohjusta.
-- Pomoja ei lievennetä. Ainoa poikkeus on Spore Spawn, jonka osuman vahinko laskettiin 72:sta 48:aan, samaksi kuin Bomb Torizolla
-  (käyttäjän päätös 27.12.2026).
+- Pomoja ei lievennetä ilman käyttäjän päätöstä. Spore Spawnin osuman vahinko laskettiin 72:sta 48:aan, samaksi kuin Bomb
+  Torizolla, ja kunto 1800:sta 1200:aan (käyttäjän päätökset 27.12.2026).
 - V2 tehdään haarassa `feat/v2-pomot`. Se yhdistetään päähaaraan vasta, kun käyttäjä on pelannut HARDin ja hyväksynyt sen.
 
-Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
+Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
@@ -245,8 +244,8 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Kaikki pomot ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
-tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
+Kaikki pomot ovat tehty. Bomb Torizon vahinko, kunto ja raivoraja ovat käyttäjän hyväksymästä ensimmäisestä versiosta. Uusituista
+pomoista puuttuu vielä käyttäjän hyväksyntä.
 
 - **Bomb Torizo (käyttäjän idea 27.12.2026):** pomo kyyristyy ja huutaa, katosta varisee pölyä, ja pomo hyppää kattoon. Se kulkee siellä
   pää alaspäin seinältä seinälle, ja jokainen pommi näkyy hetken sen pään alla ennen putoamista. Neljä ohjusta tai sama
@@ -304,8 +303,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa
   katonrajaan syttyy kuusi liekkiä yhdeksään sarakkeeseen, ja kolmen sarakkeen aukko vaihtuu joka aallossa. Häntäloikka vie huoneen päästä
   päähän, ja sen lakipisteessä hännän ali mahtuu juoksemaan. Laava nousee 22 pikseliä, tasanteen yli, kun maa on ensin tärissyt 80 ruutua.
-  Se ei nouse sateen eikä loikan aikana. Raivo alkaa puolessa kunnossa sateella pimeässä. Kun kunto on nollassa, pomo käyttää vain pelin
-  omia hyökkäyksiä, koska niiden laskuri aloittaa kuolinkohtauksen.
+  Se ei nouse sateen eikä loikan aikana. Raivo alkaa vajaassa puolessa kunnosta sateella pimeässä. Kun kunto on
+  nollassa, pomo käyttää vain pelin omia hyökkäyksiä, koska niiden laskuri aloittaa kuolinkohtauksen.
 - **Golden Torizo (käyttäjän idea 27.12.2026):** Bomb Torizo istuu alakerrassa patsaana, ja pomot heräävät yhtä aikaa. Voitto kirjataan ja
   ovi aukeaa vasta, kun molemmat ovat kuolleet, kummassa järjestyksessä tahansa. Raivo alkaa ensimmäisen kuolemasta: valo sammuu
   hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen

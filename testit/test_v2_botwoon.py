@@ -2,6 +2,7 @@
 import math
 import unittest
 
+from ajuri import rakenna, symbolit
 from kierros import kaada, poistu, siirra
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
 from v2apu import osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
@@ -12,7 +13,7 @@ LATTIA = 0xBB
 REIAT, PIILOSSA, KIERTAA, LAHESTYY, RENGAS = range(0, 10, 2)            # V2_BO_Tila
 KESKELLA, SADE = (0x80, 0x7C), 0x30     # rengas
 LATTIAN_ALLA = 0xCC
-KUPLA = 0x3C25
+KUPLAT = 0x3C41, 0x3C42                 # kupla sykkii
 GRAVITY = 0x20
 PIMEA = 150                              # hiekkaputousten neljä väriä vaihtuvat aina, mutta tässä huoneessa niitä ei näy
 
@@ -111,7 +112,7 @@ class Reiat(unittest.TestCase):
                 self.assertLess(taustan_kirkkaus(peli), PIMEA, "huone on pimeä")
                 self.assertTrue(peli.lue("Enemy_properties") & 0x400)
                 self.assertIn(peli.lue("Enemy_instList") - osoite(peli, "InstList_Botwoon_Hide"), range(0, 8))
-                self.assertEqual(spriteja(peli, KUPLA), 0)
+                self.assertEqual(spriteja_laatoilla(peli, KUPLAT), 0)
                 elossa(peli, 1)
             elossa(peli, 2)
             self.assertGreater(taustan_kirkkaus(peli), 2 * PIMEA)
@@ -167,9 +168,24 @@ class Raivo(unittest.TestCase):
                     elossa(peli, 1)
                     ruutuja += 1
                     if tila(peli) == LAHESTYY:
-                        self.assertGreaterEqual(spriteja(peli, KUPLA), 4)
+                        self.assertGreaterEqual(spriteja_laatoilla(peli, KUPLAT), 4)
                 self.assertGreaterEqual(ruutuja, 50)
                 self.assertEqual(keskipiste(peli), paikka_alussa, "rengas ei seuraa Samusta")
+
+    def test_kuplat_nakyvat_kaikilla_aseilla(self):
+        """Kuplilla on Samuksen säteen paletti, ja ilman jääsädettä sen värit 9-14 ovat mustia."""
+        kuva, rom = raivossa().vram(), rakenna.ROM.read_bytes()
+        kaytetyt = set()
+        for laatta in KUPLAT:
+            tavut = kuva[0xC000 + 32 * (laatta & 0x1FF):][:32]
+            kaytetyt |= {sum((tavut[kohta + 2 * rivi] >> x & 1) << taso for taso, kohta in enumerate((0, 1, 16, 17)))
+                         for rivi in range(8) for x in range(8)}
+        for ase in ("Power", "Wave", "Ice", "Plasma", "Spazer"):
+            alku = symbolit()["BeamPalettes_" + ase]
+            paletti = rom[(alku >> 16 & 0x7F) * 0x8000 + (alku & 0x7FFF):][:32]
+            for vari in kaytetyt - {0}:
+                arvo = int.from_bytes(paletti[2 * vari:2 * vari + 2], "little")
+                self.assertGreater(max(arvo >> siirto & 31 for siirto in (0, 5, 10)), 20, (ase, vari))
 
     def test_samuksen_rengas_mahtuu_seinien_valiin(self):
         peli = raivossa()

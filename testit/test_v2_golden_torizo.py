@@ -158,6 +158,17 @@ class Taistelu(Tapaus):
         self.assertEqual(menetys[0], menetys[1])
         self.assertEqual(self.lue(BOMB, "Enemy_ID"), osoite(self.peli, "EnemyHeaders_BombTorizo"))
 
+    def test_bomb_torizon_ammuksissa_on_niiden_omat_varit(self):
+        """Pomo on paletissa 7, mutta pallot ja kaaret ovat keltaisia kuten sen omassa huoneessa."""
+        for nimi, lista in (("Pallo", "InstList_Torizo_FacingLeft_SpewingChozoOrbs_RightFootFwd_0"),
+                            ("Kaari", "InstList_Torizo_FacingLeft_SonicBooms_RightFootForward_0")):
+            with self.subTest(nimi):
+                self.peli.lataa(self.alku)
+                laji = "V2_Ammus_Bomb" + nimi
+                kaskylista(self.peli, lista, BOMB)
+                self.peli.aja_kunnes(lambda: self.kestaen(lambda: ammukset(self.peli, laji)), 400)
+                self.assertEqual({ammus(self.peli, n, "GraphicsIndices") for n in ammukset(self.peli, laji)}, {0})
+
     def test_bomb_torizo_ei_kiipea_eika_hajoa(self):
         self.kirjoita(BOMB, "Enemy_health", 50)
         for _ in range(900):

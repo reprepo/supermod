@@ -5,14 +5,16 @@
 
 !KR_Kappale = 5
 !KR_Kirkkaat = (1<<5)|(1<<7)            ; piikit ja Kraid
+!KR_Tasanteet = $0040                   ; paletin 4 kohta taulukossa V2_Varit
 !KR_Aani_Kivi = $001E                   ; pomon oma ääni, kirjasto 3
 !KR_TasanteenYla = $0120                ; tasanteet ovat lohkorivillä 18
 !KR_TasanneVasen = 7                    ; ja niiden vasemmat lohkot näissä sarakkeissa
 !KR_TasanneOikea = 14
 ; Täristessä tasanne vuorottelee kahta kuvaa, joista toinen on siirretty alas. Siirretty kuva lasketaan VRAMista luetuista
-; laatoista. Lohkoa ja laattoja ei käytä mikään muu, ja pelin oma taukokoodi palauttaa laatat.
+; laatoista. Lohkoa ja laattoja eivät käytä huone eikä Kraid (laatat $200-$2FF ovat täällä HUDin ja $3E0-$3FF Kraidin selän).
+; Tauko lataa huoneen omat laatat takaisin, joten kuva tehdään sen jälkeen uudelleen.
 !KR_TarinaLohko = $0146
-!KR_TarinaLaatta = $03E0
+!KR_TarinaLaatta = $012B
 !KR_TarinaSiirto = 2*2                  ; kaksi pikseliriviä
 V2_KR_Luettu       = $7E7A00            ; laatat $34B-$35C, $240 tavua
 V2_KR_Siirretty    = $7E7C40            ; neljä laattaa, $80 tavua
@@ -23,6 +25,7 @@ V2_KR_Kivia        = !V2_PomonMuisti+$04    ; vielä irtoavia kiviä
 V2_KR_KiviAjastin  = !V2_PomonMuisti+$06
 V2_KR_TasanneAika  = !V2_PomonMuisti+$08    ; ruutuja, jotka Samus on seissyt tasanteella
 V2_KR_Kuva         = !V2_PomonMuisti+$0A    ; 0 = siirrettyä kuvaa ei ole, 1 = laatat luetaan, 2 = valmis
+V2_KR_Laskuri      = !V2_PomonMuisti+$0C    ; NMI_FrameCounter edellisellä ruudulla
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Kraid+$12              ; initAI
@@ -182,6 +185,12 @@ V2_KR_SeuraaVaihetta:
     LDA.W #!V2_KR_RaivonHiljaisuus
     LDY.W #!KR_Kappale
     JSL V2_AloitaRaivo
+    LDX.W #$001E                        ; tasanteet ja seinät himmenevät jo nyt eivätkä käy mustina: ne ovat Kraidin edessä,
+-   LDA.L V2_Varit+!V2_Valo_Koko+!KR_Tasanteet,X    ; ja musta tasanne näyttäisi aukolta sen vatsassa
+    STA.L Palettes+$40+!KR_Tasanteet,X
+    DEX
+    DEX
+    BPL -
     LDA.W #!V2_KR_RaivonHiljaisuus
     STA.L Kraid_thinkingTimer           ; ja karjaisee, kun valo palaa
     RTS
@@ -285,7 +294,17 @@ V2_KR_Tasanteet:
     LDA.L V2_KR_Iso
     BNE +
     RTS
-+    LDA.L V2_KR_Kuva
++   LDA.L V2_KR_Laskuri
+    STA.B DP_Temp12
+    LDA.W NMI_FrameCounter
+    STA.L V2_KR_Laskuri
+    SEC
+    SBC.B DP_Temp12
+    CMP.W #$0010
+    BCC +
+    LDA.W #$0000                        ; tauko päättyi
+    STA.L V2_KR_Kuva
++   LDA.L V2_KR_Kuva
     CMP.W #$0002
     BEQ +
     JMP V2_KR_TeeKuva

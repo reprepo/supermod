@@ -7,7 +7,7 @@
 !BO_Kappale     = 5
 !BO_Aani_Kuplat = $000F                 ; kirjasto 2
 !BO_Aani_Pomo   = $007C
-!BO_Kupla       = $3C25                 ; laatta ja ominaisuudet: Draygonin kupla säteen kirkkailla väreillä
+!BO_Kupla       = $3C41                 ; laatta ja ominaisuudet säteen kirkkailla väreillä. Kupla sykkii: tämä ja seuraava laatta
 !BO_PalloLaatta = $3FC8                 ; laatta ja ominaisuudet: pomon oma sylky
 !BO_Palloja     = 16                    ; kaksi kahdeksan pallon ryhmää
 !BO_PalloSade   = 3
@@ -700,6 +700,11 @@ V2_BO_T_Rengas:
 V2_BO_RenkaanKuplat:
     LDA.W #!V2_BO_RengasSade
     STA.L V2_BO_Sade
+    LDA.W NMI_FrameCounter
+    AND.W #$0004
+    LSR #2
+    ADC.W #!BO_Kupla                    ; LSR jätti C = 0
+    STA.B DP_Temp16
     LDY.W #$00E0
   .kupla:
     TYA
@@ -722,15 +727,27 @@ V2_BO_RenkaanKuplat:
     ADC.L V2_BO_KeskiX
     SEC
     SBC.W #$0004
+    LDX.W OAMStack                      ; kuten V2_BO_Sprite, mutta nopeammin
+    CPX.W #$0200
+    BCS .paluu
     STA.B DP_Temp12
-    LDA.W #!BO_Kupla
-    JSR V2_BO_Sprite
+    LDA.B DP_Temp14
+    XBA
+    ORA.B DP_Temp12
+    STA.W OAMLow,X
+    LDA.B DP_Temp16
+    STA.W OAMLow+2,X
+    TXA
+    CLC
+    ADC.W #$0004
+    STA.W OAMStack
   .seuraava:
     TYA
     SEC
     SBC.W #$0020
     TAY
     BPL .kupla
+  .paluu:
     RTS
 
 ; --- Energiapallot ---------------------------------------------------------------
