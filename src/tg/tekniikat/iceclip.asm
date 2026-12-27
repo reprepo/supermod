@@ -5,7 +5,7 @@
 ; Tasolla 6 Ripper on valmiiksi jäässä oikeassa kohdassa. Tasolla 7 se liikkuu kolossa edestakaisin, ja pelaaja jäädyttää sen itse.
 ; Kolo on kiinteä: tyhjän kohdalla Samuksen jalat putoaisivat takaisin kesken nousun. Siksi säde tarvitsee Waven, ja Ripper liikkuu
 ; täältä eikä omalla nopeudellaan, joka on huoneissa nolla.
-; Nousun palaute, kamera ja värit ovat X-Ray climbin omat (XR_Ruutu), joten sen muuttujat (0-11) ovat käytössä täälläkin.
+; Nousun palaute, kamera ja värit ovat X-Ray climbin omat (XR_Ruutu), joten sen muuttujat (0-13) ovat käytössä täälläkin.
 
 !IC_Pinta    = 128              ; seinän pinta molemmissa huoneissa
 !IC_Ylareuna = 20*16            ; ja sen yläreuna
