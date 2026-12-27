@@ -178,6 +178,8 @@ class Loppu(unittest.TestCase):
         """Koko taistelu kestäisi puoli minuuttia, joten voittolippu kirjoitetaan suoraan. Hyper Beam ei saa jäädä seuraavaan."""
         peli = pomolista()
         taisteluun(peli, MOTHER_BRAIN)
+        peli.aja(20)
+        self.assertEqual(peli.lue("MusicTrackIndex"), 0, "taistelu alkaa hiljaa kuten kierroksella")
         peli.kirjoita("HyperBeam", 0x8000)
         lippu = peli.osoite("SRAMMirror_Boss") + 5
         peli.kirjoita(lippu, peli.lue(lippu, 1) | 2, 1)
@@ -194,6 +196,21 @@ class Loppu(unittest.TestCase):
         self.assertEqual((peli.lue("Dev_Kohta"), peli.lue("Dev_Ammukset"), peli.lue("BR_Tila")), (RIDLEY, 1, 0))
         kaynnista(peli)
         self.assertEqual((peli.lue("RoomPointer"), peli.lue("Energy")), (pomon_huone(peli, RIDLEY), 1499))
+
+    def test_uusi_yritys_alkaa_nopeasti(self):
+        """Kuolemasta listaan ja saman pomon uuteen taisteluun: kuoleman animaatiota ja samaa musiikkia ei odoteta."""
+        peli = pomolista()
+        taisteluun(peli, RIDLEY)
+        musiikki = peli.lue("MusicDataIndex"), peli.lue("RoomMusicTrackIndex")
+        self.assertEqual(musiikki[0], peli.lue("RoomMusicDataIndex"))
+        peli.aja(60)
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 0)
+        self.assertLess(odota_lista(peli), 90)
+        alku = peli.ruutu
+        kaynnista(peli)
+        self.assertLess(peli.ruutu - alku, 240)
+        self.assertEqual((peli.lue("MusicDataIndex"), peli.lue("MusicTrackIndex")), musiikki)
 
     def test_tauolta_selectilla(self):
         peli = pomolista()
@@ -226,6 +243,41 @@ class Loppu(unittest.TestCase):
         odota_lista(peli)
         kaynnista(peli)
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, SPORE_SPAWN))
+
+
+class Taukohetket(unittest.TestCase):
+    """Tauolta listaan taistelun eri kohdissa, joka pomolla: lista ei saa jumittua, ja uusi taistelu alkaa."""
+
+    def tauolta(self, numero):
+        peli = pomolista()
+        taisteluun(peli, numero, KUOLEMATON)
+        for hetki in (5, 300, 700, 400):                            # ruutuja edellisestä
+            with self.subTest(hetki=hetki):
+                for ruutu in range(hetki):
+                    peli.aja(1, *(("x",) if ruutu % 20 < 4 else ()))
+                for _ in range(20):                                 # taukoa ei saa, kun pomo pitää Samusta
+                    peli.paina("start")
+                    if peli.lue("GameState") != 8:
+                        break
+                    peli.aja(30)
+                peli.aja_pelitilaan(15)
+                taistelu = peli.tallenna()
+                peli.aja(5)
+                peli.paina("select")
+                odota_lista(peli)
+                peli.aja(200)
+                peli.paina("ylos")
+                peli.paina("alas")
+                self.assertEqual(peli.lue("Dev_Kohta"), numero)
+                kaynnista(peli)
+                self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero))
+                peli.lataa(taistelu)
+                peli.aja(20, "start")
+                peli.aja_pelitilaan(8)
+
+
+for _numero, _pomo in enumerate(POMOT):
+    setattr(Taukohetket, f"test_{_numero + 1:02}_{_pomo[0]}", lambda self, numero=_numero: self.tauolta(numero))
 
 
 class Avut(unittest.TestCase):

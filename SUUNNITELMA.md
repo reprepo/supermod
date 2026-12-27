@@ -1,8 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1:n koko sisältö on pelissä, viimeisenä hallin valinta. Se julkaistaan, kun grafiikkaviat on
-varmistettu korjatuiksi, koko kierroksen varat on mitattu ja kaikki testit menevät läpi. V2:n vaikeutetut versiot tehdään kaikista
-kymmenestä pomosta omassa haarassaan.
+Päivitetty 27.12.2026. Tila: V1 (1.0) on julkaistu GitHub Releases -sivulla. V2:n vaikeutetut versiot tehdään kaikista kymmenestä
+pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -22,8 +21,7 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 - Kuolemasta koko kierros alkaa alusta.
 - Alkuperäisen kaltainen teema, vähän kauhua. Mukana uusia huoneita.
 - Claude tekee koodin ja huoneet, käyttäjä testaa pelaamalla.
-- BPS-patch jaetaan GitHub Releases -sivulla, kun grafiikkaviat on varmistettu korjatuiksi, koko kierroksen varat on mitattu ja
-  kaikki testit menevät läpi (käyttäjän lupa 27.12.2026). Esiversiota ei tehdä. README:n latauslinkki lisätään julkaisun yhteydessä.
+- BPS-patch jaetaan GitHub Releases -sivulla. Esiversioita ei tehdä.
 - Repoon ei tule lisenssiä.
 
 ## V1: kierroksen kulku
@@ -163,7 +161,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 - **Lista:** A tai Start aloittaa taistelun tai vaihtaa kytkimen. Vasen ja oikea vaihtavat palstaa tai kytkintä. B poistuu.
 - **Varusteet** ovat kuten kierroksella siinä kohdassa, energia ja ammukset täynnä. Mikään kyky ei puutu.
 - **Paluu listaan:** voitosta noin 2,5 sekunnin päästä, kuolemasta Game Overin sijaan ja tauolta painamalla Select. Kohdistin on
-  samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus.
+  samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus. Kuolemasta uuteen taisteluun menee noin viisi
+  sekuntia: kuoleman animaatio ohitetaan, lista on taistelun jälkeen hiljaa eikä saman pomon musiikkia ladata uudestaan.
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
 - **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa, ja vaikeutettuna
@@ -182,7 +181,7 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 | 2. Pienin versio (tehty) | Uusi peli → Kraid → väliaikainen halli → Phantoon | **Pelaat kaksi pomoa peräkkäin** |
 | 3. Kaikki pomot (tehty) | Kymmenen pomoa, kyvyt, kuolema | **Kierros on pelattavissa alusta loppuun** |
 | 4. Huoneet (pelissä) | Neljä uutta huonetta ja muuttuva halli | **Arvioit tunnelman** |
-| 5. Viimeistely (tasapaino puuttuu) | Valikko, kello, tulokset, hallin valinta, tasapaino | V1 on valmis ja patch julkaistu |
+| 5. Viimeistely (tehty) | Valikko, kello, tulokset, hallin valinta, tasapaino | V1 on valmis ja patch julkaistu |
 
 Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan automaattisesti, että peli käynnistyy, ovet vievät oikeaan paikkaan, kyvyt ovat oikein, energia ja ammukset säilyvät pomojen välillä ja tavallinen peli toimii yhä.
 
@@ -205,7 +204,7 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
   Mother Brain.
 - Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
 - HARD-tilassa valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen, eli viidennestä pomosta alkaen joka välissä. Pomoja ei
-  lievennetä.
+  lievennetä. Täydennykset ovat pienemmät kuin tavallisella kierroksella: 750 energiaa, 50 ohjusta ja 25 superohjusta.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
 Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.

@@ -34,6 +34,13 @@ org HandleSamusRunningOutOfEnergy_and_IncrementGameTime+$03 ; $82DB6C: LDA.W Ene
 org GameState_1A_GameOverScreen                 ; $8289E0: JSL GameOverMenu
     JSL Dev_GameOver
 
+org $8289AB                                     ; pelin tilojen taulukko: GameState_15_DeathSequence_WaitForMusic
+    dw Dev_Kuolema
+
+org HandleMusicQueueFor20Frames+$03             ; JSL EnableNMI : LDX.B #$14
+    JSL Dev_LatausOdotus
+    NOP #2
+
 org !ROM_Dev_82_Alku
 
 Dev_Valikkotilat:
@@ -94,6 +101,19 @@ Dev_Pimenna:
     LDA.W #$0080
 +   RTS
 
+; Samus on kuollut ja ympäristö on musta. Devmodessa kuva himmenee heti, eikä kuoleman musiikkia ladata.
+Dev_Kuolema:
+    REP #$30
+    LDA.L Dev_Tila
+    BNE +
+    JMP GameState_15_DeathSequence_WaitForMusic
++   JSL Dev_TyhjennaMusiikkijono
+    STZ.W ScreenFadeDelay
+    STZ.W ScreenFadeCounter
+    LDA.W #$0019                                ; GameState_19_DeathSequence_BlackOut
+    STA.W GameState
+    RTS
+
 Dev_Haivytys:
     JSR Dev_Pimenna
     BEQ +
@@ -118,8 +138,6 @@ Dev_Avaus:
     JMP Dev_VaihdaTila
 
 Dev_Kirkastus:
-    JSL CheckIfMusicIsQueued                    ; musiikin lataus pysäyttää pelin, ja sen aikana painettu nappi jäisi huomaamatta
-    BCS +
     JSL HandleFadingIn
     LDA.B DP_Brightness
     AND.W #$000F
@@ -598,6 +616,8 @@ Dev_AloitaTaistelu:
     LDA.W #$0000
     STA.L Dev_Loppu
     STA.L Dev_RaivoTehty
+    LDA.W MusicDataIndex
+    STA.L Dev_Musiikki
     STZ.W HyperBeam                             ; Mother Brainin edellisestä taistelusta
     LDA.L Dev_Raivo
     BEQ +
@@ -623,6 +643,15 @@ Dev_MenePomoon:
     STA.W GameState
     LDA.W #$7FFF                                ; kuva pysyy pimeänä: Dev_KuvaNakyviin
     STA.W ScreenFadeCounter
+    LDA.W #$000C                                ; paletit mustiksi yhdellä askeleella: häivytys ei näkyisi
+    STA.L PaletteChangeNumerator
+    PHX
+    JSL Dev_TyhjennaMusiikkijono                ; aloituskammion fanfaari pois. Mother Brainin huoneessa ei ole omaa musiikkia
+    LDA.W #$0000                                ; peittämässä sitä
+    JSL QueueMusicDataOrTrack_8FrameDelay
+    PLX
+    LDA.L Dev_Musiikki                          ; pelin lataus unohti tämän. Saman pomon musiikkia ei ladata uudestaan
+    STA.W MusicDataIndex
     LDA.W #$0001
     STA.L BR_KelloKay
     LDA.L BR_PomoPaikatX,X
@@ -655,6 +684,28 @@ Dev_KuvaNakyviin:
     JSL Run_Samus_Command
 +   RTL
 
+; Pelin latauksen 20 ruudun odotus musiikille, jota aloituskammiossa ei ole. Kutsujan X on 8-bittinen. Palauttaa X = ruutuja.
+Dev_LatausOdotus:
+    JSL EnableNMI                               ; korvattu käsky
+    LDX.B #$14
+    LDA.L Dev_Tila
+    BEQ +
+    LDX.B #$01
++   RTL
+
+Dev_TyhjennaMusiikkijono:
+    LDX.W #$000E
+-   STZ.W APU_MusicQueueEntries,X
+    STZ.W APU_MusicQueueTimers,X
+    DEX
+    DEX
+    BPL -
+    STZ.W APU_MusicQueueStartIndex
+    STZ.W APU_MusicQueueNextIndex
+    STZ.W APU_MusicEntry
+    STZ.W APU_MusicTimer
+    RTL
+
 ; Kuva on pimeä: takaisin listaan.
 Dev_Listaan:
     LDA.W #$0002
@@ -685,12 +736,9 @@ Dev_SiivoaPeli:
     STZ.W PowerBombExplosionStatus
     STZ.W TimeIsFrozenFlag
     JSL Cancel_Sound_Effects
-    LDA.W #$0000
-    JSL QueueMusicDataOrTrack_8FrameDelay
-    LDA.W #$FF03                                ; alkuruudun musiikki, joka soi valikoissa muutenkin
-    JSL QueueMusicDataOrTrack_8FrameDelay
-    LDA.W #$0005
-    JSL QueueMusicDataOrTrack_8FrameDelay
+    JSL Dev_TyhjennaMusiikkijono                ; voiton musiikki voi olla vielä lataamatta
+    LDA.W #$0000                                ; lista on taistelun jälkeen hiljaa: musiikin lataus kestäisi yli sekunnin,
+    JSL QueueMusicDataOrTrack_8FrameDelay       ; ja pomon oma musiikki pitäisi sitten ladata uudestaan
     JSL DisableHVCounterInterrupts
     STZ.B DP_IRQCmd
     STZ.W LayerBlending_DefaultConfig
