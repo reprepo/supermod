@@ -30,8 +30,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `vesi RIVI`: vedenpinta tämän laattarivin yläreunassa. Vesi hidastaa ilman Gravity-pukua ja näkyy sinisenä sävynä.
 - `vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]`: nimi kuten disassemblyn `EnemyHeaders_<nimi>`, paikka laattana tai pikselinä
-  (`197px`) ja viisi heksalukua pelin omassa muodossa. Enintään neljä eri vihollista. Ominaisuus `4000` = vihollinen syntyy uudestaan.
-  Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla. Lähtöviiva ei palauta vihollisia.
+  (`197px`) ja viisi heksalukua pelin omassa muodossa. Enintään neljä eri vihollista. Lähtöviiva palauttaa viholliset: paikka, kunto ja
+  jäätyminen, ja kuollut tulee takaisin. Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).

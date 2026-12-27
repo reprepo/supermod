@@ -514,10 +514,42 @@ TG_Lahtoviiva:
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
     JSR TG_PoistaVauhti
+    JSR TG_PalautaViholliset
     JSR TG_AnnaVarusteet
     LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
+  .paluu:
+    RTS
+
+; Viholliset alkuarvoihin: paikka, kunto ja jäätyminen. Myös kuollut tulee takaisin. Pelin oma, muuten käyttämätön rutiini.
+TG_PalautaViholliset:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Viholliset,X
+    CMP.W #!EiVihollisia
+    BEQ .paluu
+    LDA.W EnemyIndex
+    PHA
+    STZ.W EnemyIndex
+    LDX.W EnemyPopulationPointer
+-   LDA.L EnemyPopulations_ID,X
+    CMP.W #$FFFF
+    BEQ +
+    PHX
+    JSL UNUSED_RespawnEnemy_A095F1
+    REP #$30
+    LDA.W EnemyIndex
+    CLC
+    ADC.W #$0040
+    STA.W EnemyIndex
+    PLA
+    CLC
+    ADC.W #$0010
+    TAX
+    BRA -
++   PLA
+    STA.W EnemyIndex
   .paluu:
     RTS
 
