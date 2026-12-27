@@ -123,5 +123,35 @@ class Maaliovelta(unittest.TestCase):
                 self.assertEqual(laatat(), [omat for *_, omat in tiedot.paluut])
 
 
+class ValmisVauhti(unittest.TestCase):
+    """Vauhtia tai latausta ei voi hakea ennen lähtöviivaa eikä viedä ovesta seuraavaan huoneeseen."""
+
+    def lataa(self, peli):
+        peli.kirjoita("SpecialSamusPaletteType", 1)
+        peli.kirjoita("SpecialPaletteTimer", 180)
+
+    def tila(self, peli):
+        return peli.lue("SpecialSamusPaletteType"), peli.lue("SpecialPaletteTimer"), peli.lue("SamusBoostTimer") >> 8
+
+    def test_lahtoviiva_poistaa_latauksen(self):
+        for tekniikka in ("shinespark", "shortcharge"):
+            for taso in range(1, tg.TASOJA):
+                with self.subTest((tekniikka, taso + 1)):
+                    peli = tgapu.harjoitus(tg.TEKNIIKAT.index(tekniikka) * tg.TASOJA + taso)
+                    self.lataa(peli)
+                    peli.aja(2)
+                    self.assertEqual(peli.lue("SpecialSamusPaletteType"), 1)
+                    peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 120, "oikea")
+                    self.assertEqual(self.tila(peli), (0, 0, 0))
+                    self.assertEqual((peli.lue("TG_EiEnnatysta"), peli.lue("TG_Putki")), (0, 0))
+
+    def test_ovi_poistaa_latauksen(self):
+        peli = tgapu.harjoitus(tg.TEKNIIKAT.index("shinespark") * tg.TASOJA + 1)
+        self.lataa(peli)
+        peli.aja(2)
+        tgapu.vaihda_huone(peli, tg.TEKNIIKAT.index("shinespark") * tg.TASOJA + 2)
+        self.assertEqual(self.tila(peli), (0, 0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()
