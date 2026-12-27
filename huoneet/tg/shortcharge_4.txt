@@ -8,6 +8,7 @@ lahto 5
 maali 42 7 46 10
 energia 60
 ovi vasen 7 1
+paluu 19 7 20 10 .
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

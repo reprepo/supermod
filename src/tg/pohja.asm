@@ -143,6 +143,7 @@ TG_Lataa:
     JSR TG_AnnaVarusteet
     LDA.W #$0000
     STA.L TG_Siirto
+    STA.L TG_PaluuKierros
     LDX.W #!TG_TekniikanMuistiKoko-2
 -   STA.L !TG_TekniikanMuisti,X
     DEX
@@ -427,9 +428,13 @@ TG_Lahtoviiva:
     LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
-    STA.L TG_Paluulla                           ; murenevat lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
+    STA.L TG_Paluulla                           ; särkyneet lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
     INC
     STA.L TG_Kesken
+    INC
+    CLC
+    ADC.L TG_PaluuKierros
+    STA.L TG_PaluuKierros
     JSR TG_OnkoApuja
     BEQ +
     LDA.W #$0001
@@ -451,11 +456,12 @@ TG_PoistaVauhti:
     JSL Cancel_SpeedBoosting
     STZ.W SamusBoostTimer
 +   LDA.W SpecialSamusPaletteType
-    BEQ .paluu
+    CMP.W #$0002
+    BCS .lento
+    STZ.W SpecialPaletteTimer                   ; hyppy katsoo vain tätä: lataus voi olla tallessa, vaikka Samus ei välky
     CMP.W #$0001                                ; shinesparkin lataus
-    BNE .lento
+    BNE .paluu
     STZ.W SpecialSamusPaletteType
-    STZ.W SpecialPaletteTimer
     JSL LoadSamusSuitPalette
   .paluu:
     RTS
