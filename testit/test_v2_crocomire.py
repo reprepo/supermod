@@ -2,8 +2,8 @@
 import unittest
 from functools import cache
 
+from ajuri import Peli, alkuperaiset_symbolit          # lisää myös tyokalut-kansion polkuun
 import luuranko as piirros
-from ajuri import Peli, alkuperaiset_symbolit
 from kierros import CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
 from rakenna import ALKUP_ROM
