@@ -17,7 +17,7 @@ BBBBBBBB.......B
 BBBBBBBB.......B
 BBBBBBBB.......B
 BBBBBBBB.......B
-BBBBBBBBVW...lLB
+BBBBBBBBVW...LlB
 BBBBBBBBVW...VWB
 BBBBBBBBVW...VWB
 BBBBBBBBVW...VWB
@@ -78,4 +78,5 @@ bbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 4 24 viiva
-0 20 taso5
+tausta 13 4 viiva
+0 19 taso5

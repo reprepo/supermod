@@ -78,6 +78,6 @@ bbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 4 24 viiva
-0 20 taso3
+0 19 taso3
 tausta 13 9 viiva
 10 11 chozo h

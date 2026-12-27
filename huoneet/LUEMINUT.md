@@ -45,7 +45,7 @@ Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
 | `L` `l`, leima `viiva` | Jade | Lähtöviiva ja maali: pylväs taustalla ja lattia sen alla. Ei mihinkään muuhun |
 | `^` `v` `<` `>` `~` | Valkoiset piikit ja laava | Vaara, vain tasoilla 4 ja 5. Laava on lohkoja, koska pelin oma laava piirtyisi tekstien tilalle |
 | `s` `m` | Pelin omat lohkot | Speed block ja mureneva lohko, molemmat palautuvat |
-| leimat `taso1`–`taso5` | Viisi spiraalia seinässä | Huoneen taso: palavien määrä. Näkyvissä, kun huone alkaa |
+| leimat `taso1`–`taso5` | Viisi spiraalia vasemmassa seinässä päällekkäin | Huoneen taso: palavien määrä. Paikka on aina `0 <alun rivi - 9>`, jolloin ne näkyvät ohjeen vieressä, kun huone alkaa |
 
 - Tausta on tumma ja sininen: pylväs `pq` kahdeksan laatan välein, koristenauha `d` ja sen alla tiiltä `b`, muuten tyhjää `,`.
 - `[paletti]` ja `[kopiot]` saavat olla vain merkistössä. Edellinen vaihtaa laataston värejä (`paletti väri RRGGBB...`), jälkimmäinen tekee
