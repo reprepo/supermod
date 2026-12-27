@@ -219,15 +219,15 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
 | 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
-| 2 | Spore Spawn | Piikkiviuhka kuoren auetessa, suunta vaihtuu kesken heilahduksen | Itiöt hakeutuvat Samukseen | Lattialle kasvaa piikkejä |
-| 3 | Kraid | Ei uusia: liikkeet ja kynnet kuten NORMALissa | Karjunta pudottaa kiviä | Tasanteet hajoavat Samuksen painosta ja palaavat 8 sekunnissa |
+| 2 | Spore Spawn | Myrkkypilvi laskeutuu katosta, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
+| 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
-| 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
+| 5 | Phantoon | Kolme samannäköistä haamua, joista yksi on oikea | Liekkiaallot ilman taukoa | Huone on musta, kun pomo on piilossa |
 | 6 | Botwoon | Ei uusia: ui rei'issä ja sylkee kuten NORMALissa | Ei palaa reikiin, vaan pyörii renkaana ja sylkee energiapalloja joka suuntaan | Pimeys, kun pomo on piilossa |
 | 7 | Draygon | Ei uusia: liikkeet, kunto ja vahinko kuten NORMALissa | Neljä pientä Draygonia | Sähköjohto estää Grapple-voiton tykeillä, pimeys |
 | 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
-| 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
+| 10 | Mother Brain | Renkaat kiertävät päätä ja lähtevät yksi kerrallaan, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
 
 ### Crocomiren luuranko (käyttäjän idea 27.12.2026)
 
@@ -238,6 +238,9 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 - Ensin koko luuranko lyö ja ryntää. Kun se hajoaa, pää irtoaa, lentää ja pyörii.
 - Pää ampuu tähdättyjä lasereita: se pysähtyy, silmä välähtää ja suora laser lähtee Samusta kohti. Pyörivää sädettä ei ole.
 - Koko luuranko on heikko kohta, joten kuntoa on enemmän. Siihen tehoavat ohjukset, superohjukset ja ladattu säde.
+- Luuranko näyttää sitä hajonneemmalta, mitä vähemmän kuntoa on jäljellä. Vaiheita on neljä, ja uusi alkaa aina, kun neljäsosa
+  kunnosta on mennyt: ehjä, halkeamia, paloja puuttuu, vain rippeet. Vaiheen vaihtuessa luusta lentää siruja, jotka eivät satuta.
+  Pää nousee valmiiksi haljenneena ja halkeilee lisää kahdesti. Osumakohdat ja iskujen ulottuvuus eivät muutu.
 - Vasen ovi ja kattoluukku ovat lukossa, kunnes pää on tuhottu. Voitto ja kello siirtyvät samaan hetkeen.
 
 ### Toteutus
@@ -249,30 +252,43 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   pää alaspäin seinältä seinälle, ja jokainen pommi näkyy hetken sen pään alla ennen putoamista. Neljä ohjusta tai sama
   vahinko säteellä pudottaa sen tainnoksiin, muuten se laskeutuu itse viiden sekunnin päästä. Pöly näyttää aina, mihin se
   pudottautuu. Raivo alkaa katosta, ja juoksun ali pääsee pallona. Kuva käännetään pelin omista spriteistä piirtovaiheessa.
+- **Spore Spawn (käyttäjän idea 27.12.2026, vanhat vaikeutukset poistettiin):** kuori pysyy auki, kunnes ytimeen osuu ohjus tai ladattu
+  laukaus. Sen ajan katosta laskeutuu myrkkypilvi, joka täyttää huoneen noin 5,5 sekunnissa. Osuma sulkee kuoren, ja pilvi haihtuu
+  noin 2,5 sekunnissa. Kun Samuksen pää on pilvessä, energia laskee noin 7 sekunnissa. Huone himmenee varoitukseksi, kun kuori
+  alkaa aueta. Muuten pomo liikkuu ja pudottaa itiöitä kuten NORMALissa. Pilven väri lisätään kuvaan HDMA:lla, ja reunan möykyt
+  ovat omaa piirrosta.
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
   ohje uuden pomon tekemiseen on `src/v2/LUEMINUT.md`. Koodi on käytössä vain, kun
   `BR_Vaikea` on 1, ja testit `test_v2_*` tarkistavat myös, ettei tavallinen taistelu muutu.
 - **Vahinko:** pomon vahinko kerrotaan pomoittain. Yhdellä ruudulla lasketaan vain yksi osuma, koska alkuperäinen peli vähentäisi
   päällekkäisistä palloista jokaisen.
-- **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene. Lattian
-  piikit pysyvät myös kirkkaina (`V2_Kirkkaat`).
+- **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene.
+  Taustakerroksella piirretyn pomon ja vaarallisten lohkojen paletit merkitään muuttujaan `V2_Kirkkaat`, jotta nekään eivät himmene.
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
-  pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
+  pudota tai jäädä jumiin.
 - **Kraid (käyttäjän uusi idea 27.12.2026, vanhat vaikeutukset poistettiin):** tasanne alkaa täristä heti, kun Samus seisoo sillä,
   hajoaa sekunnissa ja palaa kahdeksan sekunnin päästä. Tasanteet toimivat erikseen, joten molemmat voivat olla poissa. Ennen kuin
   Kraid kasvaa täyteen kokoonsa, ne ovat osa kattoa eivätkä hajoa. Tasanne ei palaa Samuksen eikä lentävän kynnen päälle. Tärinän
   kuva lasketaan pelin laatoista VRAMissa. Raivossa karjunta pudottaa neljä kiveä, ja pöly näyttää paikat 45 ruutua ennen. Kivet voi
-  ampua. Ilman Hi-Jumpia tasanteelle pääsee seinähypyllä, ja suuhun osuu kummaltakin tasanteelta lyhyellä hypyllä.
-  Alkuperäisen pelin pikavoitto ensimmäisessä vaiheessa ei toimi.
-- **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
-  aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
-  alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
+  ampua. Kraid myös karjuu ja kävelee silloin tiheämmin. Ilman Hi-Jumpia tasanteelle pääsee seinähypyllä, ja suuhun osuu
+  kummaltakin tasanteelta lyhyellä hypyllä. Alkuperäisen pelin pikavoitto ensimmäisessä vaiheessa ei toimi.
+- **Phantoon:** käyttäjä uusi vaikeutuksen 27.12.2026. Vanha versio (kiristyvä liekkikehä, ilmestyminen viereen, nopeammat liikkeet) on
+  vain git-historiassa. Muuten taistelu on kuten NORMALissa, paitsi kunto, vahinko, pimeys ja raivon liekkiaallot.
+  - **Haamut** tulevat syöksyn jälkeen ennen seuraavaa kierrosta, myös raivossa. Ne kirkastuvat pimeässä, kulkevat Samusta kohti ja
+    ovat perillä 2-3 sekunnissa. Kaikki kolme satuttavat koskettaessa, ja ammukset menevät väärien läpi.
+  - Osuma oikeaan tekee tavallisen vahingon, välähtää ja siirtää kaikki takaisin kauas. Myös tavallinen säde siirtää, vaikka se ei
+    vahingoita: muuten haamuja ei voisi torjua ilman ohjuksia. Kosketus siirtää samoin. Kolmannen kerran jälkeen kierros jatkuu.
+  - Yksi haamu on taustakerros ja kaksi on tehty spriteistä, koska taustakerroksia on vain yksi. Ne ovat pikselilleen samat. Oikea
+    arvotaan erikseen, joten piirtotapa ei paljasta sitä. Laatat luetaan videomuistista pelin aikana, joten patchissa ei ole pelin kuvia.
+  - Pomon paletti 7 ei himmene huoneen mukana. Huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys
+    lasketaan kahdessa osassa, koska alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
 - **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
   on vain git-historiassa. Liikkeet, tykit, kunto ja vahinko ovat kuten NORMALissa.
   - **Sähköjohto** roikkuu pomon takapuolesta ja ylettyy aina lattiaan, jota pitkin loppu laahaa. Johto ei itse satuta.
-  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, ja Samus menettää 90 energiaa sekunnissa (NORMALissa pomo ottaa vahinkoa).
-    Johto on tumma ja syttyy vilkkumaan iskun ajaksi.
+  - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, mutta se päästää Samuksen irti puolen sekunnin sähköiskun jälkeen. Isku vie
+    Samukselta noin 45 energiaa (käyttäjän päätös 27.12.2026). NORMALissa pomo ottaa vahinkoa eikä päästä irti. Johto on tumma ja
+    syttyy vilkkumaan iskun ajaksi.
   - **Pimeys:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa. Tykit eivät ammu, kun huone on
     täysin musta.
   - **Raivo** alkaa puolesta kunnosta (3000). Silloin tulevat kerran neljä pientä Draygonia: kaksi syöksyy Samusta kohti
@@ -300,6 +316,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   näkyy kuvassa: muuten se kävelee lähemmäs, koska Samuksen kääntyessä kamera jää paikalleen. Ryntäys ei yllä oikeaan nurkkaan,
   joten sinne asti ehtinyt ryntäys jatkuu varoitetulla iskulla. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten
   vaikeutettuna pomon palettia ei kopioida turhaan joka ruudulla.
+  Halkeamat ovat omaa piirrosta (viivoja ja monikulmioita tiedostossa `tyokalut/luuranko.py`). Rakennus tekee niistä laattakohtaiset
+  maskit, ja peli yhdistää maskin ROMin laattaan enintään kolme laattaa ruudussa. Vaihe vaihtuu 14-27 ruudussa ilman viivettä.
 - **Botwoon** (käyttäjän uusi idea 27.12.2026, vanhat vaikeutukset poistettiin): ennen raivoa taistelu on kuten NORMALissa,
   mutta huone on musta, kun pomo on piilossa. Raivo alkaa piilosta, eikä pomo sen jälkeen palaa reikiin. Se kiertelee ylhäällä
   ja ui sitten renkaaksi, jonka paikka arvotaan joka kerralla: huoneen keskellä tai Samuksen ympärillä. Kuplat näyttävät renkaan
@@ -315,10 +333,12 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   ottaa, toinen niistä puuttuu Spore Spawnin jälkeen ja on silloin tarjolla. Ridleyn jälkeen valinta on hallissa, ja viimeinen
   käytävä pysyy tyhjänä ja pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
-  alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
-  kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva
+  alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulevat vuorotellen kiertävät renkaat ja pyyhkäisevä säde. Kuusi rengasta kiertää
+  päätä pimeässä ja lähtee sitten 0,4 sekunnin välein samasta kohdasta kohti Samusta. Suunta lukittuu lähtiessä. Kiertävät renkaat
+  korvasivat rengasviuhkan (käyttäjän päätös 27.12.2026). Ne ovat kiertäessään pieniä ja kasvavat lennossa: kuusi isoa rengasta
+  hidasti peliä, kun Samus ampui. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva
   ja vahinko: lohkot pysyvät kiinteinä, eikä aukkoa tule säteen aikana. Kuva on sama liikkuva happo, joka nousee lattiasta
-  lasivaiheessa, ja sen pinta on juuri lattian alapuolella (käyttäjän toive 27.12.2026). Kolmannessa vaiheessa uutta on vain viuhka. Kun toisen vaiheen
+  lasivaiheessa, ja sen pinta on juuri lattian alapuolella (käyttäjän toive 27.12.2026). Kolmannessa vaiheessa uutta ovat vain renkaat. Kun toisen vaiheen
   kunto on kerran loppunut, sen uhat eivät palaa, vaikka peli käyttää samaa muotoa vielä vauvametroidin aikana.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.

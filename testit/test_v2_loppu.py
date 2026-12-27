@@ -1,7 +1,7 @@
 """Vaikeutetun pomon alku ja loppu ovat puhtaat, eikä NORMAL-pomo saa vaikeutetun koodia."""
 import unittest
 
-from kierros import (CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, MOTHER_BRAIN, POMOT, aloita_kierros, ammu_kunnes, kaada, kulje,
+from kierros import (CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, MOTHER_BRAIN, POMOT, SPORE_SPAWN, aloita_kierros, ammu_kunnes, kaada, kulje,
                      mother_brainin_sateeseen, mother_brainin_toiseen_vaiheeseen, odota_funktiota, siirra, viimeistele_mother_brain)
 from test_devmode import KUOLEMATON, RAIVO, VAIKEUS, paan_kunto, pomolista, taisteluun
 from test_v2_crocomire import LENTAA, OHJUS, osu, tila
@@ -12,6 +12,8 @@ from v2apu import ammukset, osoite, pomohuoneeseen, taustan_kirkkaus
 # Taustan paletit 2-7, joiden pitää palata taistelun valoon. Muut ovat pomon omia, tai peli vaihtaa niitä kuolemassa.
 PALETIT = ((2, 3, 4, 5, 6, 7), (2, 3, 4, 5, 6, 7), (2, 3, 4, 5), (2, 3, 4, 5, 6, 7), (7,), (3, 4, 5, 6, 7), (2, 3, 4, 6, 7),
            (2, 7), (2, 7), (2, 3, 5, 6))
+# Spore Spawnin huoneessa peli hehkuttaa paletin 7 värejä 1-3 koko taistelun. Kuolemassa hehku jää siihen vaiheeseen, jossa se on.
+HEHKU = {(SPORE_SPAWN, 7): slice(2, 8)}
 V2_MUISTI = 0x200                                       # BR_Vaikea ja sen jälkeen koko V2:n oma muisti
 
 
@@ -65,6 +67,10 @@ class RaivonLoppu(unittest.TestCase):
                 nyt, valoisa = (self.paletit(peli, paikka) for paikka in (peli.osoite("Palettes") + 0x40, "V2_Varit"))
                 self.assertGreater(taustan_kirkkaus(peli), 0)
                 for paletti in PALETIT[numero]:
+                    hehku = HEHKU.get((numero, paletti))
+                    if hehku:
+                        self.assertTrue(any(nyt[paletti][hehku]), "hehku ei jää mustaksi")
+                        nyt[paletti], valoisa[paletti] = (v[:hehku.start] + v[hehku.stop:] for v in (nyt[paletti], valoisa[paletti]))
                     self.assertEqual(nyt[paletti], valoisa[paletti], f"paletti {paletti}")
 
 

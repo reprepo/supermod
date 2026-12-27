@@ -1,9 +1,12 @@
 """Vaikeutettu Crocomire: rynnäkkö, pomppiva sylky, luuranko, lentävä pää ja se, ettei mikään muutu, kun kytkin on pois."""
 import unittest
+from functools import cache
 
-from ajuri import Peli
+from ajuri import Peli, alkuperaiset_symbolit          # lisää myös tyokalut-kansion polkuun
+import luuranko as piirros
 from kierros import CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
+from rakenna import ALKUP_ROM
 from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
 HI_JUMP = 0x0100                        # esinebitti, ei kyvyn numero kuten kierros.HI_JUMP
@@ -555,6 +558,106 @@ class Luuranko(unittest.TestCase):
         self.assertGreater(maara, 0)
         self.assertEqual(peli.lue("BR_Pomo"), CROCOMIRE)
         self.assertGreater(peli.lue("V2_Pimea"), 0, "pimeää ja hiljaista, ennen kuin pää herää")
+
+
+@cache
+def haljenneet(vaihe):
+    """{laatta: tavut} niistä luurangon laatoista, joissa on vaiheessa halkeamia tai aukkoja."""
+    rom, symbolit = ALKUP_ROM.read_bytes(), alkuperaiset_symbolit()
+    alku = (symbolit["Tiles_Crocomire"] >> 16 & 0x7F) * 0x8000 + (symbolit["Tiles_Crocomire"] & 0x7FFF)
+    tulos = {}
+    for laatta, maski in piirros.maskit(rom, symbolit, vaihe).items():
+        kohta = alku + piirros.laatan_paikat(laatta)[0]
+        vari = [{1: 15, 2: 11, 3: 0}.get(m, v) if v else 0 for m, v in zip(maski, pikselit(rom[kohta:kohta + 32]))]
+        tulos[laatta] = vari
+    return tulos
+
+
+def pikselit(laatta):
+    return [sum((laatta[tavu] >> 7 - x & 1) << taso for taso, tavu in enumerate((2 * y, 2 * y + 1, 16 + 2 * y, 17 + 2 * y)))
+            for y in range(8) for x in range(8)]
+
+
+class Halkeamat(unittest.TestCase):
+    def setUp(self):
+        self.peli = alku(luuranko)
+
+    def nayttaa(self, vaihe, laatat=None):
+        """Näytönohjaimen laatat ovat täsmälleen vaiheen mukaiset."""
+        vram = self.peli.vram()
+        for laatta, vari in haljenneet(vaihe).items():
+            if laatat is None or laatta in laatat:
+                self.assertEqual(pikselit(vram[0xC000 + 32 * laatta:][:32]), vari, f"vaihe {vaihe}, laatta {laatta:x}")
+
+    def nayttaa_paan(self, vaihe):
+        """Sama päästä: pystyssä ja 90 astetta käännettynä."""
+        kierto = piirros.kaannetyt(ALKUP_ROM.read_bytes(), alkuperaiset_symbolit())
+        self.nayttaa(vaihe, kierto)
+        vram = self.peli.vram()
+        for laatta, vari in haljenneet(vaihe).items():
+            if laatta in kierto:
+                kaannetty = [vari[8 * (7 - x) + y] for y in range(8) for x in range(8)]
+                self.assertEqual(pikselit(vram[0xC000 + 32 * kierto[laatta]:][:32]), kaannetty, f"vaihe {vaihe}, laatta {laatta:x}")
+
+    def lentoon(self):
+        osu(self.peli, OHJUS, vahinko=9999)
+        self.peli.aja_kunnes(lambda: kestaa(self.peli) and tila(self.peli) == LENTAA, 900)
+        elossa(self.peli, 60)
+
+    def test_ulkonako_seuraa_kuntoa(self):
+        peli = self.peli
+        elossa(peli, 20)
+        self.assertEqual(peli.lue("V2_CR_LuuVaihe"), 0, "täydellä kunnolla luuranko on ehjä")
+        for vaihe, raja in ((1, 6000), (2, 4000), (3, 2000)):
+            peli.kirjoita("Enemy_health", raja + 1)
+            elossa(peli, 5)
+            self.assertEqual((peli.lue("V2_CR_LuuVaihe"), peli.lue("V2_CR_SiruAika")), (vaihe - 1, 0))
+            peli.kirjoita("Enemy_health", raja)
+            elossa(peli, 5)
+            self.assertGreater(peli.lue("V2_CR_SiruAika"), 0, "luusta lentää siruja")
+            elossa(peli, 60)
+            self.nayttaa(vaihe)
+
+    def test_yksi_osuma_voi_ohittaa_vaiheita(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 1500)
+        siruja, ennen = 0, 0
+        for _ in range(120):
+            elossa(peli, 1)
+            nyt = peli.lue("V2_CR_SiruAika")
+            siruja, ennen = siruja + (nyt > ennen), nyt
+        self.assertEqual(siruja, 1, "sirut lentävät kerran")
+        self.nayttaa(3)
+
+    def test_halkeamat_eivat_hidasta_pelia(self):
+        peli = self.peli
+        elossa(peli, 120)
+        peli.kirjoita("Enemy_health", 100)
+        for ruutu in range(80):
+            ennen = peli.lue("NMI_FrameCounter")
+            elossa(peli, 1)
+            self.assertNotEqual(peli.lue("NMI_FrameCounter"), ennen, f"viiveruutu {ruutu}")
+
+    def test_halkeamat_pysyvat_tauon_yli(self):
+        peli = self.peli
+        peli.kirjoita("Enemy_health", 1500)
+        elossa(peli, 100)
+        peli.paina("start")
+        peli.aja_kunnes(lambda: peli.lue("GameState") == 0x0F, 200)
+        peli.aja(60)
+        peli.aja(14, "start")
+        peli.aja_kunnes(lambda: peli.lue("GameState") == 8, 600)
+        self.nayttaa(3)
+
+    def test_paa_nousee_haljenneena_ja_halkeilee_lisaa(self):
+        peli = self.peli
+        elossa(peli, 120)
+        self.lentoon()                          # täydestä kunnosta yhdellä osumalla
+        self.nayttaa_paan(3)
+        for vaihe, raja in ((4, 3333), (5, 1666)):
+            peli.kirjoita("Enemy_health", raja)
+            elossa(peli, 60)
+            self.nayttaa_paan(vaihe)
 
 
 class Paa(unittest.TestCase):

@@ -53,28 +53,26 @@
 ; Tavallisena: kunto 960. Ohjus vie 100 ja ladattu laukaus 60, ja osuma tehoaa vain kuoren ollessa auki.
 !V2_SS_Kunto        = 1800
 !V2_SS_RaivoRaja    = 700
-!V2_SS_Valo         = 9         ; huoneen valo taistelussa. Lattian piikit eivät himmene
+!V2_SS_Valo         = 9         ; huoneen valo taistelussa
 !V2_SS_RaivoValo    = 4
 !V2_SS_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu laskeutumisen ajaksi
+!V2_SS_RaivonHiljaisuus = 150
 
-!V2_SS_Nopeus       = 2         ; heilahduksen nopeus. Tavallisena 1, ja 2 vasta kunnon laskettua alle 400
-!V2_SS_RaivoNopeus  = 3
-!V2_SS_Kiire        = 2         ; kuori kiinni: käskyn ajastin kuluu näin paljon ylimääräistä ruudussa
-!V2_SS_SuuntaVali   = 70        ; suunta vaihtuu aikaisintaan näin monen ruudun päästä
-!V2_SS_SuuntaArpa   = $007F     ; ja sen lisäksi arvottu määrä: 0-127
-!V2_SS_Tauko        = 20        ; pomo tärisee paikallaan ennen suunnanvaihtoa
-
-!V2_SS_PiikkiNopeus = $01C0     ; viuhkan piikki
-!V2_SS_PiikkiVahinko = 8        ; ennen kerrointa
-!V2_SS_ToinenViuhka = 45        ; raivossa toinen viuhka näin monta ruutua ensimmäisen jälkeen
+!V2_SS_PilvenNopeus = $00A0     ; pilvi laskeutuu, kun kuori on auki. 256 = pikseli ruudussa
+!V2_SS_PilvenHaihtuminen = $0140
+!V2_SS_PilviEnintaan = 208      ; pikseliä: koko huone
+!V2_SS_PilviOhut    = 8         ; tätä matalampi pilvi ei näy eikä satuta
+!V2_SS_MyrkynVahinko = $2000    ; $10000 = yksi energia ruudussa, siis noin 7 sekunnissa. Varia puolittaa. Kerroin ei koske tätä
+!V2_SS_PilvenVari   = $4923     ; kuvaan lisättävä väri: $2x = punaista ja $4x = vihreää, 0-31
+!V2_SS_Porras4      = $4823     ; pilven alareunan portaat ylhäältä alas
+!V2_SS_Porras3      = $4722
+!V2_SS_Porras2      = $4622
+!V2_SS_Porras1      = $4421
+!V2_SS_Porras0      = $4220
 
 !V2_SS_ItioKiihtyvyys = $0009   ; raivossa itiöt hakeutuvat Samukseen
 !V2_SS_ItioNopein   = $0140
 !V2_SS_ItioAika     = 360
-
-!V2_SS_LattianVaroitus = 6      ; lattiasta työntyvät nuput näkyvät 12 ruutua x tämä ennen piikkejä
-!V2_SS_LattiaPiikit = 160
-!V2_SS_RaivonHiljaisuus = 150
 
 ; --- Kraid ---
 !V2_KR_Vahinko      = 20        ; tavallisena vatsa vie 20 ja kynsi 10. Varia Suit tulee vasta Kraidin jälkeen
@@ -115,6 +113,9 @@
 !V2_CR_RaivonHiljaisuus = 100
 !V2_CR_LuuKunto     = 8000      ; luuranko: ohjus 100, superohjus 300
 !V2_CR_LuuRaivo     = 4000      ; tämän alla iskuja tulee kaksi peräkkäin
+!V2_CR_LuuHalki1    = !V2_CR_LuuKunto*3/4       ; tästä alaspäin luurangossa on halkeamia
+!V2_CR_LuuHalki2    = !V2_CR_LuuKunto/2         ; palasia puuttuu
+!V2_CR_LuuHalki3    = !V2_CR_LuuKunto/4         ; vain rippeet
 !V2_CR_Kavely       = $00A0     ; nopeudet: 256 = pikseli ruudussa
 !V2_CR_Ryntays      = $02C0
 !V2_CR_Iskunopeus   = $0600
@@ -128,6 +129,8 @@
 !V2_CR_Pudotuksia   = 6         ; tarvikkeita, kun luuranko hajoaa
 !V2_CR_PaaKunto     = 5000
 !V2_CR_PaaRaivo     = 2500      ; tämän alla kaksi laukausta peräkkäin
+!V2_CR_PaaHalki1    = !V2_CR_PaaKunto*2/3       ; pää halkeilee lisää
+!V2_CR_PaaHalki2    = !V2_CR_PaaKunto/3
 !V2_CR_PaaVieressa  = $0060
 !V2_CR_PaaNopein    = $0220
 !V2_CR_PaaKiihtyvyys = $0014
@@ -151,20 +154,13 @@
 !V2_PH_RaivoValo    = 5
 !V2_PH_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu esittelyn ajaksi
 
-!V2_PH_LiikeMaski   = $0001     ; ylimääräinen liikeaskel: $0001 = joka toinen ruutu, $0003 = joka neljäs
-!V2_PH_SyoksyMaski  = $0003
-!V2_PH_SyoksyAika   = 270       ; syöksyn enimmäiskesto, tavallisena 360
-
-!V2_PH_PiiloAika    = 130       ; ruutuja pimeässä, kun liekkikehä kiristyy
-!V2_PH_RengasSade   = $60       ; kehän säde alussa
-!V2_PH_RengasPienin = $0C
-!V2_PH_RengasOdotus = 40        ; kehä vilkkuu vaarattomana ennen kiristymistä
-!V2_PH_RengasNopeus = $0140     ; säde pienenee, 1/256 pikseliä ruudussa
-!V2_PH_RengasRaivo  = $01A0
-
-!V2_PH_ViereenPiilo = 50        ; ruutuja pimeässä ennen silmää
-!V2_PH_SilmaAika    = 40        ; vain silmä näkyy, sitten pomo ilmestyy
-!V2_PH_Vieressa     = $0048     ; etäisyys Samuksesta
+!V2_PH_HaamuOdotus  = 60        ; ruutuja pimeässä ennen haamuja. Laattojen lataus vie 14
+!V2_PH_HaamuKierroksia = 3      ; montako kertaa haamut ilmestyvät ennen kuin alkuperäinen taistelu jatkuu
+!V2_PH_HaamuNopeus  = 12        ; / 16. Kerrotaan matkalla (tulos: 256 = pikseli ruudussa)
+!V2_PH_HaamuPerusnopeus = $0010
+!V2_PH_HaamuAlin    = $88       ; haamu ei mene lattian läpi
+!V2_PH_HaamuKatoaa  = 34        ; ruutuja osumasta siihen, kun haamut alkavat taas näkyä
+!V2_PH_HaamuValahdys = 8        ; niistä näkyvissä. Oikea on silloin valkoinen
 
 !V2_PH_RaivonHiljaisuus = 170
 !V2_PH_RaivoAaltoja = 5         ; aaltoja raivon alussa, tavallisena 8
@@ -203,6 +199,7 @@
 !V2_DR_PimeysKesto  = 240       ; ruutuja mustaa. Loppu alkutanssista näkyy raivon himmeässä valossa
 !V2_DR_RaivonHiljaisuus = 150
 !V2_DR_SahkonVahinko = 6        ; Grapple tykissä: energiaa ruudussa ennen pukua. Gravity jakaa neljällä: 90 sekunnissa
+!V2_DR_SahkonKesto = 30         ; ruutuja sähköiskua, kunnes Draygon päästää Samuksen irti: noin 45 energiaa
 !V2_DR_PienenKunto  = 300       ; ragen pienet Draygonit. Kunto ja vahinko ovat samat kuin pelin tavallisella Evirillä
 !V2_DR_PienenVahinko = 100
 !V2_DR_PienenVali   = 240       ; ruutuja saman pienen Draygonin hyökkäysten välissä
