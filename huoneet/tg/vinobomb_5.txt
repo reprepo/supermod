@@ -1,0 +1,82 @@
+# Vino bomb jump, hyvin vaikea: laavan yli, suoraan ylös pallon solaan ja wall jump ulos.
+merkisto _koulu.txt
+koko 3 2
+laatasto A
+alku 4 27
+lahto 6
+ovi oikea 10 0
+maali 43 10 46 13
+energia 60
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...KFFFFFFFFlll
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...VWCCCCCCCCCB
+B........BBBB......BBBBBBBB.........VWBBBBBBBBBB
+B........BBBB......CCCCCCBB....==FFFBBBBBBBBBBBB
+B........CCCC..................BBBBBBBBBBBBBBBBB
+B........................==FFFFBBBBBBBBBBBBBBBBB
+B........................BBBBBBBBBBBBBBBBBBBBBBB
+BFFFFFLFFFFFK......KFFFFFFFFFFFFFFFFFFFFFFFFFFFB
+BBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBB~~~~~~BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,bb,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,bb,,,pqbb,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,bb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 6 23 viiva
+7 27 taso5
+tausta 45 10 viiva
