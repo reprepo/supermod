@@ -168,25 +168,56 @@ def taustan_vinous(peli):
     return [peli.lue(nimi) & 0xFF for nimi in ("BG1XOffset", "BG1YOffset")]
 
 
+def sanat(peli, paikka, maara):
+    return struct.unpack(f"<{maara}H", peli.lue_tavut(paikka, 2 * maara))
+
+
+def taustan_kartta(peli):
+    """BG1:n koko kartta: 64 x 32 laattaa kahtena 32 laatan levyisenä puolikkaana."""
+    return struct.unpack("<2048H", peli.vram()[0xA000:0xB000])
+
+
+def kentan_laatta(peli):
+    """Funktio, joka palauttaa kenttädatan mukaisen laatan huoneen pikselistä (x, y)."""
+    leveys = peli.lue("RoomWidthBlocks")
+    kentta, taulu = sanat(peli, "LevelData", leveys * peli.lue("RoomHeightBlocks")), sanat(peli, "TileTable", 0x1000)
+
+    def laatta(x, y):
+        lohko = kentta[y // 16 * leveys + x // 16]
+        peili_x, peili_y = lohko >> 10 & 1, lohko >> 11 & 1
+        neljannes = (y // 8 % 2 ^ peili_y) * 2 + (x // 8 % 2 ^ peili_x)
+        return taulu[(lohko & 0x3FF) * 4 + neljannes] ^ peili_x << 14 ^ peili_y << 15
+    return laatta
+
+
 def vaarat_laatat(peli):
     """Montako ruudulla näkyvää BG1:n laattaa eroaa huoneen kenttädatasta."""
-    def sanat(paikka, maara):
-        return struct.unpack(f"<{maara}H", peli.lue_tavut(paikka, 2 * maara))
-    leveys = peli.lue("RoomWidthBlocks")
-    kentta, taulu = sanat("LevelData", leveys * peli.lue("RoomHeightBlocks")), sanat("TileTable", 0x1000)
-    kartta = struct.unpack("<2048H", peli.vram()[0xA000:0xB000])
+    laatta, kartta = kentan_laatta(peli), taustan_kartta(peli)
     vasen, yla = peli.lue("Layer1XPosition"), peli.lue("Layer1YPosition")
     siirto_x, siirto_y = peli.lue("BG1XOffset"), peli.lue("BG1YOffset")
     vaaria = 0
     for y in range(yla + 40, yla + 216, 8):                         # HUDin alta ruudun alareunaan
         for x in range(vasen + 8, vasen + 248, 8):
-            lohko = kentta[y // 16 * leveys + x // 16]
-            peili_x, peili_y = lohko >> 10 & 1, lohko >> 11 & 1
-            neljannes = (y // 8 % 2 ^ peili_y) * 2 + (x // 8 % 2 ^ peili_x)
-            odotettu = taulu[(lohko & 0x3FF) * 4 + neljannes] ^ peili_x << 14 ^ peili_y << 15
             sarake, rivi = (x + siirto_x) // 8 % 64, (y + siirto_y) // 8 % 32
-            vaaria += kartta[sarake // 32 * 1024 + rivi * 32 + sarake % 32] != odotettu
+            vaaria += kartta[sarake // 32 * 1024 + rivi * 32 + sarake % 32] != laatta(x, y)
     return vaaria
+
+
+def muuttuneet_laatat(peli, ennen):
+    """Mitkä koko BG1-kartan laatat ovat vaihtuneet kartasta ennen, myös ruudun ulkopuolella: {(x, y): vastaako kenttädataa}.
+
+    Paikat ovat huoneen pikseleitä. Toimii huoneissa, jotka ovat enintään kahden ruudun levyisiä: kartassa on tilaa vain niille."""
+    leveys = 16 * peli.lue("RoomWidthBlocks")
+    assert leveys <= 512
+    laatta, yla = kentan_laatta(peli), peli.lue("Layer1YPosition")
+    siirto_x, siirto_y = peli.lue("BG1XOffset"), peli.lue("BG1YOffset")
+    muutokset = {}
+    for kohta, (vanha, uusi) in enumerate(zip(ennen, taustan_kartta(peli))):
+        if vanha != uusi:
+            x = (kohta % 32 + kohta // 1024 * 32) * 8 - siirto_x & 511
+            y = yla + (kohta % 1024 // 32 * 8 - siirto_y - yla & 255)
+            muutokset[x // 8 * 8, y // 8 * 8] = x < leveys and uusi == laatta(x, y)
+    return muutokset
 
 
 def kulje(peli, suunta, enintaan=900, hyppien=False):
