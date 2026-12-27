@@ -20,7 +20,7 @@ B..............................B
 B..............................B
 B..............................B
 B..............................B
-B...................KFFFFFFFFlll
+B...................KFFLllllllll
 B...................VWBBBBBBBBBB
 B...................VWBBBBBBBBBB
 B...................VWBBBBBBBBBB
@@ -78,4 +78,4 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 [leimaukset]
 tausta 5 23 viiva
 0 18 taso2
-tausta 29 8 viiva
+tausta 23 8 viiva

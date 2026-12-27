@@ -19,7 +19,7 @@ B...........................ss.................B
 B...........................ss.................B
 B...........................ss.................B
 B...........................ss.................B
-FFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlll
+FFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFLlllllllllllll
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -46,4 +46,4 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 [leimaukset]
 tausta 5 7 viiva
 0 2 taso2
-tausta 45 7 viiva
+tausta 34 7 viiva

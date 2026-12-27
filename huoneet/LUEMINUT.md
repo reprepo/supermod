@@ -42,7 +42,7 @@ Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
 |---|---|---|
 | `B` `F` `C` `T` `P` `Q` | Ruskea hiekkakivi | Tavallinen seinä (`B`), lattia (`F`), katon alareuna (`C`), kulmakivi (`T`), pylväs (`PQ`) |
 | `V` `W` `K` `=` | Vaalea kivi | Tekniikan paikka: hyppyseinä (`VW`), kulmakivi (`K`), raon tai laukaisupaikan reuna (`=`) |
-| `L` `l`, leima `viiva` | Jade | Lähtöviiva ja maali: pylväs taustalla ja lattia sen alla. Ei mihinkään muuhun |
+| `L` `l`, leima `viiva` | Jade | Lähtöviiva ja maali: pylväs taustalla ja lattia sen alla. Maalin pylväs on alueen `maali` alkureunassa, jossa kello pysähtyy, ja jade jatkuu siitä ovelle. Ei mihinkään muuhun |
 | `^` `v` `<` `>` `~` | Valkoiset piikit ja laava | Vaara, vain tasoilla 4 ja 5. Laava on lohkoja, koska pelin oma laava piirtyisi tekstien tilalle |
 | `s` `m` | Pelin omat lohkot | Speed block ja mureneva lohko, molemmat palautuvat |
 | leimat `taso1`–`taso5` | Viisi spiraalia vasemmassa seinässä päällekkäin | Huoneen taso: palavien määrä. Paikka on aina `0 <alun rivi - 9>`, jolloin ne näkyvät ohjeen vieressä, kun huone alkaa |
