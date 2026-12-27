@@ -23,6 +23,7 @@ MB_Muuttuu   = !TG_TekniikanMuisti+16   ; ruutuja muuttumisen alusta
 MB_Kadotti   = !TG_TekniikanMuisti+18   ; 1 = vauhti katosi jo ilmassa painallusten välissä
 MB_EdJalat   = !TG_TekniikanMuisti+4
 MB_EdVauhti  = !TG_TekniikanMuisti+20   ; lisävauhti edellisellä ruudulla * 256
+MB_Lahtovauhti = !TG_TekniikanMuisti+22 ; ja silloin, kun Samus alkoi muuttua palloksi
 
 TG_mockball:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, MB_Ruutu, 0)
@@ -133,6 +134,8 @@ MB_Ruutu:
     STA.L MB_Muuttuu
     LDA.L MB_EdJalat                            ; pallon jalat ovat jo ylempänä
     STA.L MB_Y
+    LDA.L MB_EdVauhti
+    STA.L MB_Lahtovauhti
     LDA.W SamusYSpeedCombined                   ; nopeus * 256
     STA.L MB_YNopeus
     JMP .lopuksi
@@ -223,13 +226,16 @@ MB_Ruutu:
     STA.L MB_Laskuri
     JSR .lisavauhti
     BEQ +
-    LDA.W #MB_Juokse                            ; vauhti säilyi, mutta sitä oli liian vähän
+  .hidas:
+    LDA.W #MB_Juokse                            ; vauhtia oli liian vähän
     BRA ++
 +   LDA.L MB_Kadotti
     BEQ +
     LDA.W #MB_PidaHyppy
     BRA ++
-+   LDA.W #MB_PidaEteen
++   LDA.L MB_Lahtovauhti                        ; Samus ei juossut tai pysähtyi jo ennen painallusta
+    BEQ .hidas
+    LDA.W #MB_PidaEteen
 ++  JSL TG_VirheTeksti
     JMP .lopuksi
   .mockball:
