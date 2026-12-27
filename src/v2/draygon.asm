@@ -288,7 +288,9 @@ V2_DR_PienetPois:
     LDA.W #$0003
     STA.B DP_Temp16
     STZ.B DP_Temp18
-    STZ.W Enemy_ID,X
+    LDA.W Enemy_properties,X            ; peli poistaa vihollisen seuraavan ruudun alussa. ID:tä ei saa nollata tässä: peli käsittelee
+    ORA.W #$0200                        ; ne vielä tällä ruudulla ja jumiutuisi
+    STA.W Enemy_properties,X
     PHX
     JSL Create_Sprite_Object
     PLX
