@@ -302,3 +302,12 @@ Avoin. Ideoidaan, kun V2 on pelattu.
 ## Avoimet kysymykset
 
 Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
+
+Vaikeutetuista pomoista tutkimatta tai ilman testiä:
+
+- **Ilman ohjuksia:** Draygonia ei ole vielä voitettu ilman Spazeria ja Grapplea, jos varatankit ovat tyhjät (0/3, täysillä 1/1).
+  Mother Brainin toista vaihetta ei ole pelattu kokonaan ilman ammuksia pelkillä napeilla.
+- **NORMAL samassa ROMissa:** testit eivät huomaa, jos Golden Torizo ei enää pysähdy osumasta ilmassa tai jättää pallon sylkemättä,
+  kun ammuksia on paljon. Nyt molemmat toimivat oikein.
+- **Testien kattavuus:** 296 tahallisesta rikkomisesta 197 jäi aluksi huomaamatta. Näkyville vaikutuksille on lisätty testit, mutta
+  lopuista ei ole tutkittu kaikkia.
