@@ -6,6 +6,7 @@
 !XR_Leveys   = 5                ; ikkuna ruutuina
 !XR_Ennen    = 2                ; ikkuna alkaa näin monta ruutua ennen irrotusta
 !XR_Myohaan  = 15               ; näin monta ruutua X-Rayn jälkeen painettu lasketaan myöhästyneeksi
+!XR_Valittu  = 5                ; X-Rayn numero HUDissa
 !XR_Kamera   = $0070            ; kamera nousee, kun Samus on ruudulla tätä ylempänä
 
 XR_Xray     = !TG_TekniikanMuisti+0     ; 1 = X-Ray oli päällä edellisellä ruudulla
@@ -18,15 +19,33 @@ XR_Seinassa = !TG_TekniikanMuisti+10    ; 1 = ovi oli kiinni edellisellä ruudul
 TG_xrayclimb:
     %TG_Tekniikka(!Morph|!Bombs|!XRay, 0, 0, 0, 0, XR_Ruutu, XR_Yritys)
     dw .o1, .o1, .o3, .o4, .o5
-  .o1: db "LET THE DOOR CLOSE ON YOU",!N_Rivi,"CROUCH, HOLD X-RAY ",!N_Juoksu,!N_Rivi,"TURN AS YOU LET GO",0
-  .o3: db "CROUCH, HOLD X-RAY ",!N_Juoksu,!N_Rivi,"TURN AS YOU LET GO",!N_Rivi,"CLIMB TO THE TOP",0
+  .o1: db "LET THE DOOR CLOSE ON YOU",!N_Rivi,"SELECT X-RAY AND CROUCH",!N_Rivi,"HOLD ",!N_Juoksu," TURN AS YOU LET GO",0
+  .o3: db "SELECT X-RAY AND CROUCH",!N_Rivi,"HOLD ",!N_Juoksu," TURN AS YOU LET GO",!N_Rivi,"CLIMB TO THE TOP",0
   .o4: db "TWO SCREENS OF WALL",!N_Rivi,"FIND A STEADY RHYTHM",0
   .o5: db "CLIMB THE WALL",!N_Rivi,"THEN WALL JUMP OUT",0
+
+XR_T_Valitse: db "SELECT X-RAY",0
 
 XR_Yritys:
     LDA.W #$0000
     STA.L TGP_Auki
     RTL
+
+; Kyykyssä juoksunappi ei tee muuta, joten pelaaja yritti X-Rayta.
+XR_Neuvo:
+    LDA.W MovementType
+    AND.W #$00FF
+    CMP.W #$0005
+    BNE +
+    LDA.B DP_Controller1New
+    AND.W DashBinding
+    BEQ +
+    LDA.W SelectedHUDItem
+    CMP.W #!XR_Valittu
+    BEQ +
+    LDA.W #XR_T_Valitse
+    JSL TG_Palaute
++   RTS
 
 XR_Ruutu:
     LDA.L TG_Maalissa
@@ -80,6 +99,7 @@ XR_Ruutu:
     RTL
 
   .eiXrayta:
+    JSR XR_Neuvo
     LDA.L XR_Xray
     BEQ .jalkeen
     LDA.W #$0000                                ; X-Ray loppui tällä ruudulla

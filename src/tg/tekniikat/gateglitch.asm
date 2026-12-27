@@ -43,7 +43,7 @@ GG_Tahtays = !TG_TekniikanMuisti+24      ; tähtäysnapit ammuttaessa
 TG_gateglitch:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, !GG_Superit, 0, GG_Ruutu, GG_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
-  .o1: db "SHOOT THE BUTTON AND PASS",!N_Rivi,"THEN OPEN IT FROM BEHIND",0
+  .o1: db "SHOOT THE BUTTON. PASS.",!N_Rivi,"HOLD ",!N_TahtaaYlos," JUMP BACK. SHOOT",!N_Rivi,"AT THE TOUCH",0
   .o2: db "JUMP INTO THE GATE",!N_Rivi,"HOLD ",!N_TahtaaYlos," AND SHOOT JUST",!N_Rivi,"BEFORE YOU TOUCH IT",0
   .o3: db "GREEN NEEDS SUPER MISSILES",!N_Rivi,"STAND CLOSE, MAKE A HOP",!N_Rivi,"HOLD ",!N_TahtaaYlos," SHOOT AT THE TOUCH",0
   .o4: db "ONE JUMP OVER THE SPIKES",!N_Rivi,"SHOOT AS YOU TOUCH IT",0

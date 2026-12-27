@@ -461,7 +461,7 @@ TG_NappiLaatatLoppu:
 
 ; ASCII $20-$5F BG3-laattoina. Tuntematon merkki on tyhjä.
 TG_Merkit:
-    db $0F,!TGL_Huuto,$0F,$0F,$0F,$0F,$0F,$FC, $0F,$0F,$0F,$0F,$FA,$CF,$FB,$72        ;  !"#$%&'()*+,-./
+    db $0F,!TGL_Huuto,$0F,$0F,$0F,$0F,$0F,$FC, $0F,$0F,$0F,$0F,$FB,$CF,$FA,$72        ;  !"#$%&'()*+,-./
     db $09,$00,$01,$02,$03,$04,$05,$06, $07,$08,$70,$0F,$0F,$0F,$0F,$FE        ; 0-9 :;<=>?
     db $0F,$E0,$E1,$E2,$E3,$E4,$E5,$E6, $E7,$E8,$E9,$EA,$EB,$EC,$ED,$EE        ; @A-O
     db $EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6, $F7,$F8,$F9,$0F,$0F,$0F,$0F,$0F        ; P-Z

@@ -15,6 +15,8 @@ CF_Kaynnissa = !TG_TekniikanMuisti+2     ; 1 = Crystal Flash on käynnissä
 CF_Loppu     = !TG_TekniikanMuisti+4     ; ruutuja huoneen alkuun, 0 = ei tulossa
 CF_Alkanut   = !TG_TekniikanMuisti+6     ; 1 = lähtöviiva on ylitetty huoneen latauksen jälkeen
 
+CF_Annettu   = !TG_TekniikanMuisti+8     ; 1 = huoneen omat ammukset on annettu latauksen jälkeen
+
 TG_crystalflash:
     %TG_Tekniikka(!Morph|!Bombs, 0, 10, 10, 11, CF_Ruutu, CF_Yritys)
     dw .o1, .o1, .o3, .o4, .o5
@@ -68,6 +70,12 @@ CF_Yritys:
     RTL
 
 CF_Ruutu:
+    LDA.L CF_Annettu                            ; oikeat määrät näkyvät jo ennen lähtöviivaa
+    BNE +
+    INC
+    STA.L CF_Annettu
+    JSR CF_Ammukset
++
     LDA.L CF_Loppu
     BEQ +
     DEC

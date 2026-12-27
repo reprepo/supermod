@@ -19,6 +19,7 @@ CH_Laukesi = !TG_TekniikanMuisti+2       ; 1 = hyökkäys oli käynnissä edelli
 CH_Lataus  = !TG_TekniikanMuisti+4       ; latauslaskuri edellisellä ruudulla
 CH_Loppu   = !TG_TekniikanMuisti+6       ; ruutuja huoneen alkuun, 0 = ei tulossa
 CH_Kesto   = !TG_TekniikanMuisti+8       ; ruutuja, jotka hyökkäys vielä kestää
+CH_Annettu = !TG_TekniikanMuisti+12      ; 1 = huoneen power bombit on annettu latauksen jälkeen
 CH_Tehty   = !TG_TekniikanMuisti+10      ; 1 = käynnissä oleva hyökkäys on jo osunut kaikkiin tauluihin
 
 TG_charge:
@@ -89,6 +90,12 @@ CH_AloitaVaihe:
     RTS
 
 CH_Ruutu:
+    LDA.L CH_Annettu                            ; oikea määrä näkyy jo ennen lähtöviivaa
+    BNE +
+    INC
+    STA.L CH_Annettu
+    JSR CH_AnnaPommit
++
     LDA.L CH_Loppu
     BEQ +
     DEC
