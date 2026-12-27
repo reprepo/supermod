@@ -1,0 +1,23 @@
+# Tehty: testit/mallitekija.py
+40 oikea
+12
+3 a
+1 start a
+6 a
+2 alas a
+2 a
+2 alas a
+19 a
+8
+1 alas
+5
+1 a
+5
+6 start
+1
+30 a
+14 oikea a
+62 oikea
+10
+6 ylos
+42

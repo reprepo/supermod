@@ -15,6 +15,7 @@ import rakenna  # noqa: F401  (lisää tyokalut-kansion polkuun ajurin kautta)
 import tg
 
 VASTAKKAINEN = {"vasen": "oikea", "oikea": "vasen"}
+PELI_KULKEE = (8, 0xC, 0x12)              # GameState: peli, himmenee taukoon, kirkastuu tauolta
 MALLIEN_KOODI = Path(__file__).parent / "mallit"
 sys.path.insert(0, str(MALLIEN_KOODI))      # mallit voivat käyttää toistensa liikkeitä
 
@@ -55,14 +56,16 @@ class Nauhoitin:
         for _ in range(ruutuja):
             peli = self.peli
             peli.kirjoita("TG_MalliNapit", tg.napit_biteiksi(napit))
+            peli.kirjoita("TG_MalliViive", 256)                 # vähenee aina, kun peli lukee nauhaa, myös tauolla
             ennen = peli.lue("TG_Ruudut")
             for _ in range(200):
                 peli.aja(1)
-                if peli.lue("TG_Ruudut") != ennen:
+                luettu = 256 - peli.lue("TG_MalliViive")
+                if luettu and (peli.lue("TG_Ruudut") != ennen or peli.lue("GameState") not in PELI_KULKEE):
                     break
             else:
                 raise TimeoutError(f"peli ei etene: {peli.tilanne()}, x {self.x}, y {self.y}")
-            self.ruudut.append(frozenset(napit))
+            self.ruudut += [frozenset(napit)] * luettu
             if self.kuvat and len(self.ruudut) % 30 == 0:
                 peli.kuva(Path(self.kuvat) / f"{self.huone:02d}_{len(self.ruudut):04d}.png")
 

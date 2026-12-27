@@ -24,6 +24,10 @@ TG_Silmukka:
     LDA.W GameState
     CMP.W #$0007                                ; kuva kirkastuu, mutta Samus tottelee jo: pelaajan napit siirtäisivät hänet
     BEQ .ruutu                                  ; pois mallin alkupaikasta
+    CMP.W #$000C                                ; tauko alkaa tai päättyy: peli kulkee vielä kuvan himmetessä ja kirkastuessa
+    BEQ .ruutu
+    CMP.W #$0012
+    BEQ .ruutu
     CMP.W #$0008
     BNE .paluu
     LDA.L TG_Hidastus                           ; joka toinen ruutu jää väliin. Sillä painettu nappi siirtyy seuraavalle
