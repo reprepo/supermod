@@ -311,7 +311,11 @@ BR_KaannaSamus:
 BR_Ruutu:
     LDA.L BR_Tila
     BEQ .paluu
-    JSL BR_TeeValinta
+    LDA.W DisableMinimap                        ; 1 = pelin oma esto pomon huoneessa: ei tehtävää
+    DEC
+    BEQ +
+    JSR BR_MerkitseKartta
++   JSL BR_TeeValinta
     JSL BR_KykyViesti
     JSL BR_OnkoPomoKesken
     BCC .paluu
@@ -333,6 +337,68 @@ BR_Ruutu:
     STA.L BR_Valmis
   .paluu:
     JML Execute_Room_Main_ASM
+
+; Kello peittää pikkukartan, joten boss rushissa peli ei piirrä sitä (Update_Minimap, noin 7,5 juovaa joka ruudulla). Käyty ruutu
+; merkitään tässä samalla kaavalla kuin siinä. DisableMinimap = $8000 + Samuksen ruutu huoneessa, joten merkintä tehdään vain,
+; kun ruutu vaihtuu. Peli nollaa sen ovissa.
+BR_MerkitseKartta:
+    LDA.W SamusYPosition
+    AND.W #$FF00
+    STA.B DP_Temp12
+    LDA.W SamusXPosition
+    XBA
+    AND.W #$00FF
+    ORA.B DP_Temp12
+    ORA.W #$8000
+    CMP.W DisableMinimap
+    BEQ .paluu
+    STA.W DisableMinimap
+    LDA.W SamusXPosition                        ; huoneen ulkopuolella ei ole karttaa
+    LSR #4
+    CMP.W RoomWidthBlocks
+    BCS .paluu
+    LDA.W SamusYPosition
+    LSR #4
+    CMP.W RoomHeightBlocks
+    BCS .paluu
+    LDA.W SamusYPosition
+    XBA
+    AND.W #$00FF
+    SEC                                         ; kartan ylin rivi on tyhjä
+    ADC.W RoomMapY
+    ASL #2
+    STA.B DP_Temp12
+    LDA.W SamusXPosition
+    XBA
+    AND.W #$00FF
+    CLC
+    ADC.W RoomMapX
+    PHA
+    AND.W #$0020                                ; kartan oikea puolisko on 128 tavua myöhemmin
+    ASL #2
+    ADC.B DP_Temp12
+    STA.B DP_Temp12
+    LDA 1,S
+    AND.W #$001F
+    LSR #3
+    CLC
+    ADC.B DP_Temp12
+    TAX
+    PLA
+    AND.W #$0007
+    TAY
+    LDA.W #$0080
+    CPY.W #$0000
+-   BEQ +
+    LSR
+    DEY
+    BRA -
++   SEP #$20
+    ORA.W MapTilesExplored,X
+    STA.W MapTilesExplored,X
+    REP #$20
+  .paluu:
+    RTS
 
 BR_OvetLoppu:
 

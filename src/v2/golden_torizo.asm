@@ -9,9 +9,8 @@
 V2_GT_Loppuneet = !V2_PomonMuisti+$00   ; montako Torizoa on kuollut loppuun asti
 V2_GT_Osuttu    = !V2_PomonMuisti+$02   ; viimeksi osuman saanut: $00 = Golden, $40 = Bomb. SHOW BOSS HEALTH näyttää sen kunnon
 V2_GT_OmaPiirto = !V2_PomonMuisti+$04   ; bitti 0: ruudun kulki V2_GT_Viholliset. Bitit 1 ja 2: Golden ja Bomb Torizo näkyvät
-V2_GT_Kartalla  = !V2_PomonMuisti+$06   ; Samuksen ruutu kartalla, kun pikkukartta viimeksi päivitettiin. Aluksi 0: ei mikään ruutu
-V2_GT_Muita     = !V2_PomonMuisti+$08   ; Samuksen alle piirrettävien ammusten määrä kertaa kaksi
-V2_GT_Muut      = !V2_PomonMuisti+$0A   ; ja niiden paikat, 18 sanaa
+V2_GT_Muita     = !V2_PomonMuisti+$06   ; Samuksen alle piirrettävien ammusten määrä kertaa kaksi
+V2_GT_Muut      = !V2_PomonMuisti+$08   ; ja niiden paikat, 18 sanaa
 
 !GT_Kappale = 5                         ; taistelumusiikki
 !GT_Bomb = $40                          ; Bomb Torizon vihollispaikka
@@ -665,7 +664,7 @@ V2_GT_Kehys:
     BNE +
     JSL Samus_Projectiles_Interaction_Handling
 +   JSL V2_GT_Viholliset
-    JSR V2_GT_Samus
+    JSL SamusNewStateHandler
     JSR V2_GT_Ammukset
     JSR V2_GT_PLMt
     JSL AnimatedTilesObject_Handler
@@ -678,29 +677,6 @@ V2_GT_Kehys:
     JSL Handle_Queuing_Enemy_BG2_Tilemap_VRAM_Transfer
   .ohi:
     JML GameState_8_MainGameplay_skipProcessing
-
-; Pikkukartta jää kellon alle, joten se päivitetään vain, kun Samus siirtyy kartan ruudusta toiseen. Silloin ruutu merkitään
-; käydyksi kuten ennenkin.
-V2_GT_Samus:
-    LDA.W DisableMinimap
-    BNE .kartatta
-    LDA.W SamusYPosition
-    AND.W #$FF00
-    STA.B DP_Temp12
-    LDA.W SamusXPosition+1
-    AND.W #$00FF
-    ORA.B DP_Temp12
-    INC                                 ; ei koskaan 0
-    CMP.L V2_GT_Kartalla
-    BEQ +
-    STA.L V2_GT_Kartalla
-  .kartatta:
-    JSL SamusNewStateHandler
-    RTS
-+   INC.W DisableMinimap
-    JSL SamusNewStateHandler
-    STZ.W DisableMinimap
-    RTS
 
 ; Kuten Enemy_Projectile_Handler
 V2_GT_Ammukset:
