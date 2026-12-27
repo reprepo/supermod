@@ -311,6 +311,11 @@ class Peli:
         self._tarkista()
         return bytes(self._muistit[MUISTI_VRAM])
 
+    def kirjoita_vram(self, kohta, tavut):
+        """Ydin voi piirtää vanhaa kuvaa, kunnes tila ladataan: kutsu ennen kuvaa tallenna() ja lataa()."""
+        self._tarkista()
+        self._muistit[MUISTI_VRAM][kohta:kohta + len(tavut)] = tavut
+
     def sram(self):
         """Pelin tallennukset."""
         self._tarkista()
