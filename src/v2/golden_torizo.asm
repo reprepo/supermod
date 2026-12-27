@@ -619,13 +619,13 @@ V2_GT_Muna:
 V2_GT_BombPallo:
     LDY.W #V2_Ammus_BombPallo
     JSR V2_GT_KaksiTorizoa
-    BCS V2_GT_AmmuX
+    BCS V2_GT_AmmuHuone                 ; ei pomon palettia 7: ammuksen omat värit ovat keltaiset
     LDY.W #EnemyProjectile_BombTorizoChozoOrbs
     BRA V2_GT_AmmuX
 V2_GT_BombKaari:
     LDY.W #V2_Ammus_BombKaari
     JSR V2_GT_KaksiTorizoa
-    BCS V2_GT_AmmuX
+    BCS V2_GT_AmmuHuone
     LDY.W #EnemyProjectile_BombTorizoSonicBoom
 V2_GT_AmmuX:
     JSR V2_GT_Tilaa

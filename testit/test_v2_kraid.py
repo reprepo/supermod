@@ -9,6 +9,7 @@ KIVI = "V2_Ammus_KraidinKivi"
 VASEN, OIKEA = 7, 14                                             # tasanteiden vasemmat sarakkeet rivillä 18
 SEINAHYPPY = [(("vasen",), 2), (("a", "vasen"), 14), (("vasen",), 3), (("oikea",), 3), (("a", "oikea"), 31), (("oikea",), 25)]
 EHJA, POISSA = [0x8109] * 3, [0x130, 0x131]
+SIIRRETTY = 0x12B                                                # tärisevän tasanteen neljä laattaa
 
 
 def ajattelee(peli):
@@ -157,8 +158,18 @@ class Taistelu(unittest.TestCase):
 
         def rivit(laatat):
             return [kuva[32 * laatta + 2 * rivi:][:2] + kuva[32 * laatta + 16 + 2 * rivi:][:2] for laatta in laatat for rivi in range(8)]
-        for ehja, siirretty in (((0x34B, 0x35B), (0x3E0, 0x3E2)), ((0x34C, 0x35C), (0x3E1, 0x3E3))):
+        for ehja, siirretty in (((0x34B, 0x35B), (SIIRRETTY, SIIRRETTY + 2)), ((0x34C, 0x35C), (SIIRRETTY + 1, SIIRRETTY + 3))):
             self.assertEqual(rivit(siirretty), [bytes(4)] * 2 + rivit(ehja)[:-2])
+
+    def test_tarisevan_tasanteen_laatat_eivat_ole_kraidin_tai_huoneen_kuvassa(self):
+        peli = self.peli
+        for alku, sanoja in (("BG2Tilemap", 0x800), ("EnemyBG2Tilemap", 0x800), ("TileTable", 0x1000)):
+            taulu = peli.lue_tavut(peli.osoite(alku), 2 * sanoja)
+            kaytto = [n for n in range(sanoja) if SIIRRETTY <= int.from_bytes(taulu[2 * n:2 * n + 2], "little") & 0x3FF < SIIRRETTY + 4]
+            self.assertEqual(kaytto, [4 * 0x146 + n for n in range(4)] if alku == "TileTable" else [], alku)
+        kartta = peli.vram()[0x8000:0x9000]
+        self.assertFalse([n for n in range(0x800) if SIIRRETTY <= int.from_bytes(kartta[2 * n:2 * n + 2], "little") & 0x3FF < SIIRRETTY + 4])
+        self.assertLessEqual(SIIRRETTY + 4, 0x200, "laatat $200-$2FF ovat Kraidin huoneessa HUDin")
 
     def test_molemmat_tasanteet_voivat_olla_poissa(self):
         self.seiso(0x88)
@@ -208,16 +219,28 @@ class Taistelu(unittest.TestCase):
     def test_tauko_ei_sotke_tasannetta(self):
         peli = self.peli
         self.seiso(0x88, 20)
-        laatat = peli.vram()[32 * 0x3E0:32 * 0x3E4]
+        laatat = peli.vram()[32 * SIIRRETTY:32 * (SIIRRETTY + 4)]
         peli.aja(4, "start")
         peli.aja(200)
         self.assertEqual(peli.lue("GameState"), 0x0F)
         peli.aja(20, "start")
         peli.aja_pelitilaan(8)
-        self.assertEqual(peli.vram()[32 * 0x3E0:32 * 0x3E4], laatat)
+        self.assertEqual(peli.vram()[32 * SIIRRETTY:32 * (SIIRRETTY + 4)], laatat)
         self.kunnes(lambda: poissa(peli), 200)
         siirra(peli, 0x38, 0x18B)
         self.kunnes(lambda: tasanne(peli) == EHJA, 600)
+
+    def test_tasanteet_eivat_nay_aukkoina_kraidissa_kun_huone_pimenee(self):
+        peli = self.peli
+        tasanteet = lambda: peli.lue_tavut(peli.osoite("Palettes") + 0x80, 32)
+        self.raivoon()
+        self.ruutu()
+        pimeassa = tasanteet()
+        self.assertTrue(peli.lue("V2_Pimea"))
+        self.assertTrue(any(pimeassa))
+        self.assertFalse(any(peli.lue_tavut(peli.osoite("Palettes") + 0xC0, 32)), "taustan pitää olla musta")
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
+        self.assertEqual(tasanteet(), pimeassa, "sama himmeys kuin raivossa")
 
     def test_raivossa_karjunta_pudottaa_kivia_poly_varoittaa(self):
         peli = self.peli
