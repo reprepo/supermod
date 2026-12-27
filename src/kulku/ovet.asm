@@ -258,6 +258,7 @@ BR_KorjaaPaikka:
     STA.L BR_PaikkaX
     JSR BR_KaannaSamus
   .paluu:
+    JSL Dev_KuvaNakyviin
     LDA.W SamusXPosition    ; korvatut käskyt
     AND.W #$00F0
     RTL
