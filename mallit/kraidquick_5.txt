@@ -1,6 +1,6 @@
 # Tehty: testit/mallitekija.py
 11 oikea
-499
+547
 12 a
 2 a x
 1 a

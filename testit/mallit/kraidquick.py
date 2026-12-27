@@ -38,7 +38,14 @@ def taisteluun(n):
 
 def avaa_suu(n, ase, ennen):
     """Ampuu säteen päähän ja valitsee aseen. Palaa, kun suun aukeamiseen on ennen ruutua."""
-    hyppy(n, KAISTALLA)                                 # maasta ammuttu säde osuu usein käteen
+    for yritys in range(4):
+        hyppy(n, KAISTALLA)                             # maasta ammuttu säde osuu usein käteen, hypystäkin joskus
+        try:
+            n.kunnes(lambda: toiminto(n, "Function_Kraid_KraidShot_GlowEye"), enintaan=60)
+            break
+        except TimeoutError:
+            if yritys == 3:
+                raise
     valitse(n, ase)
     n.kunnes(lambda: toiminto(n, "Function_Kraid_KraidShot_UnglowEye"))
     n.aja(32 - ennen)

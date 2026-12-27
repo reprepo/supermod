@@ -100,6 +100,33 @@ class Kulku(unittest.TestCase):
                 peli.aja(1)
                 self.assertEqual(tuple(map(peli.lue, nimet)), maarat, "lähtöviiva antaa tason ammukset")
 
+    def test_kraid_nousee_vasta_lahtoviivan_jalkeen(self):
+        """Muuten hänet voisi kaataa alkupaikalta ilman tulosta, tai odottaa ennen viivaa ja saada paremman ajan."""
+        peli = tgapu.harjoitus(K1 + 1)
+        odottaa = peli.osoite("Function_Kraid_RestrictSamusXPositionToFirstScreen") & 0xFFFF
+        peli.aja(400)
+        self.assertEqual((peli.lue("Kraid_function"), peli.lue("TG_Kesken")), (odottaa, 0))
+        n = Pelaaja(peli)
+        n.kunnes(lambda: peli.lue("TG_Kesken"), "oikea", enintaan=60)
+        self.assertIn(n.kunnes(lambda: peli.lue("Kraid_function") != odottaa), range(50, 70))
+
+    def test_vapaan_tason_putki_kasvaa_vain_ajoissa_tulleesta_osumasta(self):
+        for ajoissa in (True, False):
+            with self.subTest(ajoissa=ajoissa):
+                peli = taistelu(1)
+                if ajoissa:
+                    malli.avaa_suu(Pelaaja(peli), 2, 2)
+                    for _ in range(2):
+                        malli.hyppy(Pelaaja(peli), 12, 33)
+                else:
+                    peli.kirjoita("Enemy_health", 800)          # osuma väärään aikaan, sitten tavallinen kaato
+                    peli.aja(2)
+                    peli.kirjoita("Enemy_health", 0)
+                peli.aja_kunnes(lambda: peli.lue("Enemy_health") == 0, 60)
+                peli.aja(5)
+                ennatys = peli.lue(peli.osoite("TG_Ennatykset") + 2 * K1)
+                self.assertEqual((peli.lue("TG_Putki"), ennatys), (int(ajoissa),) * 2)
+
     def test_nousu_aloittaa_huoneen_alusta(self):
         peli = taistelu(2)
         peli.kirjoita("Enemy_health", 800)
