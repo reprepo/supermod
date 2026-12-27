@@ -536,7 +536,15 @@ V2_DR_HarvennaLimat:
 ; --- Tykit -------------------------------------------------------------------
 ; Pelin oma toiminto kutsuu tätä joka ruudulla hyökkäysten aikana. Vasen ja yksi oikea tykki ampuvat yhtä aikaa.
 V2_DR_Ristituli:
+    LDA.L V2_Pimea                      ; pimeässä ei näe, mistä tykit ampuvat: ne odottavat valoa ja vielä hetken
+    BEQ +
     LDA.L V2_DR_Tuli
+    CMP.W #!V2_DR_TuliValossa
+    BCS .paluu
+    LDA.W #!V2_DR_TuliValossa
+    STA.L V2_DR_Tuli
+    RTL
++   LDA.L V2_DR_Tuli
     DEC
     STA.L V2_DR_Tuli
     BNE .paluu

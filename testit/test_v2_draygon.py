@@ -96,6 +96,9 @@ class Tanssi(Alku):
         self.kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 150)
         pimea = taustan_kirkkaus(peli)
         self.assertLess(pimea, valoisa / 2)
+        for _ in range(400):                                    # tykit eivät ammu, kun huonetta ei näe
+            self.ruutu()
+            self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
         self.taisteluun()
         self.ruutu()
         self.assertGreater(taustan_kirkkaus(peli), pimea)
@@ -158,7 +161,7 @@ class Taistelu(Alku):
                 peli.kirjoita(peli.osoite("EnemyProjectile_ID") + 2 * n, 0)
             peli.kirjoita("V2_DR_Tuli", 1)
             vanhat = set(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
-            self.kunnes(lambda: set(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - vanhat, 600)
+            self.kunnes(lambda: set(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - vanhat, 1500)
             uudet = set(ammukset(peli, "EnemyProjectile_DraygonWallTurret")) - vanhat
             sivut = [ammus(peli, n, "XPositions") for n in uudet]
             self.assertEqual(sorted(sivut), [0x34, 0x1CC])
@@ -192,6 +195,7 @@ class Taistelu(Alku):
         peli = self.peli
         riko(peli, 0x8804)
         self.kunnes(lambda: rikki(peli, 0x8804), 30)
+        peli.kirjoita("V2_DR_Tuli", 0x7FFF)                     # tykin osuma irrottaisi Grapplen
         siirra(peli, 0x68, 0x12F)
         peli.aja(1, "vasen")
         peli.kirjoita("SelectedHUDItem", 4)

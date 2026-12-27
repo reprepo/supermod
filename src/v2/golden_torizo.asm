@@ -336,7 +336,13 @@ V2_GT_Valitse:
     INC
     STA.L V2_Askeleet
     CMP.W #!V2_GT_AskeliaValissa
+    BCS +
+    CMP.W #!V2_GT_RaivoAskelia
     BCC .ei
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BNE .ei
++
     LDA.W SamusXPosition                ; vain kun Samus on edessä. Pomo kääntyy itse
     SEC
     SBC.W Enemy_XPosition,X
