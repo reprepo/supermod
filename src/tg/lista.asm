@@ -520,7 +520,9 @@ TG_Lista:
     BEQ +
     JMP .poistu
 +   BIT.W #$1080
-    BNE .valitse
+    BEQ +
+    JMP .valitse
++
     BIT.W #$0800
     BNE .ylos
     BIT.W #$0400
@@ -609,6 +611,30 @@ TG_Lista:
     BEQ .paluu                                  ; tasoa ei vielä ole
     LDX.W #!Dev_TilaTaistelu
     BRA .tilaan
+  .vaihda:
+    SBC.W #!TG_Tekniikoita
+    ASL
+    TAX
+    CPX.W #(!TG_Kytkimia-1)*2
+    BNE +
+    LDA.B DP_Controller1New
+    BIT.W #$1080
+    BEQ +
+    JMP TG_AvaaVarusteet
++   LDA.L TG_Hidastus,X
+    EOR.W #$0001
+    STA.L TG_Hidastus,X
+    BRA .siirtyi
+  .poistu:
+    LDX.W #!Dev_TilaPoistu
+  .tilaan:
+    STX.W GameOptionsMenuIndex
+    STZ.W ScreenFadeDelay
+    STZ.W ScreenFadeCounter
+    LDA.W #$0038
+    JSL QueueSound_Lib1_Max6
+    BRA .paluu
+
   .sivulle:
     LDY.W #TG_Sivuja
     CPY.W #$0002
@@ -639,29 +665,6 @@ TG_Lista:
     JSL QueueSound_Lib1_Max6
     JSL TG_PiirraLista
     JMP .paluu
-  .vaihda:
-    SBC.W #!TG_Tekniikoita
-    ASL
-    TAX
-    CPX.W #(!TG_Kytkimia-1)*2
-    BNE +
-    LDA.B DP_Controller1New
-    BIT.W #$1080
-    BEQ +
-    JMP TG_AvaaVarusteet
-+   LDA.L TG_Hidastus,X
-    EOR.W #$0001
-    STA.L TG_Hidastus,X
-    BRA .siirtyi
-  .poistu:
-    LDX.W #!Dev_TilaPoistu
-  .tilaan:
-    STX.W GameOptionsMenuIndex
-    STZ.W ScreenFadeDelay
-    STZ.W ScreenFadeCounter
-    LDA.W #$0038
-    JSL QueueSound_Lib1_Max6
-    BRA .paluu
 
 ; Y = kohta. Palauttaa Z = 1, kun kohdassa ei ole mitään: tekniikkaa ei vielä ole.
   .kelpaako:

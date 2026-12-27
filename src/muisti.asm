@@ -211,8 +211,10 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
-!ROM_TG_B8_Loppu      = $B8DFFF
-!ROM_TG_B8_2_Alku     = $B8E800  ; huoneiden tiedot, jotka eivät mahdu rungon lohkoon
+!ROM_TG_B8_Loppu      = $B8D3FF
+!ROM_TG_B8_3_Alku     = $B8D400
+!ROM_TG_B8_3_Loppu    = $B8DFFF
+!ROM_TG_B8_2_Alku     = $B8E800  ; tässä ja lohkossa 3 ovat huoneiden tiedot
 !ROM_TG_B8_2_Loppu    = $B8FFFF
 !ROM_TG_82_Alku       = $82FC80  ; valikon tilat
 !ROM_TG_82_Loppu      = $82FDFF

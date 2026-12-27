@@ -1,9 +1,9 @@
 """Training Groundsin testien apufunktiot: listalle, huoneeseen ja mallin ohjaus RAMista."""
 from ajuri import Peli
-from tg import TASOJA
+from tg import PAIKKOJA, TASOJA
 
 LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
-HIDASTUS, NAPIT = 12, 13                                # TG_Kohta
+HIDASTUS, NAPIT = PAIKKOJA, PAIKKOJA + 1                                # TG_Kohta
 PALAUTERIVI = 20                                        # !TGR_Palkki
 
 

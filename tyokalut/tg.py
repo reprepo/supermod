@@ -281,7 +281,7 @@ def kaanna(tulos):
     asm += sijoita(otsikot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_8F")], "huoneiden otsikot")
     asm += sijoita(viholliset, [("ROM_TG_A1", lohkot["ROM_TG_A1"])], "viholliset")
     asm += sijoita(joukot, [("ROM_TG_B4", lohkot["ROM_TG_B4"])], "vihollisten kuvat")
-    asm += sijoita(tiedot, [("ROM_TG_B8_2", lohkot["ROM_TG_B8_2"])], "huoneiden tiedot")
+    asm += sijoita(tiedot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_B8_")], "huoneiden tiedot")
 
     asm += ["org TGP_KoodiLoppu        ; paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
     for listat, nimi in paluulistat.items():

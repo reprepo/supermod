@@ -13,7 +13,7 @@ class Mallit(unittest.TestCase):
             self.assertGreater(putki, 0)
         else:
             self.assertEqual(maalissa, 1, peli.tilanne())   # 1 = ei uusi ennätys
-        self.assertEqual(peli.lue_tavut("TG_Ennatykset", 120), bytes(120))
+        self.assertEqual(peli.lue_tavut("TG_Ennatykset", 360), bytes(360))
         tgapu.odota_huone(peli)
         peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 600)     # huone alkaa alusta pelaajalle
         tgapu.odota_huone(peli)

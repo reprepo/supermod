@@ -11,27 +11,27 @@
 org TG_NaytonLoppu
 
 ; Aliohjelmat yhdelle lohkolle: huoneet <eka> - <eka>+<maara>-1.
-macro TGE_Lohko(nro, versio, eka, maara)
+macro TGE_Lohko(nro, osoite, versio, eka, maara)
 TGE_Lue<nro>:
-    LDA.L !TGE_Lohko<nro>
+    LDA.L <osoite>
     CMP.W #$4754
     BNE .tyhja
-    LDA.L !TGE_Lohko<nro>+2
+    LDA.L <osoite>+2
     CMP.W #<versio>
     BNE .tyhja
-    LDX.W #(<maara>*2)-2
--   LDA.L !TGE_Lohko<nro>+8,X
-    STA.L TG_Ennatykset+(<eka>*2),X
+    LDX.W #((<maara>)*2)-2
+-   LDA.L <osoite>+8,X
+    STA.L TG_Ennatykset+((<eka>)*2),X
     DEX
     DEX
     BPL -
     JSR TGE_Summa<nro>
-    CMP.L !TGE_Lohko<nro>+4
+    CMP.L <osoite>+4
     BEQ .paluu
   .tyhja:
-    LDX.W #(<maara>*2)-2
+    LDX.W #((<maara>)*2)-2
     LDA.W #$0000
--   STA.L TG_Ennatykset+(<eka>*2),X
+-   STA.L TG_Ennatykset+((<eka>)*2),X
     DEX
     DEX
     BPL -
@@ -39,35 +39,35 @@ TGE_Lue<nro>:
     RTS
 
 TGE_Tallenna<nro>:
-    LDX.W #(<maara>*2)-2
--   LDA.L TG_Ennatykset+(<eka>*2),X
-    STA.L !TGE_Lohko<nro>+8,X
+    LDX.W #((<maara>)*2)-2
+-   LDA.L TG_Ennatykset+((<eka>)*2),X
+    STA.L <osoite>+8,X
     DEX
     DEX
     BPL -
     JSR TGE_Summa<nro>
-    STA.L !TGE_Lohko<nro>+4
+    STA.L <osoite>+4
     LDA.W #$4754
-    STA.L !TGE_Lohko<nro>
+    STA.L <osoite>
     LDA.W #<versio>
-    STA.L !TGE_Lohko<nro>+2
+    STA.L <osoite>+2
     RTS
 
 ; Järjestyksestä riippuva summa: kahden ennätyksen vaihtuminen keskenäänkin huomataan.
 TGE_Summa<nro>:
-    LDX.W #(<maara>*2)-2
+    LDX.W #((<maara>)*2)-2
     LDA.W #$5A17
 -   ASL
     ADC.W #$0000
-    EOR.L TG_Ennatykset+(<eka>*2),X
+    EOR.L TG_Ennatykset+((<eka>)*2),X
     DEX
     DEX
     BPL -
     RTS
 endmacro
 
-%TGE_Lohko(1, 1, 0, !TGE_Raja)
-%TGE_Lohko(2, 2, !TGE_Raja, !TG_Huoneita-!TGE_Raja)
+%TGE_Lohko(1, !TGE_Lohko1, 1, 0, !TGE_Raja)
+%TGE_Lohko(2, !TGE_Lohko2, 2, !TGE_Raja, !TG_Huoneita-!TGE_Raja)
 
 TG_LueEnnatykset:
     JSR TGE_Lue1
