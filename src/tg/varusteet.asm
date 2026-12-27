@@ -152,7 +152,6 @@ TG_PiirraVarusteet:
     JSR TG_PiirraOtsikko
     STZ.B DP_Temp16
     LDA.W #TG_Kytkinnimet_varusteet
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TGV_Rivi,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDX.W #TG_ListanPaikka(!TGV_Rivi,!TG_ReunaX-7)
@@ -177,23 +176,17 @@ TG_PiirraVarusteet:
     AND.W #$E3FF
     ORA.W #!TG_VPois
     STA.B DP_Temp16
-+   LDA.B DP_Temp16
-    PHA
-    LDA.W TGV_Taulukko,Y
-    TAX
-    PLA
++   LDX.W TGV_Taulukko,Y
+    LDA.B DP_Temp16
     STA.L !TG_Kartta,X
     LDA.W TGV_Taulukko+6,Y
-    STA.B DP_Temp12
     STZ.B DP_Temp16
     INX #4
     JSR TG_ValikkoTeksti
     PLA
     DEC
     BPL .varuste
-    STZ.B DP_Temp16
     LDA.W #TGV_Oletukset
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TGV_RiviOletus,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.L TG_OmatVarusteet
@@ -201,8 +194,7 @@ TG_PiirraVarusteet:
     LDA.W #TG_Selitteet_vakio
     BRA ++
 +   LDA.W #TG_Selitteet_omat
-++  STA.B DP_Temp12
-    LDX.W #TG_ListanPaikka(!TGV_RiviSelite,!TG_NimiX)
+++  LDX.W #TG_ListanPaikka(!TGV_RiviSelite,!TG_NimiX)
     JMP TG_ValikkoTeksti
 
 ; X = kohta kartassa.
@@ -213,8 +205,7 @@ TG_PiirraVarustekytkin:
     LDA.W #TGV_Vakio
     BRA ++
 +   LDA.W #TGV_Omat
-++  STA.B DP_Temp12
-    JMP TG_ValikkoTeksti
+++  JMP TG_ValikkoTeksti
 
 ; Osoittimen paikka. X = objekti. DB on pelin.
 TG_VarusteenPaikka:

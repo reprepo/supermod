@@ -180,15 +180,14 @@ TG_PiirraLista:
     BEQ .ohi
     PHY
     TYA
-    ASL
-    TAX
-    LDA.W TG_Nimet,X
-    STA.B DP_Temp12
-    TYA
     JSR TG_KohdanRivi
     ASL #6
     ADC.W #!TG_NimiX*2
     TAX
+    TYA
+    ASL
+    TAY
+    LDA.W TG_Nimet,Y
     STZ.B DP_Temp16
     JSR TG_ValikkoTeksti
     PLY
@@ -198,15 +197,12 @@ TG_PiirraLista:
     BNE .tekniikka
     STZ.B DP_Temp16
     LDA.W #TG_Kytkinnimet_varusteet
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin+2,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_hidastus
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_napit
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,!TG_NimiX)
     JSR TG_ValikkoTeksti
     JSR TG_PiirraValinta
@@ -223,8 +219,9 @@ TG_OnkoTekniikkaa:
     LDA.L TG_Tekniikat,X
     RTS
 
-; DP_Temp12 = teksti (ASCII, pankki $B8), X = kohta kartassa, DP_Temp16 = paletti. DB = $B8.
+; A = teksti (ASCII, pankki $B8), X = kohta kartassa, DP_Temp16 = paletti. DB = $B8.
 TG_ValikkoTeksti:
+    STA.B DP_Temp12
     LDY.W #$0000
 -   LDA.B (DP_Temp12),Y
     AND.W #$00FF
@@ -336,7 +333,6 @@ TG_PiirraValinta:
     TAX
     LDA.W TG_Tasonimet,X
   .selite:
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.L TG_Kohta
@@ -353,7 +349,6 @@ TG_PiirraValinta:
     LDA.L TG_Taso
     BEQ .putki
     LDA.W #TG_Tekstit_paras
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
     JSR TG_ValikkoTeksti
     PLA
@@ -361,7 +356,6 @@ TG_PiirraValinta:
     JMP TG_ValikkoAika
   .putki:
     LDA.W #TG_Selitteet_putki
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-17)
     JSR TG_ValikkoTeksti
     PLA
@@ -369,7 +363,6 @@ TG_PiirraValinta:
     JMP TG_ValikkoLuku
   .eiEnnatysta:
     LDA.W #TG_Selitteet_tyhja
-    STA.B DP_Temp12
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-13)
     JMP TG_ValikkoTeksti
   .paluu:
@@ -383,8 +376,7 @@ TG_PiirraValinta:
     LDA.W #TG_Kytkinnimet_pois
     BRA ++
 +   LDA.W #TG_Kytkinnimet_paalla
-++  STA.B DP_Temp12
-    JMP TG_ValikkoTeksti
+++  JMP TG_ValikkoTeksti
 
 ; A = ruutuja, X = kohta kartassa.
 TG_ValikkoAika:
