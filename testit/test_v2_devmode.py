@@ -12,15 +12,24 @@ RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 500, KRAID: 1200, PHANTOON: 1400, 
               BOTWOON: 1600, RIDLEY: 9000}  # asetukset.asm
 
 
+def raivon_paikalle(peli, numero):
+    """Vie Samuksen paikkaan ja pomon vaiheeseen, jossa raivosta aloitettu taistelu lähtee käyntiin."""
+    if numero == GOLDEN_TORIZO:
+        alakertaan(peli)
+    if numero == DRAYGON:
+        siirra(peli, 0x80, 0x1B0)
+    if numero == CROCOMIRE:
+        siirra(peli, 0x260, 0x9B)
+    if numero == MOTHER_BRAIN:
+        mother_brainin_toiseen_vaiheeseen(peli)
+
+
 class Vaikeat(unittest.TestCase):
     def raivo_alkaa(self, numero):
         peli = pomolista()
         taisteluun(peli, numero, VAIKEUS, KUOLEMATON, RAIVO)
         self.assertEqual((peli.lue("BR_Vaikea"), peli.lue("BR_Pomo")), (1, numero))
-        if numero == GOLDEN_TORIZO:
-            alakertaan(peli)
-        if numero == DRAYGON:
-            siirra(peli, 0x80, 0x1B0)
+        raivon_paikalle(peli, numero)
         peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 2, 4000)
         self.assertEqual(peli.lue("Enemy_health"), RAIVO_ALLE[numero] - 1)
         peli.aja(120)
@@ -139,14 +148,7 @@ class UusiYritys(unittest.TestCase):
         def ehto():
             peli.kirjoita("Energy", 1499)
             return peli.lue("V2_Vaihe") == 2
-        if numero == GOLDEN_TORIZO:
-            alakertaan(peli)
-        if numero == DRAYGON:
-            siirra(peli, 0x80, 0x1B0)
-        if numero == CROCOMIRE:
-            siirra(peli, 0x260, 0x9B)
-        if numero == MOTHER_BRAIN:
-            mother_brainin_toiseen_vaiheeseen(peli)
+        raivon_paikalle(peli, numero)
         peli.aja_kunnes(ehto, 4000)
         for _ in range(400):                                    # raivo alkaa hiljaa, ja musiikki palaa valon mukana
             peli.kirjoita("Energy", 1499)

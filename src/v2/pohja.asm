@@ -138,61 +138,48 @@ V2_Vahinko:
     STZ.B DP_Temp12
     BRA .valmis
 
+; Pomon oman koodin osuma Samukseen. A = vahinko ennen kerrointa ja pukua, Y = heiton suunta: 0 = vasemmalle, 1 = oikealle. X säilyy.
+V2_SatutaSamusta:
+    PHX
+    PHY
+    JSL Suit_Damage_Division
+    JSL Deal_A_Damage_to_Samus
+    LDA.W #$0060
+    STA.W SamusInvincibilityTimer
+    LDA.W #$0005
+    STA.W SamusKnockbackTimer
+    PLY
+    STY.W KnockbackXDirection
+    PLX
+    RTL
+
 V2_Kertoimet:
     dw !V2_BT_Vahinko, !V2_SS_Vahinko, !V2_KR_Vahinko, !V2_CR_Vahinko, !V2_PH_Vahinko, !V2_BO_Vahinko, !V2_DR_Vahinko, !V2_GT_Vahinko, !V2_RI_Vahinko, !V2_MB_Vahinko
 
-; Pomon kunto, jossa raivovaihe alkaa. 0 = pomolla ei ole vielä raivovaihetta. Devmode aloittaa raivon tästä.
+; Pomon kunto, jossa raivovaihe alkaa. Devmode aloittaa raivon tästä.
 V2_RaivoRajat:
-if defined("V2_BT_RaivoRaja")
-    dw !V2_BT_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_SS_RaivoRaja")
-    dw !V2_SS_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_KR_RaivoRaja")
-    dw !V2_KR_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_CR_RaivoRaja")
-    dw !V2_CR_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_PH_RaivoRaja")
-    dw !V2_PH_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_BO_RaivoRaja")
-    dw !V2_BO_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_DR_RaivoRaja")
-    dw !V2_DR_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_GT_RaivoRaja")
-    dw !V2_GT_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_RI_RaivoRaja")
-    dw !V2_RI_RaivoRaja
-else
-    dw 0
-endif
-if defined("V2_MB_RaivoRaja")
-    dw !V2_MB_RaivoRaja
-else
-    dw 0
-endif
+    dw !V2_BT_RaivoRaja, !V2_SS_RaivoRaja, !V2_KR_RaivoRaja, !V2_CR_RaivoRaja, !V2_PH_RaivoRaja, !V2_BO_RaivoRaja, !V2_DR_RaivoRaja, !V2_GT_RaivoRaja, !V2_RI_RaivoRaja, !V2_MB_RaivoRaja
+
+; Tämän pankin apurutiinit, kutsu JSR.
+
+; Y = varattuja ammuspaikkoja, myös räjähdykset ja pudotetut tavarat. Muuttaa X:n.
+V2_LaskeAmmukset:
+    LDY.W #$0000
+    LDX.W #$0022
+-   LDA.W EnemyProjectile_ID,X
+    BEQ +
+    INY
++   DEX
+    DEX
+    BPL -
+    RTS
+
+; A = |A|. Etumerkki luetaan lipuista, joten A on ladattava juuri ennen kutsua. X ja Y säilyvät.
+V2_Itseisarvo:
+    BPL +
+    EOR.W #$FFFF
+    INC
++   RTS
 
 ; Pomon alustuksen alku: nollaa V2:n muuttujat ja pomon oman muistin. X ja Y säilyvät.
 V2_NollaaPomo:
@@ -211,6 +198,23 @@ V2_NollaaPomo:
     STA.L V2_Hyokkays
     STA.L V2_Kirkkaat
     PLX
+    RTL
+
+; Joka ruudulla ennen kuin pomo herää: ruudulla A huone sammuu ja musiikki vaikenee, kunnes pomo sytyttää valon. Y = taistelun
+; kappale. Palauttaa Z = 1 vain sillä ruudulla.
+V2_Alkupimeys:
+    STA.B DP_Temp12
+    LDA.L V2_Askeleet
+    INC
+    STA.L V2_Askeleet
+    CMP.B DP_Temp12
+    BNE .paluu
+    LDA.W #$7FFF
+    JSL V2_ValoPois
+    LDA.W #$7FFF
+    JSL V2_Hiljenna
+    LDA.W #$0000
+  .paluu:
     RTL
 
 ; Raivovaihe alkaa: huone on musta ja musiikki vaiti A ruutua, ja sitten palaa himmeämpi valo ja kappale Y. X ja Y säilyvät.
