@@ -178,19 +178,19 @@
 !V2_PH_AaltoVaroitus = 26       ; huone on pimeä ennen aaltoa
 
 ; --- Botwoon ---
-!V2_BO_Vahinko      = 5         ; Gravity Suitin kanssa osuma vie tavallisena 30, vartalo 32 ja sylky 24
-!V2_BO_Kunto        = 4200      ; tavallisena 3000
-!V2_BO_RaivoRaja    = 2000      ; raivo alkaa, kun pomo seuraavan kerran piiloutuu
+!V2_BO_Vahinko      = 4         ; Gravity Suitin kanssa osuma vie tavallisena 30, vartalo 32 ja sylky 24
+!V2_BO_Kunto        = 3700      ; tavallisena 3000
+!V2_BO_RaivoRaja    = 1600      ; raivo alkaa, kun pomo seuraavan kerran piiloutuu
 !V2_BO_Valo         = 10
 !V2_BO_RaivoValo    = 5
 !V2_BO_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu
-!V2_BO_Odotus       = 104       ; ruutuja pimeässä, kun pomo on piilossa
-!V2_BO_ValeAlku     = 96        ; väärä pää näkyy, kun odotusta on jäljellä näin paljon ...
-!V2_BO_ValeLoppu    = 48        ; ... ja katoaa tässä
+!V2_BO_Odotus       = 90        ; ruutuja pimeässä, kun pomo on piilossa
+!V2_BO_ValeAlku     = 84        ; väärä pää näkyy, kun odotusta on jäljellä näin paljon ...
+!V2_BO_ValeLoppu    = 42        ; ... ja katoaa tässä
 !V2_BO_Kuplat       = 60        ; oikea reikä kuplii viimeiset ruudut
 !V2_BO_RaivonHiljaisuus = 230   ; odotus ennen raivoa: pää näkyy monesta reiästä
-!V2_BO_PilviVali    = 44        ; häntä jättää happopilven näin usein
-!V2_BO_PilviAika    = 230
+!V2_BO_PilviVali    = 64        ; häntä jättää happopilven näin usein
+!V2_BO_PilviAika    = 180
 !V2_BO_PilviSyttyy  = 24        ; pilvi on vaaraton ensimmäiset ja viimeiset ruudut
 !V2_BO_PilviVahinko = 40
 !V2_BO_VirtaVali    = 420
@@ -202,8 +202,12 @@
 !V2_BO_Kaannos      = 3         ; 256 = täysi kierros
 !V2_BO_KiertoAika   = 100
 !V2_BO_SyoksyVaro   = 44
-!V2_BO_SyoksyLukko  = 16        ; suunta on lukossa näin monta ruutua ennen syöksyä
+!V2_BO_SyoksyLukko  = 20        ; suunta on lukossa näin monta ruutua ennen syöksyä
 !V2_BO_SyoksyNopeus = 5
+!V2_BO_SyoksyMatka  = $0040     ; syöksy lähtee, kun Samus on sivusuunnassa enintään näin kaukana ...
+!V2_BO_OdotaAlle    = 200       ; ... ja jos niin ei käy näin monessa ruudussa, pomo sylkee
+!V2_BO_Pokerrys     = 70        ; pomo on paikallaan, kun syöksy päättyy seinään tai lattiaan
+!V2_BO_LahtoAika    = 20        ; pää on vaaraton, kun se lähtee pökerryksestä
 
 ; --- Draygon ---
 !V2_DR_Vahinko      = 5         ; osuma ja hännänisku vievät tavallisena 40 ja tykki 32, kun Gravity Suit on päällä

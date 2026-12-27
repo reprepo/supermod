@@ -2,10 +2,10 @@
 import unittest
 
 from kierros import DRAYGON, GOLDEN_TORIZO, KRAID, POMOT, SPORE_SPAWN, siirra
-from test_devmode import BOMB_TORIZO, BOTWOON, KUOLEMATON, PHANTOON, RAIVO, RAIVORAJAT, VAIKEUS, pomolista, taisteluun
+from test_devmode import BOMB_TORIZO, BOTWOON, KUOLEMATON, PHANTOON, RAIVO, VAIKEUS, pomolista, taisteluun
 from test_v2_golden_torizo import alakertaan
 
-RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 700, KRAID: 1200, PHANTOON: 1400, DRAYGON: 2600, GOLDEN_TORIZO: 8000}  # asetukset.asm
+RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 700, KRAID: 1200, PHANTOON: 1400, DRAYGON: 2600, GOLDEN_TORIZO: 8000, BOTWOON: 1600}  # asetukset.asm
 
 
 class Vaikeat(unittest.TestCase):
@@ -34,6 +34,9 @@ class Vaikeat(unittest.TestCase):
     def test_phantoon(self):
         self.raivo_alkaa(PHANTOON)
 
+    def test_botwoon(self):
+        self.raivo_alkaa(BOTWOON)
+
     def test_draygon(self):
         self.raivo_alkaa(DRAYGON)
 
@@ -44,12 +47,6 @@ class Vaikeat(unittest.TestCase):
         peli = pomolista()
         taisteluun(peli, KRAID, VAIKEUS)
         self.assertEqual((peli.lue("BR_Vaikea"), peli.lue("Enemy_health")), (1, 3000))
-
-    def test_vaikeuttamaton_pomo_alkaa_tavallisesta_rajasta(self):
-        peli = pomolista()
-        taisteluun(peli, BOTWOON, VAIKEUS, RAIVO)
-        peli.aja(5)
-        self.assertEqual(peli.lue("Enemy_health"), RAIVORAJAT[BOTWOON])
 
 
 if __name__ == "__main__":
