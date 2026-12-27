@@ -120,6 +120,24 @@ class Taistelu(unittest.TestCase):
         self.peli.aja_kunnes(lambda: taustan_kirkkaus(self.peli), 200)
         self.assertLess(taustan_kirkkaus(self.peli), ennen)
 
+    def test_raivossa_huone_pimenee_ennen_ohjusta(self):
+        peli = self.peli
+        self.raivoon()
+        ohjuksia, ennen = 0, 0
+        for _ in range(3000):
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            pimea = peli.lue("V2_Pimea")
+            peli.aja(1)
+            nyt = len(ammukset(peli, "V2_Ammus_Ohjus"))
+            if nyt > ennen:
+                self.assertGreater(pimea, 0)
+                ohjuksia += 1
+            if ohjuksia == 2:
+                return
+            ennen = nyt
+        self.fail("ohjuksia ei tullut")
+
     def test_raivossa_ohjus_hakeutuu_ja_rajahtaa(self):
         self.raivoon()
         ammu_pomoon(self.peli, SUPEROHJUS)

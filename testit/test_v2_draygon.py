@@ -332,6 +332,22 @@ class Taistelu(Alku):
         peli.kirjoita("V2_Vaihe", 3)                            # kuoleva osuma asettaa tämän
         self.kunnes(lambda: not makaavat(peli), 10)
 
+    def test_rikottu_tykki_polyaa_ennen_korjautumista(self):
+        peli = self.peli
+        riko(peli, 0x8804)
+        self.kunnes(lambda: rikki(peli, 0x8804), 30)
+        peli.kirjoita("V2_DR_Rikki", KORJAUSAIKA - 150)
+        polya = 0
+        for _ in range(400):
+            self.ruutu()
+            if not rikki(peli, 0x8804):
+                break
+            paikat = [[peli.lue(peli.osoite(f"SpriteObjects_{nimi}") + 2 * n) for n in range(32)]
+                      for nimi in ("InstListPointers", "XPositions", "YPositions")]
+            polya += any(lista and abs(x - 0x34) < 16 and abs(y - 0x12F) < 16 for lista, x, y in zip(*paikat))
+        self.assertFalse(rikki(peli, 0x8804))
+        self.assertGreater(polya, 40)
+
     def test_syoksy_pysyy_irti_seinista(self):
         peli = self.peli
         alku = peli.tallenna()

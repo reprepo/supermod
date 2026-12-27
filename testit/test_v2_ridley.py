@@ -288,6 +288,15 @@ class Taistelu(Alku):
         self.hyokkaykseen(1)
         self.kunnes(lambda: ammukset(peli, "EnemyProjectile_V2Palo"), 300)
 
+    def test_huone_pimenee_ennen_syoksya(self):
+        peli = self.peli
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        peli.kirjoita("V2_Askeleet", 0)
+        peli.kirjoita("Ridley_function", osoite(peli, "Function_Ridley_Action_Swoop"))
+        for _ in range(8):
+            self.ruutu()
+        self.assertGreater(peli.lue("V2_Pimea"), 0)
+
     def test_loikat_loppuvat(self):
         pomppu = {osoite(self.peli, f"Function_Ridley_{nimi}")
                   for nimi in ("Action_Pogo_FlyToPosition", "Pogo_WaitAtPosition", "Pogo_Ascending", "Pogo_Descending")}

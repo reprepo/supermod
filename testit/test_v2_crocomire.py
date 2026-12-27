@@ -4,7 +4,7 @@ import unittest
 from ajuri import Peli
 from kierros import CROCOMIRE, HI_JUMP, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
 LATTIA = 0x9B                           # Samuksen korkeus lattialla
 SILTA, LUUKKU = 0x640, 0x378
@@ -13,6 +13,7 @@ LENTAA, TAHTAA, AMPUU, SYOKSY_VARO, SYOKSYY, KUOLEE = range(18, 30, 2)
 OHJUS, SUPER, SADE = 0x8100, 0x8200, 0x8010
 ETEEN, SYLKEE = 6, 8
 TAHTAYS_LUKKO = 22
+TAHTAYSPISTE = 0x23E2                    # laatta ja ominaisuudet
 
 
 def huoneeseen(peli, vaikea):
@@ -479,6 +480,15 @@ class Paa(unittest.TestCase):
             while tila(peli) != LENTAA:
                 peli.aja(1, suunta, "b")
             self.assertGreaterEqual(peli.lue("Energy"), 1000, suunta)
+
+    def test_tahtaysviiva_vilkkuu_ennen_laukausta(self):
+        self.tahtaykseen()
+        viivoja = []
+        for _ in range(24):
+            elossa(self.peli, 1)
+            viivoja.append(spriteja(self.peli, TAHTAYSPISTE))
+        self.assertEqual(min(viivoja), 0)
+        self.assertGreaterEqual(max(viivoja), 3)
 
     def test_kuollut_paa_ei_satuta(self):
         peli = self.peli
