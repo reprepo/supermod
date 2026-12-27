@@ -2,7 +2,8 @@
 ; - Lasissa: huone on hämärä, ja se sammuu hetkeksi joka osumasta. Pomo nousee lattiasta pimeässä.
 ; - Rengasviuhka: suu vapisee ja huone sammuu. Ensimmäinen viuhka jättää aukon Samuksen kohdalle, toinen tähtää häneen.
 ; - Pyyhkäisevä säde: himmeä pisteviiva näyttää, kummasta reunasta säde lähtee. Toinen puoli huoneesta on turvassa.
-; - Lattia aukeaa happoon Samuksen alta. Lohkot hehkuvat ennen sitä. Ne pysyvät kiinteinä, joten aukkoon ei voi jäädä jumiin.
+; - Lattia aukeaa Samuksen alta samaan happoon, joka nousee lattiasta lasivaiheessa. Lohkot hehkuvat ennen sitä. Ne pysyvät
+;   kiinteinä, joten aukkoon ei voi jäädä jumiin.
 ; - Raivossa huone pimenee, pommi lähtee renkaiden kanssa, säde palaa toiselta puolelta ja lattia aukeaa kahdesta kohdasta.
 ; - Kolmannessa vaiheessa on uutta vain rengasviuhka.
 
@@ -11,8 +12,11 @@
 !MB_LattiaRivi = 13
 !MB_LattiaVasen = 5
 !MB_LattiaOikea = 14
-!MB_Happo = $0321                       ; huoneen oma happolohko
-!MB_LattianPinta = $00D4
+!MB_Happo = $0321                       ; lohkot 320 (hehku) ja 321 (happo) saavat V2_MB_Alusta:ssa uuden kuvan. Huone ei käytä niitä
+!MB_HapponLaatta = $0064                ; niiden neljä laattaa: 2 hehkulle ja 2 hapolle
+!MB_HapponKuvia = 5
+!MB_HapponTahti = 10                    ; ruutuja kuvaa kohti, kuten huoneen omassa hapossa
+!MB_LattianPinta = $00D8                ; tällä korkeudella ovat jalat, kun Samus seisoo lattialla
 !MB_Paloja = 8                          ; säteen palat
 !MB_SadeY = $00D4                       ; säteen pää lattialla
 !MB_PaanKunto = Enemy_health+$40
@@ -36,6 +40,8 @@ V2_MB_SadeLuotu  = !V2_PomonMuisti+$1E  ; seuraava luotava pala * 2
 V2_MB_SadeX      = !V2_PomonMuisti+$20  ; palojen paikat, 8 + 8
 V2_MB_SadeYt     = !V2_PomonMuisti+$30
 V2_MB_Jono       = !V2_PomonMuisti+$40  ; aukeavien lohkojen sarakkeet + 1, 0 = tyhjä paikka. Yksi lohko ruudussa
+V2_MB_KuvaAika   = !V2_PomonMuisti+$4C  ; ruutuja hapon seuraavaan kuvaan
+V2_MB_Kuva       = !V2_PomonMuisti+$4E  ; hapon kuva: kohta taulukossa V2_MB_HapponLaatat
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_MotherBrainBody+$12    ; initAI
@@ -199,7 +205,16 @@ V2_MB_Alusta:
     LDA.W #!V2_MB_Valo
     LDY.W #!V2_MB_RaivoValo
     JSL V2_ValoAlusta
+    LDX.W #$000E
+-   LDA.L .lohkot,X
+    STA.L TileTable+((!MB_Happo-1)*8),X
+    DEX
+    DEX
+    BPL -
     RTL
+  .lohkot:                              ; ylempi puolikas on tyhjä. Paletti 0: huoneen happo käyttää samoja värejä, eivätkä ne himmene
+    dw $0338,$0338,$2000|!MB_HapponLaatta,$2001|!MB_HapponLaatta
+    dw $0338,$0338,$2002|!MB_HapponLaatta,$2003|!MB_HapponLaatta
 
 V2_MB_ArvioiVahinko:
     JSL Suit_Damage_Division
@@ -266,7 +281,12 @@ V2_MB_Ruutu:
     RTL
 
   .taistelu:
-    LDA.L V2_MB_Kesken
+    LDA.L V2_MB_LattiaAuki              ; myös toisen vaiheen loputtua: viimeinen aukko sulkeutuu vasta sen jälkeen
+    BEQ +
+    DEC
+    STA.L V2_MB_LattiaAuki
+    JSR V2_MB_HapponKuva
++   LDA.L V2_MB_Kesken
     BEQ +
     DEC
     STA.L V2_MB_Kesken
@@ -600,11 +620,7 @@ V2_MB_LattiaRuutu:
     DEX
     BPL -
   .ajastimet:
-    LDA.L V2_MB_LattiaAuki
-    BEQ +
-    DEC
-    STA.L V2_MB_LattiaAuki
-+   LDA.L V2_MB_Lattia
+    LDA.L V2_MB_Lattia
     BEQ .nyt
     DEC
     STA.L V2_MB_Lattia
@@ -690,6 +706,62 @@ V2_MB_LattiaRuutu:
     ADC.W #!V2_MB_HaponVahinko
     STA.W PeriodicDamage
     RTS
+
+; Vie hapon liikkuvan kuvan näyttömuistiin. Joka ruudulla, koska tauko palauttaa huoneen omat laatat.
+V2_MB_HapponKuva:
+    LDA.L V2_MB_KuvaAika
+    BNE +
+    LDA.L V2_MB_Kuva
+    CLC
+    ADC.W #$0080
+    CMP.W #!MB_HapponKuvia*$80
+    BCC ++
+    LDA.W #$0000
+++  STA.L V2_MB_Kuva
+    LDA.W #!MB_HapponTahti
++   DEC
+    STA.L V2_MB_KuvaAika
+    LDX.W VRAMWriteStack
+    LDA.W #$0080
+    STA.B VRAMWrite_size,X
+    LDA.L V2_MB_Kuva
+    CLC
+    ADC.W #V2_MB_HapponLaatat
+    STA.B VRAMWrite_src,X
+    LDA.W #V2_MB_HapponLaatat>>16
+    STA.B VRAMWrite_src+2,X
+    LDA.W #!MB_HapponLaatta*16
+    STA.B VRAMWrite_dest,X
+    TXA
+    CLC
+    ADC.W #$0007
+    STA.W VRAMWriteStack
+    RTS
+
+; Huoneen oman hapon kaksi pintalaattaa pelistä luettuna. Kuva on pikselin alempana, joten pinta jää juuri lattian alapuolelle.
+; Hehkussa jokainen väri on askeleen tummempi (1 -> 2 -> 3).
+macro V2_MB_Pintalaatta(lahde, hehku)
+    dw $0000
+    !i = 0
+    while !i < 14
+        if <hehku>
+            db read1(<lahde>+!i+1),read1(<lahde>+!i)|read1(<lahde>+!i+1)
+        else
+            dw read2(<lahde>+!i)
+        endif
+        !i #= !i+2
+    endif
+    dw 0,0,0,0,0,0,0,0
+endmacro
+V2_MB_HapponLaatat:
+!k = 0
+while !k < !MB_HapponKuvia
+    %V2_MB_Pintalaatta(AnimatedTiles_Acid_0+(!k*$40), 1)
+    %V2_MB_Pintalaatta(AnimatedTiles_Acid_0+(!k*$40)+$10, 1)
+    %V2_MB_Pintalaatta(AnimatedTiles_Acid_0+(!k*$40), 0)
+    %V2_MB_Pintalaatta(AnimatedTiles_Acid_0+(!k*$40)+$10, 0)
+    !k #= !k+1
+endif
 warnpc !ROM_V2_MB_85_Loppu+1
 
 ; === Lattian lohko ===========================================================
@@ -725,8 +797,7 @@ V2_MB_PLM_Lista:
     dw $0004,V2_MB_Kuva_Hehku
     dw Instruction_PLM_TimerEqualsY_8Bit : db !V2_MB_LattiaKesto
   .auki:
-    dw $0005,V2_MB_Kuva_Happo1
-    dw $0005,V2_MB_Kuva_Happo2
+    dw $000A,V2_MB_Kuva_Happo
     dw Instruction_PLM_DecrementTimer_GotoYIfNonZero, .auki
     dw $0004,V2_MB_Kuva_Hehku
     dw Instruction_PLM_DrawPLMBlock
@@ -734,8 +805,7 @@ V2_MB_PLM_Lista:
 
 V2_MB_Kuva_Ehja:   dw $0001,$1339,$0000
 V2_MB_Kuva_Hehku:  dw $0001,$1000|(!MB_Happo-1),$0000
-V2_MB_Kuva_Happo1: dw $0001,$1000|!MB_Happo,$0000
-V2_MB_Kuva_Happo2: dw $0001,$1400|!MB_Happo,$0000
+V2_MB_Kuva_Happo:  dw $0001,$1000|!MB_Happo,$0000
 warnpc !ROM_V2_MB_84_Loppu+1
 
 ; === Ammukset ================================================================

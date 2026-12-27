@@ -300,7 +300,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
   alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
   kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva
-  ja vahinko: lohkot pysyvät kiinteinä, eikä aukkoa tule säteen aikana. Kolmannessa vaiheessa uutta on vain viuhka. Kun toisen vaiheen
+  ja vahinko: lohkot pysyvät kiinteinä, eikä aukkoa tule säteen aikana. Kuva on sama liikkuva happo, joka nousee lattiasta
+  lasivaiheessa, ja sen pinta on juuri lattian alapuolella (käyttäjän toive 27.12.2026). Kolmannessa vaiheessa uutta on vain viuhka. Kun toisen vaiheen
   kunto on kerran loppunut, sen uhat eivät palaa, vaikka peli käyttää samaa muotoa vielä vauvametroidin aikana.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
