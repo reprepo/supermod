@@ -5,7 +5,7 @@ from ajuri import rakenna
 from huoneapu import JALUSTAT, PELAAMINEN, HuonePeli, hyppaa_jalustalle
 from huoneet_kuva import tiedostokohta
 
-VALINTAHALLIT = (2, 4, 5, 6, 7, 8, 9)   # 5, 7 ja 9 vain vaikeutetuilla pomoilla
+VALINTAHALLIT = (1, 2, 4, 5, 6, 7, 8, 9)   # 1, 5, 7 ja 9 vain vaikeutetuilla pomoilla
 KANSI, ESINEEN_RIVI = 0x8057, 7
 VALKOINEN = (255, 255, 255)
 NIMET = ("MORPH", "BOMB", "CHARGE", "HI-JUMP", "SPAZER", "VARIA", "SPEED", "ICE", "WAVE", "GRAPPLE", "GRAVITY", "SPACE",
