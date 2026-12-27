@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1 on julkaistu GitHub Releases -sivulla. Uusin versio on 1.0.1, joka korjaa hallin jalustojen
-nimet. V2:n vaikeutetut versiot tehdään kaikista kymmenestä pomosta omassa haarassaan.
+Päivitetty 27.12.2026. Tila: V1 ja V2 ovat valmiit. Käyttäjä hyväksyi HARDin (V2) 27.12.2026, ja se julkaistaan versiona 2.0.0
+GitHub Releases -sivulla. Seuraavaksi tehdään V3, Training Grounds.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -212,7 +212,7 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
   750 energiaa, 50 ohjusta ja 25 superohjusta.
 - Pomoja ei lievennetä ilman käyttäjän päätöstä. Spore Spawnin osuman vahinko laskettiin 72:sta 48:aan, samaksi kuin Bomb
   Torizolla, ja kunto 1800:sta 1200:aan (käyttäjän päätökset 27.12.2026).
-- V2 tehdään haarassa `feat/v2-pomot`. Se yhdistetään päähaaraan vasta, kun käyttäjä on pelannut HARDin ja hyväksynyt sen.
+- Käyttäjä hyväksyi HARDin 27.12.2026, ja se on päähaarassa.
 
 Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 
@@ -245,8 +245,7 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Kaikki pomot ovat tehty. Bomb Torizon vahinko, kunto ja raivoraja ovat käyttäjän hyväksymästä ensimmäisestä versiosta. Uusituista
-pomoista puuttuu vielä käyttäjän hyväksyntä.
+Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunto ja raivoraja ovat ensimmäisestä versiosta.
 
 - **Bomb Torizo (käyttäjän idea 27.12.2026):** pomo kyyristyy ja huutaa, katosta varisee pölyä, ja pomo hyppää kattoon. Se kulkee siellä
   pää alaspäin seinältä seinälle, ja jokainen pommi näkyy hetken sen pään alla ennen putoamista. Neljä ohjusta tai sama
@@ -362,7 +361,7 @@ pomoista puuttuu vielä käyttäjän hyväksyntä.
 ## V3: Training Grounds
 
 Harjoittelutila, jossa opetellaan wall jumpia, bomb jumpia ja muita osaajien tekniikoita. Käyttäjän päätökset 27.12.2026.
-Toteutus alkaa, kun käyttäjä on hyväksynyt HARDin (V2).
+Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alkaa odottamatta käyttäjän kokeilua.
 
 ### Miten se toimii
 
