@@ -169,7 +169,15 @@ TG_PiirraVarusteet:
     LDA.W #!TG_Suoritettu
     BRA ++
 +   LDA.W #!TG_Tekematta
-++  PHA
+++  STA.B DP_Temp16
+    LDA.L TG_OmatVarusteet                      ; himmeä laatikko: valinta ei ole käytössä
+    BNE +
+    LDA.B DP_Temp16
+    AND.W #$E3FF
+    ORA.W #!TG_VPois
+    STA.B DP_Temp16
++   LDA.B DP_Temp16
+    PHA
     LDA.W TGV_Taulukko,Y
     TAX
     PLA
@@ -177,11 +185,7 @@ TG_PiirraVarusteet:
     LDA.W TGV_Taulukko+6,Y
     STA.B DP_Temp12
     STZ.B DP_Temp16
-    LDA.L TG_OmatVarusteet                      ; himmeä: valinta ei ole käytössä
-    BNE +
-    LDA.W #!TG_VPois
-    STA.B DP_Temp16
-+   INX #4
+    INX #4
     JSR TG_ValikkoTeksti
     PLA
     DEC
