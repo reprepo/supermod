@@ -98,6 +98,7 @@ TG_ValittuHuone:
     RTS
 
 !TG_Kartta = GameOptionsMenuTilemap
+function TG_ListanPaikka(rivi, sarake) = (rivi*$40)+(sarake*2)  ; siirto kartassa
 
 TG_PiirraLista:
     PHB
@@ -156,11 +157,11 @@ TG_PiirraLista:
     LDA.W #TG_Kytkinnimet_hidastus
     STA.B DP_Temp12
     STZ.B DP_Temp16
-    LDX.W #(!TG_RiviKytkin*$40)+(!TG_NimiX*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_napit
     STA.B DP_Temp12
-    LDX.W #((!TG_RiviKytkin+1)*$40)+(!TG_NimiX*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,!TG_NimiX)
     JSR TG_ValikkoTeksti
     JSR TG_PiirraValinta
     PLB
@@ -261,10 +262,10 @@ TG_PiirraTasot:
 TG_PiirraValinta:
     JSR TG_PiirraTasot
     LDA.L TG_Hidastus
-    LDX.W #(!TG_RiviKytkin*$40)+(22*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin,22)
     JSR .arvo
     LDA.L TG_NaytaNapit
-    LDX.W #((!TG_RiviKytkin+1)*$40)+(22*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,22)
     JSR .arvo
     LDX.W #$003E
     LDA.W #!TG_VTyhja
@@ -288,7 +289,7 @@ TG_PiirraValinta:
     LDA.W TG_Tasonimet,X
   .selite:
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+(!TG_NimiX*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX)
     JSR TG_ValikkoTeksti
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
@@ -305,23 +306,23 @@ TG_PiirraValinta:
     BEQ .putki
     LDA.W #TG_Tekstit_paras
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-12)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
     JSR TG_ValikkoTeksti
     PLA
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-7)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-7)
     JMP TG_ValikkoAika
   .putki:
     LDA.W #TG_Selitteet_putki
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-17)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-17)
     JSR TG_ValikkoTeksti
     PLA
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-12)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
     JMP TG_ValikkoLuku
   .eiEnnatysta:
     LDA.W #TG_Selitteet_tyhja
     STA.B DP_Temp12
-    LDX.W #(!TG_RiviSelite*$40)+((!TG_ReunaX-13)*2)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-13)
     JMP TG_ValikkoTeksti
   .paluu:
     RTS

@@ -40,9 +40,7 @@
 !N_Ylos    = $0B
 !N_Alas    = $0C
 
-macro TG_Kohta(nimi, rivi, sarake)              ; ruudun rivi ja sarake -> siirto TG_Riveissä
-!<nimi> = ((<rivi>-!TG_EkaRivi)*$40)+(<sarake>*2)
-endmacro
+function TG_Paikka(rivi, sarake) = ((rivi-!TG_EkaRivi)*$40)+(sarake*2)          ; ruudun rivi ja sarake -> siirto TG_Riveissä
 
 incsrc "laatat.asm"
 
@@ -99,13 +97,13 @@ TG_NaytaOhje:
     BRA -
 +   PHA
     LDA.W TG_Nimet,Y
-    LDX.W #((7-!TG_EkaRivi)*$40)+(3*2)
+    LDX.W #TG_Paikka(7,3)
     JSR TG_OmaTeksti
     PLA
     ASL
     TAY
     LDA.W TG_Tasonimet,Y
-    LDX.W #((7-!TG_EkaRivi)*$40)+(18*2)
+    LDX.W #TG_Paikka(7,18)
     JSR TG_OmaTeksti
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
@@ -118,22 +116,22 @@ TG_NaytaOhje:
     LDA.B [DP_Temp12],Y
     BEQ +
     STA.B DP_Temp12
-    LDX.W #((9-!TG_EkaRivi)*$40)+(3*2)
+    LDX.W #TG_Paikka(9,3)
     JSR TG_PiirraTeksti
 +   JSR TG_HuoneenEnnatys
     BEQ .paluu
-    LDX.W #((13-!TG_EkaRivi)*$40)+(3*2)
+    LDX.W #TG_Paikka(13,3)
     LDA.W #TG_Tekstit_paras
     JSR TG_OmaTeksti
     JSR TG_TasonNumero
     CMP.W #$0000
     BEQ .putki
     JSR TG_HuoneenEnnatys
-    LDX.W #((13-!TG_EkaRivi)*$40)+(8*2)
+    LDX.W #TG_Paikka(13,8)
     JMP TG_PiirraAika
   .putki:
     JSR TG_HuoneenEnnatys
-    LDX.W #((13-!TG_EkaRivi)*$40)+(8*2)
+    LDX.W #TG_Paikka(13,8)
     JMP TG_PiirraLuku
   .paluu:
     RTS
@@ -208,21 +206,21 @@ TG_MaaliNaytto:
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     LDA.W #TG_Tekstit_maali
-    LDX.W #((8-!TG_EkaRivi)*$40)+(13*2)
+    LDX.W #TG_Paikka(8,13)
     JSR TG_OmaTeksti
     LDA.L TG_Maalissa
     CMP.W #$0002
     BNE +
     LDA.W #TG_Tekstit_ennatys
-    LDX.W #((12-!TG_EkaRivi)*$40)+(11*2)
+    LDX.W #TG_Paikka(12,11)
     JSR TG_OmaTeksti
 +   LDA.W #!TG_Valkoinen
     STA.L TG_Vari
     LDA.W #TG_Tekstit_aika
-    LDX.W #((10-!TG_EkaRivi)*$40)+(9*2)
+    LDX.W #TG_Paikka(10,9)
     JSR TG_OmaTeksti
     LDA.L TG_Aika
-    LDX.W #((10-!TG_EkaRivi)*$40)+(15*2)
+    LDX.W #TG_Paikka(10,15)
     JSR TG_PiirraAika
     LDA.L TG_Maalissa
     CMP.W #$0002
@@ -232,15 +230,15 @@ TG_MaaliNaytto:
     LDA.W #!TG_Harmaa
     STA.L TG_Vari
     LDA.W #TG_Tekstit_eiEnnatysta
-    LDX.W #((12-!TG_EkaRivi)*$40)+(11*2)
+    LDX.W #TG_Paikka(12,11)
     JSR TG_OmaTeksti
     BRA .paluu
   .paras:
     LDA.W #TG_Tekstit_paras
-    LDX.W #((12-!TG_EkaRivi)*$40)+(9*2)
+    LDX.W #TG_Paikka(12,9)
     JSR TG_OmaTeksti
     JSR TG_HuoneenEnnatys
-    LDX.W #((12-!TG_EkaRivi)*$40)+(15*2)
+    LDX.W #TG_Paikka(12,15)
     JSR TG_PiirraAika
   .paluu:
     PLB
