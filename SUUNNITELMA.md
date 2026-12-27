@@ -281,10 +281,22 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   vain git-historiassa. Muuten taistelu on kuten NORMALissa, paitsi kunto, vahinko, pimeys ja raivon liekkiaallot.
   - **Haamut** tulevat syöksyn jälkeen ennen seuraavaa kierrosta, myös raivossa. Ne kirkastuvat pimeässä, kulkevat Samusta kohti ja
     ovat perillä 2-3 sekunnissa. Kaikki kolme satuttavat koskettaessa, ja ammukset menevät väärien läpi.
+  - Haamut tulevat kolmiona Samuksen ympäriltä (käyttäjän pyyntö 28.12.2026): kaksi yläviistosta ja yksi suoraan alta lattian läpi.
+    Kaikki kolme näkyvät alusta asti. Alhaalta tulevan päälaki kurkistaa lattiasta, noin 13 pikseliä: enempää ei voi näkyä, koska haamu
+    koskettaisi jo seisovaa Samusta. Seinän puoleinen alkaa 12 pikselin päästä kuvan reunasta ja vastaavasti ylempää.
+  - Vauhti lasketaan jäljellä olevasta matkasta ja ajasta, joten kaikki koskettavat 2,7-3,2 sekunnin kuluttua, vaikka toinen
+    aloittaa lähempää. Jos Samus lähtee pois, haamu kiihtyy enintään samaan huippunopeuteen kuin muut.
+  - Alhaalta tulevaan osuu täydellä hypyllä ja alas ampumalla vähintään puoli sekuntia ennen kosketusta, myös ilman Wavea, jos hyppy
+    alkaa 2,4 sekunnin kuluessa haamujen lähdöstä. Matalalla hypyllä aikaa jää vain noin 0,2 sekuntia. Seisten siihen osuu
+    heti Wave-säteellä tai superohjuksella, mutta ei tavallisella ohjuksella. Seinän puoleiseen osuu ampumalla
+    suoraan ylös.
+  - Haamut ovat 85 % Phantoonin koosta, samoin niiden osuma- ja kosketusalueet (käyttäjän pyyntö 28.12.2026). Pienennetty kuva
+    lasketaan pelin aikana pimeässä ja menee videomuistin tyhjiin laattoihin, joten pomon omat laatat pysyvät ennallaan. Koko vaihtuu
+    vain, kun pomo on musta, myös silloin kun se kuolee haamuna.
   - Osuma oikeaan tekee tavallisen vahingon, välähtää ja siirtää kaikki takaisin kauas. Myös tavallinen säde siirtää, vaikka se ei
     vahingoita: muuten haamuja ei voisi torjua ilman ohjuksia. Kosketus siirtää samoin. Kolmannen kerran jälkeen kierros jatkuu.
   - Yksi haamu on taustakerros ja kaksi on tehty spriteistä, koska taustakerroksia on vain yksi. Ne ovat pikselilleen samat. Oikea
-    arvotaan erikseen, joten piirtotapa ei paljasta sitä. Laatat luetaan videomuistista pelin aikana, joten patchissa ei ole pelin kuvia.
+    arvotaan erikseen, joten piirtotapa ei paljasta sitä. Taustakerros on aina yläviistosta tuleva, koska lattia peittäisi sen. Laatat luetaan videomuistista pelin aikana, joten patchissa ei ole pelin kuvia.
   - Pomon paletti 7 ei himmene huoneen mukana. Huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys
     lasketaan kahdessa osassa, koska alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
 - **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
