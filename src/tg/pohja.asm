@@ -522,7 +522,7 @@ TG_Lahtoviiva:
   .paluu:
     RTS
 
-; Viholliset alkuarvoihin: paikka, kunto ja jäätyminen. Myös kuollut tulee takaisin. Pelin oma, muuten käyttämätön rutiini.
+; Viholliset alkuarvoihin: paikka, kunto ja jäätyminen. Myös kuollut tulee takaisin.
 TG_PalautaViholliset:
     LDA.L TG_HuoneTiedot
     TAX
@@ -531,19 +531,22 @@ TG_PalautaViholliset:
     BEQ .paluu
     LDA.W EnemyIndex
     PHA
-    STZ.W EnemyIndex
+    LDY.W #$0000
     LDX.W EnemyPopulationPointer
 -   LDA.L EnemyPopulations_ID,X
     CMP.W #$FFFF
     BEQ +
-    PHX
-    JSL UNUSED_RespawnEnemy_A095F1
-    REP #$30
-    LDA.W EnemyIndex
+    TYA
+    PHK                                         ; rutiini päättyy RTS:ään: se palaa pankkinsa RTL:ään ja siitä tänne
+    PEA.W .palasi-1
+    PEA.W Disable_Enemy_Projectiles-2         ; sitä edeltävä käsky on RTL
+    JML Respawn_Enemy                           ; X ja Y säilyvät
+  .palasi:
+    TYA
     CLC
     ADC.W #$0040
-    STA.W EnemyIndex
-    PLA
+    TAY
+    TXA
     CLC
     ADC.W #$0010
     TAX
