@@ -228,7 +228,8 @@ class Kartat(unittest.TestCase):
                      if laatta & 0x3FF == 0x312 and kartta.tausta[y + 1][x][0] & 0x3FF != 0x312]
             maali = next((list(map(int, sanat[1:])) for _, sanat in kartta.lisat if sanat[0] == "maali"), None)
             if maali and kartta.nimi != "xrayclimb_2":      # sen maali on seinän sisällä
-                self.assertTrue([x for x, _ in jalat if maali[0] <= x <= maali[2]], kartta.nimi)
+                reuna = maali[2] if maali[0] < 8 else maali[0]      # kello pysähtyy tässä: maali on oven vieressä
+                self.assertIn(reuna, [x for x, _ in jalat], kartta.nimi)
             self.assertTrue(jalat, kartta.nimi)
             for x, y in jalat:                      # viivan alin laatta on lattian takana tai heti sen yläpuolella
                 lattiat = {kartta.etuala[y + dy][x][0] & 0x3FF for dy in (0, 1)}
