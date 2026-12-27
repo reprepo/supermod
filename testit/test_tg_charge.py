@@ -81,6 +81,22 @@ class Charge(unittest.TestCase):
         n.aja(4)
         self.assertEqual((n.lue("CH_Laukesi"), n.lue("SamusProjectile_Types"), n.lue("PowerBombs")), (0, 0, 5))
 
+    def test_monta_sadetta_neuvoo_eika_kehota_pitamaan_pidempaan(self):
+        self.alku(VAPAA, 136)
+        for sateet, neuvo in ((0x1002, False), (0x100B, True), (0x1000, True)):
+            with self.subTest(sateet=hex(sateet)):
+                self.n.peli.kirjoita("EquippedBeams", sateet)
+                self.n.peli.kirjoita("TG_PalkkiAika", 0)
+                self.n.aja(125, "x")
+                self.assertEqual(self.n.lue("TG_PalkkiAika") > 0, neuvo)
+                self.assertEqual(self.n.lue("PowerBombs"), 5 if neuvo else 4)
+                if neuvo:
+                    self.n.peli.kirjoita("TG_PalkkiAika", 0)
+                    self.n.aja(10)
+                    self.assertEqual(self.n.lue("TG_PalkkiAika"), 0, "ei KEEP HOLDING IT")
+                else:
+                    self.loppuun()
+
     def test_pommien_loppuminen_aloittaa_huoneen_alusta(self):
         self.alku(NORMAALI, 100)
         self.n.peli.kirjoita("PowerBombs", 0)
