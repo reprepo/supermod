@@ -260,6 +260,37 @@ class Haamut(unittest.TestCase):
                     self.assertEqual(vahinko(peli, 3), OSUMA if osuu else 0)
                     self.assertEqual(peli.lue("V2_PH_Haamut"), KATOAA if osuu else KULKEE)
 
+    def test_vaaran_haamun_osumaraja_alhaalla_on_sama_kuin_oikean(self):
+        """Lonkerot ulottuvat vartaloa alemmas mutta ovat kapeammat."""
+        peli = haamuissa()
+        siirra(peli, 0x80, 0xBB)
+        seisoo = peli.tallenna()
+        peli.paina("alas")
+        peli.aja(12)
+        peli.paina("alas")
+        peli.aja(12)
+        self.assertEqual(peli.lue("SamusYRadius"), 7, "Samus on pallona")
+        pallona = peli.tallenna()
+
+        def ylin(alku, sivulla, oikea):
+            for y in range(0x54, 0x89):
+                peli.lataa(alku)
+                peli.kirjoita("V2_PH_Oikea", 2 * oikea)
+                for _ in range(3):
+                    for n in range(3):
+                        peli.kirjoita(peli.osoite("V2_PH_Nopeus") + 2 * n, 0)
+                        aseta(peli, n, *((peli.lue("SamusXPosition") + sivulla, y) if n == 0 else (0x28, 0x30)))
+                    peli.kirjoita("SamusInvincibilityTimer", 0)
+                    peli.aja(1)
+                if peli.lue("V2_PH_Haamut") == KATOAA:
+                    return y
+        for nimi, alku, matkat in (("seisoo", seisoo, (-34, -20, 0, 20, 34)), ("pallona", pallona, (-20, 0, 20))):
+            for sivulla in matkat:
+                with self.subTest(nimi=nimi, sivulla=sivulla):
+                    oikea, vaara = (ylin(alku, sivulla, n) for n in (0, 1))
+                    self.assertIsNotNone(oikea)
+                    self.assertAlmostEqual(oikea, vaara, delta=1)
+
     def test_paikallaan_seisovaan_osutaan_mutta_vasta_yli_sekunnin_paasta(self):
         for x in (0x28, 0x80, 0xD8):
             with self.subTest(x=x):
