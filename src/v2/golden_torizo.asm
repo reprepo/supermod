@@ -653,7 +653,7 @@ warnpc !ROM_V2_GT_85_Loppu+1
 ; === Ruudun kulku ============================================================
 ; Kahden Torizon ja HARD-Draygonin huoneissa. Samat asiat samassa järjestyksessä kuin pelin rutiinissa GameState_8_MainGameplay,
 ; mutta ilman turhaa työtä: tyhjät paikat (PLM:t, spriteoliot, ammukset) ohitetaan yhdellä silmäyksellä, osumia ei tarkisteta
-; kaukaa ja Torizot piirretään omalla rutiinilla. Lopputulos on sama. Testit vertaavat sitä pelin omiin rutiineihin.
+; kaukaa, ja Torizot ja Draygonin osat piirretään omalla rutiinilla. Lopputulos on sama. Testit vertaavat sitä pelin omiin rutiineihin.
 org !ROM_V2_GT_89_Alku
 
 V2_GT_Kehys:

@@ -61,6 +61,9 @@ Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `
 - **Pankissa `$8D` ei ole tilaa** uusille ammusten kuvioille. Käytä pelin kuviota ja siirrä laatta ja paletti kentällä
   `EnemyProjectile_GraphicsIndices`.
 - **Jatkuva vahinko** (`PeriodicSubDamage`): $10000 = yksi energia ruudussa. Peli jakaa sen puvun mukaan ja hoitaa kuoleman.
+- **Kevyt ruudun kulku** (`V2_GT_Kehys`, `golden_torizo.asm`): käytössä, kun `GlobalOffScreenEnemyProcessingFlag` on 1 (kaksi
+  Torizoa) tai 2 (Draygon). Kolmas huone tarvitsee vihollisten määrän rutiiniin `V2_GT_Vihollislista` ja vertailutestin pohjasta
+  `Ruutuvertailu` (`testit/test_v2_golden_torizo.py`).
 - **asar** pyöristää laskun välitulokset kokonaisluvuiksi, joten `cos` ja `sin` eivät toimi. Labelia ei voi määritellä toisen labelin
   avulla: käytä `!`-nimiä.
 - Kutsuttavissa käskylistoissa on asetettava paluuosoite (`Torizo_linkInstruction`), tai peli jää jumiin.
