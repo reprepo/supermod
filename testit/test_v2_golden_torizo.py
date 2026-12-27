@@ -398,7 +398,7 @@ class KevytRuutu(unittest.TestCase):
                            ("MapTilesExplored", 0x100),                                 # kartan ruutu merkitään ruutua myöhemmin
                            ("SpriteObjectIndex", 2), (0x7E05B8, 4),  # hitaat ruudut
                            ("V2_GT_OmaPiirto", 2),
-                           ("V2_GT_Kartalla", 0x28), ("V2_GT_Koot", 128 * 12)):
+                           ("V2_GT_Muita", 0x26), ("V2_GT_Koot", 128 * 12)):
             alku = (symbolit()[eka] if isinstance(eka, str) else eka) & 0x1FFFF
             loppu = symbolit()[loppu] & 0x1FFFF if isinstance(loppu, str) else alku + loppu
             muisti[alku:loppu] = bytes(loppu - alku)
