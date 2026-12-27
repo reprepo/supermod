@@ -57,10 +57,12 @@ KQ_Ruutu:
     LDA.W Kraid_function
     CMP.W #Function_Kraid_RestrictSamusXPositionToFirstScreen
     BNE .taistelu
+    LDA.L TG_Kesken                             ; Kraid odottaa lattian alla, kunnes kello käy: muuten hänet voisi kaataa
+    BEQ +                                       ; alkupaikalta ilman tulosta, tai odottaa ennen viivaa ja saada paremman ajan
     LDA.W Kraid_functionTimer
     CMP.W #!KQ_Odotus
     BCC .paluu
-    LDA.W #!KQ_Odotus
++   LDA.W #!KQ_Odotus
     STA.W Kraid_functionTimer
   .paluu:
     RTL
@@ -91,10 +93,8 @@ KQ_Ruutu:
     STA.L KQ_Vaihe
     JSL TG_TasoX
     CPX.W #$0000
-    BEQ +
+    BEQ .paluu                                  ; vapaan tason putkea kasvattaa ajoissa tullut osuma, ei kaato
     JSL TG_MaaliSaavutettu
-    RTL
-+   JSL TG_Suoritus
     RTL
 
 ; Nousu alkoi: kertoo palkissa, missä kohdassa ikkunaa osuma oli.
