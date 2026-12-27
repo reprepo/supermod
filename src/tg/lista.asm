@@ -418,7 +418,7 @@ TG_PiirraTasot:
     BNE +
     LDA.B DP_Temp1A
     SEC
-    SBC.W #((!TG_Tasoja*2)-3)*2                 ; sarake 24: sulut mahtuvat eteen
+    SBC.W #((!TG_Tasoja*2)-4)*2                 ; sarake 25: loppuu samaan kohtaan kuin tankit
     TAX
     JSR TG_LoppuLuku
 +   LDX.B DP_Temp14                             ; tasoja on yli viisi: nimen perään näkyvät tasot
@@ -452,6 +452,9 @@ TG_PiirraTasot:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
+    JSR TG_LaskeLoppu
+    BCC .paluu                                  ; lukitulla rivillä ei ole valittavaa tasoa
+    LDA.L TG_Kohta
     JSR TG_KohdanRivi                           ; sulut valitun tason ympärille
     ASL #5
     ADC.L TG_Taso

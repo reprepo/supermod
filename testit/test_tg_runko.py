@@ -58,11 +58,13 @@ class Lista(unittest.TestCase):
         return kuljetut
 
     def test_sivut_ovat_aiheittain_ja_kohdistin_kiertaa(self):
-        """Osoitin, nimi ja sulut ovat samalla rivillä, ja sivulla ovat vain olemassa olevat tekniikat järjestyksessä."""
+        """Osoitin, nimi ja sulut ovat samalla rivillä, ja sivulla ovat vain olemassa olevat tekniikat järjestyksessä.
+
+        Lopputasot ovat tässä lukossa, joten niiden rivillä ei ole sulkuja."""
         peli = lista()
         for sivu in sivut():
             with self.subTest(sivu):
-                tekniikat = [(tg.TEKNIIKAT.index(t), 7 + k, True) for k, t in enumerate(sivu)]
+                tekniikat = [(tg.TEKNIIKAT.index(t), 7 + k, t not in tg.LOPUT) for k, t in enumerate(sivu)]
                 self.assertEqual(self.rivit(peli), tekniikat + [(HIDASTUS + k, 20 + k, False) for k in range(3)])
                 peli.paina("ylos")
                 self.assertEqual(peli.lue("TG_Kohta"), HIDASTUS + 2)
