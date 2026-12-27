@@ -360,6 +360,5 @@ TGP_PortinYlaosa:
     PLX
     RTL
 
-TGP_KoodiLoppu:
 warnpc !ROM_TG_84_Loppu+1
 pullpc

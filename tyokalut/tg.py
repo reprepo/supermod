@@ -231,10 +231,10 @@ def kaanna(tulos):
     asm += sijoita(data, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_Data")], "kentät ja nauhat")
     asm += sijoita(otsikot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_8F")], "huoneiden otsikot")
 
-    asm += ["org TGP_KoodiLoppu        ; paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
-    for listat, nimi in paluulistat.items():
-        asm += [f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in listat)]
-    asm += ["warnpc !ROM_TG_84_Loppu+1"]
+    asm += ["; Paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
+    listat = [([f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in pari)],
+               sum(2 * len(laatat) + 4 for laatat in pari)) for pari, nimi in paluulistat.items()]
+    asm += sijoita(listat, [("ROM_TG_84_2", lohkot["ROM_TG_84_2"])], "paluureittien piirtolistat")
 
     asm += ["org TG_KoodiLoppu", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
     for tekniikka in TEKNIIKAT:
