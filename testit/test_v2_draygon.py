@@ -4,7 +4,7 @@ import unittest
 
 from ajuri import rakenna
 from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
-from test_v2_golden_torizo import Ruutuvertailu
+from test_v2_golden_torizo import HarvinaisetTilanteet, Ruutuvertailu
 from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
@@ -652,7 +652,7 @@ class Juovat(RaivonApu):
         self.assertLessEqual(samusta, 12)
 
 
-class KevytRuutu(RaivonApu, Ruutuvertailu):
+class KevytApu(RaivonApu, Ruutuvertailu):
     """Vaikeutetun Draygonin ruutu kulkee samaa kevyttä reittiä kuin Golden Torizon. Tuloksen pitää olla sama kuin pelin omilla
     rutiineilla."""
     kevyt, pelin, omat = 2, 0xFFFF, ()
@@ -681,6 +681,8 @@ class KevytRuutu(RaivonApu, Ruutuvertailu):
             hitaita += peli.lue("NMI_FrameCounter") == kuvia
         return tilat, hitaita
 
+
+class KevytRuutu(KevytApu):
     def vertaa(self, *args, **kwargs):
         tilat, _ = self.ammu(*args, joka=5, **kwargs)
         self.vertaa_tilat(self.peli, tilat, len(tilat) // 2, len(tilat) // 3)
@@ -705,6 +707,59 @@ class KevytRuutu(RaivonApu, Ruutuvertailu):
         hitaita = self.ammu(1, 700, 2900, kestava=True, pienten_kunto=300)[1] + self.ammu(2, 700, 2900, kestava=True, pienten_kunto=300)[1]
         self.assertEqual(len(pienet(self.peli)), 4)
         self.assertLess(hitaita / 1400, 0.15)
+
+
+class HarvinainenRuutu(HarvinaisetTilanteet, KevytApu):
+    """Samat vertailut raivossa, kun peli kulkee muuta reittiä kuin tavallisessa taistelussa."""
+    kosketuksen_korkeus = "Enemy_YPosition"
+
+    def setUp(self):
+        super().setUp()
+        self.raivoon()
+
+    def pysy_hengissa(self):
+        self.peli.kirjoita("Energy", 1499)
+        self.peli.kirjoita("Enemy_health", 2900)
+
+    def test_sahkoisku(self):
+        self.sahkoiskuun()
+        sahkoja = 0
+        for _ in range(120):
+            self.pysy_hengissa()
+            self.askel("x", joka=2)
+            sahkoja += self.peli.lue("V2_DR_Sahko") > 0
+        self.assertGreater(sahkoja, 20)
+        self.tarkista(30, lambda tila: tila["GameState"] == 8)
+
+    def test_kosketus_draygoniin_ja_pieniin(self):
+        for ruutu in range(500):
+            self.pysy_hengissa()
+            if ruutu % 25 == 0:
+                kohde = 0x40 * self.arpa.choice((0, 4, 5, 6, 7))
+                for suunta in "XY":
+                    self.peli.kirjoita(f"Samus{suunta}Position", self.peli.lue(self.peli.osoite(f"Enemy_{suunta}Position") + kohde))
+            self.askel(*self.arpa.choice(((), ("a",), ("vasen",))), joka=6)
+        self.tarkista(60, lambda tila: tila["GameState"] == 8)
+
+    def test_pienet_tuhoutuvat_ammuttaessa(self):
+        tilat, _ = self.ammu(3, 600, 2900, joka=5, pienten_kunto=1)
+        self.assertLess(len(pienet(self.peli)), 3)
+        self.vertaa_tilat(self.peli, tilat, len(tilat) // 2, len(tilat) // 3)
+
+    def test_draygonin_kuolema(self):
+        for _ in range(200):
+            self.pysy_hengissa()
+            self.askel(joka=0)
+        self.assertEqual(len(pienet(self.peli)), 4)
+        self.peli.kirjoita("Enemy_health", 1)
+        for ruutu in range(900):
+            self.peli.kirjoita("Energy", 1499)
+            self.peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            if self.peli.lue("V2_Vaihe") == 2 and ruutu > 60:   # ammus ei osunut
+                self.peli.kirjoita("Enemy_health", 0)
+            self.askel("ylos", *(("x",) if ruutu % 10 < 4 else ()), joka=1 if ruutu < 70 else 7)
+        self.assertFalse(pienet(self.peli))
+        self.tarkista(60, lambda tila: tila["GameState"] == 8)
 
 
 class PienenLaatat(RaivonApu):

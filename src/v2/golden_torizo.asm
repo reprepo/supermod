@@ -1718,7 +1718,7 @@ V2_DR_PiirraOsa:
     STA.B DP_Temp12
     CLC
     ADC.W #!DR_OsaAlas+15
-    CMP.W #!DR_OsaAlas+15+$E0+!DR_OsaYlos
+    CMP.W #!DR_OsaAlas+15+$100+!DR_OsaYlos      ; rivien 241-255 spritet näkyvät myös kuvan yläreunassa, kuten pelissä
     BCS .seuraava
     PHY
     LDA.W $0004,Y

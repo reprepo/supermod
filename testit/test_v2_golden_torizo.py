@@ -1,6 +1,7 @@
 """Vaikeutettu Golden Torizo: Bomb Torizo samassa huoneessa, raivo toisen kuoltua ja se, ettei mikään muutu ilman kytkintä."""
 import random
 import unittest
+from functools import cached_property
 from pathlib import Path
 
 from ajuri import Peli, alkuperaiset_symbolit, rakenna, symbolit
@@ -430,7 +431,7 @@ class KevytRuutu(Ruutuvertailu):
         rom[hyppy + 1:hyppy + 3] = (nimet["Determine_Which_Enemies_to_Process_loopProcessOffscreen"] & 0xFFFF).to_bytes(2, "little")
         polku = rakenna.RAKENNUS / "pelin_lista.sfc"
         polku.write_bytes(rom)
-        peli = pomohuoneeseen(DRAYGON, 1)
+        peli = pomohuoneeseen(DRAYGON, 0)
         self.assertEqual(peli.lue("GlobalOffScreenEnemyProcessingFlag"), 0xFFFF)
         alku = peli.tallenna()
 
@@ -498,14 +499,25 @@ class KevytRuutu(Ruutuvertailu):
         self.vertaa(8, 1, bomb_elossa=False)
 
 
-class HarvinainenRuutu(Ruutuvertailu):
-    """Kevyen ruudun vertailu tilanteissa, joissa peli kulkee muuta reittiä kuin tavallisessa taistelussa."""
+class HarvinaisetTilanteet:
+    """Vertailut, jotka sopivat jokaiseen kevyen ruudun huoneeseen. Aliluokka asettaa pelin ja kirjoittaa metodin pysy_hengissa."""
+    kosketuksen_korkeus = "SamusYPosition"                      # Samus siirtyy pomon kohdalle vain vaakasuunnassa
 
-    def setUp(self):
-        self.peli, self.arpa, self.tilat, self.nahdyt = taisteluun(1), random.Random(1), [], []
-        self.talletuksesta = 1000                               # ruutuja edellisestä
+    @cached_property
+    def arpa(self):
+        return random.Random(1)
 
-    def ruutu(self, *napit, joka=1):
+    @cached_property
+    def tilat(self):
+        return []
+
+    @cached_property
+    def nahdyt(self):
+        return []
+
+    talletuksesta = 1000                                        # ruutuja edellisestä
+
+    def askel(self, *napit, joka=1):
         """Yksi ruutu. Tila otetaan talteen, kun edellisestä on ainakin joka ruutua
         ja peli on aloittamassa uutta kierrosta. joka = 0: ei talteen.
 
@@ -526,13 +538,7 @@ class HarvinainenRuutu(Ruutuvertailu):
             self.peli.kirjoita("SelectedHUDItem", ase)
             if ruutu % 24 == 0:
                 suunta = self.arpa.choice((("vasen",), ("oikea",), ("a", "vasen"), ("a", "oikea"), ("alas",), ("alas",)))
-            self.ruutu(*suunta, *(napit if ruutu % 12 < 4 else ()), joka=joka)
-
-    def pysy_hengissa(self):
-        self.peli.kirjoita("Energy", 1499)
-        self.peli.kirjoita("PowerBombs", 50)
-        if self.peli.lue(torizo(self.peli, BOMB, "Enemy_health")):
-            self.peli.kirjoita(torizo(self.peli, BOMB, "Enemy_health"), BOMBIN_KUNTO)
+            self.askel(*suunta, *(napit if ruutu % 12 < 4 else ()), joka=joka)
 
     def anna(self, esine):
         aseta_kyvyt(self.peli, self.peli.lue("CollectedItems") | esine, self.peli.lue("CollectedBeams"))
@@ -547,12 +553,13 @@ class HarvinainenRuutu(Ruutuvertailu):
             self.peli.kirjoita("SamusInvincibilityTimer", 60)
             self.peli.kirjoita("SamusKnockbackTimer", 0)
             self.peli.kirjoita("SelectedHUDItem", 3)
-            self.ruutu(*(("alas",) if ruutu % 16 < 6 else ("x",) if ruutu % 16 in (12, 13) else ()), joka=0)
+            self.askel(*(("alas",) if ruutu % 16 < 6 else ("x",) if ruutu % 16 in (12, 13) else ()), joka=0)
         self.fail("power bombia ei saatu laskettua")
 
     def osu_samukseen(self):
         """Samus seisoo pomon päällä ilman suojaa, ja energiaa on yksi."""
-        for nimi, arvo in (("Energy", 1), ("SamusInvincibilityTimer", 0), ("SamusXPosition", self.peli.lue("Enemy_XPosition"))):
+        for nimi, arvo in (("Energy", 1), ("SamusInvincibilityTimer", 0), ("SamusXPosition", self.peli.lue("Enemy_XPosition")),
+                            ("SamusYPosition", self.peli.lue(self.kosketuksen_korkeus))):
             self.peli.kirjoita(nimi, arvo)
 
     def tarkista(self, tilanteita, ehto):
@@ -565,12 +572,12 @@ class HarvinainenRuutu(Ruutuvertailu):
         self.taistele(60)
         for _ in range(40):
             self.pysy_hengissa()
-            self.ruutu(joka=0)
+            self.askel(joka=0)
         for ruutu in range(130):
             self.pysy_hengissa()
             self.peli.kirjoita("SelectedHUDItem", 5)
             self.peli.kirjoita("SamusInvincibilityTimer", 60)
-            self.ruutu(*(("b", "ylos" if ruutu < 45 else "alas") if ruutu < 90 else ()), joka=2)
+            self.askel(*(("b", "ylos" if ruutu < 45 else "alas") if ruutu < 90 else ()), joka=2)
         self.tarkista(25, lambda tila: tila["TimeIsFrozenFlag"])
 
     def test_tauko(self):
@@ -579,7 +586,7 @@ class HarvinainenRuutu(Ruutuvertailu):
             tila = self.peli.lue("GameState")
             if ruutu > 150 and tila == 8:
                 break
-            self.ruutu(*(("start",) if ruutu < 6 or tila == 0xF and ruutu > 120 else ()), joka=tila in (0xC, 0x12))
+            self.askel(*(("start",) if ruutu < 6 or tila == 0xF and ruutu > 120 else ()), joka=tila in (0xC, 0x12))
         for tila in (0xC, 0x12):
             self.assertIn(tila, [nahty["GameState"] for nahty in self.nahdyt])
         self.tarkista(30, lambda tila: tila["GameState"] != 8)
@@ -591,7 +598,7 @@ class HarvinainenRuutu(Ruutuvertailu):
         for _ in range(180):
             if self.peli.lue("GameState") == 8 and not self.tilat:
                 self.osu_samukseen()
-            self.ruutu(joka=2 * (self.peli.lue("GameState") == 0x1B))
+            self.askel(joka=2 * (self.peli.lue("GameState") == 0x1B))
         self.tarkista(30, lambda tila: tila["GameState"] == 0x1B)
 
     def test_samuksen_kuolema(self):
@@ -603,7 +610,7 @@ class HarvinainenRuutu(Ruutuvertailu):
                 break
             if tila == 8:
                 self.osu_samukseen()
-            self.ruutu()
+            self.askel()
         self.assertIn(0x13, [nahty["GameState"] for nahty in self.nahdyt])
         self.tarkista(6, lambda tila: tila["GameState"] == 0x14)
 
@@ -611,7 +618,7 @@ class HarvinainenRuutu(Ruutuvertailu):
         self.laske_power_bomb()
         for ruutu in range(260):                                # räjähdys alkaa noin 60 ruudun päästä ja kestää noin 150
             self.pysy_hengissa()
-            self.ruutu(*(("vasen",) if ruutu % 60 < 30 else ("oikea",)), joka=2)
+            self.askel(*(("vasen",) if ruutu % 60 < 30 else ("oikea",)), joka=2)
         self.tarkista(35, lambda tila: tila["SamusProjectile_PowerBombExplosionRadius"])
 
     def test_pommit(self):
@@ -623,12 +630,25 @@ class HarvinainenRuutu(Ruutuvertailu):
         self.taistele(500, ase=4, joka=6)
         self.tarkista(60, lambda tila: tila["GameState"] == 8)
 
+
+class HarvinainenRuutu(HarvinaisetTilanteet, Ruutuvertailu):
+    """Kevyen ruudun vertailu tilanteissa, joissa peli kulkee muuta reittiä kuin tavallisessa taistelussa."""
+
+    def setUp(self):
+        self.peli = taisteluun(1)
+
+    def pysy_hengissa(self):
+        self.peli.kirjoita("Energy", 1499)
+        self.peli.kirjoita("PowerBombs", 50)
+        if self.peli.lue(torizo(self.peli, BOMB, "Enemy_health")):
+            self.peli.kirjoita(torizo(self.peli, BOMB, "Enemy_health"), BOMBIN_KUNTO)
+
     def test_kosketus_kumpaankin_pomoon(self):
         for ruutu in range(500):
             self.pysy_hengissa()
             if ruutu % 30 == 0:
                 self.peli.kirjoita("SamusXPosition", self.peli.lue(torizo(self.peli, ruutu // 30 % 2, "Enemy_XPosition")))
-            self.ruutu(*self.arpa.choice(((), ("a",), ("vasen",))), joka=6)
+            self.askel(*self.arpa.choice(((), ("a",), ("vasen",))), joka=6)
         self.tarkista(60, lambda tila: tila["GameState"] == 8)
 
     def test_munat(self):
@@ -642,7 +662,7 @@ class HarvinainenRuutu(Ruutuvertailu):
             munia += bool(nyt)
             if munia > 240:
                 break
-            self.ruutu(joka=4 * bool(nyt))
+            self.askel(joka=4 * bool(nyt))
         self.tarkista(40, lambda tila: tila["GameState"] == 8)
 
     def test_kummankin_kuolinkohtaus(self):
@@ -652,7 +672,7 @@ class HarvinainenRuutu(Ruutuvertailu):
             kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
         for _ in range(600):
             self.peli.kirjoita("Energy", 1499)
-            self.ruutu(joka=7)
+            self.askel(joka=7)
         self.assertEqual(self.peli.lue("BR_Pomo"), GOLDEN_TORIZO + 1, "voitto kirjautui")
         self.tarkista(50, lambda tila: tila["GameState"] == 8)
 
