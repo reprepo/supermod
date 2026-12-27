@@ -881,22 +881,12 @@ V2_BO_Pallot:
 
 ; $12 = pallon X. X säilyy.
 V2_BO_PalloOsui:
-    PHX
-    LDA.B DP_Temp12
-    PHA
-    LDA.W #!V2_BO_SylkyVahinko
-    JSL Suit_Damage_Division
-    JSL Deal_A_Damage_to_Samus
-    LDA.W #$0060
-    STA.W SamusInvincibilityTimer
-    LDA.W #$0005
-    STA.W SamusKnockbackTimer
     LDY.W #$0000                        ; poispäin pallosta
-    PLA
+    LDA.B DP_Temp12
     CMP.W SamusXPosition
     BCS +
     INY
-+   STY.W KnockbackXDirection
-    PLX
++   LDA.W #!V2_BO_SylkyVahinko
+    JSL V2_SatutaSamusta
     RTS
 warnpc !ROM_V2_BO_Oma_Loppu+1

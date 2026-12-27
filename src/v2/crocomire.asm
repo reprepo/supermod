@@ -758,20 +758,13 @@ V2_CR_LaserOsuuko:
 +   CMP.W SamusYRadius
     BCS .paluu
     PHY
-    LDA.W #!V2_CR_LaserVahinko
-    JSL Suit_Damage_Division
-    JSL Deal_A_Damage_to_Samus
-    PLY
-    LDA.W #$0060
-    STA.W SamusInvincibilityTimer
-    LDA.W #$0005
-    STA.W SamusKnockbackTimer
+    LDY.W #$0000
     LDA.L V2_CR_LaserDX
-    ASL
-    LDA.W #$0000
-    ADC.W #$0000
-    EOR.W #$0001                        ; 1 = säde kulkee oikealle
-    STA.W KnockbackXDirection
+    BMI +
+    INY                                 ; säde kulkee oikealle
++   LDA.W #!V2_CR_LaserVahinko
+    JSL V2_SatutaSamusta
+    PLY
   .paluu:
     RTS
 

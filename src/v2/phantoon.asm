@@ -749,22 +749,12 @@ V2_PH_Koskeeko:
     CLC
     RTS
   .osuma:
-    LDA.B DP_Temp12
-    PHA
-    PHX
-    LDA.W #!PH_Kosketus
-    JSL Suit_Damage_Division
-    JSL Deal_A_Damage_to_Samus
-    PLX
-    LDA.W #$0060
-    STA.W SamusInvincibilityTimer
-    LDA.W #$0005
-    STA.W SamusKnockbackTimer
     LDY.W #$0000                        ; poispäin haamusta
-    PLA
+    LDA.B DP_Temp12
     BMI +
     INY
-+   STY.W KnockbackXDirection
++   LDA.W #!PH_Kosketus
+    JSL V2_SatutaSamusta
   .osui:
     SEC
     RTS

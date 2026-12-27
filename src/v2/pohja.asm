@@ -138,6 +138,21 @@ V2_Vahinko:
     STZ.B DP_Temp12
     BRA .valmis
 
+; Pomon oman koodin osuma Samukseen. A = vahinko ennen kerrointa ja pukua, Y = heiton suunta: 0 = vasemmalle, 1 = oikealle. X säilyy.
+V2_SatutaSamusta:
+    PHX
+    PHY
+    JSL Suit_Damage_Division
+    JSL Deal_A_Damage_to_Samus
+    LDA.W #$0060
+    STA.W SamusInvincibilityTimer
+    LDA.W #$0005
+    STA.W SamusKnockbackTimer
+    PLY
+    STY.W KnockbackXDirection
+    PLX
+    RTL
+
 V2_Kertoimet:
     dw !V2_BT_Vahinko, !V2_SS_Vahinko, !V2_KR_Vahinko, !V2_CR_Vahinko, !V2_PH_Vahinko, !V2_BO_Vahinko, !V2_DR_Vahinko, !V2_GT_Vahinko, !V2_RI_Vahinko, !V2_MB_Vahinko
 

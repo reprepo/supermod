@@ -45,6 +45,7 @@ A, X ja Y ovat kaikissa rutiineissa 16-bittisiä.
 | `V2_ValoPaalle` | Valo tasolle `V2_ValoTaso`: 0 = taistelu, 1 = raivo |
 | `V2_Hiljenna` | Musiikki vaiti A ruutua, sitten kappale Y |
 | `V2_Alkupimeys` | Joka ruudulla ennen heräämistä: ruudulla A huone sammuu ja musiikki vaikenee. Sytytä valo itse, kun taistelu alkaa. Y = kappale |
+| `V2_SatutaSamusta` | Osuma, jonka oma koodi on todennut: vahinko A, suoja-aika ja heitto suuntaan Y (0 = vasemmalle, 1 = oikealle) |
 | `V2_AloitaRaivo` | Raivovaihe: pimeys ja hiljaisuus A ruutua, sitten himmeämpi valo ja kappale Y |
 
 Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, väripilvi HDMA:lla).
