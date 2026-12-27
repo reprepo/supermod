@@ -89,6 +89,21 @@
 !V2_CR_ToinenVaro   = 24
 !V2_CR_RyntVaro     = 48
 !V2_CR_RyntTorju    = 600       ; näin iso vahinko pysäyttää ryntäyksen
+!V2_CR_Hiljaisuus   = 170       ; hajoamisesta pään heräämiseen
+!V2_CR_PaaKunto     = 2400
+!V2_CR_PaaRaivo     = 1200      ; tämän alla kaksi laukausta peräkkäin
+!V2_CR_PaaVieressa  = $0060
+!V2_CR_PaaNopein    = $0220
+!V2_CR_PaaKiihtyvyys = $0014
+!V2_CR_LentoAika    = 100
+!V2_CR_TahtaysAika  = 52        ; silmän välähdyksestä laukaukseen
+!V2_CR_TahtaysToinen = 34
+!V2_CR_TahtaysLukko = 16        ; suunta on lukossa näin monta ruutua ennen laukausta
+!V2_CR_LaserAskelia = 2         ; neljän pikselin askelia ruudussa
+!V2_CR_LaserPituus  = 20        ; askelina
+!V2_CR_LaserVahinko = 40        ; ennen kerrointa
+!V2_CR_SyoksyVaro   = 40
+!V2_CR_SyoksyNopeus = 4         ; bittisiirto: 4 = neljä pikseliä ruudussa
 
 ; --- Phantoon ---
 !V2_PH_Vahinko      = 7         ; osuma ja liekki vievät tavallisena 40, Varialla 20
