@@ -49,13 +49,14 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
 | `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `valinta.asm` (kykyjen ja aseiden anto, puuttuvien arvonta, hallin valinta), `viesti.asm` (uudet kyvyt ja aseet) |
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
+| `src/devmode.asm` | Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan. Käyttö: `SUUNNITELMA.md`, osio "Devmode" |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta, valintajalustat ja valo |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md` |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>` |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
-| `testit/kierros.py`, `testit/huoneapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin |
+| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta |
 
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
   (`Enemy_health`). Testeissä käyvät molemmat muodot: `peli.lue("Enemy.health")` tai `peli.lue("Enemy_health")`.
@@ -132,6 +133,7 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Ceres-aseman Ridley ja pakokohtaus puuttuvat.
 - Boss rushissa Mother Brainin sateenkaarisäde jättää yhden energian, hänen huoneensa Rinkat pudottavat ohjuksia, kun ne ovat
   vähissä, Golden Torizon A+B+X+Y-huijaus ei toimi ja tauko avaa vain SAMUS-sivun.
+- Devmodesta ei kerrota README:ssä. Sen kytkimet nollautuvat, kun listalta poistutaan taistelun jälkeen.
 - V2:n (vaikeutetut pomot) ja V3:n asioita ei tuoda V1:een.
 
 ### Sudenkuopat
