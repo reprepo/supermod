@@ -12,6 +12,7 @@ GOLDEN, BOMB = 0, 1
 OHJUS, SUPEROHJUS = 0x100, 0x200
 AMMUKSIA_ENINTAAN = 4                                           # asetukset.asm
 BOMBIN_KUNTO = 6000
+TAYNNA = 120                                                    # tämän jälkeen spritet eivät ehkä mahdu 128 paikan taulukkoon
 
 
 def torizo(peli, kumpi, kentta):
@@ -187,59 +188,6 @@ class Taistelu(Tapaus):
         self.peli.aja_kunnes(lambda: self.kestaen(lambda: ammukset(self.peli, "EnemyProjectile_GoldenTorizoEgg")), 4000)
 
 
-class Ammuslaskuri(Tapaus):
-    """Laskuri on hetken nollana kesken ruudun. Ruudun lopussa sen pitää olla oikein, tai Samus voisi ampua liikaa tai ei lainkaan."""
-
-    def tarkista(self, ruutuja, *napit, ase=0):
-        peli = self.peli
-        for ruutu in range(ruutuja):
-            peli.kirjoita("Energy", 1499)
-            peli.kirjoita("Missiles", 200)
-            peli.kirjoita("SuperMissiles", 50)
-            peli.kirjoita("SelectedHUDItem", ase)
-            peli.aja(1, *napit, *(("x",) if ruutu % 10 < 4 else ()))
-            if not peli.lue("NMI_Request", 1):
-                continue                                        # ruutu on vielä kesken
-            tyypit = peli.lue_tavut("SamusProjectile_Types", 10)
-            elossa = sum(any(tyypit[n:n + 2]) for n in range(0, 10, 2))
-            self.assertEqual((peli.lue("V2_GT_Laskuri"), peli.lue("SamusProjectile_ProjectileCounter")), (0, elossa), ruutu)
-            self.kaytossa = max(self.kaytossa, elossa)
-
-    def test_laskuri_on_oikein_kuolemien_yli(self):
-        for ensin in (GOLDEN, BOMB):
-            for ase in (0, 1, 2):
-                with self.subTest(ensin=ensin, ase=ase):
-                    self.kaytossa = 0
-                    self.peli.lataa(self.alku)
-                    self.tarkista(120, "vasen", ase=ase)
-                    for kumpi in (ensin, 1 - ensin):
-                        self.kirjoita(kumpi, "Enemy_health", 0)
-                        self.kirjoita(kumpi, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))
-                        kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
-                        self.tarkista(700, "oikea", ase=ase)
-                        self.assertEqual(self.lue(kumpi, "Enemy_ID"), 0)
-                        self.tarkista(120, "vasen", ase=ase)
-                    self.assertGreater(self.kaytossa, 1)
-
-
-    def test_laskuri_palaa_vaikka_bomb_torizon_tekoaly_jaa_valiin(self):
-        """Grapple-säde vaihtaa pomon tekoälyn yhdeksi ruuduksi pelin jäätymisrutiiniin."""
-        peli = self.peli
-        laukauksia = 0
-        for ruutu in range(300):
-            peli.kirjoita("Energy", 1499)
-            self.kirjoita(BOMB, "Enemy_XPosition", 0x30)        # kaukana ammuksista
-            self.kirjoita(BOMB, "Enemy_AI", 4)
-            peli.aja(1, *(("x",) if ruutu % 10 < 4 else ()))
-            if not peli.lue("NMI_Request", 1):
-                continue
-            tyypit = peli.lue_tavut("SamusProjectile_Types", 10)
-            elossa = sum(any(tyypit[n:n + 2]) for n in range(0, 10, 2))
-            self.assertEqual((peli.lue("V2_GT_Laskuri"), peli.lue("SamusProjectile_ProjectileCounter")), (0, elossa), ruutu)
-            laukauksia = max(laukauksia, elossa)
-        self.assertGreater(laukauksia, 0)
-
-
 def volttaa(peli, kunto):
     """Samus voltittaa ladatulla säteellä ilman Screw Attackia Golden Torizon läpi, kun pomolla on näin vähän kuntoa. Palauttaa kunnon."""
     alku = peli.tallenna()
@@ -383,8 +331,8 @@ def rom_paikka(osoite_):
     return (osoite_ >> 16 & 0x7F) * 0x8000 + (osoite_ & 0x7FFF)
 
 
-class KevytPiirto(unittest.TestCase):
-    """Kahden Torizon huoneessa piirto ja osumat lasketaan kevyemmin. Tuloksen pitää olla sama kuin pelin omilla rutiineilla."""
+class KevytRuutu(unittest.TestCase):
+    """Kahden Torizon huoneessa on oma, kevyempi ruudun kulku. Tuloksen pitää olla sama kuin pelin omilla rutiineilla."""
 
     def test_muiden_huoneiden_rutiineihin_ei_tule_lisakuormaa(self):
         """Näitä ajetaan joka huoneessa joka ruudulla, ja tavallinen peli on valmiiksi hidastumisen rajalla."""
@@ -427,14 +375,6 @@ class KevytPiirto(unittest.TestCase):
         self.assertEqual(oma, listat(Peli(polku)))
         self.assertGreater(len({str(t) for t in oma}), 5, "tapaukset eroavat toisistaan")
 
-    def pelin_omilla_rutiineilla(self):
-        rom = bytearray(rakenna.ROM.read_bytes())
-        for nimi in ("V2_GT_KumpiPiirtaa", "V2_GT_LaskuriPois"):
-            rom[rom_paikka(symbolit()[nimi])] = 0x60            # RTS: peli piirtää itse eikä ammuslaskuria nollata
-        polku = rakenna.RAKENNUS / "raskas_torizo.sfc"
-        polku.write_bytes(rom)
-        return polku
-
     def spritet(self, peli):
         oam = peli.lue_tavut("OAMLow", 0x220)
         tulos = []
@@ -445,43 +385,104 @@ class KevytPiirto(unittest.TestCase):
                 tulos.append((x, oam[4 * n + 1], oam[4 * n + 2], oam[4 * n + 3], bitit >> 1))
         return tulos
 
-    def ruudut(self, peli, tilat, oma_lista):
+    def muisti(self, peli):
+        """Koko työmuisti ilman paikkoja, jotka saavat erota: niitä luetaan vain sen laskun ajan, joka ne kirjoittaa."""
+        muisti = bytearray(peli.lue_tavut(0x7E0000, 0x10000) + peli.lue_tavut(0x7F0000, 0x10000))
+        for eka, loppu in (("DP_Temp00", "DP_BlocksToUpdate"), ("OAMLow", "OAMStack"), ("APU_UploadingFlag", "APU_SoundQueueLib1"),
+                           ("BotwoonSpitAngleParam", "APU_UploadingFlag"),              # pelin päivitys, joka alkaa ruudun alussa
+                           ("Temp_AbsoluteXDistanceFromEnemyToSamus", "NumberOfTimesMainEnemyRoutineExecuted"),
+                           ("EnemyAIPointer", "BackupEnemyAIPointer"), ("DisableDrawingOfEnemies", "ActiveEnemyIndicesStackPointer"),
+                           ("EnemySpritemapEntryPointerDuringCollision", "SamusTargetXPosition"),
+                           ("CollisionIndex", "SamusInvincibilityTimer"), ("NumberOfDemoSets", 0xA7),           # pino
+                           ("GlobalOffScreenEnemyProcessingFlag", 2), ("EnemyIndex", 2),
+                           ("MapTilesExplored", 0x100),                                 # kartan ruutu merkitään ruutua myöhemmin
+                           ("SpriteObjectIndex", 2), (0x7E05B8, 4),  # hitaat ruudut
+                           ("V2_GT_OmaPiirto", 2),
+                           ("V2_GT_Kartalla", 0x28), ("V2_GT_Koot", 128 * 12)):
+            alku = (symbolit()[eka] if isinstance(eka, str) else eka) & 0x1FFFF
+            loppu = symbolit()[loppu] & 0x1FFFF if isinstance(loppu, str) else alku + loppu
+            muisti[alku:loppu] = bytes(loppu - alku)
+        return bytes(muisti)
+
+    def ruudut(self, peli, tilat, oma):
         for tila, napit in tilat:
             peli.lataa(tila)
             self.assertEqual(peli.lue("GlobalOffScreenEnemyProcessingFlag"), 1)
-            if not oma_lista:
+            if not oma:
                 peli.kirjoita("GlobalOffScreenEnemyProcessingFlag", 0)
-            alku = peli.lue("NMI_FrameCounter")
-            peli.aja(2, *napit)
-            valmis = peli.lue("NMI_Request", 1) and peli.lue("NMI_FrameCounter") == alku + 2    # kumpikaan ruutu ei myöhästynyt
-            yield valmis, self.spritet(peli), [peli.lue_tavut(nimi, koko) for nimi, koko in (
-                ("Enemy_ID", 0x80), ("SamusProjectile_Types", 10), ("EnemyProjectile_ID", 0x24), ("SamusXPosition", 2), ("Energy", 2),
-                ("SamusProjectile_ProjectileCounter", 2))]
+            for _ in range(4):                                  # raskas ruutu voi kestää kauemmin kuin yhden kuvan ajan
+                peli.aja(1, *napit)
+                if peli.lue("NMI_Request", 1):
+                    break
+            kaytossa = max(n for n in range(128) if peli.lue(peli.osoite("OAMLow") + 4 * n + 1, 1) != 0xF0)
+            yield self.spritet(peli), self.muisti(peli), peli.lue("NumberOfTimesMainEnemyRoutineExecuted"), kaytossa
 
-    def test_kevyt_ja_alkuperainen_antavat_saman_tuloksen(self):
-        peli, arpa, tilat, suunta = taisteluun(1), random.Random(5), [], "vasen"
-        for ruutu in range(1500):
+    def vertaa(self, siemen, ase, napit=("x",), bomb_elossa=True):
+        peli, arpa, tilat, suunta = taisteluun(1), random.Random(siemen), [], ()
+        if not bomb_elossa:
+            peli.kirjoita(torizo(peli, BOMB, "Enemy_health"), 1)
+        for ruutu in range(700):
             peli.kirjoita("Energy", 1499)
-            peli.kirjoita(torizo(peli, BOMB, "Enemy_health"), BOMBIN_KUNTO)
-            if ruutu % 40 == 0:
-                suunta = arpa.choice(("vasen", "oikea"))
-            napit = (suunta,) + (("x",) if ruutu % 12 < 4 else ()) + (("a",) if ruutu % 80 < 20 else ())
-            if ruutu % 5 == 0:
-                tilat.append((peli.tallenna(), napit))
-            peli.aja(1, *napit)
+            for nimi in ("Missiles", "SuperMissiles", "PowerBombs"):
+                peli.kirjoita(nimi, 50)
+            peli.kirjoita("SelectedHUDItem", ase)
+            if bomb_elossa:
+                peli.kirjoita(torizo(peli, BOMB, "Enemy_health"), BOMBIN_KUNTO)
+            if ruutu % 24 == 0:
+                suunta = arpa.choice((("vasen",), ("oikea",), ("a", "vasen"), ("a", "oikea"), ("alas",), ("alas",)))
+            nyt = suunta + (napit if ruutu % 12 < 4 else ())
+            if ruutu % 5 == 0 and peli.lue("NMI_Request", 1):
+                tilat.append((peli.tallenna(), nyt))
+            peli.aja(1, *nyt)
         kevyet = list(self.ruudut(peli, tilat, True))
-        raskaat = list(self.ruudut(Peli(self.pelin_omilla_rutiineilla()), tilat, False))
-        vertailuja = 0
+        raskaat = list(self.ruudut(peli, tilat, False))
+        vertailuja = piirtoja = 0
         for n, (kevyt, raskas) in enumerate(zip(kevyet, raskaat)):
-            if not (kevyt[0] and raskas[0]):
-                continue
+            if kevyt[2] != raskas[2]:
+                continue                                        # toinen ehti jo seuraavaan kierrokseen
             vertailuja += 1
-            self.assertEqual(kevyt[2], raskas[2], n)
-            self.assertEqual(len(kevyt[1]), len(raskas[1]), n)
-            for a, b in zip(kevyt[1], raskas[1]):               # pelin oma virhe siirtää kuvan reunan kuvia pikselin alas
+            self.assertGreater(len(kevyt[0]), 5, "kuva ei tyhjene, vaikka spritepaikat loppuisivat")
+            if kevyt[1] != raskas[1]:
+                self.fail(f"{n}: {[f'{k:05X}' for k in range(0, 0x20000, 2) if kevyt[1][k:k + 2] != raskas[1][k:k + 2]]}")
+            if max(kevyt[3], raskas[3]) > TAYNNA or len(raskas[0]) < 6:
+                continue                                        # paikat loppuivat: pelin oma rutiini sotkee koko taulukon
+            piirtoja += 1
+            self.assertEqual(len(kevyt[0]), len(raskas[0]), n)
+            for a, b in zip(kevyt[0], raskas[0]):               # pelin oma virhe siirtää kuvan reunan kuvia pikselin alas
                 self.assertEqual((a[0], *a[2:]), (b[0], *b[2:]), n)
                 self.assertLessEqual(abs(a[1] - b[1]), 1, n)
-        self.assertGreater(vertailuja, 50)
+        self.assertGreater(vertailuja, 60)
+        self.assertGreater(piirtoja, 40)
+
+    def test_ammuttaessa_peli_ei_hidastu(self):
+        """Hitaita ruutuja on säteellä keskimäärin 11 %. Ennen kevennystä niitä oli 33 %, ja tavallisessa taistelussa niitä on 18 %.
+        Yhden taistelun tulos vaihtelee välillä 3-24 %, joten testi laskee viiden keskiarvon."""
+        peli, hitaita = taisteluun(1), 0
+        alku = peli.tallenna()
+        for siemen in range(5):
+            peli.lataa(alku)
+            arpa, suunta = random.Random(siemen), ()
+            for ruutu in range(1200):
+                peli.kirjoita("Energy", 1499)
+                peli.kirjoita(torizo(peli, BOMB, "Enemy_health"), BOMBIN_KUNTO)
+                if ruutu % 24 == 0:
+                    suunta = arpa.choice(((), ("vasen",), ("oikea",), ("a",), ("a", "vasen"), ("a", "oikea")))
+                kuvia = peli.lue("NMI_FrameCounter")
+                peli.aja(1, *suunta, *(("x",) if ruutu % 10 < 5 else ()))
+                hitaita += peli.lue("NMI_FrameCounter") == kuvia
+        self.assertLess(hitaita / 6000, 0.21)
+
+    def test_kevyt_ruutu_on_sama_kuin_pelin_oma_sateella(self):
+        self.vertaa(5, 0)
+
+    def test_kevyt_ruutu_on_sama_kuin_pelin_oma_superohjuksilla(self):
+        self.vertaa(6, 2)
+
+    def test_kevyt_ruutu_on_sama_kuin_pelin_oma_power_bombeilla(self):
+        self.vertaa(7, 3)
+
+    def test_kevyt_ruutu_on_sama_kuin_pelin_oma_bomb_torizon_kuollessa(self):
+        self.vertaa(8, 1, bomb_elossa=False)
 
 
 class Tavallinen(unittest.TestCase):

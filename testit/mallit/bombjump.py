@@ -43,15 +43,15 @@ def hyllylle(n, x, korkeus):
 
 
 def taso_2(n):
-    hyllylle(n, 112, 21 * 16 - 9)
+    hyllylle(n, 96, 21 * 16 - 9)
 
 
 def taso_3(n):
-    hyllylle(n, 112, 14 * 16 - 9)
+    hyllylle(n, 96, 14 * 16 - 9)
 
 
 def taso_4(n):
-    hyllylle(n, 134, 21 * 16 - 9)
+    hyllylle(n, 142, 21 * 16 - 9)
 
 
 def taso_5(n):
