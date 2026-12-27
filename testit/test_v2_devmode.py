@@ -7,7 +7,7 @@ from test_devmode import (BOMB_TORIZO, BOTWOON, KUOLEMATON, MOTHER_BRAIN, PHANTO
 from test_v2_crocomire import LENTAA, OHJUS, osu, tila
 from test_v2_golden_torizo import alakertaan
 
-RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 700, KRAID: 1200, PHANTOON: 1400, DRAYGON: 2600, GOLDEN_TORIZO: 8000,
+RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 700, KRAID: 1200, PHANTOON: 1400, DRAYGON: 3000, GOLDEN_TORIZO: 8000,
               BOTWOON: 1600, RIDLEY: 9000}  # asetukset.asm
 
 

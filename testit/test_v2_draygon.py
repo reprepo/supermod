@@ -9,6 +9,7 @@ VASEN_TYKKI = 0x8804                    # rikkoutumislippu
 LATTIA = 0x1D0
 PALOJA = 36
 GRAPPLE = 4
+TUMMA = 501                               # johdon tummien värien summa
 
 
 def funktio(peli):
@@ -216,9 +217,10 @@ class Johto(Taistelu):
         y = [peli.lue(peli.osoite("V2_DR_SpriteY") + 2 * n) for n in range(riippuvia + 1)]
         for a in range(riippuvia):
             self.assertLessEqual(max(abs(x[a + 1] - x[a]), abs(y[a + 1] - y[a])), 17, "palat ovat kiinni toisissaan")
-        paat = [peli.lue(peli.osoite("V2_DR_PalaX") + 2 * n) for n in range(riippuvia, PALOJA)]
-        for a, b in zip(paat, paat[1:]):
-            self.assertLessEqual(abs(a - b), 16 + 24, "lattialla palat laahaavat edellisen perässä")
+        spritet = sorted(x for x, y in johdon_spritet(peli) if y == LATTIA - 8 - peli.lue("Layer1YPosition") - 1 or
+                         y == LATTIA - 8 - peli.lue("Layer1YPosition"))
+        for a, b in zip(spritet, spritet[1:]):
+            self.assertLessEqual(b - a, 26, "lattialla johdossa ei ole aukkoja")
         return riippuvia
 
     def test_johto_ylettyy_aina_lattiaan_ja_on_tumma(self):
@@ -232,7 +234,7 @@ class Johto(Taistelu):
             self.assertEqual(peli.lue("V2_DR_Sahko"), 0)
         self.assertGreater(naky, 300)
         self.assertGreater(max(riippuvia) - min(riippuvia), 5, "osa johdosta makaa lattialla, kun Draygon on matalalla")
-        self.assertLess(johdon_kirkkaus(peli), 350)
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA)
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
         peli = self.peli
@@ -269,7 +271,6 @@ class Johto(Taistelu):
 class Sahko(Taistelu):
     def test_draygon_ei_ota_vahinkoa_ja_samus_menettaa_90_sekunnissa(self):
         peli = self.peli
-        tumma = johdon_kirkkaus(peli)
         self.sahkoiskuun()
         peli.aja(4, "x")
         kunto, energia, valot = peli.lue("Enemy_health"), peli.lue("Energy"), set()
@@ -279,8 +280,8 @@ class Sahko(Taistelu):
             self.assertEqual(peli.lue("Enemy_health"), kunto)
             self.assertEqual(peli.lue("Enemy_flashTimer"), 0, "Draygon ei välähdä kuin osumasta")
         self.assertAlmostEqual(energia - peli.lue("Energy"), 180, delta=3)
-        self.assertGreater(min(valot), 1.5 * tumma)
-        self.assertGreaterEqual(len(valot), 1)
+        self.assertGreater(min(valot), 1.5 * TUMMA)
+        self.assertGreater(len(valot), 1, "valo vilkkuu")
         self.assertGreater(peli.lue("V2_DR_Sahko"), 100)
 
     def test_taistelu_jatkuu_kun_samus_paastaa_irti(self):
@@ -290,7 +291,7 @@ class Sahko(Taistelu):
         self.kunnes(lambda: not peli.lue("V2_DR_Sahko"), 10)
         for _ in range(8):
             self.ruutu()
-        self.assertLess(johdon_kirkkaus(peli), 350, "johto on taas tumma")
+        self.assertEqual(johdon_kirkkaus(peli), TUMMA, "johto on taas tumma")
         self.kunnes(lambda: peli.lue("MovementType", 1) != 0x1A, 2000)
         self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2500)
 

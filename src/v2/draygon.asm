@@ -716,6 +716,7 @@ V2_DR_PiirraJohto:
     LDX.B !DR_Raja
     CPX.W #!DR_Paloja*2
     BEQ +
+    JSR .tayte
     JSR .lattialla
 +   STY.W OAMStack
     JSR .koot
@@ -880,6 +881,43 @@ V2_DR_PiirraJohto:
     JSR .vasenReuna
     BRA -
 
+; Lattian palat seuraavat riippuvia ruudun myöhässä. Nopeassa liikkeessä niiden väliin jäävä aukko täytetään yhdellä palalla.
+; X = ensimmäinen kokonaan lattialla oleva pala.
+  .tayte:
+    LDA.W V2_DR_SpriteKuva,X
+    BEQ .taynna
+    LDA.W V2_DR_SpriteX,X
+    SEC
+    SBC.W V2_DR_SpriteX-2,X
+    CLC
+    ADC.W #$0012
+    CMP.W #$0025
+    BCC .taynna
+    LDA.W V2_DR_SpriteX,X
+    CLC
+    ADC.W V2_DR_SpriteX-2,X
+    LSR
+    SEC
+    SBC.B !DR_KameraX
+    CMP.W #$0100
+    BCS .taynna
+    STA.B !DR_Apu
+    LDA.W #!DR_LattiaY+!DR_Siirto-8
+    SEC
+    SBC.B !DR_KameraY
+    CMP.W #$00E0
+    BCS .taynna
+    CPY.W #$01FC
+    BCS .taynna
+    XBA
+    ORA.B !DR_Apu
+    STA.W OAMLow,Y
+    LDA.W V2_DR_SpriteKuva,X
+    STA.W OAMLow+2,Y
+    INY #4
+  .taynna:
+    RTS
+
 ; Vaakapaikan yhdeksäs bitti spritelle Y. Palauttaa paikan alimmat kahdeksan bittiä.
   .vasenReuna:
     PHX
@@ -1020,7 +1058,9 @@ V2_DR_Pieni:                            ; Evirin otsikko, mutta yhdessä osassa 
     dw CommonA8_NormalEnemyTouchAI,CommonA8_NormalEnemyShotAI,$0000
     dl Tiles_Evir
     db $05
-    dw EnemyDropChances_Evir_EvirProjectile,EnemyVulnerabilities_Evir,EnemyName_Evir
+    dw EnemyDropChances_Evir_EvirProjectile
+    dw EnemyVulnerabilities_Powamp      ; kaikki aseet tehoavat eikä mikään jäädytä. Eviriä jääsäde vain jäädyttäisi vahingoittamatta
+    dw EnemyName_Evir
 V2_DR_KulmanKuva:                       ; johdon riippuvan palan kuva, kun kulma on -64...63
 !i = -64
 while !i < 64
