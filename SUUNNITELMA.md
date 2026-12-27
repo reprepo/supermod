@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1 ja V2 ovat valmiit. Käyttäjä hyväksyi HARDin (V2) 27.12.2026, ja se julkaistaan versiona 2.0.0
-GitHub Releases -sivulla. Seuraavaksi tehdään V3, Training Grounds.
+Päivitetty 27.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 12 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.0.0 GitHub Releases -sivulla. Seuraavaksi Training Groundsiin tulee 16 uutta tekniikkaa.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -477,7 +477,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Vaiheet
 
-Koodi, 60 huonetta ja mallisuoritukset ovat valmiina kaikista vaiheista haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
+Kaikki neljä vaihetta julkaistiin yhdessä versiossa 3.0.0 käyttäjän luvalla 27.12.2026. Vaikeus on yhä arvio, ja sitä säädetään
+palautteen mukaan.
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|
