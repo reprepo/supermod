@@ -50,7 +50,8 @@ ROM on jo patchattu: aja uusikin versio aina alkuperäiseen ROMiin.
 ## Boss rushin aloitus
 
 1. Valitse alkuruudun jälkeen mikä tahansa tallennuspaikka. Siinä voi olla jo peli: boss rush ei muuta tallennusta.
-2. Valitse OPTION MODE -ruudussa **BOSS RUSH**. START GAME aloittaa tavallisen pelin.
+2. Valitse OPTION MODE -ruudussa **BOSS RUSH**. START GAME aloittaa tavallisen pelin. Vaikeutettuun kierrokseen vaihdetaan
+   samalla rivillä: katso [HARD](#vaikeutetut-pomot-hard).
 3. Kävele aloituskammiosta oikealle. Kello käynnistyy ovesta.
 
 Hyvä tietää:
@@ -62,6 +63,17 @@ Hyvä tietää:
 - Start avaa suoraan SAMUS-sivun, jolla kykyjä voi kytkeä päälle ja pois. Karttaa ei ole.
 - Kuoleman jälkeen YES aloittaa kierroksen alusta ja NO vie alkuruutuun.
 - Tuloksista pääsee alkuruutuun Startilla.
+
+## Vaikeutetut pomot: HARD
+
+HARD on tehty niille, joille tavallinen boss rush on jo tuttu. Vie OPTION MODE -ruudussa kohdistin riville BOSS RUSH ja vaihda
+vasemmalla tai oikealla NORMAL tilaan **HARD**. Aloita sitten kierros kuten tavallisesti.
+
+- **Jokaisella pomolla on jotain uutta,** ja lopussa se raivostuu. Useimmat myös kestävät enemmän ja lyövät kovempaa. Huoneet ovat
+  pimeämpiä. Muuta emme paljasta.
+- **Hallissa on valinta joka välissä,** paitsi Kraidin jälkeen.
+- **Täydennykset ovat pienemmät:** 750 energiaa tai 50 ohjusta ja 25 superohjusta. Ennen Kraidia ammuksista saa 100 ohjusta.
+- **Kuolemasta kierros alkaa alusta** samalla vaikeudella. Tulosten otsikko on HARD CLEAR, joten ajat erottaa tavallisista.
 
 ## Rakentaminen itse
 
