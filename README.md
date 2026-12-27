@@ -44,7 +44,8 @@ Modi jaetaan BPS-patchina. Se sisältää vain muutokset, ja ohjelma tekee niist
    `flips --apply supermod.bps oma.sfc supermod.sfc`.
 5. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
 
-Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on väärä tai tiedostossa on lisäotsikko.
+Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on väärä tai tiedostossa on lisäotsikko. Näin käy myös, jos
+ROM on jo patchattu: aja uusikin versio aina alkuperäiseen ROMiin.
 
 ## Boss rushin aloitus
 
