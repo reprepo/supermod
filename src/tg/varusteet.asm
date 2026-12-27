@@ -4,6 +4,7 @@
 !TGV_Rivi         = 4           ; kytkin
 !TGV_RiviEka      = 6
 !TGV_RiviOletus   = 16
+!TGV_RiviSelite   = 18
 !TGV_Tankki       = 3           ; vasen palsta
 !TGV_Tankki2      = 19
 !TGV_Vasen        = 9           ; varusteita palstoissa. Kohdat: 0 = kytkin, 1-9, 10-16, 17 = huoneiden varusteet
@@ -201,7 +202,7 @@ TG_PiirraVarusteet:
     BRA ++
 +   LDA.W #TG_Selitteet_omat
 ++  STA.B DP_Temp12
-    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX)
+    LDX.W #TG_ListanPaikka(!TGV_RiviSelite,!TG_NimiX)
     JMP TG_ValikkoTeksti
 
 ; X = kohta kartassa.
