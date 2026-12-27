@@ -227,6 +227,8 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_V2_DR_Oma_Loppu = $A5FFBF
 !ROM_V2_CR_89_Alku  = $89AF00  ; Crocomiren luuranko ja lentävä pää
 !ROM_V2_CR_89_Loppu = $89BAFF
+!ROM_V2_CR_Luu_Alku = $89BB00  ; Crocomiren luurangon halkeamat
+!ROM_V2_CR_Luu_Loppu = $89DBFF
 !ROM_V2_KR_Oma_Alku  = $A7FF82
 !ROM_V2_KR_Oma_Loppu = $A7FFBF
 !ROM_V2_PH_Oma_Alku  = $A7FFC0
@@ -240,4 +242,4 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF, $89:BB00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF, $89:DC00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).

@@ -19,7 +19,7 @@ Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `
 ## Tila
 
 - ROM: `!ROM_V2_xx_85_Alku/Loppu` (2304 tavua, JSL-koodi ja data), `_84_` (152, PLM:t), `_86_` (288, ammukset) ja `_Oma_` (pomon pankin
-  loppu). Käytä muotoa `org` ... `warnpc !..._Loppu+1`. Jos tila loppuu, pyydä lisää: `$89:BB00-FFFF` on jakamatta.
+  loppu). Käytä muotoa `org` ... `warnpc !..._Loppu+1`. Jos tila loppuu, pyydä lisää: `$89:DC00-FFFF` on jakamatta.
 - Pankissa `$A7` vapaata on vain 62 tavua pomoa kohti. Laita sinne vain `JSL rutiini : RTS` -hypyt ja koodi pankkiin `$85`.
   Pankissa on myös käyttämätöntä alkuperäistä koodia (`UNUSED_`). Varmista ennen käyttöä, ettei siihen viitata.
 - RAM: `!V2_PomonMuisti`, 96 tavua, yhteinen kaikille pomoille, koska vain yksi on kerrallaan vuorossa. Anna nimet omassa
@@ -46,7 +46,7 @@ A, X ja Y ovat kaikissa rutiineissa 16-bittisiä.
 | `V2_Hiljenna` | Musiikki vaiti A ruutua, sitten kappale Y |
 | `V2_AloitaRaivo` | Raivovaihe: pimeys ja hiljaisuus A ruutua, sitten himmeämpi valo ja kappale Y |
 
-Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, viuhka).
+Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, väripilvi HDMA:lla).
 
 ## Sudenkuopat
 
@@ -57,7 +57,8 @@ Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `
   kulje. Yhdellä ruudulla lasketaan vain yksi osuma.
 - **Ammuspaikkoja on 18**, ja pudotetut tavarat vievät samoja. Rajoita omien ammusten määrä ja siedä se, ettei ammus synny.
 - **Pankissa `$8D` ei ole tilaa** uusille ammusten kuvioille. Käytä pelin kuviota ja siirrä laatta ja paletti kentällä
-  `EnemyProjectile_GraphicsIndices` (`V2_Piikki_Alku`).
+  `EnemyProjectile_GraphicsIndices`.
+- **Jatkuva vahinko** (`PeriodicSubDamage`): $10000 = yksi energia ruudussa. Peli jakaa sen puvun mukaan ja hoitaa kuoleman.
 - **asar** pyöristää laskun välitulokset kokonaisluvuiksi, joten `cos` ja `sin` eivät toimi. Labelia ei voi määritellä toisen labelin
   avulla: käytä `!`-nimiä.
 - Kutsuttavissa käskylistoissa on asetettava paluuosoite (`Torizo_linkInstruction`), tai peli jää jumiin.
