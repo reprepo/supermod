@@ -219,7 +219,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
 | 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
-| 2 | Spore Spawn | Myrkkypilvi laskeutuu katosta, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
+| 2 | Spore Spawn | Myrkkypilvi leviää kuoren sisältä, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
 | 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kolme samannäköistä haamua, joista yksi on oikea | Liekkiaallot ilman taukoa | Huone on musta, kun pomo on piilossa |
@@ -227,7 +227,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 7 | Draygon | Ei uusia: liikkeet, kunto ja vahinko kuten NORMALissa | Neljä pientä Draygonia | Sähköjohto estää Grapple-voiton tykeillä, pimeys |
 | 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
-| 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
+| 10 | Mother Brain | Renkaat kiertävät päätä ja lähtevät yksi kerrallaan, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
 
 ### Crocomiren luuranko (käyttäjän idea 27.12.2026)
 
@@ -253,10 +253,13 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   vahinko säteellä pudottaa sen tainnoksiin, muuten se laskeutuu itse viiden sekunnin päästä. Pöly näyttää aina, mihin se
   pudottautuu. Raivo alkaa katosta, ja juoksun ali pääsee pallona. Kuva käännetään pelin omista spriteistä piirtovaiheessa.
 - **Spore Spawn (käyttäjän idea 27.12.2026, vanhat vaikeutukset poistettiin):** kuori pysyy auki, kunnes ytimeen osuu ohjus tai ladattu
-  laukaus. Sen ajan katosta laskeutuu myrkkypilvi, joka täyttää huoneen noin 5,5 sekunnissa. Osuma sulkee kuoren, ja pilvi haihtuu
-  noin 2,5 sekunnissa. Kun Samuksen pää on pilvessä, energia laskee noin 7 sekunnissa. Huone himmenee varoitukseksi, kun kuori
-  alkaa aueta. Muuten pomo liikkuu ja pudottaa itiöitä kuten NORMALissa. Pilven väri lisätään kuvaan HDMA:lla, ja reunan möykyt
-  ovat omaa piirrosta.
+  laukaus. Sen ajan kuoren sisältä leviää pyöreä myrkkypilvi, joka täyttää huoneen noin 5,5 sekunnissa. Osuma sulkee kuoren, ja
+  pilvi haihtuu alle kolmessa sekunnissa. Kun Samuksen keskikohta on pilvessä, energia laskee 15 sekunnissa. Huone himmenee
+  varoitukseksi, kun kuori alkaa aueta. Muuten pomo liikkuu ja pudottaa itiöitä kuten NORMALissa. Kunto on 1200 ja raivon raja 500
+  (käyttäjän päätökset 27.12.2026: ensin pilvi laskeutui katosta, vahinko oli 7 ja kunto 1800).
+  Pilvi on HDMA:lla ohjattu ikkuna, jonka sisällä huoneen itiökerros vaihtuu myrkyn väriin, ja reunan möykyt ovat omaa piirrosta.
+  Huoneessa on aikaa vain noin 40 juovaa ruutua kohti, joten ympyrä lasketaan viidessä osassa. Vahinko lasketaan näkyvästä
+  ympyrästä.
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
   ohje uuden pomon tekemiseen on `src/v2/LUEMINUT.md`. Koodi on käytössä vain, kun
@@ -330,10 +333,12 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   ottaa, toinen niistä puuttuu Spore Spawnin jälkeen ja on silloin tarjolla. Ridleyn jälkeen valinta on hallissa, ja viimeinen
   käytävä pysyy tyhjänä ja pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
-  alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
-  kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva
+  alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulevat vuorotellen kiertävät renkaat ja pyyhkäisevä säde. Kuusi rengasta kiertää
+  päätä pimeässä ja lähtee sitten 0,4 sekunnin välein samasta kohdasta kohti Samusta. Suunta lukittuu lähtiessä. Kiertävät renkaat
+  korvasivat rengasviuhkan (käyttäjän päätös 27.12.2026). Ne ovat kiertäessään pieniä ja kasvavat lennossa: kuusi isoa rengasta
+  hidasti peliä, kun Samus ampui. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva
   ja vahinko: lohkot pysyvät kiinteinä, eikä aukkoa tule säteen aikana. Kuva on sama liikkuva happo, joka nousee lattiasta
-  lasivaiheessa, ja sen pinta on juuri lattian alapuolella (käyttäjän toive 27.12.2026). Kolmannessa vaiheessa uutta on vain viuhka. Kun toisen vaiheen
+  lasivaiheessa, ja sen pinta on juuri lattian alapuolella (käyttäjän toive 27.12.2026). Kolmannessa vaiheessa uutta ovat vain renkaat. Kun toisen vaiheen
   kunto on kerran loppunut, sen uhat eivät palaa, vaikka peli käyttää samaa muotoa vielä vauvametroidin aikana.
 - **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
   piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.

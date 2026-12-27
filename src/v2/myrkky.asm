@@ -1,4 +1,4 @@
-; Myrkkypilven reunan möykyt, 16 x 16 pikseliä. Omaa piirrosta. Luvut ovat paletin värejä: 1 = vaalein, 8 = tummin.
+; Myrkkypilven reunan möykyt, 16 x 16 pikseliä, ja ympyrän taulukot. Omaa piirrosta. Luvut ovat paletin värejä: 1 = vaalein, 8 = tummin.
 ;
 ;  .........1555...   .....55.........   .......55.......
 ;  ...1155.111552..   ...511552.......   ....11115552....
@@ -44,3 +44,26 @@ V2_SS_LaatatAla:
     db $78,$00,$E3,$00,$0F,$00,$7F,$00,$7F,$00,$00,$01,$00,$00,$00,$00
     db $3C,$C2,$38,$C7,$01,$FF,$C2,$FE,$18,$18,$00,$00,$00,$00,$00,$00
     db $FC,$00,$B9,$00,$87,$00,$FE,$00,$18,$E6,$00,$80,$00,$00,$00,$00
+
+; Ympyrän puolileveys, kun säde on 255: V(255² - x²)
+V2_SS_Kaari:
+    db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    db $FE,$FE,$FE,$FE,$FE,$FE,$FE,$FE,$FE,$FE,$FE,$FE,$FD,$FD,$FD,$FD
+    db $FD,$FD,$FD,$FD,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FB,$FB,$FB,$FB,$FB
+    db $FA,$FA,$FA,$FA,$FA,$F9,$F9,$F9,$F9,$F9,$F8,$F8,$F8,$F8,$F7,$F7
+    db $F7,$F7,$F6,$F6,$F6,$F5,$F5,$F5,$F5,$F4,$F4,$F4,$F3,$F3,$F3,$F2
+    db $F2,$F2,$F1,$F1,$F1,$F0,$F0,$F0,$EF,$EF,$EF,$EE,$EE,$ED,$ED,$ED
+    db $EC,$EC,$EB,$EB,$EB,$EA,$EA,$E9,$E9,$E8,$E8,$E7,$E7,$E7,$E6,$E6
+    db $E5,$E5,$E4,$E4,$E3,$E3,$E2,$E2,$E1,$E0,$E0,$DF,$DF,$DE,$DE,$DD
+    db $DD,$DC,$DB,$DB,$DA,$DA,$D9,$D8,$D8,$D7,$D6,$D6,$D5,$D4,$D4,$D3
+    db $D2,$D2,$D1,$D0,$D0,$CF,$CE,$CD,$CD,$CC,$CB,$CA,$CA,$C9,$C8,$C7
+    db $C7,$C6,$C5,$C4,$C3,$C2,$C2,$C1,$C0,$BF,$BE,$BD,$BC,$BB,$BA,$B9
+    db $B9,$B8,$B7,$B6,$B5,$B4,$B3,$B2,$B1,$AF,$AE,$AD,$AC,$AB,$AA,$A9
+    db $A8,$A7,$A5,$A4,$A3,$A2,$A1,$9F,$9E,$9D,$9C,$9A,$99,$98,$96,$95
+    db $94,$92,$91,$8F,$8E,$8C,$8B,$89,$88,$86,$84,$83,$81,$7F,$7D,$7C
+    db $7A,$78,$76,$74,$72,$70,$6E,$6C,$6A,$68,$65,$63,$61,$5E,$5C,$59
+    db $56,$53,$50,$4D,$4A,$47,$43,$3F,$3B,$37,$32,$2D,$27,$20,$17,$00
+
+; Neljänneskierroksen sini 12 askeleena, 255 = 1
+V2_SS_Sini:
+    dw 0,33,66,98,127,155,180,202,221,236,246,253,255
