@@ -6,25 +6,32 @@ tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
 | Tiedosto | Sisältö |
 |---|---|
 | `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua |
-| `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5 |
+| `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5. Tasoja saa olla vähemmän, mutta ei aukkoja välissä |
 | `testit/mallit/<nimi>.py` | Funktiot `taso_<N>(n)`, jotka pelaavat mallisuorituksen |
 | `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
 
-Nimet (sama järjestys kuin listassa): `walljump`, `bombjump`, `mockball`, `shinespark`, `shortcharge`, `yksiseina`, `vinobomb`,
-`springball`, `gateglitch`, `xrayclimb`, `crystalflash`, `charge`. Esimerkki kaikesta: `walljump`.
+Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `TEKNIIKAT`. Paikka luettelossa on ennätysten paikka, joten järjestystä ei muuteta.
+Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Esimerkki kaikesta: `walljump`.
+
+Ice Clip on X-Ray Climbin jatko (`JATKOT`): sillä on omat tiedostot, mutta pelaajalle `iceclip_1` on X-Ray Climbin taso 6. Se tulee
+ovesta `xrayclimb_5`, joten senkin huoneessa on maali ja molemmat ovet. Jatkotasoilla voi kuolla jo ensimmäisestä alkaen.
 
 ## Huone
 
 Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 
 - `alku X Y`: Samuksen sarake ja lattian rivi. `lahto X`: lähtöviivan sarake, alun oikealla puolella.
-- `ovi vasen|oikea RIVI NUMERO`: ovi 0 vie seuraavalle tasolle (tasolta 5 listaan) ja ovi 1 edelliselle. Tasolla 1 on vain ovi 0, ja sille
+- `ovi vasen|oikea RIVI NUMERO`: ovi 0 vie seuraavalle tasolle (viimeiseltä listaan) ja ovi 1 edelliselle. Tasolla 1 on vain ovi 0, ja sille
   pääsee ilman tekniikkaa. Muilla tasoilla ovi 0 on maalissa ja ovi 1 alun puolella. Oven edessä on oltava lattia.
 - `paluu X0 Y0 X1 Y1 MERKKI`: nämä laatat ovat toisin, kun Samus tuli maaliovesta tai pääsi maaliin. Merkin sijaan `kivi` = sama kuva
   mutta kiinteä, esimerkiksi laavan päällä mureneva lattia. Lähtöviiva palauttaa kartan laatat, myös
   särkyneet. PLM-esteet ovat silloin auki itsestään. Vauhtilohkot (`s`) eivät palaudu itsestään, joten ne tarvitsevat tämän rivin.
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
+- `vesi RIVI`: vedenpinta tämän laattarivin yläreunassa. Vesi hidastaa ilman Gravity-pukua ja näkyy sinisenä sävynä.
+- `vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]`: nimi kuten disassemblyn `EnemyHeaders_<nimi>`, paikka laattana tai pikselinä
+  (`197px`) ja viisi heksalukua pelin omassa muodossa. Enintään neljä eri vihollista. Ominaisuus `4000` = vihollinen syntyy uudestaan.
+  Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla. Lähtöviiva ei palauta vihollisia.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).

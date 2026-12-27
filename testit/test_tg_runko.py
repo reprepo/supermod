@@ -6,14 +6,23 @@ from kierros import aloita_kierros
 from test_valikko import asetusvalikko
 from tgapu import (ASETUKSET, HIDASTUS, LISTA, NAPIT, RIVI_TG, aja_malli, harjoitus, huoneeseen, lista, listalle, odota_huone,
                    odota_lista)
+import tg
 
 WJ1, WJ2 = 0, 1
 SB2 = 36                                                # Spring Ball -hyppy, helppo
 
 
+def sivut():
+    """Listan sivut: olemassa olevat tekniikat järjestyksessä."""
+    return [rivit for sivu in tg.SIVUT.values() if (rivit := [t for t in sivu if (tg.KOODI / f"{t}.asm").is_file()])]
+
+
+def kartan_rivi(peli, rivi):
+    return peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + rivi * 64, 64)[::2]
+
+
 def pelaa_maaliin(peli):
     """Wall jump, taso 2, pelaajan napeilla: samat kuin mallissa."""
-    import tg
     for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "walljump_2.txt"):
         for _ in range(ruutuja):
             ennen = peli.lue("TG_Ruudut")
@@ -34,16 +43,51 @@ class Lista(unittest.TestCase):
         peli.paina("b")
         peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == ASETUKSET, 300)
 
-    def test_kohdistin_ohittaa_puuttuvat_tekniikat(self):
-        peli = lista()
-        kohdat = set()
-        for _ in range(16):
-            kohdat.add(peli.lue("TG_Kohta"))
+    def rivit(self, peli):
+        """Alas painamalla kuljettu kierros sivulla: [(kohta, rivi ruudulla, sulut näkyvissä)]. Osoittimen rivillä on aina nimi."""
+        osoitin = peli.osoite("GameOptionsMenuObject_YPositions") + 2 * 7
+        kuljetut = []
+        while not kuljetut or peli.lue("TG_Kohta") != kuljetut[0][0]:
+            peli.aja(2)
+            rivi = (peli.lue(osoitin) - 4) // 8
+            laatat = kartan_rivi(peli, rivi)
+            self.assertNotEqual(laatat[3], 0x0F, (peli.lue("TG_Kohta"), "nimi puuttuu"))
+            kuljetut.append((peli.lue("TG_Kohta"), rivi, 0x8A in laatat[21:30]))
+            self.assertLess(len(kuljetut), 20)
             peli.paina("alas")
-        for kohta in kohdat - {HIDASTUS, NAPIT, NAPIT + 1}:
-            self.assertNotEqual(peli.lue("TG_Kohta"), None)
-            self.assertLess(kohta, 12)
-        self.assertTrue({0, HIDASTUS, NAPIT} <= kohdat)
+        return kuljetut
+
+    def test_sivut_ovat_aiheittain_ja_kohdistin_kiertaa(self):
+        """Osoitin, nimi ja sulut ovat samalla rivillä, ja sivulla ovat vain olemassa olevat tekniikat järjestyksessä."""
+        peli = lista()
+        for sivu in sivut():
+            with self.subTest(sivu):
+                tekniikat = [(tg.TEKNIIKAT.index(t), 7 + k, True) for k, t in enumerate(sivu)]
+                self.assertEqual(self.rivit(peli), tekniikat + [(HIDASTUS + k, 20 + k, False) for k in range(3)])
+                peli.paina("ylos")
+                self.assertEqual(peli.lue("TG_Kohta"), HIDASTUS + 2)
+                for _ in range(3):
+                    peli.paina("ylos")
+                self.assertEqual(peli.lue("TG_Kohta"), tekniikat[-1][0])
+                peli.kirjoita("TG_Kohta", tekniikat[0][0])
+                peli.paina("r")
+        self.assertEqual(peli.lue("TG_ListaSivu"), 0, "viimeiseltä sivulta ensimmäiselle")
+
+    def test_sivu_vaihtuu_samalle_riville_tai_viimeiselle(self):
+        peli = lista()
+        maara = len(sivut())
+        for nappi, suunta in (("r", 1), ("l", -1)):
+            for alku in range(maara):
+                for rivi in range(len(sivut()[alku])):
+                    peli.kirjoita("TG_ListaSivu", alku)
+                    peli.kirjoita("TG_Kohta", tg.TEKNIIKAT.index(sivut()[alku][rivi]))
+                    peli.paina(nappi)
+                    uusi = sivut()[(alku + suunta) % maara]
+                    self.assertEqual(peli.lue("TG_Kohta"), tg.TEKNIIKAT.index(uusi[min(rivi, len(uusi) - 1)]))
+        peli.kirjoita("TG_Kohta", NAPIT)
+        sivu = peli.lue("TG_ListaSivu")
+        peli.paina("r")
+        self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_ListaSivu")), (NAPIT, (sivu + 1) % maara))
 
     def test_taso_vaihtuu_ja_kiertaa(self):
         peli = lista()
@@ -61,22 +105,6 @@ class Lista(unittest.TestCase):
         peli.kirjoita("TG_Kohta", NAPIT)
         peli.paina("oikea")
         self.assertEqual(peli.lue("TG_NaytaNapit"), 0)
-
-    def test_osoitin_nimi_ja_sulut_ovat_samalla_rivilla(self):
-        """Tekniikoiden puolivälissä on tyhjä rivi, ja kytkimet ovat omana ryhmänään."""
-        peli = lista()
-        osoitin = peli.osoite("GameOptionsMenuObject_YPositions") + 2 * 7
-        rivit = []
-        for kohta in range(15):
-            peli.aja(2)
-            self.assertEqual(peli.lue("TG_Kohta"), kohta)
-            rivi = (peli.lue(osoitin) - 4) // 8
-            laatat = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + rivi * 64, 64)[::2]
-            self.assertNotEqual(laatat[3], 0x0F, (kohta, "nimi puuttuu"))
-            self.assertEqual(laatat[21] == 0x8A, kohta < 12, (kohta, "sulut"))
-            rivit.append(rivi)
-            peli.paina("alas")
-        self.assertEqual(rivit, [*range(5, 11), *range(12, 18), 21, 22, 23])
 
 
 class Huone(unittest.TestCase):
@@ -191,8 +219,10 @@ class Ohje(unittest.TestCase):
             kohta = (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
             return peli._rom[kohta:kohta + tavuja]
         katsottu = 0
-        for i in range(12):
+        for i in range(len(tg.TEKNIIKAT)):
             tiedot = int.from_bytes(rom(peli.osoite("TG_Tekniikat") + 3 * i, 3), "little")
+            if not tiedot:
+                continue
             for taso in range(5):
                 ohje = int.from_bytes(rom(tiedot + 14 + 2 * taso, 2), "little")         # !TGK_Ohjeet
                 if ohje:

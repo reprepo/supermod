@@ -81,9 +81,7 @@ TG_NaytaTulo:
     LDX.W #(!TGR_Palkki*$40)+(2*2)
     JSR TG_OmaTeksti
     JSR TG_TasonNumero
-    ASL
-    TAY
-    LDA.W TG_Tasonimet,Y
+    JSR TG_TasonNimi
     LDX.W #(!TGR_Palkki*$40)+(10*2)
     JSR TG_OmaTeksti
     LDA.W #!TG_PalkinKesto

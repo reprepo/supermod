@@ -371,7 +371,7 @@ Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alka
 
 ### Miten se toimii
 
-- **Valikko:** OPTION MODE -ruudussa on näkyvä rivi TRAINING GROUNDS. Siitä avautuu lista: 12 tekniikkaa ja jokaisessa viisi tasoa.
+- **Valikko:** OPTION MODE -ruudussa on näkyvä rivi TRAINING GROUNDS. Siitä avautuu lista, jossa on tekniikat ja niiden tasot.
   Kaikki ovat auki alusta asti. Listassa näkyvät suoritetut tasot ja ennätykset, ja kun kaikki on suoritettu, otsikko vaihtaa väriä.
 - **Tasot:** jokainen on oma huoneensa.
 
@@ -433,6 +433,27 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 | 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
 | 3 | Crystal Flash | Huone antaa oikean tilanteen | Lohkoihin kuluu ammuksia, ja loput on säästettävä | Piikeistä yksi osuma, ja täysi energia vie seuraavien yli | Lohkot, osuma piikeistä ja Crystal Flash kapealla pylväällä |
 | 3 | Charge-hyökkäykset | Yksi ase, yksi kohde | Kaikki neljä asetta | Kohteet piikkien takana | Hyökkäys kesken wall jump -nousun |
+
+### Laajennus: 16 uutta tekniikkaa
+
+Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. Uudet kootaan haaraan `feat/v3-lisaa`.
+
+| Erä | Tekniikat |
+|---|---|
+| A | Crouch jump ja down-grab, mid-air morph, damage boost, gravity jump, double bomb jump, speedball |
+| B | Jatkuva wall jump, jatkuva vino bomb jump, ceiling bomb jump, moonfall, grapple jump, Kraid quick kill |
+| C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
+
+- Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jää pois.
+- Tasoja on viisi, paitsi murder beamissa ja crystal sparkissa kolme ja spike suitissa neljä.
+- **Lista** on jaettu aiheittain neljälle sivulle: JUMPS, BALL, SPEED ja TRICKS. L ja R vaihtavat sivua. X-Ray climbin rivillä lukee, että
+  tasoja on lisää. Kun kohdistin on tasolla 6 tai yli, numerorivi alkaa kuudesta ja muiden rivien tankit ovat piilossa.
+- **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja uudet ovat omassaan ($70:1480). Tilaa on
+  yhteensä 36 tekniikalle.
+- **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
+  yli sadan huoneen omille tiloille.
+- **Vesi:** pelin omaa vettä ei voi piirtää, koska harjoitusten tekstit ovat samalla kerroksella. Vedestä on fysiikka ja sininen sävy.
+- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty.
 
 ### Tekninen toteutus
 

@@ -1,0 +1,55 @@
+"""Training Groundsin karttatyökalu: tasojen järjestys, jatko, viholliset ja vesi. Ei tarvitse peliä."""
+import tempfile
+import unittest
+from pathlib import Path
+
+import tgapu  # noqa: F401  lisää työkalujen polun
+import huoneet
+import tg
+
+
+class Ketjut(unittest.TestCase):
+    def test_vanhojen_tekniikoiden_paikat_eivat_muutu(self):
+        """Paikka on tallennuksessa: julkaistut 12 ensimmäistä ovat pysyvästi näissä."""
+        self.assertEqual(tg.TEKNIIKAT[:12], ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "yksiseina", "vinobomb",
+                                             "springball", "gateglitch", "xrayclimb", "crystalflash", "charge"))
+        self.assertLessEqual(len(tg.TEKNIIKAT), tg.PAIKKOJA)
+        self.assertEqual(len(set(tg.TEKNIIKAT)), len(tg.TEKNIIKAT))
+
+    def test_jatko_tulee_viidennen_tason_peraan(self):
+        nimet = {f"xrayclimb_{k}" for k in range(1, 6)} | {"iceclip_1", "iceclip_2", "spikesuit_1", "spikesuit_2"}
+        ketjut = [k for k in tg.ketjut(nimet) if k]
+        self.assertEqual(ketjut, [[*(f"xrayclimb_{k}" for k in range(1, 6)), "iceclip_1", "iceclip_2"], ["spikesuit_1", "spikesuit_2"]])
+
+    def test_jatkon_tekstit(self):
+        olemassa = [*tg.TEKNIIKAT[:12], "iceclip"]
+        rivit = "\n".join(tg.listan_taulukot(olemassa, {"iceclip_1", "iceclip_2"}))
+        self.assertIn('db "6-7  ",0', rivit)
+        self.assertIn('db "6 7       ",0', rivit)
+
+
+class Huone(unittest.TestCase):
+    def lue(self, *asetukset, nimi="crouchjump_2"):
+        teksti = (tg.KARTAT / "walljump_2.txt").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as kansio:
+            for polku in tg.KARTAT.glob("_*.txt"):
+                (Path(kansio) / polku.name).write_text(polku.read_text(encoding="utf-8"), encoding="utf-8")
+            polku = Path(kansio) / f"{nimi}.txt"
+            polku.write_text(teksti.replace("[kartta]", "\n".join(asetukset) + "\n[kartta]", 1), encoding="utf-8")
+            return tg.Taso(polku)
+
+    def test_vihollisen_paikka_laattoina_ja_pikseleina(self):
+        taso = self.lue("vihollinen Zoomer 4 5", "vihollinen Zoomer 197px 91px 1 A000 0 2 0")
+        luettelo, joukko = taso.viholliskappaleet()
+        self.assertEqual(luettelo[0][1:3], ["    dw EnemyHeaders_Zoomer, 72, 88, $0000, $2000, $0000, $0000, $0000",
+                                            "    dw EnemyHeaders_Zoomer, 197, 91, $0001, $A000, $0000, $0002, $0000"])
+        self.assertEqual((luettelo[1], joukko[0][1], joukko[1]), (35, "    dw EnemyHeaders_Zoomer, 1", 6))
+
+    def test_virheet(self):
+        for asetus in ("vihollinen Zoomer 4", "vihollinen Zoomer 400 5", "vihollinen Zoomer 4 5 G 0 0 0 0", "vesi 999"):
+            with self.subTest(asetus), self.assertRaises(huoneet.Karttavirhe):
+                self.lue(asetus)
+
+
+if __name__ == "__main__":
+    unittest.main()
