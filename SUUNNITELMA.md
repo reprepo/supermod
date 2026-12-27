@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1 ja V2 ovat valmiit. Käyttäjä hyväksyi HARDin (V2) 27.12.2026, ja se julkaistaan versiona 2.0.0
-GitHub Releases -sivulla. Seuraavaksi tehdään V3, Training Grounds.
+Päivitetty 27.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 12 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.0.0 GitHub Releases -sivulla. Seuraavaksi Training Groundsiin tulee 16 uutta tekniikkaa.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -453,7 +453,11 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 - **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
   yli sadan huoneen omille tiloille.
 - **Vesi:** pelin omaa vettä ei voi piirtää, koska harjoitusten tekstit ovat samalla kerroksella. Vedestä on fysiikka ja sininen sävy.
-- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty.
+- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
+  maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
+  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
+- **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
+  sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
 
 ### Tekninen toteutus
 
@@ -498,7 +502,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Vaiheet
 
-Koodi, 60 huonetta ja mallisuoritukset ovat valmiina kaikista vaiheista haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
+Kaikki neljä vaihetta julkaistiin yhdessä versiossa 3.0.0 käyttäjän luvalla 27.12.2026. Vaikeus on yhä arvio, ja sitä säädetään
+palautteen mukaan.
 
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|
