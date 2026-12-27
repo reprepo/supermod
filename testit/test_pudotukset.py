@@ -29,20 +29,20 @@ class TavallinenPeli(unittest.TestCase):
 
 class Ammukset(unittest.TestCase):
     """Ammuttu liekki, itiö tai sylky pudottaa tavaraa taistelun aikana mutta ei enää, kun pomo on kuollut."""
-    AMMUKSET = {PHANTOON: ("PhantoonDestroyableFlames", "Shot_PhantoonDestroyableFlames"),
+    LIEKKI = ("PhantoonDestroyableFlames", "Shot_PhantoonDestroyableFlames")
+    AMMUKSET = {PHANTOON: LIEKKI,
                 SPORE_SPAWN: ("SporeSpawnSpores", "Shot_Spores"),
                 CROCOMIRE: ("CrocomiresProjectile", "Shot_CrocomiresProjectile")}
 
-    def pudonneet(self, peli, numero, kuollut=False, asemaksimi=50):
-        """Mitä lajeja putoaa, kun 80 ammusta hajoaa pelin omalla osumalistalla. Peli palaa lopuksi lähtötilaan."""
+    def pudonneet(self, peli, numero, tilanne={}, asemaksimi=50):
+        """Mitä lajeja putoaa, kun 80 ammusta hajoaa pelin omalla osumalistalla. tilanne = muisti, joka pidetään koko ajan samana.
+        Peli palaa lopuksi lähtötilaan."""
         lahto = peli.tallenna()
-        otsikko, lista = self.AMMUKSET[numero]
+        otsikko, lista = self.AMMUKSET.get(numero, self.LIEKKI)
         for nimi in ("MaxSuperMissiles", "MaxPowerBombs"):
             peli.kirjoita(nimi, asemaksimi)
         for nimi in ("SuperMissiles", "PowerBombs"):
             peli.kirjoita(nimi, min(asemaksimi, 20))
-        if kuollut:
-            peli.kirjoita("Crocomire_deathSequenceIndex" if numero == CROCOMIRE else "Enemy_health", 2 if numero == CROCOMIRE else 0)
         kentat = {"ID": "EnemyProjectile_" + otsikko, "PreInstructions": "RTS_869A44",
                   "InstListPointers": "InstList_EnemyProjectile_" + lista}
         alku, lajit = peli.tallenna(), []
@@ -56,6 +56,8 @@ class Ammukset(unittest.TestCase):
                     peli.kirjoita(ammus(peli, kentta, n), arvo)
             nahdyt = set()
             for _ in range(60):
+                for paikka, arvo in tilanne.items():
+                    peli.kirjoita(paikka, arvo)
                 peli.aja(1)
                 uudet = pudotukset(peli) - nahdyt
                 lajit += [peli.lue(ammus(peli, "Var0", n)) // 2 for n in uudet]
@@ -68,7 +70,22 @@ class Ammukset(unittest.TestCase):
             with self.subTest(pomo=POMOT[numero][0]):
                 peli = pomon_luona(numero)
                 self.assertGreater(len(self.pudonneet(peli, numero)), 5)
-                self.assertEqual(self.pudonneet(peli, numero, kuollut=True), [])
+                kuollut = {"Crocomire_deathSequenceIndex": 2} if numero == CROCOMIRE else {"Enemy_health": 0}
+                self.assertEqual(self.pudonneet(peli, numero, kuollut), [])
+
+    def test_voiton_jalkeen_ei_putoa_mitaan(self):
+        """Voitto on kirjattu: pomon kunnon paikalla voi jo olla jotain muuta kuin nolla."""
+        peli = pomon_luona(PHANTOON)
+        self.assertEqual(self.pudonneet(peli, PHANTOON, {"BR_Pomo": PHANTOON + 1, "Enemy_health": 1000}), [])
+
+    def test_mother_brain_on_kuollut_vasta_kolmannen_vaiheen_lopussa(self):
+        """Pään kunto käy nollassa myös vaiheiden välissä, ja silloin Rinkojen ohjuksia tarvitaan yhä."""
+        peli = pomon_luona(MOTHER_BRAIN)
+        paan_kunto = peli.osoite("Enemy_health") + 0x40
+        for vaihe, kunto, putoaa in ((0, 0, True), (1, 0, True), (2, 0, True), (3, 0, True), (4, 1000, True), (4, 0, False)):
+            with self.subTest(vaihe=vaihe, kunto=kunto):
+                lajit = self.pudonneet(peli, MOTHER_BRAIN, {"MotherBrainBody_form": vaihe, paan_kunto: kunto})
+                self.assertEqual(len(lajit) > 5, putoaa, lajit)
 
     def test_asetta_jota_ei_ole_ei_putoa(self):
         """Superohjukset ja power bombit putoavat vasta, kun ne on saatu."""
