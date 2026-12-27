@@ -118,7 +118,8 @@ class Altaat(unittest.TestCase):
         for pois, hyppy in ((HI_JUMP, HYPPY_ILMAN_HI_JUMPIA), (0, HYPPY)):
             with self.subTest(puuttuu=pois):
                 peli = Peli()
-                voitettu_crocomire(peli, pois)
+                peli.alkuun(crocomire_ilman_hyppykykyja)
+                aseta_kyvyt(peli, POMOT[CROCOMIRE][1] & ~pois, POMOT[CROCOMIRE][2])
                 self.assertNotEqual(self.seinahypylla_luukusta(peli, *hyppy), 0, "kamera oli kesken ruudun")
                 peli.aja(20)
                 self.assertEqual([peli.lue(n) & 0xFF for n in ("BG1XOffset", "BG1YOffset", "BG2XOffset", "BG2YOffset")], [0] * 4)
@@ -128,7 +129,8 @@ class Altaat(unittest.TestCase):
     def test_seinahypyn_jalkeen_ovi_ja_tykki_aukeavat_paikallaan(self):
         """Vinouden takia avoin ovi ja Draygonin rikottu tykki piirtyivät keskelle huonetta ja näyttivät omalla paikallaan ehjiltä."""
         peli = Peli()
-        voitettu_crocomire(peli)
+        peli.alkuun(crocomire_ilman_hyppykykyja)
+        aseta_kyvyt(peli, *POMOT[CROCOMIRE][1:])
         self.seinahypylla_luukusta(peli, *HYPPY)
         valitse(peli, ENERGIA)
         halli = peli.tallenna()
