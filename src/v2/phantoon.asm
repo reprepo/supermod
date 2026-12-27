@@ -738,25 +738,27 @@ V2_PH_Koskeeko:
     BCS .osui
     CLC
     RTS
-+   LDA.B DP_Temp12
++   LDY.W #$0047                        ; lonkerot ulottuvat vartaloa alemmas mutta ovat kapeammat
+    LDA.B DP_Temp12
     JSR V2_PH_Itseisarvo
     SEC
-    SBC.W #$0020
+    SBC.W SamusXRadius
     BMI +
-    CMP.W SamusXRadius
+    CMP.W #$0017
+    BCC +
+    LDY.W #$0038
+    CMP.W #$0020
     BCS .ei
 +   LDA.B DP_Temp14
-    BMI .ylla
-    SEC
-    SBC.W #$0038
-    BRA +
-  .ylla:
+    BPL +
     EOR.W #$FFFF
     INC
-    SEC
-    SBC.W #$0028
-+   BMI .osuma
-    CMP.W SamusYRadius
+    LDY.W #$0028
++   SEC
+    SBC.W SamusYRadius
+    BMI .osuma
+    STY.B DP_Temp16
+    CMP.B DP_Temp16
     BCC .osuma
   .ei:
     CLC
