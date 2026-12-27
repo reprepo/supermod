@@ -182,28 +182,62 @@ BR_KirjoitaViesti:
     INY
     INY
     PHY
-    TAY
-    LDA.W #$0000            ; sarake kertaa kaksi
-  .laatta:
-    PHA
-    CMP.W #$000C            ; pelin suuret viestit ovat leveämpiä: niistä otetaan vain pienen ruudun sarakkeet 6-24
-    BCC .tyhja
-    CMP.W #$0032
-    BCS .tyhja
-    LDA.W $0000,Y
-    BRA +
-  .tyhja:
+    STA.B DP_Temp12         ; nimen rivi pelin omassa viestissä
+    STX.B DP_Temp14
+    LDY.W #$0000
+  .tyhjaa:                  ; ensin tyhjä rivi: ruudun sarakkeet 6-24 ja sen reunat
     LDA.W #$000E
+    CPY.W #$000C
+    BCC +
+    CPY.W #$0032
+    BCS +
+    LDA.W #$284E
 +   STA.L MessageBoxTilemap,X
     INX
     INX
     INY
     INY
-    PLA
-    INC
-    INC
-    CMP.W #$0040
-    BNE .laatta
+    CPY.W #$0040
+    BNE .tyhjaa
+    PHX
+    LDY.W #$000A            ; pelin suuret viestit ovat leveämpiä: niistä otetaan vain pienen ruudun sarakkeet 6-24
+  .alku:                    ; nimet ovat pelissä eri kohdissa, joten ne keskitetään ensimmäisen ja viimeisen kirjaimen mukaan
+    INY
+    INY
+    JSR.W .onkoTyhja
+    BEQ .alku
+    STY.B DP_Temp16
+    LDY.W #$0032
+  .viimeinen:
+    DEY
+    DEY
+    JSR.W .onkoTyhja
+    BEQ .viimeinen
+    STY.B DP_Temp18
+    TYA                     ; sarake 6 + (18 - viimeisen etäisyys ensimmäisestä) / 2, kaikki kertaa kaksi
+    SEC
+    SBC.B DP_Temp16
+    LSR
+    EOR.W #$FFFF
+    SEC
+    ADC.W #$0012
+    AND.W #$FFFE
+    CLC
+    ADC.W #$000C
+    ADC.B DP_Temp14
+    TAX
+    LDY.B DP_Temp16
+  .kirjain:
+    LDA.B (DP_Temp12),Y
+    STA.L MessageBoxTilemap,X
+    INX
+    INX
+    INY
+    INY
+    CPY.B DP_Temp18
+    BCC .kirjain
+    BEQ .kirjain
+    PLX
     PLY
     BRA .nimet
   .loppu:
@@ -222,6 +256,12 @@ BR_KirjoitaViesti:
     BCC +
     LDA.W #$01A0            ; 3-4 nimeä: riviltä 13
 +   STA.B DP_Temp34
+    RTS
+
+  .onkoTyhja:               ; Y = sarake kertaa kaksi, Z = 1, jos siinä ei ole kirjainta
+    LDA.B (DP_Temp12),Y
+    AND.W #$03BF            ; tyhjiä laattoja on kaksi, $0E ja $4E
+    CMP.W #$000E
     RTS
 
   .reuna:
