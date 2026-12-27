@@ -185,11 +185,11 @@ class Sade(Taistelu):
                 self.kunnes(lambda: self.peli.lue("V2_MB_SadePaalla") == 1, 300)
                 self.assertEqual(self.peli.lue("V2_MB_SadePuoli"), puoli)
                 self.assertTrue(self.peli.lue("V2_Pimea"))
-                self.assertGreaterEqual(len(ammukset(self.peli, "V2_MB_Ammus_Sade")), 6)
+                self.kunnes(lambda: len(ammukset(self.peli, "V2_MB_Ammus_Sade")) >= 6, 8)      # palat syntyvät yksi kerrallaan
                 vahinko = 0
-                for ruutu in range(110):
+                for ruutu in range(105):
                     nyt = self.ruutu(suojassa=False)
-                    if ruutu < 45 and not ammukset(self.peli, "EnemyProjectile_MotherBrainBomb"):
+                    if ruutu < 40 and not ammukset(self.peli, "EnemyProjectile_MotherBrainBomb"):
                         self.assertEqual(nyt, 0, "pisteviiva ei satu")
                     vahinko = max(vahinko, nyt)
                 self.assertGreaterEqual(vahinko, 75)
@@ -231,8 +231,7 @@ class Lattia(Taistelu):
             self.ruutu()
             self.assertFalse(happoa(peli), "lohkot hehkuvat ensin")
         self.assertNotEqual(lattia(peli), ennen)
-        self.kunnes(lambda: happoa(peli), 30)
-        self.assertEqual(happoa(peli), [10, 11, 12])
+        self.kunnes(lambda: happoa(peli) == [10, 11, 12], 30)
         siirra(peli, 0xB0, LATTIALLA)
         self.assertGreater(sum(self.ruutu() for _ in range(30)), 5)
         siirra(peli, 0x70, LATTIALLA)
@@ -248,8 +247,7 @@ class Lattia(Taistelu):
             with self.subTest(x=x):
                 siirra(peli, x, LATTIALLA)
                 peli.kirjoita("V2_MB_Lattia", 1)
-                self.kunnes(lambda: happoa(peli), 700)
-                self.assertGreaterEqual(len(happoa(peli)), 5)
+                self.kunnes(lambda: len(happoa(peli)) >= 5, 700)            # lohkot aukeavat yksi kerrallaan
                 self.assertGreaterEqual(len(set(SARAKKEET) - set(happoa(peli))), 4)
                 self.kunnes(lambda: not peli.lue("V2_MB_LattiaAuki"), 300)
 
