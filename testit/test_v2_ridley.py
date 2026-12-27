@@ -148,6 +148,45 @@ class Taistelu(Alku):
         self.kunnes(lambda: not liekit(peli, "V2_RI_LiekkiPutoaa"), 100)
         self.assertFalse(liekit(peli, "V2_RI_LiekkiPalaa"), "liekit jäävät palamaan vasta raivossa")
 
+    def test_liekki_vie_energiaa_ja_aukossa_on_turvassa(self):
+        """Gravity Suit on päällä. Ridley on sateen ajan poissa kuvasta, joten vain liekit voivat osua."""
+        peli = self.peli
+        self.hyokkaykseen(0)
+        self.kunnes(lambda: len(liekit(peli, "V2_RI_LiekkiRoikkuu")) == 6, 250)
+        alku = peli.tallenna()
+        for turvassa in (False, True):
+            with self.subTest(turvassa=turvassa):
+                peli.lataa(alku)
+                paikat = {ammus(peli, n, "XPositions") for n in liekit(peli, "V2_RI_LiekkiRoikkuu")}
+                aukko = [x for x in SARAKKEET if x not in paikat]
+                siirra(peli, aukko[1] if turvassa else sorted(paikat)[0], TASANNE, askel=0x100)
+                peli.kirjoita("SamusInvincibilityTimer", 0)
+                peli.kirjoita("Energy", 1000)
+                self.kunnes_ilman_apua(lambda: not liekit(peli, "V2_RI_LiekkiPutoaa") and not liekit(peli, "V2_RI_LiekkiRoikkuu"))
+                self.assertEqual(1000 - peli.lue("Energy"), 0 if turvassa else 22)
+
+    def kunnes_ilman_apua(self, ehto, enintaan=150):
+        """Kuin kunnes(), mutta Samukseen voi osua."""
+        for _ in range(enintaan):
+            self.peli.aja(1)
+            if ehto():
+                return
+        self.fail("ei toteutunut: " + self.peli.tilanne())
+
+    def test_lattialla_palavan_liekin_voi_ampua(self):
+        peli = self.peli
+        self.raivoon()
+        self.kunnes(lambda: liekit(peli, "V2_RI_LiekkiPalaa"), 400)
+        palo = liekit(peli, "V2_RI_LiekkiPalaa")[0]
+        x = ammus(peli, palo, "XPositions")
+        suunta, paikka = ("vasen", x + 0x28) if x > 0x80 else ("oikea", x - 0x28)
+        for ruutu in range(60):                                 # itsestään palo sammuu 200 ruudussa
+            siirra(peli, paikka, TASANNE, askel=0x100)
+            self.ruutu(suunta, "l", *(("x",) if ruutu % 8 < 4 else ()))
+            if palo not in liekit(peli, "V2_RI_LiekkiPalaa"):
+                return
+        self.fail("palo ei sammunut")
+
     def ridley_piiloon(self):
         """Sade on käynnissä, ja Ridley on ylhäällä poissa kuvasta."""
         self.hyokkaykseen(0)

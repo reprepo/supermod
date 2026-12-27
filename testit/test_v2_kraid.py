@@ -278,6 +278,62 @@ class Taistelu(unittest.TestCase):
         self.assertGreaterEqual(putosi, 4)
         self.assertGreaterEqual(eniten, 3)
 
+    def raivon_valoon(self):
+        self.raivoon()
+        self.kunnes(lambda: not self.peli.lue("V2_Pimea"), 300)
+
+    def osuman_vahinko(self, n):
+        """Montako energiaa ammus n vie Samukselta. Kynnet pidetään poissa tieltä."""
+        peli = self.peli
+        for _ in range(20):
+            for kynsi in (6, 7):
+                peli.kirjoita(peli.osoite("Enemy_XPosition") + 0x40 * kynsi, 0x1F0)
+            siirra(peli, ammus(peli, n, "XPositions"), ammus(peli, n, "YPositions"), askel=0x400)
+            peli.kirjoita("SamusInvincibilityTimer", 0)
+            peli.kirjoita("Energy", 1000)
+            peli.aja(1)
+            if peli.lue("Energy") != 1000:
+                break
+        return 1000 - peli.lue("Energy")
+
+    def test_putoava_kivi_ja_sylki_vievat_energiaa(self):
+        """Varia Suitia ei vielä ole: kivi vie 50 ja sylki 30."""
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x60, 0x18B)
+        for nimi, vahinko in ((KIVI, 50), ("EnemyProjectile_KraidRockSpit", 30)):
+            with self.subTest(nimi):
+                osuvat = lambda: [n for n in ammukset(peli, nimi)
+                                  if ammus(peli, n, "Properties") & 0x8000 and ammus(peli, n, "XPositions") < 0xC0]
+                self.kunnes(osuvat, 900)
+                self.assertEqual(self.osuman_vahinko(osuvat()[0]), vahinko)
+
+    def test_kiven_voi_ampua(self):
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x60, 0x18B)
+        self.kunnes(lambda: ammukset(peli, KIVI), 900)
+        kivi = ammukset(peli, KIVI)[0]
+        siirra(peli, ammus(peli, kivi, "XPositions"), 0x18B)
+        for ruutu in range(100):
+            if not ammukset(peli, KIVI).count(kivi):
+                break
+            korkeus = ammus(peli, kivi, "YPositions")
+            self.ruutu("ylos", *(("x",) if ruutu % 8 < 4 else ()))
+        self.assertLess(korkeus, 0x160, "hajoaa ilmassa eikä lattiassa")
+
+    def test_kivet_eivat_putoa_seinan_sisaan(self):
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x28, 0x18B)
+        paikat = set()
+        for _ in range(700):
+            peli.kirjoita("SamusXPosition", 0x28)
+            self.ruutu()
+            paikat |= {ammus(peli, n, "XPositions") for n in ammukset(peli, KIVI)}
+        self.assertGreaterEqual(len(paikat), 4)
+        self.assertGreaterEqual(min(paikat), 0x38)
+
     def test_ilman_hi_jumpia_paasee_tasanteelle_ja_osuu_suuhun(self):
         peli = self.peli
         aseta_kyvyt(peli, 0x1004, 0x1000)
