@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1 (1.0) on julkaistu GitHub Releases -sivulla. V2:n vaikeutetut versiot tehdään kaikista kymmenestä
-pomosta omassa haarassaan.
+Päivitetty 27.12.2026. Tila: V1 on julkaistu GitHub Releases -sivulla. Uusin versio on 1.0.1, joka korjaa hallin jalustojen
+nimet. V2:n vaikeutetut versiot tehdään kaikista kymmenestä pomosta omassa haarassaan.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
