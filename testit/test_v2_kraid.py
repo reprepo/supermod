@@ -3,11 +3,12 @@ import unittest
 
 from ajuri import rakenna, symbolit
 from kierros import KRAID, ammu_kunnes, aseta_funktio, aseta_kyvyt, odota_funktiota, poistu, siirra
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
 
 KIVI = "V2_Ammus_KraidinKivi"
 VASEN, OIKEA = 7, 14                                             # tasanteiden vasemmat sarakkeet rivillä 18
 SEINAHYPPY = [(("vasen",), 2), (("a", "vasen"), 14), (("vasen",), 3), (("oikea",), 3), (("a", "oikea"), 31), (("oikea",), 25)]
+KIVEN_AANI = 0x1E                                                # ääniefektien kirjasto 3
 EHJA, POISSA = [0x8109] * 3, [0x130, 0x131]
 TARINA = 0x146                                                   # tärisevän tasanteen lohko
 
@@ -294,6 +295,30 @@ class Taistelu(unittest.TestCase):
                     putosi += 1
         self.assertGreaterEqual(putosi, 4)
         self.assertGreaterEqual(eniten, 3)
+
+    def polya(self, x, y):
+        return any(abs(a - x) < 10 and abs(b - y) < 24 for a, b in spriteoliot(self.peli))
+
+    def test_kivesta_kuuluu_aani_ja_se_polyaa_ennen_putoamista_ja_lattialla(self):
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x38, 0x18B)
+        for _ in range(900):
+            kuultu = kuuntele(peli, 3, 1, self.ruutu)
+            if ammukset(peli, KIVI):
+                break
+        self.assertIn(KIVEN_AANI, kuultu)
+        kivi = ammukset(peli, KIVI)[0]
+        x, y = ammus(peli, kivi, "XPositions"), ammus(peli, kivi, "YPositions")
+        for _ in range(6):
+            self.ruutu()
+        self.assertTrue(self.polya(x, y), "pöly varoittaa katossa")
+        viimeksi = y
+        while kivi in ammukset(peli, KIVI) and ammus(peli, kivi, "XPositions") == x:
+            viimeksi = ammus(peli, kivi, "YPositions")
+            self.ruutu()
+        self.assertGreater(viimeksi, y + 40)
+        self.assertTrue(self.polya(x, viimeksi), "pöly näkyy, kun kivi osuu maahan")
 
     def raivon_valoon(self):
         self.raivoon()

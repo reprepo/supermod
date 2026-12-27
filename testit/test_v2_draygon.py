@@ -1,4 +1,5 @@
 """Vaikeutettu Draygon: sähköjohto, pimeä alkutanssi ja raivon neljä pientä Draygonia."""
+import math
 import random
 import unittest
 
@@ -12,6 +13,7 @@ LATTIA = 0x1D0
 PALOJA = 36
 GRAPPLE = 4
 SAMUKSEN_PALETTI = 4
+PIENEN_SYOKSY, PIENEN_LAUKAUS = 0x66, 0x5E          # ääniefektien kirjasto 2
 KARJUNTA = 0x73                         # ääniefektien kirjasto 2
 TUMMA = 501                               # johdon tummien värien summa
 
@@ -921,6 +923,34 @@ class Karjunta(RaivonApu):
         self.kunnes(lambda: peli.lue("V2_Vaihe") == 3, 5)
         for x, y in paikat:
             self.assertTrue([a for a, b in spriteoliot(peli) if abs(etumerkilla(a) - etumerkilla(x)) < 12 and abs(b - y) < 12])
+
+
+class PienenHyokkays(RaivonApu):
+    def test_syoksy_on_nopea_loppuu_ja_aanet_kertovat_hyokkayksesta(self):
+        peli = self.peli
+        self.raivoon()
+        kesto, kestot, nopeudet, syoksyssa, laukauksessa = {}, [], set(), [], []
+        for _ in range(900):
+            ennen = {n: pienen(peli, n, "var0") for n in pienet(peli)}
+            ammuksia = len(ammukset(peli, "V2_DR_PienenAmmus"))
+            kuultu = self.aanet(2, 1)
+            if len(ammukset(peli, "V2_DR_PienenAmmus")) > ammuksia:
+                laukauksessa.append(PIENEN_LAUKAUS in kuultu)
+            for n in ennen:
+                tila = pienen(peli, n, "var0")
+                if tila == 4 and ennen[n] == 2:
+                    kesto[n] = 0
+                    syoksyssa.append(PIENEN_SYOKSY in kuultu)
+                    nopeudet.add(round(math.hypot(*(etumerkilla(pienen(peli, n, v)) for v in ("var2", "var3"))) / 256, 1))
+                if tila == 4:
+                    kesto[n] += 1
+                elif ennen[n] == 4:
+                    kestot.append(kesto.pop(n))
+        self.assertGreaterEqual(len(syoksyssa), 2)
+        self.assertTrue(all(syoksyssa) and all(laukauksessa) and laukauksessa, (syoksyssa, laukauksessa))
+        self.assertTrue(all(3.3 <= v <= 3.7 for v in nopeudet), nopeudet)
+        self.assertGreaterEqual(len(kestot), 2)
+        self.assertLessEqual(max(kestot), 60, "syöksy loppuu")
 
 
 if __name__ == "__main__":
