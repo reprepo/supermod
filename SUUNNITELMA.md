@@ -283,8 +283,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 1, 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
   Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Bomb Torizon jälkeen
   ammusvalinta antaa 100 ohjusta kuten Spore Spawnin jälkeen, koska superohjuksia ei vielä ole. Jos mikään kyky ei puutu, tarjolla
-  on yksi pomon 8 kyvyistä etuajassa. Bomb Torizon jälkeen näin on aina. Jos Samuksella on jo nekin, jalustoja on vain kaksi:
-  energia ja ammukset. Ridleyn jälkeen valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja pimenevänä.
+  on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Bomb Torizon
+  jälkeen näin on aina, koska mitään ei vielä puutu. Ridleyn jälkeen valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja
+  pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
   alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
   kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva

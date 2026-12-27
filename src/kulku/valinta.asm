@@ -158,6 +158,8 @@ BR_TarjoaKyky:
     JSL GenerateRandomNumber    ; puuttuva arvottiin samalla ruudulla: tarjous ei saa riippua siitä
     LDA.W #$0001
     STA.L BR_Valinta
+    CMP.L BR_Pomo
+    BEQ .paluu                  ; Bomb Torizon jälkeen mitään ei vielä puutu, eikä kykyä anneta etuajassa
     LDA.W #!Kykyja
   .puuttuvat:
     PHA

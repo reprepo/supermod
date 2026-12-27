@@ -14,16 +14,15 @@ BR_KykyViesti:
     LDA.W GameState
     CMP.W #$0008            ; pelirutiini pyörii myös tauon häivytyksissä, ja viesti pysäyttäisi pelin pimeään kuvaan
     BEQ +
-  .eiViestia:
     RTL
 +   LDA.L BR_ViestiKyky
     BNE .valittu
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
-    BCS .eiViestia
+    BCS .paluu
     INC
     CMP.L BR_ViestiNahty
-    BEQ .eiViestia
+    BEQ .paluu
     LDY.W #!Viesti_KammioX
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
@@ -54,13 +53,7 @@ BR_KykyViesti:
     PHA
     CMP.W #!Kykyja+1
     BCS .kerrotaan          ; aseet eivät koskaan puutu
-    CMP.W #!Kyky_Spazer
-    BNE +
-    LDA.W CollectedBeams
-    BIT.W #!Plasma
-    BNE .ohi                ; Plasma otettiin jalustalta jo ennen Spazeria
-    LDA.B $01,S
-+   JSR BR_OnkoPuuttuva
+    JSR BR_OnkoPuuttuva
     BCS .ohi
     LDA.B $01,S
     JSR BR_OnkoValittu      ; saatiin jo etuajassa
