@@ -340,11 +340,12 @@ class Kierros(unittest.TestCase):
 
     def test_rinkat_pudottavat_ohjuksia_vain_kun_ne_ovat_vahissa(self):
         """Mother Brainin lasi vaatii ohjuksia, joten kierros jäisi muuten jumiin."""
-        for ohjuksia in (0, 50):
+        for ohjuksia, boss_rush in ((0, 1), (50, 1), (0, 0)):    # tavallisessa pelissä ne eivät pudota mitään
             peli = aloita_kierros(MOTHER_BRAIN)
             peli.kirjoita("Missiles", ohjuksia)
             kulje(peli, "oikea")
             siirra(peli, 0x300, 0x8B)
+            peli.kirjoita("BR_Tila", boss_rush)
             peli.aja(60)
             rinka = next(i for i in range(32) if peli.lue(peli.osoite("Enemy_ID") + 0x40 * i) == huone(peli, "EnemyHeaders_Rinka"))
             pudotus = huone(peli, "EnemyProjectile_EnemyDeathPickup")
@@ -353,7 +354,7 @@ class Kierros(unittest.TestCase):
                 return any(peli.lue(peli.osoite("EnemyProjectile_ID") + i) == pudotus
                            and peli.lue(peli.osoite("EnemyProjectile_Var0") + i) == 8 for i in range(0, 36, 2))
 
-            if ohjuksia:
+            if ohjuksia or not boss_rush:
                 with self.assertRaises(AssertionError):
                     ammu_kunnes(peli, pudonnut, rinka, ohjuksilla=False, enintaan=1500)
             else:
@@ -383,8 +384,10 @@ class Kierros(unittest.TestCase):
         self.assertEqual(peli.sram(), sram, "kierros ei saa koskea tallennuksiin")
         self.assertEqual((peli.lue("SelectedHUDItem"), peli.lue("AutoCancelHUDItemIndex")), (0, 0))
         self.assertEqual(hudin_aseet(peli), {"SuperMissiles": False, "PowerBombs": False})
+        self.assertEqual(peli.lue("BR_ViestiNahty"), 0, "alkuviesti näytetään uudestaan")
         odota_ohjaus(peli)
         self.assertEqual(valittavat(peli), [1, 0])
+        self.assertEqual((peli.lue("BR_KelloKay"), kokonaisaika(peli)), (0, 0), "kello lähtee vasta ovesta")
 
 
 class TavallinenPeli(unittest.TestCase):
