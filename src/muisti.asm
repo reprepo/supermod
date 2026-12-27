@@ -9,7 +9,7 @@
 !BR_RAM_Koko = $0500
 
 ; Yhteiset: osien välinen rajapinta. Kaikki 16-bittisiä.
-BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush. Kirjoittaa valikko, lukevat kaikki.
+BR_Tila      = $7FFB00  ; 0 = tavallinen peli, 1 = boss rush, 2 = Training Groundsin huone. Kirjoittaa valikko, lukevat kaikki.
 BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
 BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
@@ -88,7 +88,7 @@ V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene e
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
 
 ; Training Grounds (tg.asm). Tämä lohko nollautuu käynnistyksessä: $7FFBC0-FBDF
-TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin myös 1
+TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin 2
 TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmoden
 TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-11, sen jälkeen kytkimet
 TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4

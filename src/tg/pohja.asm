@@ -107,8 +107,9 @@ TG_AloitaListalta:
     STA.L TG_Kohde
     TXA
     STA.L TG_Malli
-    LDA.W #$0001
+    LDA.W #$0002
     STA.L BR_Tila
+    DEC
     STA.L TG_Tila
     STA.L Dev_Pelattu
     LDA.W #$0000
@@ -317,6 +318,7 @@ TG_Ruutu:
     JML TG_Lataa
 
   .pelataan:
+    JSL TG_Energia
     LDA.L TG_MalliPyynto
     BEQ +
     LDA.W GameState                             ; tauolta tultaessa kuva kirkastuu ensin
@@ -432,7 +434,7 @@ TG_Maali:
   .paluu:
     RTS
 
-; Ennen kuin peli katsoo, loppuiko energia. Kutsu: Dev_Energia, vain kun TG_Tila = 1.
+; Kaikki ruudun vahingot on jo otettu, mutta peli ei ole vielä katsonut, loppuiko energia.
 TG_Energia:
     LDA.W Energy
     BEQ .loppui

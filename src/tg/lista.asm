@@ -394,8 +394,14 @@ TG_ValikkoLuku:
     STA.L !TG_Kartta,X
 +   PLA
     PHX
+    PHY
     JSR BR_PienetNumerot
     PLX
+    BNE +
+    CMP.W #$0060                                ; ei etunollaa
+    BNE +
+    LDA.W #!TG_VTyhja
++   PLX
     STA.L !TG_Kartta+2,X
     TYA
     STA.L !TG_Kartta+4,X

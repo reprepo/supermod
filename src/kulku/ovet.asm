@@ -318,12 +318,9 @@ BR_AsetaAsento:
 ; Joka ruudulla pelin aikana: huomaa voiton pomon voittolipusta.
 BR_Ruutu:
     LDA.L BR_Tila
-    BEQ .paluu
-    LDA.L TG_Tila
-    BEQ +
-    JSL TG_Ruutu
-    BRA .paluu
-+   JSL BR_TeeValinta
+    DEC
+    BNE .muu
+    JSL BR_TeeValinta
     JSL BR_KykyViesti
     JSL BR_OnkoPomoKesken
     BCC .paluu
@@ -345,6 +342,10 @@ BR_Ruutu:
     STA.L BR_Valmis
   .paluu:
     JML Execute_Room_Main_ASM
+  .muu:                                         ; 0 = tavallinen peli, 2 = harjoitushuone
+    BMI .paluu
+    JSL TG_Ruutu
+    BRA .paluu
 
 BR_OvetLoppu:
 

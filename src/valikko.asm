@@ -250,9 +250,8 @@ BR_NollaaKello:
 
 BR_PeliRuutu:
     LDA.L BR_Tila
-    BEQ .valmis
-    LDA.L TG_Tila
-    BNE .harjoitus
+    DEC
+    BNE .muu
     PHB
     PHK
     PLB
@@ -267,7 +266,8 @@ BR_PeliRuutu:
     PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
-  .harjoitus:
+  .muu:                                         ; 0 = tavallinen peli, 2 = harjoitushuone
+    BMI .valmis
     JSL TG_HUD
     BRA .valmis
 
@@ -359,11 +359,11 @@ BR_PiirraKello:
     STA.L HUDTilemap_Row1Minimap,X
     LDA.W BR_HUD_Numero,X
     STA.L HUDTilemap_Row2Minimap,X
-    LDA.W #!Laatta_Tyhja
-    STA.L HUDTilemap_Row3Minimap,X
     DEX
     DEX
     BPL .tyhjenna
+    LDA.W #!Laatta_Tyhja                        ; kello peittää muut viisi
+    STA.L HUDTilemap_Row3Minimap+10
     LDA.W #BR_HUD_Ylarivi>>16                   ; kartan yläreunan pisteviiva on kerroksen ylimmällä rivillä
     STA.B DP_Temp14
     LDX.W #BR_HUD_Ylarivi
