@@ -173,6 +173,7 @@ BR_LataaTauko:
     DEX
     DEX
     BPL -
+    JSL TG_TaukoPainikkeet
     JSR Update_PauseMenu_L_R_Start_VRAMTilemap
   .valmis:
     RTS
