@@ -1,0 +1,57 @@
+# Murder beam, normaali: kohteet ovat niin kaukana toisistaan, että säde osuu molempiin vain niiden puolivälistä.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 8 0
+alku 2 12
+lahto 4
+maali 29 8 30 11
+plm TG_PLM_Este 27 8 0
+plm TG_PLM_Taulu 7 5 1
+plm TG_PLM_Taulu 22 5 2
+plm TG_PLM_Taulu 2 4 4
+plm TG_PLM_Taulu 18 7 8
+plm TG_PLM_Taulu 8 8 16
+plm TG_PLM_Taulu 25 4 32
+ovi vasen 8 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..........................VBBBB
+B..........................VBBBB
+B..........................VBBBB
+B..........................VBBBB
+B..........................VCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFLFFFFFFFFFF==FFFFFFFFFFFFLlB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 29 8 viiva
+0 3 taso3

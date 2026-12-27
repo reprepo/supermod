@@ -3,7 +3,8 @@
 ; Jokainen huone, myös kuoleman jälkeen, ladataan samalla tavalla kuin pelin alku (GameState 6). Siksi alkutila on aina
 ; täsmälleen sama, ja mallisuoritus toistuu samanlaisena.
 
-!TG_Huoneita   = 60
+!TG_Tekniikoita = 36            ; paikkoja listassa ja tallennuksessa: kolme sivua
+!TG_Huoneita   = !TG_Tekniikoita*5
 !TG_Tasoja     = 5
 !TG_Listaan    = $FFFF          ; TG_Kohde
 !TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
@@ -26,6 +27,13 @@
 !TGT_Nauha   = 24
 !TGT_OviX    = 27             ; paikka maaliovella: samat neljä tietoa samassa järjestyksessä kuin alusta !TGT_AlkuX
 !TGT_OviAsento = 35           ; 1 = katsoo oikealle, 2 = vasemmalle
+!TGT_Kentta  = 37             ; 3 tavua ja laatasto
+!TGT_Viholliset = 41          ; pankissa $A1
+!TGT_Joukko  = 43             ; pankissa $B4
+!TGT_Plmt    = 45             ; pankissa $8F
+!TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
+!TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
+!TGT_Edellinen = 51           ; ja toisesta ovesta
 
 ; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
 !TGK_Esineet  = 0
@@ -41,16 +49,17 @@ macro TG_Tekniikka(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys)
     dw <esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>
 endmacro
 
-macro TG_HuoneenOtsikko(nimi, leveys, korkeus, laatasto)
+; Huoneen otsikko on yhteinen kaikille samankokoisille huoneille. Tila on RAMissa (TG_TeeTila), koska pankissa $8F ei ole tilaa
+; 180 huoneen tiloille. Peli lukee otsikot pankin $8F kautta, ja siellä osoitteet $0000-$1FFF ovat työmuistia.
+macro TG_HuoneenOtsikko(leveys, korkeus)
     db $F8, $00, $02, $1D, <leveys>, <korkeus>, $70, $A0, $00
     dw TG_Ovet
-    dw Use_StatePointer_inX
-    dl Kentta_<nimi>
-    db <laatasto>, $00, 3               ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
-    dw FX_EiMitaan, !EiVihollisia, !EiVihollisjoukkoa
-    db $00, $00
-    dw $0001, $0000, $0000, TG_PLM_<nimi>, $0000, TG_SetupASM
+    dw TG_TilaRAMista
 endmacro
+
+; 26 tavua, voimassa vain latauksen ajan: pelin aikana samassa kohdassa ovat vihollisten ammusten pystynopeudet
+; (EnemyProjectile_YVelocity). Siksi TG_AlustaHuone vaihtaa tilan ROMissa olevaan.
+TG_HuoneenTila = $7E1ADD
 
 org !ROM_TG_83_Alku
 TG_Ovi:                                 ; ei vie mihinkään: BR_OviKohde vaihtaa huoneen itse
@@ -63,6 +72,10 @@ TG_Ovet:
 TG_SetupASM:
     JSL TG_KoulunTyyli
     RTS
+TG_TilaRAMista:
+    JSL TG_TeeTila
+    LDX.W #TG_HuoneenTila
+    JMP.W Use_StatePointer_inX
 warnpc !ROM_Kulku_8F_Loppu+1
 
 org Load_Door_Header_positive-$4B                ; $82DE17: LDX.W DoorPointer : LDA.W $0000,X
@@ -86,12 +99,90 @@ TG_OvenHuone:
     PLX
     RTL
 
+; Huoneen tila pelin muodossa. Kutsu: huoneen otsikko latauksessa, DB = $8F.
+TG_TeeTila:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Kentta,X
+    STA.W TG_HuoneenTila
+    LDA.L $B80000+!TGT_Kentta+2,X               ; pankki ja laatasto
+    STA.W TG_HuoneenTila+$02
+    LDA.W #$0300                                ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
+    STA.W TG_HuoneenTila+$04
+    LDA.W #FX_EiMitaan
+    STA.W TG_HuoneenTila+$06
+    LDA.L $B80000+!TGT_Viholliset,X
+    STA.W TG_HuoneenTila+$08
+    LDA.L $B80000+!TGT_Joukko,X
+    STA.W TG_HuoneenTila+$0A
+    STZ.W TG_HuoneenTila+$0C                    ; tausta kulkee kentän tahdissa
+    LDA.W #$0001                                ; koko huone näkyy
+    STA.W TG_HuoneenTila+$0E
+    STZ.W TG_HuoneenTila+$10
+    STZ.W TG_HuoneenTila+$12
+    LDA.L $B80000+!TGT_Plmt,X
+    STA.W TG_HuoneenTila+$14
+    STZ.W TG_HuoneenTila+$16
+    LDA.W #TG_SetupASM
+    STA.W TG_HuoneenTila+$18
+    JSR TG_OnkoPomo
+    BNE +
+    LDA.W #$0101                                ; Kraid on kerroksessa 2: se ei seuraa kenttää
+    STA.W TG_HuoneenTila+$0C
+    LDA.W #RoomScrolls_Kraid
+    STA.W TG_HuoneenTila+$0E
+    JSR TG_PomonTila
+    TAX
+    LDA.L $8F0016,X                             ; taustan lataus siirtää myös HUDin merkit pois Kraidin kuvan alta
+    STA.W TG_HuoneenTila+$16
+    LDA.W #RTS_8F91D6                           ; koulun värejä ja laattoja ei ole tässä laatastossa
+    STA.W TG_HuoneenTila+$18
++   RTL
+
+; Pomohuone (asetus pomo). Palauttaa Z = 1, jos huoneessa on Kraid. A ja X muuttuvat.
+TG_OnkoPomo:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Viholliset,X
+    CMP.W #EnemyPopulations_Kraid
+    RTS
+
+; A = pelin oma tila pankissa $8F: Kraid elossa tai kuollut.
+TG_PomonTila:
+    LDA.L TG_Paluulla
+    BNE +
+    LDA.W #RoomState_Kraid_0
+    RTS
++   LDA.W #RoomState_Kraid_1
+    RTS
+
+; Kraidin kuolinbitti: tyhjä huone, kun Samus tulee maaliovesta, muuten Kraid on elossa.
+; Alueen 0 bittiä 0 ei käytä mikään muu, ja BR_Tila 2 ei tallennu.
+TG_AsetaPomo:
+    JSR TG_OnkoPomo
+    BNE .paluu
+    LDA.L SRAMMirror_Boss
+    AND.W #$FFFE
+    ORA.L TG_Paluulla
+    STA.L SRAMMirror_Boss
+  .paluu:
+    RTS
+
+; Listaan palattaessa, myös tauolta (Dev_SiivoaPeli): muuten Kraid olisi kuollut tavallisessa pelissä.
+TG_PoistaPomo:
+    LDA.L TG_Tila
+    BEQ +
+    LDA.L SRAMMirror_Boss
+    AND.W #$FFFE
+    STA.L SRAMMirror_Boss
++   RTL
+
 ; === Huoneeseen =============================================================
 
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
-; A = huone 0-59, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
+; A = huone 0-179, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
 TG_Siirry:
     PHA
     LDA.L TG_Siirto
@@ -140,6 +231,8 @@ TG_Lataa:
     JSR TG_HaeTiedot
     JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
     STA.L TG_Taso
+    TXA
+    STA.L TG_Kohta
     JSR TG_AnnaVarusteet
     LDA.W #$0000
     STA.L TG_Siirto
@@ -182,6 +275,14 @@ TG_TasonNumero:
     INX
     BRA -
 +   RTS
+
+; Palauttaa Z = 1 vapaalla tasolla: siellä ei ole maalia, ja ennätys on putki eikä aika. A ja X muuttuvat.
+TG_OnkoVapaa:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_MaaliX0,X
+    CMP.W #$FFFF
+    RTS
 
 ; Tekniikoille: X = tason numero kertaa kaksi, 0-8. A muuttuu.
 TG_TasoX:
@@ -288,6 +389,7 @@ TG_LataaAloituspaikka:
     STA.W SamusYPosition
     STA.W SamusPreviousYPosition
     STZ.W AreaIndex
+    JSR TG_AsetaPomo
     STZ.W LoadStationIndex
     STZ.W DisableMinimap
     JSL LoadMirrorOfCurrentAreasMapExplored
@@ -306,6 +408,12 @@ TG_AlustaHuone:
     STA.L TG_EiEnnatysta
     STA.L TG_MalliPyynto
     STA.L TG_OhjeNakyy
+    JSR TG_OnkoPomo                             ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
+    BEQ +                                       ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten muistakin kuin pomohuoneista
+    LDA.W #Tila_Aloitus
+    BRA ++
++   JSR TG_PomonTila
+++  STA.W RoomStatePointer
     LDA.W #$0001                                ; aloituksen fanfaari lukitsisi Samuksen
     JSL Run_Samus_Command
     JSL Clear_PaletteFXObjects                  ; ja latauksen sininen hehku jatkuisi 2 sekuntia
@@ -325,6 +433,7 @@ TG_AlustaHuone:
     JSR BR_AsetaAsento
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
+    JSL TG_AlustaVesi
     JSL TG_AlustaNaytto
     JSL TG_AlustaMalli
     RTS
@@ -383,6 +492,7 @@ TG_Ruutu:
     JSL TG_MalliRuutu
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
+    JSL TG_VedenRuutu
     JSL TG_Naytto
     RTL
 
@@ -448,7 +558,13 @@ TG_Lahtoviiva:
     BCC .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
-    LDA.W #$0000
+    JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
+    BNE +
+    LDA.L TG_Kesken
+    ORA.L TG_Maalissa
+    ORA.L TG_Paluulla
+    BNE .paluu
++   LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
     STA.L TG_Paluulla                           ; särkyneet lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
@@ -463,10 +579,47 @@ TG_Lahtoviiva:
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
     JSR TG_PoistaVauhti
+    JSR TG_PalautaViholliset
     JSR TG_AnnaVarusteet
     LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
+  .paluu:
+    RTS
+
+; Viholliset alkuarvoihin: paikka, kunto ja jäätyminen. Myös kuollut tulee takaisin.
+TG_PalautaViholliset:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Viholliset,X
+    CMP.W #!EiVihollisia
+    BEQ .paluu
+    CMP.W #EnemyPopulations_Kraid
+    BEQ .paluu
+    LDA.W EnemyIndex
+    PHA
+    LDY.W #$0000
+    LDX.W EnemyPopulationPointer
+-   LDA.L EnemyPopulations_ID,X
+    CMP.W #$FFFF
+    BEQ +
+    TYA
+    PHK                                         ; rutiini päättyy RTS:ään: se palaa pankkinsa RTL:ään ja siitä tänne
+    PEA.W .palasi-1
+    PEA.W Disable_Enemy_Projectiles-2         ; sitä edeltävä käsky on RTL
+    JML Respawn_Enemy                           ; X ja Y säilyvät
+  .palasi:
+    TYA
+    CLC
+    ADC.W #$0040
+    TAY
+    TXA
+    CLC
+    ADC.W #$0010
+    TAX
+    BRA -
++   PLA
+    STA.W EnemyIndex
   .paluu:
     RTS
 
@@ -525,7 +678,15 @@ TG_Maali:
     CMP.L $B80000+!TGT_MaaliY1,X
     BEQ +
     BCS .paluu
-+   LDA.W #$0000
++   JSL TG_MaaliSaavutettu
+  .paluu:
+    RTS
+
+; Maali. Tekniikka kutsuu tätä itse, jos maali ei ole paikka vaan tapahtuma.
+TG_MaaliSaavutettu:
+    LDA.L TG_Kesken
+    BEQ .paluu
+    LDA.W #$0000
     STA.L TG_Kesken
     INC
     STA.L TG_Maalissa
@@ -537,7 +698,7 @@ TG_Maali:
     STA.L TG_Maalissa
 +   JSL TG_MaaliNaytto
   .paluu:
-    RTS
+    RTL
 
 ; Kaikki ruudun vahingot on jo otettu, mutta peli ei ole vielä katsonut, loppuiko energia.
 TG_Energia:
@@ -549,6 +710,9 @@ TG_Energia:
     STA.W Energy
     JSR TG_TasonNumero
     CMP.W #$0003
+    BCS .alusta
+    TXA
+    JSR TG_OnkoJatko                            ; jatkotasot ovat vaikeampia kuin taso 5
     BCS .alusta
     LDA.W MaxEnergy                             ; tasoilla 1-3 ei kuolla
     STA.W Energy
@@ -567,25 +731,14 @@ TG_OviOsuma:
     LDA.L BTS,X
     AND.W #$007F
     BEQ .eteen
-    LDA.L TG_Huone
-    DEC
-    ORA.W #!TG_Maaliovelle
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Edellinen,X
     BRA .mene
   .eteen:
-    JSR TG_TasonNumero
-    CMP.W #!TG_Tasoja-1
-    BCS .listaan
-    LDA.L TG_Huone
-    INC
-    ASL
+    LDA.L TG_HuoneTiedot
     TAX
-    LDA.L TG_Tasot,X
-    BEQ .listaan
-    TXA
-    LSR
-    BRA .mene
-  .listaan:
-    LDA.W #!TG_Listaan
+    LDA.L $B80000+!TGT_Seuraava,X
   .mene:
     LDX.W #$0000
     JSL TG_Siirry

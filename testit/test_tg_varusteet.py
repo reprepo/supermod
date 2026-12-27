@@ -5,7 +5,7 @@ import tgapu
 from ajuri import Peli  # noqa: F401  (lisää tyokalut-kansion polkuun)
 import tg
 
-KYTKIN = 14                     # TG_Kohta: listan rivi EQUIPMENT
+KYTKIN = tg.PAIKKOJA + 2                     # TG_Kohta: listan rivi EQUIPMENT
 OLETUS = 17                     # TG_VarusteKohta: USE ROOM DEFAULT
 MORPH, BOMBS = 0x0004, 0x1000
 SPAZER, PLASMA = 4, 8
