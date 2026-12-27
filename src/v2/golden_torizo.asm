@@ -9,6 +9,7 @@
 V2_GT_Loppuneet = !V2_PomonMuisti+$00   ; montako Torizoa on kuollut loppuun asti
 V2_GT_Osuttu    = !V2_PomonMuisti+$02   ; viimeksi osuman saanut: $00 = Golden, $40 = Bomb. SHOW BOSS HEALTH näyttää sen kunnon
 V2_GT_OmaPiirto = !V2_PomonMuisti+$04   ; bitti 0: ruudun kulki V2_GT_Viholliset. Bitit 1 ja 2: Golden ja Bomb Torizo näkyvät
+V2_DR_Kerrosraja = !V2_PomonMuisti+$04  ; sama paikka: Draygon ei käytä sitä muuhun kuin tietoon, että ruutu kulki kevyttä reittiä
 V2_GT_Muita     = !V2_PomonMuisti+$06   ; Samuksen alle piirrettävien ammusten määrä kertaa kaksi
 V2_GT_Muut      = !V2_PomonMuisti+$08   ; ja niiden paikat, 18 sanaa
 
@@ -16,8 +17,9 @@ V2_GT_Muut      = !V2_PomonMuisti+$08   ; ja niiden paikat, 18 sanaa
 !GT_Bomb = $40                          ; Bomb Torizon vihollispaikka
 !GT_BombX = $00A0                       ; istuu lattialla, jonka yli Samus kulkee herättämään Golden Torizon
 !GT_BombY = $0183
-!GT_LaatikkoX = 96                      ; näin kaukaa ammus tai Samus ei voi osua Torizoon
-!GT_LaatikkoY = 96
+!GT_Laatikko = 100                      ; näin kaukaa ammus tai Samus ei voi osua Torizoon eikä Draygoniin
+!DR_PienenLaatikko = 64                 ; eikä pieneen Draygoniin
+!DR_Vihollisia = 8                      ; Draygonin huoneessa: pomon neljä osaa ja neljä pientä Draygonia
 !GT_Reuna         = $30                 ; osan yksikään sprite ei ole kauempana osan keskikohdasta
 !GT_SpritejaOsassa = 28
 !GT_Kokomuisteja = 128
@@ -649,9 +651,9 @@ V2_GT_LaskeAmmukset:
 warnpc !ROM_V2_GT_85_Loppu+1
 
 ; === Ruudun kulku ============================================================
-; Samat asiat samassa järjestyksessä kuin pelin rutiinissa GameState_8_MainGameplay, mutta ilman turhaa työtä: tyhjät paikat (PLM:t,
-; spriteoliot, ammukset) ohitetaan yhdellä silmäyksellä, osumia ei tarkisteta kaukaa ja Torizot piirretään omalla rutiinilla.
-; Lopputulos on sama. Testi vertaa sitä pelin omiin rutiineihin.
+; Kahden Torizon ja HARD-Draygonin huoneissa. Samat asiat samassa järjestyksessä kuin pelin rutiinissa GameState_8_MainGameplay,
+; mutta ilman turhaa työtä: tyhjät paikat (PLM:t, spriteoliot, ammukset) ohitetaan yhdellä silmäyksellä, osumia ei tarkisteta
+; kaukaa, ja Torizot ja Draygonin osat piirretään omalla rutiinilla. Lopputulos on sama. Testit vertaavat sitä pelin omiin rutiineihin.
 org !ROM_V2_GT_89_Alku
 
 V2_GT_Kehys:
@@ -767,26 +769,14 @@ V2_GT_AmmustenOsumat:
   .paluu:
     RTS
 
-; Z = 1: spriteolioita ei ole
-V2_GT_OnkoSpriteolioita:
-    PHB
-    PEA.W $7E7E
-    PLB
-    PLB
-    LDA.W SpriteObjects_InstListPointers
-    !GT_n = 1
-    while !GT_n < 32
-        ORA.W SpriteObjects_InstListPointers+(2*!GT_n)
-        !GT_n #= !GT_n+1
-    endif
-    PLB
-    ORA.W #$0000
-    RTS
-
 ; --- Viholliset: kuten Main_Enemy_Routine ---
 V2_GT_Viholliset:
     LDA.W Enemy_properties2             ; harvinaiset tilanteet hoitaa peli
-    ORA.W Enemy_properties2+!GT_Bomb
+    !GT_n = 1
+    while !GT_n < !DR_Vihollisia
+        ORA.W Enemy_properties2+($40*!GT_n)
+        !GT_n #= !GT_n+1
+    endif
     AND.W #$0001
     ORA.W TimeIsFrozenFlag
     ORA.W DebugTimeIsFrozenForEnemies
@@ -821,10 +811,8 @@ V2_GT_Viholliset:
     INC.W ActiveEnemyIndicesIndex
     BRA .seuraava
   .loppu:
-    JSR V2_GT_OnkoSpriteolioita
-    BEQ +
-    JSL HandleSpriteObjects
-+   INC.W NumberOfTimesMainEnemyRoutineExecuted
+    JSL V2_GT_Spriteoliot
+    INC.W NumberOfTimesMainEnemyRoutineExecuted
     LDA.W #$FFFF
     STA.W EnemyIndexSamusCollidesLeft
     STA.W EnemyIndexSamusCollidesRight
@@ -848,8 +836,13 @@ V2_GT_Viholliset:
     BEQ +
     DEC.W Enemy_invincibilityTimer,X
     BRA .eiOsumia
++   LDA.W Enemy_ID,X
+    CMP.W #V2_DR_Pieni
+    BNE +
+    JSR V2_DR_Osumat
+    BRA ++
 +   JSR V2_GT_Osumat
-    LDX.W EnemyIndex
+++  LDX.W EnemyIndex
     LDA.W Enemy_ID,X
     BNE .eiOsumia
     BRL .piirretty
@@ -884,7 +877,12 @@ V2_GT_Viholliset:
     LDA.W DisableDrawingOfEnemies
     LSR
     BCS .piirretty
-    LDA.W #$0002
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    JSL V2_DR_Jonoon
+    BRA .piirretty
++   LDA.W #$0002
     CPX.W #$0000
     BEQ +
     ASL
@@ -912,62 +910,68 @@ V2_GT_Viholliset:
     PLB
     JML.W [EnemyAIPointer]
 
-; X = Torizo. Osumien tarkistus käy läpi kaikki pomon osumakohdat, joten se jää väliin, kun mikään ei ole lähellä.
-; Laatikko on kaikkia pomon kuvia suurempi.
-V2_GT_Osumat:
+; X = vihollinen. Pelin rutiini käy läpi kaikki osumakohdat, joten se jää väliin, kun mikään ei ole lähellä.
+macro V2_Osumat(osumat,laatikko)        ; laatikko: näin kaukaa ammus tai Samus ei voi osua vihollisen keskipisteestä mitattuna
     LDA.W SamusProjectile_ProjectileCounter
-    BEQ .pommit
+    BEQ ?pommit
     LDY.W #$0008
-  .ammus:
+?ammus:
     LDA.W SamusProjectile_Types,Y
-    BEQ .seuraava
+    BEQ ?seuraava
     LDA.W SamusProjectile_XPositions,Y
     SEC
     SBC.W Enemy_XPosition,X
     CLC
-    ADC.W #!GT_LaatikkoX
-    CMP.W #!GT_LaatikkoX*2
-    BCS .seuraava
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?seuraava
     LDA.W SamusProjectile_YPositions,Y
     SEC
     SBC.W Enemy_YPosition,X
     CLC
-    ADC.W #!GT_LaatikkoY
-    CMP.W #!GT_LaatikkoY*2
-    BCS .seuraava
-    JSL V2_GT_OsumatAmmuksiin
-    BRA .pommit
-  .seuraava:
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?seuraava
+    JSL <osumat>Ammuksiin
+    BRA ?pommit
+?seuraava:
     DEY
     DEY
-    BPL .ammus
-  .pommit:
+    BPL ?ammus
+?pommit:
     LDA.W SamusProjectile_BombCounter
-    BEQ +
-    JSL V2_GT_OsumatPommeihin
-+   LDA.W ContactDamageIndex            ; voltti nollaa Samuksen suojan kaukaakin
-    BNE .samus
+    BEQ ?+
+    JSL <osumat>Pommeihin
+?+  LDA.W ContactDamageIndex            ; voltti nollaa Samuksen suojan kaukaakin
+    BNE ?samus
     LDA.W SamusInvincibilityTimer
-    BNE .paluu
+    BNE ?paluu
     LDX.W EnemyIndex
     LDA.W SamusXPosition
     SEC
     SBC.W Enemy_XPosition,X
     CLC
-    ADC.W #!GT_LaatikkoX
-    CMP.W #!GT_LaatikkoX*2
-    BCS .paluu
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?paluu
     LDA.W SamusYPosition
     SEC
     SBC.W Enemy_YPosition,X
     CLC
-    ADC.W #!GT_LaatikkoY
-    CMP.W #!GT_LaatikkoY*2
-    BCS .paluu
-  .samus:
-    JSL V2_GT_OsumatSamukseen
-  .paluu:
+    ADC.W #<laatikko>
+    CMP.W #<laatikko>*2
+    BCS ?paluu
+?samus:
+    JSL <osumat>Samukseen
+?paluu:
     RTS
+endmacro
+
+V2_GT_Osumat:                           ; Torizot ja Draygon
+    %V2_Osumat(V2_GT_Osumat,!GT_Laatikko)
+
+V2_DR_Osumat:                           ; pieni Draygon
+    %V2_Osumat(V2_DR_Osumat,!DR_PienenLaatikko)
 
 ; --- Piirto: kuten Draw_Samus_Projectiles_Enemies_and_EnemyProjectiles, mutta Torizot eivät kulje piirtojonon kautta ---
 V2_GT_Kuva:
@@ -979,10 +983,8 @@ V2_GT_Kuva:
     PEA.W $A0A0
     PLB
     PLB
-    JSR V2_GT_OnkoSpriteolioita
-    BEQ +
-    JSL DrawSpriteObjects
-+   JSL DrawBombsAndProjectileExplosions
+    JSL V2_GT_PiirraSpriteoliot
+    JSL DrawBombsAndProjectileExplosions
     PHB
     PEA.W EnemyProjSpritemaps>>8&$FF00
     PLB
@@ -1000,8 +1002,24 @@ V2_GT_Kuva:
         !GT_n #= !GT_n-1
     endif
     PLB
-    JSL DrawSamusAndProjectiles
-    JSR V2_GT_Piirra
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    LDX.W #0*2
+    LDA.W #3*2
+    STA.L V2_DR_Kerrosraja
+    JSR V2_DR_Jonot
++   JSL DrawSamusAndProjectiles
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    LDX.W #3*2
+    LDA.W #6*2
+    STA.L V2_DR_Kerrosraja
+    JSR V2_DR_Jonot
+    BRA ++
++   JSR V2_GT_Piirra
+++
     LDA.L V2_GT_Muita
     BEQ .valmis
     PHB
@@ -1024,7 +1042,20 @@ V2_GT_Kuva:
     PLB
   .valmis:
     PLB
-    RTS
+    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
+    DEC
+    BEQ +
+    PHB
+    PEA.W $A0A0
+    PLB
+    PLB
+    LDX.W #6*2
+    LDA.W #8*2
+    STA.L V2_DR_Kerrosraja
+    JSR V2_DR_Jonot
+    JSL Draw_Samus_Projectiles_Enemies_and_EnemyProjectiles_executeHook
+    PLB
++   RTS
   .ammus:                               ; X = ammus
     LDA.W EnemyProjectile_Properties,X
     BIT.W #$1000
@@ -1040,6 +1071,42 @@ V2_GT_Kuva:
     INX
     TXA
     STA.L V2_GT_Muita
+    RTS
+
+; Draygonin osat pelin piirtojonoista. Osien kerros vaihtuu taistelun aikana. X = ensimmäinen kerros ja V2_DR_Kerrosraja viimeistä
+; seuraava, molemmat kertaa kaksi. Peli piirtää Samuksen ennen kerrosta 3 ja muut kuin etualan ammukset ennen kerrosta 6.
+V2_DR_Jonot:
+    LDA.W EnemyDrawingQueues_Sizes,X
+    BEQ .seuraava
+    STA.W Temp_DrawingQueueSizeBackup
+    STZ.W EnemyDrawingQueues_Sizes,X
+    PHX
+    LDA.W AddressesForEnemyDrawingQueues,X
+    TAX
+    CLC
+    ADC.W Temp_DrawingQueueSizeBackup
+    STA.W Temp_DrawingQueueSizeBackup   ; tässä jonon lopun osoite
+-   LDA.W $0000,X
+    STZ.W $0000,X
+    STA.W EnemyIndex
+    PHX
+    CMP.W #$0080
+    BCS +
+    JSL V2_DR_PiirraVihollinen          ; vartalo ja silmä ovat taustakuvaa
+    BRA ++
++   JSL V2_DR_PiirraOsa
+++  PLX
+    INX
+    INX
+    CPX.W Temp_DrawingQueueSizeBackup
+    BNE -
+    PLX
+  .seuraava:
+    INX
+    INX
+    TXA
+    CMP.L V2_DR_Kerrosraja
+    BNE V2_DR_Jonot
     RTS
 
 ; Näkyvät Torizot. Kuva on sama kuin pelin omasta rutiinista WriteEnemyOAM_IfNotFrozenOrInvincibleFrame.
@@ -1343,9 +1410,17 @@ V2_Ammus_BombSivallus:
 V2_GT_Ammus:                            ; X = ammus
     JSR.W Process_Enemy_Projectile
     RTL
-V2_GT_PiirraAmmus:                      ; X = ammus
+; X = ammus. Jos kaikki sen spritet eivät mahdu, se jää piirtämättä: täysi taulukko alkaisi alusta, ja koko kuva katoaisi ruuduksi.
+V2_GT_PiirraAmmus:
+    LDY.W EnemyProjectile_SpritemapPointers,X
+    LDA.W $0000,Y                       ; spritejen määrä
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS +
     JSR.W Draw_EnemyProjectile
-    RTL
++   RTL
 V2_GT_Tarina:                           ; palauttaa $22 ja $24 = ruudun tärinän siirtymät
     JSR.W Get_Values_for_Screen_Shaking
     RTL
@@ -1376,8 +1451,13 @@ V2_GT_Vihollislista:                    ; A = GlobalOffScreenEnemyProcessingFlag
     STZ.W Enemy_ID
     BRA .muut
 
-; Torizot. Muita vihollisia huoneessa ei ole.
+; Torizot tai Draygon. Muita vihollisia huoneessa ei ole.
   .torizot:
+    LDX.W #!GT_Bomb*2
+    DEC
+    BEQ +
+    LDX.W #!DR_Vihollisia*$40
++   STX.B DP_Temp12
     LDX.W #$0000
     TXY
   .torizo:
@@ -1408,7 +1488,7 @@ V2_GT_Vihollislista:                    ; A = GlobalOffScreenEnemyProcessingFlag
     CLC
     ADC.W #!GT_Bomb
     TAX
-    CPX.W #!GT_Bomb*2
+    CPX.B DP_Temp12
     BNE .torizo
     STY.W ActiveEnemyIndicesStackPointer
     LDA.W #$FFFF
@@ -1442,7 +1522,314 @@ V2_GT_OsumatSamukseen:
 V2_GT_Kaskyt:
     JSR.W ProcessEnemyInstructions
     RTL
+V2_DR_OsumatAmmuksiin:
+    JSR.W Enemy_vs_Projectile_CollisionHandling
+    RTL
+V2_DR_OsumatPommeihin:
+    JSR.W Enemy_vs_Bomb_CollisionHandling
+    RTL
+V2_DR_OsumatSamukseen:
+    JSR.W Enemy_vs_Samus_CollisionHandling
+    RTL
+V2_DR_Jonoon:                           ; EnemyIndex = vihollinen
+    JSR.W AddEnemyToDrawingQueue
+    RTL
+V2_DR_PiirraVihollinen:                 ; EnemyIndex = vihollinen
+    JSR.W WriteEnemyOAM_IfNotFrozenOrInvincibleFrame
+    RTL
 warnpc !ROM_V2_GT_A0_Loppu+1
+
+; === Spriteoliot ==============================================================
+; Oliot syntyvät ensimmäiseen vapaaseen paikkaan taulukon lopusta alkaen, joten useimmat kahdeksan paikan ryhmistä ovat tyhjiä.
+org !ROM_V2_GT_B4_Alku
+
+V2_GT_Spriteoliot:                      ; kuten HandleSpriteObjects, kun aika ei ole pysähtynyt
+    PHB
+    PEA.W $7E7E
+    PLB
+    PLB
+    !GT_n = 3
+    while !GT_n >= 0
+        LDA.W SpriteObjects_InstListPointers+(16*!GT_n)
+        !GT_k = 1
+        while !GT_k < 8
+            ORA.W SpriteObjects_InstListPointers+(16*!GT_n)+(2*!GT_k)
+            !GT_k #= !GT_k+1
+        endif
+        BEQ +
+        LDX.W #(16*!GT_n)+14
+        JSR .kahdeksan
++
+        !GT_n #= !GT_n-1
+    endif
+    LDA.W #-2
+    STA.W SpriteObjectIndex
+    PLB
+    RTL
+  .kahdeksan:                           ; X = ryhmän viimeinen paikka
+    LDY.W #$0008
+  .olio:
+    LDA.W SpriteObjects_InstListPointers,X
+    BEQ .seuraava
+    LDA.W SpriteObjects_DisableFlags,X
+    LSR
+    BCS .seuraava
+    LDA.W SpriteObjects_InstructionsTimers,X
+    BMI .kasky
+    DEC
+    STA.W SpriteObjects_InstructionsTimers,X
+    BNE .seuraava
+    LDA.W SpriteObjects_InstListPointers,X
+    CLC
+    ADC.W #$0004
+    STA.W SpriteObjects_InstListPointers,X
+    PHX
+    TAX
+    LDA.L SpriteObjectInstLists,X
+    PLX
+    CMP.W #$8000
+    BCS .kasky
+    STA.W SpriteObjects_InstructionsTimers,X
+  .seuraava:
+    DEX
+    DEX
+    DEY
+    BNE .olio
+    RTS
+  .kasky:                               ; käskyt eivät käytä Y:tä
+    STX.W SpriteObjectIndex
+    STA.B DP_Temp12
+    PEA.W .kaskyn_jalkeen-1
+    JMP.W (DP_Temp12)
+  .kaskyn_jalkeen:
+    LDX.W SpriteObjectIndex
+    BRA .seuraava
+
+V2_GT_PiirraSpriteoliot:                ; kuten DrawSpriteObjects
+    PHB
+    PEA.W SpriteObjectInstLists>>8
+    PLB
+    PLB
+    !GT_n = 3
+    while !GT_n >= 0
+        LDA.L SpriteObjects_InstListPointers+(16*!GT_n)
+        !GT_k = 1
+        while !GT_k < 8
+            ORA.L SpriteObjects_InstListPointers+(16*!GT_n)+(2*!GT_k)
+            !GT_k #= !GT_k+1
+        endif
+        BEQ +
+        LDX.W #(16*!GT_n)+14
+        JSR .kahdeksan
++
+        !GT_n #= !GT_n-1
+    endif
+    PLB
+    RTL
+  .kahdeksan:                           ; X = ryhmän viimeinen paikka
+    LDY.W #$0008
+  .olio:
+    LDA.L SpriteObjects_InstListPointers,X
+    BEQ .seuraava
+    LDA.L SpriteObjects_XPositions,X
+    SEC
+    SBC.W Layer1XPosition
+    STA.B DP_Temp14
+    CLC
+    ADC.W #$0010
+    BMI .seuraava
+    CMP.W #$0120
+    BPL .seuraava
+    LDA.L SpriteObjects_YPositions,X
+    SEC
+    SBC.W Layer1YPosition
+    STA.B DP_Temp12
+    BMI .seuraava
+    CMP.W #$0110
+    BPL .seuraava
+    LDA.L SpriteObjects_Palettes,X
+    AND.W #$0E00
+    STA.B DP_Temp03
+    LDA.L SpriteObjects_Palettes,X
+    AND.W #$01FF
+    STA.B DP_Temp00
+    PHY
+    PHX
+    LDA.L SpriteObjects_InstListPointers,X
+    TAX
+    LDA.W SpriteObjectInstLists+2,X
+    TAY
+    LDA.W $0000,Y                       ; ei piirretä, jos kaikki spritet eivät mahdu
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS +
+    JSL AddSpritemapToOAM_WithBaseTileNumber_NoOffScreen
++   PLX
+    PLY
+  .seuraava:
+    DEX
+    DEX
+    DEY
+    BNE .olio
+    RTS
+
+; Draygonin häntä ja kädet: noin 30 spriteä. Kuva on sama kuin pelin rutiinista WriteEnemyOAM_IfNotFrozenOrInvincibleFrame, mutta
+; kun osa on kokonaan kuvassa ja mahtuu taulukkoon, sen spritet kirjoitetaan ilman reunojen tarkistusta. Kokonaan kuvan ulkopuolella
+; olevaa osaa ei lasketa. Draygon on siellä suuren osan taistelusta.
+!DR_SpritejaOsassa = 24                 ; enintään
+!DR_OsaVasemmalle = 44                  ; näin kaukana osan keskikohdasta spriten vasen yläkulma voi olla
+!DR_OsaOikealle = 28
+!DR_OsaYlos = 32
+!DR_OsaAlas = 35
+V2_DR_PiirraOsa:
+    LDX.W EnemyIndex
+    LDA.W Enemy_freezeTimer,X
+    BEQ +
+    JML V2_DR_PiirraVihollinen
++   PHB
+    PEA.W $A5A5
+    PLB
+    PLB
+    LDA.W Enemy_XPosition,X
+    SEC
+    SBC.W Layer1XPosition
+    STA.W Temp_XPositionOnScreen
+    LDA.W Enemy_YPosition,X
+    SEC
+    SBC.W Layer1YPosition
+    STA.W Temp_YPositionOnScreen
+    LDA.W Enemy_shakeTimer,X            ; superohjuksen osuma tärisyttää kaksi ruutua kerrallaan kumpaankin suuntaan
+    BEQ ++
+    DEC.W Enemy_shakeTimer,X
+    LDA.W Enemy_frameCounter,X
+    AND.W #$0002
+    BEQ +
+    DEC.W Temp_XPositionOnScreen
+    BRA ++
++   INC.W Temp_XPositionOnScreen
+++  LDA.W Enemy_flashTimer,X
+    BEQ +
+    LDA.W NumberOfTimesMainEnemyRoutineExecuted
+    AND.W #$0002
+    BEQ +
+    LDA.W #$0000
+    BRA ++
++   LDA.W Enemy_palette,X
+++  STA.B DP_Temp03
+    STZ.B DP_Temp00
+    LDY.W Enemy_spritemap,X
+    LDA.W $0000,Y
+    AND.W #$00FF
+    STA.W RemainingEnemySpritemapEntries
+    INY
+    INY
+  .osa:
+    LDA.W $0000,Y
+    CLC
+    ADC.W Temp_XPositionOnScreen
+    STA.B DP_Temp14
+    CLC
+    ADC.W #!DR_OsaOikealle+15
+    CMP.W #!DR_OsaOikealle+15+$100+!DR_OsaVasemmalle
+    BCS .seuraava
+    LDA.W $0002,Y
+    CLC
+    ADC.W Temp_YPositionOnScreen
+    STA.B DP_Temp12
+    CLC
+    ADC.W #!DR_OsaAlas+15
+    CMP.W #!DR_OsaAlas+15+$100+!DR_OsaYlos      ; rivien 241-255 spritet näkyvät myös kuvan yläreunassa, kuten pelissä
+    BCS .seuraava
+    PHY
+    LDA.W $0004,Y
+    TAY
+    LDA.B DP_Temp14
+    SEC
+    SBC.W #!GT_Reuna
+    CMP.W #$0100-(2*!GT_Reuna)
+    BCS .hitaasti
+    LDA.B DP_Temp12
+    SBC.W #!GT_Reuna-1                  ; C = 0
+    CMP.W #$0100-(2*!GT_Reuna)
+    BCS .hitaasti
+    LDA.W $0000,Y
+    CMP.W #!DR_SpritejaOsassa+1
+    BCS .hitaasti
+    ASL
+    TAX
+    ASL
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS .hitaasti
+    PHA
+    LDA.L .alut,X
+    PHA                                 ; hyppy kohtaan, josta alkaen spritejä on osan verran
+    LDX.W OAMStack
+    CLC
+    RTS
+  .valmis:
+    PLA
+    STA.W OAMStack
+  .piirretty:
+    PLY
+  .seuraava:
+    TYA
+    CLC
+    ADC.W #$0008
+    TAY
+    DEC.W RemainingEnemySpritemapEntries
+    BNE .osa
+    PLB
+    RTL
+  .hitaasti:
+    LDA.W $0000,Y                       ; osa jää pois, jos se ei mahdu: täysi taulukko alkaisi alusta, ja kuva katoaisi ruuduksi
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS .piirretty
+    LDA.B DP_Temp12
+    BIT.W #$FF00
+    BNE +
+    JSL AddSpritemapToOAM_WithBaseTileNumber_8B22
+    BRA .piirretty
++   JSL AddSpritemapToOAM_WithBaseTileNumber_Offscreen_8B96
+    BRA .piirretty
+
+  .alut:
+    dw .valmis-1
+    !GT_n = 1
+    while !GT_n <= !DR_SpritejaOsassa
+        dw .s!GT_n-1
+        !GT_n #= !GT_n+1
+    endif
+
+; Kuten Torizon spritet rutiinissa V2_GT_Piirra, mutta 16x16-spriten kokobitti lisätään tässä.
+    !GT_n = !DR_SpritejaOsassa
+    while !GT_n > 0
+      .s!GT_n:
+        LDA.W (5*!GT_n)-3,Y
+        BPL +
+        LDA.L MapOfOAMIndexToHighOAM_address+(4*!GT_n)-4,X
+        STA.B DP_Temp16
+        LDA.B (DP_Temp16)
+        ORA.L MapOfOAMIndex_sizeBit+(4*!GT_n)-4,X
+        STA.B (DP_Temp16)
+        LDA.W (5*!GT_n)-3,Y
++       ADC.B DP_Temp14
+        STA.W OAMLow+(4*!GT_n)-4,X
+        LDA.W (5*!GT_n)-1,Y
+        ADC.B DP_Temp12
+        STA.W OAMLow+(4*!GT_n)-3,X
+        LDA.W 5*!GT_n,Y
+        ORA.B DP_Temp03
+        STA.W OAMLow+(4*!GT_n)-2,X
+        !GT_n #= !GT_n-1
+    endif
+    BRL .valmis
+warnpc !ROM_V2_GT_B4_Loppu+1
 
 org !ROM_V2_GT_84_Alku
 V2_GT_PLM:                              ; X = PLM

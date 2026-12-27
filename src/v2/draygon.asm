@@ -67,6 +67,8 @@ V2_DR_Init:
     BEQ +
     LDA.W #V2_DR_Piirto
     STA.W EnemyGraphicsDrawnHook
+    LDA.W #$0002
+    STA.W GlobalOffScreenEnemyProcessingFlag    ; kevyt ruudun kulku: V2_GT_Vihollislista ja V2_GT_Kehys
     JSL V2_DR_Alusta
 +   RTL
 
