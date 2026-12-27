@@ -316,6 +316,11 @@ BR_Valitse:
     RTL
 
 
+; HARDissa halleja on enemmän, joten niillä on omat määränsä. Ensimmäinen halli on sama kuin NORMALissa.
+!Valinta_HardEnergiaa      = 750
+!Valinta_HardOhjuksia      = 50
+!Valinta_HardSuperohjuksia = 25
+
 ; Joka ruudulla boss rushissa.
 BR_TeeValinta:
     LDA.L BR_Valinta
@@ -356,9 +361,13 @@ BR_TeeValinta:
     RTL
 
   .energia:
-    LDA.W Energy
+    LDX.W #!Valinta_Energiaa
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #!Valinta_HardEnergiaa
++   TXA
     CLC
-    ADC.W #!Valinta_Energiaa
+    ADC.W Energy
     CMP.W MaxEnergy
     BCC +
     LDA.W MaxEnergy
@@ -367,7 +376,12 @@ BR_TeeValinta:
 
   .ammukset:
     LDX.W #!Valinta_Ohjuksia
-    LDA.L BR_Pomo
+    LDY.W #!Valinta_Superohjuksia
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #!Valinta_HardOhjuksia
+    LDY.W #!Valinta_HardSuperohjuksia
++   LDA.L BR_Pomo
     CMP.W #!Valinta_EkaHalli
     BNE +
     LDX.W #!Valinta_OhjuksiaAlussa
@@ -378,9 +392,9 @@ BR_TeeValinta:
     BCC +
     LDA.W MaxMissiles
 +   STA.W Missiles
-    LDA.W SuperMissiles
+    TYA
     CLC
-    ADC.W #!Valinta_Superohjuksia
+    ADC.W SuperMissiles
     CMP.W MaxSuperMissiles
     BCC +
     LDA.W MaxSuperMissiles
