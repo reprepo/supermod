@@ -1,0 +1,119 @@
+# Double bomb jump, hyvin vaikea: nousu piikkien välissä, pylväs ja kuilusta ylös seinähypyillä.
+merkisto _koulu.txt
+koko 2 3
+laatasto A
+ovi oikea 9 0
+energia 50
+alku 2 43
+lahto 4
+maali 26 9 30 12
+ovi vasen 39 1
+plm TG_PLM_Este 16 22 0
+paluu 9 28 9 30 .
+paluu 9 34 9 35 .
+paluu 13 31 13 33 .
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCB
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBVW...VWFFLllllB
+BBBBBBBBBBBBBBBBBVW...VWBBBBBBBB
+BBBBBBBBBBBBBBBBBVW...VWBBBBBBBB
+BBBBBBBBBCCCCCCCBVW...VWBBBBBBBB
+BBBBBBBBB.......BVW...VWBBBBBBBB
+BBBBBBBBB.......BVW...VWBBBBBBBB
+BBBBBBBBB.......BVW...VWBBBBBBBB
+BBBBBBBBB.......BVW...VWBBBBBBBB
+BBBBBBBBB.......CVW...VWBBBBBBBB
+BBBBBBBBB.............VWBBBBBBBB
+BBBBBBBBB.............VWBBBBBBBB
+BBBBBBBBB.............VWBBBBBBBB
+BBBBBBBBB.............VWBBBBBBBB
+BBBBBBBBB.....KKFFFFFFBBBBBBBBBB
+BBBBBBBBB.....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB>....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB>....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB>....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB....<BBBBBBBBBBBBBBBBBB
+BBBBBBBBB....<BBBBBBBBBBBBBBBBBB
+BBBBBBBBB....<BBBBBBBBBBBBBBBBBB
+BBBBBBBBB>....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB>....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB.....BBBBBBBBBBBBBBBBBB
+BBBBBBBBB.....BBBBBBBBBBBBBBBBBB
+BCCCCCCCC.....BBBBBBBBBBBBBBBBBB
+B.............BBBBBBBBBBBBBBBBBB
+B.............BBBBBBBBBBBBBBBBBB
+B.............BBBBBBBBBBBBBBBBBB
+B.............BBBBBBBBBBBBBBBBBB
+BFFFLFFFFFFFFFBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,bb
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,b,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,b,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+,,,pq,bb,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,bb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 39 viiva
+tausta 26 9 viiva
+0 34 taso5
