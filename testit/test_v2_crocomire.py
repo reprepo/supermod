@@ -314,6 +314,78 @@ class Luuranko(unittest.TestCase):
         tilaan(peli, RYNT_VARO, "RyntVaro", 5)
         self.assertEqual(vahinko(peli, 130), 0)
 
+    def test_seinan_vieressa_samus_ei_jaa_luurankoon_kiinni(self):
+        """Luuranko tulee Samuksen päälle: osuma heittää hänet oikealle, ja hän tottelee taas ohjausta."""
+        peli = alku(sulanut)
+        pohja = peli.tallenna()
+        for x in (0x215, 0x235, 0x260):
+            for napit in ((), ("vasen", "x")):
+                with self.subTest(x=x, napit=napit):
+                    peli.lataa(pohja)
+                    siirra(peli, x, LATTIA)
+                    peli.aja_kunnes(lambda: kestaa(peli) and kuolinvaihe(peli) == 0x48, 900)
+                    elossa(peli, 100, *napit)           # vika näkyi vasta, kun samoja nappeja pidettiin pitkään
+                    paikka = peli.lue("SamusXPosition")
+                    elossa(peli, 60, "oikea", "b")
+                    self.assertGreater(peli.lue("SamusXPosition"), paikka + 0x40)
+                    self.assertGreater(peli.lue("SamusYPosition"), 0x60)
+
+    def lataa_vauhti(self, peli):
+        """Juoksee areenan oikeasta reunasta kohti seinää, josta luuranko on tulossa, kunnes Speed Boosterin vauhti on täynnä."""
+        siirra(peli, 0x260, LATTIA)
+        peli.aja_kunnes(lambda: kestaa(peli) and kuolinvaihe(peli) == 0x40)
+        elossa(peli, 300, "oikea")
+        peli.aja_kunnes(lambda: kestaa(peli) and kuolinvaihe(peli) == 0x44)
+        elossa(peli, 60)
+        for _ in range(140):
+            if peli.lue("ContactDamageIndex") == 1:
+                return
+            ennen, laskuri = peli.tallenna(), peli.lue("SamusBoostTimer")
+            peli.aja(1, "vasen", "b")                   # juoksunappi vain ruuduilla, joilla vauhti kasvaa: areena on lyhyt
+            if peli.lue("SamusBoostTimer") <= laskuri and peli.lue("ContactDamageIndex") != 1:
+                peli.lataa(ennen)
+                peli.aja(1, "vasen")
+        self.fail("vauhti ei täyttynyt")
+
+    def tottelee(self, peli):
+        elossa(peli, 90)
+        x = peli.lue("SamusXPosition")
+        elossa(peli, 30, "oikea")
+        self.assertGreater(peli.lue("SamusXPosition"), x + 0x10)
+        self.assertGreater(peli.lue("SamusYPosition"), LATTIA - 8)
+
+    def test_luurankoon_voi_osua_speed_boosterin_vauhdissa(self):
+        """Osuma lopettaa vauhdin ja vahingoittaa: Samus ei ole haavoittumaton eikä jää kiinni."""
+        peli = alku(sulanut)
+        self.lataa_vauhti(peli)
+        energia = peli.lue("Energy")
+        paikat = []
+        for _ in range(150):
+            peli.aja(1, "vasen", "b")
+            if peli.lue("ContactDamageIndex") == 1:
+                paikat.append(peli.lue("SamusXPosition") - peli.lue("Enemy_XPosition"))
+        self.assertLess(peli.lue("Energy"), energia)
+        self.assertLessEqual(paikat.count(min(paikat)), 2, "vauhti loppuu heti luurankoon")
+        self.tottelee(peli)
+
+    def test_shinespark_loppuu_luurankoon(self):
+        """Spark kuluttaa energiaa joka ruudulla, joten sen on loputtava törmäykseen."""
+        peli = alku(sulanut)
+        self.lataa_vauhti(peli)
+        peli.aja(3, "alas")
+        peli.aja(10)
+        energia = peli.lue("Energy")
+        peli.aja(9, "a")
+        peli.aja(3)
+        vauhdit = []
+        for ruutu in range(200):
+            peli.aja(1, *(("vasen", "a") if ruutu < 28 else ()))
+            vauhdit.append(peli.lue("ContactDamageIndex"))
+        self.assertIn(2, vauhdit, "spark lähti")
+        self.assertNotEqual(vauhdit[-1], 2, "spark loppui")
+        self.assertLess(energia - peli.lue("Energy"), 100)
+        self.tottelee(peli)
+
     def test_vahissa_voimissa_kaksi_iskua(self):
         for kunto, odotettu in ((6000, 1), (1500, 2)):
             peli = self.peli

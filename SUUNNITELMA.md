@@ -165,7 +165,8 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
   samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus.
 - **INVINCIBLE:** osumat vievät energiaa, mutta loppunut energia täyttyy. **INFINITE AMMO:** ammukset pysyvät täynnä.
 - **SHOW BOSS HEALTH:** pomon kunto on HUDissa kellon yläpuolella. Crocomirella ei ole kuntoa: luku on matka sillalle pikseleinä.
-- **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa. Mother Brainin lasi on rikki,
+- **START IN RAGE:** pomon kunto on alusta asti noin neljännes. Crocomire aloittaa läheltä siltaa, ja vaikeutettuna
+  suoraan luurangosta, joka tulee seinän läpi, kun Samus menee vasemmalle. Mother Brainin lasi on rikki,
   zebetiitit ovat poissa ja jokainen vaihe alkaa vähällä kunnolla. HARDissa kunto putoaa pomon oman
   raivorajan alle, kun taistelu alkaa.
 - `Dev_Tila` on 1 vain taistelun ajan, ja asetusvalikon avaaminen nollaa sen. Taistelun jälkeen listalta pääsee vain alkuruutuun
@@ -234,7 +235,7 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Kaikki muut paitsi Botwoon ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
+Kaikki pomot ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
 tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
@@ -274,6 +275,10 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   riittää. Pään syöksyn kohde lukittuu 14 ruutua ennen lähtöä, ja sen väistää juoksemalla poispäin. Hajoava luuranko jättää
   tarvikkeita, mutta kuollut pää ei pudota mitään. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon
   palettia ei kopioida turhaan joka ruudulla.
+- **Botwoon:** kun pomo on piilossa, huone on musta. Pää kurkistaa väärästä reiästä, ja siniset kuplat näyttävät oikean. Raivo alkaa
+  piilosta, eikä pomo sen jälkeen palaa reikiin. Syöksyn suunta lukittuu 20 ruutua ennen lähtöä, ja seinään tai lattiaan osuttuaan
+  pomo on hetken pökerryksissä. Pomo ei syöksy, kun virta vetää, Samus on seinän vieressä tai kulma olisi loiva: niissä ei aina
+  ehtisi väistää. Silloin se sylkee. Vartalo vie 13 ammuspaikkaa, joten pilvet ja kuplat piirretään suoraan spriteiksi.
 - **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
   Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Jos mikään kyky ei puutu,
   tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen

@@ -205,7 +205,11 @@ Dev_OtaVaikeus:
 Dev_RaivoAlku:
     CPX.W #!Dev_Crocomire*2
     BNE +
-    LDA.W #!Dev_CrocoRaivoX
+    LDA.L BR_Vaikea
+    BEQ ++
+    JSL V2_CR_SuoraanLuurankoon         ; vaikeutetun pomon raivoa vastaa luuranko
+    RTS
+++  LDA.W #!Dev_CrocoRaivoX
     STA.W Enemy_XPosition
 +   RTS
 
