@@ -14,6 +14,7 @@
 !RI_Sarakkeita = 9
 !RI_AukonLeveys = 3
 !RI_SadeX = $0080
+!RI_HannanPituus = $0080                ; Ridleyn keskikohdasta riippuvan hännän kärkeen
 
 V2_RI_Funktio    = !V2_PomonMuisti+$00  ; toiminto edellisellä ruudulla
 V2_RI_Ajastin    = !V2_PomonMuisti+$02  ; tulisateen ruudut
@@ -25,6 +26,7 @@ V2_RI_Loikkia    = !V2_PomonMuisti+$0C  ; häntäloikkia jäljellä, 0 = tavalli
 V2_RI_Suunta     = !V2_PomonMuisti+$0E  ; loikan suunta: 0 = oikealle
 V2_RI_Laava      = !V2_PomonMuisti+$10  ; ruutuja laavan seuraavaan vaiheeseen
 V2_RI_LaavaTila  = !V2_PomonMuisti+$12  ; 0 = alhaalla, 1 = varoittaa, nousee tai on ylhäällä, 2 = laskee
+V2_RI_Piilossa   = !V2_PomonMuisti+$14  ; 1 = piirto on pois päältä, koska Ridley on sateen ajan kuvan yläpuolella
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Ridley+$12             ; initAI
@@ -138,6 +140,7 @@ V2_RI_Alusta:
 ; Joka ruudulla ennen pomon omaa toimintoa.
 V2_RI_Ruutu:
     JSL V2_ValoRuutu
+    JSR V2_RI_Piilota
     LDA.L V2_Vaihe
     BEQ .esittely
     CMP.W #$0003
@@ -220,6 +223,33 @@ V2_RI_Ruutu:
     JSR V2_RI_Pimenna
   .valmis:
     RTL
+
+; Kuvan ulkopuolella olevan Ridleyn piirto hidastaisi peliä, kun ruudulla on sateen liekit.
+V2_RI_Piilota:
+    LDA.L V2_RI_Piilossa
+    BEQ +
+    LDA.W #$0000
+    STA.L V2_RI_Piilossa
+    LDA.W Enemy_properties
+    AND.W #$FEFF
+    STA.W Enemy_properties
++   LDA.W Ridley_function
+    CMP.W #V2_RI_F_Sade
+    BNE .paluu
+    LDA.W Enemy_YPosition
+    CLC
+    ADC.W #!RI_HannanPituus
+    BMI .piiloon
+    CMP.W Layer1YPosition
+    BCS .paluu
+  .piiloon:
+    LDA.W #$0001
+    STA.L V2_RI_Piilossa
+    LDA.W Enemy_properties
+    ORA.W #$0100
+    STA.W Enemy_properties
+  .paluu:
+    RTS
 
 ; Karjunta ja pimeys A ruuduksi. Pidempi pimeys jatkuu.
 V2_RI_Pimenna:

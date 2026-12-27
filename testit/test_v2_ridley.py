@@ -132,6 +132,7 @@ class Taistelu(Alku):
         else:
             self.fail("Ridley ei kuollut: " + peli.tilanne())
         self.assertEqual(peli.lue("V2_Vaihe"), 3)
+        self.assertEqual(peli.lue("V2_RI_Piilossa"), 0)
         self.assertEqual((peli.lue("V2_Pimea"), peli.lue("V2_ValoTaso"), peli.lue("V2_Hiljaisuus")), (0, 0, 0))
         self.assertFalse(liekit(peli, "V2_RI_LiekkiPalaa"))
         self.assertGreaterEqual(peli.lue("FX_BaseYPosition"), LAAVA_ALHAALLA, "laava ei jää ylös")
@@ -171,9 +172,11 @@ class Taistelu(Alku):
     def test_palaa_sateesta_nakyviin_ennen_kuin_voi_osua(self):
         peli = self.peli
         self.ridley_piiloon()
+        self.kunnes(lambda: peli.lue("Enemy_properties") & 0x100, 100)
         siirra(peli, 0x80, peli.lue("SamusYPosition"))
         self.kunnes(lambda: self.kuvan_ylapuolella() < 0x30, 500)       # jalat ja häntä tulevat kuvaan
         self.assertEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.assertFalse(peli.lue("Enemy_properties") & 0x100, "Ridley piirretään taas")
         self.kunnes(lambda: not ammukset(peli, "EnemyProjectile_V2Liekki"), 100)
         peli.kirjoita("SamusInvincibilityTimer", 0)
         peli.kirjoita("Energy", 1499)
