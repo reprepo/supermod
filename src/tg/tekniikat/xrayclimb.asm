@@ -9,12 +9,15 @@
 !XR_Valittu  = 5                ; X-Rayn numero HUDissa
 !XR_Kamera   = $0070            ; kamera nousee, kun Samus on ruudulla tätä ylempänä
 
+!XR_Ulos     = 30               ; ruutuja, jotka vasenta on pidettävä kyykyssä pohjassa ennen kuin Samus liukuu ulos
+
 XR_Xray     = !TG_TekniikanMuisti+0     ; 1 = X-Ray oli päällä edellisellä ruudulla
 XR_Kyykky   = !TG_TekniikanMuisti+2     ; 1 = se alkoi kyykyssä
 XR_Painettu = !TG_TekniikanMuisti+4     ; TG_Ruudut, jolla käännettiin, 0 = ei vielä
 XR_Irti     = !TG_TekniikanMuisti+6     ; TG_Ruudut, jolla X-Ray irrotettiin, 0 = ei vielä
 XR_Odotus   = !TG_TekniikanMuisti+8     ; ruutuja, jotka käännöstä vielä odotetaan
 XR_Seinassa = !TG_TekniikanMuisti+10    ; 1 = ovi oli kiinni edellisellä ruudulla
+XR_Vasen    = !TG_TekniikanMuisti+12    ; ruutuja, jotka vasen on ollut kyykyssä pohjassa
 
 TG_xrayclimb:
     %TG_Tekniikka(!Morph|!Bombs|!XRay, 0, 0, 0, 0, XR_Ruutu, XR_Yritys)
@@ -47,12 +50,40 @@ XR_Neuvo:
     JSL TG_Palaute
 +   RTS
 
+; Seinä on muutaman pikselin Samuksen sisällä, joten kyykystä ei mahdu nousemaan, eikä vasemmalle pääsisi kuin pallona. Samus
+; siirtyy pikselin ruudussa. Kun seinä ei ole enää tiellä, peli nostaa hänet itse, ja hän kävelee pois.
+XR_UlosKyykysta:
+    LDA.L TGP_Kiinni
+    BEQ .nollaa
+    LDA.W TimeIsFrozenFlag
+    BNE .nollaa
+    LDA.W MovementType
+    AND.W #$00FF
+    CMP.W #$0005
+    BNE .nollaa
+    LDA.B DP_Controller1Input
+    BIT.W #$0200
+    BEQ .nollaa
+    LDA.L XR_Vasen
+    INC
+    STA.L XR_Vasen
+    CMP.W #!XR_Ulos
+    BCC .paluu
+    DEC.W SamusXPosition
+  .paluu:
+    RTS
+  .nollaa:
+    LDA.W #$0000
+    STA.L XR_Vasen
+    RTS
+
 XR_Ruutu:
     LDA.L TG_Maalissa
     BEQ +
     LDA.W #$0001
     STA.L TGP_Auki
 +   JSR .kamera
+    JSR XR_UlosKyykysta
     LDA.L TGP_Kiinni
     CMP.L XR_Seinassa
     BEQ +
