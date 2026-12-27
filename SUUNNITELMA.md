@@ -6,7 +6,8 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
 
-- **V1:** perus boss rush. **V2:** vaikeutetut pomot, valinnaisina. **V3:** jotain uutta, päätetään V2:n jälkeen.
+- **V1:** perus boss rush. **V2:** vaikeutetut pomot, valinnaisina. **V3:** Training Grounds,
+  harjoittelutila tekniikoille.
 - Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
@@ -224,9 +225,101 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
 | 10 | Mother Brain | Rengasviuhka, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
 
-## V3
+## V3: Training Grounds
 
-Avoin. Ideoidaan, kun V2 on pelattu.
+Harjoittelutila, jossa opetellaan wall jumpia, bomb jumpia ja muita osaajien tekniikoita. Käyttäjän päätökset 27.12.2026.
+Toteutus alkaa, kun käyttäjä on hyväksynyt HARDin (V2).
+
+### Miten se toimii
+
+- **Valikko:** OPTION MODE -ruudussa on näkyvä rivi TRAINING GROUNDS. Siitä avautuu lista: 12 tekniikkaa ja jokaisessa viisi tasoa.
+  Kaikki ovat auki alusta asti. Listassa näkyvät suoritetut tasot ja ennätykset, ja kun kaikki on suoritettu, otsikko vaihtaa väriä.
+- **Tasot:** jokainen on oma huoneensa.
+
+| Taso | Sisältö | Vaarat | Ennätys |
+|---|---|---|---|
+| 1 Vapaa | Tekniikkaa toistetaan rauhassa, ei maalia | Ei | Eniten onnistumisia peräkkäin |
+| 2 Helppo | Yksi onnistuminen riittää, väljä ajoitus | Ei | Aika |
+| 3 Normaali | Monta peräkkäin | Ei | Aika |
+| 4 Vaikea | Tarkka ajoitus tai ahdas paikka | On | Aika |
+| 5 Hyvin vaikea | Oma tekniikka pääosassa ja 1–2 muuta taitoa | On | Aika |
+
+- **Epäonnistuminen:** Samus kävelee takaisin alkuun. Jokaisesta kohdasta on päästävä takaisin ilman tekniikkaa, jota huone opettaa.
+- **Vaarat:** tasoilla 4 ja 5 on piikkejä tai laavaa. Kuolema palauttaa heti saman huoneen alkuun, ilman Game Overia. Muilla tasoilla
+  Samus ei voi kuolla.
+- **Lähtöviiva:** sen ylittäminen aloittaa uuden yrityksen: kello nollautuu, energia ja ammukset palautuvat huoneen alkuarvoihin ja
+  portit ja lohkot palaavat paikoilleen.
+- **Maali:** tulos ja mahdollinen ennätys näkyvät ruudulla, ja ovi vie seuraavalle tasolle. Listaan pääsee tauolta Selectillä.
+- **Tunnelma:** rauhallinen Chozojen koulu, sama tyyli kaikissa huoneissa ja hiljainen musiikki. Seinät ja lattiat erottuvat selvästi.
+- Pelin tekstit ovat englanniksi kuten muuallakin modissa.
+
+### Opetus ja apuvälineet
+
+- **Ohje:** lyhyt teksti ja napit, kun huone alkaa. Napit näytetään pelaajan omien näppäinasetusten mukaan.
+- **Mallisuoritus:** peli pelaa huoneen itse, ja painallukset näkyvät ruudulla. Claude tekee painallukset ruudun tarkkuudella.
+  Käynnistetään tauolta. Ei laske ennätykseen, ja sen jälkeen Samus on taas alussa.
+- **Ajoituspalkki:** yrityksen jälkeen merkki näyttää, osuiko painallus ennen oikeaa hetkeä, siihen vai sen jälkeen.
+- **Napit ruudulla:** omat painallukset näkyvät HUDissa koko ajan. Kytkin.
+- **Hidastus:** peli kulkee puolella nopeudella. Kytkin. Ennätys ei tallennu.
+- **Omat varusteet:** oletuksena huone antaa sopivat varusteet, ja ne voi vaihtaa listalta. Omilla varusteilla aika näkyy, mutta
+  ennätys ei tallennu.
+
+### Tekniikat ja huoneet
+
+Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pelaamalla.
+
+| Erä | Tekniikka | 2 Helppo | 3 Normaali | 4 Vaikea | 5 Hyvin vaikea |
+|---|---|---|---|---|---|
+| 1 | Wall jump | Kapea kuilu, kaksi hyppyä | Korkea kuilu | Leveä kuilu, piikkejä seinissä | Mockball raosta, wall jump ylös, shinespark maaliin |
+| 1 | Bomb jump | Matala nousu | Korkea nousu | Pitkä nousu piikkien välissä | Mockball sisään, bomb jump, wall jump ulos |
+| 1 | Mockball | Pitkä vauhti, yksi rako | Lyhyt vauhti | Kaksi rakoa, laava välissä | Mockball rakoon ja suoraan wall jump -kuiluun |
+| 1 | Shinespark | Suoraan ylös | Sivulle ja vinoon | Lataus ajoissa ahtaaseen aukkoon | Lataus, mockball raosta, shinespark ennen kuin lataus loppuu |
+| 2 | Short charge | Vähän tavallista lyhyempi rata | Puolikas rata | Hyvin lyhyt rata | Short charge, wall jump ja shinespark |
+| 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä piikkien yllä | Yhden seinän nousu ja mockball ylhäällä |
+| 2 | Vino bomb jump | Kapean raon yli | Leveän raon yli | Laavan yli tasanteelle | Vino bomb jump, bomb jump ylös ja wall jump |
+| 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Piikkien yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
+| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti ahtaasta paikasta | Portti auki ja mockball läpi |
+| 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
+| 3 | Crystal Flash | Huone antaa oikean tilanteen | Ammukset säästettävä itse | Laavan reunalla | Bomb jump tasanteelle ja siellä Crystal Flash |
+| 3 | Charge-hyökkäykset | Yksi ase, yksi kohde | Kaikki neljä asetta | Kohteet piikkien takana | Hyökkäys kesken wall jump -nousun |
+
+### Tekninen toteutus
+
+Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
+
+- **Lista ja huoneeseen siirtyminen** tehdään devmoden mallilla (`src/devmode.asm`): lista, suora lataus, Select tauolta ja nopea paluu
+  kuolemasta. Yhteinen osa erotetaan, ei kopioida.
+- **Mallisuoritus:** pelissä on valmiina alkuruudun esittelyjen toisto (`DemoInputObjectHandler`, pankki $91), joka syöttää napit ruutu
+  ruudulta. Alkuperäisissä esittelyissä ovat jo bomb jump, shinespark, Crystal Flash ja charge-hyökkäykset, joten niistä saa mallin.
+  Toisto käyttää oletusnappeja, joten pelaajan omat asetukset on ohitettava sen ajaksi.
+- **Testit:** sama mallisuoritus ajetaan testissä. Näin jokainen taso todistetaan läpäistäväksi.
+- **Wall jumpin palkki:** peli hyväksyy hypyn, kun Samus on ensin pyörinyt seinän vieressä poispäin ohjaten ja seinään on alle 8 pikseliä
+  (`WallJump_Check`). Palkki lasketaan tästä ikkunasta.
+- **Crystal Flash ja charge-hyökkäykset** eivät ole ajoituksesta kiinni. Palkin sijaan kerrotaan, mikä ehto puuttui. Crystal Flash: tasan L, R,
+  alas ja ampumisnappi pohjassa, energiaa enintään 50, varatankit tyhjät ja vähintään 10 jokaista ammusta. Charge-hyökkäys: power bombit
+  valittuina ja Chargen lisäksi vain yksi ase.
+- **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
+- **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset vievät noin 150 tavua, ja niillä on oma
+  tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei kosketa. Rikkinäinen lohko nollataan.
+- **ROM-tila:** kartat vievät arviolta 24 kt. Vapaana on 17 kt pankissa $CE ja 22 kt pankeissa $DE ja $DF. Huoneiden otsikot
+  (pankki $8F) ovat tiukalla: tarve noin 3,3 kt, vapaana 3,3 kt ja kulun lohkossa 1,9 kt.
+- **RAM:** Training Grounds ja boss rush eivät ole koskaan yhtä aikaa päällä, joten pomojen muistia voi käyttää uudestaan.
+
+### Vaiheet
+
+| Vaihe | Sisältö | Valmis, kun |
+|---|---|---|
+| 1. Kokeilu | Valikko, lista ja wall jumpin tasot 1 ja 2. Palkki, napit, hidastus ja mallisuoritus | **Tuntuuko harjoittelu hyvältä** |
+| 2. Erä 1 | Neljä tekniikkaa, ennätysten tallennus ja omat varusteet | **Pelaat 20 huonetta**, sitten julkaisu |
+| 3. Erä 2 | Short charge ja vaikeat hypyt | **Pelaat 20 huonetta**, sitten julkaisu |
+| 4. Erä 3 | Seinien läpi ja taistelutemput | **Pelaat 20 huonetta**, sitten julkaisu |
+
+### Riskit
+
+- **X-Ray climb** alkaa siitä, että Samus jää sulkeutuvan oven sisään. Modi estää sen nyt tarkoituksella, joten huone tarvitsee oman
+  ovijärjestelyn. Tämä kokeillaan ennen kuin muita erän 3 huoneita tehdään.
+- **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
+- **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 
 ## Avoimet kysymykset
 
