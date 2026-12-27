@@ -25,7 +25,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
-- Viivan ylitys oikealle nollaa kellon, varusteet ja energian. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
+- Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
+  kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
 - Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.
 - Jokaisesta kohdasta, myös maaliovelta, pääsee takaisin alkuun ilman opetettavaa tekniikkaa. Tasoilla 1–3 ei voi kuolla.
 

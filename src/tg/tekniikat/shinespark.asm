@@ -10,7 +10,7 @@ SS_EdTyyppi  = !TG_TekniikanMuisti+0     ; SpecialSamusPaletteType edellisellä 
 SS_EdLiike   = !TG_TekniikanMuisti+2     ; MovementType edellisellä ruudulla
 
 TG_shinespark:
-    %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SS_Ruutu, 0)
+    %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SS_Ruutu, SS_Yritys)
     dw .o1, .o2, .o3, .o2, .o5
   .o1: db "RUN ",!N_Juoksu," UNTIL YOU FLASH",!N_Rivi,"PRESS ",!N_Alas," TO CHARGE",!N_Rivi,"HOLD ",!N_Hyppy," AND ",!N_Ylos," ",!N_Oikea," OR ",!N_TahtaaYlos,0
   .o2: db "RUN ",!N_Juoksu," UNTIL YOU FLASH",!N_Rivi,"PRESS ",!N_Alas," TO CHARGE",!N_Rivi,"HOLD ",!N_Hyppy," AND ",!N_Ylos," TO GO UP",0
@@ -18,6 +18,11 @@ TG_shinespark:
   .o5: db "CHARGE. MOCKBALL THROUGH",!N_Rivi,"THE GAP. GO UP BEFORE",!N_Rivi,"THE CHARGE RUNS OUT",0
 SS_Loppui:  db "A CHARGE LASTS 3 SECONDS",0
 SS_Aikaisin: db "RUN UNTIL YOU FLASH",0
+
+SS_Yritys:                      ; lähtöviiva poisti latauksen: se ei ole pelaajan virhe
+    LDA.W #$0000
+    STA.L SS_EdTyyppi
+    RTL
 
 SS_Ruutu:
     LDA.L SS_EdTyyppi

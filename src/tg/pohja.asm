@@ -434,11 +434,34 @@ TG_Lahtoviiva:
     BEQ +
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
+    JSR TG_PoistaVauhti
     JSR TG_AnnaVarusteet
     LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
   .paluu:
+    RTS
+
+; Yritys alkaa ilman valmista vauhtia: muuten latauksen voisi hakea viivan takaa ja säästää sen ajan kellosta.
+; Oikeassa yrityksessä kumpaakaan ei vielä ole, joten se ei muutu. Kesken lennon viivan ylittänyt ei saa ennätystä.
+TG_PoistaVauhti:
+    LDA.W SamusBoostTimer
+    CMP.W #$0400                                ; ylätavu = vauhtiporras, 4 = täysi
+    BCC +
+    JSL Cancel_SpeedBoosting
+    STZ.W SamusBoostTimer
++   LDA.W SpecialSamusPaletteType
+    BEQ .paluu
+    CMP.W #$0001                                ; shinesparkin lataus
+    BNE .lento
+    STZ.W SpecialSamusPaletteType
+    STZ.W SpecialPaletteTimer
+    JSL LoadSamusSuitPalette
+  .paluu:
+    RTS
+  .lento:
+    LDA.W #$0001
+    STA.L TG_EiEnnatysta
     RTS
 
 TG_Kello:
