@@ -1,4 +1,5 @@
-# Kraid quick kill, helppo. KOEHUONE
+# Kraid quick kill, helppo: runsaasti ammuksia ja merkki ampumisesta.
+# Muoto on pelin oma: Kraid rikkoo välikaton ja lattian piikit näistä paikoista. Oikealle pääsee, kun hän on kuollut.
 merkisto _kraid.txt
 koko 2 2
 laatasto 1A

@@ -77,6 +77,11 @@ pari:
 """
 
 
+def koulun_kartat():
+    """Training Groundsin huoneet ilman pomohuoneita: niillä on pelin oma laatasto eikä koulun merkkejä tai jadelattiaa."""
+    return [k for k in huoneet.kartat(huoneet.KARTAT / "tg") if not any(sanat[0] == "pomo" for _, sanat in k.lisat)]
+
+
 class Kartat(unittest.TestCase):
     def setUp(self):
         self._kansio = tempfile.TemporaryDirectory()
@@ -207,7 +212,7 @@ class Kartat(unittest.TestCase):
 
     def test_tasomerkkien_takana_ei_ole_taustaa(self):
         """Merkin kulmat ovat läpinäkyviä, joten taustan pylväs näkyisi niistä."""
-        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+        for kartta in koulun_kartat():
             merkit = [(x, y) for y, rivi in enumerate(kartta.etuala) for x, (laatta, _) in enumerate(rivi)
                       if laatta & 0x3FF in (0x1AF, 0x315)]
             self.assertTrue(merkit, kartta.nimi)
@@ -216,7 +221,7 @@ class Kartat(unittest.TestCase):
 
     def test_tasomerkit_ovat_vasemmassa_seinassa_ohjeen_vieressa(self):
         """Muualla ne jäisivät ohjeen taakse tai kuvan ulkopuolelle, ja ilmassa ne olisivat näkymätön taso."""
-        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+        for kartta in koulun_kartat():
             alku = next(int(sanat[2]) for _, sanat in kartta.lisat if sanat[0] == "alku")
             tekniikka, _, numero = kartta.nimi.rpartition("_")
             taso = tg.TASOJA if tekniikka in tg.JATKOT.values() else int(numero)     # tasot 6-7: kaikki merkit palavat
@@ -226,7 +231,7 @@ class Kartat(unittest.TestCase):
 
     def test_lahtoviivan_ja_maalin_alla_on_jadelattia(self):
         """Merkit L ja l. Hyppyseinän (V ja W) päällä viiva voi olla vaalealla kivellä."""
-        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+        for kartta in koulun_kartat():
             jalat = [(x, y) for y, rivi in enumerate(kartta.tausta) for x, (laatta, _) in enumerate(rivi)
                      if laatta & 0x3FF == 0x312 and kartta.tausta[y + 1][x][0] & 0x3FF != 0x312]
             maali = next((list(map(int, sanat[1:])) for _, sanat in kartta.lisat if sanat[0] == "maali"), None)

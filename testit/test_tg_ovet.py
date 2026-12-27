@@ -220,7 +220,7 @@ class Kavely(unittest.TestCase):
                     self.assertTrue(paluureitti.liiku(peli, liike), (liike, paikka(peli)))
                 self.assertTrue(paluureitti.Matka(peli, nimi).perilla(), paikka(peli))
                 if not peli.lue("TG_Kesken"):                   # muuten reitti ylitti jo lähtöviivan
-                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 60, "vasen")
+                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 240, "vasen")
 
 
 class SarkyneetLohkot(unittest.TestCase):

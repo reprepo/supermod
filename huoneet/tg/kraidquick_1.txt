@@ -1,4 +1,5 @@
-# Kraid quick kill, vapaa. KOEHUONE
+# Kraid quick kill, vapaa: ammukset täydentyvät, eikä huone ala alusta.
+# Muoto on pelin oma: Kraid rikkoo välikaton ja lattian piikit näistä paikoista. Oikealle pääsee, kun hän on kuollut.
 merkisto _kraid.txt
 koko 2 2
 laatasto 1A
