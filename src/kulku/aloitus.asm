@@ -24,7 +24,10 @@ BR_AloitaPeli:
     LDA.W #$0006            ; suoraan pelin lataukseen, ei introa eikä karttaa
     RTL
   .tavallinen:
-    LDA.L SRAMMirror_LoadingGameState
+    LDA.W DisableMinimap    ; BR_MerkitseKartta jättää tähän arvon $8000-, eikä uusi peli nollaa sitä
+    BPL +
+    STZ.W DisableMinimap
++   LDA.L SRAMMirror_LoadingGameState
     RTL
 
 

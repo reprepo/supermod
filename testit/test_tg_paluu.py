@@ -109,6 +109,26 @@ class Paluu(unittest.TestCase):
         self.assertEqual((peli.lue("MusicDataIndex"), peli.lue("MusicTrackIndex")), (3, 6))
         self.assertEqual((peli.lue("DisableSounds"), peli.lue("TG_PaluuTunniste")), (0, 0))
 
+    def test_kartan_esto_ei_siirry_boss_rushin_ja_harjoituksen_valilla(self):
+        """Boss rush jättää muuttujaan DisableMinimap arvon $8000 + ruutu. Harjoituksessa peli käyttää omaansa, 0."""
+        peli = tgapu.lista()
+        peli.kirjoita("DisableMinimap", 0x8003)
+        tgapu.huoneeseen(peli, 1)
+        peli.aja(60, "oikea")
+        self.assertEqual((peli.lue("BR_Tila"), peli.lue("DisableMinimap")), (2, 0))
+        peli.aja_pelitilaan(0xF, hakkaa=("start",))
+        peli.aja(20)
+        peli.paina("select")
+        tgapu.odota_lista(peli)
+        peli.paina("b")
+        odota_valikko(peli)
+        self.assertEqual(peli.lue("DisableMinimap"), 0)
+        peli.paina("alas")
+        peli.paina("a")
+        peli.aja_pelitilaan(8)
+        peli.aja(5)
+        self.assertEqual((peli.lue("BR_Tila"), peli.lue("DisableMinimap") >> 15), (1, 1))
+
     def test_devmoden_lista_kaynnistaa_pelin_yha_uudestaan(self):
         peli = tgapu.harjoitus(1)                               # harjoittelun jälkeen devmoden listalle
         peli.kirjoita("TG_Valikossa", 0)
