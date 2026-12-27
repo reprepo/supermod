@@ -30,7 +30,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BFFFFK.....KFFFB
+BFFFFK.....KFLLB
 BBBBB>.....BBBBB
 BBBBB>.....BBBBB
 BBBBBB.....<BBBB
@@ -52,7 +52,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BFFFFFFFFFFFFFFB
+BFFFLFFFFFFFFFFB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB

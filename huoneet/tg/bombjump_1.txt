@@ -35,7 +35,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BFFFFFFFFFFFFFFB
+BFFFLFFFFFFFFFFB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 

@@ -23,7 +23,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BFFFVW......VWFB
+BFFFVW......VWLB
 BBBBVW......VWBB
 BBBBVW......VWBB
 BBBBV>......VWBB
@@ -38,7 +38,7 @@ B...........VWBB
 B...........VWBB
 B...........VWBB
 B...........VWBB
-BFFFFFFFFFFFBBBB
+BFFFLFFFFFFFBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 
