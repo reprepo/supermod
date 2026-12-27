@@ -50,6 +50,16 @@ class Lento(unittest.TestCase):
         self.assertEqual(n.lue("TG_Putki"), 0)
         self.assertGreater(n.lue("TG_PalkkiAika"), 0)
 
+    def test_kyykky_juoksusta_ladattuna_ei_ole_virhe(self):
+        n = self.n
+        lataa(n)
+        n.peli.kirjoita("TG_Putki", 3)
+        n.aja(8)
+        n.kunnes(lambda: n.lue("SamusBoostTimer") >> 8 == 2, "oikea", "b")
+        n.aja(4, "alas")
+        self.assertEqual((n.lue("SpecialSamusPaletteType"), n.liike), (1, 5))
+        self.assertEqual((n.lue("TG_Putki"), n.lue("TG_PalkkiAika")), (3, 0))
+
 
 class Paluu(unittest.TestCase):
     def test_kuilusta_paasee_kavellen_alkuun(self):

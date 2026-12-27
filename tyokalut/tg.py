@@ -197,8 +197,8 @@ def kaanna(tulos):
     asm += [f"    dl {'TG_' + t if t in olemassa else '0'}" for t in TEKNIIKAT] + ["warnpc !ROM_TG_B8_Loppu+1"]
     for k, tekniikka in enumerate(TEKNIIKAT):
         if tekniikka in olemassa:
-            asm += [f"!TG_Alku #= !ROM_TG_Tekniikat+({k}*{TEKNIIKAN_TILA})", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"',
-                    f"warnpc !ROM_TG_Tekniikat+({k + 1}*{TEKNIIKAN_TILA})"]
+            asm += [f"!TG_Alku #= !ROM_TG_Tekniikat_Alku+({k}*{TEKNIIKAN_TILA})", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"',
+                    f"warnpc !ROM_TG_Tekniikat_Alku+({k + 1}*{TEKNIIKAN_TILA})"]
     (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 
 

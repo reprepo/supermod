@@ -210,7 +210,8 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_8F_2_Alku     = $8FF900
 !ROM_TG_8F_2_Loppu    = $8FFFFF
 ; Jokaisella tekniikalla on 1 kt samassa järjestyksessä kuin TEKNIIKAT tiedostossa tyokalut/tg.py
-!ROM_TG_Tekniikat     = $80CE00
+!ROM_TG_Tekniikat_Alku  = $80CE00
+!ROM_TG_Tekniikat_Loppu = $80FDFF
 ; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF
@@ -325,5 +326,5 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-CDFF, $80:FE00-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
 ; Rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
