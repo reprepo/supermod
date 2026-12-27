@@ -268,6 +268,29 @@ class Taistelu(Pomotesti):
             self.ruutu()
             self.assertEqual(pilvi(peli), 0, "pilvi ei palaa, kun kuori on kiinni")
 
+    def test_haihtuvan_pilven_reuna_on_ehja_kun_pomo_on_lahtenyt(self):
+        """Kuoren taakse jääviä möykkyjä ei piirretä, mutta osuman jälkeen kuori ei ole enää niiden edessä."""
+        peli = self.peli
+        self.auki()
+        self.kunnes(lambda: pilvi(peli) >= 110, 300)
+        self.osu()
+        tutkittu = 0
+        while pilvi(peli) > 24:
+            self.ruutu()
+            (x, y), sade = keskus(peli), pilvi(peli)
+            if not 24 <= sade <= 60 or math.dist((x, y), (peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition"))) < 24:
+                continue
+            tutkittu += 1
+            y -= peli.lue("Layer1YPosition")
+            kulmat = [math.degrees(math.atan2(my + 9 - y, mx + 8 - x)) for mx, my in moykyt(peli)]
+            kulmat = sorted([0, 180] + [k for k in kulmat if 0 < k < 180])      # yläreuna voi jäädä HUDin alle
+            aukko = max(b - a for a, b in zip(kulmat, kulmat[1:]))
+            self.assertLess(aukko, 32, (sade, "aukko pilven reunassa"))
+            spriteja, laattoja = juovien_kuorma(peli)
+            self.assertLessEqual(spriteja, 32, sade)
+            self.assertLessEqual(laattoja, 34, sade)
+        self.assertGreater(tutkittu, 10)
+
     def test_ladattu_laukaus_sulkee_kuoren(self):
         """Ohjusten loputtua kuoren saa kiinni säteellä. Lataamaton laukaus ei tehoa, kuten ei tavallisestikaan."""
         peli = self.peli

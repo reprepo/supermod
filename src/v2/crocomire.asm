@@ -171,6 +171,10 @@ V2_CR_SuoraanLuurankoon:
     STA.W Enemy_properties+$40
     LDA.W #$0010
     STA.W Enemy_YHitboxRadius
+    LDA.W #InstList_Crocomire_Melting2_TopRow   ; kuten sulaneella: vanha lista piirtäisi vartalon takaisin taustalle
+    STA.W Enemy_instList
+    LDA.W #$0001
+    STA.W Enemy_instTimer
     RTL
 
 ; X = 0, DB = $A4

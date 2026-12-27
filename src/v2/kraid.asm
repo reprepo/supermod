@@ -123,7 +123,11 @@ V2_KR_Nousu:
     LDA.W #!V2_KR_PimeysAlku            ; peli aloittaa musiikin itse, kun lattia alkaa täristä
     LDY.W #!KR_Kappale
     JSL V2_Alkupimeys
-    RTL
+    LDA.W EarthquakeType                ; vain pystysuunnassa: sivulla näkyisi kaistale laattoja, jotka eivät himmene
+    CMP.W #$0005
+    BNE +
+    DEC.W EarthquakeType
++   RTL
   .noussut:
     LDA.W #$0000
     STA.L V2_Hiljaisuus
