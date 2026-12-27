@@ -1,0 +1,142 @@
+# Gravity jump, vaikea: 18 laattaa piikkien välistä.
+merkisto _koulu.txt
+koko 2 3
+laatasto A
+alku 2 43
+lahto 5
+ovi oikea 21 0
+maali 24 20 30 24
+energia 30
+ovi vasen 39 1
+vesi 17
+paluu 10 22 10 22 B
+paluu 10 23 10 23 B
+paluu 10 24 10 24 B
+paluu 10 25 10 25 B
+paluu 10 26 10 26 B
+paluu 10 27 10 27 B
+paluu 10 28 10 28 B
+paluu 10 29 10 29 B
+paluu 10 30 10 30 B
+paluu 10 31 10 31 B
+paluu 10 32 10 32 B
+paluu 10 33 10 33 B
+paluu 10 34 10 34 B
+paluu 17 26 17 26 B
+paluu 17 27 17 27 B
+paluu 17 28 17 28 B
+paluu 17 29 17 29 B
+paluu 17 30 17 30 B
+paluu 17 31 17 31 B
+paluu 17 32 17 32 B
+paluu 17 33 17 33 B
+paluu 17 34 17 34 B
+paluu 17 35 17 35 B
+paluu 17 36 17 36 B
+paluu 17 37 17 37 B
+paluu 17 38 17 38 B
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBBB....................B
+BBBBBBBBBB>....................B
+BBBBBBBBBB>....................B
+BBBBBBBBBB>....................B
+BBBBBBBBBB>......KKKKFFFLlllllll
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BCCCCCCCCCC......<BBBBBBBBBBBBBB
+B................<BBBBBBBBBBBBBB
+B................<BBBBBBBBBBBBBB
+B................<BBBBBBBBBBBBBB
+B................BBBBBBBBBBBBBBB
+B................BBBBBBBBBBBBBBB
+B................BBBBBBBBBBBBBBB
+B................BBBBBBBBBBBBBBB
+FFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,bb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,bb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,bpq,,,
+bb,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+bb,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,bb,pq,,bb,,pq,,,
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 24 21 viiva
+tausta 5 39 viiva
+0 34 taso4
