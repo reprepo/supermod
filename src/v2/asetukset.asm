@@ -104,7 +104,48 @@
 !V2_KR_TasannePoissa = 240
 
 ; --- Crocomire ---
-!V2_CR_Vahinko      = 4
+!V2_CR_Vahinko      = 10
+!V2_CR_Valo         = 10
+!V2_CR_RaivoValo    = 6
+!V2_CR_RynnakkoVali = 420       ; ruutuja kävelyä rynnäkköjen välissä
+!V2_CR_RynnakkoRaivo = 300
+!V2_CR_RynnakkoVaro = 42
+!V2_CR_RynnakkoAika = 44
+!V2_CR_RynnakkoRaja = $03C0     ; pomo ei rynnäköi, jos se on jo tätä lähempänä piikkiseinää
+!V2_CR_SylkyPaino   = $0014     ; pomppiva sylky
+!V2_CR_SylkyPomppu  = $0280
+!V2_CR_SylkyPomput  = 4
+!V2_CR_RaivoRaja    = $0540     ; pomon X: silta sortuu kohdassa $0640
+!V2_CR_RaivonHiljaisuus = 100
+!V2_CR_LattiaVali   = 260
+!V2_CR_LuuKunto     = 8000      ; luuranko: ohjus 100, superohjus 300
+!V2_CR_LuuRaivo     = 4000      ; tämän alla iskuja tulee kaksi peräkkäin
+!V2_CR_Kavely       = $00A0     ; nopeudet: 256 = pikseli ruudussa
+!V2_CR_Ryntays      = $02C0
+!V2_CR_Iskunopeus   = $0600
+!V2_CR_Peruutus     = $0100
+!V2_CR_KavelyAika   = 30        ; väli ennen seuraavaa hyökkäystä
+!V2_CR_IskuVaro     = 34        ; ennakkomerkit
+!V2_CR_ToinenVaro   = 24
+!V2_CR_RyntVaro     = 48
+!V2_CR_RyntTorju    = 600       ; näin iso vahinko pysäyttää ryntäyksen
+!V2_CR_Hiljaisuus   = 170       ; hajoamisesta pään heräämiseen
+!V2_CR_Pudotuksia   = 6         ; tarvikkeita, kun luuranko hajoaa
+!V2_CR_PaaKunto     = 5000
+!V2_CR_PaaRaivo     = 2500      ; tämän alla kaksi laukausta peräkkäin
+!V2_CR_PaaVieressa  = $0060
+!V2_CR_PaaNopein    = $0220
+!V2_CR_PaaKiihtyvyys = $0014
+!V2_CR_LentoAika    = 72
+!V2_CR_TahtaysAika  = 52        ; silmän välähdyksestä laukaukseen
+!V2_CR_TahtaysToinen = 34
+!V2_CR_TahtaysLukko = 22        ; suunta on lukossa näin monta ruutua ennen laukausta
+!V2_CR_LaserAskelia = 2         ; neljän pikselin askelia ruudussa
+!V2_CR_LaserPituus  = 20        ; askelina
+!V2_CR_LaserVahinko = 40        ; ennen kerrointa
+!V2_CR_SyoksyVaro   = 40
+!V2_CR_SyoksyLukko  = 14        ; kohde on lukossa näin monta ruutua ennen lähtöä
+!V2_CR_SyoksyNopeus = 4         ; bittisiirto: 4 = neljä pikseliä ruudussa
 
 ; --- Phantoon ---
 !V2_PH_Vahinko      = 7         ; osuma ja liekki vievät tavallisena 40, Varialla 20
