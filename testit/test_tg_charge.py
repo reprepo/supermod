@@ -72,6 +72,15 @@ class Charge(unittest.TestCase):
         self.assertEqual(self.n.lue("PowerBombs"), 5)
         self.assertGreater(self.n.lue("TG_PalkkiAika"), 0)
 
+    def test_ennen_viivaa_ammuttu_hyokkays_ei_kelpaa(self):
+        n = self.n = Nauhoitin(tgapu.lista(), VAPAA)
+        n.aja(2, "select")
+        self.hyokkaa()
+        self.assertEqual(n.lue("CH_Vaihe"), 0)
+        n.kunnes(lambda: n.lue("CH_Vaihe"), "oikea")
+        n.aja(4)
+        self.assertEqual((n.lue("CH_Laukesi"), n.lue("SamusProjectile_Types"), n.lue("PowerBombs")), (0, 0, 5))
+
     def test_pommien_loppuminen_aloittaa_huoneen_alusta(self):
         self.alku(NORMAALI, 100)
         self.n.peli.kirjoita("PowerBombs", 0)

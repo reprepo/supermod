@@ -44,7 +44,10 @@ CH_Vaiheet5:
     dw !Ice, $0007, 0
 
 CH_Yritys:
-    LDA.W #$0000
+    JSR CH_OnkoHyokkays                         ; ennen viivaa ammuttu ei kelpaa: se säästäisi latauksen ajan ja power bombin
+    BEQ +
+    JSR CH_PoistaHyokkays
++   LDA.W #$0000
     STA.L TGP_Auki
     STA.L TGP_Hyokkays
     STA.L CH_Laukesi
@@ -145,13 +148,7 @@ CH_Ruutu:
     STA.L CH_Kesto
     RTL
   .poista:
-    LDX.W #$0006
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
+    JSR CH_PoistaHyokkays
     RTL
 
   .eiHyokkaysta:
@@ -208,6 +205,16 @@ CH_Ruutu:
     LDA.W #!CH_Odotus
     STA.L CH_Loppu
     RTL
+
+CH_PoistaHyokkays:
+    LDX.W #$0006
+-   LDA.W SamusProjectile_Types,X
+    BEQ +
+    JSL Clear_Projectile
++   DEX
+    DEX
+    BPL -
+    RTS
 
 CH_Kaikki:                                      ; Z = kaikkiin vaiheen tauluihin on osuttu
     LDA.L TGP_Taulut
