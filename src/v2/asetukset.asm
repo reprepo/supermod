@@ -209,7 +209,48 @@
 !V2_GT_OhjuksenNopein = $0280
 
 ; --- Ridley ---
-!V2_RI_Vahinko      = 4
+!V2_RI_Vahinko      = 5         ; osuma vie tavallisena 40, häntä 30 ja tulipallo 15, kun Gravity Suit on päällä
+; Tavallisena: kunto 18000. Superohjus vie 600 ja ladattu plasma 900. Alle 9000:ssa alkuperäinenkin Ridley nopeutuu.
+!V2_RI_Kunto        = 20000
+!V2_RI_RaivoRaja    = 9000
+!V2_RI_Valo         = 9
+!V2_RI_RaivoValo    = 4
+!V2_RI_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu
+!V2_RI_RaivonHiljaisuus = 170
+
+!V2_RI_UusiAikaisin = 1         ; sade tai loikka voi tulla näin monennella valinnalla edellisestä
+!V2_RI_UusiVarma    = 2         ; ja tulee viimeistään tällä
+!V2_RI_SyoksynVaroitus = 28     ; karjunta ja pimeys, kun pomo lähtee ylös syöksyä varten
+
+!V2_RI_Loikkia      = 6         ; häntäloikkia yhdessä hyökkäyksessä
+!V2_RI_RaivoLoikkia = 8
+!V2_RI_LoikanVaroitus = 44
+!V2_RI_LoikanNopeus = $0120     ; vie yhdessä loikassa noin 56 pikseliä: kolme laskeutumispaikkaa
+!V2_RI_LoikanNousu  = $0520     ; hännän ali mahtuu juoksemaan
+!V2_RI_LoikanHidastuvuus = $0030
+!V2_RI_LoikanVasen  = $0068     ; loikka kääntyy näiden ulkopuolella
+!V2_RI_LoikanOikea  = $00A8
+
+!V2_RI_SadeKorkeus  = $0140     ; Ridley leijuu tässä sateen ajan
+!V2_RI_SateenVaroitus = 50
+!V2_RI_Aaltoja      = 2
+!V2_RI_RaivoAaltoja = 3
+!V2_RI_AaltoVali    = 80        ; tauko aallon viimeisestä liekistä seuraavaan aaltoon
+!V2_RI_LiekkiVali   = 4
+!V2_RI_LiekinVaroitus = 44      ; liekki roikkuu katonrajassa ennen putoamista
+!V2_RI_LiekinPainovoima = $0018
+!V2_RI_LiekinNopein = $0400
+!V2_RI_LiekinVahinko = 60       ; ennen kerrointa ja suitin jakoa, sama kuin Ridleyn tulipallolla
+!V2_RI_PalonAika    = 200       ; raivossa: lattialla palava liekki
+!V2_RI_AmmuksiaEnintaan = 7     ; liekki jää tulematta, jos ammuksia on näin monta
+
+!V2_RI_LaavaAlku    = 1000      ; ruutuja taistelun alusta ensimmäiseen nousuun
+!V2_RI_LaavaVali    = 1100
+!V2_RI_RaivoLaavaVali = 800
+!V2_RI_LaavaVaroitus = 80       ; maa tärisee ennen nousua
+!V2_RI_LaavaKesto   = 170       ; nousun alusta laskun alkuun
+!V2_RI_LaavaYlhaalla = $01A2    ; tasanteen pinta on $1B0
+!V2_RI_LaavanNopeus = $0060
 
 ; --- Mother Brain ---
 !V2_MB_Vahinko      = 4
