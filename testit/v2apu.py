@@ -56,3 +56,13 @@ class Pomotesti(unittest.TestCase):
             if ehto():
                 return
         self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
+
+    def aanet(self, kirjasto, ruutuja):
+        """Äänet, jotka peli panee ääniefektien jonoon seuraavien ruutujen aikana."""
+        jono = f"APU_SoundQueueLib{kirjasto}"
+        self.peli.kirjoita_tavut(jono, bytes(16))
+        kuultu = set()
+        for _ in range(ruutuja):
+            self.ruutu()
+            kuultu |= set(self.peli.lue_tavut(jono, 16))
+        return kuultu

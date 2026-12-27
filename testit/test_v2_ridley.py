@@ -10,6 +10,7 @@ TASANNE = 0x19B                         # Samuksen korkeus tasanteella
 SARAKKEET = [0x48 + 16 * n for n in range(9)]
 LAAVA_ALHAALLA, LAAVA_YLHAALLA = 0x1B8, 0x1A2
 RAIVORAJA = 9000
+KARJUNTA = 0x59                         # ääniefektien kirjasto 2
 
 
 def funktio(peli):
@@ -318,6 +319,22 @@ class Taistelu(Alku):
         self.assertLess(takaseina(peli), valo)
         self.assertGreater(takaseina(peli), 0)
         self.kunnes(lambda: palava not in liekit(peli, "V2_RI_LiekkiPalaa"), 260)
+
+    def test_varoituksesta_kuuluu_karjunta(self):
+        self.peli.kirjoita("V2_Hyokkays", 0)
+        self.peli.kirjoita("V2_Askeleet", 9)
+        self.peli.kirjoita("Ridley_function", osoite(self.peli, "Function_Ridley_DecideAction"))
+        self.assertIn(KARJUNTA, self.aanet(2, 3))
+
+    def test_raivo_keskeyttaa_loikan_ja_laskee_laavan(self):
+        peli = self.peli
+        self.laavaan()
+        self.hyokkaykseen(1)
+        self.assertNotEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.raivoon()
+        self.assertEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.assertEqual(peli.lue("V2_RI_LaavaTila"), 2)
+        self.kunnes(lambda: peli.lue("FX_BaseYPosition") >= LAAVA_ALHAALLA, 300)
 
     def test_loikan_jalki_palaa_raivossa(self):
         peli = self.peli
