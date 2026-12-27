@@ -648,6 +648,32 @@ class HarvinainenRuutu(Ruutuvertailu):
         self.assertEqual(self.peli.lue("BR_Pomo"), GOLDEN_TORIZO + 1, "voitto kirjautui")
         self.tarkista(50, lambda tila: tila["GameState"] == 8)
 
+    def test_kuva_ei_tyhjene_kun_spritepaikat_loppuvat(self):
+        """Pomojen taakse lisätään ammuksia yksi kerrallaan, kunnes ne eivät enää mahdu. Samus ja pomot jäävät silti kuvaan."""
+        peli = self.peli
+        for _ in range(400):
+            self.pysy_hengissa()
+            self.ruutu(joka=0)
+            if vahingoittavia(peli) and peli.lue("V2_GT_OmaPiirto") == 7:
+                break
+        malli = next(n for n in range(18) if ammus(peli, n, "ID"))
+        kentat = [nimi for nimi in ("ID", "GraphicsIndices", "Timers", "PreInstructions", "InstListPointers", "SpritemapPointers",
+                                    "InstructionTimers", "Radii", "Properties", "Var0", "Var1")]
+        while not peli.lue("NMI_Request", 1):
+            self.ruutu(joka=0)
+        alku, maarat = peli.tallenna(), []
+        for lisaa in range(1, 18):
+            peli.lataa(alku)
+            for n in [n for n in range(18) if n != malli][:lisaa]:
+                for kentta in kentat:
+                    peli.kirjoita(peli.osoite("EnemyProjectile_" + kentta) + 2 * n, ammus(peli, malli, kentta))
+                peli.kirjoita(peli.osoite("EnemyProjectile_Properties") + 2 * n, ammus(peli, malli, "Properties") & ~0x1000)  # taka-ala
+                peli.kirjoita(peli.osoite("EnemyProjectile_XPositions") + 2 * n, peli.lue("Layer1XPosition") + 40 + 10 * n)
+                peli.kirjoita(peli.osoite("EnemyProjectile_YPositions") + 2 * n, peli.lue("Layer1YPosition") + 100)
+            peli.aja(2)
+            maarat.append(len(self.spritet(peli)))
+        self.assertGreater(min(maarat), 60, maarat)
+
 
 class Tavallinen(unittest.TestCase):
     def test_ilman_kytkinta_voltti_vie_kunnon_nollaan_kuten_ennenkin(self):
