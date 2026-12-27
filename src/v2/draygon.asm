@@ -965,14 +965,16 @@ V2_DR_PiirraJohto:
 
 ; Johdon osat lasketaan vuororuuduin, joten nopeassa liikkeessä niiden väliin jää aukko: riippuvan osan laskuruudulla lattian ja
 ; toisella ruudulla riippuvan osan reunaan. Se täytetään yhdellä palalla. X = OAM-paikka, josta jälkimmäinen osa alkaa.
+  .eiTaytetta:
+    RTS
   .tayte:
     CPX.B !DR_Pakko                     ; osien palat ovat OAMissa peräkkäin, jos molemmista näkyy jotain
-    BEQ .taynna
+    BEQ .eiTaytetta
     STX.B !DR_Apu
     CPY.B !DR_Apu
-    BEQ .taynna
+    BEQ .eiTaytetta
     CPY.W #$01FC
-    BCS .taynna
+    BCS .eiTaytetta
     SEP #$20
     LDA.W OAMLow+1,X
     SEC
@@ -989,6 +991,19 @@ V2_DR_PiirraJohto:
     CLC
     ADC.B #$11
     CMP.B #$23
+    BCS ++
+    LDA.B !DR_Kuva                      ; vinossa rako näkyy jo, kun |x| + |y| on 24. Se on |x + y| tai |x - y|
+    ADC.B !DR_Apu                       ; C = 0
+    CLC
+    ADC.B #$17
+    CMP.B #$2F
+    BCS ++
+    LDA.B !DR_Kuva
+    SEC
+    SBC.B !DR_Apu
+    CLC
+    ADC.B #$17
+    CMP.B #$2F
     BCC .taynna
     BRA ++
 +   SBC.W OAMLow-4,X
@@ -1009,7 +1024,9 @@ V2_DR_PiirraJohto:
 +   CLC
     ADC.W OAMLow-4,X
     BCC .taynna
-++  STA.W OAMLow,Y
+++  CMP.B #$F1                          ; vasemman reunan takana oleva pala näkyisi oikeassa reunassa: sen yhdeksäs bitti puuttuu
+    BCS .taynna
+    STA.W OAMLow,Y
     LDA.B !DR_Kuva
     CMP.B #$80
     ROR

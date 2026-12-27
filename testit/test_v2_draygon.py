@@ -259,8 +259,8 @@ class Johto(Taistelu):
         self.assertEqual(johdon_kirkkaus(peli), TUMMA)
 
     def test_piirretyssa_johdossa_ei_ole_aukkoja(self):
-        """Mittaa piirretyistä spriteistä, myös mutkasta nopeassa liikkeessä. Johto saa katketa vain kuvan reunaan: silloin jokainen
-        näkyvä osa ylettyy sivureunaan tai alareunaan."""
+        """Mittaa piirretyistä spriteistä, myös mutkasta nopeassa liikkeessä. Vinossa palojen väliin jää rako, kun matkojen summa on
+        yli 26. Johto saa katketa vain kuvan reunaan: silloin jokainen näkyvä osa ylettyy sivureunaan tai alareunaan."""
         aukkoja = nakyvia = 0
         for _ in range(1800):
             self.ruutu()
@@ -273,14 +273,27 @@ class Johto(Taistelu):
                 osat.append(list(pino))
                 while pino:
                     x, y = pino.pop()
-                    vieressa = {s for s in irti if max(abs(s[0] - x), abs(s[1] - y)) <= 16 + 6}
+                    vieressa = {s for s in irti if abs(s[0] - x) + abs(s[1] - y) <= 26}
                     irti -= vieressa
                     pino += vieressa
                     osat[-1] += vieressa
             reunassa = [any(x <= 7 or x >= 233 or y >= 202 for x, y in osa) for osa in osat]
             aukkoja += len(osat) > 1 and not all(reunassa)
         self.assertGreater(nakyvia, 500)
-        self.assertLessEqual(aukkoja, 4, "yli kuuden pikselin aukko saa näkyä vain yksittäisissä ruuduissa")
+        self.assertLessEqual(aukkoja, 4, "rako saa näkyä vain yksittäisissä ruuduissa")
+
+    def test_vasemman_reunan_takaa_ei_vilahda_palaa_oikeaan_reunaan(self):
+        peli = self.peli
+        reunassa = 0
+        for n in range(900):                                    # johto heiluu nopeasti vasemman reunan molemmin puolin
+            vaihe = n % 60
+            peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") - 0x40 + 2 * min(vaihe, 60 - vaihe) & 0xFFFF)
+            peli.kirjoita("Enemy_YPosition", 0x130)
+            self.ruutu()
+            x = [x for x, _ in johdon_spritet(peli)]
+            reunassa += any(-16 < a < 0 for a in x)
+            self.assertFalse([a for a in x if a >= 224], n)
+        self.assertGreater(reunassa, 100)
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
         peli = self.peli
