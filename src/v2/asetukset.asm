@@ -184,29 +184,18 @@
 !V2_BO_RaivoValo    = 5
 !V2_BO_PimeysAlku   = 60        ; ruutuja huoneeseen tulosta, kunnes huone sammuu
 !V2_BO_Odotus       = 90        ; ruutuja pimeässä, kun pomo on piilossa
-!V2_BO_ValeAlku     = 84        ; väärä pää näkyy, kun odotusta on jäljellä näin paljon ...
-!V2_BO_ValeLoppu    = 42        ; ... ja katoaa tässä
-!V2_BO_Kuplat       = 60        ; oikea reikä kuplii viimeiset ruudut
-!V2_BO_RaivonHiljaisuus = 230   ; odotus ennen raivoa: pää näkyy monesta reiästä
-!V2_BO_PilviVali    = 64        ; häntä jättää happopilven näin usein
-!V2_BO_PilviAika    = 180
-!V2_BO_PilviSyttyy  = 24        ; pilvi on vaaraton ensimmäiset ja viimeiset ruudut
-!V2_BO_PilviVahinko = 40
-!V2_BO_VirtaVali    = 420
-!V2_BO_VirtaRaivo   = 260
-!V2_BO_VirtaVaro    = 50        ; kuplat näyttävät suunnan ennen vetoa
-!V2_BO_VirtaAika    = 150
-!V2_BO_VirtaVoima   = $00C0     ; 256 = pikseli ruudussa. Juoksu ja kävely ovat nopeampia
+!V2_BO_RaivonHiljaisuus = 230   ; odotus pimeässä ennen taistelua ja ennen raivoa
 !V2_BO_Uinti        = 3         ; raivossa: pikseliä ruudussa
 !V2_BO_Kaannos      = 3         ; 256 = täysi kierros
 !V2_BO_KiertoAika   = 100
-!V2_BO_SyoksyVaro   = 44
-!V2_BO_SyoksyLukko  = 20        ; suunta on lukossa näin monta ruutua ennen syöksyä
-!V2_BO_SyoksyNopeus = 5
-!V2_BO_SyoksyMatka  = $0040     ; syöksy lähtee, kun Samus on sivusuunnassa enintään näin kaukana ...
-!V2_BO_OdotaAlle    = 200       ; ... ja jos niin ei käy näin monessa ruudussa, pomo sylkee
-!V2_BO_Pokerrys     = 70        ; pomo on paikallaan, kun syöksy päättyy seinään tai lattiaan
-!V2_BO_LahtoAika    = 20        ; pää on vaaraton, kun se lähtee pökerryksestä
+!V2_BO_RengasVaro   = 50        ; kuplat näyttävät renkaan paikan näin monta ruutua ennen kuin pomo lähtee sitä kohti
+!V2_BO_RengasSade   = $30
+!V2_BO_RengasNopeus = 2         ; 256 = täysi kierros
+!V2_BO_RengasAika   = 330
+!V2_BO_RengasKeskiY = $007C     ; huoneen keskellä
+!V2_BO_SylkyVali    = 54        ; ruutuja sylkyjen välissä. Kerralla kahdeksan palloa
+!V2_BO_SylkyVaro    = 16        ; suu aukeaa näin monta ruutua ennen
+!V2_BO_SylkyVahinko = 96        ; sama kuin alkuperäisen syljen: Gravity Suitin kanssa 24
 
 ; --- Draygon ---
 !V2_DR_Vahinko      = 4         ; sama kuin tavallisena
