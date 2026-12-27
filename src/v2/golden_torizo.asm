@@ -1659,8 +1659,14 @@ V2_GT_PiirraSpriteoliot:                ; kuten DrawSpriteObjects
     TAX
     LDA.W SpriteObjectInstLists+2,X
     TAY
+    LDA.W $0000,Y                       ; ei piirretä, jos kaikki spritet eivät mahdu
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS +
     JSL AddSpritemapToOAM_WithBaseTileNumber_NoOffScreen
-    PLX
++   PLX
     PLY
   .seuraava:
     DEX
@@ -1679,8 +1685,7 @@ V2_GT_PiirraSpriteoliot:                ; kuten DrawSpriteObjects
 !DR_OsaAlas = 35
 V2_DR_PiirraOsa:
     LDX.W EnemyIndex
-    LDA.W Enemy_shakeTimer,X
-    ORA.W Enemy_freezeTimer,X
+    LDA.W Enemy_freezeTimer,X
     BEQ +
     JML V2_DR_PiirraVihollinen
 +   PHB
@@ -1695,7 +1700,16 @@ V2_DR_PiirraOsa:
     SEC
     SBC.W Layer1YPosition
     STA.W Temp_YPositionOnScreen
-    LDA.W Enemy_flashTimer,X
+    LDA.W Enemy_shakeTimer,X            ; superohjuksen osuma tärisyttää kaksi ruutua kerrallaan kumpaankin suuntaan
+    BEQ ++
+    DEC.W Enemy_shakeTimer,X
+    LDA.W Enemy_frameCounter,X
+    AND.W #$0002
+    BEQ +
+    DEC.W Temp_XPositionOnScreen
+    BRA ++
++   INC.W Temp_XPositionOnScreen
+++  LDA.W Enemy_flashTimer,X
     BEQ +
     LDA.W NumberOfTimesMainEnemyRoutineExecuted
     AND.W #$0002
@@ -1770,6 +1784,12 @@ V2_DR_PiirraOsa:
     PLB
     RTL
   .hitaasti:
+    LDA.W $0000,Y                       ; osa jää pois, jos se ei mahdu: täysi taulukko alkaisi alusta, ja kuva katoaisi ruuduksi
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0200
+    BCS .piirretty
     LDA.B DP_Temp12
     BIT.W #$FF00
     BNE +

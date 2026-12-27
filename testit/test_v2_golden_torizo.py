@@ -334,6 +334,7 @@ def rom_paikka(osoite_):
 
 class Ruutuvertailu(unittest.TestCase):
     """Sama ruutu samasta tilasta huoneen omalla, kevyemmällä rutiinilla ja pelin omilla rutiineilla."""
+    taynna = TAYNNA
     kevyt, pelin = 1, 0                                         # GlobalOffScreenEnemyProcessingFlag
     omat = (("V2_GT_Koot", 128 * 12),)                          # vain kevyen rutiinin muisti: alku ja pituus
 
@@ -397,7 +398,7 @@ class Ruutuvertailu(unittest.TestCase):
                 self.assertGreater(len(kevyt[0]), 5, "kuva ei tyhjene, vaikka spritepaikat loppuisivat")
             if kevyt[1] != raskas[1]:
                 self.fail(f"{n}: {[f'{k:05X}' for k in range(0, 0x20000, 2) if kevyt[1][k:k + 2] != raskas[1][k:k + 2]]}")
-            if max(kevyt[3], raskas[3]) > TAYNNA or raskas[3] < kevyt[3] // 2:
+            if max(kevyt[3], raskas[3]) > self.taynna or raskas[3] < kevyt[3] // 2:
                 continue                                        # paikat loppuivat: pelin oma rutiini aloittaa taulukon alusta
             piirtoja += 1
             self.assertEqual(len(kevyt[0]), len(raskas[0]), n)
@@ -681,14 +682,14 @@ class HarvinainenRuutu(HarvinaisetTilanteet, Ruutuvertailu):
         peli = self.peli
         for _ in range(400):
             self.pysy_hengissa()
-            self.ruutu(joka=0)
+            self.askel(joka=0)
             if vahingoittavia(peli) and peli.lue("V2_GT_OmaPiirto") == 7:
                 break
         malli = next(n for n in range(18) if ammus(peli, n, "ID"))
         kentat = [nimi for nimi in ("ID", "GraphicsIndices", "Timers", "PreInstructions", "InstListPointers", "SpritemapPointers",
                                     "InstructionTimers", "Radii", "Properties", "Var0", "Var1")]
         while not peli.lue("NMI_Request", 1):
-            self.ruutu(joka=0)
+            self.askel(joka=0)
         alku, maarat = peli.tallenna(), []
         for lisaa in range(1, 18):
             peli.lataa(alku)

@@ -306,7 +306,7 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   - **Hidastelu:** ruutu kulkee samaa kevyttä reittiä kuin Golden Torizon huoneessa (`V2_GT_Kehys`), ja hännän ja käsien spritet
     piirretään nopeammin tai jätetään laskematta, kun ne ovat kuvan ulkopuolella. Lopputulos on sama kuin pelin rutiineilla. Kun
     Samus ampuu ja kaikki pienet ovat elossa, hitaita ruutuja on raivossa säteellä 14 % (ennen kevennystä 31 %, NORMAL 10 %) ja
-    superohjuksilla 10 % (24 %, NORMAL 3 %). Ennen raivoa niitä on enintään suunnilleen yhtä paljon kuin NORMALissa.
+    superohjuksilla 8 % (24 %, NORMAL 3 %). Ennen raivoa niitä on enintään suunnilleen yhtä paljon kuin NORMALissa.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
   ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sade alkaa vain Samuksen ollessa
   alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa

@@ -655,6 +655,7 @@ class Juovat(RaivonApu):
 class KevytApu(RaivonApu, Ruutuvertailu):
     """Vaikeutetun Draygonin ruutu kulkee samaa kevyttä reittiä kuin Golden Torizon. Tuloksen pitää olla sama kuin pelin omilla
     rutiineilla."""
+    taynna = 114                                                # pieni Draygon jää pois, kun paikkoja on käytetty 116
     kevyt, pelin, omat = 2, 0xFFFF, ()
 
     def ammu(self, siemen, ruutuja, kunto, ase=0, napit=("x",), joka=0, kestava=False, pienten_kunto=None):
@@ -701,8 +702,45 @@ class KevytRuutu(KevytApu):
         self.raivoon()
         self.vertaa(4, 500, 2900, ase=2, kestava=True, pienten_kunto=300)
 
+    def test_kuva_ei_tyhjene_kun_spritepaikat_loppuvat(self):
+        """Etualan ammuksia lisätään yksi kerrallaan, kunnes Draygonin osat eivät enää mahdu. Täysi taulukko ei saa alkaa alusta,
+        koska silloin melkein koko kuva katoaisi ruuduksi. Superohjuksen osuma tärisyttää osia, ja silloinkin ne on tutkittava."""
+        self.raivoon()
+        peli = self.peli
+        kentat = [peli.osoite("EnemyProjectile_" + nimi) for nimi in (
+            "ID", "GraphicsIndices", "Timers", "PreInstructions", "InstListPointers", "SpritemapPointers", "InstructionTimers",
+            "Radii", "Properties", "Var0", "Var1")]
+        lajit = [peli.osoite("EnemyProjectile_" + nimi) & 0xFFFF for nimi in ("DraygonGoop", "DraygonWallTurret")]
+
+        def draygon_kuvassa():
+            return all(24 < peli.lue(f"Enemy_{a}Position") - peli.lue(f"Layer1{a}Position") < 200 for a in "XY")
+        for siemen in range(20):
+            self.ammu(siemen, 40, 2900, kestava=True, pienten_kunto=300)
+            malli = next((n for n in range(18) if peli.lue(kentat[0] + 2 * n) in lajit), None)
+            if malli is not None and draygon_kuvassa() and peli.lue("NMI_Request", 1):
+                break
+        else:
+            self.fail("sopivaa hetkeä ei tullut")
+        alku = peli.tallenna()
+        for tarina in (0, 8):
+            maarat = []
+            for lisaa in range(16):                             # useampi veisi tilan jo Samukselta, jonka peli piirtää itse
+                peli.lataa(alku)
+                for n in [n for n in range(18) if n != malli][:lisaa]:
+                    for kentta in kentat:
+                        peli.kirjoita(kentta + 2 * n, peli.lue(kentta + 2 * malli))
+                    peli.kirjoita(kentat[8] + 2 * n, peli.lue(kentat[8] + 2 * malli) | 0x1000)
+                    peli.kirjoita(peli.osoite("EnemyProjectile_XPositions") + 2 * n, peli.lue("Layer1XPosition") + 40 + 10 * n)
+                    peli.kirjoita(peli.osoite("EnemyProjectile_YPositions") + 2 * n, peli.lue("Layer1YPosition") + 100)
+                for n in range(4):
+                    peli.kirjoita(peli.osoite("Enemy_shakeTimer") + 0x40 * n, tarina)
+                peli.aja(2)
+                maarat.append(len(self.spritet(peli)))
+            self.assertGreater(max(maarat), 110, f"taulukko täyttyi, tärinä {tarina}: {maarat}")
+            self.assertGreater(min(maarat), maarat[0] // 2, f"tärinä {tarina}: {maarat}")
+
     def test_raivossa_ei_hidasta(self):
-        """Hitaita ruutuja on keskimäärin 13 %. Ennen kevennystä niitä oli 31 %, ja tavallisessa taistelussa niitä on 10 %. Yhden
+        """Hitaita ruutuja on keskimäärin 14 %. Ennen kevennystä niitä oli 31 %, ja tavallisessa taistelussa niitä on 10 %. Yhden
         taistelun tulos vaihtelee välillä 4-21 %, ja näillä kahdella keskiarvo on 15 % (ennen 27 %)."""
         self.raivoon()
         hitaita = self.ammu(1, 700, 2900, kestava=True, pienten_kunto=300)[1] + self.ammu(2, 700, 2900, kestava=True, pienten_kunto=300)[1]
