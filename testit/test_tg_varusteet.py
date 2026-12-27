@@ -74,6 +74,27 @@ class Sivu(unittest.TestCase):
         self.assertEqual(peli.lue("TG_EiEnnatysta"), 1)
 
 
+class Malli(unittest.TestCase):
+    """Malli käyttää huoneen varusteita, vaikka pelaajalla olisi omat."""
+
+    def tarkista(self, tekniikka, taso):
+        peli = tgapu.lista()
+        peli.kirjoita("TG_OmatVarusteet", 1)
+        tgapu.huoneeseen(peli, tg.TEKNIIKAT.index(tekniikka) * tg.TASOJA + taso - 1)
+        omat = peli.lue("EquippedItems"), peli.lue("EquippedBeams")
+        self.assertEqual(omat, (peli.lue("TG_OmatEsineet"), peli.lue("TG_OmatSateet")))
+        self.assertEqual(tgapu.aja_malli(peli)[0], 1, peli.tilanne())
+        peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 900)
+        tgapu.odota_huone(peli)
+        self.assertEqual((peli.lue("EquippedItems"), peli.lue("EquippedBeams")), omat, "pelaaja saa omansa takaisin")
+
+    def test_hyppykengat_eivat_haittaa_wall_jumpia(self):
+        self.tarkista("walljump", 2)
+
+    def test_mallilla_on_chargen_vaiheen_sade(self):
+        self.tarkista("charge", 2)
+
+
 class Otsikko(unittest.TestCase):
     def test_vari_vaihtuu_kun_kaikki_on_suoritettu(self):
         peli = sivu()
