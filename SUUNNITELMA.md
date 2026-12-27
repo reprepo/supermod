@@ -445,6 +445,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Gate glitch** (mitattu pelissä): sininen portti aukeaa säteellä noin 3–4 ruudun ajan juuri ennen kosketusta. Vihreä aukeaa vain
   yhdellä ruudulla, ja Samuksen on osuttava porttiin vauhdilla: pieni hyppy 2–5 pikselin päästä onnistuu aina, juosten vain noin joka
   kolmas. Vihreä vaatii, että nappi on portin vasemmalla puolella.
+  Käyttäjän päätös 27.12.2026: vihreä portti pysyy tasolla 3, vaikka se on tarkempi kuin muiden tekniikoiden taso 3, koska se on
+  oikea temppu.
 - **X-Ray climb** (mitattu pelissä): käännöksen ikkuna on viisi ruutua, kaksi ennen X-Rayn irrotusta ja kaksi sen jälkeen. Neljä askelta
   nostaa yhden laatan. Huoneessa on oma ovi, joka sulkeutuu Samuksen päälle, ja seinästä pääsee aina pois kävelemällä.
 - **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
@@ -467,7 +469,6 @@ Koodi, huoneet ja mallisuoritukset ovat valmiina vaiheista 1, 2 ja 4 haarassa `f
 
 ### Riskit
 
-- **Vihreä portti** vaatii yhden ruudun tarkkuutta jo tasolla 3. Jos se on liian vaikea, tasot 2–4 voi tehdä sinisellä portilla.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 
