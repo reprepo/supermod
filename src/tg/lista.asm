@@ -349,7 +349,9 @@ TG_PiirraTasot:
   .rivi:
     LDX.B DP_Temp14
     LDA.W TG_ListanRivit,X
-    BMI .sulut                                  ; sivun rivit ovat peräkkäin
+    BPL +
+    JMP .sulut                                  ; sivun rivit ovat peräkkäin
++
     STA.B DP_Temp18
     ASL
     TAX
@@ -420,7 +422,8 @@ TG_PiirraTasot:
     INC
     STA.B DP_Temp14
     CMP.B DP_Temp1C
-    BNE .rivi
+    BEQ .sulut
+    JMP .rivi
   .sulut:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
@@ -624,10 +627,10 @@ TG_Lista:
 +   BIT.W #$1080
     BEQ +
     JMP .valitse
-+
-    BIT.W #$0800
-    BNE .ylos
-    BIT.W #$0400
++   BIT.W #$0800
+    BEQ +
+    JMP .ylos
++   BIT.W #$0400
     BEQ +
     JMP .alas
 +   BIT.W #$0030
@@ -649,7 +652,8 @@ TG_Lista:
     BCS +
     STA.L TG_Taso
     JSR TG_OnkoTaso
-    BNE .siirtyi
+    BEQ +
+    JMP .siirtyi
 +   LDA.W #$0000                                ; tekniikan tasot loppuivat: jatkoon tai takaisin ensimmäiseen
     STA.L TG_Taso
     LDA.L TG_Kohta
@@ -658,9 +662,9 @@ TG_Lista:
     LDA.W TG_Jatko,X
     BPL +
     LDA.W TG_Edeltaja,X
-    BMI .siirtyi
+    BMI ++
 +   STA.L TG_Kohta
-    BRA .siirtyi
+++  JMP .siirtyi
   .vasen:
     LDA.L TG_Taso
     DEC
@@ -677,7 +681,7 @@ TG_Lista:
   .taso:
     STA.L TG_Taso
     JSR TG_RajaaTaso
-    BRA .siirtyi
+    JMP .siirtyi
   .ylos:
     JSR TG_SivunRajat
     LDA.L TG_Kohta
