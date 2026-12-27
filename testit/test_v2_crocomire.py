@@ -255,6 +255,53 @@ class Luuranko(unittest.TestCase):
             self.assertEqual(osu(self.peli, tyyppi), odotettu, hex(tyyppi))
             self.peli.aja(20)
 
+    def spritet(self):
+        """Näkyvien spritejen (laatta, paletti). Taistelussa palettien 1 ja 7 spritet ovat luurangon osia, ja 0 on valkoinen."""
+        oam = self.peli.lue_tavut(self.peli.osoite("OAMLow"), 512)
+        return [(oam[i + 2] | (oam[i + 3] & 1) << 8, oam[i + 3] >> 1 & 7) for i in range(0, 512, 4) if oam[i + 1] < 0xE0]
+
+    def luurangon_varit(self):
+        """Paletit 0, 1 ja 7."""
+        alku = self.peli.osoite("Palettes_SpriteP0")
+        return [self.peli.lue_tavut(alku + 32 * paletti, 32) for paletti in (0, 1, 7)]
+
+    def valahdys(self, ruutuja=24):
+        """Jokaisesta ruudusta (valkoisia spritejä, luurangon omanvärisiä spritejä)."""
+        tulos = []
+        for _ in range(ruutuja):
+            elossa(self.peli, 1)
+            paletit = [paletti for _, paletti in self.spritet()]
+            tulos.append((paletit.count(0), paletit.count(1) + paletit.count(7)))
+        return tulos
+
+    def test_koko_luuranko_valahtaa_vain_tehoavasta_osumasta(self):
+        peli = self.peli
+        siirra(peli, 0x330, LATTIA)
+        elossa(peli, 40)
+        alussa = peli.tallenna()
+        tapaukset = ((OHJUS, 100, SEISOO, "Seisoo", 7000, True), (SUPER, 300, SEISOO, "Seisoo", 7000, True),
+                     (SADE, 100, SEISOO, "Seisoo", 7000, True), (OHJUS, 100, VAROITTAA, "YlaVaro", 3000, True),
+                     (SUPER, 700, RYNTAA, "Ryntaa", 7000, True), (0x8000, 100, SEISOO, "Seisoo", 7000, False))
+        for tyyppi, maara, uusi, lista, kunto, valahtaa in tapaukset:
+            with self.subTest(tyyppi=hex(tyyppi), lista=lista):
+                peli.lataa(alussa)
+                peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") + 60)
+                peli.kirjoita("Enemy_health", kunto)
+                tilaan(peli, uusi, lista, 60)
+                elossa(peli, 3)
+                varit = self.luurangon_varit()
+                osu(peli, tyyppi, maara)
+                ruudut = self.valahdys()
+                self.assertTrue(all(not valkoisia or not omia for valkoisia, omia in ruudut), "koko luuranko kerralla")
+                self.assertEqual(sum(valkoisia > 0 for valkoisia, _ in ruudut) >= 4, valahtaa)
+                self.assertEqual([valkoisia for valkoisia, _ in ruudut[-10:]], [0] * 10, "päättyy")
+                self.assertEqual(self.luurangon_varit(), varit, "värejä ei muuteta")
+
+    def test_hajoava_luuranko_on_omanvarinen(self):
+        osu(self.peli, OHJUS, 9999)
+        self.assertEqual(tila(self.peli), HAJOAA)
+        self.assertEqual([valkoisia for valkoisia, _ in self.valahdys()], [0] * 24)
+
     def iskun_osumat(self, laji, *napit):
         """Etäisyydet, joilta isku osuu, kun Samus painaa nappeja viimeisestä kymmenestä varoitusruudusta alkaen."""
         peli, osumat = self.peli, []

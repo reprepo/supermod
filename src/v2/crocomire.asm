@@ -1303,6 +1303,47 @@ V2_CR_KuntoLoppui:
     LDX.W #!CR_Kuolee
     JSR V2_CR_PaaTila
     RTL
+macro CR_Valkaise()
+    LDA.W OAMLow+3+!CR_Sprite,X
+    AND.B #$0E
+    CMP.B #7<<1
+    BEQ ?valkoinen
+    CMP.B #1<<1
+    BNE ?ohi
+?valkoinen:
+    LDA.W OAMLow+3+!CR_Sprite,X
+    AND.B #$F1
+    STA.W OAMLow+3+!CR_Sprite,X
+?ohi:
+    !CR_Sprite #= !CR_Sprite+4
+endmacro
+
+; Luurangon osuma välähtää kuten muilla pomoilla: joka toinen ruutupari paletilla 0. Peli tekisi sen itse, mutta luurangon osiin
+; paletti (1 ja 7) on kirjoitettu kiinteästi, joten se vaihdetaan vasta valmiista spriteistä. Taistelussa näitä kahta palettia
+; käyttää vain luuranko. Värejä ei muuteta, joten mitään ei tarvitse palauttaa.
+; EnemyGraphicsDrawnHook: kutsutaan joka ruudulla, kun kaikki on piirretty. Huoneen vaihto poistaa sen.
+V2_CR_Valahdys:
+    LDA.W Enemy_flashTimer
+    BEQ .paluu
+    LDA.W NumberOfTimesMainEnemyRoutineExecuted
+    BIT.W #$0002
+    BEQ .paluu
+    LDA.L V2_CR_Tila                    ; pää piirtää välähdyksensä itse
+    CMP.W #!CR_Hajoaa
+    BCS .paluu
+    LDX.W #$0000
+  .nelja:                               ; auki kirjoitettuna, koska spritejä on noin 70 ja ruudussa on vähän aikaa jäljellä
+    SEP #$20
+!CR_Sprite = 0
+rep 4 : %CR_Valkaise()
+    REP #$21
+    TXA
+    ADC.W #4*4
+    TAX
+    CPX.W OAMStack
+    BCC .nelja
+  .paluu:
+    RTL
 print "V2_CR pankki 89 loppuu: ", pc
 warnpc !ROM_V2_CR_89_Loppu+1
 
@@ -1331,6 +1372,10 @@ V2_CR_LuurankoAlkaa:
     STA.W Enemy_YPosition
     LDA.W #!V2_CR_LuuKunto
     STA.W Enemy_health
+    LDA.W #V2_CR_Valahdys
+    STA.W EnemyGraphicsDrawnHook
+    LDA.W #V2_CR_Valahdys>>16
+    STA.W EnemyGraphicsDrawnHook+2
     LDA.W Enemy_properties
     AND.W #$FBFF
     STA.W Enemy_properties
