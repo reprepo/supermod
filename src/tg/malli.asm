@@ -96,9 +96,8 @@ TG_LueNauha:
     BEQ +
     LDA.W #$0000
     STA.L TG_Napit
-    LDA.L TG_Huone
     LDX.W #$0000
-    JSL TG_Siirry
+    JSL TG_Uudestaan
     LDA.W #$0000
     BRA .aseta
 +   LDA.L TG_Malli
@@ -188,9 +187,8 @@ TG_MalliRuutu:
     STA.L TG_MalliViive
     CMP.W #!TG_MalliLoppuviive
     BCC .paluu
-    LDA.L TG_Huone
     LDX.W #$0000
-    JSL TG_Siirry
+    JSL TG_Uudestaan
   .paluu:
     RTL
 

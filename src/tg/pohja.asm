@@ -84,6 +84,9 @@ TG_OvenHuone:
 
 ; === Huoneeseen =============================================================
 
+; Sama huone alusta. X = TG_Malli (0 tai 1).
+TG_Uudestaan:
+    LDA.L TG_Huone
 ; A = huone 0-59, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
 TG_Siirry:
     PHA
@@ -147,27 +150,23 @@ TG_HaeTiedot:
     TAX
     LDA.L TG_Tasot,X
     STA.L TG_HuoneTiedot
-    LDA.L TG_Huone
-    LDX.W #$0000
--   CMP.W #!TG_Tasoja
-    BCC +
-    SBC.W #!TG_Tasoja
-    INX
-    INX
-    INX
-    BRA -
-+   LDA.L TG_Tekniikat,X
+    JSR TG_TasonNumero
+    LDA.L TG_Tekniikat,X
     STA.L TG_Tekniikka
     LDA.L TG_Tekniikat+1,X
     STA.L TG_Tekniikka+1
     RTS
 
-; Tason numero 0-4.
+; A = tason numero 0-4, X = tekniikan paikka taulukossa TG_Tekniikat.
 TG_TasonNumero:
+    LDX.W #$0000
     LDA.L TG_Huone
 -   CMP.W #!TG_Tasoja
     BCC +
     SBC.W #!TG_Tasoja
+    INX
+    INX
+    INX
     BRA -
 +   RTS
 
@@ -185,21 +184,19 @@ TG_AnnaVarusteet:
     LDY.W #!TGK_Esineet
     LDA.B [DP_Temp12],Y
     TAX
+    LDY.W #!TGK_Sateet
+    LDA.B [DP_Temp12],Y
+    TAY
     LDA.L TG_OmatVarusteet
     BEQ +
     LDA.L TG_OmatEsineet
     TAX
+    LDA.L TG_OmatSateet
+    TAY
 +   STX.W CollectedItems
     STX.W EquippedItems
-    LDY.W #!TGK_Sateet
-    LDA.B [DP_Temp12],Y
-    TAX
-    LDA.L TG_OmatVarusteet
-    BEQ +
-    LDA.L TG_OmatSateet
-    TAX
-+   STX.W CollectedBeams
-    STX.W EquippedBeams
+    STY.W CollectedBeams
+    STY.W EquippedBeams
     LDY.W #!TGK_Ohjukset
     LDA.B [DP_Temp12],Y
     STA.W Missiles
@@ -324,9 +321,8 @@ TG_Ruutu:
     LDA.W GameState                             ; tauolta tultaessa kuva kirkastuu ensin
     CMP.W #$0008
     BNE +
-    LDA.L TG_Huone
     LDX.W #$0001
-    JML TG_Siirry
+    JML TG_Uudestaan
 +   LDA.L TG_Ruudut
     INC
     STA.L TG_Ruudut
@@ -450,9 +446,8 @@ TG_Energia:
   .paluu:
     RTL
   .alusta:
-    LDA.L TG_Huone
     LDX.W #$0000
-    JML TG_Siirry
+    JML TG_Uudestaan
 
 ; Samus koskee oveen: seuraava taso, tai lista, jos sitä ei ole. Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
 TG_OviOsuma:
