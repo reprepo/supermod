@@ -69,6 +69,17 @@ class KytkinPoisPaalta(unittest.TestCase):
 
 
 class Alku(unittest.TestCase):
+    def test_nousun_tarina_ei_tuo_kirkasta_raitaa_pimean_huoneen_reunaan(self):
+        """Sivuttainen tärinä näyttäisi huoneen reunan takaa laattoja, joiden paletti on piikkien eikä siksi himmene."""
+        peli = pomohuoneeseen(KRAID, 1)
+        tarisi = set()
+        while peli.lue("Kraid_function") != osoite(peli, "Function_Kraid_MainLoop_Thinking"):
+            peli.aja(1)
+            if peli.lue("V2_Pimea"):
+                self.assertEqual(peli.lue("DP_BG1XScroll") % 256, 0)
+                tarisi.add(peli.lue("DP_BG1YScroll"))
+        self.assertGreater(len(tarisi), 1, "maa tärisee yhä")
+
     def test_nousee_pimeassa_ja_karjuu_ilman_kivia(self):
         peli = pomohuoneeseen(KRAID, 1)
         self.assertEqual(peli.lue("Enemy_health"), 3000)
