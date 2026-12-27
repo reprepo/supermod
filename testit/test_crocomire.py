@@ -3,8 +3,8 @@ import unittest
 
 from ajuri import Peli
 from kierros import (CROCOMIRE, DRAYGON, ENERGIA, MOTHER_BRAIN, POMOT, aloita_kierros, aseta_kyvyt, huone, kaada, kulje,
-                     mene_ovesta, muuttuneet_laatat, pomon_huone, samus_ohjattavissa, siirra, taustan_kartta, taustan_vinous,
-                     vaarat_laatat, valitse)
+                     mene_ovesta, mother_brainin_toiseen_vaiheeseen, muuttuneet_laatat, pomon_huone, samus_ohjattavissa, sanat, siirra,
+                     taustan_kartta, taustan_vinous, vaarat_laatat, valitse)
 
 HI_JUMP, SPEED_BOOSTER = 0x0100, 0x2000
 LATTIA = 0x9B                           # Samuksen korkeus taistelualueen lattialla
@@ -180,6 +180,41 @@ class Altaat(unittest.TestCase):
         tykki = {(x, y) for x, y in muutokset if x // 16 in (2, 3) and y // 16 in (18, 19)}
         self.assertGreaterEqual(len(tykki), 8, "tykki aukeaa kuvassa omalla paikallaan")
         self.assertTrue(all(muutokset.values()), muutokset)
+
+    def test_seinahypyn_jalkeen_mother_brainin_lasi_poistuu(self):
+        """Vinouden takia lasi särkyi väärältä puolelta ja jäi kuvaan toisen vaiheen ajaksi, ja oikeassa reunassa näkyi oviaukko."""
+        peli = Peli()
+        peli.alkuun(crocomire_ilman_hyppykykyja)
+        self.seinahypylla_luukusta(peli, *HYPPY_ILMAN_HI_JUMPIA)
+        valitse(peli, ENERGIA)
+        peli.kirjoita("BR_Pomo", MOTHER_BRAIN)
+        aseta_kyvyt(peli, *POMOT[MOTHER_BRAIN][1:])
+        while peli.lue("RoomPointer") != pomon_huone(peli, MOTHER_BRAIN):
+            self.assertTrue(kulje(peli, "oikea", 2500), peli.tilanne())
+        peli.aja(40)
+        self.assertEqual(vaarat_laatat(peli), 0, "saapuessa")
+        siirra(peli, 0xD0, 0x78, askel=8)
+        leveys = peli.lue("RoomWidthBlocks")
+        ehja, sarky = sanat(peli, "LevelData", leveys * 16), False
+        for ruutu in range(1200):
+            if peli.lue("SRAMMirror_Event") & 4:
+                break
+            for nimi, arvo in (("SamusXPosition", 0xD0), ("SamusYPosition", 0x78), ("SamusYSpeed", 0), ("Energy", 1499),
+                               ("Missiles", 200), ("SelectedHUDItem", 1)):
+                peli.kirjoita(nimi, arvo)
+            peli.aja(1, "vasen", *(("x",) if ruutu % 24 < 3 else ()))
+            sarot = {n % leveys for n, lohko in enumerate(sanat(peli, "LevelData", leveys * 16)) if lohko != ehja[n]}
+            if sarot and not sarky:
+                sarky = True
+                self.assertLessEqual(sarot, {8, 9}, "ensimmäinen särö tulee Samuksen puolelle")
+                self.assertIn(0, [(peli.aja(1), vaarat_laatat(peli))[1] for _ in range(4)], "särö näkyy oikeassa kohdassa")
+        self.assertTrue(sarky)
+        self.assertTrue(peli.lue("SRAMMirror_Event") & 4, "lasi on rikki")
+        peli.aja(40)
+        self.assertEqual(vaarat_laatat(peli), 0, "lasi on poissa kuvasta")
+        mother_brainin_toiseen_vaiheeseen(peli)
+        peli.aja(10)
+        self.assertEqual(vaarat_laatat(peli), 0, "toinen vaihe")
 
     def test_kattoluukun_jalkeen_huoneet_piirtyvat_oikein(self):
         """Luukku on ainoa ovi, josta poistutaan kamera sivusuunnassa kesken ruudun. Vinous siirtyisi kaikkiin seuraaviin huoneisiin."""
