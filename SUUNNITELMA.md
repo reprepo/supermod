@@ -453,7 +453,9 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 - **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
   yli sadan huoneen omille tiloille.
 - **Vesi:** pelin omaa vettä ei voi piirtää, koska harjoitusten tekstit ovat samalla kerroksella. Vedestä on fysiikka ja sininen sävy.
-- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty.
+- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
+  maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
+  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
 
 ### Tekninen toteutus
 

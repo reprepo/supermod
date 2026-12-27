@@ -1,0 +1,53 @@
+# Murder beam, vapaa: kaikki säteet valmiina, ja yksi säde osuu koko ruutuun.
+merkisto _koulu.txt
+koko 1 1
+laatasto A
+alku 2 12
+lahto 4
+ovi oikea 8 0
+plm TG_PLM_Taulu 3 4 1
+plm TG_PLM_Taulu 8 3 2
+plm TG_PLM_Taulu 12 4 4
+plm TG_PLM_Taulu 6 7 8
+plm TG_PLM_Taulu 10 7 16
+plm TG_PLM_Taulu 13 10 32
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso1
