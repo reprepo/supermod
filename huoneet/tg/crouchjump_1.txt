@@ -1,0 +1,79 @@
+# Crouch jump, vapaa: tasot ovat 8 laatan päässä toisistaan, joten tavallinen hyppy ei riitä. Ei maalia.
+merkisto _koulu.txt
+koko 2 2
+laatasto A
+alku 2 29
+lahto 5
+ovi oikea 25 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B.............KFFFK............B
+B.............VWBVW............B
+B.............VWBVW............B
+B.............VWCVW............B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B........KFFK.......KFFK.......B
+B........VWVW.......VWVW.......B
+B........VWVW.......VWVW.......B
+B........VWVW.......VWVW.......B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+FFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 25 viiva
+0 20 taso1
