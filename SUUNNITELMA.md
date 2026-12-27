@@ -282,10 +282,14 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   - **Haamut** tulevat syöksyn jälkeen ennen seuraavaa kierrosta, myös raivossa. Ne kirkastuvat pimeässä, kulkevat Samusta kohti ja
     ovat perillä 2-3 sekunnissa. Kaikki kolme satuttavat koskettaessa, ja ammukset menevät väärien läpi.
   - Haamut tulevat kolmiona Samuksen ympäriltä (käyttäjän pyyntö 28.12.2026): kaksi yläviistosta ja yksi suoraan alta lattian läpi.
-    Kolmio on aina saman muotoinen, joten seinän vieressä haamu alkaa kuvan ulkopuolelta. Kun haamut ilmestyvät, kolmio kulkee Samuksen
-    mukana, eikä kukaan ole lähtiessä lähellä. Alhaalta tuleva näkyy lattian edessä vain noin puoli sekuntia ennen kosketusta. Siihen
-    osuu Wave-säteellä jo lattian läpi, mutta ohjuksella vain hyppäämällä juuri oikeaan aikaan. Seinän takana olevaan osuu samoin
-    vain säteellä.
+    Kaikki kolme näkyvät alusta asti. Alhaalta tulevan päälaki kurkistaa lattiasta, noin 13 pikseliä: enempää ei voi näkyä, koska haamu
+    koskettaisi jo seisovaa Samusta. Seinän puoleinen alkaa 12 pikselin päästä kuvan reunasta ja vastaavasti ylempää.
+  - Vauhti lasketaan jäljellä olevasta matkasta ja ajasta, joten kaikki koskettavat 2,7-3,2 sekunnin kuluttua, vaikka toinen
+    aloittaa lähempää. Jos Samus lähtee pois, haamu kiihtyy enintään samaan huippunopeuteen kuin muut.
+  - Alhaalta tulevaan osuu täydellä hypyllä ja alas ampumalla vähintään puoli sekuntia ennen kosketusta, myös ilman Wavea, jos hyppy
+    alkaa 2,4 sekunnin kuluessa haamujen lähdöstä. Matalalla hypyllä aikaa jää vain noin 0,2 sekuntia. Seisten siihen osuu
+    heti Wave-säteellä tai superohjuksella, mutta ei tavallisella ohjuksella. Seinän puoleiseen osuu ampumalla
+    suoraan ylös.
   - Haamut ovat 85 % Phantoonin koosta, samoin niiden osuma- ja kosketusalueet (käyttäjän pyyntö 28.12.2026). Pienennetty kuva
     lasketaan pelin aikana pimeässä ja menee videomuistin tyhjiin laattoihin, joten pomon omat laatat pysyvät ennallaan. Koko vaihtuu
     vain, kun pomo on musta, myös silloin kun se kuolee haamuna.

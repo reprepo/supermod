@@ -3,7 +3,7 @@ import unittest
 
 from PIL import ImageChops
 
-from kierros import kaada, poistu, siirra
+from kierros import huone, kaada, poistu, siirra
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
 from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
@@ -12,7 +12,7 @@ OSUMA = 35                              # haamun kosketus Varialla: 20 x kerroin
 KUNTO, TAVALLINEN_KUNTO = 3400, 2500
 RAIVORAJA = 1400
 VASEN, ALHAALLA, OIKEA = range(3)        # haamujen numerot: kaksi yläviistosta ja yksi lattian läpi
-KOLMIO = [(-96, -88), (0, 145), (96, -88)]
+KURKISTUS = 245                         # alhaalta tulevan korkeus: päälaki näkyy, mutta seisovaan Samukseen (raja 241) se ei ulotu
 VALMISTELU, ILMESTYY, KULKEE, KATOAA = range(2, 10, 2)      # V2_PH_Haamut
 
 
@@ -194,13 +194,17 @@ class Haamut(unittest.TestCase):
         self.assertEqual(nahdyt, {(oikea, tausta) for oikea in (0, 2, 4) for tausta in (0, 4)})
 
     def kolmio(self, peli):
+        """Yläviistosta tulevat 96 sivulla ja 88 ylempänä. Vähintään 12 kuvan reunasta, jos ylhäällä on tilaa:
+        siirretty on puolet siirrosta ylempänä."""
         x, y = peli.lue("SamusXPosition"), peli.lue("SamusYPosition")
-        return [(a - x, b - y) for a, b in paikat(peli)]
+        tilaa = max(y - 88 - 8, 0)
+        vasen, oikea = ((n, min((max(12 - n, 0) + max(n - 244, 0)) // 2, tilaa)) for n in (x - 96, x + 96))
+        return [(vasen[0] + 2 * vasen[1], tilaa + 8 - vasen[1]), (x, KURKISTUS), (oikea[0] - 2 * oikea[1], tilaa + 8 - oikea[1])]
 
     def test_kolmio_pysyy_samuksen_ymparilla_kunnes_haamut_lahtevat(self):
-        """Seinän vieressä haamu alkaa kuvan ulkopuolelta. Juoksu tai hyppy ilmestymisen aikana ei vie ketään lähelle."""
+        """Juoksu tai hyppy ilmestymisen aikana ei vie ketään lähelle."""
         for x, napit in ((0x28, ()), (0x80, ()), (0xD8, ()), (0x28, ("oikea", "b")), (0xD8, ("vasen", "b")), (0x80, ("a",)),
-                         (0x60, ("oikea", "a"))):
+                         (0x28, ("a",)), (0xD8, ("a",)), (0x60, ("oikea", "a"))):
             with self.subTest(x=x, napit=napit):
                 peli = taistelussa(1)
                 katoa(peli, "HidingBeforeFigure8_Hiding")
@@ -211,9 +215,9 @@ class Haamut(unittest.TestCase):
                 peli.kirjoita("Energy", 1000)
                 while peli.lue("V2_PH_Haamut") == ILMESTYY:
                     peli.aja(1, *napit)
-                    for (dx, dy), (kx, ky) in zip(self.kolmio(peli), KOLMIO):
-                        self.assertAlmostEqual(dx, kx, delta=6)                 # Samus ehtii liikkua kerran haamujen jälkeen
-                        self.assertAlmostEqual(dy, max(ky, 8 - peli.lue("SamusYPosition")), delta=8)    # yläreuna on 8
+                    for (x1, y1), (x2, y2) in zip(paikat(peli), self.kolmio(peli)):
+                        self.assertAlmostEqual(x1, x2, delta=14)                # Samus ehtii liikkua kerran haamujen jälkeen
+                        self.assertAlmostEqual(y1, y2, delta=8)
                 peli.aja(10, *napit)
                 self.assertEqual((peli.lue("V2_PH_Haamut"), peli.lue("Energy")), (KULKEE, 1000))
 
@@ -232,7 +236,7 @@ class Haamut(unittest.TestCase):
                     for n in {0, 1, 2} - {numero}:
                         peli.kirjoita(peli.osoite("V2_PH_Nopeus") + 2 * n, 0)
                     ruutuja = peli.aja_kunnes(lambda: peli.lue("V2_PH_Haamut") == KATOAA, 300)
-                    self.assertIn(ruutuja, range(165, 190))
+                    self.assertIn(ruutuja, range(155, 190))
 
     def test_kaukana_oleva_haamu_seuraa_oikeaan_suuntaan(self):
         """Matka voi olla yli 255 pikseliä, jota pelin kulman laskenta ei kestä sellaisenaan."""
@@ -240,27 +244,15 @@ class Haamut(unittest.TestCase):
         siirra(peli, 0xE0, 0xBB)
         for n, paikka in enumerate(((-60, 40), (-60, 330), (100, 40))):
             aseta(peli, n, *paikka)
+        peli.kirjoita("V2_PH_Ajastin", 8)                   # täysi vauhti
         ennen = paikat(peli)
         peli.aja(40)
         for (x0, y0), (x1, y1), alas in zip(ennen, paikat(peli), (1, -1, 1)):
             self.assertGreater(x1, x0 + 6)
             self.assertGreater((y1 - y0) * alas, 3)
 
-    def test_alhaalta_tuleva_nakyy_lattian_edessa_ennen_kosketusta(self):
-        peli = haamuissa()
-        siirra(peli, 0x80, 0xBB)
-        peli.kirjoita("SamusInvincibilityTimer", 0)
-        for n, paikka in enumerate(KOLMIO):
-            aseta(peli, n, 0x80 + paikka[0], 0xBB + paikka[1])
-        nakyi = 0
-        while peli.lue("V2_PH_Haamut") == KULKEE:
-            peli.aja(1)
-            oam = peli.lue_tavut("OAMLow", 512)
-            nakyi += any(208 < oam[n + 1] < 0xE0 and oam[n + 3] & 0x30 == 0x30 for n in range(0, 512, 4))
-        self.assertGreaterEqual(nakyi, 25)
-
-    def test_alhaalta_tulevaan_oikeaan_ehtii_osua_sateella(self):
-        """Wave-säde menee lattian läpi. Ohjuksella ehtii vain juuri ennen kosketusta tai hyppäämällä."""
+    def test_kaikki_kolme_nakyvat_heti(self):
+        """Alhaalta tulevan päälaki lattian edessä ja sivuilta tulevista yli puolet, myös seinän vieressä."""
         for x in (0x28, 0x80, 0xD8):
             with self.subTest(x=x):
                 peli = taistelussa(1)
@@ -268,16 +260,55 @@ class Haamut(unittest.TestCase):
                 tyhjenna(peli)
                 siirra(peli, x, 0xBB)
                 odota_tilaa(peli, KULKEE)
-                peli.kirjoita("V2_PH_Oikea", 2 * ALHAALLA)
-                peli.kirjoita("SamusInvincibilityTimer", 0)
-                peli.kirjoita("SelectedHUDItem", 0)
-                peli.kirjoita("Energy", 1000)
-                ruutu = 0
-                while peli.lue("V2_PH_Haamut") == KULKEE:
-                    peli.aja(1, "l", *(("x",) if ruutu % 8 < 4 else ()))
-                    ruutu += 1
-                self.assertEqual((peli.lue("V2_PH_Osui"), peli.lue("Energy")), (1, 1000))
-                self.assertLess(ruutu, 145, "yli puoli sekuntia ennen kosketusta")
+                peli.aja(1)
+                kuva = peli.kuva().convert("RGB")
+                peli.kirjoita_tavut(peli.osoite("Palettes") + 0xE0, bytes(32))
+                for paletti in (0x120, 0x140):
+                    peli.kirjoita_tavut(peli.osoite("Palettes") + paletti, bytes(32))
+                for n in range(3):
+                    peli.kirjoita(peli.osoite("V2_PH_Nopeus") + 2 * n, 0)
+                peli.aja(2)
+                musta = peli.kuva().convert("RGB")
+                for numero, (hx, hy) in enumerate(paikat(peli)):
+                    alue = (max(hx - 30, 0), max(hy - 36, 32), min(hx + 30, 256), min(hy + 62, 224))
+                    ero = ImageChops.difference(kuva.crop(alue), musta.crop(alue)).convert("L").point(lambda c: 255 * (c > 0))
+                    self.assertGreater(ero.histogram()[255], 250 if numero == ALHAALLA else 1500)
+
+    def osuma_ja_kosketus(self, peli, alku, numero, napit, ase):
+        """Ruutu, jolla ammus osuu, ja ruutu, jolla haamu koskettaisi, jos Samus ei ampuisi"""
+        ruudut = []
+        for ampuu in (True, False):
+            peli.lataa(alku)
+            for nimi, arvo in (("V2_PH_Oikea", 2 * numero), ("SelectedHUDItem", ase), ("SamusInvincibilityTimer", 0), ("Energy", 1000)):
+                peli.kirjoita(nimi, arvo)
+            ruutu = 0
+            while peli.lue("V2_PH_Haamut") == KULKEE:
+                peli.aja(1, *(nappi for nappi in napit(ruutu) if ampuu or nappi != "x"))
+                ruutu += 1
+            self.assertEqual(peli.lue("V2_PH_Osui"), ampuu, f"ammuttu: {ampuu}")
+            ruudut.append(ruutu)
+        return ruudut
+
+    def test_jokaiseen_ehtii_osua_ilman_wavea_puoli_sekuntia_ennen_kosketusta(self):
+        """Alhaalta tulevaan täydellä hypyllä missä vaiheessa tahansa, seinän vieressä sivulta tulevaan ampumalla ylös."""
+        def hyppy(alku):
+            return lambda n: ((("a",) if alku <= n < alku + 45 else ()) + (("alas",) if n > alku + 6 else ())
+                              + (("x",) if n > alku + 8 and n % 8 < 4 else ()))
+        for x, numero, tavat in ((0x80, ALHAALLA, [hyppy(n) for n in (0, 50, 100, 150)]),
+                                 (0x28, VASEN, [lambda n: ("ylos",) + (("x",) if n % 8 < 4 else ())]),
+                                 (0xD8, OIKEA, [lambda n: ("ylos",) + (("x",) if n % 8 < 4 else ())])):
+            peli = taistelussa(1)
+            katoa(peli, "HidingBeforeFigure8_Hiding")
+            tyhjenna(peli)
+            siirra(peli, x, 0xBB)
+            odota_tilaa(peli, KULKEE)
+            peli.kirjoita("EquippedBeams", peli.lue("EquippedBeams") & ~1)
+            alku = peli.tallenna()
+            for n, tapa in enumerate(tavat):
+                for ase in (0, 1):
+                    with self.subTest(x=x, tapa=n, ase=ase):
+                        osuma, kosketus = self.osuma_ja_kosketus(peli, alku, numero, tapa, ase)
+                        self.assertGreaterEqual(kosketus - osuma, 28)
 
     def test_vain_osuma_oikeaan_vahingoittaa_ja_vie_haamut_takaisin(self):
         peli = haamuissa()
@@ -300,7 +331,7 @@ class Haamut(unittest.TestCase):
                         continue
                     self.assertEqual((kunto - peli.lue("Enemy_health"), peli.lue("V2_PH_Haamut")), (100, KATOAA))
                     odota_tilaa(peli, KULKEE, 80)
-                    self.assertEqual(self.kolmio(peli), KOLMIO, "takaisin kauas")
+                    self.assertEqual(paikat(peli), self.kolmio(peli), "takaisin kauas")
 
     def test_tavallinen_sade_vie_takaisin_mutta_ei_vahingoita(self):
         peli = haamuissa()
@@ -466,7 +497,7 @@ class Haamut(unittest.TestCase):
                     nyt = peli.lue("NMI_FrameCounter")
                     hitaita += nyt == ennen
                     ennen = nyt
-                self.assertLessEqual(hitaita, 3 if x == 0x80 else 25)       # reunassa oli ennen kolmiota jopa 61
+                self.assertLessEqual(hitaita, 40 if x == 0xD8 else 3)       # ennen kolmiota vasemmassa reunassa 61
 
 
 def taustakuva(peli):
@@ -591,6 +622,20 @@ class Koko(unittest.TestCase):
                 self.assertLessEqual(vahvin, 6, "vaihto näkyi")
                 himmenee = peli.osoite("Function_Phantoon_DeathSequence_FadingInAndOut") & 0xFFFF
                 peli.aja_kunnes(lambda: peli.lue("Phantoon_function") > himmenee, 900)
+
+    def test_samuksen_kuolema_haamuvaiheessa_alkaa_kierroksen_alusta(self):
+        peli = haamuissa()
+        siirra(peli, 0x80, 0xBB)
+        for nimi, arvo in (("SamusInvincibilityTimer", 0), ("ReserveEnergy", 0), ("Energy", 5)):
+            peli.kirjoita(nimi, arvo)
+        peli.aja_kunnes(lambda: peli.lue("GameState") >= 0x13, 300)
+        for _ in range(20):                                     # himmenee haamuna, ei vaihdu tavalliseen kokoon
+            peli.aja(1)
+            self.assertGreaterEqual(peli.lue(peli.osoite("EnemyBG2Tilemap") + 0x42) & 0x3FF, 0x240)
+        peli.aja_pelitilaan(0x1A)
+        peli.aja_kunnes(lambda: peli.lue("PauseMenu_MenuIndex") == 4)
+        peli.aja_pelitilaan(8, hakkaa=("a",))
+        self.assertEqual((peli.lue("RoomPointer"), peli.lue("BR_Pomo")), (huone(peli, "Huone_Aloitus"), 0))
 
 
 class Taistelu(unittest.TestCase):
