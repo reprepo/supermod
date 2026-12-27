@@ -46,6 +46,7 @@ Dev_Pelattu    = $7FFBA6 ; 1 = listalta on aloitettu jokin taistelu käynnistyks
 Dev_Loppu      = $7FFBA8 ; ruutuja voitosta, 0 = taistelu on kesken
 Dev_RaivoTehty = $7FFBAA ; 1 = Dev_RaivoAlku on jo kutsuttu tässä taistelussa
 Dev_PalstanAlku = $7FFBAC ; 0 tai 5: palsta, johon kohdistin palaa kytkimistä
+Dev_Musiikki   = $7FFBAE ; MusicDataIndex ennen taistelun lataamista: äänipiirissä jo oleva musiikki
 Dev_Kytkimet   = $7FFBB0 ; listan kytkimet samassa järjestyksessä kuin rivit, 0 tai 1:
 Dev_Vaikea     = $7FFBB0 ; 1 = HARD. Käytössä vasta V2:ssa
 Dev_Kuolematon = $7FFBB2
