@@ -261,6 +261,14 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Data8_Loppu   = $ACFFFF
 !ROM_TG_Data9_Alku    = $B0EE00
 !ROM_TG_Data9_Loppu   = $B0FFFF
+!ROM_TG_Data10_Alku   = $92EE00
+!ROM_TG_Data10_Loppu  = $92FFFF
+!ROM_TG_Data11_Alku   = $99EE80
+!ROM_TG_Data11_Loppu  = $99FFFF
+!ROM_TG_Data12_Alku   = $B5F000
+!ROM_TG_Data12_Loppu  = $B5FFFF
+!ROM_TG_Data13_Alku   = $B6F200
+!ROM_TG_Data13_Loppu  = $B6FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin
