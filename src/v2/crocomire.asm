@@ -22,6 +22,8 @@
 !CR_Lattialla = $007A                   ; luurangon Y, kun jalat ovat lattiassa
 !CR_Vasen = $0238                       ; luurangon liikkumisalue
 !CR_Oikea = $0378
+!CR_IskunOikea = $03B0                  ; iskiessään se pääsee pidemmälle, jotta käsi yltää oikealle seinälle asti
+!CR_PaanOikea = $03D0                   ; pään liikkumisalueen reuna
 !CR_Edessa = $0024                      ; vartalon etureuna, josta Samus ei pääse ohi
 !CR_Lyontimatka = $00A0
 !CR_IskunRako = $0050
@@ -895,7 +897,11 @@ V2_CR_T_Hajoaa:
     LDX.W #!CR_Makaa
     JMP V2_CR_PaaTila
   .paluu:
-    RTS
+    LDA.W Enemy_XPosition               ; pää ei saa jäädä alueensa ulkopuolelle
+    CMP.W #!CR_PaanOikea-$40+1
+    BCC +
+    DEC.W Enemy_XPosition
++   RTS
   .varit:                               ; laser
     dw $0000, $7FFF, $3BFF, $0D7F, $0000, $0000, $0000, $0000
     dw $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
@@ -1096,9 +1102,9 @@ V2_CR_LiikutaPaata:
     BCS +
     LDA.W #$0230
     INC.B DP_Temp14
-+   CMP.W #$03D0
++   CMP.W #!CR_PaanOikea
     BCC +
-    LDA.W #$03D0
+    LDA.W #!CR_PaanOikea
     INC.B DP_Temp14
 +   STA.W Enemy_XPosition
     LDA.B DP_Temp14
@@ -1470,8 +1476,12 @@ V2_CR_Seina:
     RTS
 
 ; Siirtää luurankoa: A = nopeus (256 = pikseli ruudussa), plus oikealle. Palauttaa C = 1, jos alueen reuna tuli vastaan.
+; Oikea reuna on voimassa vain oikealle mennessä: isku voi viedä luurangon sen yli, ja sieltä pitää päästä perääntymään.
 V2_CR_Liiku:
+    LDY.W #!CR_Oikea
+V2_CR_LiikuRajaan:                      ; Y = oikea reuna
     STA.B DP_Temp12
+    STY.B DP_Temp14
     XBA
     AND.W #$FF00
     CLC
@@ -1490,9 +1500,11 @@ V2_CR_Liiku:
     BCS +
     LDA.W #!CR_Vasen
     BRA .reuna
-+   CMP.W #!CR_Oikea
++   BIT.B DP_Temp12
+    BMI .aseta
+    CMP.B DP_Temp14
     BCC .aseta
-    LDA.W #!CR_Oikea
+    LDA.B DP_Temp14
   .reuna:
     STA.W Enemy_XPosition
     SEC
@@ -1597,7 +1609,8 @@ V2_CR_T_Iskee:
     CMP.W #!CR_IskunRako
     BCC .paluu
     LDA.W #!V2_CR_Iskunopeus
-    JSR V2_CR_Liiku
+    LDY.W #!CR_IskunOikea
+    JSR V2_CR_LiikuRajaan
   .paluu:
     RTS
   .ohi:
@@ -1668,7 +1681,15 @@ V2_CR_T_Ryntaa:
     STA.W EarthquakeTimer
     LDA.W #!CR_Aani_Kuolo
     JSL QueueSound_Lib2_Max6
-    BRA V2_CR_Lepoon
+    LDA.W SamusXPosition                ; ryntäys ei yllä nurkkaan, joten sinne isketään perään
+    SEC
+    SBC.W Enemy_XPosition
+    CMP.W #!CR_Lyontimatka
+    BCC +
+    JMP V2_CR_Lepoon
++   LDA.W #$0000
+    STA.L V2_CR_Toinen
+    JMP V2_CR_Lyo
   .torjuttu:
     LDA.W #!CR_Aani_Huuto
     JSL QueueSound_Lib2_Max6

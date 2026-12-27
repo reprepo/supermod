@@ -2,10 +2,11 @@
 import unittest
 
 from ajuri import Peli
-from kierros import CROCOMIRE, HI_JUMP, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
+from kierros import CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
 from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
 
+HI_JUMP = 0x0100                        # esinebitti, ei kyvyn numero kuten kierros.HI_JUMP
 LATTIA = 0x9B                           # Samuksen korkeus lattialla
 SILTA, LUUKKU = 0x640, 0x378
 SEISOO, VAROITTAA, ISKEE, RYNT_VARO, RYNTAA, PERUUTTAA, HAJOAA, MAKAA = range(0, 16, 2)
@@ -314,6 +315,61 @@ class Luuranko(unittest.TestCase):
         peli.kirjoita("Enemy_XPosition", 0x260)
         tilaan(peli, RYNT_VARO, "RyntVaro", 5)
         self.assertEqual(vahinko(peli, 130), 0)
+
+    def test_nurkkaan_isketaan_ryntayksen_peraan(self):
+        """Ryntäys ei yllä oikeaan reunaan, joten siellä seisovaa odottaa isku. Sen jälkeen luuranko perääntyy."""
+        peli = self.peli
+        alussa = peli.tallenna()
+        for x in (0x3C0, 0x3D8, 0x3FB):
+            with self.subTest(x=hex(x)):
+                peli.lataa(alussa)
+                siirra(peli, x, LATTIA)
+                peli.kirjoita("Enemy_XPosition", 0x320)
+                peli.kirjoita("Enemy_health", 7000)
+                tilaan(peli, RYNT_VARO, "RyntVaro", 5)
+                peli.aja_kunnes(lambda: tila(peli) == VAROITTAA, 60)
+                self.assertGreater(vahinko(peli, 34 + 26), 0)
+                peli.aja_kunnes(lambda: tila(peli) == SEISOO, 200)
+                self.assertLess(peli.lue("Enemy_XPosition"), 0x350)
+
+    def test_nurkassa_voi_vaistaa_kahden_iskun_sarjan(self):
+        """Pelaaja ei pääse pakoon, joten kyykyn ja hypyn pitää riittää kummassakin järjestyksessä, myös ilman Hi-Jumpia."""
+        peli = self.peli
+        alussa = peli.tallenna()
+        for x in (0x3C0, 0x3D8, 0x3FB):
+            for eka in ("Yla", "Ala"):
+                with self.subTest(x=hex(x), eka=eka):
+                    peli.lataa(alussa)
+                    siirra(peli, x, LATTIA)
+                    peli.kirjoita("Enemy_XPosition", 0x378)
+                    peli.kirjoita("Enemy_health", 1500)
+                    peli.kirjoita("V2_CR_Toinen", 0)
+                    tilaan(peli, VAROITTAA, eka + "Varo", 34)
+                    peli.kirjoita("SamusInvincibilityTimer", 0)
+                    peli.kirjoita("Energy", 1000)
+                    iskuja = 0
+                    for ajastin, alas, hyppy in ((34, eka == "Yla", 22), (24, eka == "Ala", 12)):
+                        for ruutu in range(ajastin + 26):
+                            maassa, pystyssa = peli.lue("SamusYPosition") >= LATTIA - 1, peli.lue("SamusYRadius") >= 0x13
+                            napautus = ruutu % 4 < 2
+                            if alas:
+                                peli.aja(1, *(("alas",) if maassa and pystyssa and napautus else ()))
+                            elif not pystyssa and maassa and ruutu < hyppy:
+                                peli.aja(1, *(("ylos",) if napautus else ()))
+                            else:
+                                peli.aja(1, *(("a",) if hyppy <= ruutu < hyppy + 18 else ()))
+                            iskuja += ruutu == ajastin + 5 and tila(peli) == ISKEE
+                    self.assertEqual(iskuja, 2)
+                    self.assertEqual(peli.lue("Energy"), 1000)
+
+    def test_nurkassa_hajonneen_luurangon_paa_jaa_areenalle(self):
+        peli = self.peli
+        siirra(peli, 0x3FB, LATTIA)
+        peli.kirjoita("Enemy_XPosition", 0x3AE)
+        osu(peli, OHJUS, 9999)
+        self.assertEqual(tila(peli), HAJOAA)
+        peli.aja_kunnes(lambda: kestaa(peli) and tila(peli) == MAKAA, 400)
+        self.assertLessEqual(peli.lue("Enemy_XPosition"), 0x3D0)
 
     def test_seinan_vieressa_samus_ei_jaa_luurankoon_kiinni(self):
         """Luuranko tulee Samuksen päälle: osuma heittää hänet oikealle, ja hän tottelee taas ohjausta."""
