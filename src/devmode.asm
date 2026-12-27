@@ -794,10 +794,20 @@ Dev_Raivoon:
     RTS
   .motherBrain:                                 ; kunto on päällä, joka on toinen vihollinen
     LDA.L MotherBrainBody_form
+    CMP.W #$0002
+    BNE +
+    LDA.L BR_Vaikea
+    BEQ +
+    LDX.W #9*2
+    JSR Dev_RaivoRaja                           ; HARDissa toisen vaiheen raivo alkaa omasta rajastaan, ja vain kerran
+    CMP.W #$0000
+    BEQ .paluu
+    BRA ++
++   LDA.L MotherBrainBody_form
     ASL
     TAX
     LDA.L Dev_MBRajat,X
-    CMP.W Enemy_health+$40
+++  CMP.W Enemy_health+$40
     BCS .paluu
     STA.W Enemy_health+$40
     RTS

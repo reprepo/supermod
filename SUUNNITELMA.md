@@ -233,7 +233,7 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 
 ### Toteutus
 
-Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Draygon, Golden Torizo ja Ridley ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
+Bomb Torizo, Spore Spawn, Kraid, Crocomire, Phantoon, Draygon, Golden Torizo, Ridley ja Mother Brain ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon
 vaikeustason (27.12.2026), ja muiden pomojen vaikeus tavoittelee samaa tuntumaa. Arvio pimeydestä ja muista pomoista puuttuu.
 
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.

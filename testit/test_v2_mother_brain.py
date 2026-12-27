@@ -240,6 +240,23 @@ class Lattia(Taistelu):
         self.kunnes(lambda: lattia(peli) == ennen, 200)
         self.assertGreater(peli.lue("V2_MB_Lattia"), 300, "seuraavaan aukkoon on aikaa")
 
+    def test_happo_polttaa_tasan_aukon_leveydelta(self):
+        peli = self.peli
+        siirra(peli, 0xB0, LATTIALLA)
+        peli.kirjoita("V2_MB_Lattia", 1)
+        self.kunnes(lambda: happoa(peli) == [10, 11, 12], 110)
+        auki = peli.tallenna()
+        for x, polttaa in ((0x98, False), (0x9F, False), (0xA0, True), (0xA8, True), (0xC7, True), (0xCF, True), (0xD0, False)):
+            with self.subTest(x=hex(x)):
+                peli.lataa(auki)
+                self.ilman_muita_ammuksia()
+                vahinko = 0
+                for _ in range(12):
+                    peli.kirjoita("SamusXPosition", x)
+                    peli.kirjoita("SamusYPosition", LATTIALLA)
+                    vahinko += self.ruutu()
+                self.assertEqual(vahinko > 0, polttaa)
+
     def test_raivossa_aukkoja_on_kaksi_ja_turvapaikka_jaa(self):
         peli = self.peli
         self.raivoon()
@@ -263,6 +280,57 @@ class Raivo(Taistelu):
         self.kunnes(lambda: peli.lue("MusicTrackIndex") == 5, 250)
         self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
         self.assertLess(taustan_kirkkaus(peli), valo)
+
+
+class Keskeytys(Taistelu):
+    """Tauko ja X-Ray kesken uuden hyökkäyksen: hyökkäys jatkuu loppuun, eikä mitään jää jäljelle."""
+
+    def uhkaan(self, uhka):
+        if uhka == "lattia":
+            self.peli.kirjoita("V2_MB_Lattia", 1)
+            self.kunnes(lambda: happoa(self.peli), 200)
+        else:
+            self.hyokkaykseen(uhka)
+            self.kunnes(lambda: ammukset(self.peli, RENGAS if uhka == "Viuhka" else "V2_MB_Ammus_Sade"), 200)
+
+    def tarkista_loppuu(self, ennen):
+        peli = self.peli
+        self.kunnes(lambda: self.funktio() not in (osoite(peli, "V2_MB_F_Viuhka"), osoite(peli, "V2_MB_F_Sade")), 500)
+        self.kunnes(lambda: lattia(peli) == ennen and not peli.lue("V2_MB_LattiaAuki"), 400)
+        self.kunnes(lambda: not ammukset(peli, "V2_MB_Ammus_Sade"), 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
+
+    def test_tauko(self):
+        peli, alku = self.peli, self.peli.tallenna()
+        for uhka in ("Viuhka", "Sade", "lattia"):
+            with self.subTest(uhka=uhka):
+                peli.lataa(alku)
+                ennen = lattia(peli)
+                self.uhkaan(uhka)
+                peli.paina("start")
+                peli.aja_pelitilaan(0x0F)
+                peli.aja(30)
+                peli.paina("start", pohjassa=12)
+                peli.aja_pelitilaan(8)
+                self.tarkista_loppuu(ennen)
+
+    def test_xray(self):
+        peli, alku = self.peli, self.peli.tallenna()
+        for uhka in ("Viuhka", "Sade", "lattia"):
+            with self.subTest(uhka=uhka):
+                peli.lataa(alku)
+                ennen = lattia(peli)
+                self.uhkaan(uhka)
+                peli.kirjoita("SelectedHUDItem", 5)
+                pysahtyi = False
+                for _ in range(60):
+                    self.ruutu("b", "vasen")
+                    self.ruutu("b")
+                    pysahtyi |= bool(peli.lue("TimeIsFrozenFlag"))
+                self.assertTrue(pysahtyi, "X-Ray pysäytti ajan")
+                peli.kirjoita("SelectedHUDItem", 0)
+                self.kunnes(lambda: not peli.lue("TimeIsFrozenFlag"), 120)
+                self.tarkista_loppuu(ennen)
 
 
 class Loppu(Taistelu):
@@ -334,6 +402,7 @@ class Devmode(unittest.TestCase):
         siirra(peli, 0xD0, 0x8B, askel=8)
         ammu_kunnes(peli, lambda: peli.lue(paan_kunto(peli)) == 0, vihollinen=1)
         peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 2, 3000)
+        self.assertGreaterEqual(peli.lue(paan_kunto(peli)), RAIVORAJA - 1, "koko raivo on edessä")
         peli.aja(120)
         self.assertEqual(peli.lue("V2_Vaihe"), 2)
 

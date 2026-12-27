@@ -676,6 +676,7 @@ V2_MB_LattiaRuutu:
     BCC .paluu
     LDA.W SamusXPosition
     LSR #4
+    CLC
     ADC.W #!MB_LattiaRivi*64
     AND.W #$03FF
     ASL
