@@ -798,12 +798,11 @@ V2_PH_Piirra:
     DEX
     DEX
     BPL .haamu
-
     RTS
 
 ; Oikea haamu välähtää valkoisena, kun siihen osui.
 V2_PH_Valayta:
-    LDA.L V2_PH_Osui                    ; oikea välähtää, kun siihen osui
+    LDA.L V2_PH_Osui
     BEQ .paluu
     LDA.L V2_PH_Oikea
     CMP.L V2_PH_Tausta

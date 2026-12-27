@@ -709,8 +709,7 @@ V2_CR_Laser:
     STA.B DP_Temp22
     LDA.L V2_CR_LaserPituus
     TAY
-    LDA.W #$0000
-    STA.B DP_Temp24                     ; näkyviä paloja
+    STZ.B DP_Temp24                     ; näkyviä paloja
   .pala:
     LDA.W #$2200|!CR_LaattaOmat
     JSR V2_CR_LaserPala
@@ -1100,7 +1099,7 @@ V2_CR_T_Tahtaa:
     LDA.L V2_CR_Ajastin
     BEQ .laukaus
     CMP.W #!V2_CR_TahtaysLukko
-    BCC .lukossa
+    BCC .piirra                         ; suunta on lukossa: viiva palaa koko ajan
     LDX.W #$0000                        ; katse Samukseen
     LDA.W SamusXPosition
     CMP.W Enemy_XPosition
@@ -1120,8 +1119,6 @@ V2_CR_T_Tahtaa:
   .piirra:
     JSR V2_CR_PiirraSilma
     JMP V2_CR_PiirraTahtays
-  .lukossa:                             ; suunta on lukossa: viiva palaa koko ajan
-    BRA .piirra
   .paluu:
     RTS
   .puolita:
@@ -1144,9 +1141,8 @@ V2_CR_T_Tahtaa:
 
 V2_CR_T_Ampuu:
     LDA.L V2_CR_Ajastin
-    BEQ +
-    RTS
-+   LDA.L V2_CR_LaserPituus
+    BNE .paluu
+    LDA.L V2_CR_LaserPituus
     BNE .paluu
     LDA.L V2_CR_Toinen                  ; vähissä voimissa kaksi laukausta peräkkäin
     BNE .lentoon
