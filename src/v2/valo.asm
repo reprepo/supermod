@@ -67,15 +67,26 @@ V2_LaskePaletti:
     CPY.W #!V2_Valo_Koko
     BNE .vari
     RTS
-  .kerro:                       ; A * kirkkaus / 16
-    SEP #$20
-    STA.L $004202
+  .kerro:                       ; A * kirkkaus / 16. Ei kertolaskurekistereitä: ovesta tultaessa keskeytys vierittää taustaa ja
+    STA.B DP_Temp1A             ; käyttää niitä itse, jolloin tulo olisi satunnaisesti väärä
     LDA.B DP_Temp12
-    STA.L $004203
-    REP #$20
-    NOP #3
-    LDA.L $004216
-    LSR #4
+    STA.B DP_Temp1C
+    LDA.W #$0000
+    JSR .bitti
+    JSR .bitti
+    JSR .bitti
+    JSR .bitti
+    LSR.B DP_Temp1C
+    BCC +
+    CLC
+    ADC.B DP_Temp1A
++   RTS
+  .bitti:
+    LSR.B DP_Temp1C
+    BCC +
+    CLC
+    ADC.B DP_Temp1A
++   LSR
     RTS
 
 ; Palauttaa tason V2_ValoTaso (0 = taistelu, 1 = raivo) valon. Paletteihin V2_Kirkkaat ei kosketa, joten peli voi

@@ -70,6 +70,24 @@ class Vaikeat(unittest.TestCase):
         self.assertEqual((peli.lue("BR_Vaikea"), peli.lue("Enemy_health")), (1, 3000))
 
 
+class Valo(unittest.TestCase):
+    def varit(self, paikka, tavuja, *kytkimet):
+        peli = pomolista()
+        taisteluun(peli, MOTHER_BRAIN, *kytkimet)
+        tavut = peli.lue_tavut(paikka, tavuja)
+        return [int.from_bytes(tavut[k:k + 2], "little") for k in range(0, tavuja, 2)]
+
+    def test_himmennetyt_varit_ovat_oikein_kun_huoneeseen_tullaan_ovesta(self):
+        """Oven aikana keskeytys käyttää kertolaskurekistereitä, joten himmennys ei saa käyttää niitä."""
+        kirkas = self.varit("TargetPalettes_BGP2", 0xC0)
+        himmea = self.varit("V2_Varit", 0x180, VAIKEUS)
+        for alku, valo in ((0, 8), (96, 3)):                                # taistelu ja raivo, asetukset.asm
+            for n, vari in enumerate(kirkas):
+                kerroin = 16 if n // 16 + 2 in (4, 5) else valo             # MB_Kirkkaat
+                odotettu = sum((vari >> k & 31) * kerroin // 16 << k for k in (0, 5, 10))
+                self.assertEqual(himmea[alku + n], odotettu, f"valo {valo}, paletti {n // 16 + 2}, väri {n % 16}")
+
+
 class UusiYritys(unittest.TestCase):
     """Kuolema kesken raivon ja heti uusi taistelu samaa pomoa vastaan: mikään ei saa jäädä edellisestä."""
 
