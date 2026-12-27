@@ -2,12 +2,13 @@
 import unittest
 
 from kierros import CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, POMOT, SPORE_SPAWN, mother_brainin_toiseen_vaiheeseen, siirra
-from test_devmode import (BOMB_TORIZO, BOTWOON, KUOLEMATON, MOTHER_BRAIN, PHANTOON, RAIVO, RIDLEY, VAIKEUS, kaynnista, odota_lista,
+from test_devmode import (BOMB_TORIZO, BOTWOON, KUNTO, KUOLEMATON, MOTHER_BRAIN, PHANTOON, RAIVO, RIDLEY, VAIKEUS, kaynnista, odota_lista,
                           pomolista, taisteluun)
 from test_v2_crocomire import LENTAA, OHJUS, osu, tila
 from test_v2_golden_torizo import alakertaan
+from test_valikko import hud
 
-RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 500, KRAID: 1200, PHANTOON: 1400, DRAYGON: 3000, GOLDEN_TORIZO: 8000,
+RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 500, KRAID: 1200, PHANTOON: 1400, DRAYGON: 3000, GOLDEN_TORIZO: 16001,
               BOTWOON: 1600, RIDLEY: 9000}  # asetukset.asm
 
 
@@ -86,6 +87,49 @@ class Valo(unittest.TestCase):
                 kerroin = 16 if n // 16 + 2 in (4, 5) else valo             # MB_Kirkkaat
                 odotettu = sum((vari >> k & 31) * kerroin // 16 << k for k in (0, 5, 10))
                 self.assertEqual(himmea[alku + n], odotettu, f"valo {valo}, paletti {n // 16 + 2}, väri {n % 16}")
+
+
+class GoldenTorizo(unittest.TestCase):
+    def test_nakyva_kunto_on_sen_johon_viimeksi_osui(self):
+        peli = pomolista()
+        taisteluun(peli, GOLDEN_TORIZO, VAIKEUS, KUOLEMATON, KUNTO)
+        peli.aja(5)
+        bomb = peli.osoite("Enemy_health") + 0x40
+        self.assertEqual((hud(peli, 2), peli.lue(bomb)), ("16000 ", 2000))
+        alakertaan(peli)
+        peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 1, 1500)
+        for vihollinen, kunto in ((1, 1500), (0, 12000)):
+            peli.kirjoita(peli.osoite("Enemy_health") + 0x40 * vihollinen, kunto)
+            peli.kirjoita(peli.osoite("Enemy_flashTimer") + 0x40 * vihollinen, 4)      # osuma väläyttää
+            peli.aja(3)
+            self.assertEqual(hud(peli, 2), f"{kunto:5} ")
+        peli.kirjoita("Enemy_health", 0)                        # Golden Torizo kuoli: jäljellä on Bomb Torizo
+        peli.aja(3)
+        self.assertEqual(hud(peli, 2), " 1500 ")
+
+    def test_raivosta_aloitettaessa_bomb_torizo_on_jo_kuollut(self):
+        peli = pomolista()
+        taisteluun(peli, GOLDEN_TORIZO, VAIKEUS, KUOLEMATON, RAIVO)
+        peli.aja(5)
+        self.assertEqual(peli.lue(peli.osoite("Enemy_ID") + 0x40), 0)
+        self.assertEqual(peli.lue("Enemy_health"), 16000)
+
+    def test_uudessa_yrityksessa_molemmat_ovat_taas_kunnossa(self):
+        peli = pomolista()
+        taisteluun(peli, GOLDEN_TORIZO, VAIKEUS)
+        bomb = [peli.osoite("Enemy_" + nimi) + 0x40 for nimi in ("ID", "health", "XPosition", "properties")]
+        alku = [peli.lue(paikka) for paikka in bomb]
+        alakertaan(peli)
+        peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 1, 1500)
+        peli.kirjoita(bomb[1], 0)                               # Bomb Torizo kuolee, ja Samus heti sen jälkeen
+        peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 2, 10)
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 0)
+        odota_lista(peli)
+        peli.aja(60)
+        kaynnista(peli)
+        self.assertEqual([peli.lue(paikka) for paikka in bomb], alku)
+        self.assertEqual((peli.lue("V2_Vaihe"), peli.lue("V2_GT_Loppuneet"), peli.lue("Enemy_health")), (0, 0, 16000))
 
 
 class UusiYritys(unittest.TestCase):

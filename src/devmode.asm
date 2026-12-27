@@ -13,6 +13,7 @@
 !Dev_VoitonViive = 150          ; ruutuja voitosta kuvan pimenemiseen
 !Dev_OviX        = $0027        ; tähän Samus päätyy vasemman reunan ovesta
 !Dev_Crocomire   = 3            ; BR_Pomo
+!Dev_GoldenTorizo = 7
 !Dev_MotherBrain = 9
 !Dev_MotherBraininMusiikki = $0024 ; sama kuin kierroksella: Ridleyn musiikki jää ladatuksi
 !Dev_MBLasi      = $0024        ; tapahtumat 2 ja 5: Mother Brainin lasi on rikki ja zebetiitit tuhottu
@@ -223,7 +224,13 @@ Dev_OtaVaikeus:
 ; START IN RAGE: kutsutaan kerran, taistelun ensimmäisellä ruudulla. X = BR_Pomo * 2. Pomo, jolla ei ole kuntoa, siirtyy tässä
 ; suoraan raivovaihettaan vastaavaan kohtaan.
 Dev_RaivoAlku:
-    CPX.W #!Dev_Crocomire*2
+    CPX.W #!Dev_GoldenTorizo*2
+    BNE +++
+    LDA.L BR_Vaikea
+    BEQ +
+    JSL V2_GT_SuoraanRaivoon            ; vaikeutettu raivo alkaa, kun toinen Torizo on kuollut
+    RTS
++++ CPX.W #!Dev_Crocomire*2
     BNE +
     LDA.L BR_Vaikea
     BEQ ++
@@ -947,7 +954,13 @@ Dev_PomonKunto:
     BEQ .crocomire
     CMP.W #RoomHeader_MotherBrain
     BEQ .motherBrain
-    LDA.W Enemy_health
+    CMP.W #RoomHeader_GoldenTorizo
+    BNE +
+    LDA.L BR_Vaikea
+    BEQ +
+    JSL V2_GT_NaytettavaKunto           ; vaikeutettuna huoneessa on kaksi pomoa
+    RTS
++   LDA.W Enemy_health
     RTS
   .motherBrain:
     LDA.W Enemy_health+$40

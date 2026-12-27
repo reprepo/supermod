@@ -225,7 +225,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 5 | Phantoon | Kolme samannäköistä haamua, joista yksi on oikea | Liekkiaallot ilman taukoa | Huone on musta, kun pomo on piilossa |
 | 6 | Botwoon | Ei uusia: ui rei'issä ja sylkee kuten NORMALissa | Ei palaa reikiin, vaan pyörii renkaana ja sylkee energiapalloja joka suuntaan | Pimeys, kun pomo on piilossa |
 | 7 | Draygon | Ei uusia: liikkeet, kunto ja vahinko kuten NORMALissa | Neljä pientä Draygonia | Sähköjohto estää Grapple-voiton tykeillä, pimeys |
-| 8 | Golden Torizo | Nappaa myös tavalliset ohjukset, hyppy ja paineaalto yhdessä | Hakeutuvat superohjukset | Lattia murenee |
+| 8 | Golden Torizo | Bomb Torizo taistelee samassa huoneessa. Muuten kuten NORMALissa | Kun toinen kuolee, toinen nopeutuu | Ei muutosta |
 | 9 | Ridley | Tulisade ylhäältä, häntähyppely koko huoneen yli | Tuli jää palamaan lattialle | Laava nousee ajoittain |
 | 10 | Mother Brain | Renkaat kiertävät päätä ja lähtevät yksi kerrallaan, pyyhkäisevä säde, jonka voi väistää | Pommit ja renkaat yhtä aikaa | Lattia avautuu paikoin happoon |
 
@@ -308,9 +308,17 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   päähän, ja sen lakipisteessä hännän ali mahtuu juoksemaan. Laava nousee 22 pikseliä, tasanteen yli, kun maa on ensin tärissyt 80 ruutua.
   Se ei nouse sateen eikä loikan aikana. Raivo alkaa puolessa kunnossa sateella pimeässä. Kun kunto on nollassa, pomo käyttää vain pelin
   omia hyökkäyksiä, koska niiden laskuri aloittaa kuolinkohtauksen.
-- **Golden Torizo:** pomo nappaa edestä tulevan ohjuksen ja heittää sen takaisin. Kädet ylhäällä häneen tehoaa kaikki, ja selkään
-  osuu aina. Seuraavat neljä sekuntia hän ei nappaa vaan loikkaa, joten ohjuksia ei voi hyödyntää loputtomasti. Yläkertaan lentää
-  hakeutuva ohjus jo ennen raivoa.
+- **Golden Torizo (käyttäjän idea 27.12.2026):** Bomb Torizo istuu alakerrassa patsaana, ja pomot heräävät yhtä aikaa. Voitto kirjataan ja
+  ovi aukeaa vasta, kun molemmat ovat kuolleet, kummassa järjestyksessä tahansa. Raivo alkaa ensimmäisen kuolemasta: valo sammuu
+  hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen
+  kuten NORMALissa. Bomb Torizo ei kiipeä kattoon, eikä sen vatsa tai pää hajoa, koska pomot jakavat samat laatat. Samasta syystä
+  Golden Torizo munii vasta jäätyään yksin. Vain toinen hyökkää kerrallaan, ja vahingoittavia ammuksia on enintään neljä, jottei peli
+  hidastu. Piirto, vihollislista ja osumien tarkistus on kevennetty vain tässä huoneessa: muiden huoneiden yhteisiin rutiineihin
+  ei saa lisätä koukkuja, koska tavallinen pelikin on hidastumisen rajalla. Testi vertaa tulosta pelin omiin rutiineihin.
+  Hitaita ruutuja on silti ammuttaessa enemmän kuin NORMALissa: säteellä 23-26 % (NORMAL 7-18 %), ohjuksilla noin 13 % (NORMAL
+  alle 3 %). SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on
+  jo kuollut. Botti, joka kokeilee siirtoja etukäteen, voitti kahdeksan taistelua kahdeksasta, niistä viisi ilman Plasmaa ja yhden
+  myös ilman superohjuksia.
 - **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta
   kuvat pelin. Pään laatat käännetään 90 astetta pelin aikana, ja pää piirretään suoraan spriteiksi, joten patchissa ei ole
   pelin grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja

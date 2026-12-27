@@ -265,6 +265,9 @@ def kaada(peli, numero):
         if numero == DRAYGON:                                       # hyökkää vain huoneen pohjalla olevan kimppuun
             siirra(peli, 0x80, 0x1B0)
         ohjuksilla = numero != GOLDEN_TORIZO                        # se väistää ohjukset
+        if numero == GOLDEN_TORIZO and peli.lue("BR_Vaikea"):       # samassa huoneessa on myös Bomb Torizo, vihollinen 1
+            bombin_kunto = peli.osoite("Enemy_health") + 0x40
+            ammu_kunnes(peli, lambda: peli.lue(bombin_kunto) == 0, vihollinen=1)
         ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > numero, ohjuksilla=ohjuksilla)
 
 

@@ -206,31 +206,18 @@
 ; Tavallisena: kunto 13500. Ladattu plasma vie 900, superohjus 600 ja ladattu Spazer 300. Gravity Suit jakaa vahingon neljällä.
 !V2_GT_Vahinko      = 8         ; tavallisena osuma vie 160, pallo 80, ääniaalto 120 ja muna 100. Tavallinenkin Golden Torizo lyö kovaa
 !V2_GT_Kunto        = 16000
-!V2_GT_RaivoRaja    = 8000
+!V2_GT_RaivoRaja    = !V2_GT_Kunto+1    ; raivo alkaa toisen kuolemasta eikä kunnosta. Devmoden START IN RAGE jättää tällä kunnon täyteen
 !V2_GT_Valo         = 10
 !V2_GT_RaivoValo    = 5
 !V2_GT_RaivonHiljaisuus = 170
-!V2_GT_AmmuksiaEnintaan = 5     ; palloja ei tule lisää, kun ammuksia on näin monta. Yli kuudesta peli hidastuu
-!V2_GT_NopeusMaski  = $0001     ; liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
-!V2_GT_RaivoNopeusMaski = $0001
-!V2_GT_AskeliaValissa = 2       ; askelia hyökkäysten välissä
-!V2_GT_RaivoAskelia = 1
-!V2_GT_SateidenMatka = $0070    ; silmäsäteet vain, kun Samus on näin lähellä
-
-!V2_GT_HypynNousu   = $0540
-!V2_GT_HypynPainovoima = $0028
-!V2_GT_HypynNopein  = $0400
-!V2_GT_LohkojaKerralla = 8      ; lattian lohkoja (28) rikki yhtä aikaa. Varoitus ja piikkien kesto ovat samat kuin Bomb Torizolla
-!V2_GT_AaltoVahinko = 80        ; liike on sama kuin Bomb Torizolla
-
-!V2_GT_NappausVali  = 240       ; ruutuja nappauksesta, ennen kuin seuraava ohjus napataan
-!V2_GT_Ohjuksia     = 2         ; enintään ilmassa, kun pomo ottaa uuden itse
-!V2_GT_OhjusVahinko = 200       ; räjähdys
-!V2_GT_OhjuksenVaroitus = 60    ; huone on pimeänä, kun pomo nostaa oman ohjuksen
-!V2_GT_OhjuksenAika = 240       ; hakeutuva ohjus räjähtää tämän jälkeen
-!V2_GT_OhjuksenSytytys = 12     ; ja kun Samus on näin lähellä
-!V2_GT_OhjuksenKaannos = $0018
-!V2_GT_OhjuksenNopein = $0280
+!V2_GT_RaivoNopeusMaski = $0001 ; eloon jääneen liikkeet: $0001 = 1,5-kertaiset, $0003 = 1,25-kertaiset
+!V2_GT_AmmuksiaEnintaan = 4     ; molempien yhteensä. Useammalla peli hidastuu
+!V2_GT_AmmuksiaEnnenHyokkaysta = 1  ; uusi hyökkäys alkaa vasta, kun edellisestä on jäljellä enintään näin monta
+; Samassa huoneessa taisteleva Bomb Torizo. Siihen tehoaa kaikki, myös lataamaton säde.
+!V2_GT_BombKunto    = 2000      ; omassa huoneessaan tavallisena 800 ja vaikeutettuna 2400
+!V2_GT_BombPalloVahinko = 60    ; omassa huoneessaan 8, 10 ja 10. Kosketus on sama kuin Golden Torizolla
+!V2_GT_BombKaariVahinko = 80
+!V2_GT_BombSivallusVahinko = 60
 
 ; --- Ridley ---
 !V2_RI_Vahinko      = 6         ; osuma vie tavallisena 40, häntä 30 ja tulipallo 15, kun Gravity Suit on päällä
