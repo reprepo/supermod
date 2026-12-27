@@ -109,6 +109,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - Boss rushissa Start avaa suoraan taukovalikon SAMUS-sivun. Karttaa ei ole, joten L ja R eivät tee mitään ja niiden painikkeet
   puuttuvat. Tavallisen pelin taukovalikko on ennallaan.
 - Game Over kertoo, monesko pomo oli vuorossa ja paljonko kello näytti. YES aloittaa kierroksen alusta, NO vie alkuruutuun.
+- HARD-kierroksella tulosten otsikko on HARD CLEAR eikä CLEAR TIME, ja Game Overin tilannerivi alkaa sanalla HARD.
 - Pomon aika on kellon kulku siitä, kun ovi hänen huoneeseensa aukeaa, siihen, kun kello pysähtyy hänen jälkeensä: yleensä
   poistumisovella, viimeisellä pomolla voittoon. Pomojen ajat laskevat ruudulleen yhteen kokonaisajan.
 - Tulokset piirretään BG3-kerrokselle laattariveille 6–19, sarakkeille 4–26: kokonaisaika, kymmenen pomon ajat ja PRESS START.
@@ -203,8 +204,8 @@ Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
 - Työnjako: lisays-1 Spore Spawn, Golden Torizo ja Kraid; lisays-3 Phantoon, Botwoon ja Crocomire; lisays-2 Draygon, Ridley ja
   Mother Brain.
 - Crocomiren taistelu jatkuu sulamisen jälkeen luurankoa vastaan.
-- HARD-tilassa valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen, eli viidennestä pomosta alkaen joka välissä. Pomoja ei
-  lievennetä. Täydennykset ovat pienemmät kuin tavallisella kierroksella: 750 energiaa, 50 ohjusta ja 25 superohjusta.
+- HARD-tilassa valintahalli on jokaisen pomon jälkeen, paitsi Kraidin. Pomoja ei lievennetä. Täydennykset ovat pienemmät kuin
+  tavallisella kierroksella: 750 energiaa, 50 ohjusta ja 25 superohjusta.
 - V2 tehdään haarassa `feat/v2-pomot`. Sitä ei yhdistetä päähaaraan ennen V1:n julkaisua.
 
 Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistettavana pomoissa, joita ei ole tehty. Grafiikkamuisti rajoittaa uusien spritejen kokoa.
@@ -283,11 +284,12 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   piilosta, eikä pomo sen jälkeen palaa reikiin. Syöksyn suunta lukittuu 20 ruutua ennen lähtöä, ja seinään tai lattiaan osuttuaan
   pomo on hetken pökerryksissä. Pomo ei syöksy, kun virta vetää, Samus on seinän vieressä tai kulma olisi loiva: niissä ei aina
   ehtisi väistää. Silloin se sylkee. Vartalo vie 13 ammuspaikkaa, joten pilvet ja kuplat piirretään suoraan spriteiksi.
-- **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
-  Täydennykset ovat pienemmät kuin NORMALissa: 750 energiaa tai 50 ohjusta ja 25 superohjusta (ensimmäisessä hallissa 100 ohjusta).
-  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat ja arvonta ovat samat. Jos mikään kyky ei puutu,
-  tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen
-  valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja pimenevänä.
+- **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 1, 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
+  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat ja arvonta ovat samat. Täydennykset ovat pienemmät
+  kuin NORMALissa: 750 energiaa tai 50 ohjusta ja 25 superohjusta (kahdessa ensimmäisessä hallissa 100 ohjusta). Jos mikään kyky
+  ei puutu, tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset.
+  Bomb Torizon jälkeen näin on aina, koska mitään ei vielä puutu. Ridleyn jälkeen valinta on hallissa, ja viimeinen käytävä pysyy
+  tyhjänä ja pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
   alkuperäisen hyökkäyksen jälkeen (raivossa yhden) tulee vuorotellen rengasviuhka ja pyyhkäisevä säde. Ensimmäinen viuhka jättää aukon Samuksen
   kohdalle, ja toinen tähtää häneen. Säde lähtee siltä puolelta, jolla Samus on, ja toinen puoli on turvassa. Lattian happo on vain kuva

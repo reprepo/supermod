@@ -28,7 +28,7 @@ HI_JUMP, SPAZER, VARIA, SPEED, ICE, WAVE, GRAPPLE, SPACE_JUMP, SPRING_BALL, PLAS
 ARVONNAT = {KRAID: (HI_JUMP, SPAZER), CROCOMIRE: (VARIA, SPEED, ICE, WAVE, GRAPPLE),
             GOLDEN_TORIZO: (SPACE_JUMP, SPRING_BALL, PLASMA, SCREW)}
 VALINNAT = (2, 4, 6, 8)                 # BR_Pomo halleissa, joissa on valinta
-VALINNAT_HARD = (2, 4, 5, 6, 7, 8, 9)
+VALINNAT_HARD = (1, 2, 4, 5, 6, 7, 8, 9)
 ENERGIA, AMMUKSET, UUSI_KYKY = 1, 2, 3    # BR_Valittu
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
 

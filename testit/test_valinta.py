@@ -221,7 +221,7 @@ class Arvonta(unittest.TestCase):
 
 
 class VaikeaKierros(unittest.TestCase):
-    """Vaikeutetuilla pomoilla valinta on jokaisessa hallissa viidennestä pomosta alkaen."""
+    """Vaikeutetuilla pomoilla valinta on jokaisessa hallissa paitsi kolmannen pomon jälkeen."""
 
     def halliin(self, ovella, pomo, otetut=(), **muut):
         """otetut = jalustalta etuajassa valitut kyvyt."""
@@ -275,11 +275,43 @@ class VaikeaKierros(unittest.TestCase):
                 self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
                 self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava") if pomo == 9 else pomon_huone(peli, pomo))
 
+    def test_ensimmaisen_pomon_jalkeen_saa_vain_taydennyksen(self):
+        ovella = Ovella()
+        self.assertEqual(self.tarjotut(ovella, 1), {0}, "mitään ei vielä puutu, eikä kykyä anneta etuajassa")
+        for mita, muutos in ((ENERGIA, {"Energy": 850}), (AMMUKSET, {"Missiles": 120})):
+            with self.subTest(mita=mita):
+                peli = self.halliin(ovella, 1)
+                self.assertEqual((puuttuvat(peli), peli.lue("BR_Valinta")), (set(), 1))
+                self.assertEqual((peli.lue("SuperMissiles"), peli.lue("MaxSuperMissiles")), (0, 0))
+                peli.kirjoita("BR_ViestiNahty", 2)
+                peli.kirjoita("Energy", 100)
+                peli.kirjoita("Missiles", 20)
+                odotettu, alku = tila(peli) | muutos, peli.tallenna()
+                siirra(peli, 0x1C0, 0x8B, askel=8)
+                self.assertFalse(kulje(peli, "oikea", 300), "ovi odottaa valintaa")
+                peli.lataa(alku)
+                hyppaa_jalustalle(peli, mita)
+                peli.aja(13)
+                self.assertEqual(tila(peli), odotettu)
+                self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(1))
+                self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
+                self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 1))
+
+    def test_ensimmainen_valinta_ei_muuta_seuraavan_hallin_arvontaa(self):
+        ovella = Ovella()
+        arvotut = set()
+        for viive in range(30):
+            peli = self.halliin(ovella, 2, viive=viive, perille=False)
+            puuttuu, = puuttuvat(peli)
+            self.assertEqual(peli.lue("BR_ValintaKyky"), puuttuu)
+            arvotut.add(puuttuu)
+        self.assertEqual(arvotut, {HI_JUMP, SPAZER})
+
     def test_taydennysten_maara_jokaisessa_hallissa(self):
         ovella = Ovella()
-        for pomo in (2, 4, 5, 6, 7, 8, 9):
+        for pomo in VALINNAT_HARD:
             alussa = {"Energy": 100, "Missiles": 20}
-            ammukset = {"Missiles": 120}                       # ensimmäisessä hallissa superohjukset ovat jo täynnä
+            ammukset = {"Missiles": 120}                       # superohjuksia ei vielä ole, tai ne ovat jo täynnä
             if pomo > 2:
                 alussa["SuperMissiles"] = 0
                 ammukset = {"Missiles": 70, "SuperMissiles": 25}

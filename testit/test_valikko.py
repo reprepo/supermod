@@ -225,6 +225,17 @@ class GameOver(unittest.TestCase):
         self.assertEqual(kello(peli), (0, 0, 0))
         self.assertEqual(pomoajat(peli), [0] * 10)
 
+    def test_hard_nakyy_rivin_alussa(self):
+        for pomo, aika, odotus in ((2, (12, 34, 0), "HARD  BOSS 3   TIME 12:34"), (9, (4, 5, 0), "HARD  BOSS 10  TIME  4:05")):
+            peli = aloita_kierros()
+            peli.kirjoita("BR_Vaikea", 1)
+            peli.kirjoita("BR_Pomo", pomo)
+            aseta_kello(peli, *aika)
+            self.assertEqual(self.rivit(peli), [odotus, "(START OVER)"])
+            rivi = peli.lue_tavut("MenuTilemap", 0x800)[14 * 64:15 * 64]
+            nakyvat = [n for n, laatta in enumerate(laatat(rivi)) if laatta & 0x3FF != 0x0F]
+            self.assertEqual((nakyvat[0], nakyvat[-1]), (4, 28), "rivi on keskellä")
+
     def test_tavallisen_pelin_tekstit_sailyvat(self):
         peli = Peli()
         peli.alkuun(Peli.aloita_peli)
@@ -257,6 +268,15 @@ class Tulokset(unittest.TestCase):
         rivi = peli.kuva().convert("RGB").crop((40, 48, 120, 56))
         oranssit = [vari for _, vari in rivi.getcolors() if vari[0] > 200 and 130 < vari[1] < 210 and vari[2] < 40]
         self.assertTrue(oranssit)
+
+    def test_hard_nakyy_otsikossa(self):
+        peli = self.tulokset()
+        peli.kirjoita("BR_Vaikea", 1)
+        peli.kirjoita("BR_Valmis", 2)
+        peli.aja(10)
+        self.assertEqual(tulosrivi(peli, 6), " HARD CLEAR    20:52.68")
+        self.assertEqual(tulosrivi(peli, 7), " " * 23)
+        self.assertEqual(tulosrivi(peli, 8)[:13], " BOMB TORIZO ")
 
     def test_lista_nayttaa_jokaisen_pomon_ajan(self):
         peli = self.tulokset()

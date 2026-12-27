@@ -44,7 +44,7 @@
 !V2_BT_RaivonHiljaisuus = 170   ; musiikki vaikenee ja huone on musta raivovaiheen alussa
 
 ; --- Spore Spawn ---
-!V2_SS_Vahinko      = 24        ; osuma vie tavallisena 12 ja itiö 4
+!V2_SS_Vahinko      = 16        ; osuma vie tavallisena 12 ja itiö 4
 ; Tavallisena: kunto 960. Ohjus vie 100 ja ladattu laukaus 60, ja osuma tehoaa vain kuoren ollessa auki.
 !V2_SS_Kunto        = 1800
 !V2_SS_RaivoRaja    = 700

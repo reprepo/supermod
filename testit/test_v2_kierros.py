@@ -5,7 +5,7 @@ from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulj
 from test_v2_crocomire import LATTIA, LENTAA, OHJUS, elossa, kestaa, kuolinvaihe, osu, tila
 from v2apu import pomohuoneeseen
 
-VALINNAT = (2, 4, 5, 6, 7, 8, 9)                                # voitettuja pomoja, kun hallissa saa valita
+VALINNAT = (1, 2, 4, 5, 6, 7, 8, 9)                             # voitettuja pomoja, kun hallissa saa valita
 
 
 def kaada_vaikea_crocomire(peli):

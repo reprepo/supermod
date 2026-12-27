@@ -566,7 +566,13 @@ BR_PiirraTulokset:
   .rivi:
     PHY
     LDX.W BR_TulosRivit,Y
-    CPX.W #BR_TulosTekstit_nappi
+    CPX.W #BR_TulosTekstit_otsikko
+    BNE +
+    LDA.L BR_Vaikea
+    BEQ .teksti
+    LDX.W #BR_TulosTekstit_hard
+    BRA .teksti
++   CPX.W #BR_TulosTekstit_nappi
     BNE .teksti
     LDA.L BR_TulosAika
     CMP.W #!Tulos_Viive
@@ -674,6 +680,7 @@ endif
 BR_TulosTekstit:
   .tyhja:   dw "               "
   .otsikko: dw " CLEAR TIME    "
+  .hard:    dw " HARD CLEAR    "
   .nappi:   dw "   PRESS START "
   .pomot:                                       ; samassa järjestyksessä kuin src/kulku/pomot.asm
     dw " BOMB TORIZO   "
@@ -713,6 +720,7 @@ cleartable
 
 !GO_Rivi  = MenuTilemap+(14*$40)+(5*2)          ; FIND THE METROID LARVA!
 !GO_Kylla = MenuTilemap+(20*$40)+(11*2)         ; (RETURN TO GAME)
+!GO_Hard  = !GO_Rivi-2                          ; HARD ja kaksi väliä. Muu rivi siirtyy kolme merkkiä oikealle
 
 BR_GameOverTekstit:
     STZ.W Enemy_instList                        ; korvatut käskyt
@@ -762,6 +770,21 @@ BR_GameOverTekstit:
     STA.L !GO_Rivi+(19*2)
     TYA
     STA.L !GO_Rivi+(20*2)
+    LDA.L BR_Vaikea
+    BEQ .valmis
+    LDX.W #18*2
+-   LDA.L !GO_Rivi+(2*2),X
+    STA.L !GO_Rivi+(5*2),X
+    DEX
+    DEX
+    BPL -
+    LDX.W #(6*2)-2
+-   LDA.W .hard,X
+    STA.L !GO_Hard,X
+    DEX
+    DEX
+    BPL -
+  .valmis:
     PLB
     RTL
 
@@ -774,6 +797,8 @@ BR_GameOverTekstit:
 'E' = $006E
 'I' = $0072
 'A' = $006A
+'D' = $006D
+'H' = $0071
 'M' = $0076
 'O' = $0078
 'R' = $007B
@@ -782,6 +807,7 @@ BR_GameOverTekstit:
 'V' = $007F
   .rivi:  dw "  BOSS     TIME   :    "
   .kylla: dw "(START OVER)    "
+  .hard:  dw "HARD  "
 cleartable
 
 ; A = 0-99. Palauttaa valikon pienen fontin kymmenet A:ssa ja ykköset Y:ssä.
