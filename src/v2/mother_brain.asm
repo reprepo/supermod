@@ -18,7 +18,7 @@
 !MB_HapponKuvia = 5
 !MB_HapponTahti = 10                    ; ruutuja kuvaa kohti, kuten huoneen omassa hapossa
 !MB_LattianPinta = $00D8                ; tällä korkeudella ovat jalat, kun Samus seisoo lattialla
-!MB_Paloja = 8                          ; säteen palat
+!MB_Paloja = 8                          ; säteen palat. Varoituksessa on lisäksi piste suussa: se katoaa, kun säde syttyy
 !MB_SadeY = $00D4                       ; säteen pää lattialla
 !MB_PaanKunto = Enemy_health+$40
 !MB_Renkaita = 6
@@ -528,7 +528,7 @@ V2_MB_SadeVaroita:
 ; Palauttaa C = 1, kun viimeinen pyyhkäisy on ohi.
 V2_MB_SadeRuutu:
     LDA.L V2_MB_SadeLuotu               ; kaikki palat kerralla hidastaisivat peliä
-    CMP.W #!MB_Paloja*2
+    CMP.W #(!MB_Paloja+1)*2
     BCS +
     PHA
     INC
@@ -639,6 +639,26 @@ V2_MB_LaskeSade:
     CMP.W #$8000
     ROR
     RTS
+
+; X = ammus, jonka Var0 = palan numero * 2. Viimeinen on varoituksen piste suussa. X säilyy.
+V2_MB_SadeSiirraPala:
+    PHX
+    LDA.W EnemyProjectile_Var0,X
+    CMP.W #!MB_Paloja*2
+    BNE +
+    LDA.L V2_MB_SadeAlkuY
+    TAY
+    LDA.L V2_MB_SadeAlkuX
+    BRA ++
++   TAX
+    LDA.L V2_MB_SadeYt,X
+    TAY
+    LDA.L V2_MB_SadeX,X
+++  PLX
+    STA.W EnemyProjectile_XPositions,X
+    TYA
+    STA.W EnemyProjectile_YPositions,X
+    RTL
 
 ; --- Lattia ------------------------------------------------------------------
 V2_MB_LattiaRuutu:
@@ -861,10 +881,14 @@ V2_MB_SadeAlku:
 V2_MB_SadeLiike:
     LDA.L V2_MB_SadePaalla
     BNE +
+  .pois:
     STZ.W EnemyProjectile_ID,X
     RTS
 +   CMP.W #$0002
     BNE V2_MB_SadePaikka
+    LDA.W EnemyProjectile_Var0,X
+    CMP.W #!MB_Paloja*2
+    BEQ .pois
     LDA.W EnemyProjectile_Var1,X
     BNE V2_MB_SadePaikka
     INC.W EnemyProjectile_Var1,X        ; varoitus vaihtuu säteeksi
@@ -875,16 +899,7 @@ V2_MB_SadeLiike:
     LDA.W #$0001
     STA.W EnemyProjectile_InstructionTimers,X
 V2_MB_SadePaikka:
-    PHX
-    LDA.W EnemyProjectile_Var0,X
-    TAX
-    LDA.L V2_MB_SadeYt,X
-    TAY
-    LDA.L V2_MB_SadeX,X
-    PLX
-    STA.W EnemyProjectile_XPositions,X
-    TYA
-    STA.W EnemyProjectile_YPositions,X
+    JSL V2_MB_SadeSiirraPala
     RTS
 
 ; Kiertävä rengas on pelin pieni rengas, yksi sprite: isot renkaat hidastaisivat peliä. Lähdettyään se kasvaa kuten pomon omat renkaat.
