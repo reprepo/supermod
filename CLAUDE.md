@@ -123,7 +123,7 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Energia ja ammukset eivät täyty pomojen välissä itsestään. Lisää saa taistelun aikaisista pudotuksista ja hallin valinnasta.
   Kuolleet pomot eivät pudota mitään.
 - Osa kyvyistä puuttuu satunnaisesti: joka kierroksella arvotaan yksi ennen pomoja 3, 4 ja 8. Pomojen 2, 4, 6 ja 8 jälkeen hallissa
-  saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta (ensimmäisessä hallissa 100 ohjusta) tai puuttuvan kyvyn. Ennen
+  saa valita yhden: 1500 energiaa, 100 ohjusta ja 50 superohjusta (ensimmäisessä hallissa vain ohjukset) tai puuttuvan kyvyn. Ennen
   Draygonia kyky voi tulla etuajassa.
   Ovi aukeaa vasta valinnan jälkeen, ja jalustalla on seistävä 0,2 sekuntia, jotta läpi hyppivä ei valitse vahingossa.
 - Kraid vaatii ilman Hi-Jumpia seinähypyn tai nousun vatsapiikin päältä. Askelmaa ei lisätä (käyttäjän päätös 27.12.2026).
