@@ -218,7 +218,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 
 | # | Pomo | Uudet hyökkäykset | Raivovaihe | Areena |
 |---|---|---|---|---|
-| 1 | Bomb Torizo | Pallot jäävät miinoiksi, alastulosta lähtee paineaalto | Juoksee päin | Lattia murenee |
+| 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
 | 2 | Spore Spawn | Piikkiviuhka kuoren auetessa, suunta vaihtuu kesken heilahduksen | Itiöt hakeutuvat Samukseen | Lattialle kasvaa piikkejä |
 | 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
@@ -245,6 +245,10 @@ Tämä on vaikeutetun Crocomiren tärkein osa, taulukon ideoiden lisäksi.
 Kaikki pomot ovat tehty. Käyttäjä on hyväksynyt Bomb Torizon vaikeustason (27.12.2026), ja muiden pomojen vaikeus
 tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 
+- **Bomb Torizo (käyttäjän idea 27.12.2026):** pomo kyyristyy ja huutaa, katosta varisee pölyä, ja pomo hyppää kattoon. Se kulkee siellä
+  pää alaspäin seinältä seinälle, ja jokainen pommi näkyy hetken sen pään alla ennen putoamista. Neljä ohjusta tai sama
+  vahinko säteellä pudottaa sen tainnoksiin, muuten se laskeutuu itse viiden sekunnin päästä. Pöly näyttää aina, mihin se
+  pudottautuu. Raivo alkaa katosta, ja juoksun ali pääsee pallona. Kuva käännetään pelin omista spriteistä piirtovaiheessa.
 - **Kytkin:** asetusvalikon rivillä BOSS RUSH vasen ja oikea vaihtavat NORMAL / HARD. Oletus on aina NORMAL. Valinta säilyy kuolemassa.
 - **Tiedostot:** `src/v2.asm` ja kansio `src/v2/`. Kaikki säädöt ovat tiedostossa `src/v2/asetukset.asm`, ja
   ohje uuden pomon tekemiseen on `src/v2/LUEMINUT.md`. Koodi on käytössä vain, kun
@@ -252,7 +256,7 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Vahinko:** pomon vahinko kerrotaan pomoittain. Yhdellä ruudulla lasketaan vain yksi osuma, koska alkuperäinen peli vähentäisi
   päällekkäisistä palloista jokaisen.
 - **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene. Lattian
-  piikit pysyvät myös kirkkaina: Bomb Torizolla ne ovat himmentymättömässä paletissa, Spore Spawnilla paletti ohitetaan (`V2_Kirkkaat`).
+  piikit pysyvät myös kirkkaina (`V2_Kirkkaat`).
 - **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
   pudota tai jäädä jumiin. Spore Spawnin huoneessa oven kansi keskellä on aina turvallinen.
 - **Kraid:** kynsi vilkkuu ennen lähtöä, jää jokaisessa kimmokkeessa hetkeksi seinään ja tähtää sitten Samukseen. Karjunnan kivet
