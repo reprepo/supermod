@@ -9,6 +9,7 @@
 
 ; --- Johto ---
 !DR_Paloja = 36                         ; johdossa on 16 pikselin paloja niin paljon, että se ylettyy lattiaan Draygonin ylimmästäkin kohdasta
+!DR_Lattialla = 4                       ; näin monta palaa makaa lattialla, muu johto on Draygonin sisällä: juovalle mahtuu 34 laattaa
 !DR_JohtoX = $0026                      ; johdon juuri Draygonin keskeltä: vaakaan taaksepäin ja alas
 !DR_JohtoY = $0032
 !DR_LattiaY = $01CC                     ; lattialla makaavan johdon keskikohta
@@ -17,6 +18,7 @@
 !DR_X = $4000
 !DR_Y = $8000
 
+!DR_PienenLaatta = $D4                  ; kahdeksan laattaa ja kahdeksan niiden alla: ragessa Evirin alaosaa ja käsiä ei muuten tarvita
 !DR_Pala0 = $01E8                       ; neljä 2x2 laatan kuvaa: 0, 30, 60 ja 90 astetta
 !DR_RunkoPysty = $0147                  ; ja neljä käyttämätöntä yksittäistä paikkaa pistokkeelle
 !DR_PiikkiPysty = $010B
@@ -25,10 +27,13 @@
 
 ; Vihollispaikkojen 8-31 lisämuisti: Draygonin huoneessa on enintään kahdeksan vihollista
 V2_DR_Kulma      = $7E7A00              ; palojen kulmat, 1/256 kulmayksikköä. $4000 = suoraan alas, suurempi = oikealle
-V2_DR_PalaX      = $7E7A48              ; lattialla olevien palojen kaukaiset päät. Pala jää paikalleen, kunnes johto vetää sitä
-V2_DR_SpriteX    = $7E7A90              ; valmiiksi laskettu kuva: paikat huoneessa
+V2_DR_PalaX      = $7E7A48              ; lattialla olevien palojen kaukaiset päät: ensin vinon palan, sitten makaavien. Pala jää
+                                        ; paikalleen, kunnes johto vetää sitä
+V2_DR_MaaX       = $7E7A58              ; makaavien palojen valmiiksi laskettu kuva samoilla paikoilla kuin V2_DR_PalaX:ssä
+V2_DR_MaaKuva    = $7E7A68
+V2_DR_SpriteX    = $7E7A90              ; riippuvien palojen ja vinon palan valmiiksi laskettu kuva: paikat huoneessa
 V2_DR_SpriteY    = $7E7AD8
-V2_DR_SpriteKuva = $7E7B20              ; 0 = ei piirretä
+V2_DR_SpriteKuva = $7E7B20
 V2_DR_EdellinenX = $7E7B68              ; Draygonin paikka edellisellä ruudulla
 V2_DR_Sahko      = $7E7B6A              ; ruutuja, jotka sähkö on kulkenut johdossa. 0 = johto on tumma
 V2_DR_Laskuri    = $7E7B6C              ; NMI_FrameCounter edellisellä ruudulla
@@ -37,6 +42,7 @@ V2_DR_LaskettuX  = $7E7B70              ; johdon juuri, kun riippuvat palat lask
 V2_DR_LaskettuY  = $7E7B72
 V2_DR_Riippuvia  = $7E7B74              ; ensimmäinen lattiaan osuva pala, kahden välein
 !DR_MuistinLoppu = $0176
+V2_DR_Koottu     = $7E7B80              ; pienen Draygonin alaosa kahdessa asennossa, 16 laattaa kumpikin
 !DR_Siirto = $0100                      ; paikat ovat näin paljon suurempia, jotta ne pysyvät positiivisina
 
 ; === Kytkennät ===============================================================
@@ -98,6 +104,41 @@ V2_DR_Sahkoisku:
 V2_DR_Piirto:
     JSL EnemyGraphicsDrawnHook_Draygon_SetBG2XYScroll
     JML V2_DR_Johto
+
+; Kaikki pienet Draygonit huiskuttavat pyrstöään samaan tahtiin: alaosan laatat vaihtuvat 16 ruudun välein.
+V2_DR_PienenLaatat:
+    LDA.W NMI_FrameCounter
+    AND.W #$0010
+    ASL #5
+    CLC
+    ADC.W #V2_DR_Koottu
+    LDY.W #V2_DR_Koottu>>16
+  .siirto:                              ; A ja Y = laattojen osoite ja pankki. Ylemmän rivin jälkeen toinen rivi
+    LDX.W VRAMWriteStack
+    STA.B VRAMWrite_src,X
+    CPY.W #V2_DR_Koottu>>16             ; ROMissa rivit ovat 16 laatan välein, kootussa kuvassa kahdeksan
+    BEQ +
+    CLC
+    ADC.W #$0100
++   CLC
+    ADC.W #$0100
+    STA.B VRAMWrite_src+7,X
+    TYA
+    STA.B VRAMWrite_src+2,X
+    STA.B VRAMWrite_src+9,X
+    LDA.W #$0100
+    STA.B VRAMWrite_size,X
+    STA.B VRAMWrite_size+7,X
+    LDA.W #$6000|(!DR_PienenLaatta<<4)
+    STA.B VRAMWrite_dest,X
+    LDA.W #$6000|((!DR_PienenLaatta+$10)<<4)
+    STA.B VRAMWrite_dest+7,X
+    TXA
+    CLC
+    ADC.W #$000E
+    STA.W VRAMWriteStack
+    RTL
+
 ; Johdon omat laatat: 16 laatan rivi, sen alempi puolisko ja pistokkeen neljä laattaa
 V2_DR_Laatat:
     db $07,$03,$0B,$07,$0B,$07,$08,$07,$0C,$00,$03,$00,$04,$03,$04,$03,$00,$00,$00,$00,$00,$00,$00,$00,$03,$00,$07,$00,$0F,$00,$0F,$00
@@ -150,6 +191,7 @@ V2_DR_Alusta:
     DEX
     DEX
     BPL -
+    JSL V2_DR_KokoaPieni
     RTL
 
 ; Joka ruudulla ennen pomon omaa toimintoa. Palauttaa C = 1, jos Draygonin pitää pysyä paikallaan.
@@ -279,6 +321,7 @@ V2_DR_PienetEsiin:
     CPX.W #.paikat+$40
     BNE -
     PLB
+    JSL V2_DR_PienenLaatat
     RTS
   .paikat:                              ; x, y, -, ominaisuudet (liikkuu kuvan ulkopuolellakin, piirretään itse), numero
     dw V2_DR_Pieni,$FFF0,$00A0,$0000,$0900,$0000,$0000,$0000
@@ -320,6 +363,9 @@ V2_DR_PienetPois:
 +   DEX
     DEX
     BPL -
+    LDA.W #Tiles_Evir+$0080             ; Evirin omat laatat takaisin: Evirit hautaavat Draygonin
+    LDY.W #Tiles_Evir>>16
+    JSL V2_DR_PienenLaatat_siirto
     RTS
 
 ; --- Sähköjohto ---------------------------------------------------------------
@@ -367,7 +413,11 @@ V2_DR_JohdonLaatat:
     BNE -
     STX.W VRAMWriteStack
     PLB
-    RTS
+    LDA.L V2_Vaihe
+    CMP.W #$0002
+    BNE +
+    JSL V2_DR_PienenLaatat
++   RTS
   .siirrot:
     dw $0100,V2_DR_Laatat,$6000|(!DR_Pala0<<4), $0100,V2_DR_Laatat+$0100,$6000|((!DR_Pala0+$10)<<4)
     dw $0020,V2_DR_Laatat+$0200,$6000|(!DR_RunkoPysty<<4), $0020,V2_DR_Laatat+$0220,$6000|(!DR_PiikkiPysty<<4)
@@ -389,6 +439,10 @@ V2_DR_Johto:
     CMP.W #$0002
     BNE +
     JSL V2_DR_PiirraPienet
+    LDA.W NMI_FrameCounter
+    AND.W #$000F
+    BNE +
+    JSL V2_DR_PienenLaatat
 +   JSR V2_DR_Vari
     PEA.W SineCosineTables_8bitSine_SignExtended>>8&$FF00
     PLB
@@ -413,7 +467,8 @@ V2_DR_Johto:
     RTL
 
 ; Johto on ketju paloja. Riippuvat palat kääntyvät kukin edellisen mukana pienellä viiveellä, joten liike kulkee johtoa pitkin kuin
-; aalto. Kun johto ylettyy lattiaan, loput palat makaavat siinä, ja kukin liikkuu vasta, kun edellinen vetää sitä.
+; aalto. Lattiaan osuva pala on vinossa, ja sen perässä laahaa neljä makaavaa palaa: kukin liikkuu vasta, kun
+; edellinen vetää sitä. Loput johdosta eivät näy: ne tulevat ulos, kun Draygon nousee.
 !DR_KetjuX = DP_Temp12                  ; 1/16 pikseliä
 !DR_KetjuY = DP_Temp14
 !DR_JuuriX = DP_Temp18
@@ -520,11 +575,8 @@ V2_DR_LaskeRiippuvat:
     CLC
     ADC.W #$0008
     STA.B !DR_AlkuX
-    LDA.L V2_DR_PalaX+2,X
-    CPX.W #(!DR_Paloja*2)-2
-    BNE +
-    LDA.L V2_DR_PalaX,X
-+   CMP.B !DR_AlkuX
+    LDA.L V2_DR_PalaX+2
+    CMP.B !DR_AlkuX
     BCS +
     LDA.B !DR_Kuva
     ORA.W #!DR_X
@@ -538,7 +590,7 @@ V2_DR_LaskeRiippuvat:
     LDA.B !DR_AlkuX
     CLC
     ADC.B !DR_Apu
-    STA.L V2_DR_PalaX,X
+    STA.L V2_DR_PalaX
     CLC
     ADC.B !DR_AlkuX
     LSR
@@ -609,47 +661,33 @@ V2_DR_LaskeMuut:
     CPX.B !DR_Raja
     BNE -
 
-    CPX.W #!DR_Paloja*2                 ; X = ensimmäinen kokonaan lattialla oleva pala
-    BCC +
-    RTS
-+    LDA.L V2_DR_PalaX-2,X
+    LDA.L V2_DR_Riippuvia
+    CMP.W #!DR_Paloja*2
+    BEQ .paluu                          ; johto ei osu lattiaan
+    LDA.L V2_DR_PalaX
     STA.B !DR_AlkuX
     LDA.W #$7FFF
     STA.B !DR_Viimeinen
-    LDA.W #$0003
-    STA.B !DR_Pakko                     ; juuri laskeutuneiden palojen kuva lasketaan aina
+    LDX.W #$0002
   .pala:
-    LDA.W #!DR_LL|(!DR_Pala0+6)
-    STA.B !DR_Kuva
+    LDY.W #!DR_LL|(!DR_Pala0+6)
     LDA.L V2_DR_PalaX,X
     SEC
     SBC.B !DR_AlkuX
-    BMI .vasemmalla
-    CMP.W #$0011
-    BCC .paikallaan
-    LDA.W #$0010
-    BRA .vedetty
-  .vasemmalla:
+    BPL +
     LDY.W #!DR_LL|(!DR_Pala0+6)|!DR_X
-    STY.B !DR_Kuva
     CMP.W #-$0010
-    BCS .paikallaan
+    BCS ++
     LDA.W #-$0010
-  .vedetty:
+    BRA ++
++   CMP.W #$0011
+    BCC ++
+    LDA.W #$0010
+++  STY.B !DR_Kuva
     CLC
     ADC.B !DR_AlkuX
     STA.L V2_DR_PalaX,X
-    LDY.W #$0002                        ; myös seuraavan palan kuva muuttuu
-    CPY.B !DR_Pakko
-    BCC +
-    STY.B !DR_Pakko
-    BRA +
-  .paikallaan:
-    DEC.B !DR_Pakko                     ; edellinen pala ei liikkunut eikä tämä: loputkin ovat paikallaan
-    BMI .paluu
-    CLC
-    ADC.B !DR_AlkuX
-+   TAY
+    TAY
     CLC
     ADC.B !DR_AlkuX
     STA.B !DR_Apu
@@ -661,22 +699,20 @@ V2_DR_LaskeMuut:
     CMP.W #$0009
     BCS +
     LDA.W #$0000                        ; kasassa olevista paloista piirretään vain ne, jotka näkyvät erikseen
-    STA.L V2_DR_SpriteKuva,X
+    STA.L V2_DR_MaaKuva,X
     BRA .seuraava
 +   LDA.B !DR_Kuva
-    STA.L V2_DR_SpriteKuva,X
+    STA.L V2_DR_MaaKuva,X
     LDA.B !DR_Apu
     STA.B !DR_Viimeinen
     LSR
     SEC
     SBC.W #$0008
-    STA.L V2_DR_SpriteX,X
-    LDA.W #!DR_LattiaY+!DR_Siirto-8
-    STA.L V2_DR_SpriteY,X
+    STA.L V2_DR_MaaX,X
   .seuraava:
     INX
     INX
-    CPX.W #!DR_Paloja*2
+    CPX.W #(!DR_Lattialla+1)*2
     BNE .pala
   .paluu:
     RTS
@@ -731,10 +767,7 @@ V2_DR_PiirraJohto:
     LDA.W V2_DR_Vuoro
     BNE ++
     JSR .tayte
-++  LDX.B !DR_Raja
-    CPX.W #!DR_Paloja*2
-    BEQ +
-    PHY
+++  PHY
     JSR .lattialla
     PLX
     LDA.W V2_DR_Vuoro
@@ -758,9 +791,9 @@ V2_DR_PiirraJohto:
     LDY.W #.alas
     BRA ++
 +   LDY.W #.oikealle
-    LDA.L V2_DR_PalaX+(!DR_Paloja*2)-2
+    LDA.L V2_DR_PalaX+(!DR_Lattialla*2)
     STA.B !DR_JuuriX
-    CMP.L V2_DR_PalaX+(!DR_Paloja*2)-4
+    CMP.L V2_DR_PalaX+(!DR_Lattialla*2)-2
     BCS +
     LDY.W #.vasemmalle
 +   LDA.W #!DR_LattiaY+!DR_Siirto
@@ -894,7 +927,7 @@ V2_DR_PiirraJohto:
     CLC
     RTS
 
-; Kokonaan lattialla olevat palat X:stä johdon loppuun.
+; Kokonaan lattialla olevat palat.
   .lattialla:
     LDA.W #!DR_LattiaY+!DR_Siirto-8
     SEC
@@ -903,20 +936,14 @@ V2_DR_PiirraJohto:
     BCS .valmis
     XBA
     STA.B !DR_Apu
-    LDA.W #!DR_Paloja*2
-    STA.B !DR_Raja
-    CPY.W #!DR_Tilaa
-    BCC .lattiapala
-    PEI.B (!DR_Apu)
-    JSR .mahtuvat
-    PLA
-    BCC .valmis
-    STA.B !DR_Apu
+    LDX.W #$0002
   .lattiapala:
-    LDA.W V2_DR_SpriteKuva,X
+    CPY.W #$01FC
+    BCS .valmis
+    LDA.W V2_DR_MaaKuva,X
     BEQ .seuraavaLattialla
     STA.W OAMLow+2,Y
-    LDA.W V2_DR_SpriteX,X
+    LDA.W V2_DR_MaaX,X
     SEC
     SBC.B !DR_KameraX
     CMP.W #$0100
@@ -927,7 +954,7 @@ V2_DR_PiirraJohto:
   .seuraavaLattialla:
     INX
     INX
-    CPX.B !DR_Raja
+    CPX.W #(!DR_Lattialla+1)*2
     BNE .lattiapala
     RTS
   .lattiaReunassa:
@@ -1173,7 +1200,7 @@ V2_DR_PieniInit:
     LDA.W #$0E00                        ; laatat ja väripaletti 7 ovat ladattuina alkutanssia varten
     STA.W Enemy_palette,X
     STZ.W Enemy_GFXOffset,X
-    LDA.W #V2_DR_PieniOikealle_kuva0
+    LDA.W #V2_DR_PieniOikealle
     STA.W Enemy_spritemap,X
     LDA.W #!V2_DR_PienenVali-(3*!V2_DR_PienenPorrastus)
     LDY.W !DR_P_Numero,X
@@ -1365,25 +1392,16 @@ V2_DR_PieniMain:                        ; tietopankki on jo tämä
     STA.W !DR_P_Ajastin,X
     RTS
 
-  .katso:                               ; kääntyy Samukseen päin ja huiskuttaa pyrstöä
-    LDA.W NMI_FrameCounter
-    AND.W #$0018
-    LSR #2
-    TAY
+  .katso:                               ; kääntyy Samukseen päin
+    LDY.W #V2_DR_PieniOikealle
     LDA.W Enemy_XPosition,X
     BMI +
     CMP.W SamusXPosition
     BCC +
-    LDA.W .vasemmalle,Y
+    LDY.W #V2_DR_PieniVasemmalle
++   TYA
     STA.W Enemy_spritemap,X
     RTS
-+   LDA.W .oikealle,Y
-    STA.W Enemy_spritemap,X
-    RTS
-  .vasemmalle:
-    dw V2_DR_PieniVasemmalle_kuva0,V2_DR_PieniVasemmalle_kuva1,V2_DR_PieniVasemmalle_kuva2,V2_DR_PieniVasemmalle_kuva1
-  .oikealle:
-    dw V2_DR_PieniOikealle_kuva0,V2_DR_PieniOikealle_kuva1,V2_DR_PieniOikealle_kuva2,V2_DR_PieniOikealle_kuva1
 
   .lahesty:                             ; kiihdyttää kohti paikkaansa Samuksen yläpuolella
     LDA.W !DR_P_Numero,X
@@ -1464,10 +1482,10 @@ V2_DR_PiirraPienet:
     SEC
     SBC.W Layer1YPosition
     CLC
-    ADC.W #$0017
-    CMP.W #$0100
+    ADC.W #$000C                        ; ylempänä pää näkyisi kuvan alareunassa
+    CMP.W #$00F4
     BCS .ohi
-    SBC.W #$0016                        ; C = 0
+    SBC.W #$000B                        ; C = 0
     STA.B DP_Temp12
     LDA.W Enemy_XPosition,X
     SEC
@@ -1525,7 +1543,7 @@ V2_DR_PiirraPienet:
     SBC.W #$0020
     STA.B DP_Temp14
     LDX.W OAMStack
-    LDA.W #$0008
+    LDA.W #$0006
     STA.B DP_Temp1A
   .pala:
     LDA.W $0000,Y
@@ -1551,7 +1569,7 @@ V2_DR_PiirraPienet:
     TXA
     STA.W OAMStack
     SEC
-    SBC.W #$0020
+    SBC.W #$0018
     TAX
     JMP .koko
   .reunassa:
@@ -1581,7 +1599,7 @@ V2_DR_PiirraPienet:
     LDX.W OAMStack
     CLC
     !i = 0
-    while !i < 8
+    while !i < 6
         LDA.W $0000+(!i*4),Y
         ADC.B DP_Temp16
         STA.W OAMLow+(!i*4),X
@@ -1591,10 +1609,10 @@ V2_DR_PiirraPienet:
         !i #= !i+1
     endif
     TXA
-    ADC.W #$0020
+    ADC.W #$0018
     STA.W OAMStack
   .koko:
-    TXA                                 ; kuusi ensimmäistä ovat 16x16
+    TXA                                 ; kaikki kuusi ovat 16x16
     AND.W #$000C
     TAY
     TXA
@@ -1610,44 +1628,200 @@ V2_DR_PiirraPienet:
   .koot:
     dd $00000AAA,$00002AA8,$0000AAA0,$0002AA80
 
+macro DR_Koottava(laatta,x,y)
+    dw (<laatta>-$D0)*$20
+    db (<x>)+8,(<y>)+8
+endmacro
+macro DR_KokoaTavut(tavu)               ; rivi yhteen laattaan: 1 = vasen, 0 = oikea
+    SEP #$20
+    !i = 0
+    while !i < 4
+        LDA.L V2_DR_Koottu+(!i&1)+((!i&2)*8),X
+        AND.B !DR_K_Maski+<tavu>
+        ORA.B !DR_K_Tasot+(!i*2)+<tavu>
+        STA.L V2_DR_Koottu+(!i&1)+((!i&2)*8),X
+        !i #= !i+1
+    endif
+    REP #$20
+endmacro
 V2_DR_PieniVasemmalle:
 macro DR_Pala(x,y,laatta,kaanto)        ; paikat ovat 32 pikseliä suurempina, jotta summa ei vuoda tavusta toiseen. Paletti on 7
     dw (((<y>)+$20)<<8)|((<x>)+$20),$2E00|(<kaanto><<14)|<laatta>
 endmacro
-macro DR_PieniKuva(suunta,alas)         ; pää ja vartalo: kuusi 16x16- ja kaksi 8x8-spriteä. Käsiä ei piirretä, jotta spritet riittävät
-    if <suunta> == 0
-        %DR_Pala($00,-4,$D6,0)
-        %DR_Pala(-$10,-4,$D4,0)
-        %DR_Pala($00,-20,$D2,0)
-        %DR_Pala(-$10,-20,$D0,0)
-        %DR_Pala($04,-5+<alas>,$D8,0)
-        %DR_Pala($02,2+<alas>,$DC,0)
-        %DR_Pala($00,15+<alas>,$F6,0)
-        %DR_Pala($00,7+<alas>,$F5,0)
-    else
-        %DR_Pala(-$10,-4,$D6,1)
-        %DR_Pala($00,-4,$D4,1)
-        %DR_Pala(-$10,-20,$D2,1)
-        %DR_Pala($00,-20,$D0,1)
-        %DR_Pala(-$14,-5+<alas>,$D8,1)
-        %DR_Pala(-$12,2+<alas>,$DC,1)
-        %DR_Pala(-$08,15+<alas>,$F6,1)
-        %DR_Pala(-$08,7+<alas>,$F5,1)
-    endif
-endmacro
-  .kuva0:
-    %DR_PieniKuva(0,0)
-  .kuva1:
-    %DR_PieniKuva(0,1)
-  .kuva2:
-    %DR_PieniKuva(0,2)
+; Pää on kaksi 16x16-spriteä pelin omista laatoista. Alaosa on neljä: se kootaan yhdeksi kuvaksi, jotta päällekkäiset palat eivät
+; täytä juovia. Näin pieni Draygon vie juovalta neljä laattaa eikä yhdeksää.
+    %DR_Pala(-$10,-20,$D0,0)
+    %DR_Pala($00,-20,$D2,0)
+    %DR_Pala(-$0E,-4,!DR_PienenLaatta,0)
+    %DR_Pala($02,-4,!DR_PienenLaatta+2,0)
+    %DR_Pala(-$0E,12,!DR_PienenLaatta+4,0)
+    %DR_Pala($02,12,!DR_PienenLaatta+6,0)
 V2_DR_PieniOikealle:
-  .kuva0:
-    %DR_PieniKuva(1,0)
-  .kuva1:
-    %DR_PieniKuva(1,1)
-  .kuva2:
-    %DR_PieniKuva(1,2)
+    %DR_Pala($00,-20,$D0,1)
+    %DR_Pala(-$10,-20,$D2,1)
+    %DR_Pala(-$02,-4,!DR_PienenLaatta,1)
+    %DR_Pala(-$12,-4,!DR_PienenLaatta+2,1)
+    %DR_Pala(-$02,12,!DR_PienenLaatta+4,1)
+    %DR_Pala(-$12,12,!DR_PienenLaatta+6,1)
+
+; Kokoaa ROMin Evirin vartalosta ja pyrstöstä 32x32 pikselin kuvan kahdessa asennossa: toisessa pyrstö on kaksi pikseliä alempana.
+; Kestää muutaman ruudun, joten se tehdään huoneeseen tultaessa.
+!DR_K_Lahde = DP_Temp12                 ; 24 bittiä
+!DR_K_Rivi = DP_Temp16
+!DR_K_Sarake = DP_Temp18                ; laatan sarake * $20, -$20 = kuvan vasemmalla puolella
+!DR_K_Siirto = DP_Temp1A
+!DR_K_Kohde = DP_Temp1C
+!DR_K_Asento = DP_Temp1E                ; 0 tai $200
+!DR_K_Tasot = DP_Temp20                 ; neljä bittitasoa, 16 bittiä kukin
+!DR_K_Maski = DP_Temp28
+V2_DR_KokoaPieni:
+    PHB
+    PHK
+    PLB
+    LDX.W #$03FE
+    LDA.W #$0000
+-   STA.L V2_DR_Koottu,X
+    DEX
+    DEX
+    BPL -
+    LDA.W #Tiles_Evir>>16
+    STA.B !DR_K_Lahde+2
+    STZ.B !DR_K_Asento
+  .asento:
+    LDY.W #$0000
+  .pala:
+    LDA.W .palat,Y
+    CLC
+    ADC.W #Tiles_Evir
+    STA.B !DR_K_Lahde
+    LDA.W .palat+2,Y
+    AND.W #$0007
+    STA.B !DR_K_Siirto
+    LDA.W .palat+2,Y
+    AND.W #$00F8
+    ASL #2
+    SEC
+    SBC.W #$0020
+    STA.B !DR_K_Sarake
+    LDA.W .palat+3,Y
+    AND.W #$00FF
+    SEC
+    SBC.W #$0008
+    CPY.W #.vartalo-.palat
+    BCS +
+    LDX.B !DR_K_Asento
+    BEQ +
+    INC
+    INC
++   STA.B !DR_K_Rivi
+    PHY
+    LDY.W #$0000
+  .rivi:
+    LDA.B !DR_K_Rivi
+    CMP.W #$0020
+    BCC +
+    JMP .ohi
++    AND.W #$0007
+    ASL
+    ORA.B !DR_K_Asento
+    STA.B !DR_K_Kohde
+    LDA.B !DR_K_Rivi
+    AND.W #$0008
+    ASL #5
+    TSB.B !DR_K_Kohde
+    LDA.B !DR_K_Rivi
+    AND.W #$0010
+    ASL #3
+    TSB.B !DR_K_Kohde
+    LDA.B [!DR_K_Lahde],Y
+    LDX.W #$0000
+    JSR .tasot
+    PHY
+    TYA
+    CLC
+    ADC.W #$0010
+    TAY
+    LDA.B [!DR_K_Lahde],Y
+    PLY
+    LDX.W #$0004
+    JSR .tasot
+    LDA.B !DR_K_Tasot
+    ORA.B !DR_K_Tasot+2
+    ORA.B !DR_K_Tasot+4
+    ORA.B !DR_K_Tasot+6
+    STA.B !DR_K_Maski
+    LDX.B !DR_K_Siirto
+    BEQ +
+-   LSR.B !DR_K_Tasot
+    LSR.B !DR_K_Tasot+2
+    LSR.B !DR_K_Tasot+4
+    LSR.B !DR_K_Tasot+6
+    LSR.B !DR_K_Maski
+    DEX
+    BNE -
++   LDA.B !DR_K_Maski
+    EOR.W #$FFFF
+    STA.B !DR_K_Maski
+    LDA.B !DR_K_Sarake
+    BMI +
+    ORA.B !DR_K_Kohde
+    TAX
+    %DR_KokoaTavut(1)
++   LDA.B !DR_K_Sarake
+    CLC
+    ADC.W #$0020
+    CMP.W #$0080
+    BCS .ohi
+    ORA.B !DR_K_Kohde
+    TAX
+    %DR_KokoaTavut(0)
+  .ohi:
+    INC.B !DR_K_Rivi
+    INY
+    INY
+    CPY.W #$0010
+    BEQ +
+    JMP .rivi
++   PLY
+    INY #4
+    CPY.W #.loppu-.palat
+    BEQ +
+    JMP .pala
++   LDA.B !DR_K_Asento
+    BNE +
+    LDA.W #$0200
+    STA.B !DR_K_Asento
+    JMP .asento
++   PLB
+    RTL
+  .tasot:                               ; kaksi bittitasoa sanoiksi, joissa pikselit ovat ylätavussa
+    PHA
+    XBA
+    AND.W #$FF00
+    STA.B !DR_K_Tasot,X
+    PLA
+    AND.W #$FF00
+    STA.B !DR_K_Tasot+2,X
+    RTS
+  .palat:                               ; paikka Evirin laatoissa, x + 8 ja y + 8. Takimmaisesta etummaiseen
+    %DR_Koottava($F5,14,11)
+    %DR_Koottava($F6,14,19)
+    %DR_Koottava($DC,16,6)
+    %DR_Koottava($DD,24,6)
+    %DR_Koottava($EC,16,14)
+    %DR_Koottava($ED,24,14)
+    %DR_Koottava($D8,18,-1)
+    %DR_Koottava($D9,26,-1)
+    %DR_Koottava($E8,18,7)
+    %DR_Koottava($E9,26,7)
+  .vartalo:                             ; ei liiku
+    %DR_Koottava($D4,-2,0)
+    %DR_Koottava($D5,6,0)
+    %DR_Koottava($E5,6,8)
+    %DR_Koottava($D6,14,0)
+    %DR_Koottava($D7,22,0)
+    %DR_Koottava($E6,14,8)
+  .loppu:
 warnpc !ROM_V2_DR_A8_Loppu+1
 
 ; --- Ammus: lentää suoraan siihen, missä Samus oli ---
