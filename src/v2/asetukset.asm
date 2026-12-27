@@ -117,7 +117,6 @@
 !V2_CR_SylkyPomput  = 4
 !V2_CR_RaivoRaja    = $0540     ; pomon X: silta sortuu kohdassa $0640
 !V2_CR_RaivonHiljaisuus = 100
-!V2_CR_LattiaVali   = 260
 !V2_CR_LuuKunto     = 8000      ; luuranko: ohjus 100, superohjus 300
 !V2_CR_LuuRaivo     = 4000      ; tämän alla iskuja tulee kaksi peräkkäin
 !V2_CR_Kavely       = $00A0     ; nopeudet: 256 = pikseli ruudussa

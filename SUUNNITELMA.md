@@ -221,7 +221,7 @@ Ideat on hyväksytty, mutta niiden tekninen toteutettavuus on vielä tarkistetta
 | 1 | Bomb Torizo | Pallot jäävät miinoiksi, alastulosta lähtee paineaalto | Juoksee päin | Lattia murenee |
 | 2 | Spore Spawn | Piikkiviuhka kuoren auetessa, suunta vaihtuu kesken heilahduksen | Itiöt hakeutuvat Samukseen | Lattialle kasvaa piikkejä |
 | 3 | Kraid | Kynnet kimpoavat seinistä, karjunta pudottaa kiviä | Jatkuva tömistys | Tasanteet hajoavat |
-| 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Lattia murenee takana |
+| 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kiristyvä liekkispiraali, ilmestyy viereen | Liekkiaallot ilman taukoa | Valo sammuu, vain silmä ja liekit näkyvät |
 | 6 | Botwoon | Harhautus väärästä reiästä, happovana | Ei palaa reikiin | Vesivirta vetää |
 | 7 | Draygon | Syöksy suoraan alas, lima jää esteeksi | Limasade | Tykit korjautuvat ja ampuvat ristiin |

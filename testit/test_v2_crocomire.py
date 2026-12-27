@@ -1,4 +1,4 @@
-"""Vaikeutettu Crocomire: rynnäkkö, pomppiva sylky, mureneva lattia, luuranko, lentävä pää ja se, ettei mikään muutu, kun kytkin on pois."""
+"""Vaikeutettu Crocomire: rynnäkkö, pomppiva sylky, luuranko, lentävä pää ja se, ettei mikään muutu, kun kytkin on pois."""
 import unittest
 
 from ajuri import Peli
@@ -174,7 +174,6 @@ class Alkutaistelu(unittest.TestCase):
     def laske_syljet(self, vaihe):
         peli = self.peli
         peli.kirjoita("V2_CR_Rynnakko", 2000)
-        peli.kirjoita("V2_CR_Lattia", 2000)
         peli.kirjoita("V2_Vaihe", vaihe)
         hereille(peli, SYLKEE, "ProjectileAttack_0")
         elossa(peli, 10)
@@ -194,7 +193,7 @@ class Alkutaistelu(unittest.TestCase):
     def test_raivossa_kaksi_sylkya(self):
         self.assertEqual(self.laske_syljet(2), 2)
 
-    def test_raivo_ja_mureneva_lattia(self):
+    def test_raivossa_lattia_pysyy_ehjana(self):
         peli = self.peli
         siirra(peli, 0x490, LATTIA, enintaan=200)
         peli.kirjoita("Enemy_XPosition", 0x550)
@@ -202,19 +201,12 @@ class Alkutaistelu(unittest.TestCase):
         self.assertEqual(peli.lue("V2_Vaihe"), 2)
         self.assertGreater(peli.lue("V2_Pimea"), 0)
         rivi = peli.osoite("LevelData") + 2 * 11 * 128
-        kentta = lambda: peli.lue_tavut(rivi, 256)
-        ehja = kentta()
-        peli.kirjoita("V2_CR_Lattia", 1)
-        elossa(peli, 40)
-        piikit = lambda: [i for i in range(128) if kentta()[2 * i + 1] >> 4 == 0xA and ehja[2 * i + 1] >> 4 != 0xA]
-        self.assertEqual(piikit(), [], "lohkot varoittavat ensin")
-        peli.aja_kunnes(lambda: kestaa(peli) and piikit(), 120)
-        samus = peli.lue("SamusXPosition") >> 4
-        self.assertTrue(all(sarake < samus for sarake in piikit()), "vain Samuksen takana")
-        self.assertLessEqual(len(piikit()), 3)
-        peli.kirjoita("V2_CR_Lattia", 2000)
-        elossa(peli, 300)
-        self.assertEqual(kentta(), ehja, "lattia palaa")
+        ehja = peli.lue_tavut(rivi, 256)
+        for _ in range(60):
+            elossa(peli, 10)
+            peli.kirjoita("Enemy_XPosition", 0x550)             # silta ei sorru kesken kokeen
+            self.assertEqual(peli.lue_tavut(rivi, 256), ehja)
+        self.assertEqual(kuolinvaihe(peli), 0)
 
 
 class Tulo(unittest.TestCase):

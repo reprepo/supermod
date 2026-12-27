@@ -1,7 +1,7 @@
 ; Vaikeutettu Crocomire. Alkutaistelu on alkuperäinen, ja siihen on lisätty:
 ; - Rynnäkkö: pomo jähmettyy ja tärisee, sitten se juoksee takaisin menetettyä matkaa. Osuma suuhun pysäyttää sen.
 ; - Sylki pomppii lattiasta ja katosta. Sen voi ampua.
-; - Raivo alkaa, kun silta on lähellä: sylkyjä tulee kaksi peräkkäin, ja lattia murenee piikeiksi Samuksen takana.
+; - Raivo alkaa, kun silta on lähellä: sylkyjä tulee kaksi peräkkäin.
 ; Voittoa ei kirjata sulamisesta: kun Samus on lähdössä, luuranko tulee seinän läpi ja taistelu jatkuu kahden ruudun areenalla
 ; (X = $200-$400).
 ; - Koko luuranko lyö ylhäältä (väistö kyykkyyn) tai alhaalta (väistö hyppäämällä) ja ryntää. Ryntäyksen voi pysäyttää ampumalla.
@@ -77,7 +77,6 @@ V2_CR_LaserPituus = !V2_PomonMuisti+$22 ; 0 = ei laseria
 V2_CR_Rynnakko   = !V2_PomonMuisti+$24  ; ruutuja rynnäkön ennakkomerkin alkuun, sitten negatiivisena sen vaihe
 V2_CR_EdToiminto = !V2_PomonMuisti+$26  ; alkutaistelun toiminto edellisellä ruudulla
 V2_CR_Sylky      = !V2_PomonMuisti+$28  ; 1: toinen sylky on jo menossa
-V2_CR_Lattia     = !V2_PomonMuisti+$2A  ; ruutuja seuraavaan murenemiseen
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Crocomire+$12          ; initAI
@@ -126,25 +125,6 @@ V2_CR_SylkyLiikkuu:
     STZ.W EnemyProjectile_ID,X
     RTS
 warnpc !ROM_V2_CR_86_Loppu+1
-
-; === Mureneva lattia =========================================================
-org !ROM_V2_CR_84_Alku
-
-V2_PLM_CR_Murenee:                      ; kuin Bomb Torizolla, mutta lattian lohkot ovat toisia
-    dw .alku, V2_PLM_Lista
-  .alku:                                ; Y = PLM
-    LDX.W PLM_BlockIndices,Y
-    LDA.L LevelData,X
-    PHA
-    AND.W #$F000
-    CMP.W #$8000                        ; vain kiinteä lohko, ei piikkejä
-    BEQ +
-    LDA.W #$0000
-    STA.W PLM_IDs,Y
-+   PLA
-    STA.W PLM_Vars,Y
-    RTS
-warnpc !ROM_V2_CR_84_Loppu+1
 
 ; === Yhteinen koodipankki ====================================================
 org !ROM_V2_CR_85_Alku
@@ -292,7 +272,6 @@ V2_CR_Alkutaistelu:
     JSR V2_CR_RaivoonkoNyt
     BRA ++
 +   JSR V2_CR_ToinenSylky
-    JSR V2_CR_MurennaLattiaa
 ++
     LDA.L V2_CR_Rynnakko
     BMI .kesken
@@ -367,8 +346,6 @@ V2_CR_RaivoonkoNyt:
     LDA.W #!V2_CR_RaivonHiljaisuus
     LDY.W #!CR_Kappale
     JSL V2_AloitaRaivo
-    LDA.W #!V2_CR_LattiaVali
-    STA.L V2_CR_Lattia
     LDA.W #!CR_Aani_Huuto
     JSL QueueSound_Lib2_Max6
   .paluu:
@@ -407,39 +384,6 @@ V2_CR_ToinenSylky:
   .paluu:
     RTS
 
-; Raivossa lattia murenee säännöllisesti kolmen lohkon matkalta Samuksen takaa. Lohkot varoittavat ensin ja palaavat lopuksi.
-!CR_LattiaRivi = 11
-V2_CR_MurennaLattiaa:
-    LDA.L V2_CR_Lattia
-    DEC
-    STA.L V2_CR_Lattia
-    BNE .paluu
-    LDA.W #!V2_CR_LattiaVali
-    STA.L V2_CR_Lattia
-    LDA.W SamusXPosition
-    LSR #4
-    SEC
-    SBC.W #$0005
-    LDY.W #$0003
-  .lohko:
-    PHA
-    CMP.W #$0024                        ; ei piikkiseinän eikä sillan lohkoja
-    BCC .ohi
-    CMP.W #$004C
-    BCS .ohi
-    ADC.W #!CR_LattiaRivi*128
-    STA.W CurrentBlockIndex
-    PHY
-    LDA.W #V2_PLM_CR_Murenee
-    JSL Spawn_PLM_to_CurrentBlockIndex
-    PLY
-  .ohi:
-    PLA
-    INC
-    DEY
-    BNE .lohko
-  .paluu:
-    RTS
 print "V2_CR pankki 85 loppuu: ", pc
 warnpc !ROM_V2_CR_85_Loppu+1
 
