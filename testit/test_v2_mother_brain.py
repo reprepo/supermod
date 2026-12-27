@@ -3,6 +3,7 @@ import unittest
 
 from kierros import (MOTHER_BRAIN, ammu_kunnes, mother_brainin_sateeseen, mother_brainin_toiseen_vaiheeseen, odota_funktiota, poistu,
                      siirra, viimeistele_mother_brain)
+from test_devmode import KUOLEMATON, RAIVO, VAIKEUS, pomolista, taisteluun
 from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
 LATTIALLA = 0xC3                        # Samuksen korkeus lattialla
@@ -323,6 +324,18 @@ class Valikohtaus(unittest.TestCase):
         viimeistele_mother_brain(peli)
         self.assertEqual((peli.lue("V2_Vaihe"), peli.lue("V2_Pimea"), peli.lue("V2_ValoTaso")), (3, 0, 0))
         poistu(peli, MOTHER_BRAIN)
+
+
+class Devmode(unittest.TestCase):
+    def test_raivon_voi_aloittaa_suoraan(self):
+        peli = pomolista()
+        taisteluun(peli, MOTHER_BRAIN, VAIKEUS, KUOLEMATON, RAIVO)
+        self.assertEqual(peli.lue("BR_Vaikea"), 1)
+        siirra(peli, 0xD0, 0x8B, askel=8)
+        ammu_kunnes(peli, lambda: peli.lue(paan_kunto(peli)) == 0, vihollinen=1)
+        peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 2, 3000)
+        peli.aja(120)
+        self.assertEqual(peli.lue("V2_Vaihe"), 2)
 
 
 if __name__ == "__main__":
