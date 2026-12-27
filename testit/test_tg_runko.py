@@ -270,6 +270,22 @@ class Tauko(unittest.TestCase):
                 peli.aja(2, "start")
                 peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 900)
 
+    def test_kuolema_toisen_tauon_alkaessa_ei_jumita_taukoa(self):
+        """Tasoilla 4 ja 5 kuolema aloittaa huoneen alusta, ja peli sulkee tauon itse pitämällä Startia pohjassa. Sen on kelvattava,
+        vaikka edellinen tauko suljettiin samalla napilla."""
+        peli = harjoitus(WJ1 + 3)
+        self.tauolle(peli)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(8)
+        peli.aja(30)
+        peli.aja_pelitilaan(0xC, hakkaa=("start",))
+        peli.kirjoita("Energy", 0)
+        peli.aja(3)
+        self.assertEqual(peli.lue("TG_Siirto"), 1)
+        peli.aja_pelitilaan(0xF)
+        peli.aja_kunnes(lambda: peli.lue("GameState") == 8 and not peli.lue("TG_Siirto"), 900)
+        self.assertEqual(peli.lue("SamusXPosition"), 40)
+
     def test_start_jatkaa_harjoitusta(self):
         peli = harjoitus(WJ1)
         self.tauolle(peli)

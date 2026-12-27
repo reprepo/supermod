@@ -61,6 +61,18 @@ class Ajoitus(unittest.TestCase):
                 self.assertEqual((nopea, tulos, putki), (False, 9, 0))   # 9 = ei palkkia, vaan neuvo
                 self.assertGreater(aika, 0)
 
+    def test_ilman_juoksua_neuvotaan_juoksemaan(self):
+        """Eteen on pohjassa koko ajan, joten syy on vauhdissa, ei suunnassa."""
+        n = Nauhoitin(tgapu.lista(), HUONE)
+        n.kunnes(lambda: n.x >= 300, "oikea")
+        n.aja(3, "oikea", "a")
+        n.aja(ENSIMMAINEN + 4, "oikea")
+        n.aja(1, "alas")
+        n.aja(1, "a")
+        n.aja(1, "alas")
+        n.kunnes(lambda: n.lue("TG_PalkkiAika"), "oikea", enintaan=40)
+        self.assertIn("TO RUN FASTER", tgapu.palaute(n.peli))
+
 
 class Paluu(unittest.TestCase):
     def test_helppo(self):
