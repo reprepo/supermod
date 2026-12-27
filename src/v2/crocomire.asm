@@ -1437,15 +1437,34 @@ V2_CR_Seina:
     BCC .paluu
     BEQ .paluu
     STA.W SamusXPosition                ; ennen osumaa: heitto suuntautuu sen mukaan, kummalla puolella keskikohtaa Samus on
-    LDA.W SamusInvincibilityTimer
+    LDA.W ContactDamageIndex            ; vauhti loppuu kuin seinään: muuten Samus olisi haavoittumaton, ja spark veisi kaiken energian
+    CMP.W #$0002
+    BEQ .spark
+    CMP.W #$0001
+    BNE +
+    JSL Cancel_SpeedBoosting
+    STZ.W SamusXExtraRunSpeed
+    STZ.W SamusXExtraRunSubSpeed
+    STZ.W ContactDamageIndex
++   LDA.W SamusInvincibilityTimer
     BNE .paluu                          ; työntö vain osumasta: jatkuvana se jättäisi Samuksen ilmaan
     JSL NormalEnemyTouchAI_NoDeathCheck_External
-    LDA.W SamusInvincibilityTimer       ; Speed Boosterin vauhdissa osuma ei vahingoita eikä anna suoja-aikaa
+    LDA.W SamusInvincibilityTimer       ; ladattu hyppy: osuma ei vahingoita eikä anna suoja-aikaa
     BEQ .paluu
     LDA.W #$0004
     STA.W ExtraSamusXDisplacement
     LDA.W #$FFFF
     STA.W ExtraSamusYDisplacement
+    RTS
+
+  .spark:
+    STZ.W ContactDamageIndex
+    LDA.W #$0060                        ; ei osumaa kesken törmäyksen
+    STA.W SamusInvincibilityTimer
+    PHK                                 ; pankin $90 aliohjelma: sen RTS palaa RTL-käskyyn, joka palaa tänne
+    PEA.W .paluu-1
+    PEA.W RTL_90E8CD-1
+    JML EndShinesparkIfCollisionDetectedOrLowEnergy_endShinespark
   .paluu:
     RTS
 
