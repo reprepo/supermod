@@ -651,9 +651,9 @@ V2_GT_LaskeAmmukset:
 warnpc !ROM_V2_GT_85_Loppu+1
 
 ; === Ruudun kulku ============================================================
-; Samat asiat samassa järjestyksessä kuin pelin rutiinissa GameState_8_MainGameplay, mutta ilman turhaa työtä: tyhjät paikat (PLM:t,
-; spriteoliot, ammukset) ohitetaan yhdellä silmäyksellä, osumia ei tarkisteta kaukaa ja Torizot piirretään omalla rutiinilla.
-; Lopputulos on sama. Testi vertaa sitä pelin omiin rutiineihin.
+; Kahden Torizon ja HARD-Draygonin huoneissa. Samat asiat samassa järjestyksessä kuin pelin rutiinissa GameState_8_MainGameplay,
+; mutta ilman turhaa työtä: tyhjät paikat (PLM:t, spriteoliot, ammukset) ohitetaan yhdellä silmäyksellä, osumia ei tarkisteta
+; kaukaa ja Torizot piirretään omalla rutiinilla. Lopputulos on sama. Testit vertaavat sitä pelin omiin rutiineihin.
 org !ROM_V2_GT_89_Alku
 
 V2_GT_Kehys:
@@ -769,22 +769,6 @@ V2_GT_AmmustenOsumat:
   .paluu:
     RTS
 
-; Z = 1: spriteolioita ei ole
-V2_GT_OnkoSpriteolioita:
-    PHB
-    PEA.W $7E7E
-    PLB
-    PLB
-    LDA.W SpriteObjects_InstListPointers
-    !GT_n = 1
-    while !GT_n < 32
-        ORA.W SpriteObjects_InstListPointers+(2*!GT_n)
-        !GT_n #= !GT_n+1
-    endif
-    PLB
-    ORA.W #$0000
-    RTS
-
 ; --- Viholliset: kuten Main_Enemy_Routine ---
 V2_GT_Viholliset:
     LDA.W Enemy_properties2             ; harvinaiset tilanteet hoitaa peli
@@ -827,10 +811,8 @@ V2_GT_Viholliset:
     INC.W ActiveEnemyIndicesIndex
     BRA .seuraava
   .loppu:
-    JSR V2_GT_OnkoSpriteolioita
-    BEQ +
-    JSL HandleSpriteObjects
-+   INC.W NumberOfTimesMainEnemyRoutineExecuted
+    JSL V2_GT_Spriteoliot
+    INC.W NumberOfTimesMainEnemyRoutineExecuted
     LDA.W #$FFFF
     STA.W EnemyIndexSamusCollidesLeft
     STA.W EnemyIndexSamusCollidesRight
@@ -1001,10 +983,8 @@ V2_GT_Kuva:
     PEA.W $A0A0
     PLB
     PLB
-    JSR V2_GT_OnkoSpriteolioita
-    BEQ +
-    JSL DrawSpriteObjects
-+   JSL DrawBombsAndProjectileExplosions
+    JSL V2_GT_PiirraSpriteoliot
+    JSL DrawBombsAndProjectileExplosions
     PHB
     PEA.W EnemyProjSpritemaps>>8&$FF00
     PLB
@@ -1546,6 +1526,137 @@ V2_DR_PiirraVihollinen:                 ; EnemyIndex = vihollinen
     JSR.W WriteEnemyOAM_IfNotFrozenOrInvincibleFrame
     RTL
 warnpc !ROM_V2_GT_A0_Loppu+1
+
+; === Spriteoliot ==============================================================
+; Oliot syntyvät ensimmäiseen vapaaseen paikkaan taulukon lopusta alkaen, joten useimmat kahdeksan paikan ryhmistä ovat tyhjiä.
+org !ROM_V2_GT_B4_Alku
+
+V2_GT_Spriteoliot:                      ; kuten HandleSpriteObjects, kun aika ei ole pysähtynyt
+    PHB
+    PEA.W $7E7E
+    PLB
+    PLB
+    !GT_n = 3
+    while !GT_n >= 0
+        LDA.W SpriteObjects_InstListPointers+(16*!GT_n)
+        !GT_k = 1
+        while !GT_k < 8
+            ORA.W SpriteObjects_InstListPointers+(16*!GT_n)+(2*!GT_k)
+            !GT_k #= !GT_k+1
+        endif
+        BEQ +
+        LDX.W #(16*!GT_n)+14
+        JSR .kahdeksan
++
+        !GT_n #= !GT_n-1
+    endif
+    LDA.W #-2
+    STA.W SpriteObjectIndex
+    PLB
+    RTL
+  .kahdeksan:                           ; X = ryhmän viimeinen paikka
+    LDY.W #$0008
+  .olio:
+    LDA.W SpriteObjects_InstListPointers,X
+    BEQ .seuraava
+    LDA.W SpriteObjects_DisableFlags,X
+    LSR
+    BCS .seuraava
+    LDA.W SpriteObjects_InstructionsTimers,X
+    BMI .kasky
+    DEC
+    STA.W SpriteObjects_InstructionsTimers,X
+    BNE .seuraava
+    LDA.W SpriteObjects_InstListPointers,X
+    CLC
+    ADC.W #$0004
+    STA.W SpriteObjects_InstListPointers,X
+    PHX
+    TAX
+    LDA.L SpriteObjectInstLists,X
+    PLX
+    CMP.W #$8000
+    BCS .kasky
+    STA.W SpriteObjects_InstructionsTimers,X
+  .seuraava:
+    DEX
+    DEX
+    DEY
+    BNE .olio
+    RTS
+  .kasky:                               ; käskyt eivät käytä Y:tä
+    STX.W SpriteObjectIndex
+    STA.B DP_Temp12
+    PEA.W .kaskyn_jalkeen-1
+    JMP.W (DP_Temp12)
+  .kaskyn_jalkeen:
+    LDX.W SpriteObjectIndex
+    BRA .seuraava
+
+V2_GT_PiirraSpriteoliot:                ; kuten DrawSpriteObjects
+    PHB
+    PEA.W SpriteObjectInstLists>>8
+    PLB
+    PLB
+    !GT_n = 3
+    while !GT_n >= 0
+        LDA.L SpriteObjects_InstListPointers+(16*!GT_n)
+        !GT_k = 1
+        while !GT_k < 8
+            ORA.L SpriteObjects_InstListPointers+(16*!GT_n)+(2*!GT_k)
+            !GT_k #= !GT_k+1
+        endif
+        BEQ +
+        LDX.W #(16*!GT_n)+14
+        JSR .kahdeksan
++
+        !GT_n #= !GT_n-1
+    endif
+    PLB
+    RTL
+  .kahdeksan:                           ; X = ryhmän viimeinen paikka
+    LDY.W #$0008
+  .olio:
+    LDA.L SpriteObjects_InstListPointers,X
+    BEQ .seuraava
+    LDA.L SpriteObjects_XPositions,X
+    SEC
+    SBC.W Layer1XPosition
+    STA.B DP_Temp14
+    CLC
+    ADC.W #$0010
+    BMI .seuraava
+    CMP.W #$0120
+    BPL .seuraava
+    LDA.L SpriteObjects_YPositions,X
+    SEC
+    SBC.W Layer1YPosition
+    STA.B DP_Temp12
+    BMI .seuraava
+    CMP.W #$0110
+    BPL .seuraava
+    LDA.L SpriteObjects_Palettes,X
+    AND.W #$0E00
+    STA.B DP_Temp03
+    LDA.L SpriteObjects_Palettes,X
+    AND.W #$01FF
+    STA.B DP_Temp00
+    PHY
+    PHX
+    LDA.L SpriteObjects_InstListPointers,X
+    TAX
+    LDA.W SpriteObjectInstLists+2,X
+    TAY
+    JSL AddSpritemapToOAM_WithBaseTileNumber_NoOffScreen
+    PLX
+    PLY
+  .seuraava:
+    DEX
+    DEX
+    DEY
+    BNE .olio
+    RTS
+warnpc !ROM_V2_GT_B4_Loppu+1
 
 org !ROM_V2_GT_84_Alku
 V2_GT_PLM:                              ; X = PLM
