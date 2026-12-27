@@ -142,6 +142,7 @@ TG_VesiTaulut    = $7FF090  ; veden värin kaksi HDMA-taulukkoa, 16 tavua kumpik
 TG_VesiOlio      = $7FF0B0  ; ja niitä näyttävä HDMA-olio
 TG_VesiVuoro     = $7FF0B2  ; 0 tai 16: taulukko, joka kirjoitetaan seuraavaksi
 TG_VesiEdTila    = $7FF0B4  ; GameState edellisellä ruudulla
+TG_PidaPutki     = $7FF0BE  ; 1 = sama pomohuone latautuu uutta yritystä varten, ja putki jatkuu (TG_UusiYritys)
 TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua

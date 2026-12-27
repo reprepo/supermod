@@ -179,6 +179,13 @@ TG_PoistaPomo:
 
 ; === Huoneeseen =============================================================
 
+; Uusi yritys pomohuoneessa, jota ei voi palauttaa alkuun ilman latausta. Vapaan tason putki jatkuu.
+TG_UusiYritys:
+    LDX.W #$0000
+    LDA.L TG_Siirto
+    BNE TG_Uudestaan
+    INC
+    STA.L TG_PidaPutki
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
@@ -402,12 +409,16 @@ TG_AlustaHuone:
     STA.L TG_Kesken
     STA.L TG_Aika
     STA.L TG_Maalissa
-    STA.L TG_Putki
     STA.L TG_Ruudut
     STA.L TG_PalkkiAika
     STA.L TG_EiEnnatysta
     STA.L TG_MalliPyynto
     STA.L TG_OhjeNakyy
+    LDA.L TG_PidaPutki
+    BNE +
+    STA.L TG_Putki
++   LDA.W #$0000
+    STA.L TG_PidaPutki
     JSR TG_OnkoPomo                             ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
     BEQ +                                       ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten muistakin kuin pomohuoneista
     LDA.W #Tila_Aloitus
@@ -561,9 +572,12 @@ TG_Lahtoviiva:
     JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
     BNE +
     LDA.L TG_Kesken
-    ORA.L TG_Maalissa
-    ORA.L TG_Paluulla
     BNE .paluu
+    LDA.L TG_Maalissa
+    ORA.L TG_Paluulla
+    BEQ +
+    JSL TG_UusiYritys                           ; pomo on kuollut: viivalta uuteen taisteluun
+    RTS
 +   LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
