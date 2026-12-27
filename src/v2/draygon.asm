@@ -593,9 +593,7 @@ V2_DR_Ristituli:
     STA.L V2_DR_Vuoro
     TAX
 -   LDA.L DraygonBody_turret1DestroyedFlag+$04,X
-    BNE .rikki
-    JSR V2_DR_LaskeAmmukset
-    BCS .paluu
+    BNE .rikki                          ; ammusraja ei koske tykkejä: pöly on jo varoittanut laukauksesta
     PHX
     JSR V2_DR_TykinPaikka
     LDY.W #EnemyProjectile_DraygonWallTurret

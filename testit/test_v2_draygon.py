@@ -195,6 +195,17 @@ class Taistelu(Alku):
         tulos = self.laukaukset(True)
         self.assertEqual(set(tulos), {2}, tulos)
 
+    def test_varoitettu_laukaus_tulee_vaikka_ammusraja_on_taynna(self):
+        peli = self.peli
+        self.kunnes(lambda: peli.lue("V2_DR_Tuli") == 1 and not peli.lue("V2_Pimea"), 400)
+        id_, polya = peli.osoite("EnemyProjectile_ID"), osoite(peli, "EnemyProjectile_MiscDust")
+        for n in range(8):
+            if peli.lue(id_ + 2 * n) == 0:
+                peli.kirjoita(id_ + 2 * n, polya)
+        ennen = len(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
+        self.ruutu()
+        self.assertEqual(len(ammukset(peli, "EnemyProjectile_DraygonWallTurret")), ennen + 2)
+
     def test_raivossa_syoksyja_on_kaksi_perakkain(self):
         self.raivoon()
         self.syoksyyn()
