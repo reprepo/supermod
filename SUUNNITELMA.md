@@ -285,7 +285,7 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   ehtisi väistää. Silloin se sylkee. Vartalo vie 13 ammuspaikkaa, joten pilvet ja kuplat piirretään suoraan spriteiksi.
 - **Hallin valinta:** vaikeutetuilla pomoilla valintahalli on pomojen 2, 4, 5, 6, 7, 8 ja 9 jälkeen (`BR_Valintahallit`).
   Täydennykset ovat pienemmät kuin NORMALissa: 750 energiaa tai 50 ohjusta ja 25 superohjusta (ensimmäisessä hallissa 100 ohjusta).
-  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat, määrät ja arvonta ovat samat. Jos mikään kyky ei puutu,
+  Tavallisella kierroksella se on yhä pomojen 2, 4, 6 ja 8 jälkeen. Jalustat ja arvonta ovat samat. Jos mikään kyky ei puutu,
   tarjolla on yksi pomon 8 kyvyistä etuajassa. Jos Samuksella on jo nekin, jalustoja on vain kaksi: energia ja ammukset. Ridleyn jälkeen
   valinta on hallissa, ja viimeinen käytävä pysyy tyhjänä ja pimenevänä.
 - **Mother Brain:** lasissa huone on hämärä ja sammuu hetkeksi osumasta, ja pomo nousee lattiasta pimeässä. Toisessa vaiheessa kahden
