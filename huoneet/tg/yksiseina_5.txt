@@ -110,5 +110,5 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 5 39 viiva
-6 43 taso5
+0 34 taso5
 tausta 61 18 viiva

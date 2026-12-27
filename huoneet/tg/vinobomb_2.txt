@@ -77,5 +77,5 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 6 7 viiva
-8 21 taso2
+0 2 taso2
 tausta 29 7 viiva

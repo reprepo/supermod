@@ -43,5 +43,5 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 5 7 viiva
-8 11 taso1
+0 2 taso1
 43 8 chozo h

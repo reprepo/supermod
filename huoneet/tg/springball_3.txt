@@ -1,4 +1,4 @@
-# Spring Ball -hyppy, normaali: tasanne 13 laatan korkeudella, eli melkein niin korkealla kuin hyppy yltää.
+# Spring Ball -hyppy, normaali: tasanne 13 laatan korkeudella, ja hyppy yltää 14:ään.
 merkisto _koulu.txt
 koko 2 2
 laatasto A
@@ -77,5 +77,5 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 5 23 viiva
-8 27 taso3
+0 18 taso3
 tausta 29 10 viiva

@@ -25,9 +25,9 @@ TG_Silmukka:
     CMP.W #$0007                                ; kuva kirkastuu, mutta Samus tottelee jo: pelaajan napit siirtäisivät hänet
     BEQ .ruutu                                  ; pois mallin alkupaikasta
     CMP.W #$000C                                ; tauko alkaa tai päättyy: peli kulkee vielä kuvan himmetessä ja kirkastuessa
-    BEQ .ruutu
+    BEQ .himmenee
     CMP.W #$0012
-    BEQ .ruutu
+    BEQ .himmenee
     CMP.W #$0008
     BNE .paluu
     LDA.L TG_Hidastus                           ; joka toinen ruutu jää väliin. Sillä painettu nappi siirtyy seuraavalle
@@ -42,6 +42,16 @@ TG_Silmukka:
     SEP #$20
     DEC.W NMI_8bitFrameCounter
     REP #$20
+    BRA .ruutu
+  .himmenee:                                    ; vain käynnissä oleva nauha jatkuu, uutta ei aloiteta
+    LDA.L TG_Siirto
+    ORA.L TG_MalliPyynto
+    BNE .paluu
+    LDA.L TG_Malli
+    CMP.W #$0002
+    BNE .paluu
+    JSR TG_LueNauha
+    BRA .paluu
   .ruutu:
     LDA.L TG_Uusi
     BEQ +

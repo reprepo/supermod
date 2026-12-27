@@ -55,14 +55,36 @@ def taso_2(n):
     n.aja(12)
     n.aja(1, "a")
     ilmahyppy(n, pito=20)
-    laskeudu(n, "oikea", "a")
+    n.aja(25, "oikea", "a")
+    laskeudu(n, "oikea")
     n.kunnes(lambda: n.maalissa, "oikea")
 
 
 def taso_3(n):
-    n.kunnes(lambda: n.x >= 230, "oikea")
+    n.kunnes(lambda: n.x >= 260, "oikea")
     n.aja(12)
     n.aja(1, "a")
-    ilmahyppy(n, viive=6, pito=32)
-    laskeudu(n, "oikea", "a")
+    ilmahyppy(n, viive=6, pito=30)
+    n.aja(25, "oikea", "a")
+    laskeudu(n, "oikea")
+    n.kunnes(lambda: n.maalissa, "oikea")
+
+
+def taso_4(n):
+    n.kunnes(lambda: n.x >= 225, "oikea", "b")
+    n.aja(1, "oikea", "a")
+    ilmahyppy(n, ("oikea",), viive=4, pito=30)
+    laskeudu(n, "oikea")
+    n.kunnes(lambda: n.x >= 31 * 16 + 8, "oikea")
+    nouse_seisomaan(n)
+    n.kunnes(lambda: n.maalissa, "oikea")
+
+
+def taso_5(n):
+    n.kunnes(lambda: n.x >= 150, "oikea")
+    n.aja(1, "oikea", "a")
+    n.seinahyppy("oikea")
+    n.aja(5, "a")                                               # pilarista irti, sen päällä on piikit
+    ilmahyppy(n, ("oikea",), start=0, viive=4, pito=40)
+    laskeudu(n, "oikea")
     n.kunnes(lambda: n.maalissa, "oikea")
