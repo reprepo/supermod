@@ -101,6 +101,9 @@ V2_RI_F_Sade:
   .palaa:                               ; tasaista vauhtia: kiihtyvä pomo ehtisi osua heti, kun se tulee näkyviin
     STZ.W Ridley_XVelocity
     LDY.W #$0000
+    LDA.L V2_RI_Vali                    ; viimeiset liekit putoavat ensin
+    CMP.W #!V2_RI_PaluuAika
+    BCS +
     LDA.W Enemy_YPosition
     BMI ++
     CMP.W #!V2_RI_PaluuKorkeus
@@ -283,11 +286,11 @@ V2_RI_Valitse:
     CLC
     RTL
   .uusi:
-    LDA.L V2_Hyokkays                   ; vuorotellen sade ja loikka
-    BEQ .sade
-    LDA.W SamusYPosition                ; pelin pomppu loppuu heti, jos Samus on korkealla: loikka odottaa
+    LDA.W SamusYPosition                ; Samus on korkealla: pomppu loppuisi heti, eikä sade olisi vaaraksi. Kumpikin odottaa
     CMP.W #$0160
     BMI .pelinOma
+    LDA.L V2_Hyokkays                   ; vuorotellen sade ja loikka
+    BEQ .sade
     LDA.W #$0000
     STA.L V2_Hyokkays
     STA.L V2_Askeleet
@@ -406,8 +409,22 @@ V2_RI_Sade:
     INC
     STA.L V2_RI_Ajastin
     LDA.W Enemy_health
-    BEQ .loppu
-    LDA.L V2_RI_Vali
+    BNE .elossa
+  .keskeyta:
+    JMP .loppu
+  .elossa:
+    LDA.L V2_RI_Ajastin                 ; Samus nousi Ridleyn luo: sade keskeytyy ja Ridley hyökkää
+    CMP.W #!V2_RI_SateenNousu
+    BCC +
+    LDA.L V2_RI_Aaltoja
+    BEQ +
+    LDA.W Enemy_YPosition
+    BMI +
+    CLC
+    ADC.W #$0030
+    CMP.W Layer1YPosition
+    BCS .keskeyta
++   LDA.L V2_RI_Vali
     DEC
     STA.L V2_RI_Vali
     BNE .paluu
@@ -449,7 +466,7 @@ V2_RI_Sade:
     DEC
     STA.L V2_RI_Aaltoja
     BNE .paluu
-    LDA.W #!V2_RI_PaluuAika             ; viimeinen aalto: Ridley laskeutuu näkyviin
+    LDA.W #!V2_RI_PaluuAika+!V2_RI_PaluuOdotus ; viimeinen aalto: Ridley laskeutuu näkyviin
     STA.L V2_RI_Vali
     RTL
   .loppu:

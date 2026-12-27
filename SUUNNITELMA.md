@@ -260,7 +260,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   tulee, ja pöly varoittaa laukauksesta. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä. Ammuksia on enintään noin kuusi
   yhtä aikaa, koska useammasta peli hidastuu enemmän kuin alkuperäisessä.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen
-  ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sateessa
+  ajaksi pomo katoaa ylös, jottei se ole helppo maali. Sade alkaa vain Samuksen ollessa
+  alhaalla, ja jos Samus nousee pomon luo, sade keskeytyy ja pomo hyökkää. Sateessa
   katonrajaan syttyy kuusi liekkiä yhdeksään sarakkeeseen, ja kolmen sarakkeen aukko vaihtuu joka aallossa. Häntäloikka vie huoneen päästä
   päähän, ja sen lakipisteessä hännän ali mahtuu juoksemaan. Laava nousee 22 pikseliä, tasanteen yli, kun maa on ensin tärissyt 80 ruutua.
   Se ei nouse sateen eikä loikan aikana. Raivo alkaa puolessa kunnossa sateella pimeässä. Kun kunto on nollassa, pomo käyttää vain pelin

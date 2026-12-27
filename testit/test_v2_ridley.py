@@ -184,6 +184,15 @@ class Taistelu(Alku):
             peli.aja(1)
             self.assertEqual(peli.lue("Energy"), 1499)
 
+    def test_sade_keskeytyy_kun_samus_nousee_ridleyn_luo(self):
+        peli = self.peli
+        self.ridley_piiloon()
+        siirra(peli, 0x80, 0xF0)
+        for _ in range(130):
+            peli.kirjoita("SamusYPosition", 0xF0)
+            self.ruutu()
+        self.assertNotEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+
     def test_kuolee_poissa_kuvasta(self):
         self.ridley_piiloon()
         self.kuole()

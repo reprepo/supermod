@@ -306,9 +306,11 @@
 !V2_RI_LoikanOikea  = $00A8
 
 !V2_RI_SadeKorkeus  = $0070     ; Ridley on sateen ajan niin korkealla, etteivät laukaukset tasanteelta yllä siihen
+!V2_RI_SateenNousu  = 90        ; tämän jälkeen Ridley on ylhäällä. Jos se silti näkyy, Samus on noussut perässä ja sade keskeytyy
 !V2_RI_PaluuKorkeus = $0118     ; ja laskeutuu tähän näkyviin ennen seuraavaa hyökkäystä
 !V2_RI_PaluuNopeus  = $0240
 !V2_RI_PaluuAika    = 115
+!V2_RI_PaluuOdotus  = 45        ; viimeisen aallon liekit ehtivät pudota ennen paluuta: yhtä aikaa ne hidastaisivat peliä
 !V2_RI_SateenVaroitus = 50
 !V2_RI_Aaltoja      = 2
 !V2_RI_RaivoAaltoja = 3
