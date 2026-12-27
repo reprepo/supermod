@@ -2,7 +2,7 @@
 import unittest
 
 from ajuri import rakenna
-from kierros import DRAYGON, ammu_kunnes, poistu, siirra
+from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
 from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
@@ -478,6 +478,23 @@ class Raivo(Taistelu):
             eniten = max(eniten, sum(oam[n + 1] < 0xE0 for n in range(0, 512, 4)))
         self.assertEqual(len(pienet(peli)), 4)
         self.assertLess(eniten, 124)
+
+
+class Laatat(unittest.TestCase):
+    def test_latautuvat_ruutulaskurista_riippumatta(self):
+        """Laskuri on huoneen ensimmäisellä ruudulla välillä 0-15 kerran noin 4000 tulosta."""
+        alkutila = aloita_kierros(DRAYGON).tallenna()
+        kuvat = []
+        for laskuri in (0x4000, 0xFF20, 0xFF24, 0xFF28, 0xFF2C):
+            peli = aloita_kierros(DRAYGON)
+            peli.lataa(alkutila)
+            peli.kirjoita("BR_Vaikea", 1)
+            peli.kirjoita("NMI_FrameCounter", laskuri)
+            self.assertTrue(kulje(peli, "oikea"))
+            peli.aja(8)
+            kuvat.append(peli.vram()[2 * 0x7E80:2 * 0x7F00])
+        self.assertTrue(any(kuvat[0]))
+        self.assertEqual(kuvat, kuvat[:1] * 5)
 
 
 class Voitto(Alku):
