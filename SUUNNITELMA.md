@@ -222,7 +222,7 @@ Grafiikkamuisti rajoittaa uusien spritejen kokoa.
 |---|---|---|---|---|
 | 1 | Bomb Torizo | Hyppää kattoon, kiipeää siellä ja tiputtaa pommeja. Muuten kuten NORMALissa | Pudottautuu päälle ja juoksee päin | Ei muutosta |
 | 2 | Spore Spawn | Myrkkypilvi leviää kuoren sisältä, kun kuori on auki | Itiöt hakeutuvat Samukseen | Pilvi täyttää lopulta koko huoneen |
-| 3 | Kraid | Ei uusia: liikkeet ja kynnet kuten NORMALissa | Karjunta pudottaa kiviä | Tasanteet hajoavat Samuksen painosta ja palaavat 8 sekunnissa |
+| 3 | Kraid | Ei uusia: liikkeet ja kynnet kuten NORMALissa | Karjunta pudottaa kiviä | Tasanteet hajoavat Samuksen painosta ja palaavat 2,5 sekunnissa |
 | 4 | Crocomire | Rynnäkkö vie takaisin työnnettyä matkaa, pomppivat tulipallot | Kaksi sylkyä peräkkäin | Ei muutosta (käyttäjän päätös 27.12.2026: mureneva lattia poistettiin) |
 | 5 | Phantoon | Kolme samannäköistä haamua, joista yksi on oikea | Liekkiaallot ilman taukoa | Huone on musta, kun pomo on piilossa |
 | 6 | Botwoon | Ei uusia: ui rei'issä ja sylkee kuten NORMALissa | Ei palaa reikiin, vaan pyörii renkaana ja sylkee energiapalloja joka suuntaan | Pimeys, kun pomo on piilossa |
@@ -270,7 +270,7 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
 - **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene.
   Taustakerroksella piirretyn pomon ja vaarallisten lohkojen paletit merkitään muuttujaan `V2_Kirkkaat`, jotta nekään eivät himmene.
 - **Kraid (käyttäjän uusi idea 27.12.2026, vanhat vaikeutukset poistettiin):** tasanne alkaa täristä heti, kun Samus seisoo sillä,
-  hajoaa sekunnissa ja palaa kahdeksan sekunnin päästä. Tasanteet toimivat erikseen, joten molemmat voivat olla poissa. Ennen kuin
+  hajoaa sekunnissa ja palaa 2,5 sekunnissa (käyttäjän pyyntö 27.12.2026, aiemmin kahdeksan). Tasanteet toimivat erikseen, joten molemmat voivat olla poissa. Ennen kuin
   Kraid kasvaa täyteen kokoonsa, ne ovat osa kattoa eivätkä hajoa. Tasanne ei palaa Samuksen eikä lentävän kynnen päälle. Tärinän
   kuva lasketaan pelin laatoista VRAMissa. Raivossa karjunta pudottaa neljä kiveä, ja pöly näyttää paikat 45 ruutua ennen. Kivet voi
   ampua. Kraid myös karjuu ja kävelee silloin tiheämmin. Ilman Hi-Jumpia tasanteelle pääsee seinähypyllä, ja suuhun osuu

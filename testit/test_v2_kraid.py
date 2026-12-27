@@ -171,12 +171,21 @@ class Taistelu(unittest.TestCase):
         self.assertIn(aika, range(48, 66), "varoittaa noin sekunnin")
         self.assertEqual(nahdyt, {0x8109, 0x8146}, "tärisee")
         self.assertEqual(tasanne(peli, OIKEA), EHJA)
-        siirra(peli, 0x38, 0x18B)
-        for aika in range(600):
-            self.ruutu()
-            if tasanne(peli) == EHJA:
-                break
-        self.assertIn(aika, range(455, 500), "palaa kahdeksassa sekunnissa")
+        self.assertIn(self.poissaolo(), range(145, 151), "palaa 2,5 sekunnissa")
+
+    def poissaolo(self):
+        """Tasanne katosi juuri. Montako ruutua kuluu, kunnes se on taas kiinteä, kun Samus ei ole tiellä."""
+        alku = self.peli.lue("NMI_FrameCounter")
+        siirra(self.peli, 0x38, 0x18B)
+        self.kunnes(lambda: tasanne(self.peli) == EHJA, 300)
+        return self.peli.lue("NMI_FrameCounter") - alku & 0xFFFF
+
+    def test_tasanne_palaa_raivossa_yhta_nopeasti(self):
+        self.raivoon()
+        self.kunnes(lambda: not self.peli.lue("V2_Pimea"), 300)
+        self.seiso(0x88)
+        self.kunnes(lambda: not tasanne(self.peli)[0] & 0x8000, 200)
+        self.assertIn(self.poissaolo(), range(145, 151))
 
     def test_hajoava_tasanne_polyaa_samuksen_jaloista(self):
         peli = self.peli
@@ -199,7 +208,7 @@ class Taistelu(unittest.TestCase):
         self.seiso(0xE8)
         self.kunnes(lambda: poissa(self.peli) and poissa(self.peli, OIKEA), 200)
         siirra(self.peli, 0x38, 0x18B)
-        self.kunnes(lambda: tasanne(self.peli) == EHJA == tasanne(self.peli, OIKEA), 600)
+        self.kunnes(lambda: tasanne(self.peli) == EHJA == tasanne(self.peli, OIKEA), 200)
 
     def test_ohi_hyppaava_ei_hajota_tasannetta(self):
         for x in (0x64, 0xAC):
@@ -217,7 +226,7 @@ class Taistelu(unittest.TestCase):
             for y in (0x105, 0x128, 0x14A):
                 with self.subTest(x=x, y=y):
                     peli.lataa(hajalla)
-                    for _ in range(560):
+                    for _ in range(250):
                         for nimi, arvo in (("SamusXPosition", x), ("SamusYPosition", y), ("SamusYSpeed", 0), ("SamusYSubSpeed", 0)):
                             peli.kirjoita(nimi, arvo)
                         self.ruutu()
@@ -231,7 +240,7 @@ class Taistelu(unittest.TestCase):
         self.kunnes(lambda: poissa(peli), 200)
         siirra(peli, 0x38, 0x18B)
         kynsi = 0x40 * 6
-        for _ in range(560):
+        for _ in range(250):
             for nimi, arvo in (("Enemy_XPosition", 0x88), ("Enemy_YPosition", 0x128), ("Kraid_function", osoite(peli, "Function_KraidNail_Fire"))):
                 peli.kirjoita(peli.osoite(nimi) + kynsi, arvo)
             self.ruutu()
@@ -251,7 +260,7 @@ class Taistelu(unittest.TestCase):
         self.assertEqual(tarinan_kuva(peli), laatat)
         self.kunnes(lambda: poissa(peli), 200)
         siirra(peli, 0x38, 0x18B)
-        self.kunnes(lambda: tasanne(peli) == EHJA, 600)
+        self.kunnes(lambda: tasanne(peli) == EHJA, 200)
 
     def test_tasanteet_eivat_nay_aukkoina_kraidissa_kun_huone_pimenee(self):
         peli = self.peli
