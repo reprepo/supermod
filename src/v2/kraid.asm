@@ -1,39 +1,34 @@
 ; Vaikeutettu Kraid.
-; - Nousee lattiasta pimeässä. Valo palaa karjaisuun.
-; - Kynsi vilkkuu ennen lähtöä, kimpoaa seinästä ja tähtää jokaisen kimmokkeen jälkeen Samukseen.
-; - Karjunta irrottaa katosta kiviä. Kivi tärisee katonrajassa ennen putoamista, ja sen voi ampua.
-; - Raivossa huone tömisee aalloittain ja pudottaa kiviä koko ajan, ja tasanne murenee, kun sillä seisoo. Tasanteet palaavat,
-;   ja vasen reuna kestää aina.
+; - Nousee lattiasta pimeässä. Valo palaa karjaisuun. Liikkeet, kynnet ja sylky ovat kuten tavallisena.
+; - Kun Kraid on täysikokoinen, tasanne ei kestä Samuksen painoa: se tärisee, hajoaa ja palaa kahdeksan sekunnin päästä.
+; - Raivossa karjunta pudottaa katosta kiviä. Pöly näyttää paikat ennalta, ja kiven voi ampua.
 
 !KR_Kappale = 5
 !KR_Kirkkaat = (1<<5)|(1<<7)            ; piikit ja Kraid
-!KR_Aani_Kynsi = $001F                  ; pomon oma ääni, kirjasto 3
-!KR_Aani_Kivi = $001E
+!KR_Aani_Kivi = $001E                   ; pomon oma ääni, kirjasto 3
 !KR_TasanteenYla = $0120                ; tasanteet ovat lohkorivillä 18
 !KR_TasanneVasen = 7                    ; ja niiden vasemmat lohkot näissä sarakkeissa
 !KR_TasanneOikea = 14
+; Täristessä tasanne vuorottelee kahta kuvaa, joista toinen on siirretty alas. Siirretty kuva lasketaan VRAMista luetuista
+; laatoista. Lohkoa ja laattoja ei käytä mikään muu, ja pelin oma taukokoodi palauttaa laatat.
+!KR_TarinaLohko = $0146
+!KR_TarinaLaatta = $03E0
+!KR_TarinaSiirto = 2*2                  ; kaksi pikseliriviä
+V2_KR_Luettu       = $7E7A00            ; laatat $34B-$35C, $240 tavua
+V2_KR_Siirretty    = $7E7C40            ; neljä laattaa, $80 tavua
 
 V2_KR_Edellinen    = !V2_PomonMuisti+$00    ; pomon toiminto viime ruudulla
 V2_KR_Iso          = !V2_PomonMuisti+$02    ; 1 = toinen vaihe, Kraid on täysikokoinen
 V2_KR_Kivia        = !V2_PomonMuisti+$04    ; vielä irtoavia kiviä
 V2_KR_KiviAjastin  = !V2_PomonMuisti+$06
-V2_KR_TomistysAjastin = !V2_PomonMuisti+$08
-V2_KR_TasanneAika  = !V2_PomonMuisti+$0A    ; ruutuja, jotka Samus on seissyt tasanteella
-; Kynnet ovat vihollispaikoissa 6 ja 7. X = EnemyIndex eli $180 tai $1C0
-V2_KR_KynsiTila    = !V2_PomonMuisti+$10-$180   ; 0 = ei ilmassa, 1 = lentää, muuten ruutuja lähtöön
-V2_KR_KynsiX       = !V2_PomonMuisti+$12-$180   ; nopeus, 1/256 pikseliä
-V2_KR_KynsiY       = !V2_PomonMuisti+$14-$180
-V2_KR_KynsiKimmot  = !V2_PomonMuisti+$16-$180
+V2_KR_TasanneAika  = !V2_PomonMuisti+$08    ; ruutuja, jotka Samus on seissyt tasanteella
+V2_KR_Kuva         = !V2_PomonMuisti+$0A    ; 0 = siirrettyä kuvaa ei ole, 1 = laatat luetaan, 2 = valmis
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Kraid+$12              ; initAI
     dw V2_KR_Init
 org EnemyHeaders_Kraid+$18              ; mainAI
     dw V2_KR_Main
-org EnemyHeaders_KraidNail+$18
-    dw V2_KR_Kynsi
-org EnemyHeaders_KraidNailBad+$18
-    dw V2_KR_KynsiToinen
 
 ; === Pomon omassa pankissa ===================================================
 org !ROM_V2_KR_Oma_Alku
@@ -43,16 +38,25 @@ V2_KR_Init:
 V2_KR_Main:
     JSL V2_KR_Ruutu
     JMP.W MainAI_Kraid
-V2_KR_Kynsi:
-    JSL V2_KR_KynsiRuutu                ; C = tavallinen toiminta
-    BCC +
-    JMP.W MainAI_KraidNail
-V2_KR_KynsiToinen:
-    JSL V2_KR_KynsiRuutu
-    BCC +
-    JMP.W MainAI_KraidNailBad
-+   RTL
 warnpc !ROM_V2_KR_Oma_Loppu+1
+
+macro KR_SiirraAlas(kohta)
+    LDA.W #$0000
+    STA.L V2_KR_Siirretty+<kohta>
+    STA.L V2_KR_Siirretty+<kohta>+2
+    LDX.W #$000E-!KR_TarinaSiirto
+?a: LDA.L V2_KR_Luettu+<kohta>,X
+    STA.L V2_KR_Siirretty+<kohta>+!KR_TarinaSiirto,X
+    LDA.L V2_KR_Luettu+$0200+<kohta>,X
+    STA.L V2_KR_Siirretty+$0040+<kohta>+!KR_TarinaSiirto,X
+    DEX
+    DEX
+    BPL ?a
+    LDA.L V2_KR_Luettu+<kohta>+$0010-!KR_TarinaSiirto
+    STA.L V2_KR_Siirretty+$0040+<kohta>
+    LDA.L V2_KR_Luettu+<kohta>+$0012-!KR_TarinaSiirto
+    STA.L V2_KR_Siirretty+$0042+<kohta>
+endmacro
 
 ; === Yhteinen koodipankki ====================================================
 org !ROM_V2_KR_85_Alku
@@ -94,13 +98,13 @@ V2_KR_Ruutu:
     RTL
   .taistelu:
     JSR V2_KR_SeuraaVaihetta
-    JSR V2_KR_Karjunta
-    JSR V2_KR_PudotaKivet
+    JSR V2_KR_SyljenVahinko
+    JSR V2_KR_Tasanteet
     LDA.L V2_Vaihe
     CMP.W #$0002
     BNE +
-    JSR V2_KR_Tomistys
-    JSR V2_KR_Tasanteet
+    JSR V2_KR_Karjunta
+    JSR V2_KR_PudotaKivet
 +   LDA.W Kraid_function
     STA.L V2_KR_Edellinen
     RTL
@@ -175,10 +179,7 @@ V2_KR_SeuraaVaihetta:
     LDY.W #!KR_Kappale
     JSL V2_AloitaRaivo
     LDA.W #!V2_KR_RaivonHiljaisuus
-    STA.L V2_KR_TomistysAjastin
     STA.L Kraid_thinkingTimer           ; ja karjaisee, kun valo palaa
-    LDA.W #$0000
-    STA.L V2_KR_Kivia
     RTS
   .raivossa:
     LDA.L V2_Pimea
@@ -198,7 +199,7 @@ V2_KR_SeuraaVaihetta:
     STA.L Kraid_nextFunction+$140
 +   RTS
 
-; Karjunta alkaa: katosta irtoaa kiviä.
+; Raivo: karjunta irrottaa katosta kiviä.
 V2_KR_Karjunta:
     LDA.W Kraid_function
     CMP.W #Function_KraidMainLoop_AttackingWithMouthOpen
@@ -212,25 +213,16 @@ V2_KR_Karjunta:
   .paluu:
     RTS
 
-; Raivo: huone tömisee aalloittain
-V2_KR_Tomistys:
-    LDA.L V2_KR_TomistysAjastin
-    DEC
-    STA.L V2_KR_TomistysAjastin
-    BNE .paluu
-    LDA.W #!V2_KR_TomistysVali
-    STA.L V2_KR_TomistysAjastin
-    LDA.W #$0001                        ; tausta pystyyn yhden pikselin
-    STA.W EarthquakeType
-    LDA.W #!V2_KR_TomistysKesto
-    STA.W EarthquakeTimer
-    LDA.L V2_KR_Kivia
-    BNE .paluu
-    LDA.W #!V2_KR_TomistysKivia
-    STA.L V2_KR_Kivia
-    LDA.W #$0001
-    STA.L V2_KR_KiviAjastin
-  .paluu:
+V2_KR_SyljenVahinko:
+    LDX.W #$0022
+-   LDA.W EnemyProjectile_ID,X
+    CMP.W #EnemyProjectile_KraidRockSpit
+    BNE +
+    LDA.W #$8000|!V2_KR_SylkyVahinko
+    STA.W EnemyProjectile_Properties,X
++   DEX
+    DEX
+    BPL -
     RTS
 
 V2_KR_PudotaKivet:
@@ -239,10 +231,6 @@ V2_KR_PudotaKivet:
 -   LDA.W EnemyProjectile_ID,X
     BEQ +
     INY
-    CMP.W #EnemyProjectile_KraidRockSpit
-    BNE +
-    LDA.W #$8000|!V2_KR_SylkyVahinko
-    STA.W EnemyProjectile_Properties,X
 +   DEX
     DEX
     BPL -
@@ -274,7 +262,7 @@ V2_KR_PudotaKivet:
   .rajaa:
     CMP.W #$0038
     BCS +
-    LDA.W #$0038
+    ADC.W #$0038                        ; seinän sisään osuva siirtyy oikealle, jotta kivet eivät putoa samaan kohtaan
 +   STA.B DP_Temp12
     LDA.W Enemy_XPosition               ; ei Kraidin selän taakse
     SEC
@@ -288,9 +276,16 @@ V2_KR_PudotaKivet:
   .paluu:
     RTS
 
-; Raivo: tasanne murenee, kun Samus seisoo sillä. Yksi kerrallaan.
+; Tasanne hajoaa, kun Samus seisoo sillä. Tasanteet syntyvät vasta, kun Kraid kasvaa: sitä ennen ne ovat kattoa.
 V2_KR_Tasanteet:
-    LDA.L V2_Pimea                      ; varoitus ei näkyisi pimeässä
+    LDA.L V2_KR_Iso
+    BNE +
+    RTS
++    LDA.L V2_KR_Kuva
+    CMP.W #$0002
+    BEQ +
+    JMP V2_KR_TeeKuva
++   LDA.L V2_Pimea                      ; varoitus ei näkyisi pimeässä
     BNE .eiPaalla
     LDA.W SamusYPosition
     CLC
@@ -320,21 +315,18 @@ V2_KR_Tasanteet:
     STA.L V2_KR_TasanneAika
     CMP.W #!V2_KR_TasanneKestaa
     BCC .paluu
-    LDX.W #$004E
--   LDA.W PLM_IDs,X
-    CMP.W #V2_PLM_KraidinVasen
-    BEQ .paluu
-    CMP.W #V2_PLM_KraidinOikea
+    LDA.W #V2_PLM_KraidinVasen
+    CPY.W #18*32+!KR_TasanneVasen
+    BEQ +
+    LDA.W #V2_PLM_KraidinOikea
++   LDX.W #$004E                        ; tämä tasanne on jo hajoamassa
+-   CMP.W PLM_IDs,X
     BEQ .paluu
     DEX
     DEX
     BPL -
     STY.W CurrentBlockIndex
-    LDA.W #V2_PLM_KraidinVasen
-    CPY.W #18*32+!KR_TasanneVasen
-    BEQ +
-    LDA.W #V2_PLM_KraidinOikea
-+   JSL Spawn_PLM_to_CurrentBlockIndex
+    JSL Spawn_PLM_to_CurrentBlockIndex
     LDA.W SamusXPosition                ; pöly Samuksen jalkojen alta näkyy himmeässäkin huoneessa
     STA.B DP_Temp12
     LDA.W #!KR_TasanteenYla+$0C
@@ -347,195 +339,118 @@ V2_KR_Tasanteet:
   .paluu:
     RTS
 
-; === Kynsi ===================================================================
-; Palauttaa C = 1, jos kynsi toimii kuten tavallisesti. X = EnemyIndex koko ajan.
-V2_KR_KynsiRuutu:
-    LDX.W EnemyIndex
-    LDA.L BR_Vaikea
-    BEQ .tavallinen
-    LDA.W Enemy_health
-    BEQ .tavallinen
-    LDA.L V2_KR_Iso                     ; ensimmäisessä vaiheessa kynnet ovat lattian alla
-    BEQ .tavallinen
-    LDA.W Kraid_function,X
-    CMP.W #Function_KraidNail_Fire
-    BEQ .oma
-    LDA.W #$0000
-    STA.L V2_KR_KynsiTila,X
-  .tavallinen:
-    SEC
-    RTL
-  .oma:
-    LDA.L V2_KR_KynsiTila,X
-    BEQ .uusi
+; Siirretty kuva tasanteesta: ensin laatat VRAMista, seuraavalla ruudulla lasku ja lähetys
+V2_KR_TeeKuva:
     CMP.W #$0001
-    BEQ .lentaa
-    DEC                                 ; odottaa ja vilkkuu
-    STA.L V2_KR_KynsiTila,X
-    CMP.W #$0001
-    BEQ .lahtee
-    AND.W #$0004
-    BEQ +                               ; paletti 0: valkoinen kuten osumassa
-  .vari:
-    LDA.W #$0E00
-+   STA.W Enemy_palette,X
+    BEQ .laske
+    LDA.W #$0001
+    STA.L V2_KR_Kuva
+    LDX.W VRAMReadStack
+    LDA.W #$34B0
+    STA.W VRAMRead_src,X
+    LDA.W #$3981
+    STA.W VRAMRead_control,X
+    LDA.W #V2_KR_Luettu
+    STA.W VRAMRead_dest,X
+    LDA.W #V2_KR_Luettu>>16
+    STA.W VRAMRead_dest+2,X
+    LDA.W #$0240
+    STA.W VRAMRead_size,X
+    TXA
     CLC
-    RTL
-  .uusi:
-    LDA.W #!V2_KR_KynnenVaroitus
-    STA.L V2_KR_KynsiTila,X
-    LDA.W #$0000
-    STA.L V2_KR_KynsiKimmot,X
-    LDA.W Enemy_XPosition,X             ; seinästä tuleva lähtee oikealle, muut vasemmalle
-    CMP.W #$0060
-    LDA.W #!V2_KR_KynnenNopeus
-    BCC +
-    LDA.W #-!V2_KR_KynnenNopeus
-+   STA.L V2_KR_KynsiX,X
-    CLC
-    RTL
-  .lahtee:
-    JSR V2_KR_Tahtaa
-    LDA.W #!KR_Aani_Kynsi
-    JSL QueueSound_Lib3_Max6
-    LDX.W EnemyIndex
-    BRA .vari
-  .lentaa:
-    LDA.L V2_KR_KynsiX,X
-    JSR V2_KR_Nopeus
-    JSL MoveEnemyRightBy_14_12_IgnoreSlopes
-    LDX.W EnemyIndex
-    BCS .kimpoaa
-    JSR V2_KR_OsuukoKraidiin
-    BCS .kimpoaa
-    LDA.L V2_KR_KynsiY,X
-    JSR V2_KR_Nopeus
-    JSL MoveEnemyDownBy_14_12
-    LDX.W EnemyIndex
-    BCC +
-    LDA.L V2_KR_KynsiY,X
-    EOR.W #$FFFF
-    INC
-    STA.L V2_KR_KynsiY,X
-+   CLC
-    RTL
-  .kimpoaa:
-    LDA.L V2_KR_KynsiX,X
-    EOR.W #$FFFF
-    INC
-    STA.L V2_KR_KynsiX,X
-    LDA.L V2_KR_KynsiKimmot,X
-    INC
-    STA.L V2_KR_KynsiKimmot,X
-    CMP.W #!V2_KR_KynnenKimmot
-    BCS .katoaa
-    LDA.W #!V2_KR_KimmonTauko
-    STA.L V2_KR_KynsiTila,X
-    CLC
-    RTL
-  .katoaa:                              ; uusi kynsi kasvaa hetken päästä
-    LDA.W Enemy_properties,X
-    ORA.W #$0500
-    STA.W Enemy_properties,X
-    LDA.W #!V2_KR_KynnenVali
-    STA.W Kraid_functionTimer,X
-    LDA.W #Function_KraidNail_Initialize
-    STA.L Kraid_nextFunction,X
-    LDA.W #Function_Kraid_HandleFunctionTimer
-    STA.W Kraid_function,X
-    CLC
-    RTL
-
-; A = nopeus 1/256 pikseliä -> DP_Temp14.DP_Temp12
-V2_KR_Nopeus:
-    PHA
-    AND.W #$00FF
-    XBA
-    STA.B DP_Temp12
-    PLA
-    XBA
-    AND.W #$00FF
-    CMP.W #$0080
-    BCC +
-    ORA.W #$FF00
-+   STA.B DP_Temp14
+    ADC.W #$0009
+    STA.W VRAMReadStack
     RTS
+  .laske:
+    LDA.W #$0002
+    STA.L V2_KR_Kuva
+    %KR_SiirraAlas($00)                 ; vasen laattapari, bittitasot 0-1 ja 2-3
+    %KR_SiirraAlas($10)
+    %KR_SiirraAlas($20)                 ; oikea
+    %KR_SiirraAlas($30)
+    LDX.W #$0006
+-   LDA.L .lohko,X
+    STA.L TileTable+(!KR_TarinaLohko*8),X
+    DEX
+    DEX
+    BPL -
+    LDX.W VRAMWriteStack
+    LDA.W #$0080
+    STA.B VRAMWrite_size,X
+    LDA.W #V2_KR_Siirretty
+    STA.B VRAMWrite_src,X
+    LDA.W #V2_KR_Siirretty>>8
+    STA.B VRAMWrite_src+1,X
+    LDA.W #!KR_TarinaLaatta<<4
+    STA.B VRAMWrite_dest,X
+    TXA
+    CLC
+    ADC.W #$0007
+    STA.W VRAMWriteStack
+    RTS
+  .lohko:
+    dw $3000|!KR_TarinaLaatta,$3000|(!KR_TarinaLaatta+1),$3000|(!KR_TarinaLaatta+2),$3000|(!KR_TarinaLaatta+3)
 
-; Pystynopeus niin, että kynsi osuu Samuksen kohdalle: matka alas * 512 / matka sivulle, enintään KynnenNopeus
-V2_KR_Tahtaa:
-    LDA.W SamusXPosition
+; C = 1, jos Samus tai lentävä kynsi on palaavan tasanteen kohdalla. X = PLM, säilyy. Rajoissa on varaa yhden ruudun liikkeelle.
+V2_KR_OnkoTiella:
+    PHX
+    LDA.W PLM_IDs,X
+    CMP.W #V2_PLM_KraidinVasen
+    BEQ +
+    LDA.W #!KR_TasanneOikea*16+24
+    BRA ++
++   LDA.W #!KR_TasanneVasen*16+24
+++  STA.B DP_Temp12                     ; tasanteen keskikohta
     SEC
-    SBC.W Enemy_XPosition,X
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   CMP.W #$0010
-    BCS +
-    LDA.W #$0010
-+   LSR
-    CMP.W #$0100
-    BCC +
-    LDA.W #$00FF
-+   STA.B DP_Temp12
+    SBC.W SamusXPosition
+    JSR V2_KR_Itseisarvo
+    CMP.W #24+5+16
+    BCS .kynnet
     LDA.W SamusYPosition
     SEC
-    SBC.W Enemy_YPosition,X
-    STA.B DP_Temp14
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   CMP.W #$0100
-    BCC +
-    LDA.W #$00FF
-+   XBA
-    STA.L $004204
-    SEP #$20
-    LDA.B DP_Temp12
-    STA.L $004206
-    REP #$20
-    PHA
-    PLA
-    PHA
-    PLA
-    NOP
-    LDA.L $004214
-    CMP.W #!V2_KR_KynnenNopeus
-    BCC +
-    LDA.W #!V2_KR_KynnenNopeus
-+   LDY.B DP_Temp14
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   STA.L V2_KR_KynsiY,X
-    RTS
-
-; C = 1, jos oikealle lentävä kynsi osuu Kraidin vatsaan. Rajat ovat alkuperäisen kynnen taulukosta.
-V2_KR_OsuukoKraidiin:
-    LDA.L V2_KR_KynsiX,X
-    BMI .ei
-    LDY.W #$0000
--   LDA.W Enemy_YPosition
-    CLC
-    ADC.W Function_KraidNail_Fire_topBoundaryOffset,Y
-    CMP.W Enemy_YPosition,X
-    BMI +
-    INY #4
-    CPY.W #$000C
-    BNE -
-+   LDA.W Enemy_XPosition
-    CLC
-    ADC.W Function_KraidNail_Fire_leftBoundaryOffset,Y
-    STA.B DP_Temp12
-    LDA.W Enemy_XPosition,X
-    CLC
-    ADC.W Enemy_XHitboxRadius,X
-    CMP.B DP_Temp12
-    BMI .ei
+    SBC.W #!KR_TasanteenYla+8
+    JSR V2_KR_Itseisarvo
     SEC
-    RTS
-  .ei:
+    SBC.W SamusYRadius
+    BMI .tiella
+    CMP.W #8+10
+    BCC .tiella
+  .kynnet:
+    LDX.W #$0180
+-   LDA.W Kraid_function,X
+    CMP.W #Function_KraidNail_Fire
+    BNE +
+    LDA.W Enemy_XPosition,X
+    SEC
+    SBC.B DP_Temp12
+    JSR V2_KR_Itseisarvo
+    CMP.W #24+16
+    BCS +
+    LDA.W Enemy_YPosition,X
+    SEC
+    SBC.W #!KR_TasanteenYla+8
+    JSR V2_KR_Itseisarvo
+    CMP.W #8+16
+    BCC .tiella
++   TXA
     CLC
-    RTS
+    ADC.W #$0040
+    TAX
+    CPX.W #$0200
+    BCC -
+    PLX
+    CLC
+    RTL
+  .tiella:
+    PLX
+    SEC
+    RTL
+
+V2_KR_Itseisarvo:
+    BPL +
+    EOR.W #$FFFF
+    INC
++   RTS
 warnpc !ROM_V2_KR_85_Loppu+1
 
 ; === Tasanteet ===============================================================
@@ -551,27 +466,26 @@ V2_PLM_KraidinLista:
     dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
     dw Instruction_PLM_TimerEqualsY_8Bit : db !V2_KR_TasanteenVaroitus
   .varoitus:
-    dw $0006,V2_PLM_KR_Murtuu
-    dw $0006,V2_PLM_KR_Ehja
+    dw $0003,V2_PLM_KR_Tarina
+    dw $0003,V2_PLM_KR_Ehja
     dw Instruction_PLM_DecrementTimer_GotoYIfNonZero, .varoitus
     dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
     dw $0004,V2_PLM_KR_Muru1
     dw $0004,V2_PLM_KR_Muru2
-    dw !V2_KR_TasannePoissa,V2_PLM_KR_Tyhja
+    dw !V2_KR_TasannePoissa-20,V2_PLM_KR_Tyhja
   .odota:
     dw $0004,V2_PLM_KR_Tyhja
-    dw V2_PLM_KR_SamusTiella, .odota
-    dw $0006,V2_PLM_KR_Muru2
+    dw V2_PLM_KR_JosTiella, .odota
+    dw $0008,V2_PLM_KR_Muru2
+    dw $0008,V2_PLM_KR_Muru1
+    dw V2_PLM_KR_JosTiella, .odota      ; juuri ennen kuin tasanne on taas kiinteä
     dw $0001,V2_PLM_KR_Ehja
     dw Instruction_PLM_Delete
 
-; Siirtyy osoitteeseen Y, jos Samus on tasanteen korkeudella: tasanne ei saa ilmestyä Samuksen päälle
-V2_PLM_KR_SamusTiella:
-    LDA.W SamusYPosition
-    CMP.W #!KR_TasanteenYla-$20
+; Siirtyy osoitteeseen Y, jos joku on tiellä: tasanne ei saa ilmestyä Samuksen päälle
+V2_PLM_KR_JosTiella:
+    JSL V2_KR_OnkoTiella
     BCC .vapaa
-    CMP.W #!KR_TasanteenYla+$30
-    BCS .vapaa
     LDA.W $0000,Y
     TAY
     RTS
@@ -581,8 +495,8 @@ V2_PLM_KR_SamusTiella:
     RTS
 
 V2_PLM_KR_Ehja:   dw $0003,$8109,$8109,$8109,$0000
-V2_PLM_KR_Murtuu: dw $0003,$8180,$8180,$8180,$0000
-V2_PLM_KR_Muru1:  dw $0003,$8181,$8181,$8181,$0000
+V2_PLM_KR_Tarina: dw $0003,$8000|!KR_TarinaLohko,$8000|!KR_TarinaLohko,$8000|!KR_TarinaLohko,$0000
+V2_PLM_KR_Muru1:  dw $0003,$0181,$0181,$0181,$0000
 V2_PLM_KR_Muru2:  dw $0003,$0182,$0182,$0182,$0000
 V2_PLM_KR_Tyhja:  dw $0003,$0131,$0130,$0131,$0000
 warnpc !ROM_V2_KR_84_Loppu+1
@@ -620,12 +534,14 @@ V2_KraidinKivi_Alku:
     STA.W EnemyProjectile_YVelocity,Y
     LDA.W #!V2_KR_KivenVaroitus
     STA.W EnemyProjectile_Var0,Y
+    INC                                 ; kuva tulee vasta, kun kivi putoaa. Siihen asti näkyy vain pöly
+    STA.W EnemyProjectile_InstructionTimers,Y
+    LDA.W #$2000                        ; eikä kiveen osu
+    STA.W EnemyProjectile_Properties,Y
     LDA.W #$0600
     STA.W EnemyProjectile_GraphicsIndices,Y
     PHX
     PHY
-    TYX
-    JSR V2_KraidinKivi_Poly
     LDA.W #!KR_Aani_Kivi
     JSL QueueSound_Lib3_Max6
     PLY
@@ -641,15 +557,14 @@ V2_KraidinKivi_Liike:                   ; X = ammus
     BEQ .putoaa
     DEC
     STA.W EnemyProjectile_Var0,X
-    LSR                                 ; tärisee pikselin kahden ruudun välein
-    BCS .valmis
-    LSR
-    LDA.W EnemyProjectile_XPositions,X
-    BCS +
-    INC
-    BRA ++
-+   DEC
-++  STA.W EnemyProjectile_XPositions,X
+    BNE +
+    LDA.W #$8000|!V2_KR_KiviVahinko
+    STA.W EnemyProjectile_Properties,X
+    BRA .valmis
++   AND.W #$000F
+    CMP.W #$000C                        ; pölyä 16 ruudun välein, ensimmäinen heti
+    BNE .valmis
+    JSR V2_KraidinKivi_Poly
   .valmis:
     PLP
     RTS

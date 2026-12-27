@@ -1,11 +1,14 @@
-"""Vaikeutettu Kraid: kimpoilevat kynnet, putoavat kivet, tömistys, murenevat tasanteet ja se, ettei mikään muutu ilman kytkintä."""
+"""Vaikeutettu Kraid: painosta hajoavat tasanteet, raivon putoavat kivet ja se, ettei mikään muutu ilman kytkintä."""
 import unittest
 
-from kierros import KRAID, ammu_kunnes, aseta_funktio, odota_funktiota, poistu, siirra
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from ajuri import rakenna
+from kierros import KRAID, ammu_kunnes, aseta_funktio, aseta_kyvyt, odota_funktiota, poistu, siirra
+from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
 
 KIVI = "V2_Ammus_KraidinKivi"
-VASEN_TASANNE = 18 * 32 + 7
+VASEN, OIKEA = 7, 14                                             # tasanteiden vasemmat sarakkeet rivillä 18
+SEINAHYPPY = [(("vasen",), 2), (("a", "vasen"), 14), (("vasen",), 3), (("oikea",), 3), (("a", "oikea"), 31), (("oikea",), 25)]
+EHJA, POISSA = [0x8109] * 3, [0x130, 0x131]
 
 
 def ajattelee(peli):
@@ -25,8 +28,12 @@ def toiseen_vaiheeseen(vaikea):
     raise AssertionError("toinen vaihe ei alkanut: " + peli.tilanne())
 
 
-def tasanne(peli):
-    return [peli.lue(peli.osoite("LevelData") + 2 * (VASEN_TASANNE + n)) for n in range(3)]
+def tasanne(peli, sarake=VASEN):
+    return [peli.lue(peli.osoite("LevelData") + 2 * (18 * 32 + sarake + n)) for n in range(3)]
+
+
+def poissa(peli, sarake=VASEN):
+    return all(lohko in POISSA for lohko in tasanne(peli, sarake))
 
 
 class KytkinPoisPaalta(unittest.TestCase):
@@ -43,12 +50,12 @@ class KytkinPoisPaalta(unittest.TestCase):
             peli.kirjoita("Energy", 1499)
             peli.aja(1)
             self.assertFalse(ammukset(peli, KIVI))
-            self.assertEqual(tasanne(peli), [0x8109] * 3)
+            self.assertEqual(tasanne(peli), EHJA)
         self.assertEqual(peli.lue("V2_Vaihe"), 0)
 
 
 class Alku(unittest.TestCase):
-    def test_nousee_pimeassa_ja_karjuu_kivia_katosta(self):
+    def test_nousee_pimeassa_ja_karjuu_ilman_kivia(self):
         peli = pomohuoneeseen(KRAID, 1)
         self.assertEqual(peli.lue("Enemy_health"), 3000)
         peli.aja(200)
@@ -57,14 +64,10 @@ class Alku(unittest.TestCase):
         peli.aja(2)
         self.assertEqual(peli.lue("V2_Vaihe"), 1)
         self.assertGreater(taustan_kirkkaus(peli), pimea)
-        peli.aja_kunnes(lambda: ammukset(peli, KIVI), 120)
-        kivi = ammukset(peli, KIVI)[0]
-        katossa = ammus(peli, kivi, "YPositions")
-        self.assertLess(abs(ammus(peli, kivi, "XPositions") - peli.lue("SamusXPosition")), 0x48)
-        peli.aja(40)
-        self.assertEqual(ammus(peli, kivi, "YPositions"), katossa, "varoittaa ennen putoamista")
-        peli.aja(30)
-        self.assertGreater(ammus(peli, kivi, "YPositions"), katossa + 8)
+        for _ in range(250):
+            peli.kirjoita("Energy", 1499)
+            peli.aja(1)
+            self.assertFalse(ammukset(peli, KIVI), "kivet tulevat vasta raivossa")
 
     def test_suu_ei_jaa_auki_kun_kraid_alkaa_kasvaa(self):
         """Alkuperäisessä pelissä Kraidin voi kaataa ensimmäiseen vaiheeseen, kun suu jää auki."""
@@ -87,10 +90,10 @@ class Taistelu(unittest.TestCase):
     def setUp(self):
         self.peli.lataa(self.alku)
 
-    def ruutu(self):
+    def ruutu(self, *napit):
         self.peli.kirjoita("Energy", 1499)
         self.peli.kirjoita("SamusInvincibilityTimer", 60)
-        self.peli.aja(1)
+        self.peli.aja(1, *napit)
 
     def kunnes(self, ehto, enintaan):
         for _ in range(enintaan):
@@ -103,91 +106,162 @@ class Taistelu(unittest.TestCase):
         self.peli.kirjoita("Enemy_health", 1100)
         self.kunnes(lambda: self.peli.lue("V2_Vaihe") == 2, 900)
 
-    def kynsi(self, kentta, n):
-        return self.peli.lue(self.peli.osoite(kentta) + 0x40 * n)
-
-    def test_kynsi_varoittaa_kimpoaa_ja_tahtaa_samukseen(self):
-        def uusi():
-            return next((n for n in (6, 7) if self.kynsi("V2_KR_KynsiTila", n) == 44), None)
-        siirra(self.peli, 0x38, 0x18B)
-        self.kunnes(lambda: uusi() is not None, 1500)
-        n = uusi()
-        paikka = self.kynsi("Enemy_XPosition", n)
-        for _ in range(40):
+    def seiso(self, x, ruutuja=8):
+        siirra(self.peli, x, 0x10B)
+        for _ in range(ruutuja):
             self.ruutu()
-            self.assertEqual(self.kynsi("Enemy_XPosition", n), paikka, "varoittaa ennen lähtöä")
-        self.kunnes(lambda: self.kynsi("V2_KR_KynsiKimmot", n) == 1, 400)
-        paikka = self.kynsi("Enemy_XPosition", n)
-        suunta = etumerkilla(self.kynsi("V2_KR_KynsiX", n))
-        self.kunnes(lambda: self.kynsi("V2_KR_KynsiTila", n) == 1, 30)
-        self.assertEqual(self.kynsi("Enemy_XPosition", n), paikka, "pysähtyy seinään")
-        ero = self.peli.lue("SamusYPosition") - self.kynsi("Enemy_YPosition", n)
-        nopeus = etumerkilla(self.kynsi("V2_KR_KynsiY", n))
-        self.assertEqual(nopeus > 0, ero > 0, "lähtee Samuksen korkeutta kohti")
-        self.ruutu()
-        self.ruutu()
-        self.assertEqual(self.kynsi("Enemy_XPosition", n) > paikka, suunta > 0)
 
-    def test_kynsi_vilkkuu_valkoisena_ennen_lahtoa(self):
-        siirra(self.peli, 0x38, 0x18B)
-        self.kunnes(lambda: self.kynsi("V2_KR_KynsiTila", 6) > 30, 1500)
-        paletit = []
-        while self.kynsi("V2_KR_KynsiTila", 6) > 1:
-            self.ruutu()
-            paletit.append(self.kynsi("Enemy_palette", 6))
-        self.assertGreaterEqual(paletit.count(0), 12)
-        self.assertGreaterEqual(paletit.count(0x0E00), 12)
-        self.ruutu()
-        self.assertEqual(self.kynsi("Enemy_palette", 6), 0x0E00, "lentää omassa värissään")
+    def test_kynnet_ovat_kuten_tavallisena(self):
+        for nimi in ("KraidNail", "KraidNailBad"):
+            paikka = self.peli.osoite("EnemyHeaders_" + nimi) + 0x18
+            alku = (paikka >> 16 & 0x7F) * 0x8000 + (paikka & 0x7FFF)
+            tekoaly = rakenna.ROM.read_bytes()[alku:alku + 2]
+            self.assertEqual(int.from_bytes(tekoaly, "little"), osoite(self.peli, "MainAI_" + nimi))
 
-    def test_kynsi_katoaa_ja_kasvaa_uudestaan(self):
-        siirra(self.peli, 0x38, 0x18B)
-        self.kunnes(lambda: self.kynsi("V2_KR_KynsiKimmot", 6) == 5, 3600)
-        self.assertTrue(self.kynsi("Enemy_properties", 6) & 0x100, "näkymätön")
-        self.kunnes(lambda: self.kynsi("V2_KR_KynsiTila", 6) > 1, 1200)
-        self.assertEqual(self.kynsi("V2_KR_KynsiKimmot", 6), 0)
-
-    def test_raivo_tomistaa_ja_pudottaa_kivia_koko_ajan(self):
-        valo = taustan_kirkkaus(self.peli)
-        self.raivoon()
-        self.assertTrue(self.peli.lue("V2_Pimea"))
-        self.kunnes(lambda: not self.peli.lue("V2_Pimea"), 200)
-        self.assertLess(taustan_kirkkaus(self.peli), valo)
-        aallot = kivia = 0
-        for _ in range(5 * 130):
-            ennen = self.peli.lue("EarthquakeTimer")
-            self.ruutu()
-            aallot += self.peli.lue("EarthquakeTimer") > ennen
-            maara = len(ammukset(self.peli, KIVI))
-            kivia = max(kivia, maara)
-            self.assertLessEqual(maara, 4)
-        self.assertGreaterEqual(aallot, 4)
-        self.assertGreaterEqual(kivia, 2)
-
-    def test_tasanne_murenee_raivossa_ja_palaa(self):
-        siirra(self.peli, 0x88, 0x100)
+    def test_tasanne_tarisee_hajoaa_ja_palaa(self):
+        peli = self.peli
+        siirra(peli, 0x38, 0x18B)
         for _ in range(200):
             self.ruutu()
-        self.assertEqual(tasanne(self.peli), [0x8109] * 3, "kestää ennen raivoa")
-        self.raivoon()
-        siirra(self.peli, 0x88, 0x100)
-        while self.peli.lue("V2_Pimea"):
-            self.assertEqual(tasanne(self.peli), [0x8109] * 3, "varoitus ei näkyisi pimeässä")
+        self.assertEqual(tasanne(peli), EHJA, "kestää, kun kukaan ei seiso sillä")
+        self.seiso(0x88)
+        nahdyt = set()
+        for aika in range(200):
+            if not tasanne(peli)[0] & 0x8000:
+                break
+            nahdyt.add(tasanne(peli)[0])
             self.ruutu()
-        siirra(self.peli, 0x88, 0x100)
-        self.kunnes(lambda: tasanne(self.peli)[0] == 0x8180, 200)
-        for _ in range(45):
-            self.assertTrue(all(lohko & 0x8000 for lohko in tasanne(self.peli)), "varoittaa ennen murenemista")
+        self.assertIn(aika, range(48, 66), "varoittaa noin sekunnin")
+        self.assertEqual(nahdyt, {0x8109, 0x8146}, "tärisee")
+        self.assertEqual(tasanne(peli, OIKEA), EHJA)
+        siirra(peli, 0x38, 0x18B)
+        for aika in range(600):
             self.ruutu()
-        self.kunnes(lambda: tasanne(self.peli) == [0x0131, 0x0130, 0x0131], 60)
-        for _ in range(300):                                        # ei palaa Samuksen päälle
-            self.peli.kirjoita("SamusXPosition", 0x88)
-            self.peli.kirjoita("SamusYPosition", 0x120)
-            self.peli.kirjoita("SamusYSpeed", 0)
-            self.ruutu()
-            self.assertEqual(tasanne(self.peli)[0], 0x0131)
+            if tasanne(peli) == EHJA:
+                break
+        self.assertIn(aika, range(455, 500), "palaa kahdeksassa sekunnissa")
+
+    def test_tarisevan_tasanteen_kuva_on_sama_mutta_alempana(self):
+        kuva = self.peli.vram()
+
+        def rivit(laatat):
+            return [kuva[32 * laatta + 2 * rivi:][:2] + kuva[32 * laatta + 16 + 2 * rivi:][:2] for laatta in laatat for rivi in range(8)]
+        for ehja, siirretty in (((0x34B, 0x35B), (0x3E0, 0x3E2)), ((0x34C, 0x35C), (0x3E1, 0x3E3))):
+            self.assertEqual(rivit(siirretty), [bytes(4)] * 2 + rivit(ehja)[:-2])
+
+    def test_molemmat_tasanteet_voivat_olla_poissa(self):
+        self.seiso(0x88)
+        self.seiso(0xE8)
+        self.kunnes(lambda: poissa(self.peli) and poissa(self.peli, OIKEA), 200)
         siirra(self.peli, 0x38, 0x18B)
-        self.kunnes(lambda: tasanne(self.peli) == [0x8109] * 3, 60)
+        self.kunnes(lambda: tasanne(self.peli) == EHJA == tasanne(self.peli, OIKEA), 600)
+
+    def test_ohi_hyppaava_ei_hajota_tasannetta(self):
+        for x in (0x64, 0xAC):
+            siirra(self.peli, x, 0xE0)
+            for _ in range(60):
+                self.ruutu()
+        self.assertEqual(tasanne(self.peli), EHJA)
+
+    def test_tasanne_ei_palaa_samuksen_paalle(self):
+        peli = self.peli
+        self.seiso(0x88)
+        self.kunnes(lambda: poissa(peli), 200)
+        hajalla = peli.tallenna()
+        for x in (0x66, 0x88, 0xA8):
+            for y in (0x105, 0x110, 0x128, 0x140, 0x14A):
+                with self.subTest(x=x, y=y):
+                    peli.lataa(hajalla)
+                    for _ in range(560):
+                        for nimi, arvo in (("SamusXPosition", x), ("SamusYPosition", y), ("SamusYSpeed", 0), ("SamusYSubSpeed", 0)):
+                            peli.kirjoita(nimi, arvo)
+                        self.ruutu()
+                        self.assertFalse(tasanne(peli)[0] & 0x8000)
+        siirra(peli, 0x38, 0x18B)
+        self.kunnes(lambda: tasanne(peli) == EHJA, 60)
+
+    def test_tasanne_ei_palaa_kynnen_paalle(self):
+        peli = self.peli
+        self.seiso(0x88)
+        self.kunnes(lambda: poissa(peli), 200)
+        siirra(peli, 0x38, 0x18B)
+        kynsi = 0x40 * 6
+        for _ in range(560):
+            for nimi, arvo in (("Enemy_XPosition", 0x88), ("Enemy_YPosition", 0x128), ("Kraid_function", osoite(peli, "Function_KraidNail_Fire"))):
+                peli.kirjoita(peli.osoite(nimi) + kynsi, arvo)
+            self.ruutu()
+            self.assertFalse(tasanne(peli)[0] & 0x8000)
+        peli.kirjoita(peli.osoite("Enemy_XPosition") + kynsi, 0x40)
+        self.kunnes(lambda: tasanne(peli) == EHJA, 120)
+
+    def test_tauko_ei_sotke_tasannetta(self):
+        peli = self.peli
+        self.seiso(0x88, 20)
+        laatat = peli.vram()[32 * 0x3E0:32 * 0x3E4]
+        peli.aja(4, "start")
+        peli.aja(200)
+        self.assertEqual(peli.lue("GameState"), 0x0F)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(8)
+        self.assertEqual(peli.vram()[32 * 0x3E0:32 * 0x3E4], laatat)
+        self.kunnes(lambda: poissa(peli), 200)
+        siirra(peli, 0x38, 0x18B)
+        self.kunnes(lambda: tasanne(peli) == EHJA, 600)
+
+    def test_raivossa_karjunta_pudottaa_kivia_poly_varoittaa(self):
+        peli = self.peli
+        valo = taustan_kirkkaus(peli)
+        self.raivoon()
+        self.assertTrue(peli.lue("V2_Pimea"))
+        siirra(peli, 0x88, 0x10B)
+        while peli.lue("V2_Pimea"):
+            self.assertEqual(tasanne(peli), EHJA, "varoitus ei näkyisi pimeässä")
+            self.assertFalse(ammukset(peli, KIVI))
+            self.ruutu()
+        self.assertLess(taustan_kirkkaus(peli), valo)
+        odottaa, putosi, eniten = {}, 0, 0
+        for _ in range(900):
+            self.ruutu()
+            self.assertLess(peli.lue("EarthquakeTimer"), 20, "vain pomon omat askeleet tärisyttävät")
+            kivet = ammukset(peli, KIVI)
+            eniten = max(eniten, len(kivet))
+            for n in kivet:
+                paikka = ammus(peli, n, "XPositions"), ammus(peli, n, "YPositions")
+                if ammus(peli, n, "Properties") & 0x2000:            # ei vielä osu eikä näy
+                    alku, ruutuja = odottaa.get(n, (paikka, 0))
+                    self.assertEqual(paikka, alku)
+                    odottaa[n] = alku, ruutuja + 1
+                elif n in odottaa:
+                    alku, ruutuja = odottaa.pop(n)
+                    self.assertGreaterEqual(ruutuja, 43)
+                    self.assertEqual(paikka[0], alku[0], "putoaa pölyn kohdalta")
+                    putosi += 1
+        self.assertGreaterEqual(putosi, 4)
+        self.assertGreaterEqual(eniten, 3)
+
+    def test_ilman_hi_jumpia_paasee_tasanteelle_ja_osuu_suuhun(self):
+        peli = self.peli
+        aseta_kyvyt(peli, 0x1004, 0x1000)
+        with self.subTest("seinähypyllä vasemmalle tasanteelle"):
+            siirra(peli, 0x40, 0x18B)
+            for _ in range(20):
+                self.ruutu()
+            for napit, kesto in SEINAHYPPY:
+                for _ in range(kesto):
+                    self.ruutu(*napit)
+            self.kunnes(lambda: tasanne(peli)[0] == 0x8146, 30)
+        for x, sarake in ((0x9C, VASEN), (0xE8, OIKEA)):
+            with self.subTest("ohjus suuhun ennen kuin tasanne hajoaa", x=x):
+                peli.lataa(self.alku)
+                aseta_kyvyt(peli, 0x1004, 0x1000)
+                siirra(peli, x, 0x10B)
+                peli.kirjoita("Kraid_thinkingTimer", 2)
+                peli.kirjoita("Missiles", 20)
+                peli.kirjoita("SelectedHUDItem", 1)
+                kunto = peli.lue("Enemy_health")
+                for ruutu in range(110):
+                    self.ruutu(*(("a",) if ruutu % 50 < 14 else ()), *(("x",) if ruutu % 10 < 2 else ()))
+                self.assertLessEqual(peli.lue("Enemy_health"), kunto - 100)
 
     def test_kivet_katoavat_kuollessa(self):
         peli = self.peli
