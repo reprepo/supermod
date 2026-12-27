@@ -11,5 +11,6 @@ incsrc "muisti.asm"   ; modin RAM-muuttujat ja vapaan ROM-tilan jako
 incsrc "perusta.asm"  ; RAM-lohkon nollaus käynnistyksessä
 incsrc "kulku.asm"    ; kierroksen kulku: pomot, ovet, kyvyt, kuolema
 incsrc "valikko.asm"  ; valikko, kello, tulosten näyttö
+incsrc "devmode.asm"  ; piilotettu lista yksittäisten pomojen kokeiluun
 incsrc "huoneet.asm"  ; uudet huoneet
 incsrc "v2.asm"       ; vaikeutetut pomot
