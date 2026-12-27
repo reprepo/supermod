@@ -290,6 +290,8 @@ V2_KR_PudotaKivet:
 
 ; Raivo: tasanne murenee, kun Samus seisoo sillä. Yksi kerrallaan.
 V2_KR_Tasanteet:
+    LDA.L V2_Pimea                      ; varoitus ei näkyisi pimeässä
+    BNE .eiPaalla
     LDA.W SamusYPosition
     CLC
     ADC.W SamusYRadius
@@ -333,6 +335,14 @@ V2_KR_Tasanteet:
     BEQ +
     LDA.W #V2_PLM_KraidinOikea
 +   JSL Spawn_PLM_to_CurrentBlockIndex
+    LDA.W SamusXPosition                ; pöly Samuksen jalkojen alta näkyy himmeässäkin huoneessa
+    STA.B DP_Temp12
+    LDA.W #!KR_TasanteenYla+$0C
+    STA.B DP_Temp14
+    LDA.W #$0015
+    STA.B DP_Temp16
+    STZ.B DP_Temp18
+    JSL Create_Sprite_Object
     BRA .eiPaalla
   .paluu:
     RTS
