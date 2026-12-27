@@ -34,9 +34,8 @@ SS_Ruutu:
     BNE .vaihe
     CPY.W #!SS_Ladattu
     BNE .vaihe
-    JSL TG_Virhe
     LDA.W #SS_Loppui
-    JSL TG_Palaute
+    JSL TG_VirheTeksti
 
   .vaihe:                                       ; kyykkyyn juoksusta, joka oli jo vauhdissa mutta ei täysi
     LDA.L SS_EdLiike
@@ -60,8 +59,7 @@ SS_Ruutu:
     BCC .valmis
     CMP.W #$0004
     BCS .valmis
-    JSL TG_Virhe
     LDA.W #SS_Aikaisin
-    JSL TG_Palaute
+    JSL TG_VirheTeksti
   .valmis:
     RTL

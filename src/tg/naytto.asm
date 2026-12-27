@@ -657,6 +657,12 @@ TG_Virhe:
     STA.L TG_Putki
     RTL
 
+; Virhe ja sen syy tekstinä. A kuten rutiinissa TG_Palaute.
+TG_VirheTeksti:
+    PHA
+    JSL TG_Virhe
+    PLA
+
 ; Palauteteksti palkin paikalle, enintään 28 merkkiä. A = teksti kutsujan pankissa (DB).
 TG_Palaute:
     STA.B DP_Temp12

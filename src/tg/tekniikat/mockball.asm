@@ -221,7 +221,6 @@ MB_Ruutu:
     JMP .lopuksi
 +   LDA.W #$0000
     STA.L MB_Laskuri
-    JSL TG_Virhe
     JSR .lisavauhti
     BEQ +
     LDA.W #MB_Juokse                            ; vauhti säilyi, mutta sitä oli liian vähän
@@ -231,7 +230,7 @@ MB_Ruutu:
     LDA.W #MB_PidaHyppy
     BRA ++
 +   LDA.W #MB_PidaEteen
-++  JSL TG_Palaute
+++  JSL TG_VirheTeksti
     JMP .lopuksi
   .mockball:
     LDA.W #$0000

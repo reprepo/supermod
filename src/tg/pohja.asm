@@ -170,6 +170,13 @@ TG_TasonNumero:
     BRA -
 +   RTS
 
+; Tekniikoille: X = tason numero kertaa kaksi, 0-8. A muuttuu.
+TG_TasoX:
+    JSR TG_TasonNumero
+    ASL
+    TAX
+    RTL
+
 ; Osoitin tekniikan taulukkoon: LDA.B [DP_Temp12],Y
 TG_TekniikkaDP:
     LDA.L TG_Tekniikka

@@ -8,7 +8,6 @@
 ; Vihreä onnistuu vain, kun nappi on vasemmalla ja Samus oikealla. Siksi kaikki portit avataan oikealta.
 ; Tasolla 1 portti sulkeutuu itse, kun Samus menee kauemmas. Muilla tasoilla lähtöviiva sulkee portit.
 
-!GG_EkaHuone  = 8*5             ; tekniikan numero * tasoja
 !GG_Kosketus  = 21              ; Samuksen x, kun hän on kiinni portissa, portin vasemmasta reunasta
 !GG_Lahella   = 48              ; kauempaa ammuttu ei ole yritys
 !GG_Kaukana   = 56              ; portin saa sulkea, kun Samus on näin kaukana sen keskeltä
@@ -124,8 +123,7 @@ GG_KayPortit:
     DEX
     DEX
     BPL .silmukka
-    LDA.L TG_Huone
-    CMP.W #!GG_EkaHuone
+    JSL TG_TasoX
     BEQ .paluu
     LDA.L GG_Auki                               ; pyyntö on täytetty, kun kaikki ovat kiinni
     BNE .paluu
@@ -185,10 +183,7 @@ GG_Seuraa:
 ; Portti ei auennut
     JSR GG_Neuvo
     BEQ +
-    PHA
-    JSL TG_Virhe
-    PLA
-    JSL TG_Palaute
+    JSL TG_VirheTeksti
     RTS
 +   JSR GG_Kohta
     JSL TG_Ohi

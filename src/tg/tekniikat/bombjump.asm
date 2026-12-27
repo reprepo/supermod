@@ -130,9 +130,8 @@ BJ_Rajahti:
     BCS +
     LDA.L TG_Putki
     BEQ +
-    JSL TG_Virhe
     LDA.W #BJ_PysyPaalla
-    JSL TG_Palaute
+    JSL TG_VirheTeksti
 +   RTS
 
   .kesken:                                      ; nousu vei voiman: pommi laskettiin näin monta ruutua liian aikaisin

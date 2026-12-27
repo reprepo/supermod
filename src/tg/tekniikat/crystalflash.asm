@@ -6,7 +6,6 @@
 ;
 ; Tasoilla 1-2 ammukset palautuvat yrityksen jälkeen. Tasoilla 3-5 huone alkaa alusta, kun ammukset eivät enää riitä.
 
-!CF_EkaHuone  = 10*5            ; tekniikan numero * tasoja
 !CF_Energia   = 50              ; suurin energia, jolla onnistuu
 !CF_Odotus    = 100             ; ruutuja viestistä huoneen alkuun
 
@@ -29,16 +28,8 @@ TG_crystalflash:
 CF_Superit: dw 10, 10, 11, 10, 11
 CF_Pommit:  dw 11, 11, 12, 11, 12
 
-CF_Taso:                                        ; palauttaa X = (taso - 1) * 2
-    LDA.L TG_Huone
-    SEC
-    SBC.W #!CF_EkaHuone
-    ASL
-    TAX
-    RTS
-
 CF_Ammukset:
-    JSR CF_Taso
+    JSL TG_TasoX
     LDA.W #10
     STA.W Missiles
     LDA.W CF_Superit,X
@@ -50,13 +41,11 @@ CF_Ammukset:
     RTS
 
 CF_Alkuun:
-    LDA.L TG_Huone
     LDX.W #$0000
-    JSL TG_Siirry
-    RTL
+    JML TG_Uudestaan
 
 CF_Yritys:
-    JSR CF_Taso
+    JSL TG_TasoX
     CPX.W #2*2
     BCC .uusi
     LDA.L CF_Alkanut                            ; lohkot voivat olla jo auki, joten koko huone alkaa alusta
@@ -90,7 +79,7 @@ CF_Ruutu:
     BEQ .eiKaynnissa
     LDA.W #$0000                                ; Crystal Flash loppui
     STA.L CF_Kaynnissa
-    JSR CF_Taso
+    JSL TG_TasoX
     CPX.W #0
     BNE .paluu
     JSR CF_Uudestaan
@@ -122,7 +111,7 @@ CF_Ruutu:
 ; Riittävätkö ammukset vielä? Räjähtämätön power bomb voi vielä onnistua.
     LDA.L TGP_Auki
     BNE .paluu
-    JSR CF_Taso
+    JSL TG_TasoX
     CPX.W #2*2
     BCC .paluu
     LDA.W Missiles
@@ -142,21 +131,21 @@ CF_Ruutu:
     BRA .alkuun
 
   .rajahdysLoppui:
-    JSR CF_Taso
+    JSL TG_TasoX
     CPX.W #2*2
     BCC +
     LDA.L TGP_Auki
-    BNE .paluu
+    BNE .ohi
     LDA.W PowerBombs                            ; lohkoon käytetty pommi ei ole yritys
     CMP.W #11
-    BCS .paluu
-+   JSL TG_Virhe
-    JSR CF_Syy
-    JSL TG_Palaute
-    JSR CF_Taso
+    BCS .ohi
++   JSR CF_Syy
+    JSL TG_VirheTeksti
+    JSL TG_TasoX
     CPX.W #2*2
     BCS .alkuun
     JSR CF_Uudestaan
+  .ohi:
     RTL
   .alkuun:
     LDA.W #!CF_Odotus

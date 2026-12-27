@@ -49,6 +49,14 @@ Palaute, kaikki `JSL`:
 | `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
 | `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
+| `TG_VirheTeksti` | `TG_Virhe` ja `TG_Palaute` samalla kutsulla: putki nollautuu, ja teksti A kertoo syyn |
+
+Muut apurutiinit, kaikki `JSL`:
+
+| Rutiini | Käyttö |
+|---|---|
+| `TG_TasoX` | Palauttaa X = tason numero kertaa kaksi: taso 1 = 0 ja taso 5 = 8. A muuttuu |
+| `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
 
