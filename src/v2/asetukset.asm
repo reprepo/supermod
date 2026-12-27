@@ -41,13 +41,6 @@
 !V2_BT_RyntaysNopeus = $0300
 !V2_BT_SeinaTauko   = 50        ; seinään törmännyt pomo on paikallaan
 
-; Vain Golden Torizo käyttää näitä.
-!V2_BT_AaltoAlku    = $0100     ; paineaallon nopeus alussa
-!V2_BT_AaltoKiihtyvyys = $000A
-!V2_BT_AaltoNopein  = $02C0
-!V2_BT_LohkonVaroitus = 6       ; lattian lohko tärisee ennen piikkejä 12 ruutua x tämä
-!V2_BT_PiikkienAika = 150
-
 ; --- Spore Spawn ---
 !V2_SS_Vahinko      = 16        ; osuma vie tavallisena 12 ja itiö 4
 ; Tavallisena: kunto 960. Ohjus vie 100 ja ladattu laukaus 60, ja osuma tehoaa vain kuoren ollessa auki.

@@ -811,33 +811,6 @@ V2_BT_PiirraSprite:
     RTS
 warnpc !ROM_V2_BT_85_Loppu+1
 
-; === Lattian lohko ===========================================================
-; Vain Golden Torizo käyttää tätä.
-org !ROM_V2_BT_84_Alku
-
-V2_PLM_Lista:
-    dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
-    dw Instruction_PLM_TimerEqualsY_8Bit : db !V2_BT_LohkonVaroitus
-  .varoitus:
-    dw $0006,V2_PLM_Kuva_Tarina1
-    dw $0006,V2_PLM_Kuva_Tarina2
-    dw Instruction_PLM_DecrementTimer_GotoYIfNonZero, .varoitus
-    dw Instruction_PLM_QueueSound_Y_Lib2_Max1 : db $0A
-    dw $0004,V2_PLM_Kuva_Muru1
-    dw $0004,V2_PLM_Kuva_Muru2
-    dw !V2_BT_PiikkienAika,V2_PLM_Kuva_Piikki
-    dw $0006,V2_PLM_Kuva_Muru2
-    dw $0006,V2_PLM_Kuva_Muru1
-    dw Instruction_PLM_DrawPLMBlock
-    dw Instruction_PLM_Delete
-
-V2_PLM_Kuva_Tarina1: dw $0001,$8052,$0000
-V2_PLM_Kuva_Tarina2: dw $0001,$8C52,$0000
-V2_PLM_Kuva_Muru1:   dw $0001,$8053,$0000
-V2_PLM_Kuva_Muru2:   dw $0001,$8054,$0000
-V2_PLM_Kuva_Piikki:  dw $0001,$A056,$0000
-warnpc !ROM_V2_BT_84_Loppu+1
-
 ; === Ammukset ================================================================
 ; Ominaisuudet: $8000 = ammuttavissa, $4000 = ei katoa osumasta, $2000 = ei osu Samukseen, alimmat 12 bittiä = vahinko.
 org !ROM_V2_BT_86_Alku
@@ -894,7 +867,6 @@ V2_Pommi_Putoaa:
     LDA.W #!V2_BT_RajahdysSade*$0101
     STA.W EnemyProjectile_Radii,X
     LDA.W #InstList_EnemyProjectile_TorizoChozoOrbs_BreakOnFloor
-V2_AsetaLista:                          ; myös Golden Torizo
     STA.W EnemyProjectile_InstListPointers,X
     LDA.W #$0001
     STA.W EnemyProjectile_InstructionTimers,X
@@ -933,47 +905,4 @@ V2_Poly_Lista:
     dw $0008,EnemyProjSpritemaps_TorizoLandingDustCloud_Right_2
     dw $0008,EnemyProjSpritemaps_TorizoLandingDustCloud_Right_3
     dw Instruction_EnemyProjectile_Delete
-
-; Vain Golden Torizo käyttää tätä.
-; Paineaalto lattiaa pitkin. EnemyProjectile_InitParam0: 0 = vasemmalle, 1 = oikealle
-V2_Aalto_Alku:
-    LDX.W EnemyIndex
-    LDA.W Enemy_YPosition,X
-    CLC
-    ADC.W #$0028
-    STA.W EnemyProjectile_YPositions,Y
-    LDA.W Enemy_XPosition,X
-    STA.W EnemyProjectile_XPositions,Y
-    LDA.W #!V2_BT_AaltoAlku
-    LDX.W EnemyProjectile_InitParam0
-    BNE +
-    LDA.W #-!V2_BT_AaltoAlku
-+   STA.W EnemyProjectile_XVelocity,Y
-    RTS
-
-V2_Aalto_Liike:
-    JSR.W Move_EnemyProjectile_Horizontally
-    BCC +
-    STZ.W EnemyProjectile_ID,X
-    RTS
-+   LDA.W EnemyProjectile_XVelocity,X
-    BMI .vasen
-    CMP.W #!V2_BT_AaltoNopein
-    BCS .paluu
-    ADC.W #!V2_BT_AaltoKiihtyvyys
-    BRA .aseta
-  .vasen:
-    CMP.W #-!V2_BT_AaltoNopein
-    BCC .paluu
-    SBC.W #!V2_BT_AaltoKiihtyvyys
-  .aseta:
-    STA.W EnemyProjectile_XVelocity,X
-  .paluu:
-    RTS
-
-V2_Aalto_Lista:
-    dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_0
-    dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_1
-    dw $0003,EnemyProjSpritemaps_TorizoChozoOrbs_GoldenTorizoEyeBeam_2
-    dw Instruction_EnemyProjectile_GotoY, V2_Aalto_Lista
 warnpc !ROM_V2_BT_86_Loppu+1

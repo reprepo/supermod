@@ -268,8 +268,6 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   päällekkäisistä palloista jokaisen.
 - **Valo:** paletit 2-7 lasketaan huoneen alussa taistelun ja raivon kirkkauteen. Pomo, Samus, ammukset ja HUD eivät himmene.
   Taustakerroksella piirretyn pomon ja vaarallisten lohkojen paletit merkitään muuttujaan `V2_Kirkkaat`, jotta nekään eivät himmene.
-- **Lattia:** lohko varoittaa noin 1,2 sekuntia, on hetken piikkejä ja palaa. Se pysyy koko ajan kiinteänä, joten siihen ei voi
-  pudota tai jäädä jumiin.
 - **Kraid (käyttäjän uusi idea 27.12.2026, vanhat vaikeutukset poistettiin):** tasanne alkaa täristä heti, kun Samus seisoo sillä,
   hajoaa sekunnissa ja palaa kahdeksan sekunnin päästä. Tasanteet toimivat erikseen, joten molemmat voivat olla poissa. Ennen kuin
   Kraid kasvaa täyteen kokoonsa, ne ovat osa kattoa eivätkä hajoa. Tasanne ei palaa Samuksen eikä lentävän kynnen päälle. Tärinän
@@ -353,8 +351,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   ja vahinko: lohkot pysyvät kiinteinä, eikä aukkoa tule säteen aikana. Kuva on sama liikkuva happo, joka nousee lattiasta
   lasivaiheessa, ja sen pinta on juuri lattian alapuolella (käyttäjän toive 27.12.2026). Kolmannessa vaiheessa uutta ovat vain renkaat. Kun toisen vaiheen
   kunto on kerran loppunut, sen uhat eivät palaa, vaikka peli käyttää samaa muotoa vielä vauvametroidin aikana.
-- **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi miinoja on enintään neljä, ja viuhkasta voi puuttua
-  piikkejä, kun paikat ovat täynnä. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
+- **Rajat:** ammuspaikkoja on 18, ja pomon pudottamat tavarat vievät samoja. Siksi osa pomoista jättää uuden ammuksen väliin, kun
+  niitä on jo paljon. Spore Spawnin varsi ja itiöpesät vievät 8 paikkaa.
 
 ## V3
 
