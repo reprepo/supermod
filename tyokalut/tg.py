@@ -135,6 +135,9 @@ class Taso:
         ensimmainen = self.nimi.endswith("_1") and self.nimi[:-2] not in JATKOT.values()
         if self.maali is None and not ensimmainen:
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
+        for nimi, x, y, _ in self.plmt:                     # paluureitti poistaa laattojensa muut PLM:t (TGP_Esi_Paluu)
+            if any(rivi == y and x0 <= x < x0 + len(omat) for x0, rivi, _, omat in self.paluut):
+                raise Karttavirhe(f"{polku.name}: {nimi} on paluureitin laatalla {x}, {y}")
         ovet = [SEURAAVA] if ensimmainen else [SEURAAVA, EDELLINEN]
         if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
             raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")
@@ -336,10 +339,10 @@ def kaanna(tulos):
     asm += sijoita(joukot, [("ROM_TG_B4", lohkot["ROM_TG_B4"])], "vihollisten kuvat")
     asm += sijoita(tiedot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_B8_")], "huoneiden tiedot")
 
-    asm += ["org TGP_KoodiLoppu        ; paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
-    for listat, nimi in paluulistat.items():
-        asm += [f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in listat)]
-    asm += ["warnpc !ROM_TG_84_Loppu+1"]
+    asm += ["; Paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
+    listat = [([f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in pari)],
+               sum(2 * len(laatat) + 4 for laatat in pari)) for pari, nimi in paluulistat.items()]
+    asm += sijoita(listat, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_84_")], "paluureittien piirtolistat")
 
     asm += ["org TG_KoodiLoppu", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
     for tekniikka in TEKNIIKAT:
