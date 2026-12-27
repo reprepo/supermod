@@ -11,6 +11,7 @@
 !PH_Kosketus = 40                       ; sama vahinko kuin pomolla
 !PH_Laatat = EnemyBG2Tilemap+$400       ; 80 laattaa haamujen spriteihin. Peli käyttää taulukosta vain alun
 !PH_LaattaAlku = $0130                  ; taustan laatat $130-$17F
+!PH_TyhjaLaatta = $0180                 ; niiden perässä taulukossa: haamun 16x16-palojen läpinäkyvät kulmat
 !PH_LaattoinaRuudussa = 10
 
 ; Haamuvaiheen tilat
@@ -420,6 +421,14 @@ V2_PH_H_Valmistelu:
   .paluu:
     RTS
   .lue:                                 ; 40 laattaa kerralla
+    PHA
+    LDX.W #$001E
+    LDA.W #$0000
+-   STA.L !PH_Laatat+((!PH_TyhjaLaatta-!PH_LaattaAlku)*32),X
+    DEX
+    DEX
+    BPL -
+    PLA
     SEC
     SBC.W #$0002
     LSR
@@ -885,14 +894,16 @@ V2_PH_Lahdelaatat:
     dw $0162, $0163, $0170, $0171, $0134, $0135, $0172, $0173, $0136, $0137, $0144, $0145
     dw $0154, $0155, $0146, $0147, $0156, $0157, $0164, $0165, $0174, $0175, $0166, $0167
     dw $0176, $0177, $0138, $0148, $0139, $013A, $0149, $014A, $0158, $0168, $0159, $015A
-    dw $0169, $016A, $0178, $0179, $013F, $014F
+    dw $0169, $016A, $0178, $0179, $013F, $014F, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta, !PH_TyhjaLaatta
+    dw !PH_TyhjaLaatta, !PH_TyhjaLaatta
   .loppu:
 V2_PH_Kohdelaatat:
     dw $0170, $0171, $0162, $0163, $0172, $0173, $0164, $0165, $0174, $0175, $0166, $0167
     dw $0176, $0177, $0168, $0169, $0178, $0179, $016A, $016B, $017A, $017B, $016C, $016D
     dw $017C, $017D, $016E, $016F, $017E, $017F, $0180, $0181, $0190, $0191, $0182, $0183
     dw $0192, $0193, $0185, $0195, $0186, $0187, $0196, $0197, $0189, $0199, $018A, $018B
-    dw $019A, $019B, $018C, $018D, $019C, $019D
+    dw $019A, $019B, $018C, $018D, $019C, $019D, $0184, $0188, $0194, $0198
+    dw $0160, $0161
 
 ; Haamun palat: paikka vasemmasta yläkulmasta (Y ylätavussa), laatta ja ominaisuudet. Oikea puoli on peilattu, silmä ei.
 V2_PH_Palat:                            ; 16x16
