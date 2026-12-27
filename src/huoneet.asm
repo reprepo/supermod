@@ -533,7 +533,8 @@ Huone_Valo_Tulos:
 
 ; --- Valinnan nimet -----------------------------------------------------------
 ; Esineiden nimet BG3-kerroksella jalustojen yläpuolella. Kerros kulkee huoneen mukana, mutta toistuu 32 laatan välein, joten
-; riville kirjoitetaan joka ruudulla vain ne merkit, joiden paikka on ruudulla. Valinnan jälkeen rivi on tyhjä.
+; riville kirjoitetaan joka ruudulla vain ne merkit, jotka ovat kokonaan ruudulla: reunan yli jäävä merkki näkyisi myös
+; vastakkaisessa reunassa. Valinnan jälkeen rivi on tyhjä.
 
 !Nimi_VRAM = $5800+(13*$20)     ; juuri esineiden yläpuolella
 !Nimi_Nosto = 2                 ; pikseliä ylöspäin
@@ -592,16 +593,25 @@ Huone_ValintaNimet:
 ; A = nimen ensimmäinen sarake huoneessa (8 pikselin laattoina), X = teksti.
   .nimi:
     STA.B DP_Temp12
-    LDA.W Layer1XPosition
+    LDA.W Layer1XPosition       ; ensimmäinen kokonaan näkyvä sarake
+    CLC
+    ADC.W #$0007
     LSR #3
     STA.B DP_Temp14
+    LDA.W Layer1XPosition       ; ja niiden määrä: 32, tai 31, kun kamera on laattojen välissä
+    LSR #3
+    CLC
+    ADC.W #$0020
+    SEC
+    SBC.B DP_Temp14
+    STA.B DP_Temp18
     LDA.W #!Nimi_Leveys
     STA.B DP_Temp16
   .merkki:
     LDA.B DP_Temp12
     SEC
     SBC.B DP_Temp14
-    CMP.W #$0020
+    CMP.B DP_Temp18
     BCS .ohi                    ; ei ruudulla
     LDA.L $B80000,X
     PHX

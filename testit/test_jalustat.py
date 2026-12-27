@@ -74,6 +74,29 @@ class Jalustat(unittest.TestCase):
             vasen, oikea = min(x for x, _ in pikselit), max(x for x, _ in pikselit)
             self.assertLess(abs((vasen + oikea) / 2 - 8), 9, f"{nimi} on jalustan keskellä")
 
+    def tarkista_nimet_joka_kameralla(self, voitot, kyky):
+        """BG3-kartta on kuvan levyinen: reunan yli jäävä merkki näkyisi myös vastakkaisessa reunassa."""
+        peli, ruudut = self.peli, {}
+        peli.mene("Ovi_HuoneHalli", voitot, kyky=kyky)
+        for x in range(0x30, 0x1D0):
+            for _ in range(3):
+                peli.kirjoita("SamusXPosition", x)
+                peli.kirjoita("SamusYPosition", 0x40)               # nimien yläpuolella
+                peli.aja(1)
+            kamera, kuva = peli.lue("Layer1XPosition"), peli.kuva()
+            ruudut[kamera] = {kamera + px for px in range(256) for y in range(100, 109) if kuva.getpixel((px, y)) == VALKOINEN}
+        self.assertEqual(set(ruudut), set(range(0x101)))
+        nimet = ruudut[0x90]                                        # kaikki nimet näkyvät kokonaan
+        for kamera, sarakkeet in ruudut.items():
+            self.assertLessEqual(sarakkeet, nimet, f"ylimääräistä tekstiä, kamera {kamera:#x}")
+            self.assertLessEqual({x for x in nimet if kamera + 8 <= x < kamera + 248}, sarakkeet, f"nimi puuttuu, kamera {kamera:#x}")
+
+    def test_nimet_eivat_nay_kuvan_vaarassa_reunassa(self):
+        self.tarkista_nimet_joka_kameralla(2, 4)
+
+    def test_kahden_jalustan_nimet_eivat_nay_vaarassa_reunassa(self):
+        self.tarkista_nimet_joka_kameralla(8, 0)
+
     def test_taydennyksesta_kuuluu_aani(self):
         for valinta, aani in ((1, 2), (2, 3)):                  # suuri energiapallo ja ohjus
             with self.subTest(valinta=valinta):
