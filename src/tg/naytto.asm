@@ -65,12 +65,30 @@ TG_AlustaNaytto:
     BEQ +
     LDA.W #$0002                                ; maaliovi voi olla ylhäällä, jolloin ohje peittäisi Samuksen
     STA.L TG_OhjeNakyy
+    JSR TG_NaytaTulo
     BRA .kello
 +   JSR TG_NaytaOhje
   .kello:
     JSR TG_PiirraKelloRivi
     PLB
     RTL
+
+; Maaliovelta tultaessa alareunassa lukee hetken, mille tasolle tultiin: tasomerkit ovat huoneen alussa.
+TG_NaytaTulo:
+    LDA.W #!TG_Oranssi
+    STA.L TG_Vari
+    LDA.W #TG_Tekstit_tulo
+    LDX.W #(!TGR_Palkki*$40)+(2*2)
+    JSR TG_OmaTeksti
+    JSR TG_TasonNumero
+    ASL
+    TAY
+    LDA.W TG_Tasonimet,Y
+    LDX.W #(!TGR_Palkki*$40)+(10*2)
+    JSR TG_OmaTeksti
+    LDA.W #!TG_PalkinKesto
+    STA.L TG_PalkkiAika
+    RTS
 
 TG_OhjeEsiin:
     PHB
@@ -487,6 +505,7 @@ TG_Merkit:
 TG_Tekstit:
   .malli:    db "DEMO",0
   .tauko:    db "PAUSE TO LEAVE OR SEE DEMO",0
+  .tulo:     db "BACK TO",0
   .maali:    db "CLEAR",0
   .ennatys:  db "NEW BEST!",0
   .eiEnnatysta: db "NO RECORD",0
