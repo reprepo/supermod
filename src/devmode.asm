@@ -273,8 +273,6 @@ Dev_RaivoAlku:
 Dev_RaivoRaja:
     LDA.L BR_Vaikea
     BEQ .tavallinen
-    LDA.L V2_RaivoRajat,X
-    BEQ .tavallinen                     ; pomoa ei ole vielä vaikeutettu
     LDA.L V2_Vaihe
     CMP.W #$0001
     BNE .eiVielaTaiJo

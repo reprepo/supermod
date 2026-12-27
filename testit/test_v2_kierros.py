@@ -1,8 +1,8 @@
 """HARD-kierros pomosta toiseen: jokaisen vaikeutetun pomon voi voittaa, ja kierros etenee tuloksiin asti."""
 import unittest
 
-from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulje, pomon_huone, poistu, siirra, valitse
-from test_v2_crocomire import LATTIA, LENTAA, OHJUS, elossa, kestaa, kuolinvaihe, osu, tila
+from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulje, pomon_huone, poistu, valitse
+from test_v2_crocomire import OHJUS, hajota_luuranko, kestaa, luuranko_esiin, osu, sulata
 from v2apu import pomohuoneeseen
 
 VALINNAT = (1, 2, 4, 5, 6, 7, 8, 9)                             # voitettuja pomoja, kun hallissa saa valita
@@ -10,16 +10,9 @@ VALINNAT = (1, 2, 4, 5, 6, 7, 8, 9)                             # voitettuja pom
 
 def kaada_vaikea_crocomire(peli):
     """Sulattaa Crocomiren ja voittaa sitten luurangon ja lentävän pään."""
-    siirra(peli, 0x4C0, LATTIA, enintaan=200)
-    while kuolinvaihe(peli) == 0:
-        peli.kirjoita("Enemy_XPosition", peli.lue("Enemy_XPosition") + 2)
-        peli.aja(1)
-    peli.aja_kunnes(lambda: kuolinvaihe(peli) == 0x3E)
-    siirra(peli, 0x260, LATTIA)
-    peli.aja_kunnes(lambda: kuolinvaihe(peli) == 0x48)
-    elossa(peli, 120)
-    osu(peli, OHJUS, vahinko=9999)
-    peli.aja_kunnes(lambda: kestaa(peli) and tila(peli) == LENTAA, 900)
+    sulata(peli)
+    luuranko_esiin(peli)
+    hajota_luuranko(peli)
     osu(peli, OHJUS, vahinko=9999)
     peli.aja_kunnes(lambda: kestaa(peli) and peli.lue("BR_Pomo") > CROCOMIRE, 400)
 

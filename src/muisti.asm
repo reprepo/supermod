@@ -79,7 +79,7 @@ V2_ValoTaso      = $7FFE06  ; 0 = taistelun valo, 1 = raivovaiheen valo
 V2_Hiljaisuus    = $7FFE08  ; ruutuja, kunnes V2_Kappale alkaa
 V2_Kappale       = $7FFE0A
 V2_Vaihe         = $7FFE0C  ; pomon vaihe: 0 = ei vielä herännyt, 1 = taistelu, 2 = raivo, 3 = kuollut
-V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä
+V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä. Ennen pomon heräämistä ruutuja huoneeseen tulosta (V2_Alkupimeys)
 V2_Hyokkays      = $7FFE10  ; viimeksi valittu hyökkäys
 V2_OsumaRuutu    = $7FFE12  ; ruutu, jolla Samukseen viimeksi osui
 V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene eivätkä sammu

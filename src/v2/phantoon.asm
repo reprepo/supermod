@@ -20,7 +20,6 @@
 !PH_Katoaa     = 8
 
 V2_PH_Funktio    = !V2_PomonMuisti+$00  ; toiminto edellisellä ruudulla
-V2_PH_Alku       = !V2_PomonMuisti+$02  ; ruutuja huoneeseen tulosta
 V2_PH_Aalto      = !V2_PomonMuisti+$0E  ; ruutuja seuraavaan liekkiaaltoon
 V2_PH_AaltoPuoli = !V2_PomonMuisti+$10
 V2_PH_Puoli      = !V2_PomonMuisti+$16  ; häivytys: seuraavaksi laskettavan värin paikka paletissa
@@ -123,9 +122,12 @@ V2_PH_Main:
     JSR V2_PH_HaamuRuutu
     PLB
     RTL
-+
-    JSR V2_PH_Alkupimeys
-    LDA.W Phantoon_function
++   LDA.L V2_Vaihe
+    BNE +
+    LDA.W #!V2_PH_PimeysAlku
+    LDY.W #!PH_Kappale
+    JSL V2_Alkupimeys
++   LDA.W Phantoon_function
     CMP.L V2_PH_Funktio
     BEQ +
     JSR V2_PH_Vaihtui
@@ -164,23 +166,6 @@ V2_PH_Hurt:
     JML V2_PH_Main
   .alkuperainen:
     JML HurtAI_Phantoon
-
-; Huone sammuu ja musiikki vaikenee vähän sen jälkeen, kun Samus on tullut sisään.
-V2_PH_Alkupimeys:
-    LDA.L V2_PH_Alku
-    CMP.W #!V2_PH_PimeysAlku
-    BCS .paluu
-    INC
-    STA.L V2_PH_Alku
-    CMP.W #!V2_PH_PimeysAlku
-    BNE .paluu
-    LDA.W #$7FFF
-    JSL V2_ValoPois
-    LDA.W #$7FFF
-    LDY.W #!PH_Kappale
-    JSL V2_Hiljenna
-  .paluu:
-    RTS
 
 ; A = uusi toiminto. DB = $85.
 V2_PH_Vaihtui:
@@ -480,10 +465,10 @@ V2_PH_AsetaHaamut:
     LDX.W #$0004                        ; nopeus on suhteessa matkaan, joten kaikki ehtivät perille suunnilleen yhtä aikaa
 -   JSR V2_PH_Suunta
     LDA.B DP_Temp12
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     STA.B DP_Temp12
     LDA.B DP_Temp14
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     LSR
     CLC
     ADC.B DP_Temp12
@@ -633,7 +618,7 @@ V2_PH_H_Kulkee:
   .kerro:                               ; A = -256...256, $18 = nopeus / 2. Palauttaa A * nopeus / 256. X ja Y säilyvät
     CMP.W #$0000
     PHP
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     CMP.W #$0100
     BCC +
     LDA.W #$00FF
@@ -647,11 +632,7 @@ V2_PH_H_Kulkee:
     LDA.W $4216
     LSR #7
     PLP
-V2_PH_Itseisarvo:                       ; olettaa, että A on juuri ladattu
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   RTS
+    JMP V2_Itseisarvo
 
 ; Oikeaan osui: se välähtää, ja sitten kaikki katoavat pimeään. Samoin, kun haamu koskettaa Samusta, mutta ilman välähdystä.
 V2_PH_H_Katoaa:
@@ -740,7 +721,7 @@ V2_PH_Koskeeko:
     RTS
 +   LDY.W #$0047                        ; lonkerot ulottuvat vartaloa alemmas mutta ovat kapeammat
     LDA.B DP_Temp12
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     SEC
     SBC.W SamusXRadius
     BMI +
@@ -764,22 +745,12 @@ V2_PH_Koskeeko:
     CLC
     RTS
   .osuma:
-    LDA.B DP_Temp12
-    PHA
-    PHX
-    LDA.W #!PH_Kosketus
-    JSL Suit_Damage_Division
-    JSL Deal_A_Damage_to_Samus
-    PLX
-    LDA.W #$0060
-    STA.W SamusInvincibilityTimer
-    LDA.W #$0005
-    STA.W SamusKnockbackTimer
     LDY.W #$0000                        ; poispäin haamusta
-    PLA
+    LDA.B DP_Temp12
     BMI +
     INY
-+   STY.W KnockbackXDirection
++   LDA.W #!PH_Kosketus
+    JSL V2_SatutaSamusta
   .osui:
     SEC
     RTS
@@ -827,12 +798,11 @@ V2_PH_Piirra:
     DEX
     DEX
     BPL .haamu
-
     RTS
 
 ; Oikea haamu välähtää valkoisena, kun siihen osui.
 V2_PH_Valayta:
-    LDA.L V2_PH_Osui                    ; oikea välähtää, kun siihen osui
+    LDA.L V2_PH_Osui
     BEQ .paluu
     LDA.L V2_PH_Oikea
     CMP.L V2_PH_Tausta

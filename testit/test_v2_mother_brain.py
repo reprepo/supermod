@@ -4,7 +4,7 @@ import unittest
 from kierros import (MOTHER_BRAIN, ammu_kunnes, mother_brainin_sateeseen, mother_brainin_toiseen_vaiheeseen, odota_funktiota, poistu,
                      siirra, viimeistele_mother_brain)
 from test_devmode import KUOLEMATON, RAIVO, VAIKEUS, pomolista, taisteluun
-from v2apu import ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
 
 LATTIALLA = 0xC3                        # Samuksen korkeus lattialla
 RAIVORAJA = 9000
@@ -31,7 +31,7 @@ def happoa(peli):
     return [x for x, lohko in zip(SARAKKEET, lattia(peli)) if lohko & 0x3FF == HAPPO]
 
 
-class Taistelu(unittest.TestCase):
+class Taistelu(Pomotesti):
     vaikea = 1
 
     def setUp(self):
@@ -46,13 +46,6 @@ class Taistelu(unittest.TestCase):
         peli.kirjoita("SamusInvincibilityTimer", 0x60 if suojassa else 0)
         peli.aja(1, *napit)
         return 1499 - peli.lue("Energy")
-
-    def kunnes(self, ehto, enintaan):
-        for _ in range(enintaan):
-            self.ruutu()
-            if ehto():
-                return
-        self.fail(f"ehto ei täyttynyt {enintaan} ruudussa: {self.peli.tilanne()}")
 
     def funktio(self):
         return self.peli.lue("MotherBrainBody_function")
@@ -232,18 +225,6 @@ class Sade(Taistelu):
         self.kunnes(lambda: self.peli.lue("V2_MB_SadePaalla") == 1, 300)
         self.ilman_muita_ammuksia()                             # myös varoituksen pisteet: ne eivät satu
         siirra(self.peli, x, LATTIALLA)
-
-    def pyyhkaisy(self, x):
-        self.sade(x)
-        vahinko = 0
-        for _ in range(200):
-            nyt = self.ruutu(suojassa=False)
-            if self.peli.lue("V2_MB_SadePaalla") == 1:
-                self.assertEqual(nyt, 0, "varoitus ei satu")
-            vahinko += nyt
-            if self.peli.lue("V2_MB_SadePaalla") == 0:
-                return vahinko
-        self.fail("säde ei loppunut")
 
     def test_varoitus_nakyy_ja_sade_osuu_samalle_puolelle_jaavaan(self):
         for x, puoli in ((0x70, 0), (0xD8, 1)):
@@ -458,37 +439,38 @@ class Keskeytys(Taistelu):
         self.kunnes(lambda: not ammukset(peli, "V2_MB_Ammus_Sade"), 5)
         self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
 
-    def test_tauko(self):
-        peli, alku = self.peli, self.peli.tallenna()
+    def keskeyta_jokainen(self, keskeytys):
+        alku = self.peli.tallenna()
         for uhka in ("Renkaat", "Sade", "lattia"):
             with self.subTest(uhka=uhka):
-                peli.lataa(alku)
-                ennen = lattia(peli)
+                self.peli.lataa(alku)
+                ennen = lattia(self.peli)
                 self.uhkaan(uhka)
-                peli.paina("start")
-                peli.aja_pelitilaan(0x0F)
-                peli.aja(30)
-                peli.paina("start", pohjassa=12)
-                peli.aja_pelitilaan(8)
+                keskeytys()
                 self.tarkista_loppuu(ennen)
 
+    def test_tauko(self):
+        def tauko():
+            self.peli.paina("start")
+            self.peli.aja_pelitilaan(0x0F)
+            self.peli.aja(30)
+            self.peli.paina("start", pohjassa=12)
+            self.peli.aja_pelitilaan(8)
+        self.keskeyta_jokainen(tauko)
+
     def test_xray(self):
-        peli, alku = self.peli, self.peli.tallenna()
-        for uhka in ("Renkaat", "Sade", "lattia"):
-            with self.subTest(uhka=uhka):
-                peli.lataa(alku)
-                ennen = lattia(peli)
-                self.uhkaan(uhka)
-                peli.kirjoita("SelectedHUDItem", 5)
-                pysahtyi = False
-                for _ in range(60):
-                    self.ruutu("b", "vasen")
-                    self.ruutu("b")
-                    pysahtyi |= bool(peli.lue("TimeIsFrozenFlag"))
-                self.assertTrue(pysahtyi, "X-Ray pysäytti ajan")
-                peli.kirjoita("SelectedHUDItem", 0)
-                self.kunnes(lambda: not peli.lue("TimeIsFrozenFlag"), 120)
-                self.tarkista_loppuu(ennen)
+        def xray():
+            peli = self.peli
+            peli.kirjoita("SelectedHUDItem", 5)
+            pysahtyi = False
+            for _ in range(60):
+                self.ruutu("b", "vasen")
+                self.ruutu("b")
+                pysahtyi |= bool(peli.lue("TimeIsFrozenFlag"))
+            self.assertTrue(pysahtyi, "X-Ray pysäytti ajan")
+            peli.kirjoita("SelectedHUDItem", 0)
+            self.kunnes(lambda: not peli.lue("TimeIsFrozenFlag"), 120)
+        self.keskeyta_jokainen(xray)
 
 
 class Loppu(Taistelu):
