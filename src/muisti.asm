@@ -93,10 +93,9 @@ TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmode
 TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-11, sen jälkeen kytkimet
 TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4
 ; Listan avaaminen alustaa nämä. Alueella on suurten huoneiden tausta, mutta Training Groundsin huoneet ovat niin pieniä
-; (enintään !TG_EnitenRuutuja), etteivät ne yllä tähän: $7FF000-F9FF
+; (enintään 40 ruutua, tarkistaa tyokalut/tg.py), etteivät ne yllä tähän: $7FF000-F9FF
 !TG_RAM_Alku     = $7FF000
 !TG_RAM_Loppu    = $7FF9FF
-!TG_EnitenRuutuja = 40
 TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-59
 TG_Siirto        = $7FF002  ; 0 = ei siirtymää, 1 = kuva pimenee ja sitten huoneeseen TG_Kohde
 TG_Kohde         = $7FF004  ; huone 0-59, $FFFF = listaan
@@ -208,7 +207,7 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_8F_Loppu      = $8FF7FF
 !ROM_TG_8F_2_Alku     = $8FF900
 !ROM_TG_8F_2_Loppu    = $8FFFFF
-; Jokaisella tekniikalla on 1 kt: !ROM_TG_<nimi>_Alku ja _Loppu, järjestys tiedostossa tyokalut/tg.py
+; Jokaisella tekniikalla on 1 kt samassa järjestyksessä kuin TEKNIIKAT tiedostossa tyokalut/tg.py
 !ROM_TG_Tekniikat     = $80CE00
 ; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Data1_Alku    = $CEBC00

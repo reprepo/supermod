@@ -23,6 +23,7 @@ TEKNIIKAT = ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "y
              "gateglitch", "xrayclimb", "crystalflash", "charge")
 TASOJA = 5
 TEKNIIKAN_TILA = 0x400
+ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
 # Pelin oletusnapit: sama järjestys kuin ohjaimen biteissä.
@@ -88,6 +89,8 @@ class Taso:
                 self.plmt.append((sanat[1], *luvut))
             else:
                 setattr(self, sanat[0], luvut[0] if maara == 1 else luvut)
+        if leveys * korkeus > ENITEN_RUUTUJA * RUUTU * RUUTU:
+            raise Karttavirhe(f"{polku.name}: huoneessa on yli {ENITEN_RUUTUJA} ruutua. Tausta yltäisi modin muuttujiin")
         if self.alku is None or self.lahto is None:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
         if self.maali is None and not self.nimi.endswith("_1"):
