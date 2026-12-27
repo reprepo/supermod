@@ -216,7 +216,7 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_Data2_Loppu   = $DEFFFF
 !ROM_TG_Data3_Alku    = $DFD4DF
 !ROM_TG_Data3_Loppu   = $DFFFFF
-!ROM_TG_Data4_Alku    = $89DF00
+!ROM_TG_Data4_Alku    = $89EC00
 !ROM_TG_Data4_Loppu   = $89FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
@@ -281,6 +281,8 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_V2_GT_84_Loppu = $84FEBF
 !ROM_V2_GT_86_Alku  = $86FCA0
 !ROM_V2_GT_86_Loppu = $86FDBF
+!ROM_V2_GT_89_Alku  = $89DF00  ; ruudun kulku ja piirto
+!ROM_V2_GT_89_Loppu = $89EBFF
 !ROM_V2_GT_A0_Alku  = $A0FE00  ; vihollislista
 !ROM_V2_GT_A0_Loppu = $A0FEFF
 !ROM_V2_RI_85_Alku  = $85EC00  ; Ridley
@@ -321,4 +323,5 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:FE00-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.

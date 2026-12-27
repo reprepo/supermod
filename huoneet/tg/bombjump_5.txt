@@ -1,0 +1,82 @@
+# Bomb jump, hyvin vaikea: mockball sisään, bomb jump hyllylle ja wall jump ulos.
+merkisto _koulu.txt
+koko 3 2
+laatasto A
+ovi oikea 5 0
+energia 30
+alku 2 27
+lahto 4
+maali 43 5 46 8
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...........BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...........CB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...FFFFFLllLB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBVW...VWBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCVW...VWBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB.....VW...VWBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBB>..........VWBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBB>..........VWBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCBBBBBBB>..........VWBBBBBBBB
+B...................BBBBBBB>..........VWBBBBBBBB
+B...................BBBBBBB>.....KKFFFBBBBBBBBBB
+B...................BBBBBBB>.....CCCCCBBBBBBBBBB
+B...................BBBBBBB>..........BBBBBBBBBB
+B...................BBBBBBB>..........BBBBBBBBBB
+B...................BBBBBBB>..........BBBBBBBBBB
+B...................BBBBBBBB..........BBBBBBBBBB
+B...................=CCCCCC=..........BBBBBBBBBB
+B.....................................BBBBBBBBBB
+BFFFLFFFFFFFFFFFFFFFmmmmmmmmFFFFFFFFFFBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB~~~~~~~~BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,bb,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,bpq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,bb,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,
+,,,pq,,,,,,pq,,b,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,b,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,bb,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,b,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,b,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,,,,pq,,b,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,,,,pq,,b,,,pq,,,
+
+[leimaukset]
+tausta 4 23 viiva
+tausta 43 5 viiva
+5 28 taso5

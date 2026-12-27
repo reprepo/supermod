@@ -1,0 +1,114 @@
+# X-Ray climb, vaikea: kaksi ruutua ylös, ja vastapäisessä seinässä ja lattiassa on piikkejä.
+merkisto _koulu.txt
+koko 1 3
+laatasto A
+ovi oikea 12 0
+alku 2 44
+lahto 4
+maali 13 12 14 15
+plm TG_PLM_XrayOvi 9 40 0
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B........KKKlLlB
+B........uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+BFFFLF^^FFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 40 viiva
+0 38 taso4
+tausta 13 11 viiva

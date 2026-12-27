@@ -314,11 +314,12 @@ Kaikki pomot ovat tehty ja käyttäjän hyväksymiä. Bomb Torizon vahinko, kunt
   hetkeksi, ja eloon jäänyt liikkuu ja hyökkää puolitoista kertaa niin nopeasti. Golden Torizo väistää ohjukset ja nappaa superohjuksen
   kuten NORMALissa. Bomb Torizo ei kiipeä kattoon, eikä sen vatsa tai pää hajoa, koska pomot jakavat samat laatat. Samasta syystä
   Golden Torizo munii vasta jäätyään yksin. Vain toinen hyökkää kerrallaan, ja vahingoittavia ammuksia on enintään neljä, jottei peli
-  hidastu. Piirto, vihollislista ja osumien tarkistus on kevennetty vain tässä huoneessa: muiden huoneiden yhteisiin rutiineihin
-  ei saa lisätä koukkuja, koska tavallinen pelikin on hidastumisen rajalla. Testi vertaa tulosta pelin omiin rutiineihin.
-  Hitaita ruutuja on silti ammuttaessa enemmän kuin NORMALissa: säteellä 23-26 % (NORMAL 7-18 %), ohjuksilla noin 13 % (NORMAL
-  alle 3 %). SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on
-  jo kuollut. Bomb Torizolla on 6000 kuntoa (käyttäjän päätös 27.12.2026). Botti, joka kokeilee siirtoja etukäteen, voitti sillä 12
+  hidastu. Koko ruudun kulku on tässä huoneessa oma (`V2_GT_Kehys`): se tekee samat asiat kuin pelin rutiini, mutta ohittaa tyhjät
+  paikat ja piirtää pomot nopeammin. Muiden huoneiden yhteisiin rutiineihin ei saa lisätä koukkuja, koska tavallinen pelikin on
+  hidastumisen rajalla. Testi vertaa koko työmuistia ja spritejä pelin omiin rutiineihin. Hitaita ruutuja on ammuttaessa säteellä
+  11 % (NORMAL 18 %), ladatulla säteellä 2 % (7 %), ohjuksilla 4 % (10 %) ja superohjuksilla 2 % (4 %). Jos 128 spritepaikkaa ei riitä,
+  pomosta jää osa piirtämättä ruudun ajaksi.
+  SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on jo kuollut. Bomb Torizolla on 6000 kuntoa (käyttäjän päätös 27.12.2026). Botti, joka kokeilee siirtoja etukäteen, voitti sillä 12
   taistelua 12:sta. Täysillä varoilla energiaa kului Plasman kanssa 60-361 ja ilman sitä 310-645, superohjuksia 13-23 ja 20-30.
   Raskain oli taistelu ilman Plasmaa ja superohjuksia: 1033 energiaa ja kolme minuuttia. Ihmiseltä kuluu enemmän.
 - **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta
@@ -411,9 +412,9 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 | 2 | Yhden seinän wall jump | Kaksi samasta seinästä | Neljä | Pitkä seinä piikkien yllä | Yhden seinän nousu ja mockball ylhäällä |
 | 2 | Vino bomb jump | Kapean raon yli | Leveän raon yli | Laavan yli tasanteelle | Vino bomb jump, bomb jump ylös ja wall jump |
 | 2 | Spring Ball -hyppy | Matala reuna | Korkea reuna | Piikkien yli ahtaaseen aukkoon | Wall jump ja siitä Spring Ball -hyppy |
-| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti ahtaasta paikasta | Portti auki ja mockball läpi |
+| 3 | Gate glitch | Sininen portti | Vihreä portti | Vihreä portti piikkien takana | Sininen portti ja heti perään vihreä piikkien takana |
 | 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
-| 3 | Crystal Flash | Huone antaa oikean tilanteen | Ammukset säästettävä itse | Laavan reunalla | Bomb jump tasanteelle ja siellä Crystal Flash |
+| 3 | Crystal Flash | Huone antaa oikean tilanteen | Lohkoihin kuluu ammuksia, ja loput on säästettävä | Piikeistä yksi osuma, ja täysi energia vie seuraavien yli | Lohkot, osuma piikeistä ja Crystal Flash kapealla pylväällä |
 | 3 | Charge-hyökkäykset | Yksi ase, yksi kohde | Kaikki neljä asetta | Kohteet piikkien takana | Hyökkäys kesken wall jump -nousun |
 
 ### Tekninen toteutus
@@ -429,8 +430,15 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Wall jumpin palkki:** peli hyväksyy hypyn, kun Samus on ensin pyörinyt seinän vieressä poispäin ohjaten ja seinään on alle 8 pikseliä
   (`WallJump_Check`). Palkki lasketaan tästä ikkunasta.
 - **Crystal Flash ja charge-hyökkäykset** eivät ole ajoituksesta kiinni. Palkin sijaan kerrotaan, mikä ehto puuttui. Crystal Flash: tasan L, R,
-  alas ja ampumisnappi pohjassa, energiaa enintään 50, varatankit tyhjät ja vähintään 10 jokaista ammusta. Charge-hyökkäys: power bombit
-  valittuina ja Chargen lisäksi vain yksi ase.
+  alas ja ampumisnappi pohjassa sillä ruudulla, jolla räjähdys loppuu, energiaa enintään 50, varatankit tyhjät, 10 ohjusta, 10
+  superohjusta ja 11 power bombia ennen laskemista. Samuksen on oltava täsmälleen räjähdyksen kohdalla. Charge-hyökkäys: power bombit
+  valittuina, Chargen lisäksi vain yksi ase ja nappi pohjassa 120 ruutua. Hyökkäysten ammukset kulkevat lohkojen läpi, joten taulut
+  vertaavat itse niiden paikkaan.
+- **Gate glitch** (mitattu pelissä): sininen portti aukeaa säteellä noin 3–4 ruudun ajan juuri ennen kosketusta. Vihreä aukeaa vain
+  yhdellä ruudulla, ja Samuksen on osuttava porttiin vauhdilla: pieni hyppy 2–5 pikselin päästä onnistuu aina, juosten vain noin joka
+  kolmas. Vihreä vaatii, että nappi on portin vasemmalla puolella.
+- **X-Ray climb** (mitattu pelissä): käännöksen ikkuna on viisi ruutua, kaksi ennen X-Rayn irrotusta ja kaksi sen jälkeen. Neljä askelta
+  nostaa yhden laatan. Huoneessa on oma ovi, joka sulkeutuu Samuksen päälle, ja seinästä pääsee aina pois kävelemällä.
 - **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
 - **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset vievät noin 150 tavua, ja niillä on oma
   tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei kosketa. Rikkinäinen lohko nollataan.
@@ -449,8 +457,7 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Riskit
 
-- **X-Ray climb** alkaa siitä, että Samus jää sulkeutuvan oven sisään. Modi estää sen nyt tarkoituksella, joten huone tarvitsee oman
-  ovijärjestelyn. Tämä kokeillaan ennen kuin muita erän 3 huoneita tehdään.
+- **Vihreä portti** vaatii yhden ruudun tarkkuutta jo tasolla 3. Jos se on liian vaikea, tasot 2–4 voi tehdä sinisellä portilla.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 

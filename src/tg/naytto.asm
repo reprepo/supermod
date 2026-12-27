@@ -9,7 +9,6 @@
 !TG_Tausta     = $2C0F          ; musta
 !TG_Valkoinen  = $3800          ; paletti 6, väri asetetaan itse
 !TG_Oranssi    = $3C00          ; paletti 7
-!TG_Harmaa     = $3400          ; paletti 5
 !TGL_Palkki    = $2466          ; kaksi ruutua ajoituspalkissa (laatat.asm)
 !TGL_Ikkuna    = $3066
 !TGL_MerkkiIkkunassa = $2067    ; vasen puolisko, peilattuna oikea. Paletti 0, värit asetetaan itse
@@ -197,9 +196,11 @@ TG_MaaliNaytto:
     LDA.W #(8*2)
     LDX.W #15
     JSR TG_PiirraPaneeli
-    LDX.W #14-!TG_EkaRivi                 ; tulos on riveillä 7-13
+    LDA.L TG_EiEnnatysta
+    BNE +                                       ; syylle tarvitaan yksi rivi lisää
+    LDX.W #14-!TG_EkaRivi                       ; tulos on riveillä 7-13
     JSR TG_TyhjennaRivi
-    LDX.W #6-!TG_EkaRivi
++   LDX.W #6-!TG_EkaRivi
     JSR TG_TyhjennaRivi
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
@@ -225,10 +226,18 @@ TG_MaaliNaytto:
     BEQ .paluu
     LDA.L TG_EiEnnatysta
     BEQ .paras
-    LDA.W #!TG_Harmaa
-    STA.L TG_Vari
-    LDA.W #TG_Tekstit_eiEnnatysta
+    LDA.W #TG_Tekstit_eiEnnatysta               ; ja syy sen alle
     LDX.W #TG_Paikka(12,11)
+    JSR TG_OmaTeksti
+    LDA.L TG_Hidastus
+    BEQ .omat
+    LDA.W #TG_Tekstit_hidastus
+    LDX.W #TG_Paikka(13,10)
+    JSR TG_OmaTeksti
+    BRA .paluu
+  .omat:
+    LDA.W #TG_Tekstit_omat
+    LDX.W #TG_Paikka(13,9)
     JSR TG_OmaTeksti
     BRA .paluu
   .paras:
@@ -462,6 +471,8 @@ TG_Tekstit:
   .maali:    db "CLEAR",0
   .ennatys:  db "NEW BEST!",0
   .eiEnnatysta: db "NO RECORD",0
+  .hidastus: db "SLOW MOTION",0
+  .omat:     db "OWN EQUIPMENT",0
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0

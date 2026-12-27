@@ -21,7 +21,8 @@
 !TGT_MaaliX1 = 16
 !TGT_MaaliY1 = 18
 !TGT_Energia = 20
-!TGT_Nauha   = 22
+!TGT_Esineet = 22             ; $FFFF = tekniikan varusteet
+!TGT_Nauha   = 24
 
 ; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
 !TGK_Esineet  = 0
@@ -180,9 +181,14 @@ TG_TekniikkaDP:
 TG_AnnaVarusteet:
     PHY
     JSR TG_TekniikkaDP
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Esineet,X
+    CMP.W #$FFFF
+    BNE +
     LDY.W #!TGK_Esineet
     LDA.B [DP_Temp12],Y
-    TAX
++   TAX
     LDY.W #!TGK_Sateet
     LDA.B [DP_Temp12],Y
     TAY
@@ -356,7 +362,9 @@ TG_KutsuTekniikkaa:
   .paluu:
     RTS
 
-; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen.
+; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen. Viiva on vain alun korkeudella: sama sarake voi olla myös
+; kuilun yläpäässä tai paluukäytävässä.
+!TG_ViivanKorkeus = 128         ; pikseliä alkupaikasta ylös ja alas
 TG_Lahtoviiva:
     LDA.L TG_HuoneTiedot
     TAX
@@ -366,6 +374,14 @@ TG_Lahtoviiva:
     LDA.W SamusXPosition
     CMP.L $B80000+!TGT_Lahto,X
     BCC .paluu
+    LDA.W SamusYPosition
+    SEC
+    SBC.L $B80000+!TGT_AlkuY,X
+    BPL +
+    EOR.W #$FFFF
+    INC
++   CMP.W #!TG_ViivanKorkeus
+    BCS .paluu
     LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
@@ -448,6 +464,8 @@ TG_Energia:
 
 ; Samus koskee oveen: seuraava taso, tai lista, jos sitä ei ole. Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
 TG_OviOsuma:
+    LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
+    BNE .paluu
     JSR TG_TasonNumero
     CMP.W #!TG_Tasoja-1
     BCS .listaan
@@ -465,6 +483,7 @@ TG_OviOsuma:
   .mene:
     LDX.W #$0000
     JSL TG_Siirry
+  .paluu:
     SEC
     RTL
 

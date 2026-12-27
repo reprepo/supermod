@@ -16,6 +16,7 @@ import tg
 
 VASTAKKAINEN = {"vasen": "oikea", "oikea": "vasen"}
 MALLIEN_KOODI = Path(__file__).parent / "mallit"
+sys.path.insert(0, str(MALLIEN_KOODI))      # mallit voivat käyttää toistensa liikkeitä
 
 
 class Nauhoitin:

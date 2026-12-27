@@ -19,6 +19,7 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 
 - `alku X Y`: Samuksen sarake ja lattian rivi. `lahto X`: lähtöviivan sarake, alun oikealla puolella.
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
+- `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet ja energian. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
 - Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.
@@ -48,6 +49,14 @@ Palaute, kaikki `JSL`:
 | `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
 | `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
+
+Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
+
+| PLM | Toiminta |
+|---|---|
+| `TG_PLM_Este` | Neljän laatan pylväs. Poissa, kun `TGP_Auki` = 1, ja takaisin, kun se nollataan |
+| `TG_PLM_Taulu` | Maalitaulu, arvo = oma bitti. Näkyy, kun bitti on muuttujassa `TGP_Esilla`. Charge-hyökkäyksen osuma asettaa sen muuttujaan `TGP_Taulut` |
+| `TG_PLM_XrayOvi` | Ovi, joka sulkeutuu Samuksen päälle. `TGP_Kiinni` = 1, kun hän on sisällä |
 
 Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.
 

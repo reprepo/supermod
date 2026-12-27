@@ -1,0 +1,27 @@
+# Tehty: testit/mallitekija.py
+2 select
+4
+2 select
+4
+29 oikea
+10
+2 x
+40
+12 oikea a
+24 oikea
+2 select
+16
+3 alas
+8
+3 alas
+28
+10 oikea
+2 x
+163
+63 oikea
+32
+2 x
+20
+133 alas x l r
+264
+53 oikea

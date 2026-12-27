@@ -61,3 +61,15 @@ def aja_malli(peli, enintaan=6000):
         return peli.lue("TG_Malli") == 3
     peli.aja_kunnes(loppui, enintaan)
     return tuple(tulos)
+
+
+def nouse_askelmat(n, ylarivi, raja=48):
+    """Paluureitti alkuun: hyppii huoneen vasemman reunan askelmia vuorotellen vasemmalle ja oikealle, kunnes Samus on ylhäällä."""
+    for _ in range(8):
+        suunta = "vasen" if n.x > raja else "oikea"
+        n.aja(10)
+        n.aja(24, "a", suunta)
+        n.aja(36, suunta)
+        if n.y < ylarivi * 16:
+            return
+    raise TimeoutError(f"askelmia ei päässyt ylös: x {n.x}, y {n.y}")
