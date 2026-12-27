@@ -119,6 +119,9 @@
 !V2_CR_RaivonHiljaisuus = 100
 !V2_CR_LuuKunto     = 8000      ; luuranko: ohjus 100, superohjus 300
 !V2_CR_LuuRaivo     = 4000      ; tämän alla iskuja tulee kaksi peräkkäin
+!V2_CR_LuuHalki1    = !V2_CR_LuuKunto*3/4       ; tästä alaspäin luurangossa on halkeamia
+!V2_CR_LuuHalki2    = !V2_CR_LuuKunto/2         ; palasia puuttuu
+!V2_CR_LuuHalki3    = !V2_CR_LuuKunto/4         ; vain rippeet
 !V2_CR_Kavely       = $00A0     ; nopeudet: 256 = pikseli ruudussa
 !V2_CR_Ryntays      = $02C0
 !V2_CR_Iskunopeus   = $0600
@@ -132,6 +135,8 @@
 !V2_CR_Pudotuksia   = 6         ; tarvikkeita, kun luuranko hajoaa
 !V2_CR_PaaKunto     = 5000
 !V2_CR_PaaRaivo     = 2500      ; tämän alla kaksi laukausta peräkkäin
+!V2_CR_PaaHalki1    = !V2_CR_PaaKunto*2/3       ; pää halkeilee lisää
+!V2_CR_PaaHalki2    = !V2_CR_PaaKunto/3
 !V2_CR_PaaVieressa  = $0060
 !V2_CR_PaaNopein    = $0220
 !V2_CR_PaaKiihtyvyys = $0014

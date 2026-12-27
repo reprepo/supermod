@@ -6,6 +6,7 @@
 ; (X = $200-$400).
 ; - Koko luuranko lyö ylhäältä (väistö kyykkyyn) tai alhaalta (väistö hyppäämällä) ja ryntää. Ryntäyksen voi pysäyttää ampumalla.
 ; - Kun luuranko hajoaa, pää nousee lentoon.
+; - Luuranko ja pää näyttävät sitä hajonneemmilta, mitä vähemmän kuntoa on jäljellä. Osumakohdat eivät muutu.
 
 !CR_Kappale = 5
 !CR_Aani_Kuolo = $0025                  ; kirjasto 2
@@ -77,6 +78,9 @@ V2_CR_LaserPituus = !V2_PomonMuisti+$22 ; 0 = ei laseria
 V2_CR_Rynnakko   = !V2_PomonMuisti+$24  ; ruutuja rynnäkön ennakkomerkin alkuun, sitten negatiivisena sen vaihe
 V2_CR_EdToiminto = !V2_PomonMuisti+$26  ; alkutaistelun toiminto edellisellä ruudulla
 V2_CR_Sylky      = !V2_PomonMuisti+$28  ; 1: toinen sylky on jo menossa
+V2_CR_LuuVaihe   = !V2_PomonMuisti+$2A  ; luurangon ulkonäkö: 0 = ehjä, 1-3 = halkeamat, 4 = pää käännetty, 5-6 = pään lisähalkeamat
+V2_CR_LuuLista   = !V2_PomonMuisti+$2C  ; vaiheen seuraava laatta listalla, 0 = kaikki on piirretty
+V2_CR_SiruAika   = !V2_PomonMuisti+$2E  ; ruutuja, jotka sirut vielä näkyvät
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_Crocomire+$12          ; initAI
@@ -186,6 +190,7 @@ V2_CR_Main:
     CMP.W #$0048
     BNE +
     JSL V2_CR_KaannaLaatta
+    JSL V2_CR_Halkeile
     JML V2_CR_Luuranko
 +   JSL MainAI_Crocomire
     LDA.W Crocomire_deathSequenceIndex
@@ -1347,6 +1352,441 @@ rep 4 : %CR_Valkaise()
 print "V2_CR pankki 89 loppuu: ", pc
 warnpc !ROM_V2_CR_89_Loppu+1
 
+; Kääntää laatan myötäpäivään taso kerrallaan. X = laatan paikka lähteessä ja Y = puskurissa tavuina. Päättyy RTS:ään.
+macro CR_KaannaLaatta(lahde)
+    PHB
+    PEA.W !CR_Puskuri>>8&$FF00|(!CR_Puskuri>>16)
+    PLB
+    PLB
+    LDA.W #$0004
+    STA.B DP_Temp1C
+?taso:
+    SEP #$20
+    !i = 0
+    while !i < 8
+        LDA.L <lahde>+(!i*2),X
+        STA.B DP_Temp12+!i
+        !i #= !i+1
+    endif
+    LDA.B #$08
+    STA.B DP_Temp1E
+    PHY
+?rivi:
+    !i = 7
+    while !i >= 0
+        ASL.B DP_Temp12+!i
+        ROL
+        !i #= !i-1
+    endif
+    STA.W !CR_Puskuri&$FFFF,Y
+    INY
+    INY
+    DEC.B DP_Temp1E
+    BNE ?rivi
+    PLY
+    REP #$20
+    INX
+    INY
+    LDA.B DP_Temp1C
+    CMP.W #$0003
+    BNE ?ohi
+    TXA                                 ; tasot 2 ja 3 ovat 16 tavun päässä
+    CLC
+    ADC.W #$000E
+    TAX
+    TYA
+    CLC
+    ADC.W #$000E
+    TAY
+?ohi:
+    DEC.B DP_Temp1C
+    BNE ?taso
+    PLB
+    RTS
+endmacro
+
+; Laatan rivi: maski A = musta halkeama (väri 15), B = tumma reuna (väri 11), molemmat = pala puuttuu (väri 0). Läpinäkyvään
+; kohtaan ei piirretä mitään. X = laatan paikka tiedostossa Tiles_Crocomire, Y = paikka puskurissa. DB = $7E
+macro CR_HalkaiseRivi(rivi)
+    LDA.W !CR_Maski+(<rivi>*2)
+    BNE ?halki
+    LDA.L Tiles_Crocomire+(<rivi>*2),X
+    STA.W !CR_Haljennut+(<rivi>*2),Y
+    LDA.L Tiles_Crocomire+(<rivi>*2)+$10,X
+    STA.W !CR_Haljennut+(<rivi>*2)+$10,Y
+    BRA ?valmis
+?halki:
+    SEP #$20
+    LDA.L Tiles_Crocomire+(<rivi>*2),X
+    ORA.L Tiles_Crocomire+(<rivi>*2)+1,X
+    ORA.L Tiles_Crocomire+(<rivi>*2)+$10,X
+    ORA.L Tiles_Crocomire+(<rivi>*2)+$11,X
+    STA.B DP_Temp12                     ; luuta
+    AND.W !CR_Maski+(<rivi>*2)
+    STA.B DP_Temp13
+    LDA.B DP_Temp12
+    AND.W !CR_Maski+(<rivi>*2)+1
+    STA.B DP_Temp14
+    ORA.B DP_Temp13
+    EOR.B #$FF
+    STA.B DP_Temp15                     ; ennallaan
+    LDA.B DP_Temp13
+    EOR.B DP_Temp14
+    STA.B DP_Temp16                     ; tasot 0, 1 ja 3
+    AND.B DP_Temp13
+    STA.B DP_Temp17                     ; taso 2: vain musta
+    LDA.L Tiles_Crocomire+(<rivi>*2),X
+    AND.B DP_Temp15
+    ORA.B DP_Temp16
+    STA.W !CR_Haljennut+(<rivi>*2),Y
+    LDA.L Tiles_Crocomire+(<rivi>*2)+1,X
+    AND.B DP_Temp15
+    ORA.B DP_Temp16
+    STA.W !CR_Haljennut+(<rivi>*2)+1,Y
+    LDA.L Tiles_Crocomire+(<rivi>*2)+$10,X
+    AND.B DP_Temp15
+    ORA.B DP_Temp17
+    STA.W !CR_Haljennut+(<rivi>*2)+$10,Y
+    LDA.L Tiles_Crocomire+(<rivi>*2)+$11,X
+    AND.B DP_Temp15
+    ORA.B DP_Temp16
+    STA.W !CR_Haljennut+(<rivi>*2)+$11,Y
+    REP #$20
+?valmis:
+endmacro
+
+; === Luurangon halkeamat =====================================================
+; Kun kunto alittaa rajan, luurangon laatat piirretään uudestaan muutama ruudussa: pelin alkuperäinen laatta luetaan ROMista,
+; siihen lisätään oma maski (tyokalut/luuranko.py) ja tulos viedään näytönohjaimelle. Maskit ovat kertyviä, joten jokainen
+; laatta on aina ehjä kuva, eikä mikään vilku. Kun laatat vaihtuvat, kaikki asennot ja hajoaminen muuttuvat samalla.
+org !ROM_V2_CR_Luu_Alku
+
+!CR_Maski = $7E2900                     ; vuorossa olevan laatan maski, 16 tavua. Käännetty pää on $7E2000-27FF
+!CR_Haljennut = $7E2910                 ; valmiit laatat, 32 tavua kukin
+!CR_Kierretty = $0A00                   ; ja käännetty laatta, paikka !CR_Puskurissa
+!CR_Laattoja = 3                        ; laattoja ruudussa. Käännettäviä vain yksi, koska niissä on kaksinkertainen työ
+!CR_KaantoVaihe = 4                     ; pää näyttää tässä samalta kuin edellisessä: vain käännetyt laatat vaihtuvat
+
+!CR_Siruja = 6
+!CR_SiruX = $7E2A40                     ; 16 = pikseli, kuten laserissa
+!CR_SiruY = $7E2A50
+!CR_SiruDX = $7E2A60
+!CR_SiruDY = $7E2A70
+!CR_SiruKesto = 48
+!CR_SiruPaino = 5
+!CR_SiruLattia = $00B0*16
+!CR_LaattaSirut = $01CC                 ; neljä sirun kuvaa. Luurangon ja pään aikana mikään muu ei käytä näitä
+!CR_Aani_Murtuu = $0075
+
+; Joka ruudulla luurangon ja pään aikana.
+V2_CR_Halkeile:
+    PHB
+    PHX
+    PHK
+    PLB
+    JSR V2_CR_Sirut
+    LDA.L V2_CR_LuuLista
+    BNE .piirra
+    JSR .tavoite
+    CMP.L V2_CR_LuuVaihe
+    BEQ .paluu
+    BCC .paluu                          ; kunto ei kasva takaisin
+    STA.B DP_Temp12
+    LDA.L V2_CR_LuuVaihe                ; vaihe kerrallaan: jokaisen vaiheen listassa ovat vain siinä muuttuvat laatat
+    INC
+    STA.L V2_CR_LuuVaihe
+    CMP.W #!CR_KaantoVaihe
+    BEQ +
+    CMP.B DP_Temp12                     ; sirut ja ääni vain kerran, vaikka osuma vie monen rajan yli
+    BNE +
+    JSR V2_CR_SirutLentoon
++   LDA.L V2_CR_LuuVaihe
+    ASL
+    TAX
+    LDA.W .listat-2,X
+    STA.L V2_CR_LuuLista
+  .piirra:
+    LDX.W #$0000
+    LDA.L V2_CR_LuuVaihe
+    CMP.W #!CR_KaantoVaihe
+    BCS .viimeinen
+-   PHX
+    JSR V2_CR_PiirraLaatta
+    PLX
+    BCS .paluu
+    TXA
+    CLC
+    ADC.W #$0020
+    TAX
+    CPX.W #(!CR_Laattoja-1)*$20
+    BCC -
+  .viimeinen:
+    JSR V2_CR_PiirraLaatta
+  .paluu:
+    PLX
+    PLB
+    RTL
+  .listat:
+    dw V2_CR_Lista1, V2_CR_Lista2, V2_CR_Lista3, V2_CR_Lista4, V2_CR_Lista5, V2_CR_Lista6
+
+; Palauttaa A:ssa vaiheen, joka vastaa kuntoa.
+  .tavoite:
+    LDA.L V2_CR_Tila
+    CMP.W #!CR_Hajoaa
+    BCS .hajonnut
+    LDA.W Enemy_health
+    LDX.W #$0000
+    CMP.W #!V2_CR_LuuHalki1+1
+    BCS +
+    INX
+    CMP.W #!V2_CR_LuuHalki2+1
+    BCS +
+    INX
+    CMP.W #!V2_CR_LuuHalki3+1
+    BCS +
+    INX
++   TXA
+    RTS
+  .hajonnut:
+    LDX.W #$0003
+    LDA.L V2_CR_Ladattu                 ; pään käännetyt laatat ovat paikoillaan
+    CMP.W #$0A00
+    BCC +
+    INX
+    LDA.L V2_CR_Tila
+    CMP.W #!CR_Nousee
+    BCC +
+    LDA.W Enemy_health
+    CMP.W #!V2_CR_PaaHalki1+1
+    BCS +
+    INX
+    CMP.W #!V2_CR_PaaHalki2+1
+    BCS +
+    INX
++   TXA
+    RTS
+
+; Piirtää listan seuraavan laatan. X = paikka puskurissa !CR_Haljennut. Palauttaa C = 1, jos lista loppui.
+V2_CR_PiirraLaatta:
+    LDA.L V2_CR_LuuLista
+    TAY
+    LDA.W $0000,Y
+    CMP.W #$FFFF
+    BNE +
+    LDA.W #$0000
+    STA.L V2_CR_LuuLista
+    SEC
+    RTS
++   PHY
+    PHA
+    PHX
+    !i = 0
+    while !i < 16
+        LDA.W $0006+!i,Y
+        STA.L !CR_Maski+!i
+        !i #= !i+2
+    endif
+    PLY
+    PLX
+    PHY
+    PEA.W !CR_Maski>>8&$FF00|(!CR_Maski>>16)
+    PLB
+    PLB
+    !i = 0
+    while !i < 8
+        %CR_HalkaiseRivi(!i)
+        !i #= !i+1
+    endif
+    PLX
+    PLY
+    PHK
+    PLB
+    TXA                                 ; valmis laatta näytönohjaimelle
+    CLC
+    ADC.W #!CR_Haljennut
+    STA.B DP_Temp12
+    LDA.W $0002,Y
+    JSR .vie
+    LDA.W $0004,Y
+    BEQ .valmis
+    PHA
+    PHY
+    LDX.W #$0000                        ; käännettävä laatta on aina ruudun ainoa
+    LDY.W #!CR_Kierretty
+    JSR .kaanna
+    LDA.W #!CR_Puskuri+!CR_Kierretty
+    STA.B DP_Temp12
+    PLY
+    PLA
+    JSR .vie
+  .valmis:
+    TYA
+    CLC
+    ADC.W #$0016
+    STA.L V2_CR_LuuLista
+    CLC
+    RTS
+
+; $12 = laatta pankissa $7E, A = paikka näytönohjaimella
+  .vie:
+    PHA
+    LDX.W VRAMWriteStack
+    LDA.W #$0020
+    STA.B VRAMWrite_size,X
+    LDA.B DP_Temp12
+    STA.B VRAMWrite_src,X
+    LDA.W #$007E
+    STA.B VRAMWrite_src+2,X
+    PLA                                 ; viimeisenä, koska pankin ylempi tavu menee tämän päälle
+    STA.B VRAMWrite_dest,X
+    TXA
+    CLC
+    ADC.W #$0007
+    STA.W VRAMWriteStack
+    RTS
+
+  .kaanna:
+    %CR_KaannaLaatta(!CR_Haljennut)
+
+; --- Sirut -----------------------------------------------------------------------
+; Vaiheen vaihtuessa luusta lentää muutama siru. Ne eivät satuta, ja lattialle pudottuaan ne jäävät hetkeksi makaamaan.
+V2_CR_SirutLentoon:
+    LDA.W #!CR_Aani_Murtuu
+    JSL QueueSound_Lib2_Max6
+    LDX.W VRAMWriteStack                ; sirujen kuvat: samassa paikassa on alkutaistelun aikana pomon omia laattoja
+    LDA.W #.kuvatLoppu-.kuvat
+    STA.B VRAMWrite_size,X
+    LDA.W #.kuvat
+    STA.B VRAMWrite_src,X
+    LDA.W #.kuvat>>16
+    STA.B VRAMWrite_src+2,X
+    LDA.W #$6000+(!CR_LaattaSirut*$10)
+    STA.B VRAMWrite_dest,X
+    TXA
+    CLC
+    ADC.W #$0007
+    STA.W VRAMWriteStack
+    LDA.W #!CR_SiruKesto
+    STA.L V2_CR_SiruAika
+    LDX.W #!CR_Siruja*2-2
+-   LDY.W #$0000                        ; pään sirut lähtevät keskempää
+    LDA.L V2_CR_Tila
+    CMP.W #!CR_Hajoaa
+    BCC +
+    LDY.W #!CR_Siruja*2
++   STY.B DP_Temp12
+    TXA
+    CLC
+    ADC.B DP_Temp12
+    TAY
+    LDA.W .x,Y
+    CLC
+    ADC.W Enemy_XPosition
+    ASL #4
+    STA.L !CR_SiruX,X
+    LDA.W .y,Y
+    CLC
+    ADC.W Enemy_YPosition
+    ASL #4
+    STA.L !CR_SiruY,X
+    JSL GenerateRandomNumber
+    AND.W #$000F
+    SEC
+    SBC.W #$0008
+    CLC
+    ADC.W .dx,X
+    STA.L !CR_SiruDX,X
+    LDA.W RandomNumberSeed
+    XBA
+    AND.W #$000F
+    CLC
+    ADC.W .dy,X
+    STA.L !CR_SiruDY,X
+    DEX
+    DEX
+    BPL -
+    RTS
+  .x:                                   ; luurangosta ja päästä
+    dw -30, 14, 24, 8, -36, 30
+    dw -30, -16, 0, 12, 24, -8
+  .y:
+    dw -52, -58, -4, 12, 30, 24
+    dw -6, -14, -18, 8, -22, 18
+  .dx:
+    dw -20, 10, 26, 18, -26, 30
+  .dy:
+    dw -52, -64, -44, -56, -48, -60
+  .kuvat:                               ; oma piirros luurangon väreillä: 8 = vaalea, 9 = keski, 10 = tumma, 11 = reuna
+    dw $3838, $4C4C, $868A, $838D, $87D9, $4E72, $3C34, $0000, $3800, $7C00, $FE00, $FF00, $FF00, $7E00, $3C00, $0000
+    dw $0303, $0D0D, $1113, $2226, $445C, $98A8, $F0D0, $0000, $0300, $0F00, $1F00, $3E00, $7C00, $F800, $F000, $0000
+    dw $0000, $7070, $8C9C, $869A, $6E72, $1C1C, $0000, $0000, $0000, $7000, $FC00, $FE00, $7E00, $1C00, $0000, $0000
+    dw $0000, $0000, $3030, $4858, $5868, $3030, $0000, $0000, $0000, $0000, $3000, $7800, $7800, $3000, $0000, $0000
+  .kuvatLoppu:
+
+V2_CR_Sirut:
+    LDA.L V2_CR_SiruAika
+    BEQ .paluu
+    DEC
+    STA.L V2_CR_SiruAika
+    CMP.W #$0010                        ; lopuksi vilkkuen pois
+    BCS +
+    BIT.W #$0002
+    BNE .paluu
++   LDA.W #$0008
+    STA.B DP_Temp1E
+    LDY.W #!CR_Siruja*2-2
+  .siru:
+    TYX
+    LDA.L !CR_SiruY,X
+    CMP.W #!CR_SiruLattia
+    BCS .piirra                         ; makaa lattialla
+    LDA.L !CR_SiruDY,X
+    CLC
+    ADC.W #!CR_SiruPaino
+    STA.L !CR_SiruDY,X
+    CLC
+    ADC.L !CR_SiruY,X
+    BPL +
+    LDA.W #$0000
++   STA.L !CR_SiruY,X
+    LDA.L !CR_SiruDX,X
+    CLC
+    ADC.L !CR_SiruX,X
+    STA.L !CR_SiruX,X
+  .piirra:
+    LDA.L !CR_SiruY,X
+    LSR #4
+    STA.B DP_Temp14
+    LDA.L !CR_SiruX,X
+    LSR #4
+    STA.B DP_Temp12
+    TYA
+    LSR
+    AND.W #$0003
+    ORA.W #$2E00|!CR_LaattaSirut
+    STA.B DP_Temp16
+    JSR V2_CR_Sprite
+    DEY
+    DEY
+    BPL .siru
+  .paluu:
+    RTS
+
+V2_CR_Lista1:
+incbin "luuranko1.bin"
+V2_CR_Lista2:
+incbin "luuranko2.bin"
+V2_CR_Lista3:
+incbin "luuranko3.bin"
+V2_CR_Lista4:
+incbin "luuranko4.bin"
+V2_CR_Lista5:
+incbin "luuranko5.bin"
+V2_CR_Lista6:
+incbin "luuranko6.bin"
+print "V2_CR halkeamat loppuu: ", pc
+warnpc !ROM_V2_CR_Luu_Loppu+1
+
 ; === Pomon omassa pankissa ===================================================
 org !ROM_V2_CR_Oma_Alku
 
@@ -1871,59 +2311,17 @@ V2_CR_KaannaLaatta:
   .kohde:
     dw $0000, $0001, $0010, $0011, $0000
 
-; X = lähdelaatan ja Y = kohdelaatan alku tavuina. Kääntää myötäpäivään taso kerrallaan.
+; X = lähdelaatan ja Y = kohdelaatan alku tavuina.
   .kaanna:
-    PHB
-    PEA.W !CR_Puskuri>>8&$FF00|(!CR_Puskuri>>16)
-    PLB
-    PLB
-    LDA.W #$0004
-    STA.B DP_Temp1C
-  .taso:
-    SEP #$20
-    !i = 0
-    while !i < 8
-        LDA.L Tiles_Crocomire+$1A00+(!i*2),X
-        STA.B DP_Temp12+!i
-        !i #= !i+1
-    endif
-    LDA.B #$08
-    STA.B DP_Temp1E
-    PHY
-  .rivi:
-    !i = 7
-    while !i >= 0
-        ASL.B DP_Temp12+!i
-        ROL
-        !i #= !i-1
-    endif
-    STA.W !CR_Puskuri&$FFFF,Y
-    INY
-    INY
-    DEC.B DP_Temp1E
-    BNE .rivi
-    PLY
-    REP #$20
-    INX
-    INY
-    LDA.B DP_Temp1C
-    CMP.W #$0003
-    BNE +
-    TXA                                 ; tasot 2 ja 3 ovat 16 tavun päässä
-    CLC
-    ADC.W #$000E
-    TAX
-    TYA
-    CLC
-    ADC.W #$000E
-    TAY
-+   DEC.B DP_Temp1C
-    BNE .taso
-    PLB
-    RTS
+    %CR_KaannaLaatta(Tiles_Crocomire+$1A00)
 
 ; Vie käännetyt laatat ja omat laatat VRAMiin pala kerrallaan, kun vartaloa ei enää piirretä.
 V2_CR_LataaLaatat:
+    LDA.L V2_CR_LuuVaihe                ; ensin luurangon viimeiset halkeamat: ne menisivät samaan paikkaan
+    CMP.W #$0003
+    BCC .paluu
+    LDA.L V2_CR_LuuLista
+    BNE .paluu
     LDA.L V2_CR_Ladattu
     CMP.W #$0A00
     BCS .paluu
