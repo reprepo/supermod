@@ -299,12 +299,27 @@ class Haamut(unittest.TestCase):
         self.assertEqual(pudotukset(peli), set())
         self.assertTrue(poistu(peli, PHANTOON))
 
-    def test_haamut_eivat_hidasta(self):
-        peli = haamuissa()
+    def test_haamut_eivat_hidasta_vaikka_ilmassa_on_liekkeja_ja_ammuksia(self):
+        peli = taistelussa(1)
+        alku = peli.osoite("EnemyProjectile_ID")
+        pituus = peli.osoite("EnemyProjectile_CollidedProjectileType") + 0x24 - alku
+        peli.kirjoita("V2_Vaihe", 2)                    # liekit otetaan raivon aallosta
+        peli.kirjoita("V2_PH_Aalto", 1)
+        peli.aja(12)
+        liekit = peli.lue_tavut(alku, pituus)
+        kaytossa = [n for n in range(18) if liekit[2 * n:2 * n + 2] != bytes(2)]
+        self.assertGreaterEqual(len(kaytossa), 5)
+        peli.kirjoita("V2_Vaihe", 1)
+        katoa(peli, "HidingBeforeFigure8_Hiding")
+        odota_tilaa(peli, ILMESTYY)
         hitaita, ennen = 0, peli.lue("NMI_FrameCounter")
-        for ruutu in range(400):
+        for ruutu in range(500):
+            if ruutu % 40 == 0:                         # viisi liekkiä koko ajan, enemmän kuin taistelusta yleensä jää
+                peli.kirjoita_tavut(alku, liekit)
+                for n in kaytossa[5:]:
+                    peli.kirjoita(alku + 2 * n, 0)
             peli.kirjoita("Energy", 1499)
-            peli.aja(1, *(("x",) if ruutu % 8 < 4 else ()))
+            peli.aja(1, "ylos", *(("x",) if ruutu % 8 < 4 else ()))
             nyt = peli.lue("NMI_FrameCounter")
             hitaita += nyt == ennen
             ennen = nyt

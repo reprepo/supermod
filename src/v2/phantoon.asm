@@ -23,7 +23,7 @@ V2_PH_Funktio    = !V2_PomonMuisti+$00  ; toiminto edellisellä ruudulla
 V2_PH_Alku       = !V2_PomonMuisti+$02  ; ruutuja huoneeseen tulosta
 V2_PH_Aalto      = !V2_PomonMuisti+$0E  ; ruutuja seuraavaan liekkiaaltoon
 V2_PH_AaltoPuoli = !V2_PomonMuisti+$10
-V2_PH_Puoli      = !V2_PomonMuisti+$16  ; häivytys: 0 = seuraavaksi värit 0-7, $10 = värit 8-15
+V2_PH_Puoli      = !V2_PomonMuisti+$16  ; häivytys: seuraavaksi laskettavan värin paikka paletissa
 V2_PH_Kirkastuu  = !V2_PomonMuisti+$18  ; häivytys: 0 = himmenee, 1 = kirkastuu
 
 V2_PH_Haamut     = !V2_PomonMuisti+$04  ; haamuvaiheen tila, 0 = ei haamuja
@@ -480,15 +480,11 @@ V2_PH_AsetaHaamut:
     LDX.W #$0004                        ; nopeus on suhteessa matkaan, joten kaikki ehtivät perille suunnilleen yhtä aikaa
 -   JSR V2_PH_Suunta
     LDA.B DP_Temp12
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   STA.B DP_Temp12
+    JSR V2_PH_Itseisarvo
+    STA.B DP_Temp12
     LDA.B DP_Temp14
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   LSR
+    JSR V2_PH_Itseisarvo
+    LSR
     CLC
     ADC.B DP_Temp12
     CMP.W #$0100
@@ -543,7 +539,7 @@ V2_PH_AsetaHaamut:
 
 ; Haamut kirkastuvat pimeässä huoneessa. Sen aikana ne eivät satuta eikä niihin osu.
 V2_PH_H_Ilmestyy:
-    LDA.W #$000C
+    LDA.W #$0006                        ; 32 ruutua: väreistä neljäsosa kerralla
     STA.B DP_Temp12
     PHB
     PEA.W $A7A7
@@ -637,10 +633,8 @@ V2_PH_H_Kulkee:
   .kerro:                               ; A = -256...256, $18 = nopeus / 2. Palauttaa A * nopeus / 256. X ja Y säilyvät
     CMP.W #$0000
     PHP
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   CMP.W #$0100
+    JSR V2_PH_Itseisarvo
+    CMP.W #$0100
     BCC +
     LDA.W #$00FF
 +   SEP #$20
@@ -653,6 +647,7 @@ V2_PH_H_Kulkee:
     LDA.W $4216
     LSR #7
     PLP
+V2_PH_Itseisarvo:                       ; olettaa, että A on juuri ladattu
     BPL +
     EOR.W #$FFFF
     INC
@@ -707,19 +702,27 @@ V2_PH_HaamutPois:
     STA.W Enemy_instTimer+$80
     RTS
 
-; $12, $14 = matka haamusta X Samukseen
-V2_PH_Suunta:
+; Haamun X paikka pikseleinä
+V2_PH_LueX:
     LDA.L V2_PH_X,X
     XBA
     AND.W #$00FF
+    RTS
+V2_PH_LueY:
+    LDA.L V2_PH_Y,X
+    XBA
+    AND.W #$00FF
+    RTS
+
+; $12, $14 = matka haamusta X Samukseen
+V2_PH_Suunta:
+    JSR V2_PH_LueX
     STA.B DP_Temp12
     LDA.W SamusXPosition
     SEC
     SBC.B DP_Temp12
     STA.B DP_Temp12
-    LDA.L V2_PH_Y,X
-    XBA
-    AND.W #$00FF
+    JSR V2_PH_LueY
     STA.B DP_Temp14
     LDA.W SamusYPosition
     SEC
@@ -736,10 +739,8 @@ V2_PH_Koskeeko:
     CLC
     RTS
 +   LDA.B DP_Temp12
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   SEC
+    JSR V2_PH_Itseisarvo
+    SEC
     SBC.W #$0020
     BMI +
     CMP.W SamusXRadius
@@ -785,28 +786,20 @@ V2_PH_Koskeeko:
 V2_PH_Piirra:
     LDA.L V2_PH_Oikea
     TAX
-    LDA.L V2_PH_X,X
-    XBA
-    AND.W #$00FF
+    JSR V2_PH_LueX
     STA.W Enemy_XPosition
-    LDA.L V2_PH_Y,X
-    XBA
-    AND.W #$00FF
+    JSR V2_PH_LueY
     STA.W Enemy_YPosition
     LDA.L V2_PH_Tausta
     TAX
-    LDA.L V2_PH_X,X
-    XBA
-    AND.W #$00FF
+    JSR V2_PH_LueX
     EOR.W #$FFFF
     SEC
     ADC.W Layer1XPosition
     CLC
     ADC.W #$0028
     STA.B DP_BG2XScroll
-    LDA.L V2_PH_Y,X
-    XBA
-    AND.W #$00FF
+    JSR V2_PH_LueY
     EOR.W #$FFFF
     SEC
     ADC.W Layer1YPosition
@@ -868,9 +861,7 @@ V2_PH_Valayta:
 
 ; X = haamu, $1A = paletti. Haamu mahtuu aina kokonaan kuvaan, joten X:n yhdeksättä bittiä ei tarvita.
 V2_PH_PiirraSpriteina:
-    LDA.L V2_PH_X,X
-    XBA
-    AND.W #$00FF
+    JSR V2_PH_LueX
     SEC
     SBC.W Layer1XPosition
     STA.B DP_Temp12
@@ -994,9 +985,14 @@ V2_PH_Kirkastu:
     INX
     INX
     TXA
-    BIT.W #$000F
+    BIT.W #$0007
     BNE .vari
-    AND.W #$0010
+    BIT.W #$000F
+    BEQ +
+    LDA.L V2_PH_Haamut                  ; haamut ovat raskaita piirtää: neljä väriä ruudussa
+    BEQ .vari
+    TXA
++   AND.W #$001F
     STA.L V2_PH_Puoli
     BNE .tehty
     INC.W Phantoon_paletteChangeNumerator
