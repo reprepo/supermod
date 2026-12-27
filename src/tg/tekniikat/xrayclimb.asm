@@ -43,6 +43,7 @@ XR_Ruutu:
     JSL TG_Virhe                                ; pois seinästä: putki katkeaa
 +   LDA.W TimeIsFrozenFlag
     BEQ .eiXrayta
+    JSR .himmenna
     LDA.L XR_Xray
     BNE .kaynnissa
     INC                                         ; X-Ray alkoi
@@ -141,6 +142,20 @@ XR_Ruutu:
     SBC.L XR_Irti
     CLC
     ADC.W #!XR_Ennen
+    RTS
+
+; X-Ray valaisee tyhjän taustan harmaaksi. Kun sitä käytetään monta kertaa sekunnissa, koko kuva välkkyisi.
+  .himmenna:
+    LDA.W #$0000
+    STA.L Palettes
+    SEP #$20
+    LDA.B #$20
+    STA.B DP_ColorMathSubScreenBackdropColor0
+    LDA.B #$40
+    STA.B DP_ColorMathSubScreenBackdropColor1
+    LDA.B #$80
+    STA.B DP_ColorMathSubScreenBackdropColor2
+    REP #$20
     RTS
 
 ; Pelin oma kamera ei seuraa nousua, koska X-Ray siirtää myös Samuksen edellisen paikan: hän nousisi pois kuvasta. Kamera saa uskoa
