@@ -5,7 +5,7 @@ from kierros import CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, POMOT, SPORE_SPAWN
 from test_devmode import (BOMB_TORIZO, BOTWOON, KUNTO, KUOLEMATON, MOTHER_BRAIN, PHANTOON, RAIVO, RIDLEY, VAIKEUS, kaynnista, odota_lista,
                           pomolista, taisteluun)
 from test_v2_crocomire import LENTAA, OHJUS, osu, tila
-from test_v2_golden_torizo import alakertaan
+from test_v2_golden_torizo import BOMBIN_KUNTO, alakertaan
 from test_valikko import hud
 
 RAIVO_ALLE = {BOMB_TORIZO: 1000, SPORE_SPAWN: 500, KRAID: 1200, PHANTOON: 1400, DRAYGON: 3000, GOLDEN_TORIZO: 16001,
@@ -95,7 +95,7 @@ class GoldenTorizo(unittest.TestCase):
         taisteluun(peli, GOLDEN_TORIZO, VAIKEUS, KUOLEMATON, KUNTO)
         peli.aja(5)
         bomb = peli.osoite("Enemy_health") + 0x40
-        self.assertEqual((hud(peli, 2), peli.lue(bomb)), ("16000 ", 2000))
+        self.assertEqual((hud(peli, 2), peli.lue(bomb)), ("16000 ", BOMBIN_KUNTO))
         alakertaan(peli)
         peli.aja_kunnes(lambda: peli.lue("V2_Vaihe") == 1, 1500)
         for vihollinen, kunto in ((1, 1500), (0, 12000)):

@@ -315,8 +315,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   ei saa lisätä koukkuja, koska tavallinen pelikin on hidastumisen rajalla. Testi vertaa tulosta pelin omiin rutiineihin.
   Hitaita ruutuja on silti ammuttaessa enemmän kuin NORMALissa: säteellä 23-26 % (NORMAL 7-18 %), ohjuksilla noin 13 % (NORMAL
   alle 3 %). SHOW BOSS HEALTH näyttää sen pomon kunnon, johon viimeksi osui. START IN RAGE aloittaa niin, että Bomb Torizo on
-  jo kuollut. Botti, joka kokeilee siirtoja etukäteen, voitti kahdeksan taistelua kahdeksasta, niistä viisi ilman Plasmaa ja yhden
-  myös ilman superohjuksia.
+  jo kuollut. Bomb Torizolla on 6000 kuntoa (käyttäjän päätös 27.12.2026). Botti, joka kokeilee siirtoja etukäteen, voitti sillä 12
+  taistelua 12:sta. Täysillä varoilla energiaa kului Plasman kanssa 60-361 ja ilman sitä 310-645, superohjuksia 13-23 ja 20-30.
+  Raskain oli taistelu ilman Plasmaa ja superohjuksia: 1033 energiaa ja kolme minuuttia. Ihmiseltä kuluu enemmän.
 - **Crocomire:** luuranko on koottu pelin omista osista (käsi, pää, selkä, kylkiluut, häntä), joten asennot ovat omia mutta
   kuvat pelin. Pään laatat käännetään 90 astetta pelin aikana, ja pää piirretään suoraan spriteiksi, joten patchissa ei ole
   pelin grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja
