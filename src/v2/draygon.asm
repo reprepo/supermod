@@ -1,5 +1,5 @@
 ; Vaikeutettu Draygon.
-; - Alkutanssi on pimeä ja hiljainen. Syöksyt ja limahyökkäys ovat nopeampia.
+; - Alkutanssi on hiljainen: huone on ensin musta ja sitten himmeä. Tykit odottavat taistelua. Syöksyt ja limahyökkäys ovat nopeampia.
 ; - Uusi hyökkäys: syöksy suoraan alas. Huone sammuu, ja kuplat näyttävät paikan, johon Draygon putoaa. Kun paikka on
 ;   lukittu, pohja pöllyää sen kohdalla.
 ; - Lattialle osunut lima jää esteeksi, joka hidastaa. Sen voi ampua pois.
@@ -134,7 +134,9 @@ V2_DR_Ruutu:
     STA.L V2_Askeleet
     CMP.W #!V2_DR_PimeysAlku
     BNE .paluu
-    LDA.W #$7FFF
+    LDA.W #$0001                        ; mustan jälkeen tanssi näkyy raivon himmeässä valossa
+    STA.L V2_ValoTaso
+    LDA.W #!V2_DR_PimeysKesto
     JSL V2_ValoPois
     LDA.W #$7FFF
     LDY.W #!DR_Kappale
@@ -147,6 +149,7 @@ V2_DR_Ruutu:
   .alkaa:
     LDA.W #$0000
     STA.L V2_Askeleet
+    STA.L V2_ValoTaso
     INC
     STA.L V2_Vaihe
     STA.L V2_Hiljaisuus                 ; musiikki alkaa seuraavalla ruudulla
@@ -560,7 +563,13 @@ V2_DR_HarvennaLimat:
 ; Pelin oma toiminto kutsuu tätä joka ruudulla hyökkäysten aikana. Vasen ja yksi oikea tykki ampuvat yhtä aikaa.
 V2_DR_Ristituli:
     LDA.L V2_Pimea                      ; pimeässä ei näe, mistä tykit ampuvat: ne odottavat valoa ja vielä hetken
-    BEQ +
+    BNE .odottaa
+    LDA.L V2_Vaihe                      ; alkutanssin himmeässä valossa ne ovat myös hiljaa
+    BNE +
+    LDA.L V2_Askeleet
+    CMP.W #!V2_DR_PimeysAlku
+    BCC +
+  .odottaa:
     LDA.L V2_DR_Tuli
     CMP.W #!V2_DR_TuliValossa
     BCS .paluu

@@ -89,6 +89,44 @@ class KytkinPoisPaalta(Alku):
 
 
 class Tanssi(Alku):
+    def test_huone_on_mustana_nelja_sekuntia_ja_sitten_himmea(self):
+        peli = self.peli
+        taistelun_valo = taustan_kirkkaus(peli)
+        self.kunnes(lambda: peli.lue("V2_Pimea"), 150)
+        musta, ruutuja = taustan_kirkkaus(peli), 0
+        while taustan_kirkkaus(peli) == musta:
+            self.ruutu()
+            ruutuja += 1
+            self.assertLessEqual(ruutuja, 240)
+        self.assertEqual(ruutuja, 240)
+        himmea = taustan_kirkkaus(peli)
+        self.assertLess(musta, himmea)
+        self.assertLess(himmea, taistelun_valo)
+        self.kunnes_funktio("Function_DraygonBody_FightIntro_Dance", 400)
+        for _ in range(60):
+            self.ruutu()
+            self.assertEqual(taustan_kirkkaus(peli), himmea, "valo ei muutu tanssin aikana")
+        self.taisteluun()
+        self.ruutu()
+        self.assertEqual(taustan_kirkkaus(peli), taistelun_valo)
+        peli.kirjoita("Enemy_health", 2500)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 300)
+        self.assertEqual(taustan_kirkkaus(peli), himmea, "tanssin valo on sama kuin raivon")
+
+    def test_tykit_ovat_hiljaa_koko_alkutanssin(self):
+        peli = self.peli
+        self.kunnes(lambda: peli.lue("V2_Pimea"), 150)
+        ruutuja = 0
+        while peli.lue("V2_Vaihe") == 0:
+            self.ruutu()
+            ruutuja += 1
+            self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
+        self.assertGreater(ruutuja, 1200, "tanssi kestää yhtä kauan kuin tavallisena")
+        for _ in range(40):                                     # ja vielä hetken taistelun alettua
+            self.ruutu()
+            self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
+
     def test_alkutanssi_on_pimea_ja_hiljainen(self):
         peli = self.peli
         self.assertEqual(peli.lue("Enemy_health"), 7000)
@@ -96,9 +134,6 @@ class Tanssi(Alku):
         self.kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 150)
         pimea = taustan_kirkkaus(peli)
         self.assertLess(pimea, valoisa / 2)
-        for _ in range(400):                                    # tykit eivät ammu, kun huonetta ei näe
-            self.ruutu()
-            self.assertFalse(ammukset(peli, "EnemyProjectile_DraygonWallTurret"))
         self.taisteluun()
         self.ruutu()
         self.assertGreater(taustan_kirkkaus(peli), pimea)

@@ -254,8 +254,9 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
 - **Phantoon:** pomo on taustakerroksella, joten sen paletti 7 ei himmene. Kun se on piilossa, huone on musta. Liekkikehässä on aina
   aukko sivulla, ja huone sammuu varoitukseksi ennen jokaista raivon liekkiaaltoa. Pomon häivytys lasketaan kahdessa osassa, koska
   alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
-- **Draygon:** syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät paikan. Kun
-  paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
+- **Draygon:** alkutanssin alussa huone on musta neljä sekuntia ja sitten yhtä himmeä kuin raivossa (käyttäjän päätös 27.12.2026).
+  Tykit ovat hiljaa koko tanssin. Syöksy alas tulee viimeistään joka neljännellä hyökkäyksellä: huone sammuu, ja kuplat näyttävät
+  paikan. Kun paikka on lukittu, pohja pöllyää sen kohdalla tömähdykseen asti. Tykit ampuvat heti tömähdyksen jälkeen, kun pelaaja pääsisi
   ampumaan Draygonia, ja raivossa syöksyjä tulee kaksi peräkkäin. Tykit eivät ammu pimeässä, koska pelaaja ei näkisi, mistä ammus
   tulee, ja pöly varoittaa laukauksesta. Varoitettu laukaus tulee aina, vaikka ammuksia olisi
   jo paljon. Vasen ylätykki pysyy rikki, joten Grapple-voitto on aina mahdollinen, eikä tykki korjaudu, kun Grapple on käytössä.
