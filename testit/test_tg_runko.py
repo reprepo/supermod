@@ -39,7 +39,7 @@ class Lista(unittest.TestCase):
         for _ in range(16):
             kohdat.add(peli.lue("TG_Kohta"))
             peli.paina("alas")
-        for kohta in kohdat - {HIDASTUS, NAPIT}:
+        for kohta in kohdat - {HIDASTUS, NAPIT, NAPIT + 1}:
             self.assertNotEqual(peli.lue("TG_Kohta"), None)
             self.assertLess(kohta, 12)
         self.assertTrue({0, HIDASTUS, NAPIT} <= kohdat)

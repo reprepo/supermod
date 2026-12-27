@@ -1,4 +1,6 @@
 """Wall jumpin mallisuoritukset. Käyttö: testit/mallitekija.py"""
+from mockball import juokse, mockball, nouse
+from shinespark import lataa, lenna
 
 
 def taso_1(n):
@@ -36,3 +38,20 @@ def taso_4(n):
     n.seinahyppy("oikea")
     n.seinahyppy("vasen")
     n.kunnes(lambda: n.maalissa, "oikea", "a")
+
+
+def taso_5(n):
+    juokse(n, 210)
+    mockball(n)
+    n.kunnes(lambda: n.x >= 458, "oikea", "b")
+    nouse(n)
+    n.kunnes(lambda: n.x >= 488, "oikea")
+    n.aja(1, "oikea", "a")
+    n.seinahyppy("oikea")
+    n.seinahyppy("vasen")
+    n.kunnes(lambda: n.x >= 540 and n.liike in (0, 1), "oikea", "a")
+    lataa(n)
+    n.aja(8)
+    n.kunnes(lambda: n.x >= 1125, "oikea")
+    lenna(n, "ylos")
+    n.kunnes(lambda: n.maalissa, "oikea")

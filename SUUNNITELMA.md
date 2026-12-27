@@ -429,6 +429,14 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Testit:** sama mallisuoritus ajetaan testissä. Näin jokainen taso todistetaan läpäistäväksi.
 - **Wall jumpin palkki:** peli hyväksyy hypyn, kun Samus on ensin pyörinyt seinän vieressä poispäin ohjaten ja seinään on alle 8 pikseliä
   (`WallJump_Check`). Palkki lasketaan tästä ikkunasta.
+- **Mockball** (mitattu pelissä): alas kahdesti ilmassa hyppynappi pohjassa painallusten välissä, ja sitten eteen. Ikkuna on 9 ruutua ennen
+  laskeutumista: pallon on kosketettava lattiaa, kun muuttuminen on kesken. Mockball kulkee 5,25 pikseliä ruudussa ja tavallinen
+  pallo 3,25, joten raon mureneva lattia erottaa ne.
+- **Bomb jump** (mitattu pelissä): toinen pommi ensimmäisen räjähtäessä (ikkuna 6 ruutua) ja sitten yksi jokaisen nousun huipun jälkeen
+  (noin 25 ruutua). Palkin ikkuna lasketaan jokaiselle pommille erikseen.
+- **Shinespark:** lataus vaatii 30 laatan juoksun ja kestää 180 ruutua. Lento vie yhden energian ruudussa ja loppuu, kun energiaa on 29,
+  joten kahden lennon huone antaa energiaa 199. Ajoitusta ei ole, joten palkin sijaan kerrotaan, mikä meni vikaan.
+- **Lähtöviiva** toimii vain 8 laatan päässä alun korkeudesta, koska sama sarake voi olla kuilun yläpäässä.
 - **Crystal Flash ja charge-hyökkäykset** eivät ole ajoituksesta kiinni. Palkin sijaan kerrotaan, mikä ehto puuttui. Crystal Flash: tasan L, R,
   alas ja ampumisnappi pohjassa sillä ruudulla, jolla räjähdys loppuu, energiaa enintään 50, varatankit tyhjät, 10 ohjusta, 10
   superohjusta ja 11 power bombia ennen laskemista. Samuksen on oltava täsmälleen räjähdyksen kohdalla. Charge-hyökkäys: power bombit
@@ -437,6 +445,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Gate glitch** (mitattu pelissä): sininen portti aukeaa säteellä noin 3–4 ruudun ajan juuri ennen kosketusta. Vihreä aukeaa vain
   yhdellä ruudulla, ja Samuksen on osuttava porttiin vauhdilla: pieni hyppy 2–5 pikselin päästä onnistuu aina, juosten vain noin joka
   kolmas. Vihreä vaatii, että nappi on portin vasemmalla puolella.
+  Käyttäjän päätös 27.12.2026: vihreä portti pysyy tasolla 3, vaikka se on tarkempi kuin muiden tekniikoiden taso 3, koska se on
+  oikea temppu.
 - **X-Ray climb** (mitattu pelissä): käännöksen ikkuna on viisi ruutua, kaksi ennen X-Rayn irrotusta ja kaksi sen jälkeen. Neljä askelta
   nostaa yhden laatan. Huoneessa on oma ovi, joka sulkeutuu Samuksen päälle, ja seinästä pääsee aina pois kävelemällä.
 - **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei saa laskea omiksi varusteiksi.
@@ -448,6 +458,8 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Vaiheet
 
+Koodi, huoneet ja mallisuoritukset ovat valmiina vaiheista 1, 2 ja 4 haarassa `feat/v3`. Pelaamatta: vaikeus on arvio.
+
 | Vaihe | Sisältö | Valmis, kun |
 |---|---|---|
 | 1. Kokeilu | Valikko, lista ja wall jumpin tasot 1 ja 2. Palkki, napit, hidastus ja mallisuoritus | **Tuntuuko harjoittelu hyvältä** |
@@ -457,7 +469,6 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 
 ### Riskit
 
-- **Vihreä portti** vaatii yhden ruudun tarkkuutta jo tasolla 3. Jos se on liian vaikea, tasot 2–4 voi tehdä sinisellä portilla.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 

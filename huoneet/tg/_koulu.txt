@@ -90,17 +90,38 @@ viiva:
 312
 312
 312
-# Tasomerkit kaiverretaan seinään huoneen alkuun: tason verran spiraaleista palaa
+# Tasomerkit kaiverretaan vasempaan seinään ohjeen viereen, pystyriviin kohtaan 0 <alun rivi - 9>: palavia on alhaalta
+# lukien tason verran. Merkit ovat kiinteitä, joten ilmaan niitä ei panna
 taso1:
-315/kiintea 1AF/kiintea 1AF/kiintea 1AF/kiintea 1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+315/kiintea
 taso2:
-315/kiintea 315/kiintea 1AF/kiintea 1AF/kiintea 1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+315/kiintea
+315/kiintea
 taso3:
-315/kiintea 315/kiintea 315/kiintea 1AF/kiintea 1AF/kiintea
+1AF/kiintea
+1AF/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
 taso4:
-315/kiintea 315/kiintea 315/kiintea 315/kiintea 1AF/kiintea
+1AF/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
 taso5:
-315/kiintea 315/kiintea 315/kiintea 315/kiintea 315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
+315/kiintea
 # Chozo-patsas maalissa. Kädessä ei ole palloa, koska pelissä se tarkoittaa esinettä
 chozo:
 . 45 46

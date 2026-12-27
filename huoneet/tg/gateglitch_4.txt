@@ -22,7 +22,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BLFFF^^FFLF^^^^B
+BlLFF^^FFLF^^^^B
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
@@ -47,4 +47,5 @@ bbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 9 8 viiva
-0 4 taso4
+tausta 2 8 viiva
+0 3 taso4

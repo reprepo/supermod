@@ -237,7 +237,7 @@ TG_MaaliNaytto:
     BRA .paluu
   .omat:
     LDA.W #TG_Tekstit_omat
-    LDX.W #TG_Paikka(13,9)
+    LDX.W #TG_Paikka(13,10)
     JSR TG_OmaTeksti
     BRA .paluu
   .paras:
@@ -472,7 +472,7 @@ TG_Tekstit:
   .ennatys:  db "NEW BEST!",0
   .eiEnnatysta: db "NO RECORD",0
   .hidastus: db "SLOW MOTION",0
-  .omat:     db "OWN EQUIPMENT",0
+  .omat:     db "CUSTOM ITEMS",0
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0

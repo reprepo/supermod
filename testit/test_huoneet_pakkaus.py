@@ -208,11 +208,23 @@ class Kartat(unittest.TestCase):
             for x, y in merkit:
                 self.assertEqual(kartta.tausta[y][x][0] & 0x3FF, 0x80, (kartta.nimi, x, y))
 
+    def test_tasomerkit_ovat_vasemmassa_seinassa_ohjeen_vieressa(self):
+        """Muualla ne jäisivät ohjeen taakse tai kuvan ulkopuolelle, ja ilmassa ne olisivat näkymätön taso."""
+        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+            alku = next(int(sanat[2]) for _, sanat in kartta.lisat if sanat[0] == "alku")
+            taso = int(kartta.nimi[-1])
+            merkit = [(x, y, laatta & 0x3FF) for y, rivi in enumerate(kartta.etuala) for x, (laatta, _) in enumerate(rivi)
+                      if laatta & 0x3FF in (0x1AF, 0x315)]
+            self.assertEqual(merkit, [(0, alku - 9 + i, 0x1AF if i < 5 - taso else 0x315) for i in range(5)], kartta.nimi)
+
     def test_lahtoviivan_ja_maalin_alla_on_jadelattia(self):
         """Merkit L ja l. Hyppyseinän (V ja W) päällä viiva voi olla vaalealla kivellä."""
         for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
             jalat = [(x, y) for y, rivi in enumerate(kartta.tausta) for x, (laatta, _) in enumerate(rivi)
                      if laatta & 0x3FF == 0x312 and kartta.tausta[y + 1][x][0] & 0x3FF != 0x312]
+            maali = next((list(map(int, sanat[1:])) for _, sanat in kartta.lisat if sanat[0] == "maali"), None)
+            if maali and kartta.nimi != "xrayclimb_2":      # sen maali on seinän sisällä
+                self.assertTrue([x for x, _ in jalat if maali[0] <= x <= maali[2]], kartta.nimi)
             self.assertTrue(jalat, kartta.nimi)
             for x, y in jalat:                      # viivan alin laatta on lattian takana tai heti sen yläpuolella
                 lattiat = {kartta.etuala[y + dy][x][0] & 0x3FF for dy in (0, 1)}

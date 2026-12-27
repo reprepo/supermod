@@ -68,10 +68,14 @@ class KytkinPoisPaalta(unittest.TestCase):
         self.assertEqual(peli.lue_tavut(peli.osoite("V2_PH_Funktio"), 0x60), bytes(0x60))
 
 
-def haamuissa():
-    """Haamut ovat juuri lähteneet liikkeelle, eikä muita ammuksia ole."""
+def haamuissa(roskaa=False):
+    """Haamut ovat juuri lähteneet liikkeelle, eikä muita ammuksia ole.
+
+    roskaa = haamujen spritelaatoissa on ennen latausta muuta kuvaa, kuten kierroksella edellisen pomon jäljiltä."""
     peli = taistelussa(1)
     katoa(peli, "HidingBeforeFigure8_Hiding")
+    if roskaa:
+        peli.kirjoita_vram(0xC000 + 0x160 * 32, b"\xff" * 0x40 * 32)
     odota_tilaa(peli, KULKEE)
     tyhjenna(peli)
     return peli
@@ -138,7 +142,7 @@ class Haamut(unittest.TestCase):
         odota(peli, "Figure8_VulnerableWindow")
 
     def test_taustan_ja_spritejen_haamut_ovat_pikselilleen_samat(self):
-        peli = haamuissa()
+        peli = haamuissa(roskaa=True)
         siirra(peli, 0x80, 0xBB)
         alku = peli.tallenna()
         for x, y in ((0x30, 0x40), (0xD0, 0x50), (0x80, 0x88)):

@@ -75,4 +75,4 @@ bbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 4 25 viiva
-2 30 taso1
+0 20 taso1
