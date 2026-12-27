@@ -212,6 +212,22 @@ class Loppu(unittest.TestCase):
         peli.aja_pelitilaan(8)
 
 
+    def test_tauolta_listaan_kun_ruudulla_on_ammuksia(self):
+        """Taistelun ammukset ovat samassa muistissa kuin valikon objektit."""
+        peli = pomolista()
+        taisteluun(peli, SPORE_SPAWN)
+        ammuksia = lambda: sum(peli.lue(peli.osoite("EnemyProjectile_ID") + 2 * n) != 0 for n in range(18))
+        peli.aja_kunnes(lambda: ammuksia() >= 4, 900)
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        self.assertGreaterEqual(ammuksia(), 4)
+        peli.paina("select")
+        odota_lista(peli)
+        kaynnista(peli)
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, SPORE_SPAWN))
+
+
 class Avut(unittest.TestCase):
     def test_kuolemattomuus(self):
         for avut in ((), (KUOLEMATON,)):

@@ -12,9 +12,10 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
   Kraidin jälkeen.
 - Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain taistelun
   aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja hallin valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
-- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 750 energiaa, 50 ohjusta ja 25 superohjusta
-  tai yhden puuttuvan kyvyn. Ensimmäisessä hallissa ammuksia saa 100 ohjusta, koska superohjukset tulevat Kraidiin joka
-  tapauksessa täytenä. Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
+- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 1500 energiaa, 100 ohjusta ja 50
+  superohjusta tai yhden puuttuvan kyvyn. Energia ja superohjukset tulevat siis aina täyteen, mutta varatankit eivät täyty.
+  Ensimmäisessä hallissa ammuksista saa vain ohjukset, koska superohjukset tulevat Kraidiin joka tapauksessa täytenä.
+  Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
 - Kuolemasta koko kierros alkaa alusta.
