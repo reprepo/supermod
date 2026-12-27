@@ -41,6 +41,17 @@ def spriteja(peli, laatta):
     return sum(oam[n + 1] < 0xE0 and int.from_bytes(oam[n + 2:n + 4], "little") == laatta for n in range(0, 512, 4))
 
 
+def kuuntele(peli, kirjasto, ruutuja, aja):
+    """Äänet, jotka peli panee ääniefektien jonoon seuraavien ruutujen aikana. aja() ajaa yhden ruudun."""
+    jono = f"APU_SoundQueueLib{kirjasto}"
+    peli.kirjoita_tavut(jono, bytes(16))
+    kuultu = set()
+    for _ in range(ruutuja):
+        aja()
+        kuultu |= set(peli.lue_tavut(jono, 16))
+    return kuultu
+
+
 class Pomotesti(unittest.TestCase):
     """Testiluokan pohja. Aliluokka asettaa pelin muuttujaan self.peli."""
 
