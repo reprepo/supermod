@@ -277,7 +277,8 @@ tavoittelee samaa tuntumaa. Käyttäjän arvio muista pomoista puuttuu.
   grafiikkaa. Areena on X = $200-$400, ja oikea reuna on suljettu näkymättömällä seinällä. Yläiskun väistää kyykyssä ja alaiskun
   hyppäämällä kaikilta etäisyyksiltä ilman Hi-Jumpia. Laserin suunta lukittuu 22 ruutua ennen laukausta: juoksu pään ali tai hyppy
   riittää. Pään syöksyn kohde lukittuu 14 ruutua ennen lähtöä, ja sen väistää juoksemalla poispäin. Hajoava luuranko jättää
-  tarvikkeita, mutta kuollut pää ei pudota mitään. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon
+  tarvikkeita, mutta kuollut pää ei pudota mitään. Isku alkaa vasta, kun luuranko näkyy kuvassa: muuten se kävelee lähemmäs, koska
+  Samuksen kääntyessä kamera jää paikalleen. Alkutaistelu on jo alkuperäisenä nopeuden rajoilla, joten vaikeutettuna pomon
   palettia ei kopioida turhaan joka ruudulla.
 - **Botwoon:** kun pomo on piilossa, huone on musta. Pää kurkistaa väärästä reiästä, ja siniset kuplat näyttävät oikean. Raivo alkaa
   piilosta, eikä pomo sen jälkeen palaa reikiin. Syöksyn suunta lukittuu 20 ruutua ennen lähtöä, ja seinään tai lattiaan osuttuaan

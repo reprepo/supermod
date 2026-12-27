@@ -25,6 +25,7 @@
 !CR_Edessa = $0024                      ; vartalon etureuna, josta Samus ei pääse ohi
 !CR_Lyontimatka = $00A0
 !CR_IskunRako = $0050
+!CR_Nakyvissa = $0010                   ; isku alkaa vasta, kun keskikohta on näin paljon kuvan sisällä
 
 ; Tilat, V2_CR_Tilat
 !CR_Seisoo = $00
@@ -1520,13 +1521,27 @@ V2_CR_T_Seisoo:
     SEC
     SBC.W Enemy_XPosition
     CMP.W #!CR_Lyontimatka
-    BCC V2_CR_Lyo
+    BCS .ryntaa
+    JSR V2_CR_Nakyyko
+    BCS V2_CR_Lyo
+    LDA.W #!V2_CR_Kavely*2              ; ajastin on nollassa, joten valinta tehdään uudestaan joka ruudulla
+    JMP V2_CR_Liiku
+  .ryntaa:
     LDA.W #!CR_Aani_Huuto
     JSL QueueSound_Lib2_Max6
     LDA.W #!V2_CR_RyntVaro
     LDX.W #!CR_RyntVaro
     LDY.W #V2_CR_L_RyntVaro
     JMP V2_CR_Vaihda
+
+; C = 1, jos luurangosta näkyy niin paljon, että ylä- ja alaiskun erottaa. Samuksen kääntyessä kamera jää paikalleen, ja
+; luuranko voi olla iskun päässä mutta kuvan vasemman reunan takana.
+V2_CR_Nakyyko:
+    LDA.W Enemy_XPosition
+    SEC
+    SBC.W #!CR_Nakyvissa
+    CMP.W Layer1XPosition
+    RTS
 
 ; Ylä- tai alaisku. Sarjan toinen isku on aina toista lajia.
 V2_CR_Lyo:
@@ -1591,9 +1606,16 @@ V2_CR_T_Iskee:
     LDA.W Enemy_health
     CMP.W #!V2_CR_LuuRaivo
     BCS V2_CR_Lepoon
+    JSR V2_CR_Nakyyko
+    BCC .piilossa
     LDA.W #$0001
     STA.L V2_CR_Toinen
     JMP V2_CR_LyoToinen
+  .piilossa:                            ; sarja katkeaa, ja seuraava hyökkäys valitaan heti
+    LDA.W #$0000
+    LDX.W #!CR_Seisoo
+    LDY.W #V2_CR_L_Seisoo
+    JMP V2_CR_Vaihda
 
 V2_CR_Lepoon:
     LDA.W Enemy_XPosition
