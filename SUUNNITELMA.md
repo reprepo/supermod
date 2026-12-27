@@ -287,7 +287,8 @@ pomoista puuttuu vielä käyttäjän hyväksyntä.
     lasketaan kahdessa osassa, koska alkuperäinen laskenta hidastaa peliä, kun liekkejä on paljon.
 - **Draygon:** käyttäjä uusi vaikeutuksen kokonaan 27.12.2026. Vanha versio (syöksy alas, lima esteenä, limasade, korjautuvat tykit)
   on vain git-historiassa. Liikkeet, tykit, kunto ja vahinko ovat kuten NORMALissa.
-  - **Sähköjohto** roikkuu pomon takapuolesta ja ylettyy aina lattiaan, jota pitkin loppu laahaa. Johto ei itse satuta.
+  - **Sähköjohto** roikkuu pomon takapuolesta ja ylettyy aina lattiaan, jota pitkin laahaa neljä palaa ja pistoke. Loput johdosta on
+    pomon sisällä ja tulee ulos, kun pomo nousee. Johto ei itse satuta.
   - **Grapple rikottuun tykkiin:** pomo ei ota vahinkoa, mutta se päästää Samuksen irti puolen sekunnin sähköiskun jälkeen. Isku vie
     Samukselta noin 45 energiaa (käyttäjän päätös 27.12.2026). NORMALissa pomo ottaa vahinkoa eikä päästä irti. Johto on tumma ja
     syttyy vilkkumaan iskun ajaksi.
@@ -296,6 +297,9 @@ pomoista puuttuu vielä käyttäjän hyväksyntä.
   - **Raivo** alkaa puolesta kunnosta (3000). Silloin tulevat kerran neljä pientä Draygonia: kaksi syöksyy Samusta kohti
     välähdyksen jälkeen, ja kaksi ampuu yksittäisiä ammuksia. Ne voi tuhota millä aseella tahansa, eikä mikään jäädytä niitä. Ne
     katoavat, kun pomo kuolee.
+  - **Juovan 34 laattaa:** kun ne loppuvat, SNES jättää pois Draygonin ja Samuksen osia eikä johtoa. Siksi lattialla makaava osa on
+    lyhyt, ja pienen Draygonin alaosa kootaan ROMin laatoista yhdeksi kuvaksi, joka vie juovalta neljä laattaa eikä yhdeksää.
+    Laatat palautetaan pomon kuollessa, koska hautaavat Evirit käyttävät niitä.
   - **Rajat:** johdon laatat ovat suun vaahdon neljän viimeisen kuvan paikalla, joten vaahto katoaa HARDissa hieman aiemmin. Raivossa
     peli hidastuu hetkittäin, eniten kun pomo ampuu limaa ja kaikki pienet ovat elossa.
 - **Ridley:** huone on musta ja hiljainen, kunnes silmät syttyvät ja pomo karjaisee. Noin joka toinen hyökkäys on uusi. Tulisateen

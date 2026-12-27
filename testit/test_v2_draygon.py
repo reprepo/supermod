@@ -9,6 +9,7 @@ VASEN_TYKKI = 0x8804                    # rikkoutumislippu
 LATTIA = 0x1D0
 PALOJA = 36
 GRAPPLE = 4
+SAMUKSEN_PALETTI = 4
 TUMMA = 501                               # johdon tummien värien summa
 
 
@@ -45,6 +46,31 @@ def johdon_spritet(peli):
         if y < 0xE0 and ominaisuudet >> 1 & 7 == 3:
             tulos.append((x - 256 * (yla[n // 4] >> 2 * (n % 4) & 1), y))
     return tulos
+
+
+def puuttuvat_laatat(peli):
+    """Laatat, jotka jäävät piirtämättä, kun juovalla on yli 32 spriteä tai 34 laattaa: {paletti: laattoja}. SNES hylkää laattojen
+    loppuessa OAMin ensimmäiset spritet, siis juuri Draygonin ja Samuksen osia eikä viimeisenä piirrettyä johtoa."""
+    oam, yla = peli.lue_tavut("OAMLow", 512), peli.lue_tavut("OAMHigh", 32)
+    juovat = [[] for _ in range(256)]
+    for n in range(128):
+        x, y, _, ominaisuudet = oam[4 * n:4 * n + 4]
+        bitit = yla[n // 4] >> 2 * (n % 4)
+        x, koko = x - 256 * (bitit & 1), 16 if bitit & 2 else 8
+        laattoja = sum(x + siirto > -8 for siirto in range(0, koko, 8) if x + siirto < 256)
+        if laattoja:
+            for juova in range(y, y + koko):
+                juovat[juova & 255].append((ominaisuudet >> 1 & 7, laattoja))
+    puuttuu = {}
+    for juova in juovat[32:224]:
+        tilaa = 34
+        for paletti, laattoja in juova[32:]:
+            puuttuu[paletti] = puuttuu.get(paletti, 0) + laattoja
+        for paletti, laattoja in reversed(juova[:32]):
+            if laattoja > tilaa:
+                puuttuu[paletti] = puuttuu.get(paletti, 0) + laattoja - tilaa
+            tilaa = max(0, tilaa - laattoja)
+    return puuttuu
 
 
 def johdon_kirkkaus(peli):
@@ -233,11 +259,12 @@ class Johto(Taistelu):
         self.assertEqual(johdon_kirkkaus(peli), TUMMA)
 
     def test_piirretyssa_johdossa_ei_ole_aukkoja(self):
-        """Mittaa piirretyistä spriteistä, myös mutkasta nopeassa liikkeessä. Kuvan reunat eivät ole mukana."""
-        leveita = nakyvia = 0
+        """Mittaa piirretyistä spriteistä, myös mutkasta nopeassa liikkeessä. Johto saa katketa vain kuvan reunaan: silloin jokainen
+        näkyvä osa ylettyy sivureunaan tai alareunaan."""
+        aukkoja = nakyvia = 0
         for _ in range(1800):
             self.ruutu()
-            osat, irti = [], {s for s in johdon_spritet(self.peli) if 8 <= s[0] <= 232}
+            osat, irti = [], set(johdon_spritet(self.peli))
             if len(irti) < 5:
                 continue
             nakyvia += 1
@@ -250,9 +277,10 @@ class Johto(Taistelu):
                     irti -= vieressa
                     pino += vieressa
                     osat[-1] += vieressa
-            leveita += len(osat) > 1
+            reunassa = [any(x <= 7 or x >= 233 or y >= 202 for x, y in osa) for osa in osat]
+            aukkoja += len(osat) > 1 and not all(reunassa)
         self.assertGreater(nakyvia, 500)
-        self.assertLessEqual(leveita, 4, "yli kuuden pikselin aukko saa näkyä vain yksittäisissä ruuduissa")
+        self.assertLessEqual(aukkoja, 4, "yli kuuden pikselin aukko saa näkyä vain yksittäisissä ruuduissa")
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
         peli = self.peli
@@ -402,9 +430,11 @@ class Sahko(Taistelu):
         self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
         self.sahkoiskuun()
         kunto = peli.lue("Enemy_health")
-        for _ in range(40):
+        for _ in range(70):                                     # raivossa peli hidastuu: 30 ruutua kestää 38-57
             peli.kirjoita("Energy", 1499)
             peli.aja(1, "x")
+            if self.irti():
+                break
         self.assertTrue(self.irti())
         self.assertEqual((peli.lue("Enemy_health"), len(pienet(peli))), (kunto, 4))
         self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 600)
@@ -464,11 +494,13 @@ class Tauko(Taistelu):
         self.assertEqual(len(pienet(peli)), 4)
 
 
-class Raivo(Taistelu):
+class RaivonApu(Taistelu):
     def raivoon(self):
         self.peli.kirjoita("Enemy_health", 2999)
         self.kunnes(lambda: self.peli.lue("V2_Vaihe") == 2, 5)
 
+
+class Raivo(RaivonApu):
     def test_raivo_alkaa_puolesta_kunnosta(self):
         self.peli.kirjoita("Enemy_health", 3000)
         for _ in range(5):
@@ -567,6 +599,93 @@ class Raivo(Taistelu):
             eniten = max(eniten, sum(oam[n + 1] < 0xE0 for n in range(0, 512, 4)))
         self.assertEqual(len(pienet(peli)), 4)
         self.assertLess(eniten, 124)
+
+
+class Juovat(RaivonApu):
+    """SNES piirtää juovalle enintään 34 laattaa."""
+    def taisteluun(self):
+        self.kunnes_funktio("Function_DraygonBody_SwoopRight_Descending", 2200)     # kesken jäänyt tanssi jättäisi Evirit kuvaan
+
+    def ylityksia(self, ruutuja, kunto):
+        """Samus juoksee edestakaisin, hyppii ja ampuu. Palauttaa ruudut, joista puuttuu jotain, ja ne, joista puuttuu Samusta."""
+        peli = self.peli
+        yli = samusta = 0
+        for n in range(ruutuja):
+            napit = ["oikea" if n // 130 % 2 else "vasen"]
+            napit += ["a"] if n % 70 < 30 else []
+            napit += ["x"] if n % 10 < 4 else []
+            peli.kirjoita("Energy", 1499)
+            peli.kirjoita("SamusInvincibilityTimer", 0x60)
+            peli.kirjoita("Enemy_health", kunto)
+            for pieni in pienet(peli):
+                peli.kirjoita(peli.osoite("Enemy_health") + 0x40 * pieni, 300)
+            peli.aja(1, *napit)
+            puuttuu = puuttuvat_laatat(peli)
+            yli += bool(puuttuu)
+            samusta += SAMUKSEN_PALETTI in puuttuu
+        return yli, samusta
+
+    def test_johto_ei_tayta_juovia(self):
+        yli, samusta = self.ylityksia(2400, 5900)
+        self.assertLessEqual(yli, 12)
+        self.assertEqual(samusta, 0)
+
+    def test_draygon_matalalla_ja_johto_suorana(self):
+        """Pahin tilanne: johto makaa samoilla juovilla kuin Draygonin alaosa ja Samus."""
+        peli = self.peli
+        for suunta in (1, -1):
+            for x in range(0x100 - suunta * 0xC0, 0x100 + suunta * 0xC0, suunta * 3):
+                siirra(peli, x - suunta * 0x30, 0x1BB)
+                peli.kirjoita("Enemy_XPosition", x)
+                peli.kirjoita("Enemy_YPosition", 0x198)
+                self.ruutu()
+                self.assertFalse(puuttuvat_laatat(peli), (suunta, x))
+
+    def test_raivossa(self):
+        self.raivoon()
+        self.kunnes(lambda: not self.peli.lue("V2_Pimea"), 200)
+        yli, samusta = self.ylityksia(2400, 2900)
+        self.assertEqual(len(pienet(self.peli)), 4)
+        self.assertLessEqual(yli, 288)
+        self.assertLessEqual(samusta, 12)
+
+
+class PienenLaatat(RaivonApu):
+    def alaosa(self):
+        """Laatat $D4-$DB ja $E4-$EB."""
+        vram = self.peli.vram()
+        return vram[0xC000 + 0xD4 * 32:0xC000 + 0xDC * 32] + vram[0xC000 + 0xE4 * 32:0xC000 + 0xEC * 32]
+
+    def koottu(self):
+        paikka = self.peli.osoite("V2_DR_Koottu")
+        return [self.peli.lue_tavut(paikka + asento, 512) for asento in (0, 512)]
+
+    def test_pyrsto_huiskii_ja_laatat_palaavat(self):
+        peli = self.peli
+        evir = self.alaosa()
+        asennot = self.koottu()
+        self.assertNotEqual(*asennot)
+        self.raivoon()
+        nahdyt = set()
+        for _ in range(40):
+            self.ruutu()
+            nahdyt.add(asennot.index(self.alaosa()))
+        self.assertEqual(nahdyt, {0, 1})
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        peli.aja(1, "start")                                    # tauko lataa huoneen laatat takaisin
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(0x08)
+        for _ in range(4):
+            self.ruutu()
+        self.assertIn(self.alaosa(), asennot)
+        siirra(peli, 0x100, 0x1BB)
+        ammu_kunnes(peli, lambda: peli.lue("V2_Vaihe") == 3, ohjuksilla=False)
+        for _ in range(40):
+            self.ruutu()
+            self.assertLessEqual(len(pienet(peli)), 4)
+        self.assertEqual(self.alaosa(), evir, "Evirit hautaavat Draygonin omilla laatoillaan")
 
 
 class Laatat(unittest.TestCase):
