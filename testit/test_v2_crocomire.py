@@ -1,4 +1,4 @@
-"""Vaikeutettu Crocomire: rynnäkkö, pomppiva sylky, mureneva lattia, luuranko, lentävä pää ja se, ettei mikään muutu, kun kytkin on pois."""
+"""Vaikeutettu Crocomire: rynnäkkö, pomppiva sylky, luuranko, lentävä pää ja se, ettei mikään muutu, kun kytkin on pois."""
 import unittest
 
 from ajuri import Peli
@@ -174,7 +174,6 @@ class Alkutaistelu(unittest.TestCase):
     def laske_syljet(self, vaihe):
         peli = self.peli
         peli.kirjoita("V2_CR_Rynnakko", 2000)
-        peli.kirjoita("V2_CR_Lattia", 2000)
         peli.kirjoita("V2_Vaihe", vaihe)
         hereille(peli, SYLKEE, "ProjectileAttack_0")
         elossa(peli, 10)
@@ -194,7 +193,7 @@ class Alkutaistelu(unittest.TestCase):
     def test_raivossa_kaksi_sylkya(self):
         self.assertEqual(self.laske_syljet(2), 2)
 
-    def test_raivo_ja_mureneva_lattia(self):
+    def test_raivossa_lattia_pysyy_ehjana(self):
         peli = self.peli
         siirra(peli, 0x490, LATTIA, enintaan=200)
         peli.kirjoita("Enemy_XPosition", 0x550)
@@ -202,19 +201,12 @@ class Alkutaistelu(unittest.TestCase):
         self.assertEqual(peli.lue("V2_Vaihe"), 2)
         self.assertGreater(peli.lue("V2_Pimea"), 0)
         rivi = peli.osoite("LevelData") + 2 * 11 * 128
-        kentta = lambda: peli.lue_tavut(rivi, 256)
-        ehja = kentta()
-        peli.kirjoita("V2_CR_Lattia", 1)
-        elossa(peli, 40)
-        piikit = lambda: [i for i in range(128) if kentta()[2 * i + 1] >> 4 == 0xA and ehja[2 * i + 1] >> 4 != 0xA]
-        self.assertEqual(piikit(), [], "lohkot varoittavat ensin")
-        peli.aja_kunnes(lambda: kestaa(peli) and piikit(), 120)
-        samus = peli.lue("SamusXPosition") >> 4
-        self.assertTrue(all(sarake < samus for sarake in piikit()), "vain Samuksen takana")
-        self.assertLessEqual(len(piikit()), 3)
-        peli.kirjoita("V2_CR_Lattia", 2000)
-        elossa(peli, 300)
-        self.assertEqual(kentta(), ehja, "lattia palaa")
+        ehja = peli.lue_tavut(rivi, 256)
+        for _ in range(60):
+            elossa(peli, 10)
+            peli.kirjoita("Enemy_XPosition", 0x550)             # silta ei sorru kesken kokeen
+            self.assertEqual(peli.lue_tavut(rivi, 256), ehja)
+        self.assertEqual(kuolinvaihe(peli), 0)
 
 
 class Tulo(unittest.TestCase):
@@ -262,6 +254,53 @@ class Luuranko(unittest.TestCase):
         for tyyppi, odotettu in ((OHJUS, 100), (SUPER, 100), (SADE, 100), (0x8000, 0)):
             self.assertEqual(osu(self.peli, tyyppi), odotettu, hex(tyyppi))
             self.peli.aja(20)
+
+    def spritet(self):
+        """Näkyvien spritejen (laatta, paletti). Taistelussa palettien 1 ja 7 spritet ovat luurangon osia, ja 0 on valkoinen."""
+        oam = self.peli.lue_tavut(self.peli.osoite("OAMLow"), 512)
+        return [(oam[i + 2] | (oam[i + 3] & 1) << 8, oam[i + 3] >> 1 & 7) for i in range(0, 512, 4) if oam[i + 1] < 0xE0]
+
+    def luurangon_varit(self):
+        """Paletit 0, 1 ja 7."""
+        alku = self.peli.osoite("Palettes_SpriteP0")
+        return [self.peli.lue_tavut(alku + 32 * paletti, 32) for paletti in (0, 1, 7)]
+
+    def valahdys(self, ruutuja=24):
+        """Jokaisesta ruudusta (valkoisia spritejä, luurangon omanvärisiä spritejä)."""
+        tulos = []
+        for _ in range(ruutuja):
+            elossa(self.peli, 1)
+            paletit = [paletti for _, paletti in self.spritet()]
+            tulos.append((paletit.count(0), paletit.count(1) + paletit.count(7)))
+        return tulos
+
+    def test_koko_luuranko_valahtaa_vain_tehoavasta_osumasta(self):
+        peli = self.peli
+        siirra(peli, 0x330, LATTIA)
+        elossa(peli, 40)
+        alussa = peli.tallenna()
+        tapaukset = ((OHJUS, 100, SEISOO, "Seisoo", 7000, True), (SUPER, 300, SEISOO, "Seisoo", 7000, True),
+                     (SADE, 100, SEISOO, "Seisoo", 7000, True), (OHJUS, 100, VAROITTAA, "YlaVaro", 3000, True),
+                     (SUPER, 700, RYNTAA, "Ryntaa", 7000, True), (0x8000, 100, SEISOO, "Seisoo", 7000, False))
+        for tyyppi, maara, uusi, lista, kunto, valahtaa in tapaukset:
+            with self.subTest(tyyppi=hex(tyyppi), lista=lista):
+                peli.lataa(alussa)
+                peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") + 60)
+                peli.kirjoita("Enemy_health", kunto)
+                tilaan(peli, uusi, lista, 60)
+                elossa(peli, 3)
+                varit = self.luurangon_varit()
+                osu(peli, tyyppi, maara)
+                ruudut = self.valahdys()
+                self.assertTrue(all(not valkoisia or not omia for valkoisia, omia in ruudut), "koko luuranko kerralla")
+                self.assertEqual(sum(valkoisia > 0 for valkoisia, _ in ruudut) >= 4, valahtaa)
+                self.assertEqual([valkoisia for valkoisia, _ in ruudut[-10:]], [0] * 10, "päättyy")
+                self.assertEqual(self.luurangon_varit(), varit, "värejä ei muuteta")
+
+    def test_hajoava_luuranko_on_omanvarinen(self):
+        osu(self.peli, OHJUS, 9999)
+        self.assertEqual(tila(self.peli), HAJOAA)
+        self.assertEqual([valkoisia for valkoisia, _ in self.valahdys()], [0] * 24)
 
     def iskun_osumat(self, laji, *napit):
         """Etäisyydet, joilta isku osuu, kun Samus painaa nappeja viimeisestä kymmenestä varoitusruudusta alkaen."""
