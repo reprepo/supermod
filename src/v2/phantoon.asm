@@ -465,10 +465,10 @@ V2_PH_AsetaHaamut:
     LDX.W #$0004                        ; nopeus on suhteessa matkaan, joten kaikki ehtivät perille suunnilleen yhtä aikaa
 -   JSR V2_PH_Suunta
     LDA.B DP_Temp12
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     STA.B DP_Temp12
     LDA.B DP_Temp14
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     LSR
     CLC
     ADC.B DP_Temp12
@@ -618,7 +618,7 @@ V2_PH_H_Kulkee:
   .kerro:                               ; A = -256...256, $18 = nopeus / 2. Palauttaa A * nopeus / 256. X ja Y säilyvät
     CMP.W #$0000
     PHP
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     CMP.W #$0100
     BCC +
     LDA.W #$00FF
@@ -632,11 +632,7 @@ V2_PH_H_Kulkee:
     LDA.W $4216
     LSR #7
     PLP
-V2_PH_Itseisarvo:                       ; olettaa, että A on juuri ladattu
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   RTS
+    JMP V2_Itseisarvo
 
 ; Oikeaan osui: se välähtää, ja sitten kaikki katoavat pimeään. Samoin, kun haamu koskettaa Samusta, mutta ilman välähdystä.
 V2_PH_H_Katoaa:
@@ -725,7 +721,7 @@ V2_PH_Koskeeko:
     RTS
 +   LDY.W #$0047                        ; lonkerot ulottuvat vartaloa alemmas mutta ovat kapeammat
     LDA.B DP_Temp12
-    JSR V2_PH_Itseisarvo
+    JSR V2_Itseisarvo
     SEC
     SBC.W SamusXRadius
     BMI +

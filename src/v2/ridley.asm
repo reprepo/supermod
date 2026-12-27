@@ -476,16 +476,10 @@ V2_RI_Lattialiekki:
 ; A = korkeus, Y = ammus, InitParam1 = X. Liekki jää tulematta, jos ammuksia on jo liikaa.
 V2_RI_UusiLiekki:
     PHA
-    LDX.W #$0022
-    STZ.B DP_Temp12
--   LDA.W EnemyProjectile_ID,X
-    BEQ +
-    INC.B DP_Temp12
-+   DEX
-    DEX
-    BPL -
-    LDA.B DP_Temp12
-    CMP.W #!V2_RI_AmmuksiaEnintaan
+    PHY
+    JSR V2_LaskeAmmukset
+    CPY.W #!V2_RI_AmmuksiaEnintaan
+    PLY
     PLA
     BCS +
     JSL SpawnEnemyProjectileY_ParameterA_RoomGraphics

@@ -160,6 +160,27 @@ V2_Kertoimet:
 V2_RaivoRajat:
     dw !V2_BT_RaivoRaja, !V2_SS_RaivoRaja, !V2_KR_RaivoRaja, !V2_CR_RaivoRaja, !V2_PH_RaivoRaja, !V2_BO_RaivoRaja, !V2_DR_RaivoRaja, !V2_GT_RaivoRaja, !V2_RI_RaivoRaja, !V2_MB_RaivoRaja
 
+; Tämän pankin apurutiinit, kutsu JSR.
+
+; Y = varattuja ammuspaikkoja, myös räjähdykset ja pudotetut tavarat. Muuttaa X:n.
+V2_LaskeAmmukset:
+    LDY.W #$0000
+    LDX.W #$0022
+-   LDA.W EnemyProjectile_ID,X
+    BEQ +
+    INY
++   DEX
+    DEX
+    BPL -
+    RTS
+
+; A = |A|. Etumerkki luetaan lipuista, joten A on ladattava juuri ennen kutsua. X ja Y säilyvät.
+V2_Itseisarvo:
+    BPL +
+    EOR.W #$FFFF
+    INC
++   RTS
+
 ; Pomon alustuksen alku: nollaa V2:n muuttujat ja pomon oman muistin. X ja Y säilyvät.
 V2_NollaaPomo:
     PHX

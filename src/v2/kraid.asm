@@ -234,14 +234,6 @@ V2_KR_SyljenVahinko:
     RTS
 
 V2_KR_PudotaKivet:
-    LDY.W #$0000                        ; kaikki ammukset, myös räjähdykset ja pudotetut tavarat
-    LDX.W #$0022
--   LDA.W EnemyProjectile_ID,X
-    BEQ +
-    INY
-+   DEX
-    DEX
-    BPL -
     LDA.L V2_KR_Kivia
     BEQ .paluu
     LDA.L V2_KR_KiviAjastin
@@ -253,8 +245,10 @@ V2_KR_PudotaKivet:
     LDA.L V2_KR_Kivia
     DEC
     STA.L V2_KR_Kivia
+    JSR V2_LaskeAmmukset
     CPY.W #!V2_KR_AmmuksiaEnintaan
     BCS .paluu
+    LDA.L V2_KR_Kivia
     LSR                                 ; joka toinen Samuksen kohdalle, muut lähelle
     LDA.W SamusXPosition
     BCC .rajaa
@@ -436,13 +430,13 @@ V2_KR_OnkoTiella:
 ++  STA.B DP_Temp12                     ; tasanteen keskikohta
     SEC
     SBC.W SamusXPosition
-    JSR V2_KR_Itseisarvo
+    JSR V2_Itseisarvo
     CMP.W #24+5+16
     BCS .kynnet
     LDA.W SamusYPosition
     SEC
     SBC.W #!KR_TasanteenYla+8
-    JSR V2_KR_Itseisarvo
+    JSR V2_Itseisarvo
     SEC
     SBC.W SamusYRadius
     BMI .tiella
@@ -456,13 +450,13 @@ V2_KR_OnkoTiella:
     LDA.W Enemy_XPosition,X
     SEC
     SBC.B DP_Temp12
-    JSR V2_KR_Itseisarvo
+    JSR V2_Itseisarvo
     CMP.W #24+16
     BCS +
     LDA.W Enemy_YPosition,X
     SEC
     SBC.W #!KR_TasanteenYla+8
-    JSR V2_KR_Itseisarvo
+    JSR V2_Itseisarvo
     CMP.W #8+16
     BCC .tiella
 +   TXA
@@ -478,12 +472,6 @@ V2_KR_OnkoTiella:
     PLX
     SEC
     RTL
-
-V2_KR_Itseisarvo:
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   RTS
 warnpc !ROM_V2_KR_85_Loppu+1
 
 ; === Tasanteet ===============================================================
