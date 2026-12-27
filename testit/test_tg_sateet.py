@@ -97,15 +97,17 @@ class Sateet(unittest.TestCase):
     def test_muualla_kuin_harjoituksissa_sade_on_pelin_oma(self):
         for yhdistelma in range(16):
             for ladattu in (False, True):
-                if yhdistelma == 0xD and not ladattu:
-                    continue                                    # pelin oma laukaus poistaa itsensä samalla ruudulla
                 with self.subTest(yhdistelma=hex(yhdistelma), ladattu=ladattu):
                     self.alku(CHARGE | yhdistelma)
                     self.peli.kirjoita("TG_Tila", 0)
                     self.peli.kirjoita("SamusProjectile_FlareCounter", TAYSI_LATAUS if ladattu else 0)
                     self.peli.kirjoita("PoseTransitionShotDirection", 0x100 | VASEN)
                     self.peli.aja(1)
-                    self.assertIn(CHARGE | 0x8000 | (0x10 if ladattu else 0) | yhdistelma, tyypit(self.peli))
+                    if yhdistelma == 0xD and not ladattu:
+                        # pelin oma laukaus poistaa itsensä samalla ruudulla; jos suoja ottaisi Plasman pois, laukaus jäisi
+                        self.assertEqual(set(tyypit(self.peli)), {0})
+                    else:
+                        self.assertIn(CHARGE | 0x8000 | (0x10 if ladattu else 0) | yhdistelma, tyypit(self.peli))
 
 
 if __name__ == "__main__":
