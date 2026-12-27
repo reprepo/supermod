@@ -19,7 +19,7 @@ Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `
 ## Tila
 
 - ROM: `!ROM_V2_xx_85_Alku/Loppu` (2304 tavua, JSL-koodi ja data), `_84_` (152, PLM:t), `_86_` (288, ammukset) ja `_Oma_` (pomon pankin
-  loppu). Käytä muotoa `org` ... `warnpc !..._Loppu+1`. Jos tila loppuu, pyydä lisää: `$89:DC00-FFFF` on jakamatta.
+  loppu). Käytä muotoa `org` ... `warnpc !..._Loppu+1`. Jos tila loppuu, pyydä lisää: `$89:DF00-FFFF` on jakamatta.
 - Pankissa `$A7` vapaata on vain 62 tavua pomoa kohti. Laita sinne vain `JSL rutiini : RTS` -hypyt ja koodi pankkiin `$85`.
   Pankissa on myös käyttämätöntä alkuperäistä koodia (`UNUSED_`). Varmista ennen käyttöä, ettei siihen viitata.
 - RAM: `!V2_PomonMuisti`, 96 tavua, yhteinen kaikille pomoille, koska vain yksi on kerrallaan vuorossa. Anna nimet omassa
