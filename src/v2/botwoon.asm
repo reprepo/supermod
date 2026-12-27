@@ -302,7 +302,8 @@ V2_BO_PaanKuva:
   .paluu:
     RTS
 
-; Vartalo seuraa päätä, kuten alkuperäisessä. Kulmat lasketaan joka neljännellä ruudulla, jotta uudet toiminnot eivät hidasta peliä.
+; Vartalo seuraa päätä, kuten alkuperäisessä, mutta kevyemmin, jotta uudet toiminnot eivät hidasta peliä. Vapaana uidessa pään suunta
+; menee paikkahistoriaan X:n ylätavuun (0 = ei tiedossa, muuten kuvan numero + 1), ja jäsenet lukevat sen sieltä.
 V2_BO_Vartalo:
     JSR.W UpdateBotwoonPositionHistory
     LDA.L V2_BO_Tila
@@ -311,21 +312,41 @@ V2_BO_Vartalo:
     JSR.W UpdateBotwonBodyProjectilePositions
     BRA .kulmat
   .vapaana:                             ; mikään jäsen ei piiloudu eikä tule esiin: pelkät paikat riittävät
-    LDA.W Botwoon_positionHistoryIndex
+    LDX.W Botwoon_positionHistoryIndex
+    LDA.L V2_BO_Kulma
+    LSR #5
+    ASL
+    INC
+    XBA
+    ORA.W Enemy_XPosition
+    STA.L BotwoonPositionHistory,X
+    TXA
     SEC
     SBC.W Botwoon_bodyTravelTime
     AND.W #$03FF
     STA.B DP_Temp12
+    STZ.B DP_Temp16                     ; montako suuntaa puuttuu
     LDX.W #$0018
 -   LDA.L Botwoon_projectileIndices,X
     TAY
     STX.B DP_Temp14
     LDX.B DP_Temp12
-    LDA.L BotwoonPositionHistory,X
-    STA.W EnemyProjectile_XPositions,Y
     LDA.L BotwoonPositionHistory+2,X
     STA.W EnemyProjectile_YPositions,Y
-    TXA
+    LDA.L BotwoonPositionHistory,X
+    PHA
+    AND.W #$00FF
+    STA.W EnemyProjectile_XPositions,Y
+    PLA
+    XBA
+    AND.W #$00FF
+    BEQ .puuttuu
+    DEC
+    STA.W CinematicSpriteObject_YSubPosition+2,Y
+    BRA +
+  .puuttuu:
+    INC.B DP_Temp16
++   TXA
     SEC
     SBC.W Botwoon_bodyTravelTime
     AND.W #$03FF
@@ -334,12 +355,66 @@ V2_BO_Vartalo:
     DEX
     DEX
     BPL -
+    LDA.W CinematicSpriteObject_YSubPosition+2,Y        ; hännänpää
+    ORA.W #$0020
+    STA.W CinematicSpriteObject_YSubPosition+2,Y
+    LDA.B DP_Temp16                     ; raivon alussa historia on vielä vanhaa
+    BEQ .valmis
   .kulmat:
+    JSR V2_BO_Kulmat
+  .valmis:
+    JMP.W UpdateBotwoonPositionHistoryIndex
+
+; Kuin SetBotwoonInstListTableIndices, mutta joka ruudulla vain joka neljäs jäsen.
+V2_BO_Kulmat:
     LDA.W NMI_FrameCounter
     AND.W #$0003
+    ASL
+    EOR.W #$FFFF
+    SEC
+    ADC.W #$0018                        ; $18 = ensimmäinen jäsen pään jälkeen, 0 = hännänpää
+  .jasen:
+    STA.B DP_Temp16
+    TAX
+    STZ.B DP_Temp18
+    LDA.L Botwoon_projectileIndices,X
+    TAY
+    LDA.L Botwoon_bodyHiddenFlag,X
+    BEQ +
+    LDA.W #$0100
+    STA.B DP_Temp18
++   CPX.W #$0000
     BNE +
-    JSR.W SetBotwoonInstListTableIndices
-+   JMP.W UpdateBotwoonPositionHistoryIndex
+    LDA.W #$0200
+    TSB.B DP_Temp18
++   CPX.W #$0018
+    BNE .edellisesta
+    LDA.W Enemy_XPosition
+    SEC
+    SBC.W EnemyProjectile_XPositions,Y
+    STA.B DP_Temp12
+    LDA.W Enemy_YPosition
+    BRA +
+  .edellisesta:
+    LDA.W EnemyProjectile_XPositions+2,Y
+    SEC
+    SBC.W EnemyProjectile_XPositions,Y
+    STA.B DP_Temp12
+    LDA.W EnemyProjectile_YPositions+2,Y
++   SEC
+    SBC.W EnemyProjectile_YPositions,Y
+    STA.B DP_Temp14
+    JSL CalculateAngleOf_12_14_Offset
+    CLC
+    ADC.B DP_Temp18
+    LSR #5
+    ASL
+    STA.W CinematicSpriteObject_YSubPosition+2,Y        ; ammuksen oma muuttuja, sama kuin alkuperäisessä
+    LDA.B DP_Temp16
+    SEC
+    SBC.W #$0008
+    BPL .jasen
+    RTS
 
 ; Oikea reikä kuplii. A = ruutuja jäljellä.
 V2_BO_Kuplii:
@@ -739,40 +814,53 @@ V2_BO_PiirraPilvi:
     BCS +
     JSR V2_BO_PilviOsuuko
 +   PLA
-    LDY.W #$0004
+    LDY.W #$0008                        ; kolme palaa
     BRA .piirra
   .vaaraton:
-    LDY.W #$0000
+    LDY.W #$0000                        ; vain ylin pala
     BIT.W #$0002
     BNE .paluu
-  .piirra:
+  .piirra:                              ; kuin V2_BO_Sprite, mutta kaikki palat kerralla: paikka on Y * 256 + X
     LSR #2
-    STA.B DP_Temp20
-  .pala:
-    LDA.L V2_BO_PilviX,X
-    CLC
-    ADC.W .dx,Y
-    STA.B DP_Temp12
-    LDA.L V2_BO_PilviY,X
-    CLC
-    ADC.W .dy,Y
-    STA.B DP_Temp14
-    TYA
-    CLC
-    ADC.B DP_Temp20
     AND.W #$0003
     CLC
     ADC.W #!BO_PilviLaatta
-    JSR V2_BO_Sprite
-    DEY
-    DEY
-    BPL .pala
+    STA.B DP_Temp14
+    LDA.L V2_BO_PilviY,X
+    XBA
+    ORA.L V2_BO_PilviX,X
+    STA.B DP_Temp12
+    PHX
+    LDX.W OAMStack
+    CPX.W #$0200-8
+    BCS .taynna
+    SEC
+    SBC.W #$0704
+    STA.W OAMLow,X
+    LDA.B DP_Temp14
+    STA.W OAMLow+2,X
+    TYA
+    BEQ .loppu
+    LDA.B DP_Temp12
+    SEC
+    SBC.W #$0108
+    STA.W OAMLow+4,X
+    ADC.W #$0007                        ; C = 1, joten + 8
+    STA.W OAMLow+8,X
+    LDA.B DP_Temp14
+    STA.W OAMLow+10,X
+    EOR.W #$0002
+    STA.W OAMLow+6,X
+  .loppu:
+    TYA
+    CLC
+    ADC.W #$0004
+    ADC.W OAMStack
+    STA.W OAMStack
+  .taynna:
+    PLX
   .paluu:
     RTS
-  .dx:
-    dw -4, -8, 0
-  .dy:
-    dw -7, -1, -1
 
 V2_BO_PilviOsuuko:
     LDA.W SamusInvincibilityTimer
@@ -859,14 +947,12 @@ V2_BO_VirtaRuutu:
     BEQ ++
     ORA.W #$FF00
 ++  STA.W ExtraSamusXDisplacement
-    LDA.W NMI_FrameCounter              ; vartalon kulmat lasketaan tällä ruudulla: V2_BO_Vartalo
-    AND.W #$0003
-    BNE ++
     PLA
-    RTS
-++  PLA
+    LDY.W #$000E                        ; vedon aikana kaksi vanaa riittää
+    BRA +
   .kuplat:
-    ASL
+    LDY.W #$001E
++   ASL
     EOR.L V2_BO_Suunta                  ; laskuri pienenee: käännä kulkusuunta
     EOR.W #$FFFF
     STA.B DP_Temp12
@@ -874,7 +960,6 @@ V2_BO_VirtaRuutu:
     LDX.W OAMStack                      ; sama kuin V2_BO_Sprite, mutta 16 kuplaa kerralla
     CPX.W #$0200-16*4+1
     BCS .taynna
-    LDY.W #$001E
   .kupla:
     LDA.B DP_Temp12
     CLC
