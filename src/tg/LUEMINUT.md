@@ -19,6 +19,7 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 
 - `alku X Y`: Samuksen sarake ja lattian rivi. `lahto X`: lähtöviivan sarake, alun oikealla puolella.
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
+- `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet ja energian. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
 - Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.

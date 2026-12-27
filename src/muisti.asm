@@ -216,7 +216,7 @@ TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 !ROM_TG_Data2_Loppu   = $DEFFFF
 !ROM_TG_Data3_Alku    = $DFD4DF
 !ROM_TG_Data3_Loppu   = $DFFFFF
-!ROM_TG_Data4_Alku    = $89DF00
+!ROM_TG_Data4_Alku    = $89EC00
 !ROM_TG_Data4_Loppu   = $89FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):

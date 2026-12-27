@@ -26,6 +26,10 @@ TEKNIIKAN_TILA = 0x400
 ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
+# Huoneen omat varusteet tekniikan varusteiden sijaan: asetus "esineet"
+ESINEET = {"varia": 0x0001, "springball": 0x0002, "morph": 0x0004, "screw": 0x0008, "gravity": 0x0020, "hijump": 0x0100,
+           "space": 0x0200, "bombs": 0x1000, "speed": 0x2000, "grapple": 0x4000, "xray": 0x8000}
+TEKNIIKAN_ESINEET = 0xFFFF
 # Pelin oletusnapit: sama järjestys kuin ohjaimen biteissä.
 NAPIT = {"b": 0x8000, "y": 0x4000, "select": 0x2000, "start": 0x1000, "ylos": 0x0800, "alas": 0x0400, "vasen": 0x0200,
          "oikea": 0x0100, "a": 0x0080, "x": 0x0040, "l": 0x0020, "r": 0x0010}
@@ -75,9 +79,14 @@ class Taso:
         self.nimi = polku.stem
         self.kartta = kartta = huoneet.lue_kartta(polku)
         self.alku = self.lahto = self.maali = None
-        self.energia, self.plmt = OLETUSENERGIA, []
+        self.energia, self.plmt, self.esineet = OLETUSENERGIA, [], TEKNIIKAN_ESINEET
         leveys, korkeus = kartta.laattoja
         for missa, sanat in kartta.lisat:
+            if sanat[0] == "esineet":
+                if not set(sanat[1:]) <= set(ESINEET):
+                    raise Karttavirhe(f"{missa}: esineet ovat {', '.join(ESINEET)}")
+                self.esineet = sum(ESINEET[s] for s in set(sanat[1:]))
+                continue
             try:
                 luvut = [int(s) for s in sanat[1:]] if sanat[0] != "plm" else [int(s, 0) for s in sanat[2:]]
             except ValueError:
@@ -114,7 +123,7 @@ class Taso:
         maali = [RUUTU * self.maali[0], RUUTU * self.maali[1], RUUTU * self.maali[2] + 15, RUUTU * self.maali[3] + 15] \
             if self.maali else [0xFFFF, 0xFFFF, 0, 0]
         luvut = [RUUTU * x + 8, RUUTU * y - LATTIASTA, x // RUUTU * 256, (y - 1) // RUUTU * 256, RUUTU * self.lahto, *maali,
-                 self.energia]
+                 self.energia, self.esineet]
         return [f"TG_Tiedot_{self.nimi}:", f"    dw TG_Huone_{self.nimi}, " + ", ".join(map(str, luvut)),
                 f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}"]
 

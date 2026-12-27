@@ -21,7 +21,8 @@
 !TGT_MaaliX1 = 16
 !TGT_MaaliY1 = 18
 !TGT_Energia = 20
-!TGT_Nauha   = 22
+!TGT_Esineet = 22             ; $FFFF = tekniikan varusteet
+!TGT_Nauha   = 24
 
 ; Tekniikan taulukko TG_<nimi>, makro TG_Tekniikka
 !TGK_Esineet  = 0
@@ -180,9 +181,14 @@ TG_TekniikkaDP:
 TG_AnnaVarusteet:
     PHY
     JSR TG_TekniikkaDP
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Esineet,X
+    CMP.W #$FFFF
+    BNE +
     LDY.W #!TGK_Esineet
     LDA.B [DP_Temp12],Y
-    TAX
++   TAX
     LDY.W #!TGK_Sateet
     LDA.B [DP_Temp12],Y
     TAY
