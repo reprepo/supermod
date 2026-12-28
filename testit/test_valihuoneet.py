@@ -379,6 +379,25 @@ class Alakerta(unittest.TestCase):
         p.aja(20)
         self.assertEqual(p.lue("BG3YPosition"), 0)
 
+    def test_vihjeen_kypara_sailyy_taukovalikon_yli(self):
+        """Taukovalikosta palatessa vihjekypärän VRAM-laatat latautuvat pankista $89 eivätkä korruptoidu."""
+        from huoneapu import OVI_X
+        p = aloita_kierros(1)
+        p.kirjoita("BR_ViestiNahty", 2)
+        p.kirjoita("BR_VihjeLukko", 1)
+        p.kirjoita("BR_PaikkaX", OVI_X)
+        p.kirjoita("BR_PaikkaY", vali_ovi_y(1))
+        mene_ovesta(p, "Ovi_Vali_1")
+        p.aja(30)
+        vram0 = p.vram()[0x7C00:0x7C40]
+        p.aja(4, "start")
+        p.aja_kunnes(lambda: p.lue("GameState") == 0x0F, 180)
+        p.aja(20)
+        p.aja_kunnes(lambda: (p.aja(16, "start"), p.aja(10), p.lue("GameState") != 0x0F)[2], 600)
+        p.aja_kunnes(lambda: p.lue("GameState") == 8, 180)
+        p.aja(10)
+        self.assertEqual(p.vram()[0x7C00:0x7C40], vram0)
+
 
 class Nopeus(unittest.TestCase):
     def test_yksikaan_huone_ei_hidasta(self):

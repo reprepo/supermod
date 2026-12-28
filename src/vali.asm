@@ -9,9 +9,12 @@ incsrc "vali/vilahdus.asm"      ; varjon vilahdukset
 incsrc "vali/tehosteet.asm"     ; huoneiden omat tehosteet
 warnpc !ROM_Vali_9B_Loppu+1
 
-org !ROM_Vali_8C_Alku
+org !ROM_Vali_89_Alku
 Vihje_Kuva:
     incbin "vihje.bin"
+warnpc !ROM_Vali_89_Loppu+1
+
+org !ROM_Vali_8C_Alku
 Kynnet_Kuva:
     incbin "kynnet.bin"
 warnpc !ROM_Vali_8C_Loppu+1
