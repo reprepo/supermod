@@ -26,6 +26,13 @@ def ammus(peli, numero, kentta):
     return peli.lue(peli.osoite("EnemyProjectile_" + kentta) + 2 * numero)
 
 
+def varatankki_tayttyy(peli, maara=60):
+    """Energia loppuu, ja varatankki alkaa täyttää sitä. Aika seisoo niin monta ruutua kuin tankissa on energiaa."""
+    for nimi, arvo in (("Energy", 1), ("ReserveEnergy", maara), ("MaxReserveEnergy", 100), ("ReserveTankMode", 1), ("PeriodicDamage", 40)):
+        peli.kirjoita(nimi, arvo)
+    peli.aja_kunnes(lambda: peli.lue("GameState") == 0x1B, 5)
+
+
 def taustan_kirkkaus(peli):
     varit = peli.lue_tavut(peli.osoite("Palettes") + 0x40, 0xC0)
     return sum(int.from_bytes(varit[i:i + 2], "little") >> siirto & 31 for i in range(0, 0xC0, 2) for siirto in (0, 5, 10))

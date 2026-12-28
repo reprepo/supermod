@@ -375,8 +375,16 @@ V2_GT_Kuva:
     LDA.W #3*2
     STA.L V2_DR_Kerrosraja
     JSR V2_DR_Jonot
-+   JSL DrawSamusAndProjectiles
-    LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
++   LDA.W OAMStack
+    PHA
+    JSL DrawSamusAndProjectiles
+    PLA
+    CMP.W OAMStack
+    BCC +
+    BEQ +
+    LDA.W #$01FC                        ; taulukko täyttyi ja alkoi alusta. Peli piilottaisi kaikki spritet viimeisen jälkeen
+    STA.W OAMStack
++   LDA.W GlobalOffScreenEnemyProcessingFlag    ; 1 = Torizot, 2 = Draygon
     DEC
     BEQ +
     LDX.W #3*2
@@ -1049,6 +1057,7 @@ V2_GT_PiirraSpriteoliot:                ; kuten DrawSpriteObjects
 !DR_OsaOikealle = 28
 !DR_OsaYlos = 32
 !DR_OsaAlas = 35
+!DR_SamukselleTilaa = $0060             ; ennen Samusta piirrettävä osa jättää hänelle ja hänen ammuksilleen 24 spriteä
 V2_DR_PiirraOsa:
     LDX.W EnemyIndex
     LDA.W Enemy_freezeTimer,X
@@ -1127,7 +1136,7 @@ V2_DR_PiirraOsa:
     TAX
     ASL
     ADC.W OAMStack
-    CMP.W #$0200
+    CMP.W #$0200-!DR_SamukselleTilaa
     BCS .hitaasti
     PHA
     LDA.L .alut,X
@@ -1154,9 +1163,14 @@ V2_DR_PiirraOsa:
     ASL #2
     CLC
     ADC.W OAMStack
+    CMP.W #$0200-!DR_SamukselleTilaa
+    BCC +
     CMP.W #$0200
     BCS .piirretty
-    LDA.B DP_Temp12
+    LDA.L V2_DR_Kerrosraja
+    CMP.W #3*2
+    BEQ .piirretty
++   LDA.B DP_Temp12
     BIT.W #$FF00
     BNE +
     JSL AddSpritemapToOAM_WithBaseTileNumber_8B22
