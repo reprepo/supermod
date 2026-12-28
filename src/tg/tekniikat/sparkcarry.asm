@@ -107,7 +107,7 @@ KUL_Ruutu:
     BRA .virhe
 
 KUL_T_Aikaisin: db "TOO SOON. JUMP ONLY ON A RUN",0
-KUL_T_Loppui:   db "CHARGE RAN OUT. GO FASTER",0
+KUL_T_Loppui:   db "TOO LATE. CHARGE CLOSER",0
 KUL_T_Pylvas:   db "CARRY A SPARK TO OPEN THIS",0
 KUL_T_Kuilu:    db "SPARK STRAIGHT UP THE SHAFT",0
 KUL_T_Aukko:    db "SPARK LEVEL WITH THE GAP",0

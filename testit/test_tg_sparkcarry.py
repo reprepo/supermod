@@ -87,7 +87,7 @@ class Lataus(unittest.TestCase):
     def test_loppuminen_kerrotaan(self):
         n = alkuun(ladattuna, LAATIKKO)
         n.aja(190)
-        self.assertEqual(tilanne(n), (0, "CHARGE RAN OUT  GO FASTER"))
+        self.assertEqual(tilanne(n), (0, "TOO LATE  CHARGE CLOSER"))
 
 
 class Pylvas(unittest.TestCase):
