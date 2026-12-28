@@ -563,6 +563,11 @@ onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muot
 potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Osassa 3 varusteet vaihtuvat samalla:
 alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
 
+SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi
+hyllylle. Kyykylle on kaksi kuuden ruudun ikkunaa. Osassa 3 spike suitin talteen jättämä spark kelpaa crystal sparkiin, kun kaikki
+hypyt ennen räjähdyksen loppua lähtevät vauhdista: paikaltaan hypätty hyppy käyttää sparkin, ja osa alkaa alusta. Pylväs aukeaa vasta
+blue suitista, ja tavallisella latauksella tehty crystal spark ei kelpaa.
+
 Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
 (käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
 kuin lopputaso.

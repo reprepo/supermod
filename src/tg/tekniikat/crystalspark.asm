@@ -11,12 +11,13 @@
 !KS_Energia = 50
 !KS_Lataus  = 180
 
-KS_Annettu  = !TG_TekniikanMuisti+0      ; 1 = ammukset on annettu latauksen jälkeen
-KS_Pommi    = !TG_TekniikanMuisti+2      ; SamusProjectile_PowerBombFlag edellisellä ruudulla
-KS_Rajahti  = !TG_TekniikanMuisti+4      ; PowerBombExplosionStatus edellisellä ruudulla
-KS_Lahti    = !TG_TekniikanMuisti+6      ; 1 = spark on lähtenyt pommin laskun jälkeen
-KS_Flash    = !TG_TekniikanMuisti+8      ; 1 = Crystal Flash on käynnissä
-KS_Puku     = !TG_TekniikanMuisti+10     ; 1 = blue suit on saatu
+; Muistin alku on spikesuit.asm:n: loppuspeed_3 käyttää molempia.
+KS_Annettu  = !TG_TekniikanMuisti+16     ; 1 = ammukset on annettu latauksen jälkeen
+KS_Pommi    = !TG_TekniikanMuisti+18     ; SamusProjectile_PowerBombFlag edellisellä ruudulla
+KS_Rajahti  = !TG_TekniikanMuisti+20     ; PowerBombExplosionStatus edellisellä ruudulla
+KS_Lahti    = !TG_TekniikanMuisti+22     ; 1 = spark on lähtenyt pommin laskun jälkeen
+KS_Flash    = !TG_TekniikanMuisti+24     ; 1 = Crystal Flash on käynnissä
+KS_Puku     = !TG_TekniikanMuisti+26     ; 1 = blue suit on saatu
 
 TG_crystalspark:
     %TG_Tekniikka(!Morph|!Bombs|!Speed, 0, 10, 10, 11, KS_Ruutu, KS_Yritys)
@@ -25,7 +26,7 @@ TG_crystalspark:
   .o2: db "CHARGE, SPIN JUMP AT ONCE",!N_Rivi,"AND LAY THE BOMB. BE QUICK",!N_Rivi,"OR THE CHARGE RUNS OUT",0
   .o3: db "GET THE BLUE SUIT",!N_Rivi,"THEN WALK THROUGH BLOCKS",!N_Rivi,"RUNNING LOSES IT",0
 
-KS_Lattiat: dw 192, 192, 432    ; lattian yläreuna tasoittain
+KS_Lattiat: dw 192, 192, 432, 0, 0, 368     ; lattian yläreuna tasoittain. Viimeinen: loppuspeed_3
 
 KS_Yritys:
     LDA.W #$0000
