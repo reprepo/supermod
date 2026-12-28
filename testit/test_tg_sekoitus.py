@@ -312,6 +312,22 @@ class Kulku(unittest.TestCase):
         self.assertEqual((peli.lue("KQ_Vaihe"), peli.lue("TG_Maalissa")), (3, 1))
         self.assertEqual([peli.lue(peli.osoite("Scrolls") + i) & 0xFF for i in range(4)], [2, 2, 1, 1])
 
+    def test_vapaan_tason_ylapalkissa_nakyy_sekoituksen_kello(self):
+        """Sekoituksessa myös vapaalla tasolla (_1) yläpalkissa näkyy sekoituksen kello eikä tavallisen TG:n IN A ROW / BEST."""
+        peli = tgapu.lista()
+        peli.kirjoita(peli.osoite("TG_Ennatykset") + 2 * tg.huoneen_numero("mockball_1"), 7)
+        peli.kirjoita("TG_Kohta", tgapu.SEKOITUS)
+        peli.paina("a")
+        peli.aja(3)
+        aloita(peli, ("walljump_2", "mockball_1"))
+        viivan_yli(peli)
+        maaliin(peli)
+        ovesta(peli, tg.SEURAAVA)
+        peli.aja(20)
+        rivi = tgapu.teksti(peli, 0)
+        self.assertNotIn("IN A ROW", rivi)
+        self.assertRegex(rivi, r"\d+ \d\d \d\d")
+
     def test_ohjeessa_lukee_monesko_huone(self):
         peli = aloita(sivu(koodi=1), ("walljump_2", "walljump_3"))
         rivit = []
