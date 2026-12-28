@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 39 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.6.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 43 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.7.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
