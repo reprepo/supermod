@@ -184,7 +184,7 @@ class Voitto(unittest.TestCase):
 
     def test_maaliovelta_tultaessa_kraid_on_kuollut(self):
         peli = tgapu.harjoitus(K1 + 2)
-        tgapu.vaihda_huone(peli, K1 + 1 | 0x100)
+        tgapu.vaihda_huone(peli, K1 + 1 | tg.MAALIOVELLE)
         peli.aja(120)
         self.assertEqual(peli.lue("Kraid_function"),
                          peli.osoite("Function_Kraid_FadeInRegularBG_SetToDead_KraidWasDead") & 0xFFFF)
@@ -253,7 +253,7 @@ class UusiYritys(unittest.TestCase):
 
     def test_viivalta_uuteen_taisteluun_kun_kraid_on_kuollut(self):
         peli = tgapu.harjoitus(K1 + 2)
-        tgapu.vaihda_huone(peli, K1 + 1 | 0x100)
+        tgapu.vaihda_huone(peli, K1 + 1 | tg.MAALIOVELLE)
         peli.aja(60)
         for nimi, arvo in (("SamusXPosition", 40), ("SamusPreviousXPosition", 40), ("SamusYPosition", 395), ("SamusPreviousYPosition", 395)):
             peli.kirjoita(nimi, arvo)
@@ -269,7 +269,7 @@ class MuutTilat(unittest.TestCase):
         peli = tgapu.lista()
         tallennukset = peli.sram()
         tgapu.huoneeseen(peli, K1 + 1)
-        tgapu.vaihda_huone(peli, K1 + 1 | 0x100)
+        tgapu.vaihda_huone(peli, K1 + 1 | tg.MAALIOVELLE)
         self.assertEqual(peli.lue("SRAMMirror_Boss") & 1, 1)
         peli.aja_pelitilaan(0xF, hakkaa=("start",))
         peli.aja(40)

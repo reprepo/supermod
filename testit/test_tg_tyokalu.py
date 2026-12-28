@@ -16,10 +16,35 @@ class Ketjut(unittest.TestCase):
                                              "springball", "gateglitch", "xrayclimb", "crystalflash", "charge"))
         self.assertLessEqual(len(tg.TEKNIIKAT), tg.PAIKKOJA)
         self.assertEqual(len(set(tg.TEKNIIKAT)), len(tg.TEKNIIKAT))
-        self.assertEqual(tg.TEKNIIKAT[12:], ("crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",
-                                             "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
-                                             "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
-                                             "loppuspeed", "lopputricks", "finaali"), "paikka on ennätysten paikka")
+        self.assertEqual(tg.TEKNIIKAT[12:34], ("crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",
+                                               "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
+                                               "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
+                                               "loppuspeed", "lopputricks", "finaali"), "paikka on ennätysten paikka")
+        self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
+
+    def test_huoneen_tiedot_luetaan_oikeasta_pankista(self):
+        """Tiedot olivat ennen pankissa $B8. Muista haaroista tuleva koodi voi vielä lukea niitä sieltä."""
+        for polku in (tg.REPO / "src/tg").rglob("*.asm"):
+            self.assertNotIn("$B80000+!TGT", polku.read_text(encoding="utf-8"), f"{polku.name}: käytä !TG_TiedotPankki+!TGT_...")
+
+    def test_koodi_menee_vain_pankkeihin_joissa_tyomuisti_nakyy(self):
+        lohkot = {"ROM_TG_Tekniikat": (0x808000, 0x810FFF), "ROM_TG_UudetTekniikat1": (0x89F800, 0x89FFFF),
+                  "ROM_TG_UudetTekniikat2": (0x8EF000, 0x8EFFFF)}
+        vanhat, uudet = tg.TEKNIIKAT[:2], tg.TEKNIIKAT[tg.KIINTEITA:][:3]
+        paikat = tg.koodin_paikat(dict.fromkeys(vanhat, 1024) | dict(zip(uudet, (512, 2048, 1536))), lohkot)
+        self.assertEqual(paikat, {vanhat[0]: (0x808000, 1024), vanhat[1]: (0x808400, 1024),
+                                  uudet[1]: (0x89F800, 2048), uudet[2]: (0x8EF000, 1536), uudet[0]: (0x8EF600, 512)})
+        with self.assertRaisesRegex(tg.Karttavirhe, "ei mahdu"):
+            tg.koodin_paikat(dict.fromkeys(uudet, 2560), lohkot)
+        with self.assertRaisesRegex(tg.Karttavirhe, "pankeissa"):
+            tg.koodin_paikat({}, lohkot | {"ROM_TG_UudetTekniikat3": (0xE58000, 0xE5FFFF)})
+
+    def test_jokainen_sivu_nakyy_omassa_ryhmassaan(self):
+        ryhmat = tg.sivujen_ryhmat(list(tg.SIVUT))
+        self.assertEqual(ryhmat[:4], [(0, 8)] * 4, "neljä ensimmäistä sivua näkyvät kuten ennen")
+        for k, (alku, loppu) in enumerate(ryhmat):
+            self.assertTrue(alku <= 2 * k < loppu)
+            self.assertLessEqual(len(" ".join(list(tg.SIVUT)[alku // 2:loppu // 2])), tg.SIVURIVI)
 
     def test_jatko_tulee_viidennen_tason_peraan(self):
         nimet = {f"xrayclimb_{k}" for k in range(1, 6)} | {"iceclip_1", "iceclip_2", "spikesuit_1", "spikesuit_2"}

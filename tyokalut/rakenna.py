@@ -5,7 +5,6 @@ Alkuperäistä ROMia ei muuteta: asar ajetaan sen kopioon.
 import hashlib
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +16,8 @@ ALKUP_SHA1 = "da957f0d63d14cb441d215462904c4fa8519c613"
 DISASSEMBLY = PAAKOPIO / "tools/src/sm_disassembly"
 ASAR = DISASSEMBLY / "tools/asar-standalone"  # 1.81; tools/bin/asar on 1.91 eikä käy
 FLIPS = PAAKOPIO / "tools/bin/flips"
+ROM_KOKO = 0x400000                         # alkuperäinen on 0x300000. Uusi osa on pankeissa $E0-$FF
+OTSIKKO = 0x7FC0
 
 RAKENNUS = REPO / "rakennus"
 GENEROITU = RAKENNUS / "generoitu"  # asarin include-polku
@@ -90,6 +91,18 @@ def tarkista_lohkot(teksti):
             raise RakennusVirhe(f"src/muisti.asm: ROM-lohkot {eka} ja {toka} menevät päällekkäin kohdassa ${alku:06X}")
 
 
+def tarkista_otsikko(rom):
+    """Otsikon kokotavu ja tarkistussumma: osa emulaattoreista ja flash-korteista lukee niistä, miten ROM liitetään muistiin."""
+    if len(rom) != ROM_KOKO:
+        raise RakennusVirhe(f"ROMin koko on {len(rom)} tavua, pitää olla {ROM_KOKO}")
+    if 0x400 << rom[OTSIKKO + 0x17] != ROM_KOKO:
+        raise RakennusVirhe(f"ROMin otsikossa on väärä koko: ${rom[OTSIKKO + 0x17]:02X}")
+    kaanteinen, summa = (int.from_bytes(rom[OTSIKKO + k:OTSIKKO + k + 2], "little") for k in (0x1C, 0x1E))
+    laskettu = (sum(rom) - sum(rom[OTSIKKO + 0x1C:OTSIKKO + 0x20]) + 2 * 0xFF) & 0xFFFF
+    if (summa, kaanteinen) != (laskettu, laskettu ^ 0xFFFF):
+        raise RakennusVirhe(f"ROMin tarkistussumma on ${summa:04X} ja käänteinen ${kaanteinen:04X}, pitää olla ${laskettu:04X}")
+
+
 def rakenna():
     for vanha in (ROM, BPS, SYM):       # ennen tarkistuksia: epäonnistunut rakennus ei saa jättää vanhaa tulosta
         vanha.unlink(missing_ok=True)
@@ -108,10 +121,12 @@ def rakenna():
 
     # Keskeneräinen ROM ei saa jäädä valmiin nimelle, jos jokin vaihe epäonnistuu.
     tyo = RAKENNUS / "kesken.sfc"
-    shutil.copyfile(ALKUP_ROM, tyo)
+    alkup = ALKUP_ROM.read_bytes()
+    tyo.write_bytes(alkup + b"\xff" * (ROM_KOKO - len(alkup)))
     tyo.chmod(0o644)
     tuloste = aja(ASAR, "--symbols=wla", f"--symbols-path={SYM}", f"-I{GENEROITU}", f"-I{REPO / 'src'}",
                   REPO / "src/paa.asm", tyo)
+    tarkista_otsikko(tyo.read_bytes())
 
     tyo_bps = RAKENNUS / "kesken.bps"
     aja(FLIPS, "--create", "--bps", ALKUP_ROM, tyo, tyo_bps)

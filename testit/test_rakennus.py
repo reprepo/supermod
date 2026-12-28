@@ -46,6 +46,19 @@ class Rakennus(unittest.TestCase):
         with self.assertRaisesRegex(rakenna.RakennusVirhe, "ROM_A ja ROM_B"):
             rakenna.tarkista_lohkot(lohkot.format("89EBFF"))
 
+    def test_vaara_koko_otsikko_tai_tarkistussumma_kerrotaan(self):
+        def rom(koko=rakenna.ROM_KOKO, kokotavu=0x0C, summa=None):
+            tavut = bytearray(b"\xff" * koko)
+            tavut[rakenna.OTSIKKO + 0x17] = kokotavu
+            tavut[rakenna.OTSIKKO + 0x1C:rakenna.OTSIKKO + 0x20] = b"\xff\xff\0\0"
+            summa = sum(tavut) & 0xFFFF if summa is None else summa
+            tavut[rakenna.OTSIKKO + 0x1C:rakenna.OTSIKKO + 0x20] = (summa ^ 0xFFFF | summa << 16).to_bytes(4, "little")
+            return bytes(tavut)
+        rakenna.tarkista_otsikko(rom())
+        for viesti, muutos in (("koko on", {"koko": 0x300000}), ("väärä koko", {"kokotavu": 0x0B}), ("tarkistussumma", {"summa": 1})):
+            with self.subTest(viesti), self.assertRaisesRegex(rakenna.RakennusVirhe, viesti):
+                rakenna.tarkista_otsikko(rom(**muutos))
+
     def test_vaara_rom_ei_jata_vanhaa_tulosta(self):
         vaara = self.kansio / "vaara.sfc"
         vaara.write_bytes(bytes(1024))

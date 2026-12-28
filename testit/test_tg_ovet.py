@@ -70,7 +70,7 @@ class Ovet(unittest.TestCase):
                 varusteet = [peli.lue(nimi) for nimi in VARUSTEET]
                 tgapu.vaihda_huone(peli, huone)
                 if suljettu(huone):
-                    tgapu.vaihda_huone(peli, edellinen | 0x100)
+                    tgapu.vaihda_huone(peli, edellinen | tg.MAALIOVELLE)
                 else:
                     self.assertEqual(ovesta(peli, tg.EDELLINEN), edellinen)
                 for ruutuja in (1, 60):         # Samus pysyy paikallaan eikä kello käynnisty
@@ -83,7 +83,7 @@ class Ovet(unittest.TestCase):
                 self.assertEqual(ovesta(peli, tg.SEURAAVA), huone)
                 x, y = alkupaikka(huone)
                 self.assertEqual(paikka(peli), (x, y + 8 * suljettu(huone)))    # areenan lattia on puolikasta laattaa kuten pelissä
-                self.assertEqual(peli.lue_tavut("TG_Ennatykset", 360), bytes(360))
+                self.assertEqual(peli.lue_tavut("TG_Ennatykset", 10 * tg.PAIKKOJA), bytes(10 * tg.PAIKKOJA))
 
 
 def _lisaa():

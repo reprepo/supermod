@@ -67,7 +67,7 @@ MF_Ruutu:
     TAX
     LDA.W SamusYPosition
     SEC
-    SBC.L $B80000+!TGT_AlkuY,X
+    SBC.L !TG_TiedotPankki+!TGT_AlkuY,X
     BMI .paluu
     CMP.W #!MF_Matka
     BCC .paluu
