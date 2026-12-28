@@ -60,3 +60,40 @@ TG_MBVoitto:
     JML TG_Siirry                               ; X = 0
   .paluu:
     RTL
+
+!TG_MBOsuu = 14                 ; säde osuu, kun se on enintään näin kaukana pään keskeltä sivusuunnassa
+
+; A = teksti, joka näytetään, kun uusi säde jäi muualle kuin pään kohdalle eikä mikään vanhakaan osu.
+TG_MBNeuvo:
+    PHA
+    STZ.B DP_Temp12                             ; säteitä
+    STZ.B DP_Temp14                             ; niistä pään kohdalla
+    LDX.W #$0008
+-   LDA.W SamusProjectile_Types,X
+    AND.W #$101F
+    CMP.W #$101F
+    BNE +
+    INC.B DP_Temp12
+    LDA.W SamusProjectile_XPositions,X
+    CLC
+    ADC.W #!TG_MBOsuu
+    SEC
+    SBC.W Enemy_XPosition+$40
+    CMP.W #2*!TG_MBOsuu+1
+    BCS +
+    INC.B DP_Temp14
++   DEX
+    DEX
+    BPL -
+    LDA.L MU_Aika
+    CMP.B DP_Temp12
+    LDA.B DP_Temp12
+    STA.L MU_Aika
+    BCS .paluu
+    LDA.B DP_Temp14
+    BNE .paluu
+    PLA
+    JML TG_VirheTeksti
+  .paluu:
+    PLA
+    RTL
