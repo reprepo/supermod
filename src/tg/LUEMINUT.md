@@ -34,7 +34,10 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
   jäätyminen, ja kuollut tulee takaisin. Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla.
 - `pomo kraid`: pelin oma pomo ja tausta. Huoneen on oltava pelin pomohuoneen muotoinen (merkistö `_kraid.txt`), eikä siinä ole
   `maali`-riviä: tekniikka kutsuu rutiinia `TG_MaaliSaavutettu`, kun pomo kuolee. Pomoa ei voi palauttaa alkuun, joten lähtöviiva
-  toimii kerran latausta kohti ja uusi yritys lataa huoneen (`TG_Uudestaan`). Maaliovesta tultaessa pomo on kuollut.
+  toimii kerran latausta kohti ja uusi yritys lataa huoneen (`TG_UusiYritys`: vapaan tason putki jatkuu). Kun pomo on kuollut,
+  viiva tekee sen itse. Maaliovesta tultaessa pomo on kuollut.
+- `pomo motherbrain`: seisova Mother Brain ilman lasia ja putkia (merkistö `_motherbrain.txt`, yksi ruutu, ei ovia). `alku` on lähtöviivan
+  oikealla puolella, ja viiva ylitetään vasemmalle. Tekniikan rutiini nostaa hänet (`MU_Taistelu`).
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
@@ -73,6 +76,7 @@ Muut apurutiinit, kaikki `JSL`:
 |---|---|
 | `TG_TasoX` | Palauttaa X = tason numero kertaa kaksi: taso 1 = 0 ja taso 5 = 8. A muuttuu |
 | `TG_MaaliSaavutettu` | Harjoitus onnistui ilman maalin suorakulmiota: kello pysähtyy, ennätys ja CLEAR kuten maalissa |
+| `TG_UusiYritys` | Pomohuone alusta. Kuten `TG_Uudestaan`, mutta putki jatkuu |
 | `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
@@ -90,6 +94,25 @@ Huoneen läpi ei saa päästä ilman tekniikkaa. Kokeile pelissä ainakin tavall
 Jos huoneen muoto ei estä ohitusta, laita maalin eteen `TG_PLM_Este` ja sen yläpuolelle kiveä kattoon asti. Tekniikka avaa pylvään,
 kun kaikki kohdat on tehty oikein, nollaa `TGP_Auki`:n Yritys-rutiinissa ja kertoo syyn, jos pelaaja tulee kiinni olevan pylvään eteen.
 Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` (`src/tg/tekniikat/crouchjump.asm`).
+
+## Lopputaso
+
+Sivun lopputaso ja suuri finaali (`LOPUT` tiedostossa `tyokalut/tg.py`) ovat listassa tekniikoita, joiden tasot ovat osia. Esimerkki:
+`loppuball`. Uusi osa on huone `huoneet/tg/loppuball_<osa>.txt`, malli ja rivi `%TG_Osa` tiedostossa `src/tg/tekniikat/loppuball.asm`.
+
+- Jokaisella osalla on omat varusteet ja yksi ohje:
+  `%TG_Osa(esineet, säteet, ohjukset, superit, power bombit, Ruutu, Yritys, taso, ohje)`. Rivit ovat peräkkäin osien järjestyksessä.
+  Rutiinit ovat samanlaiset kuin tekniikalla, ja 0 = ei rutiinia.
+- Osa voi käyttää tekniikan omia rutiineja: `%TG_Kutsu(CH_Ruutu)` (esimerkki: `lopputricks.asm`). `taso` kertoo, minkä tason säännöt
+  `TG_TasoX` antaa niille: 1-5, tai 6 = tekniikan taulukoiden kuudes rivi, joka on lopputasoa varten. Jos samassa osassa on kaksi
+  tekniikkaa, niiden muuttujat eivät saa olla samoissa paikoissa.
+- Listalta voi valita koko tason (oletus) tai harjoitella yhtä osaa (`TG_LoppuOsa`). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja
+  osan ovi vie listaan.
+- Osassa on aina maali ja vain ovi 0: taaksepäin ei pääse, eikä paluureittiä tarvita. Kuolema aloittaa osan alusta.
+- Kello käynnistyy osan 1 lähtöviivasta ja käy seuraavien osien läpi, myös kuoleman ja mallin aikana. Latauksia ei lasketa. Osan ennätys on
+  paras aika tason alusta sen maaliin, joten viimeisen osan ennätys on koko tason aika. Osien määrää ei muuteta julkaisun jälkeen.
+- Lukitus tulee itsestään: sivun jokaisesta tekniikasta vaaditaan taso 4 tai vaikeampi ja finaaliin muut lopputasot. Testeissä
+  `tgapu.harjoitus` pääsee osaan lukituksesta huolimatta, ja `tgapu.avaa_loppu` täyttää vaatimukset.
 
 ## Mallisuoritus ja testit
 

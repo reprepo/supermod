@@ -152,17 +152,36 @@ TG_AlustaLista:
 
 ; Kuva on pimeä.
 TG_ListastaHuoneeseen:
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    LDA.W #$0000
+    BCC +
+    LDA.L TG_Taso
+    BEQ +
+    LDA.W #$0001
++   STA.L TG_LoppuOsa
     JSR TG_ValittuHuone
     LDX.W #$0000
     JML TG_AloitaListalta
 
-; Palauttaa A = valittu huone 0-179.
+; Palauttaa A = valittu huone 0-179. Lopputason TG_Taso: 0 = koko taso, joka alkaa osasta 1, ja 1-5 = yksi osa.
 TG_ValittuHuone:
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC +
+    LDA.L TG_Taso
+    BEQ +
+    LDA.W #$FFFF
+    BRA ++
++   LDA.W #$0000
+++  STA.B DP_Temp12
     LDA.L TG_Kohta
     ASL
     ASL
     ADC.L TG_Kohta
     ADC.L TG_Taso
+    CLC
+    ADC.B DP_Temp12
     RTS
 
 !TG_Kartta = GameOptionsMenuTilemap
@@ -238,6 +257,15 @@ TG_PiirraLista:
     ASL #5
     ADC.W #TG_ListanPaikka(!TG_RiviEka,!TG_NimiX)
     TAX
+    PHX
+    TYA
+    LSR
+    JSR TG_LaskeLoppu                           ; lukittu lopputaso on himmeä
+    PLX
+    LDA.W #!TG_VPois
+    BCC +
+    LDA.W #$0000
++   STA.B DP_Temp16
     LDA.W TG_Nimet,Y
     JSR TG_ValikkoTeksti
     PLX
@@ -353,6 +381,12 @@ TG_PiirraTasot:
     JMP .sulut                                  ; sivun rivit ovat peräkkäin
 +
     STA.B DP_Temp18
+    JSR TG_LaskeLoppu
+    LDA.W #$0000
+    ROL
+    STA.L TG_LoppuAuki
+    LDX.B DP_Temp14
+    LDA.B DP_Temp18
     ASL
     TAX
     LDA.W TG_Jatko,X
@@ -372,7 +406,9 @@ TG_PiirraTasot:
     BEQ +
     CMP.B DP_Temp18
     BNE ++
-+   LDA.W TG_Tasot,Y
++   LDA.L TG_LoppuAuki                          ; lukitun lopputason paikalla on, montako vaatimusta on täytetty
+    BEQ ++
+    LDA.W TG_Tasot,Y
     BEQ ++
     LDA.W #!TG_Tekematta
     STA.B DP_Temp12
@@ -397,7 +433,14 @@ TG_PiirraTasot:
     SBC.W #TG_ListanPaikka(0,!TG_TasoX-1+(!TG_Tasoja*2))
     AND.W #$003F
     BNE .taso
-    LDX.B DP_Temp14                             ; tasoja on yli viisi: nimen perään näkyvät tasot
+    LDA.L TG_LoppuAuki
+    BNE +
+    LDA.B DP_Temp1A
+    SEC
+    SBC.W #((!TG_Tasoja*2)-4)*2                 ; sarake 25: loppuu samaan kohtaan kuin tankit
+    TAX
+    JSR TG_LoppuLuku
++   LDX.B DP_Temp14                             ; tasoja on yli viisi: nimen perään näkyvät tasot
     LDA.W TG_ListanRivit,X
     ASL
     TAX
@@ -428,18 +471,73 @@ TG_PiirraTasot:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
-    JSR TG_KohdanRivi                           ; sulut valitun tason ympärille
+    JSR TG_LaskeLoppu
+    BCC .paluu                                  ; lukitulla rivillä ei ole valittavaa tasoa
+    JSR TG_ValittuHuone                         ; sulut valitun tason ympärille
+-   SEC
+    SBC.W #!TG_Tasoja
+    BCS -
+    ADC.W #!TG_Tasoja
+    STA.B DP_Temp14
+    LDA.L TG_Kohta
+    JSR TG_KohdanRivi
     ASL #5
-    ADC.L TG_Taso
-    ADC.L TG_Taso
+    ADC.B DP_Temp14
+    ADC.B DP_Temp14
     ADC.W #!TG_TasoX-1
     ASL
     TAX
     LDA.W #$008A
     STA.L !TG_Kartta,X
+    JSR TG_OnkoKokoTaso
+    BNE .loppusulku
+    PHX                                         ; koko lopputaso: sulut kaikkien osien ympärillä
+    JSR TG_OsienMaara
+    DEC
+    ASL #2
+    ADC 1,S
+    PLX
+    TAX
+  .loppusulku:
     LDA.W #$008B
     STA.L !TG_Kartta+4,X
   .paluu:
+    RTS
+
+; Palauttaa Z = 1, kun kohdistin on lopputasolla ja valittuna on koko taso. A muuttuu, X säilyy.
+TG_OnkoKokoTaso:
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC .ei
+    LDA.L TG_Taso
+    RTS
+  .ei:
+    LDA.W #$0001
+    RTS
+
+; Palauttaa A = lopputason osien määrä kohdistimen rivillä ja C = 0. X säilyy.
+TG_OsienMaara:
+    PHX
+    LDA.L TG_Kohta
+    ASL
+    ASL
+    ADC.L TG_Kohta
+    ASL
+    TAX
+    LDA.W #$0000
+-   PHA
+    LDA.L TG_Tasot,X
+    BEQ +
+    INX
+    INX
+    PLA
+    INC
+    CMP.W #!TG_Tasoja
+    BCC -
+    PHA
++   PLA
+    PLX
+    CLC
     RTS
 
 ; A = tekniikka tai muu kohta. Palauttaa C = 1, kun se on toisen tekniikan jatko, ja silloin A = tekniikka, jota se jatkaa.
@@ -463,6 +561,11 @@ TG_TasonNimi:
     ASL
     TAY
     TXA
+    JSR TG_OnkoLoppu
+    BCC +
+    LDA.W TG_Osanimet,Y
+    RTS
++
     JSR TG_OnkoJatko
     BCS +
     LDA.W TG_Tasonimet,Y
@@ -500,6 +603,8 @@ TG_PiirraValinta:
     LDA.W TG_Selitteet,X
     BRA .selite
   .taso:
+    JSR TG_LoppuSelite
+    BCS .selite
     TAX
     LDA.L TG_Taso
     JSR TG_TasonNimi
@@ -509,7 +614,22 @@ TG_PiirraValinta:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
-    JSR TG_ValittuHuone
+    JSR TG_OnkoLoppu
+    BCC +
+    JSR TG_LaskeLoppu
+    BCC .paluu                                  ; lukossa: rivillä lukee jo, montako puuttuu
+    LDA.L TG_Taso
+    BEQ +
+    ASL                                         ; yksi osa: sen nimi selitteen perään
+    TAY
+    LDA.W TG_Osanimet-2,Y
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX+9)
+    JSR TG_ValikkoTeksti
+    LDA.W #TG_Selitteet_harjoitus
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-10)
+    JMP TG_ValikkoTeksti
++
+    JSR TG_EnnatyksenHuone
     ASL
     TAX
     LDA.L TG_Tasot,X
@@ -550,6 +670,134 @@ TG_PiirraValinta:
     BRA ++
 +   LDA.W #TG_Kytkinnimet_paalla
 ++  JMP TG_ValikkoTeksti
+
+; A = tekniikka. Palauttaa C = 1, kun sen saa aloittaa: lopputaso on lukossa, kunnes vaatimukset täyttyvät. Vaatimus on ryhmä
+; huoneita, joista yhden ennätys riittää (TG_Vaatimukset, tyokalut/tg.py). Kerran auki ollut pysyy auki, vaikka sivulle tulisi uusia
+; tasoja: yhdenkin osan ennätys riittää. TG_LoppuTehty ja TG_LoppuTarve ovat voimassa vain lukossa. A ja X muuttuvat, Y säilyy.
+TG_LaskeLoppu:
+    JSR TG_OnkoLoppu
+    BCS +
+    SEC
+    RTS
++   PHA
+    ASL
+    ASL
+    ADC 1,S
+    ASL
+    TAX
+    LDA.L TG_Ennatykset,X
+    ORA.L TG_Ennatykset+2,X
+    ORA.L TG_Ennatykset+4,X
+    ORA.L TG_Ennatykset+6,X
+    ORA.L TG_Ennatykset+8,X
+    BEQ +
+    PLA
+    SEC
+    RTS
++   PLA
+    SEC
+    SBC.W #!TG_LoppuEka
+    ASL
+    TAX
+    LDA.W #$0000
+    STA.L TG_LoppuTehty
+    STA.L TG_LoppuTarve
+    LDA.L TG_Vaatimukset,X
+    TAX
+  .ryhma:
+    LDA.L $B80000,X
+    AND.W #$00FF
+    CMP.W #$00FE
+    BEQ .valmis
+    LDA.L TG_LoppuTarve
+    INC
+    STA.L TG_LoppuTarve
+  .huone:
+    LDA.L $B80000,X
+    INX
+    AND.W #$00FF
+    CMP.W #$00FF
+    BEQ .ryhma
+    PHX
+    ASL
+    TAX
+    LDA.L TG_Ennatykset,X
+    PLX
+    CMP.W #$0000
+    BEQ .huone
+    LDA.L TG_LoppuTehty
+    INC
+    STA.L TG_LoppuTehty
+-   LDA.L $B80000,X
+    INX
+    AND.W #$00FF
+    CMP.W #$00FF
+    BNE -
+    BRA .ryhma
+  .valmis:
+    LDA.L TG_LoppuTehty
+    CMP.L TG_LoppuTarve
+    RTS
+
+; "3 OF 8" viimeksi lasketusta. X = kohta kartassa. Y muuttuu.
+TG_LoppuLuku:
+    LDA.L TG_LoppuTehty
+    ORA.W #$0060
+    STA.L !TG_Kartta,X
+    LDA.L TG_LoppuTarve
+    ORA.W #$0060
+    STA.L !TG_Kartta+10,X
+    INX
+    INX
+    STZ.B DP_Temp16
+    LDA.W #TG_Selitteet_osuus
+    JMP TG_ValikkoTeksti
+
+; A = tekniikka. Palauttaa C = 1 ja A = selite, kun se on lopputaso. Muuten A säilyy.
+TG_LoppuSelite:
+    JSR TG_OnkoLoppu
+    BCC .paluu
+    PHA
+    JSR TG_LaskeLoppu
+    PLA
+    BCS .auki
+    CMP.W #!TG_LoppuEka+!TG_Loppuja-1
+    BEQ .finaali
+    LDA.W #TG_Selitteet_lukossa
+    SEC
+    RTS
+  .finaali:
+    LDA.W #TG_Selitteet_finaali
+    RTS
+  .auki:
+    LDA.L TG_Taso
+    BEQ +
+    LDA.W #TG_Selitteet_osa
+    SEC
+    RTS
++   LDA.W #TG_Selitteet_auki
+    SEC
+  .paluu:
+    RTS
+
+; Palauttaa A = huone, jonka ennätys näkyy valitusta tasosta. Lopputasossa se on viimeinen osa: sen aika on koko tason aika.
+TG_EnnatyksenHuone:                             ; Y muuttuu
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC .valittu
+    JSR TG_ValittuHuone
+-   TAY
+    ASL
+    TAX
+    LDA.L TG_Tasot,X
+    TAX
+    LDA.L $B80000+!TGT_Seuraava,X
+    CMP.W #!TG_Listaan
+    BNE -
+    TYA
+    RTS
+  .valittu:
+    JMP TG_ValittuHuone
 
 ; A = ruutuja, X = kohta kartassa.
 TG_ValikkoAika:
@@ -643,7 +891,9 @@ TG_Lista:
     CMP.W #!TG_Tekniikoita
     BCC +
     JMP .vaihda
-+   LDA.B DP_Controller1New
++   JSR TG_OnkoLoppu
+    BCS .osa
+    LDA.B DP_Controller1New
     BIT.W #$0200
     BNE .vasen
     LDA.L TG_Taso
@@ -665,6 +915,30 @@ TG_Lista:
     BMI ++
 +   STA.L TG_Kohta
 ++  JMP .siirtyi
+  .osa:                                         ; lopputaso: koko taso ja sen jälkeen osat yksitellen
+    JSR TG_LaskeLoppu
+    BCS +
+    JMP .paluu
++   JSR TG_OsienMaara
+    STA.B DP_Temp14
+    LDA.B DP_Controller1New
+    BIT.W #$0200
+    BNE .edellinenOsa
+    LDA.B DP_Temp14
+    CMP.L TG_Taso
+    BEQ +
+    LDA.L TG_Taso
+    INC
+    BRA ++
++   LDA.W #$0000
+    BRA ++
+  .edellinenOsa:
+    LDA.L TG_Taso
+    DEC
+    BPL ++
+    LDA.B DP_Temp14
+++  STA.L TG_Taso
+    JMP .siirtyi
   .vasen:
     LDA.L TG_Taso
     DEC
@@ -741,9 +1015,14 @@ TG_Lista:
     ASL
     TAX
     LDA.L TG_Tasot,X
-    BEQ .paluu                                  ; tasoa ei vielä ole
+    BEQ .lukossa                                ; tasoa ei vielä ole
+    LDA.L TG_Kohta
+    JSR TG_LaskeLoppu
+    BCC .lukossa
     LDX.W #!Dev_TilaTaistelu
     BRA .tilaan
+  .lukossa:
+    JMP .paluu
   .vaihda:
     SBC.W #!TG_Tekniikoita
     ASL
@@ -801,7 +1080,14 @@ TG_Lista:
 
 ; Palauttaa Z = 0, kun valittu taso on olemassa. X muuttuu.
 TG_OnkoTaso:
-    JSR TG_ValittuHuone
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC +
+    LDA.L TG_Taso                               ; riville tultaessa on valittuna aina koko taso
+    BEQ +
+    LDA.W #$0000
+    RTS
++   JSR TG_ValittuHuone
     ASL
     TAX
     LDA.L TG_Tasot,X
@@ -812,13 +1098,19 @@ TG_RajaaTaso:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
--   JSR TG_OnkoTaso
+    LDA.L TG_Taso
+    CMP.W #!TG_Tasoja                           ; lopputason viimeinen osa on 5
+    BCC .taso
+    LDA.W #!TG_Tasoja-1
+    STA.L TG_Taso
+  .taso:
+    JSR TG_OnkoTaso
     BNE .paluu
     LDA.L TG_Taso
     BEQ .paluu
     DEC
     STA.L TG_Taso
-    BRA -
+    BRA .taso
   .paluu:
     RTS
 
@@ -849,6 +1141,7 @@ TG_Nimet:                                       ; samassa järjestyksessä kuin 
     dw .n12,.n13,.n14,.n15,.n16,.n17
     dw .n18,.n19,.n20,.n21,.n22,.n23
     dw .n24,.n25,.n26,.n9,.n28                  ; Ice Clip on X-Ray Climbin jatko
+    dw .l0,.l1,.l2,.l3,.l4
   .n0: db "WALL JUMP",0
   .n1: db "BOMB JUMP",0
   .n2: db "MOCKBALL",0
@@ -877,6 +1170,11 @@ TG_Nimet:                                       ; samassa järjestyksessä kuin 
   .n25: db "SPIKE SUIT",0
   .n26: db "CRYSTAL SPARK",0
   .n28: db "MURDER BEAM",0
+  .l0: db "JUMPS FINAL",0
+  .l1: db "BALL FINAL",0
+  .l2: db "SPEED FINAL",0
+  .l3: db "TRICKS FINAL",0
+  .l4: db "GRAND FINAL",0
 TG_Kytkinnimet:
   .hidastus: db "SLOW MOTION",0
   .napit:    db "SHOW BUTTONS",0
@@ -891,6 +1189,12 @@ TG_Selitteet:                                   ; samassa järjestyksessä kuin 
   .omat:     db "CUSTOM ITEMS. NO RECORDS.",0
   .tyhja:    db "NO RECORD YET",0
   .putki:    db "BEST     IN A ROW",0
+  .lukossa:  db "CLEAR 4 OR THE LAST OF EACH",0
+  .finaali:  db "CLEAR THE FOUR FINALS",0
+  .auki:     db "ALL PARTS",0
+  .osa:      db "PRACTICE",0
+  .harjoitus: db "NO RECORDS",0
+  .osuus:    db " OF ",0
 TG_Tasonimet:
     dw .t1,.t2,.t3,.t4,.t5
   .t1: db "1 FREE",0
@@ -905,6 +1209,13 @@ TG_Jatkonimet:                                  ; ainoa jatko on Ice Clip
   .t8: db "8 ICE CLIP",0
   .t9: db "9 ICE CLIP",0
   .t10: db "10 ICE CLIP",0
+TG_Osanimet:
+    dw .o1,.o2,.o3,.o4,.o5
+  .o1: db "PART 1",0
+  .o2: db "PART 2",0
+  .o3: db "PART 3",0
+  .o4: db "PART 4",0
+  .o5: db "PART 5",0
 TG_Numerot:                                     ; yhtä pitkä kuin TG_Jatkotekstit_numerot, jotta edellinen jää alle
     db "1 2 3 4 5 ",0
 

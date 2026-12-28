@@ -6,6 +6,9 @@
 !TG_Tekniikoita = 36            ; paikkoja listassa ja tallennuksessa: kolme sivua
 !TG_Huoneita   = !TG_Tekniikoita*5
 !TG_Tasoja     = 5
+!TG_LoppuEka   = 29             ; lopputasot ovat listassa tekniikoita, joiden tasot ovat osia (LOPUT tiedostossa tyokalut/tg.py)
+!TG_Loppuja    = 5
+!TG_OsanKoko   = 18             ; %TG_Osa
 !TG_Listaan    = $FFFF          ; TG_Kohde
 !TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
 !TG_KelloKatto = 35999          ; 9:59.98
@@ -44,9 +47,27 @@
 !TGK_Ruutu    = 10
 !TGK_Yritys   = 12
 !TGK_Ohjeet   = 14
+!TGK_Taso     = 16             ; vain lopputason osalla
 
 macro TG_Tekniikka(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys)
     dw <esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>
+endmacro
+
+; Lopputason osa: samat tiedot kuin tekniikalla, mutta joka osalla omansa ja vain yksi ohje. Osat ovat peräkkäin.
+; taso = minkä tason säännöillä tekniikan rutiinit toimivat (TG_TasoX). 6 = tekniikan oma rivi lopputasoa varten, 1, jos sitä ei kysytä.
+macro TG_Osa(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys, taso, ohje)
+    %TG_Tekniikka(<esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>)
+    dw <ohje>, <taso>-1
+endmacro
+
+; Toisen tekniikan Ruutu tai Yritys: se lukee taulukkonsa ja tekstinsä omasta pankistaan.
+macro TG_Kutsu(rutiini)
+    PHB
+    PEA.W (<rutiini>>>16)*$0101
+    PLB
+    PLB
+    JSL <rutiini>
+    PLB
 endmacro
 
 ; Huoneen otsikko on yhteinen kaikille samankokoisille huoneille. Tila on RAMissa (TG_TeeTila), koska pankissa $8F ei ole tilaa
@@ -135,6 +156,14 @@ TG_TeeTila:
     TAX
     LDA.L $8F0016,X                             ; taustan lataus siirtää myös HUDin merkit pois Kraidin kuvan alta
     STA.W TG_HuoneenTila+$16
+    BRA .omaLaatasto
++   JSR TG_OnkoMB
+    BNE +
+    LDA.W #$C1C1                                ; samat kuin pelin omassa huoneessa. Vihollisten rutiinit piirtävät taustan
+    STA.W TG_HuoneenTila+$0C
+    LDA.L RoomState_MotherBrain_1+$16
+    STA.W TG_HuoneenTila+$16
+  .omaLaatasto:
     LDA.W #RTS_8F91D6                           ; koulun värejä ja laattoja ei ole tässä laatastossa
     STA.W TG_HuoneenTila+$18
 +   RTL
@@ -145,6 +174,14 @@ TG_OnkoPomo:
     TAX
     LDA.L $B80000+!TGT_Viholliset,X
     CMP.W #EnemyPopulations_Kraid
+    RTS
+
+; Sama Mother Brainille (seisova vaihe). Kumpaakaan ei voi palauttaa alkuun, mutta muut poikkeukset ovat eri.
+TG_OnkoMB:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Viholliset,X
+    CMP.W #TG_Viholliset_motherbrain
     RTS
 
 ; A = pelin oma tila pankissa $8F: Kraid elossa tai kuollut.
@@ -179,6 +216,13 @@ TG_PoistaPomo:
 
 ; === Huoneeseen =============================================================
 
+; Uusi yritys pomohuoneessa, jota ei voi palauttaa alkuun ilman latausta. Vapaan tason putki jatkuu.
+TG_UusiYritys:
+    LDX.W #$0000
+    LDA.L TG_Siirto
+    BNE TG_Uudestaan
+    INC
+    STA.L TG_PidaPutki
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
@@ -212,6 +256,7 @@ TG_AloitaListalta:
     STA.L Dev_Pelattu
     LDA.W #$0000
     STA.L BR_Vaikea
+    STA.L TG_LoppuKello
     JSL BR_AlustaKierros
     STZ.W ReserveEnergy
     STZ.W MaxReserveEnergy
@@ -233,6 +278,14 @@ TG_Lataa:
     STA.L TG_Taso
     TXA
     STA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC +
+    LDA.L TG_LoppuOsa                           ; listalla lopputason arvo 0 on koko taso ja 1-5 yksi osa
+    BEQ ++
+    LDA.L TG_Taso
+    INC
+++  STA.L TG_Taso
++
     JSR TG_AnnaVarusteet
     LDA.W #$0000
     STA.L TG_Siirto
@@ -258,11 +311,55 @@ TG_HaeTiedot:
     LDA.L TG_Tasot,X
     STA.L TG_HuoneTiedot
     JSR TG_TasonNumero
+    STA.L TG_Saannot
     TXY
     JSR TG_OnkoTekniikkaa
     STA.L TG_Tekniikka
     LDA.L TG_Tekniikat+1,X
     STA.L TG_Tekniikka+1
+    JSR TG_TasonNumero
+    TAY
+    TXA
+    JSR TG_OnkoLoppu
+    BCC .paluu
+    TYA
+    ASL
+    PHA
+    ASL #3
+    ADC 1,S                                     ; !TG_OsanKoko
+    ADC.L TG_Tekniikka
+    STA.L TG_Tekniikka
+    PLA
+    JSR TG_TekniikkaDP
+    LDY.W #!TGK_Taso
+    LDA.B [DP_Temp12],Y
+    STA.L TG_Saannot
+  .paluu:
+    RTS
+
+; Palauttaa C = 1, kun huone on lopputason osa 2-5. A ja X muuttuvat.
+TG_OnkoOsa:
+    JSR TG_TasonNumero
+    CMP.W #$0001
+    BCC TG_OnkoLoppu_paluu
+    TXA
+; A = tekniikka. Palauttaa C = 1, kun se on lopputaso. A, X ja Y säilyvät.
+TG_OnkoLoppu:
+    CMP.W #!TG_LoppuEka+!TG_Loppuja
+    BCS .ei
+    CMP.W #!TG_LoppuEka
+  .paluu:
+    RTS
+  .ei:
+    CLC
+    RTS
+
+; Palauttaa C = 1, kun lopputason suoritus jatkuu edellisestä osasta: kelloa ei nollata. A ja X muuttuvat.
+TG_JatkuukoLoppu:
+    LDA.L TG_LoppuKello
+    CMP.W #$0001
+    BEQ TG_OnkoOsa
+    CLC
     RTS
 
 ; A = tason numero 0-4, X = tekniikan numero.
@@ -284,9 +381,9 @@ TG_OnkoVapaa:
     CMP.W #$FFFF
     RTS
 
-; Tekniikoille: X = tason numero kertaa kaksi, 0-8. A muuttuu.
+; Tekniikoille: X = tason numero kertaa kaksi, 0-8. Lopputason osassa se taso, jonka osa on valinnut, tai 10. A muuttuu.
 TG_TasoX:
-    JSR TG_TasonNumero
+    LDA.L TG_Saannot
     ASL
     TAX
     RTL
@@ -400,16 +497,30 @@ TG_AlustaHuone:
     LDA.W #$0000
     STA.L TG_Uusi
     STA.L TG_Kesken
-    STA.L TG_Aika
     STA.L TG_Maalissa
-    STA.L TG_Putki
     STA.L TG_Ruudut
     STA.L TG_PalkkiAika
-    STA.L TG_EiEnnatysta
     STA.L TG_MalliPyynto
     STA.L TG_OhjeNakyy
+    JSR TG_JatkuukoLoppu
+    BCS +
+    LDA.W #$0000
+    STA.L TG_Aika
+    STA.L TG_EiEnnatysta
+    STA.L TG_LoppuKello
++
+    LDA.L TG_PidaPutki
+    BNE +
+    STA.L TG_Putki
++   LDA.W #$0000
+    STA.L TG_PidaPutki
     JSR TG_OnkoPomo                             ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
     BEQ +                                       ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten muistakin kuin pomohuoneista
+    JSR TG_OnkoMB
+    BNE .koulu
+    LDA.W #RoomState_MotherBrain_1
+    BRA ++
+  .koulu:
     LDA.W #Tila_Aloitus
     BRA ++
 +   JSR TG_PomonTila
@@ -428,7 +539,10 @@ TG_AlustaHuone:
     TAY
     LDA.L TG_Paluulla
     BNE +
-    LDY.W #$0001                                ; alussa oikealle
+    LDY.W #$0001                                ; alussa oikealle, mutta Mother Brainia kohti
+    JSR TG_OnkoMB
+    BNE +
+    INY
 +   TYA
     JSR BR_AsetaAsento
     LDA.W SamusXPosition
@@ -546,10 +660,18 @@ TG_AlunKorkeudella:
     RTS
 
 ; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen. Viiva on vain alun korkeudella: sama sarake voi olla myös
-; kuilun yläpäässä tai paluukäytävässä.
+; kuilun yläpäässä tai paluukäytävässä. Mother Brain on vasemmalla, joten siellä viiva ylitetään vasemmalle.
 TG_Lahtoviiva:
-    LDA.L TG_HuoneTiedot
-    TAX
+    JSR TG_OnkoMB
+    BNE .oikealle
+    LDA.W SamusXPosition
+    CMP.L $B80000+!TGT_Lahto,X
+    BCS .paluu
+    LDA.L TG_EdellinenX
+    CMP.L $B80000+!TGT_Lahto,X
+    BCS .kerran
+    RTS
+  .oikealle:
     LDA.L TG_EdellinenX
     CMP.L $B80000+!TGT_Lahto,X
     BCS .paluu
@@ -560,12 +682,16 @@ TG_Lahtoviiva:
     BCS .paluu
     JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
     BNE +
+  .kerran:
     LDA.L TG_Kesken
-    ORA.L TG_Maalissa
-    ORA.L TG_Paluulla
     BNE .paluu
-+   LDA.W #$0000
-    STA.L TG_Aika
+    LDA.L TG_Maalissa
+    ORA.L TG_Paluulla
+    BEQ +
+    JSL TG_UusiYritys                           ; pomo on kuollut: viivalta uuteen taisteluun
+    RTS
++   JSR TG_KelloAlkuun
+    LDA.W #$0000
     STA.L TG_Maalissa
     STA.L TG_Paluulla                           ; särkyneet lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
     INC
@@ -574,16 +700,46 @@ TG_Lahtoviiva:
     CLC
     ADC.L TG_PaluuKierros
     STA.L TG_PaluuKierros
+    JSR TG_PalautaViholliset
+    JSR TG_OnkoMB                               ; siellä viivaa ei näy, ja säteet saa valita jo ennen sitä: kello ei käy tauolla
+    BEQ +
+    JSR TG_AnnaVarusteet
++   LDY.W #!TGK_Yritys
+    JSR TG_KutsuTekniikkaa
+    JSL TG_YritysAlkoi
+  .paluu:
+    RTS
+
+; Uusi yritys alkaa: kello nollaan. Kesken olevassa lopputasossa kello käy osasta toiseen, joten siellä mikään ei muutu.
+; Lopputason kello käynnistyy vain osasta 1. Yksi osa kerrallaan on harjoittelua ilman ennätystä.
+TG_KelloAlkuun:
+    JSR TG_JatkuukoLoppu
+    BCS .paluu
+    LDA.W #$0000
+    STA.L TG_Aika
+    STA.L TG_LoppuKello
     JSR TG_OnkoApuja
     BEQ +
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
+    JSR TG_TasonNumero
+    TAY
+    TXA
+    JSR TG_OnkoLoppu
+    BCC .vauhti
+    TYA
+    ORA.L TG_LoppuOsa
+    BEQ .osa1
+    LDA.W #$0001
+    STA.L TG_EiEnnatysta
+    BRA .vauhti
+  .osa1:
+    LDA.L TG_Malli
+    BNE .vauhti
+    LDA.W #$0001
+    STA.L TG_LoppuKello
+  .vauhti:
     JSR TG_PoistaVauhti
-    JSR TG_PalautaViholliset
-    JSR TG_AnnaVarusteet
-    LDY.W #!TGK_Yritys
-    JSR TG_KutsuTekniikkaa
-    JSL TG_YritysAlkoi
   .paluu:
     RTS
 
@@ -595,6 +751,8 @@ TG_PalautaViholliset:
     CMP.W #!EiVihollisia
     BEQ .paluu
     CMP.W #EnemyPopulations_Kraid
+    BEQ .paluu
+    CMP.W #TG_Viholliset_motherbrain
     BEQ .paluu
     LDA.W EnemyIndex
     PHA
@@ -647,7 +805,7 @@ TG_PoistaVauhti:
     RTS
 
 TG_Kello:
-    LDA.L TG_Kesken
+    JSR TG_KelloKay
     BEQ .paluu
     LDA.L TG_Hidastus
     BEQ +
@@ -659,6 +817,13 @@ TG_Kello:
     INC
     STA.L TG_Aika
   .paluu:
+    RTS
+
+; Palauttaa Z = 0, kun kello käy: yritys on kesken tai lopputason osa on alussa tai lopussa.
+TG_KelloKay:
+    LDA.L TG_LoppuKello
+    AND.W #$0001
+    ORA.L TG_Kesken
     RTS
 
 TG_Maali:
@@ -696,6 +861,15 @@ TG_MaaliSaavutettu:
     BCC +
     LDA.W #$0002
     STA.L TG_Maalissa
++   LDA.L TG_HuoneTiedot                        ; lopputason viimeinen osa: kello pysähtyy. Malli ei lopeta pelaajan suoritusta
+    TAX
+    LDA.L $B80000+!TGT_Seuraava,X
+    CMP.W #!TG_Listaan
+    BNE +
+    LDA.L TG_Malli
+    BNE +
+    LDA.W #$0002
+    STA.L TG_LoppuKello
 +   JSL TG_MaaliNaytto
   .paluu:
     RTL
@@ -712,6 +886,8 @@ TG_Energia:
     CMP.W #$0003
     BCS .alusta
     TXA
+    JSR TG_OnkoLoppu                            ; osa alkaa alusta
+    BCS .alusta
     JSR TG_OnkoJatko                            ; jatkotasot ovat vaikeampia kuin taso 5
     BCS .alusta
     LDA.W MaxEnergy                             ; tasoilla 1-3 ei kuolla
@@ -736,7 +912,11 @@ TG_OviOsuma:
     LDA.L $B80000+!TGT_Edellinen,X
     BRA .mene
   .eteen:
-    LDA.L TG_HuoneTiedot
+    LDA.L TG_LoppuOsa
+    BEQ +
+    LDA.W #!TG_Listaan
+    BRA .mene
++   LDA.L TG_HuoneTiedot
     TAX
     LDA.L $B80000+!TGT_Seuraava,X
   .mene:

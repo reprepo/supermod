@@ -461,7 +461,7 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 | C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
 
 - Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jää pois.
-- Tasoja on viisi, paitsi murder beamissa ja crystal sparkissa kolme ja spike suitissa neljä.
+- Tasoja on viisi, paitsi crystal sparkissa kolme ja murder beamissa ja spike suitissa neljä.
 - **Lista** on jaettu aiheittain neljälle sivulle: JUMPS, BALL, SPEED ja TRICKS. L ja R vaihtavat sivua. X-Ray climbin rivillä lukee, että
   tasoja on lisää. Kun kohdistin on tasolla 6 tai yli, numerorivi alkaa kuudesta ja muiden rivien tankit ovat piilossa.
 - **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja uudet ovat omassaan ($70:1480). Tilaa on
@@ -475,9 +475,17 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   aukeaa, kun kaksi peräkkäistä nousua nostaa kaksi laattaa (ikkuna 14 ruutua).
 - **Mid-air morph:** raon suu on kahden laatan ja itse rako laatan korkuinen, joten siihen mahtuu vain pallona. Raot ovat 4–7 laatan
   korkeudella. Tason 4 rakojen edessä on laavakuoppa, ja tasolla 5 ensimmäiseen rakoon noustaan wall jump -kuilua.
+- **Temporary blue** (mitattu pelissä): alas täydessä vauhdissa tähtäysnappi pohjassa (viive enintään 4 ruutua), ja hyppy vasta, kun
+  välähdys on loppunut (noin 180 ruutua). Ketjuhypyssä pallo avataan tähtäysnapin kanssa 1–8 ruutua ennen lattiaa tai pompun aikana.
+  Pylväs aukeaa vain sinisistä kyykkyhypyistä, koska muuten tavallinen juoksuhyppy rikkoisi lohkot. Tasot: vapaa, yksi hyppy, yksi
+  ketjuhyppy, kolme ketjuhyppyä piikkien yli, ja lyhyt rata, jolla tarvitaan myös short charge ja wall jump.
 - **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
-  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
+  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä. Taso 4 (käyttäjän pyyntö
+  28.12.2026): oikea taistelu seisovaa Mother Brainia vastaan, NORMAL-kunto ja -vahinko, energiaa 499. Kello alkaa, kun hän alkaa
+  nousta, ja pysähtyy, kun hänet on lannistettu ennen sateenkaarisädettä. Voitosta palataan listaan. Vain murder beam vie kuntoa.
+  Tässä huoneessa säde osuu vain kapeana pystysuorana kaistana, kuten boss rushissa: laukaus on ammuttava pään alta. Osuma vie 200
+  noin 17 ruudun välein niin kauan kuin pää on kohdalla, joten 18000 vaatii 90 osumaa. Mallisuoritus kestää 38 sekuntia.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
@@ -513,10 +521,112 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 
 - Jos tekniikassa on vain kolme tasoa, vaaditaan niistä vaikein. Taso 5 tai ylempi kelpaa tason 4 sijaan.
 - Läpäisy on tallennettu ennätys: versiossa 3.0.0 tehdyt kelpaavat, mutta hidastuksella tai omilla varusteilla tehdyt eivät.
+- Kerran avattu lopputaso pysyy auki, kun siitä on ennätys, vaikka sivulle tulisi uusi tekniikka tai taso.
 - Lukittu rivi näkyy listalla, ja siitä selviää, mitä puuttuu (esimerkiksi 3/8). Mallisuoritus ja ohjeet ovat osakohtaisia.
 
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
+
+Runko on tehty, ja valmiina ovat BALLin osat 1 ja 2, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
+kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
+`tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+
+Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
+(käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
+kuin lopputaso.
+
+### Kaikki speedrunien tekniikat
+
+Käyttäjän pyyntö 28.12.2026: "Lisää glitchejä/techiä, kunnes on kaikki, mitä missään speedrunissa on käytetty". Lista on koottu speedrun-wikistä,
+speedrun.comin säännöistä ja 11 747 ajon kommenteista. Videoita ei ole katsottu. Tasomäärät ovat arvioita, kunnes tekniikka on mitattu pelissä.
+
+Käyttäjän päätökset 28.12.2026:
+
+- Järjestys: ensin sovitut tekniikat, sitten neljä lopputasoa ja suuri finaali, ja sitten nämä erä kerrallaan helpoimmasta alkaen.
+- Jos tekniikka ei anna viittä aidosti erilaista tasoa, johtaja päättää määrän. Tasoja on vähintään kaksi.
+- Jumittavat ja rikkovat glitchit (erät 7 ja 8) saa tehdä viimeisenä. Peli saa jumittua, mutta tallennusten ja ennätysten on kokeissa
+  säilyttävä. Muuten tekniikka jää pois.
+- Kago yritetään uudestaan. Jos se ei toimi, se jää pois.
+- Uusien sivujen lopputasoista päätetään myöhemmin. Suuri finaali vaatii vain nykyiset neljä.
+
+Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia on 56. Kun tekniikka valmistuu, päivitä sen tila ja tasomäärä:
+
+| Erä | Tekniikka | Mitä pelaaja tekee | Lähde | Sivu | Tasoja | Tila |
+|---|---|---|---|---|---|---|
+| 1 | **Arm pumping** (shoulder pumping) | Juostessa painetaan L:ää ja R:ää vuorotellen; jokainen aseen asennon vaihto siirtää Samusta yhden pikselin eteenpäin. Pieni mutta jatkuva ajansäästö. | [wiki: Arm Pumping](https://wiki.supermetroid.run/Arm_Pumping); perustaito kaikissa kategorioissa, mm. Any% ja 100% | MOVES | 3 | tekemättä |
+| 1 | **Stop on a dime** ja elevator grab | Juoksu pysäytetään heti kulmanapilla ilman liukumista. Samus jää tarkasti hissille, oven eteen tai reunalle. | [wiki: Stop on a Dime](https://wiki.supermetroid.run/Stop_on_a_Dime), [wiki: Elevator Grab](https://wiki.supermetroid.run/Elevator_Grab); Any%, 100% | MOVES | 3 | tekemättä |
+| 1 | **Quick drop** (myös momentum conserving turnaround) | Käännytään juuri, kun Samus koskee murenevaan tai pommitettavaan lohkoon. Hän putoaa läpi heti tai säilyttää vauhtinsa katon reunan ohi. | [wiki: Quick Drop](https://wiki.supermetroid.run/Quick_Drop); Any% KPDR (Red Tower), 100% (Pink Brinstar) | MOVES | 5 | tekemättä |
+| 1 | **Bounce ball** (morph ball bounce, waterball) | Morphataan ennen laskeutumista, ja pallo pomppaa. Pompulla ylitetään este tai mennään veteen tai laavaan menettämättä vauhtia. | [wiki: Morphball bounce](https://wiki.supermetroid.run/Morphball_bounce); Any% ja GT Code -kategoriat | ROUTES | 4 | tekemättä |
+| 1 | **Pseudo screw attack** | Voltti säde ladattuna vahingoittaa vihollista 200 pistettä ja suojaa monilta ammuksilta. Lataus kuluu osumasta. | [wiki: Pseudo Screw Attack](https://wiki.supermetroid.run/Pseudo_Screw_Attack); Any% (Cathedral, lava dive), 14% (Draygon) | SHOTS | 5 | tekemättä |
+| 1 | **Hero shot** | Samus kulkee laukauksensa mukana, jotta se pysyy ruudulla ja osuu kaukaiseen oveen tai viholliseen ennen häntä. | [wiki: Hero shot](https://wiki.supermetroid.run/Hero_shot); Any% (Climb, Red Tower, Ridleyn alku) | SHOTS | 4 | tekemättä |
+| 1 | **Bomb spread** | Ladataan säde, morphataan ja pidetään alas pohjassa: viisi pommia lähtee kerralla. Avaa monta lohkoa yhdellä kertaa. | [wiki: Bomb Spread](https://wiki.supermetroid.run/Bomb_Spread); Any% PRKD ja Low% (Red Kihunter Shaft) | SHOTS | 4 | tekemättä |
+| 1 | **Mid-air spark ja lava spark** | Ladattu shinespark laukaistaan ilmasta, myös vinosti. Lava sparkissa vihollisen osuma nostaa Samuksen laavasta, ja spark vie ylös. | [wiki: Lava Dive Room#Lava Spark](https://wiki.supermetroid.run/Lava_Dive_Room#Lava_Spark), [wiki: Shinespark](https://wiki.supermetroid.run/Shinespark); Any% PRKD ja PKRD | SPARKS | 5 | tekemättä |
+| 2 | **Down-grab, downback ja gap skip** (ledge grab, hitbox manipulation) | Samuksen osuma-alue kutistetaan tai venytetään ilmassa alas- ja kulmanapeilla. Hän nousee reunalle, jolle hyppy ei riitä, tai kulkee matalasta aukosta ilman morphia. | [wiki: Hitbox Manipulation](https://wiki.supermetroid.run/Hitbox_Manipulation); Any%, 100% | MOVES | 5 | tekemättä |
+| 2 | **Whomple jump** | Hypätään heti huoneen alussa edellisestä huoneesta tuodulla juoksuvauhdilla ja jatketaan Space Jumpilla koko huoneen yli koskematta pylväisiin. | [wiki: Colosseum](https://wiki.supermetroid.run/Colosseum); Any% KPDR ja 100% | MOVES | 3 | tekemättä |
+| 2 | **Horizontal bomb jump** (HBJ) | Pommit ajoitetaan niin, että pallo lentää sivulle eikä ylös. Ylitetään vesi tai kuilu ilman Speediä tai Gravitya. | [wiki: Bomb Jump](https://wiki.supermetroid.run/Bomb_Jump); Phantoon-ensin-reitit ja Low%: [Any%-ajajan maininta](https://www.speedrun.com/supermetroid/runs/zpqdokvy) | ROUTES | 5 | tekemättä |
+| 2 | **Lava dive** | Noustaan laavan läpi seinähypyillä ilman Gravitya, ennen kuin energia loppuu. | [wiki: Lava Dive Room](https://wiki.supermetroid.run/Lava_Dive_Room); GT Classic, Any% GT, RBO: [ajajan maininta, GT Code](https://www.speedrun.com/supermetroid/runs/yve3lvom) | ROUTES | 5 | tekemättä |
+| 2 | **Wrap-around shot** | Pitkä Wave-säde jatkuu huoneen muistin reunan yli ja ilmestyy toiselle puolelle. Sillä avataan ovi, johon ei muuten osu. | [wiki: Wrap-around Shot](https://wiki.supermetroid.run/Wrap-around_Shot); [100%, Crocomiren huone](https://www.youtube.com/watch?v=t6Tmu8w9yIQ) | SHOTS | 3 | tekemättä |
+| 2 | **Hitboxing** (passing through enemies) | Vihollista ammutaan Plasmalla tai ladatulla säteellä juuri ennen kosketusta. Osuman jälkeen sen läpi voi juosta vahingoittumatta. | [wiki: Red Kihunter Shaft](https://wiki.supermetroid.run/Red_Kihunter_Shaft), [wiki: KPDR Room Strategies](https://wiki.supermetroid.run/KPDR_Room_Strategies); Any% KPDR | SHOTS | 4 | tekemättä |
+| 2 | **Kago** (kagoing, kagoball) | Keskeytymätön liike, kuten morph tai kääntyminen, aloitetaan juuri osuman hetkellä. Samus kulkee vihollisen läpi ilman iskua taaksepäin. | [wiki: Kagoing](https://wiki.supermetroid.run/Kagoing); [Kago the Kagos RTA](https://www.youtube.com/watch?v=wwhAvjtkfKg), Any% KPDR (Attic) | SHOTS | 3 | yritetään uudestaan |
+| 2 | **Shinechargen kuljetus: halfie, Ocean Fly ja Behemoth spark** | Lataus kuljetetaan kohti seuraavaa huonetta tai estettä ennen kuin se sammuu, ja spark laukaistaan kesken hypyn. | [wiki: West Ocean](https://wiki.supermetroid.run/West_Ocean), [wiki: Climb](https://wiki.supermetroid.run/Climb); [Any%, full halfie](https://www.speedrun.com/supermetroid/runs/yojvev0m), [100%, Ocean Fly](https://www.speedrun.com/supermetroid/runs/zn59vj8z) | SPARKS | 5 | tekemättä |
+| 2 | **Speedkeep** | Pallo avataan juuri piikkiin osuessa, jolloin juoksunopeus säilyy osuman yli. | [wiki: Speedkeep](https://wiki.supermetroid.run/Speedkeep); [100%, Attic](https://www.speedrun.com/supermetroid/runs/yd5g97wm) | SPARKS | 3 | tekemättä |
+| 2 | **Chain temporary blue** | Temporary bluen tilaa jatketaan hypyillä, jotta samalla latauksella rikotaan monta speed-lohkojen riviä. | [wiki: Blue Suit Glitch#Temporary](https://wiki.supermetroid.run/Blue_Suit_Glitch#Temporary), [wiki: Aqueduct](https://wiki.supermetroid.run/Aqueduct); 100%, Any% KPDR (Attic) | SPARKS | 4 | tekemättä |
+| 3 | **X-Plasma** (microwave) | X-Ray pysäyttää ajan, mutta Plasma osuu viholliseen joka ruudulla. Pomo kaatuu muutamassa sekunnissa. | [wiki: X-Plasma](https://wiki.supermetroid.run/X-Plasma); GT Classic: [Zoast](https://www.youtube.com/watch?v=qUVh6kkXl0w) | SHOTS | 3 | tekemättä |
+| 3 | **Phantoon Doppler** | Ohjukset ammutaan 10 ruudun välein kävellen Phantoonia kohti, jolloin ne osuvat lähes yhtä aikaa. Kierroksia tarvitaan vähemmän. | [wiki: Phantoon](https://wiki.supermetroid.run/Phantoon); Any% PRKD: [8 ohjuksen doppler](https://www.speedrun.com/supermetroid/runs/m3od22wm) | BOSSES | 4 | tekemättä |
+| 3 | **Crocomire quick kill** (ohjusten ja supereiden tykitys) | Ohjukset ja superohjukset ajoitetaan niin, että jokainen osuma työntää Crocomirea enemmän. Plasma-lataus työntää yli 40 askelta. | [wiki: Crocomire](https://wiki.supermetroid.run/Crocomire); Any%, 100% | BOSSES | 3 | tekemättä |
+| 3 | **Ridley: alkuosumat ja X-factor** | Hero shot osuu Ridleyyn heti alussa, ja 3–4 ladattua Wave-erikoishyökkäystä vie suurimman osan energiasta. | [wiki: Ridley](https://wiki.supermetroid.run/Ridley); Any% PRKD, [RBO, 4 X-factoria](https://www.speedrun.com/supermetroid/runs/yl23ddnz) | BOSSES | 4 | tekemättä |
+| 3 | **Botwoon X-factor ja D-factor** | Wave-erikoishyökkäys ajoitetaan Botwoonin ulostuloon. Säteet osuvat moneen kertaan, ja pomo kaatuu yhdellä tai kahdella kierroksella. | [wiki: Botwoon](https://wiki.supermetroid.run/Botwoon), [video](https://www.youtube.com/watch?v=uzzrPEEJrjo); Any%, 100% | BOSSES | 4 | tekemättä |
+| 3 | **Draygon grapple kill** | Annetaan Draygonin tarttua ja kiinnitytään Grapplella rikottuun tykkiin. Sähkö tappaa Draygonin. | [wiki: Draygon](https://wiki.supermetroid.run/Draygon); RBO | BOSSES | 3 | tekemättä |
+| 3 | **Draygon: blue suit -spark ja X-factor** | Draygon viimeistellään sparkilla ja Wave-erikoishyökkäyksellä. Jos hän kuolee kesken sparkin, Samus saa blue suitin. | [wiki: Draygon](https://wiki.supermetroid.run/Draygon); Any% KPDR ja PRKD | BOSSES | 4 | tekemättä |
+| 3 | **Golden Torizo quick kill** | Torizo ajetaan seinää vasten, ja sen jalan päältä ylöspäin ammuttu lataus osuu kahdesti. Yksittäisen superohjuksen Torizo nappaa ja heittää takaisin. | [wiki: Golden Torizo](https://wiki.supermetroid.run/Golden_Torizo); 100%, RBO, GT Classic | BOSSES | 3 | tekemättä |
+| 3 | **Pause abuse** (reserve abuse, varatankit) | Peli pysäytetään juuri ennen nollaa energiaa ja täytetään varatankeista käsin. Samus kestää osumat, jotka muuten tappaisivat. | [wiki: Pause Abuse](https://wiki.supermetroid.run/Pause_Abuse), [video](https://www.youtube.com/watch?v=gHaEljO16js); 14% xIce (Draygon), RBO (Ridley) | BOSSES | 3 | tekemättä |
+| 4 | **Zebetite skip** (Zebetite glitch) | Rinka jäädytetään, ja osuman jälkeisen suojan aikana Samus työntyy Zebetiten läpi. Vaihtoehto on vino shinespark. | [wiki: Mother Brain Room#Zebetite Glitch](https://wiki.supermetroid.run/Mother_Brain_Room#Zebetite_Glitch); [100%, zeb skip](https://www.speedrun.com/supermetroid/runs/zn59vj8z), Any%, 14% Ice | TOURIAN | 4 | tekemättä |
+| 4 | **10-missile Zebetite kill** | Ohjus ammutaan Zebetiten ollessa ruudun ulkopuolella, ja se tuodaan näkyviin alle viideksi ruuduksi. Se ei ehdi parantua, joten 10 ohjusta riittää. | [wiki: 10 Missile Zebetite Kill](https://wiki.supermetroid.run/10_Missile_Zebetite_Kill); 14% xGravity, 13% xCharge: [ajo](https://www.youtube.com/watch?v=4J0ZhaEMQ-w) | TOURIAN | 3 | tekemättä |
+| 4 | **Baby skip** (Metroid skip, Stashio skip) | Jättimäinen Metroid harhautetaan hypyillä ja laukauksilla, ja sen ohi juostaan ennen kuin se tarttuu. Säästää noin 20 sekuntia. | [wiki: Big Boy Room#Metroid Skip](https://wiki.supermetroid.run/Big_Boy_Room#Metroid_Skip); [100%](https://www.speedrun.com/supermetroid/runs/y8lkxl1m), [Low%](https://www.youtube.com/watch?v=qvN6bo5RNrQ&t=2575s); noin 150 osumaa ajojen kommenteissa | TOURIAN | 3 | tekemättä |
+| 4 | **Mother Brain standup glitch** | Sateenkaarisäteen jälkeen painetaan ylös, ja Samus nousee kesken kohtauksen. Hän vahingoittaa viimeistä vaihetta ennen sen alkua. | [wiki: Standup Glitch](https://wiki.supermetroid.run/Standup_Glitch); [100%](https://www.speedrun.com/supermetroid/runs/z14vgqgz), GT Classic; 48 osumaa ajojen kommenteissa | TOURIAN | 3 | tekemättä |
+| 5 | **Corner jump** (flatley jump) | Käännytään tasanteen reunalla ja hypätään ikään kuin ilmasta. Hyppy alkaa kauempaa reunan yli kuin tavallisesti. | [wiki: Corner Jump](https://wiki.supermetroid.run/Corner_Jump); Fish Tank Climbin alku 14%- ja 13%-ajoissa | MOVES | 3 | tekemättä |
+| 5 | **R-jump** (two-tile mid-air morph) | Hypätään kyykystä kulmanappi pohjassa, jolloin hyppy jää 10 pikseliä matalammaksi. X-Rayn pakottaman nousun jälkeen Samus ehtii morphata ilmassa vain kahden lohkon korkuisessa raossa. | [wiki: R-Jump](https://wiki.supermetroid.run/R-Jump); [14% xSpring](https://archive.org/details/super_metroid_14_xspring) | MOVES | 3 | tekemättä |
+| 5 | **Hypo jump** (viivästetty wall jump The Worst Roomissa) | Seinähyppy viivästetään viimeiseen mahdolliseen ruutuun, jolloin päästään tolppien ohi ilman Hi-Jumpia. Yhden ruudun ja pikselin tarkka. | [wiki: Eponymous Techniques](https://wiki.supermetroid.run/Eponymous_Techniques), [HypoSatorin video](https://www.twitch.tv/videos/48987538); lähde ei nimeä ajoa eikä kategoriaa. Tavallista viivästettyä seinähyppyä käytetään Any%:ssa | MOVES | 3 | tekemättä, ajoa ei löytynyt |
+| 5 | **Underwater wall jump** ja Fish Tank Climb | Seinähyppy veden alla ilman Gravitya, yhdellä seinällä. Hyppy on ajoitettava paljon tarkemmin kuin kuivalla. | [wiki: Fish Tank Climb](https://wiki.supermetroid.run/Fish_Tank_Climb); 14% GrappleChargeless ja 13%: [bobbob, 13% Chargeless](https://archive.org/details/super_metroid_13_chargeless_22658) | ROUTES | 5 | tekemättä |
+| 5 | **Hell run** | Kuljetaan Norfairin kuumissa huoneissa ilman Variaa niin nopeasti, ettei energia lopu. | [wiki: RBO](https://wiki.supermetroid.run/RBO), [wiki: 14% Grapplebooster](https://wiki.supermetroid.run/14%25_Grapplebooster); RBO ja Low% | ROUTES | 4 | tekemättä |
+| 5 | **Suitless Maridia** (liike vedessä ja hiekassa ilman Gravitya) | Edetään vedessä ja noustaan juoksuhiekasta ilman Gravitya hyppyjen, jäädytettyjen vihollisten ja pommien avulla. | [wiki: 14%](https://wiki.supermetroid.run/14%25); Low% 14% ja [Max% Suitless](https://www.speedrun.com/super_metroid_category_extensions/runs/y46087dz) | ROUTES | 4 | tekemättä |
+| 5 | **Climbing with frozen enemies** (enemy climbing) | Viholliset jäädytetään askelmiksi, ja niiden päältä hypätään ylöspäin. Super Missile pudottaa seinällä kulkevat viholliset alas. | [wiki: 14%#Enemy Climbing](https://wiki.supermetroid.run/14%25#Enemy_Climbing); [14% Ice, 47:35](https://www.youtube.com/watch?v=XVRbbqneczU), [14% Chargelice](https://archive.org/details/chargelice) | ROUTES | 5 | tekemättä |
+| 5 | **Crouch jump clip, Puyo clip ja forced stand** (ceiling clip) | Samus nousee seisomaan tai hyppää jäädytetyn vihollisen päältä niin, että hän jää osittain katon lohkoon ja pääsee sen läpi. | [wiki: Clipping](https://wiki.supermetroid.run/Clipping), [wiki: Wrecked Ship Main Shaft](https://wiki.supermetroid.run/Wrecked_Ship_Main_Shaft); Any% PRKD, Low% Ice, 100% | CLIPS | 3 | tekemättä |
+| 5 | **Mochtroid clip** | Mochtroid tarttuu Samukseen ja jäädytetään siihen. Sen avulla päästään katon läpi ilman Speediä. | [wiki: Botwoon Hallway](https://wiki.supermetroid.run/Botwoon_Hallway); [14% Ice](https://www.youtube.com/watch?v=XVRbbqneczU), [14% xIce](https://archive.org/details/super_metroid_14_xice) (reitin vaatimuksissa) | CLIPS | 3 | tekemättä |
+| 5 | **Grapple-bomb hanging** | Pommi räjäytetään Grapplessa roikkuessa. Samus jää tilaan, jossa juoksunopeus säilyy, ja shinespark latautuu lyhyessä tilassa. | [wiki: Grapple-Bomb Hanging](https://wiki.supermetroid.run/Grapple-Bomb_Hanging); [14% Grapplebooster, bobbob](https://archive.org/details/super_metroid_grapplebooster) | SPARKS | 3 | tekemättä |
+| 6 | **Blue suit** | Sininen tila jää päälle ilman juoksua, esim. kun Draygon kuolee kesken sparkin tai Crystal Spark päättyy. Samus rikkoo lohkoja ja vihollisia kävellen. | [wiki: Blue Suit Glitch](https://wiki.supermetroid.run/Blue_Suit_Glitch); Any% PRKD ja KPDR, [RBO, CF spark](https://www.speedrun.com/supermetroid/runs/yl23ddnz) | SPARKS | 4 | tekemättä |
+| 6 | **Yellow suit, flash suit ja sen kuljetus** (shinespark suit, spark suit) | Sparkin tila jää varastoon ja laukaistaan myöhemmin missä vain. Saadaan Crystal Flashista hississä tai Draygonin otteessa sekä Draygonin ammusten alivuodosta. | [wiki: Shinespark Suit](https://wiki.supermetroid.run/Shinespark_Suit); RBO, 14%: [GrappleChargeless](https://www.twitch.tv/videos/444848419), [13% IcePb](https://www.youtube.com/watch?v=TEO3GUftnTY) | SPARKS | 4 | tekemättä |
+| 6 | **Slope spark** | Vihollinen osuu eteenpäin liikkuvaan Samukseen, joka tekee damage boostin takana olevaan mäkeen ja laukaisee sparkin heti laskeutuessaan. Sparkin tila jää varastoon (flash suit). | [wiki: Shinespark Suit#Slopes](https://wiki.supermetroid.run/Shinespark_Suit#Slopes); [14% Speedboots](https://archive.org/details/super_metroid_14_speedboots), [Low%-ajo 2026](https://www.speedrun.com/supermetroid/runs/y684wnjz) | SPARKS | 3 | tekemättä |
+| 7 | **Moondance** ja ice moondance (floor clip) | Moonfall toistetaan jopa 176 kertaa, kunnes putoamisnopeus vie Samuksen lattian läpi. Jään avulla sama onnistuu lyhyemmin. | [wiki: Moondance](https://wiki.supermetroid.run/Moondance); RBO, 136% GT Code: [bobbob, Max% GT PAL](https://archive.org/details/super_metroid_max_gt_pal); [No Animal Tech](https://www.speedrun.com/super_metroid_category_extensions/runs/m7l22w5y) | CLIPS | 2 | tekemättä |
+| 7 | **X-mode** (mm. Jesuswalk) | X-Ray avataan juoksunappi pohjassa sillä ruudulla, jolla osuman isku loppuu. Samus kävelee ilmassa ja voi ladata sparkin. | [wiki: X-Mode](https://wiki.supermetroid.run/X-Mode); Low% (14%): [14% xAmmo](https://www.twitch.tv/videos/457656761); Max% GT Code (reittikuvaus) | GLITCHES | 3 | tekemättä |
+| 7 | **Superjump** | X-modessa laukaistu pystysuora spark vapautetaan juoksunapista. Samus lentää niin nopeasti, että menee lohkojen läpi, ja saa samalla blue suitin. | [wiki: X-Mode#Superjumps](https://wiki.supermetroid.run/X-Mode#Superjumps), [ShinyZenin RTA-menetelmä](https://www.twitch.tv/videos/658922496). [wiki: 14% xChargeless](https://wiki.supermetroid.run/14%25_xChargeless) kuvaa 11 superjumpin reitin, mutta sen pohjana on teoria-TAS. Valmista ajoa ei löytynyt | GLITCHES | 2 | tekemättä, ajoa ei löytynyt |
+| 7 | **R-mode** | Vihollinen vie energian nollaan huoneenvaihdossa, ja varatankit täyttävät sen. Juoksunappi pidetään pohjassa loppuun asti, jolloin X-Rayn tila jää päälle ja Samus voidaan pakottaa seisomaan katon sisään. | [wiki: R-Mode](https://wiki.supermetroid.run/R-Mode); **vain Low%**: [14% xSpeed](https://www.youtube.com/watch?v=m3LO2zEYl-U), [14% xGravity](https://archive.org/details/super_metroid_xgravity), [14% xChargeless](https://archive.org/details/super_metroid_xchargeless) | GLITCHES | 3 | tekemättä |
+| 7 | **G-mode** | Kuten R-mode, mutta juoksunappi vapautetaan muutaman ruudun ikkunassa täytön loppuessa. Huoneen lohkot lakkaavat toimimasta: portit eivät synny, kuumuus ei vahingoita ja hiekan läpi pääsee. | [wiki: G-Mode](https://wiki.supermetroid.run/G-Mode); Low%: [14% xGrapple](https://archive.org/details/super_metroid_14_xgrapple), [RBO low%](https://www.youtube.com/watch?v=ux9QEKGVPgY); muut: [All Gates RTA](https://youtu.be/4aZi6F1npC8), [Dashless](https://www.speedrun.com/super_metroid_category_extensions/runs/yd3w19jz) | GLITCHES | 3 | tekemättä |
+| 8 | **Grapple clip** | Grapple-lohkon tai vihollisen avulla Samus työntyy lattian, seinän tai katon läpi; lähde ei kerro tarkkaa tapaa. Grapple supersinkissä heilahdus purkaa putoamisnopeuden katon. | [wiki: Grapple Clipping](https://wiki.supermetroid.run/Grapple_Clipping) (tynkä), [wiki: Grapple Supersink](https://wiki.supermetroid.run/Grapple_Supersink) ("unsure how easy RTA"). Ei osumia 11 747 ajon kommenteissa | CLIPS | mitataan | tekemättä, ei lähdettä ihmisen ajosta |
+| 8 | **Frog Speedway with Wave and Spazer** | Wave ja Spazer (tai Plasma) täyttävät huoneen lohkojen käsittelyn, ja speed-lohkojen läpi pääsee ilman Speediä. | [wiki: Frog Speedway](https://wiki.supermetroid.run/Frog_Speedway): mainittu vain randomizer-osiossa | CLIPS | mitataan | tekemättä, ei lähdettä ihmisen ajosta |
+| 8 | **Grapple teleport** | Huone vaihdetaan Grapplen ollessa kiinni. Uudessa huoneessa Samus siirtyy vanhan kiinnityskohdan koordinaatteihin. | [wiki: Grapple Teleportation](https://wiki.supermetroid.run/Grapple_Teleportation) (tynkä). Ei osumia ajojen kommenteissa | GLITCHES | mitataan | tekemättä, ei lähdettä ihmisen ajosta |
+| 8 | **GT code** (Golden Torizo code) | A, B, X ja Y pohjassa Golden Torizon huoneeseen: Samus saa lähes kaikki esineet, 700 energiaa ja kaikki säteet. | [wiki: Golden Torizo Code](https://wiki.supermetroid.run/Golden_Torizo_Code); GT Classic, Any% GT Code: [14:49](https://youtu.be/d5HxD4SBAos), Max% GT Code | GLITCHES | 1 | tekemättä |
+| 8 | **Out of bounds ja doorskip** | Tauko avataan oikealla ruudulla oven kohdalla, jolloin huone ei vaihdu ja Samus putoaa kartan ulkopuolelle. Sieltä päästään alueisiin ohi ovien. | [wiki: Doorskip](https://wiki.supermetroid.run/Doorskip); Any% Glitched: [8:37](https://www.youtube.com/watch?v=F_52xJfYLzs), [Low% Glitched](https://www.speedrun.com/supermetroid/runs/yog9dl5m). Kielletty tavallisissa kategorioissa | GLITCHES | 2 | tekemättä |
+| 8 | **Spacetime beam** (wrong warp, spacetime reset) | Kaikki säteet paitsi Wave valitaan yhtä aikaa. Laukaus kirjoittaa muistin yli: huone vaihtuu lohkoista (wrong warp), tai esineet ja pomot palaavat. | [wiki: Spacetime Beam](https://wiki.supermetroid.run/Spacetime_Beam); [Any% GT Code, Zoast 14:10](https://www.youtube.com/watch?v=IFTRpBCeY7A), [Any% Spacetime](https://www.twitch.tv/videos/514884557), [NG+ Spacetime](https://youtu.be/Eyj4EquMfBs) | GLITCHES | 1 | tekemättä |
+| 8 | **Chainsaw beam** | Wave, Spazer ja Plasma ilman Icea. Vahingoittaa vihollisia vain Power Bombin räjähdyksen aikana. | [wiki: Chainsaw Beam](https://wiki.supermetroid.run/Chainsaw_Beam): vain teknistä kuvausta. Ei osumia ajojen kommenteissa | GLITCHES | mitataan | tekemättä, ei lähdettä ihmisen ajosta |
+
+Pois jäävät: täysi arbitrary code execution (vain TAS), god block ja gold block (vaativat tallennuksen ja kartan ulkopuolisen muistin), Bomb
+Torizo skip ja extended knockback clip (vain PAL-versiossa), L+R wall jump (ei onnistu alkuperäisellä ohjaimella), corner boost ja muut vain
+TASissa nähdyt, Samus Eater teleport ja muut vain randomizerissa käytetyt sekä pelkkä reittitieto (elevator pause, ovien kohdistus).
+
+#### Tila ja tallennus
+
+Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut tekniikat ja lopputasot julkaistaan ennen sitä nykyisen kokoisessa ROMissa.
+
+- **ROM kasvaa 4 megatavuun** (johtajan päätös 28.12.2026). Tarve on noin 130 kt: arviolta 181 tasoa, joiden kentät ja mallit vievät keskimäärin
+  435 tavua, sekä koodi, noin 640 tavua tekniikkaa kohti. Nykyiseen mahtuisi noin 86 kt, siitä yli puolet pieninä palasina. Uusi osa on
+  pankeissa $E0-$FF. BPS-patch ei juuri kasva. Kaikki vanhat flash-kortit eivät ehkä tue näin suurta LoROMia.
+- **Paikat:** 112 tekniikkaa ja lopputasoa (oli 36), siis 560 huonetta. Vanhat numerot 0-179 eivät muutu.
+- **Ennätykset:** lohkot 1 ($70:1400) ja 2 ($70:1480) säilyvät tavulleen samoina. Uudet ennätykset ovat lohkossa 3 ($70:1580-187F), jolla on oma
+  tunniste ja summa. RAMissa taulukko siirtyy paikkaan $7F:E800, koska se vie 1120 tavua.
+- **Huonenumerot** eivät mahdu enää tavuun: maaliovelle tulo merkitään bitillä $4000, ja lopputasojen vaatimukset ovat sanoja.
+- **Sivut:** JUMPS, BALL, SPEED ja TRICKS lukituksineen eivät muutu. Uudet ovat MOVES, ROUTES, SHOTS, CLIPS, SPARKS, BOSSES, TOURIAN ja
+  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on.
 
 ### Tekninen toteutus
 

@@ -93,6 +93,7 @@ TG_OnkoApuja:
 TG_TarkistaAika:
     PHA
     LDA.L TG_EiEnnatysta
+    ORA.L TG_Malli                              ; malli voi käydä kesken lopputason suorituksen
     BNE .ei
     LDA.L TG_Huone
     ASL
