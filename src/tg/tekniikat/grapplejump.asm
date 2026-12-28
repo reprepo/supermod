@@ -28,14 +28,15 @@ TG_grapplejump:
   .o5: db "JUMP UP, GRAPPLE AGAIN",!N_Rivi,"AND KEEP JUMPING",0
 GP_Hidas:   db "BALL AND BACK FASTER",0
 GP_Myohaan: db "JUMP BEFORE YOU STOP RISING",0
-GP_Pylvas:  dw 0, .p2, .p3, .p4, .p5
+GP_Pylvas:  dw 0, .p2, .p3, .p4, .p5, .p4
   .p2: db "JUMP ONCE AFTER THE SWING",0
   .p3: db "THREE JUMPS OPEN THIS",0
   .p4: db "FOUR JUMPS OPEN THIS",0
   .p5: db "FIVE JUMPS OPEN THIS",0
 ; Ilmassa tehtävät hypyt, joilla maalin pylväs aukeaa, ja sen edessä oleva lattia. testit/test_tg_grapplejump.py vertaa karttoihin.
-GP_Tarve:   dw $7FFF, 1, 3, 4, 5
-GP_Lattiat: dw 0, 30*16, 31*16, 32*16, 36*16
+; Kuudes on lopputason osa 4 (loppujumps).
+GP_Tarve:   dw $7FFF, 1, 3, 4, 5, 4
+GP_Lattiat: dw 0, 30*16, 31*16, 32*16, 36*16, 32*16
 
 GP_Yritys:
     LDA.W #$0000

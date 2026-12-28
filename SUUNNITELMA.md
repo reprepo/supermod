@@ -536,6 +536,11 @@ Runko on tehty, ja valmiina ovat BALLin osat 1 ja 2, SPEEDin osa 1 ja TRICKSin k
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
 
+JUMPSin osat ovat olemassa, mutta osa 1 on väliaikainen: siitä puuttuu jatkuva wall jump, joten lopputaso ei näy listalla. Se tulee
+osan 1 käytävään kuilun ja ensimmäisen kielekkeen väliin (sarakkeet 18-38). Osissa 1-3 tekniikka vaihtuu, kun Samus seisoo jälkimmäisen
+lattialla, ja sen onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osassa 3 varusteet vaihtuvat samalla:
+alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
+
 Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
 (käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
 kuin lopputaso.

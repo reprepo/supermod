@@ -1,0 +1,34 @@
+# Tehty: testit/mallitekija.py
+61 oikea
+24
+8 r
+6 x r
+63 oikea x
+35 vasen x
+2
+1 alas
+1
+7 alas
+7 ylos
+12
+3 a
+1 alas
+1
+7 alas
+7 ylos
+12
+3 a
+1 alas
+1
+7 alas
+7 ylos
+12
+3 a
+1 alas
+1
+7 alas
+7 ylos
+12
+3 a
+5
+124 oikea
