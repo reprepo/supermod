@@ -26,8 +26,9 @@ class BounceBall(unittest.TestCase):
     def tulos(self):
         return self.n.lue("TG_Putki"), tgapu.palaute(self.n.peli)
 
-    def hyppaa(self, n, morph, *pohjassa):
+    def hyppaa(self, n, morph, *pohjassa, juoksu=0):
         """Hyppy altaaseen. Alas-painallukset alkavat, kun hypystä on kulunut morph ruutua, ja niiden aikana pohjassa ovat napit."""
+        n.kunnes(lambda: n.x >= juoksu, "oikea", enintaan=400)              # tähän asti kävellen
         n.kunnes(lambda: n.x >= 440, "oikea", "b", enintaan=400)
         n.aja(20, "oikea", "b", "a")
         n.aja(morph - 20, "oikea", "b", *pohjassa)
@@ -42,6 +43,10 @@ class BounceBall(unittest.TestCase):
     def test_ilman_hyppynappia_vauhti_katoaa(self):
         self.hyppaa(self.alku(YKSI), 26)
         self.assertEqual((self.n.lue("TGP_Auki"), *self.tulos()), (0, 0, "HOLD JUMP AS YOU MORPH"))
+
+    def test_lyhyesta_juoksusta_neuvotaan_juoksemaan_pidempaan(self):
+        self.hyppaa(self.alku(YKSI), 26, "a", juoksu=432)
+        self.assertEqual((self.n.lue("TGP_Auki"), *self.tulos()), (0, 0, "RUN LONGER BEFORE YOU JUMP"))
 
     def test_jaloin_altaaseen_ei_aukea(self):
         n = self.alku(YKSI)
