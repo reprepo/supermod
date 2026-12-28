@@ -114,20 +114,22 @@ class Sivu(unittest.TestCase):
         self.assertEqual(arvot, [1, 2, 0, 2])
 
     def test_koodia_muutetaan_numero_kerrallaan(self):
-        peli = sivu(koodi=1909)
+        peli = sivu(koodi=1909, kirjain=0)
         peli.kirjoita("SK_Kohta", KOODI)
-        for nappi in ("a", "alas", "alas", "oikea", "ylos", "oikea", "oikea", "ylos", "oikea", "ylos", "a"):
+        # Kirjain (A->B), sitten numerot: 1->0 (alas, alas->9? ei, 1->0), 9->0, 0->0, 9->0
+        for nappi in ("a", "ylos", "oikea", "alas", "oikea", "ylos", "oikea", "oikea", "ylos", "a"):
             peli.paina(nappi)
-        self.assertEqual((peli.lue("SK_Kirjain"), sanat(peli, "SK_Numerot", 4), peli.lue("SK_Muokkaus")), (0, [0, 0, 0, 0], 0))
+        self.assertEqual((peli.lue("SK_Kirjain"), sanat(peli, "SK_Numerot", 4), peli.lue("SK_Muokkaus")), (1, [0, 0, 0, 0], 0))
         self.assertEqual(peli.lue("SK_Kohta"), KOODI, "numeroa vaihtaessa kohdistin pysyy")
 
     def test_koodin_edessa_nakyy_kirjain(self):
-        peli = sivu(koodi=1234)
-        peli.kirjoita("SK_Kohta", KOODI)
-        peli.paina("a")
-        peli.paina("a")
-        rivi = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + 10 * 64 + 17 * 2, 10)[::2]
-        self.assertEqual(list(rivi), [0x6A, 0x61, 0x62, 0x63, 0x64], "A1234")
+        for kirjain, laatta in ((0, 0x6A), (1, 0x6B)):
+            peli = sivu(koodi=1234, kirjain=kirjain)
+            peli.kirjoita("SK_Kohta", KOODI)
+            peli.paina("a")
+            peli.paina("a")
+            rivi = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + 10 * 64 + 17 * 2, 10)[::2]
+            self.assertEqual(list(rivi), [laatta, 0x61, 0x62, 0x63, 0x64], f"{chr(65 + kirjain)}1234")
 
     def test_uusi_koodi_vaihtuu_ja_on_numeroita(self):
         peli = sivu()
@@ -156,14 +158,16 @@ class Sivu(unittest.TestCase):
 class Arvonta(unittest.TestCase):
     def test_koodi_maaraa_huoneet(self):
         peli = sivu()
-        for koodi, vaikeus in ((0, 0), (9999, 2), (1234, 1)):
-            aseta(peli, koodi, vaikeus)
-            aloita(peli)
-            self.assertEqual(sanat(peli, "SK_Huoneet", 10), tg.arvo_sekoitus(LUETTELOT, koodi, vaikeus), (koodi, vaikeus))
-            self.assertEqual(peli.lue("TG_Huone"), peli.lue("SK_Huoneet"))
-            peli.kirjoita("TG_Kohde", 0xFFFF)
-            peli.kirjoita("TG_Siirto", 1)
-            tgapu.odota_lista(peli)
+        erat = tg.sekoituksen_erat(TASOLISTA)
+        for kirjain, (_, luettelot) in enumerate(erat):
+            for koodi, vaikeus in ((0, 0), (9999, 2), (1234, 1)):
+                aseta(peli, koodi, vaikeus, kirjain)
+                aloita(peli)
+                self.assertEqual(sanat(peli, "SK_Huoneet", 10), tg.arvo_sekoitus(luettelot, koodi, vaikeus), (kirjain, koodi, vaikeus))
+                self.assertEqual(peli.lue("TG_Huone"), peli.lue("SK_Huoneet"))
+                peli.kirjoita("TG_Kohde", 0xFFFF)
+                peli.kirjoita("TG_Siirto", 1)
+                tgapu.odota_lista(peli)
 
     def test_kaikki_sarjat_ovat_kelvollisia(self):
         """Joka koodilla kymmenen eri tekniikkaa, vain vaikeuden tasoja, ei lopputasoja, piilotettuja eikä glitchejä helpoimmassa."""
@@ -187,17 +191,21 @@ class Arvonta(unittest.TestCase):
         easy = {tg.TEKNIIKAT[eka // 5] for eka, _ in LUETTELOT[0]}
         medium = {tg.TEKNIIKAT[eka // 5] for eka, _ in LUETTELOT[1]}
         self.assertFalse(easy & set(tg.GLITCHIT))
-        self.assertTrue({"gateglitch", "xrayclimb", "murderbeam", "spikesuit", "crystalspark", "xplasma", "kago"} <= medium)
+        self.assertTrue({"ceilingbomb", "hellrun", "waterwall", "crocomire"} <= easy)
+        self.assertTrue({"gateglitch", "xrayclimb", "murderbeam", "spikesuit", "crystalspark", "xplasma", "kago",
+                         "ceilingclip", "mochtroidclip", "bluesuit", "flashsuit", "slopespark"} <= medium)
 
     def test_vanha_kirjain_antaa_samat_huoneet_kun_uusia_temppuja_lisataan(self):
         erat_nyt = tg.sekoituksen_erat(TASOLISTA)
-        erat_uusi = tg.sekoituksen_erat(TASOLISTA | {"bluesuit_1", "bluesuit_2", "cornerjump_5"})
-        self.assertEqual([k for k, _ in erat_uusi], ["A", "B"])
-        self.assertEqual(erat_uusi[0], erat_nyt[0])
-        for vaikeus in range(len(tg.SEKOITUS)):
-            for koodi in (0, 42, 1234, 9999):
-                self.assertEqual(tg.arvo_sekoitus(erat_uusi[0][1], koodi, vaikeus),
-                                 tg.arvo_sekoitus(erat_nyt[0][1], koodi, vaikeus))
+        self.assertEqual([k for k, _ in erat_nyt], ["A", "B"])
+        erat_uusi = tg.sekoituksen_erat(TASOLISTA | {"zebetitekill_1", "zebetitekill_2", "cornerjump_5"})
+        self.assertEqual([k for k, _ in erat_uusi], ["A", "B", "C"])
+        self.assertEqual(erat_uusi[:2], erat_nyt)
+        for era in range(2):
+            for vaikeus in range(len(tg.SEKOITUS)):
+                for koodi in (0, 42, 1234, 9999):
+                    self.assertEqual(tg.arvo_sekoitus(erat_uusi[era][1], koodi, vaikeus),
+                                     tg.arvo_sekoitus(erat_nyt[era][1], koodi, vaikeus))
 
 
 class Kulku(unittest.TestCase):
@@ -311,6 +319,22 @@ class Kulku(unittest.TestCase):
         self.assertEqual(peli.lue("Enemy_health"), 0)
         self.assertEqual((peli.lue("KQ_Vaihe"), peli.lue("TG_Maalissa")), (3, 1))
         self.assertEqual([peli.lue(peli.osoite("Scrolls") + i) & 0xFF for i in range(4)], [2, 2, 1, 1])
+
+    def test_crocomire_vapaa_taso_uppoaa_lapaisyn_jalkeen(self):
+        """Sekoituksessa crocomire_1:n ensimmäinen tuplaosuma läpäisee huoneen ja upottaa Crocomiren pois ovelta."""
+        peli = aloita(sivu(koodi=1), ("crocomire_1", "walljump_2"))
+        for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "crocomire_1.txt"):
+            for _ in range(ruutuja):
+                peli.aja(1, *(n for n, bitti in tg.NAPIT.items() if bitit & bitti))
+                if peli.lue("TG_Maalissa"):
+                    break
+            if peli.lue("TG_Maalissa"):
+                break
+        self.assertEqual(peli.lue("TG_Maalissa"), 1)
+        peli.aja(80)
+        self.assertEqual(peli.lue("CR_Vaihe"), 5)
+        siirra_ovelle(peli)
+        self.assertEqual(nimi(ovesta(peli, tg.SEURAAVA)), "walljump_2")
 
     def test_vapaan_tason_ylapalkissa_nakyy_sekoituksen_kello(self):
         """Sekoituksessa myös vapaalla tasolla (_1) yläpalkissa näkyy sekoituksen kello eikä tavallisen TG:n IN A ROW / BEST."""

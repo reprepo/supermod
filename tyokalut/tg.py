@@ -101,7 +101,7 @@ GLITCHIT = (
     "spikesuit", "crystalspark", "moonfall",
     "wraparound", "xplasma", "kago", "hitboxing",
     "speedkeep", "tempblue", "chainblue",
-    "bluesuit", "flashsuit", "grapplehang", "standup",
+    "bluesuit", "flashsuit", "slopespark", "grapplehang", "standup",
     *SIVUT["CLIPS"], *SIVUT["GLITCHES"],
 )
 # Sekoituksen koodin etukirjain (A1234) valitsee erän, joten vanhat koodit antavat aina samat kymmenen huonetta, vaikka myöhemmin
@@ -119,6 +119,20 @@ SEKOITUS_ERAT = (
         ("sidebomb", 5), ("lavadive", 5), ("pseudoscrew", 4), ("heroshot", 4), ("bombspread", 4),
         ("wraparound", 3), ("hitboxing", 4), ("kago", 3), ("xplasma", 3), ("midairspark", 4),
         ("sparkcarry", 5), ("speedkeep", 3), ("chainblue", 4), ("phantoon", 4),
+    ),
+    (
+        ("walljump", 5), ("bombjump", 5), ("mockball", 5), ("shinespark", 5), ("shortcharge", 5),
+        ("yksiseina", 5), ("vinobomb", 5), ("springball", 5), ("gateglitch", 5), ("xrayclimb", 5),
+        ("crystalflash", 5), ("charge", 5), ("crouchjump", 5), ("midairmorph", 5), ("damageboost", 5),
+        ("gravityjump", 5), ("doublebomb", 5), ("speedball", 5), ("cwj", 5), ("cwbj", 5),
+        ("ceilingbomb", 3), ("moonfall", 5), ("grapplejump", 5), ("kraidquick", 5), ("tempblue", 5),
+        ("spikesuit", 4), ("crystalspark", 3), ("iceclip", 2), ("murderbeam", 4), ("armpump", 3),
+        ("stopdime", 3), ("quickdrop", 3), ("gapskip", 4), ("cornerjump", 4), ("whomple", 4),
+        ("bounceball", 4), ("sidebomb", 5), ("lavadive", 5), ("hellrun", 4), ("waterwall", 5),
+        ("pseudoscrew", 4), ("heroshot", 4), ("bombspread", 4), ("wraparound", 3), ("hitboxing", 4),
+        ("kago", 3), ("xplasma", 3), ("mochtroidclip", 3), ("ceilingclip", 3), ("midairspark", 4),
+        ("sparkcarry", 5), ("speedkeep", 3), ("chainblue", 4), ("bluesuit", 4), ("flashsuit", 4),
+        ("slopespark", 3), ("phantoon", 4), ("crocomire", 4),
     ),
 )
 SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin

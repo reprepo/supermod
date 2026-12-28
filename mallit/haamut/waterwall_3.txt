@@ -1,0 +1,16 @@
+# Tehty: testit/haamutekija.py
+51 00 9b 00 09 c0 0b 00 82 c1 09 04 29 09 1e 2e 1d 2e 1c 2d 1d 2c 0c 0d c0 04 0c 2b 2e 1c 2c 1d
+c1 03 ff 09 0d 2c 83 2c 76 29 33 1c 2c 1d 2d 1c 2d 1c 2c 1d 2d 1c 2c 1d 2d c1 04 01 09 03 6a 19
+c0 06 f6 1d 2c 1d 2d 1b 2e 1b 2e 1c 2c 1d 2c 1d 2c 1d 14 0d 80 25 64 1a 05 62 19 6b 1a c0 06 00
+43 84 c1 fb fe 1a c0 07 ff c1 00 ff 84 c1 fa ff 19 c1 04 ff 1a 54 84 c1 fc ff 19 c1 00 fe 1a c0
+05 00 c1 fc fe 19 6d 1a c0 07 ff c1 fd ff 84 54 1a c0 07 ff c1 00 ff 84 c1 fa ff 19 c1 04 fe 1a
+56 84 c1 fc fe 19 c1 00 ff 1a c0 05 00 c1 fc fe 19 6d 1a c0 07 ff c1 fd ff 84 54 1a c0 07 fe c1
+00 00 84 c1 fa fe 19 c1 04 ff 1a 55 84 c1 fc fe 19 c1 00 ff 1a c0 05 ff c1 fc ff 19 6c 1a c0 07
+ff c1 fd ff 84 53 1a c0 07 ff c1 00 00 84 c1 fa fe 19 c1 04 ff 1a 55 84 c1 fc fe 19 c1 00 ff 1a
+c0 05 ff c1 fc ff 19 6b 1a c0 07 00 c1 fd ff 84 53 1a c0 07 ff c1 00 ff 84 c1 fa ff 19 c1 04 ff
+1a 54 84 c1 fc ff 19 c1 00 fe 1a c0 05 00 c1 fc fe 19 6d 1a c0 07 ff c1 fd ff 84 54 1a c0 07 ff
+c1 00 ff 84 c1 fa ff 19 c1 04 fe 1a 56 84 c1 fc fe 19 c1 00 ff 1a c0 05 00 c1 fc fe 19 6d 1a c0
+07 ff c1 fd ff 84 54 1a c0 07 fe c1 00 00 84 c1 fa fe 19 c1 04 ff 1a 55 84 c1 fc fe 19 3d c0 06
+01 c1 00 00 84 4b 19 c1 03 00 1a c1 fe ff 19 34 75 1a c1 fd ff 19 c0 02 ff 5e 84 41 19 c0 03 00
+4b 84 4c 19 c1 03 01 1a c1 fe f5 84 c0 fb ec 75 19 c0 05 ef 2e 1d 2e c0 05 fa c0 06 01 1d 2f 1d
+2e 1e 2e ff

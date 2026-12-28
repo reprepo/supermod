@@ -198,6 +198,7 @@ CR_Taistelu:
     JSL TG_Palaute
     BRA ++
 +   JSL TG_MaaliSaavutettu
+  .uppoa:
 ++  LDA.W #$0052                                ; pelin oma lopputila, jossa hän ei tee mitään
     STA.W Crocomire_deathSequenceIndex
     LDA.W Enemy_properties
@@ -253,7 +254,13 @@ CR_Tyonto:
     CMP.W #CR_Askelia+13
     BCC +
     JSL TG_Suoritus
-    BRA ++
+    LDA.L SK_Kaynnissa                          ; sekoituksessa vapaa taso läpäistään yhdestä tuplaosumasta: Crocomire pois tieltä
+    BEQ ++
+    PLA
+    JSL TG_Palaute
+    LDA.W #$0000
+    STA.L CR_Osumat
+    JMP CR_Taistelu_uppoa
 +   JSL TG_Virhe
 ++  PLA
     JSL TG_Palaute
@@ -316,6 +323,8 @@ CR_Haviaa:
 CR_Poissa:
     LDA.L TG_Kesken
     BEQ .paluu
+    LDA.L TG_Maalissa                           ; sekoituksessa läpäisty vapaa taso ei ala enää alusta
+    BNE .paluu
     LDA.W SamusXPosition
     CMP.W #!CR_Vasen
     BCS .paluu
