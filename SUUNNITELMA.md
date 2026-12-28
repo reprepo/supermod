@@ -522,7 +522,8 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   niin kaukana. Taso 4 on kuin Ocean Fly: laavan yli ilmasta laukaistulla sparkilla. Taso 5 on kuin
   Behemoth spark: vino spark kuopan pohjalta.
 - **Gap skip** (4 tasoa): reunan yli juossut Samus painaa ilmassa alas, jolloin osuma-alue lyhenee ja jalat nousevat 11 pikseliä. Tasolla
-  2 rako on 2 laattaa, tasolla 3 leveys on 4 ja toinen puoli laatan alempana, tasolla 4 rakoja on kolme. Tasainen 3 laatan rako
+  2 rako on 2 laattaa, tasolla 3 niitä on kaksi seitsemän laatan välein, tasolla 4 rakoja on kolme, ja keskimmäinen on 4 laattaa
+  leveä ja toinen puoli laatan alempana. Kapealla raolla alas on painettava 0-4 ruudun päästä reunasta. Tasainen 3 laatan rako
   onnistuisi vain osalla askelista. Downback jäi pois: se ei pidennä ylitystä juostessa eikä vie läpi 2 laatan aukosta.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.

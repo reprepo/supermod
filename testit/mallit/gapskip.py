@@ -22,7 +22,8 @@ def taso_2(n):
 
 
 def taso_3(n):
-    yli(n, 416, 480)
+    yli(n, 416, 448, pito=8)
+    yli(n, 560, 592, pito=10)
     n.kunnes(lambda: n.maalissa, "oikea", "b", enintaan=300)
 
 
