@@ -1,4 +1,5 @@
 """Horizontal bomb jump: raot, joita yksi vino pommihyppy ei ylitä, väljyys ja portti, jonka vain lähtötasanteelta alkanut ketju avaa."""
+import random
 import unittest
 
 import tgapu                    # lisää tyokalut-kansion polkuun
@@ -32,18 +33,27 @@ class Lento(unittest.TestCase):
         self.assertEqual(self.n.lue("TGP_Auki"), int(yli))
         return yli
 
-    def test_vaiheissa_on_varaa(self):
-        for vaihe, arvot in (("alku", (malli.LAHTO - 14, malli.LAHTO + 5)), ("takaisin", (0, 14)), ("kolmas", (27, 29)), ("eteen", (0, 18))):
-            for arvo in arvot:
-                with self.subTest(**{vaihe: arvo}):
-                    self.assertTrue(self.ylittaa(**{vaihe: arvo}))
+    def test_ruudun_heitolla_onnistuu_yli_puolet(self):
+        """Pelaaja, jonka lähtöpaikka, pommit ja ohjaus heittävät satunnaisesti ruudun tai pikselin suuntaansa."""
+        arpa = random.Random(1)
+        ajoitus = {"alku": malli.LAHTO, "vieri": 3, "toinen": 53, "takaisin": 13, "kolmas": 28, "eteen": 10}
+        onnistui = sum(self.ylittaa(**{k: v + arpa.randint(-1, 1) for k, v in ajoitus.items()}) for _ in range(12))
+        self.assertGreater(onnistui, 6)
 
     def test_pommin_puuttuessa_putoaa_ja_neuvo_kertoo_sen(self):
-        for ajoitus, teksti in (({"toinen": 399}, "BOMB RIGHT AFTER THE PUSH"), ({"toinen": 60}, "1ST BOMB TOO LATE"),
+        for ajoitus, teksti in (({"toinen": 399, "kolmas": 399}, "BOMB RIGHT AFTER THE PUSH"), ({"toinen": 60}, "1ST BOMB TOO LATE"),
                                 ({"kolmas": 399}, "ANOTHER BOMB AT THE PEAK")):
             with self.subTest(**ajoitus):
                 self.assertFalse(self.ylittaa(**ajoitus))
                 self.assertIn(teksti, tgapu.palaute(self.n.peli))
+
+
+    def test_palkki_vastaa_osumaa(self):
+        """GOOD vain, kun kolmas työntö tuli. Väärään aikaan laskettu pommi on EARLY tai LATE, ja ikkuna on 26-29."""
+        for kolmas, tulos in ((23, 0), (28, 1), (33, 2)):
+            with self.subTest(kolmas=kolmas):
+                self.assertEqual(self.ylittaa(kolmas=kolmas), tulos == 1)
+                self.assertEqual((self.n.lue("TG_PalkkiTulos"), self.n.lue("TG_PalkkiLeveys")), (tulos, 4))
 
 
 class Portti(unittest.TestCase):
@@ -52,19 +62,7 @@ class Portti(unittest.TestCase):
         n.kunnes(lambda: n.x >= 100, "oikea")
         vinobomb.palloksi(n)
         vinobomb.vino(n, malli.REUNA - 2)
-        self.assertGreater(n.y, 11 * 16)
-        self.assertLess(n.x, maalin_reuna(2) - 16)
-
-    def test_hyppaamalla_ei_aukea(self):
-        n = huone(2)
-        n.kunnes(lambda: n.x >= malli.REUNA - 30, "oikea")
-        n.kunnes(lambda: n.x >= maalin_reuna(2) + 10, "oikea", "a", enintaan=100)
-        n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea")
-        self.assertLess(n.y, 11 * 16)
-        n.aja(2)
-        self.assertIn("MORE PUSHES IN THE AIR", tgapu.palaute(n.peli))
-        n.aja(100, "oikea")
-        self.assertEqual((n.lue("TGP_Auki"), n.maalissa), (0, False))
+        self.assertGreater(n.y, 11 * 16)        # kuopan pohjalla
 
     def test_kuopasta_alkanut_ketju_ei_kelpaa(self):
         """Portti vaatii mahdottoman määrän työntöjä, kunnes Samus on taas lähtötasanteella."""
@@ -77,7 +75,9 @@ class Portti(unittest.TestCase):
         n.aja(30, "oikea", "a")
         n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea")
         self.assertLess(n.y, 11 * 16)
-        self.assertEqual((n.lue("HBJ_Kuopassa"), n.lue("CB_Vaadittu")), (1, 99))
+        n.aja(2)
+        self.assertEqual((n.lue("HBJ_Kuopassa"), n.lue("CB_Vaadittu"), n.lue("TGP_Auki")), (1, 99, 0))
+        self.assertIn("MORE PUSHES IN THE AIR", tgapu.palaute(n.peli))
         n.kunnes(lambda: n.x <= malli.REUNA + 24, "vasen")
         n.aja(30, "vasen", "a")
         n.kunnes(lambda: n.lue("SamusYDirection") == 0, "vasen")

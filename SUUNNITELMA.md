@@ -521,6 +521,13 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   jää 73, 39, 32 ja 12 ruutua (tasot 2-5). Kyykky saa myöhästyä tasolla 2 vähintään 35 ruutua ja muilla 25: ensimmäinen laatikko on
   niin kaukana. Taso 4 on kuin Ocean Fly: laavan yli ilmasta laukaistulla sparkilla. Taso 5 on kuin
   Behemoth spark: vino spark kuopan pohjalta.
+- **Horizontal bomb jump** (5 tasoa): ensimmäinen pommi työntää vinosti maasta, toinen lasketaan heti työnnössä ja kolmas nousun huipulla.
+  Pallo ohjataan takaisin toisen viereen, ja sen heikko työntö vie kolmannen luo, joka nostaa uudestaan. Yksi vino työntö kantaa 100
+  pikseliä ja kolme 194–209 samalle korkeudelle. Kolmas pommi osuu vain 1–8 pikselin päähän, ja pallo liikkuu sen kohdalla 4–5 pikseliä
+  ruudussa, joten sen ikkuna on 26–29 ruutua työnnöstä ja yhdestä lähtöpaikasta usein vain 2. Raot ovat 8, 8, 9, 9 ja 10 laattaa, tasoilla
+  4 ja 5 laavan yli. Simuloitu pelaaja, jonka lähtöpaikka, pommit ja ohjaus heittävät kaikki satunnaisesti ruudun, pääsi 8, 9 ja 10 laatan
+  yli 21, 17 ja 15 kertaa 30:stä; kahden ruudun heitolla 11, 7 ja 5. Yhdentoista laatan rako ja kaksi kierrosta peräkkäin vaativat ruudun
+  tarkkuutta, joten niitä ei ole. Portti vaatii kaksi työntöä ilmassa, ja ketjun on alettava lähtötasanteelta.
 - **Gap skip** (4 tasoa): reunan yli juossut Samus painaa ilmassa alas, jolloin osuma-alue lyhenee ja jalat nousevat 11 pikseliä. Tasolla
   2 rako on 2 laattaa, tasolla 3 leveys on 4 ja toinen puoli laatan alempana, tasolla 4 rakoja on kolme. Tasainen 3 laatan rako
   onnistuisi vain osalla askelista. Downback jäi pois: se ei pidennä ylitystä juostessa eikä vie läpi 2 laatan aukosta.
@@ -642,7 +649,7 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 | 1 | **Mid-air spark ja lava spark** | Ladattu shinespark laukaistaan ilmasta, myös vinosti. Lava sparkissa vihollisen osuma nostaa Samuksen laavasta, ja spark vie ylös. | [wiki: Lava Dive Room#Lava Spark](https://wiki.supermetroid.run/Lava_Dive_Room#Lava_Spark), [wiki: Shinespark](https://wiki.supermetroid.run/Shinespark); Any% PRKD ja PKRD | SPARKS | 5 | tehty: 4 tasoa |
 | 2 | **Down-grab, downback ja gap skip** (ledge grab, hitbox manipulation) | Samuksen osuma-alue kutistetaan tai venytetään ilmassa alas- ja kulmanapeilla. Hän nousee reunalle, jolle hyppy ei riitä, tai kulkee matalasta aukosta ilman morphia. | [wiki: Hitbox Manipulation](https://wiki.supermetroid.run/Hitbox_Manipulation); Any%, 100% | MOVES | 5 | gap skip tehty: 4 tasoa. Downback jäi pois, down-grab tekemättä |
 | 2 | **Whomple jump** | Hypätään heti huoneen alussa edellisestä huoneesta tuodulla juoksuvauhdilla ja jatketaan Space Jumpilla koko huoneen yli koskematta pylväisiin. | [wiki: Colosseum](https://wiki.supermetroid.run/Colosseum); Any% KPDR ja 100% | MOVES | 3 | tekemättä |
-| 2 | **Horizontal bomb jump** (HBJ) | Pommit ajoitetaan niin, että pallo lentää sivulle eikä ylös. Ylitetään vesi tai kuilu ilman Speediä tai Gravitya. | [wiki: Bomb Jump](https://wiki.supermetroid.run/Bomb_Jump); Phantoon-ensin-reitit ja Low%: [Any%-ajajan maininta](https://www.speedrun.com/supermetroid/runs/zpqdokvy) | ROUTES | 5 | tekemättä |
+| 2 | **Horizontal bomb jump** (HBJ) | Pommit ajoitetaan niin, että pallo lentää sivulle eikä ylös. Ylitetään vesi tai kuilu ilman Speediä tai Gravitya. | [wiki: Bomb Jump](https://wiki.supermetroid.run/Bomb_Jump); Phantoon-ensin-reitit ja Low%: [Any%-ajajan maininta](https://www.speedrun.com/supermetroid/runs/zpqdokvy) | ROUTES | 5 | tehty: 5 tasoa |
 | 2 | **Lava dive** | Noustaan laavan läpi seinähypyillä ilman Gravitya, ennen kuin energia loppuu. | [wiki: Lava Dive Room](https://wiki.supermetroid.run/Lava_Dive_Room); GT Classic, Any% GT, RBO: [ajajan maininta, GT Code](https://www.speedrun.com/supermetroid/runs/yve3lvom) | ROUTES | 5 | tekemättä |
 | 2 | **Wrap-around shot** | Pitkä Wave-säde jatkuu huoneen muistin reunan yli ja ilmestyy toiselle puolelle. Sillä avataan ovi, johon ei muuten osu. | [wiki: Wrap-around Shot](https://wiki.supermetroid.run/Wrap-around_Shot); [100%, Crocomiren huone](https://www.youtube.com/watch?v=t6Tmu8w9yIQ) | SHOTS | 3 | tekemättä |
 | 2 | **Hitboxing** (passing through enemies) | Vihollista ammutaan Plasmalla tai ladatulla säteellä juuri ennen kosketusta. Osuman jälkeen sen läpi voi juosta vahingoittumatta. | [wiki: Red Kihunter Shaft](https://wiki.supermetroid.run/Red_Kihunter_Shaft), [wiki: KPDR Room Strategies](https://wiki.supermetroid.run/KPDR_Room_Strategies); Any% KPDR | SHOTS | 4 | tekemättä |
