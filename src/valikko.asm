@@ -20,59 +20,47 @@ org PreInstruction_MenuSelectionMissile_pointers+$04    ; osoittimen paikat
 org PreInstruction_MenuSelectionMissile_pointers+$16
     dw BR_ValikonOsoitin
 
-; Kielirivit ovat siirtyneet alas: ENGLISH riville 14 ja JAPANESE riville 16.
-org Set_Language_Text_Option_Highlight+$05
-    LDX.W #$0388
-org Set_Language_Text_Option_Highlight+$11
-    LDX.W #$03C8
-org Set_Language_Text_Option_Highlight+$1D
-    LDX.W #$0408
-org Set_Language_Text_Option_Highlight+$29
-    LDX.W #$0448
-org Set_Language_Text_Option_Highlight+$37
-    LDX.W #$0388
-org Set_Language_Text_Option_Highlight+$43
-    LDX.W #$03C8
-org Set_Language_Text_Option_Highlight+$4F
-    LDX.W #$0408
-org Set_Language_Text_Option_Highlight+$5B
-    LDX.W #$0448
+org PreInstruction_MenuSelectionMissile+$21     ; LDA MenuOptionIndex : ASL : ASL
+    JSR Puku_OsoittimenKohta
+    NOP #2
+
+; Kielirivit ovat siirtyneet alas: ENGLISH riville 14 ja JAPANESE riville 16, tai rivin alemmas, kun BLACK SUIT on näkyvissä.
+; Valittu kieli on kirkas ja toinen himmeä. Sama kuin alkuperäinen, mutta rivit tulevat laskettuna.
+org Set_Language_Text_Option_Highlight
+    LDX.W #(14*$40)+8
+    JSL Puku_OnkoAuki
+    BCC +
+    LDX.W #(15*$40)+8
++   LDA.W AltText
+    BEQ +
+    LDA.W #$0400
++   JSR .rivi                                   ; ENGLISH
+    EOR.W #$0400                                ; JAPANESE
+  .rivi:                                        ; kaksi laattariviä. X siirtyy seuraavaan tekstiin, A säilyy
+    JSR .puolikas
+  .puolikas:
+    PHX
+    PHA
+    LDY.W #$0032
+    JSR Set_GameOptionsMenu_TilePalettes
+    PLA
+    PLX
+    PHA
+    TXA
+    CLC
+    ADC.W #$0040
+    TAX
+    PLA
+    RTS
+warnpc Start_GameOptionsMenu_DissolveTransition
 
 org !ROM_Valikko_82_Alku
 
 BR_MuokkaaValikko:
     LDA.W #$0000
     STA.L BR_Tila
-    LDY.W #$0000
-  .rivi:
-    LDX.W .siirrot,Y
-    BMI .teksti
-    PHY
-    LDA.W .siirrot+2,Y
-    TAY
-    LDA.W #$0020
-    STA.B DP_Temp12
-    PHB
-    PEA.W GameOptionsTilemap_Options>>8&$FF00
-    PLB
-    PLB
-  .laatta:
-    LDA.W GameOptionsTilemap_Options,X
-    STA.W GameOptionsTilemap_Options,Y
-    INX
-    INX
-    INY
-    INY
-    DEC.B DP_Temp12
-    BNE .laatta
-    PLB
-    PLY
-    INY
-    INY
-    INY
-    INY
-    BRA .rivi
-  .teksti:
+    LDY.W #.siirrot
+    JSR BR_SiirraRivit
     LDX.W #.bossRushLoppu-.bossRush-2
 -   LDA.W .bossRush,X
     STA.L GameOptionsTilemap_Options+(8*$40)+8,X
@@ -99,6 +87,38 @@ BR_MuokkaaValikko:
     dw $000B,$0000,$002B,$002B,$000F,$000D,$002D,$002B,$0021
   .bossRushLoppu:
     dw $001B,$0010,$003B,$003B,$000F,$003A,$0010,$003B,$0031
+
+; Y = lista siirroista valikon pohjassa: lähde, kohde. $FFFF lopettaa.
+BR_SiirraRivit:
+    LDX.W $0000,Y
+    BMI .valmis
+    PHY
+    LDA.W $0002,Y
+    TAY
+    LDA.W #$0020
+    STA.B DP_Temp12
+    PHB
+    PEA.W GameOptionsTilemap_Options>>8&$FF00
+    PLB
+    PLB
+  .laatta:
+    LDA.W GameOptionsTilemap_Options,X
+    STA.W GameOptionsTilemap_Options,Y
+    INX
+    INX
+    INY
+    INY
+    DEC.B DP_Temp12
+    BNE .laatta
+    PLB
+    PLY
+    INY
+    INY
+    INY
+    INY
+    BRA BR_SiirraRivit
+  .valmis:
+    RTS
 
 BR_ValikonNuolet:
     JSR V2_ValikonVaihto
@@ -145,7 +165,9 @@ BR_ValikonToiminnot:
 
 BR_ValikonOsoitin:
     dw $0018,$0030, $0018,$0078, $0018,$0088, $0018,$00A0, $0018,$00B8, $0018,$0048, $0018,$0060
-    dw $0018,$0068, $0018,$0058
+  .puku:                                        ; kun BLACK SUIT on näkyvissä
+    dw $0018,$0030, $0018,$0080, $0018,$0090, $0018,$00A8, $0018,$00B8, $0018,$0040, $0018,$0050
+    dw $0018,$0068, $0018,$0050
 
 ; Kierroksen alustaa BR_AloitaPeli, kun valikko on häipynyt.
 BR_ValitseBossRush:

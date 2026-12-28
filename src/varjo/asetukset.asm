@@ -14,10 +14,15 @@
 !VS_PeiliViive_N    = 14        ; enintään 31
 !VS_PeiliAika_N     = 420       ; näin kauan varjo peilaa hyökkäysten välissä
 !VS_PeiliAika_H     = 260
-!VS_AmpumaVali_N    = 45        ; varjo vastaa pelaajan laukauksiin enintään näin usein
+!VS_AmpumaVali_N    = 36        ; varjo vastaa pelaajan laukauksiin enintään näin usein
 !VS_AmpumaVali_H    = 26
 !VS_OmaLaukaus_N    = 150       ; ja ampuu itse, jos pelaaja ei ammu
 !VS_OmaLaukaus_H    = 80
+
+; Väistö, vain NORMAL: varjo hyppää lähestyvän laukauksen yli ja hyökkää laskeuduttuaan. HARDissa hyökkäyksiä on muutenkin enemmän.
+!VS_VaistoAika      = 20        ; näin kauan peilikuvaa voi ampua rauhassa
+!VS_VaistoMatka     = 120       ; laukaus on näin lähellä
+!VS_VaistoVoima     = $0500
 
 !VS_Varoitus_N      = 50        ; välähdys ennen hyökkäystä
 !VS_Varoitus_H      = 32
@@ -28,7 +33,7 @@
 ; Juoksu
 !VS_Juoksu_N        = $0220
 !VS_Juoksu_H        = $0320
-!VS_JuoksuAmpuu_N   = 34
+!VS_JuoksuAmpuu_N   = 24
 !VS_JuoksuAmpuu_H   = 20
 !VS_JuoksuKerrat_N  = 2         ; huoneen päästä päähän
 !VS_JuoksuKerrat_H  = 3
@@ -37,7 +42,7 @@
 !VS_HyppyVoima      = $0580
 !VS_Painovoima      = $0028
 !VS_HyppySivulle    = $0280     ; enintään
-!VS_HyppyKerrat_N   = 2
+!VS_HyppyKerrat_N   = 3
 !VS_HyppyKerrat_H   = 4
 !VS_HyppyTauko_N    = 26
 !VS_HyppyTauko_H    = 10

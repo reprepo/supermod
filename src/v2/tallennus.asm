@@ -14,6 +14,10 @@ org $819A98                     ; tallennuspaikka on kopioitu: INC.W PauseMenu_M
     JSL V2_KopioiMerkinta
     NOP #2
 
+org FileSelectMenu_Index10_1C_ReloadMain_loadTilemap    ; SAMUS DATA: LDY #Tilemap_FileSelect_exit : LDX #$0688
+    JSL V2_NaytaHardTallennukset
+    NOP #2
+
 org !ROM_Varjo_85_Alku
 
 ; Tavallisessa pelissä tullaan huoneeseen, jonka otsikko on X. X ja Y säilyvät. Boss rushissa BR_Vaikea on aina kierroksen vaikeus.
@@ -121,5 +125,39 @@ V2_KopioiMerkinta:
     INC.W PauseMenu_MenuIndex   ; korvatut käskyt
     LDX.W #$0500
     RTL
+
+; SAMUS DATA -ruutu: HARD-pelin paikan nimen alle tulee sana HARD. Muiden paikkojen rivit eivät muutu.
+V2_NaytaHardTallennukset:
+    LDY.W #$0002
+  .paikka:
+    TYA
+    ASL
+    TAX
+    LDA.W NonEmptySaveSlots
+    AND.L .bitit,X
+    BEQ .seuraava
+    TYA
+    JSL V2_OnkoHardTallennus
+    BCC .seuraava
+    LDA.L .kohdat,X
+    TAX
+    LDA.W #$2071                ; valikon pienet kirjaimet alkavat laatasta $206A = A
+    STA.L MenuTilemap,X
+    LDA.W #$206A
+    STA.L MenuTilemap+2,X
+    LDA.W #$207B
+    STA.L MenuTilemap+4,X
+    LDA.W #$206D
+    STA.L MenuTilemap+6,X
+  .seuraava:
+    DEY
+    BPL .paikka
+    LDY.W #Tilemap_FileSelect_exit      ; korvatut käskyt
+    LDX.W #$0688
+    RTL
+  .bitit:
+    dw $0001,$0002,$0004
+  .kohdat:                      ; rivit 7, 12 ja 17, sarake 3: nimen SAMUS A alla
+    dw (7*$40)+6,(12*$40)+6,(17*$40)+6
 
 warnpc !ROM_Varjo_85_Loppu+1

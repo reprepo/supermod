@@ -170,6 +170,50 @@ class Hyokkaykset(unittest.TestCase):
         self.assertNotIn(RAIVOON, self.seuraa(0, 700, 500))
 
 
+class Vaisto(unittest.TestCase):
+    def laukaus(self, vaikea):
+        """Samus ampuu kerran peilikuvaa kaukaa. Palauttaa varjon tilat, menetetyn kunnon ja korkeimman kohdan."""
+        taistelu = Varjotaistelu(vaikea)
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        peli.kirjoita("SamusInvincibilityTimer", HAAVOITTUMATON)
+        peli.aja(50)
+        tilat, kunto, korkein = set(), taistelu.kunto, peli.lue("Varjo_Y")
+        for n in range(45):
+            peli.aja(1, *(("x",) if n < 4 else ()))
+            tilat.add(taistelu.tila)
+            korkein = min(korkein, peli.lue("Varjo_Y"))
+        return tilat, kunto - taistelu.kunto, korkein
+
+    def test_normalin_peilikuva_hyppaa_laukauksen_yli_ja_hyokkaa(self):
+        tilat, vahinko, korkein = self.laukaus(0)
+        self.assertEqual((tilat, vahinko), ({PEILI, VAROITUS}, 0))
+        self.assertLess(korkein, 130)
+
+    def test_hardin_peilikuva_ei_vaista(self):
+        tilat, vahinko, _ = self.laukaus(1)
+        self.assertEqual((tilat, vahinko), ({PEILI}, 150))
+
+    def test_paikallaan_ampuminen_ei_voita_nopeasti(self):
+        """Samus seisoo, kääntyy varjoa kohti ja ampuu superohjuksia. Ennen väistöä tämä voitti 19 sekunnissa yhdellä hyökkäyksellä."""
+        taistelu = Varjotaistelu(0, {SUPER: 5000})
+        peli = taistelu.peli
+        peli.paina("select")
+        peli.paina("select")
+        self.assertEqual(peli.lue("SelectedHUDItem"), 2)
+        hyokkayksia, edellinen, vahinko, energia = 0, None, 0, ENERGIA
+        for n in range(30 * 60):
+            suunta = "oikea" if peli.lue("Varjo_X") > peli.lue("SamusXPosition") else "vasen"
+            peli.aja(1, *((suunta,) if n % 30 < 2 else ("x",) if n % 14 < 3 else ()))
+            hyokkayksia += taistelu.tila == VAROITUS != edellinen
+            edellinen = taistelu.tila
+            vahinko += max(0, energia - peli.lue("Energy"))
+            peli.kirjoita("Energy", ENERGIA)
+        self.assertLess(taistelu.tila, KUOLEMA)
+        self.assertGreaterEqual(hyokkayksia, 4)
+        self.assertGreater(vahinko, 300)
+
+
 class Keskella(unittest.TestCase):
     def test_keskella_seisova_ei_ole_turvassa(self):
         """Varjo ei voi palata peilikuvaksi Samuksen päälle, joten se hyökkää seinän vierestä."""

@@ -182,19 +182,15 @@ warnpc !ROM_Varjo_81_Loppu+1
 
 org BR_Valikko82Loppu
 
-; Kun puku on voitettu, TRAINING GROUNDS siirtyy yhden laattarivin ylös ja sen alle tulee BLACK SUIT. Kutsu: BR_MuokkaaValikko, DB = $82.
+; Kun puku on voitettu, valikossa on rivi BLACK SUIT. Kahdeksan riviä ei mahdu väljästi, joten ne ovat neljänä ryhmänä, joiden välit
+; ovat yhtä suuret: pelitilat, BLACK SUIT, kielet ja asetukset. Kutsu: BR_MuokkaaValikko, DB = $82.
 Puku_ValikonTeksti:
     JSL Puku_OnkoAuki
     BCC .paluu
     AND.W #$0001
     PHA
-    LDX.W #$0000
--   LDA.L GameOptionsTilemap_Options+(11*$40),X
-    STA.L GameOptionsTilemap_Options+(10*$40),X
-    INX
-    INX
-    CPX.W #$0080
-    BNE -
+    LDY.W #.siirrot
+    JSR BR_SiirraRivit
     LDX.W #.ala-.yla-2
 -   LDA.W .yla,X
     STA.L GameOptionsTilemap_Options+!Puku_RivinKohta+(4*2),X
@@ -222,6 +218,13 @@ Puku_ValikonTeksti:
     BNE -
   .paluu:
     RTS
+  .siirrot:     ; lähde, kohde; rivi 3 on tyhjä
+    dw  8*$40, 7*$40,   9*$40, 8*$40                    ; BOSS RUSH    8 -> 7
+    dw 11*$40, 9*$40,  12*$40,10*$40,   3*$40,11*$40    ; TRAINING    11 -> 9
+    dw 17*$40,18*$40,  16*$40,17*$40                    ; JAPANESE    16 -> 17
+    dw 15*$40,16*$40,  14*$40,15*$40,   3*$40,14*$40    ; ENGLISH     14 -> 15
+    dw 20*$40,21*$40,  19*$40,20*$40,   3*$40,19*$40    ; CONTROLLER  19 -> 20
+    dw $FFFF
   .yla:                                         ; BLACK SUIT  OFF  ON: samat sarakkeet kuin sanoilla NORMAL ja HARD
     dw $000B,$0025,$000A,$000C,$0024,$000F,$002B,$002D,$0022,$002C,$000F
     dw $0000,$000E,$000E,$000F,$000F,$000F,$000F,$000F,$0000,$0027
@@ -238,5 +241,19 @@ Puku_ValikonNuolet:
     ADC.W #BR_ValikonNuolet_seuraavaPuku-BR_ValikonNuolet_seuraava
     TAX
 +   RTS
+
+; Osoittimen kohta: A = siirto taulukossa DP_Temp12. Voitetulla puvulla asetusvalikon rivit ovat eri paikoissa. X säilyy.
+Puku_OsoittimenKohta:
+    LDA.B DP_Temp12
+    CMP.W #BR_ValikonOsoitin
+    BNE +
+    JSL Puku_OnkoAuki
+    BCC +
+    LDA.W #BR_ValikonOsoitin_puku
+    STA.B DP_Temp12
++   LDA.W MenuOptionIndex                       ; korvatut käskyt
+    ASL
+    ASL
+    RTS
 
 warnpc !ROM_Valikko_82_Loppu+1

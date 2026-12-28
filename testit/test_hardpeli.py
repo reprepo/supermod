@@ -1,5 +1,6 @@
 """Tavallinen peli HARD-pomoilla: valinta uuden pelin alussa, tallennuspaikan merkintä, vahinko, voitot ja kuolema."""
 import re
+import struct
 import unittest
 
 import tgapu
@@ -220,6 +221,27 @@ class Tallennus(unittest.TestCase):
         self.assertEqual((peli.lue("BR_Vaikea"), peli.lue("V2_PeliValinta")), (0, 0))
         self.assertEqual(rivi(valikkoon(peli.sram()), START_GAME), [], "uusi tallennus ei ole HARD")
 
+    def test_tallennusruudussa_lukee_hard_vain_hard_paikan_kohdalla(self):
+        """Paikka A on HARD, B NORMAL ja C tyhjä. Muuten ruutu on laatalleen sama kuin alkuperäisessä pelissä samoilla tallennuksilla."""
+        peli = pelissa(1)
+        tallenna(peli, 0)
+        hard = peli.sram()
+        peli = pelissa(0)
+        peli.kirjoita_tavut(0x700000, hard)
+        tallenna(peli, 1)
+        sram = peli.sram()
+        malli, ruutu = (self.ruudun_laatat(self.tallennuspaikkoihin(sram, rom)) for rom in (rakenna.ALKUP_ROM, None))
+        self.assertEqual({n: b for n, (a, b) in enumerate(zip(malli, ruutu)) if a != b},
+                         {7 * 32 + 3 + n: 0x206A + ord(kirjain) - ord("A") for n, kirjain in enumerate("HARD")})
+
+        peli = self.tallennuspaikkoihin(sram)
+        self.tallennusvalikko(peli, 4, 0x16, 0x18, 0x1A)            # DATA CLEAR, paikka A
+        ruutu = self.ruudun_laatat(self.tallennuspaikkoihin(peli.sram()))
+        self.assertEqual({laatta & 0x3FF for laatta in ruutu[7 * 32 + 3:7 * 32 + 7]}, {0xF}, "poistetun paikan merkki häviää")
+
+    def ruudun_laatat(self, peli):
+        return struct.unpack("<1024H", peli.lue_tavut("MenuTilemap", 0x800))
+
     def test_harjoittelussa_kaynti_ei_muuta_hard_pelia(self):
         """HARD-paikasta Training Groundsin huoneeseen ja takaisin: huone on tavallinen, ja paikan peli jatkuu HARDina."""
         peli = pelissa(1)
@@ -254,8 +276,8 @@ class Tallennus(unittest.TestCase):
             peli.aja_kunnes(lambda: peli.lue("PauseMenu_MenuIndex") == tila)
             peli.paina("a", jalkeen=30 if tila == tilat[-1] else 12)
 
-    def tallennuspaikkoihin(self, sram):
-        peli = Peli()
+    def tallennuspaikkoihin(self, sram, rom=None):
+        peli = Peli(rom)
         peli.kirjoita_tavut(0x700000, sram)
         peli.aja_pelitilaan(4, hakkaa=("start",))
         peli.aja_kunnes(lambda: peli.lue("PauseMenu_MenuIndex") == 4)

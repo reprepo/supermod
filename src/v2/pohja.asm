@@ -85,7 +85,12 @@ V2_ValikonVaihto:
     LDA.L V2_Valinta
     EOR.W #$0001
     STA.L V2_Valinta
+    TAY
     LDX.W #!V2_NormalKohta
+    JSL Puku_OnkoAuki
+    BCC +
+    LDX.W #!V2_NormalKohta-$40              ; BLACK SUIT on näkyvissä, joten rivi on ylempänä
++   TYA
     BRA .vaihda
   .puku:                                    ; BLACK SUIT: myös A vaihtaa
     JSL Puku_Vaihda

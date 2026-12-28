@@ -457,7 +457,7 @@ VS_Peili:
     LDA.L VS_Taso
     BEQ .laahaa
     JSR VS_PeiliPaikka
-    BRA .ammu
+    BRA VS_Peili_ammu
   .laahaa:
     LDA.L VS_Kohta
     CLC
@@ -481,7 +481,20 @@ VS_Peili:
     STA.L Varjo_Asento
     LDA.L !VS_Rengas+6,X
     STA.L Varjo_Ruutu
-  .ammu:
+    LDA.L VS_Aika
+    CMP.W #!VS_VaistoAika
+    BCC VS_Peili_ammu
+    JSR VS_LaukausLahestyy
+    BCC VS_Peili_ammu
+    JSR VS_ValitseHyokkays
+VS_Vaista:                              ; hyppy ylös. Varoitus kestää ainakin siihen asti, että varjo laskeutuu
+    LDA.W #-!VS_VaistoVoima
+    STA.L VS_KVY
+    LDA.W #$0001
+    STA.L VS_Ilmassa
+    RTS
+
+VS_Peili_ammu:
     JSR VS_VastaaLaukaukseen
     LDY.W #VS_T_PeiliAika
     JSR VS_Arvo
@@ -489,6 +502,44 @@ VS_Peili:
     BCS +
     JMP VS_ValitseHyokkays
 +   RTS
+
+; C = 1, jos pelaajan säde, ohjus tai superohjus on osumassa varjoon.
+VS_LaukausLahestyy:
+    LDX.W #$0008
+  .paikka:
+    LDA.W SamusProjectile_Types,X
+    BEQ .seuraava
+    AND.W #$0F00
+    CMP.W #$0300                        ; muut lajit ovat pommeja ja räjähdyksiä
+    BCS .seuraava
+    LDA.W SamusProjectile_YPositions,X
+    SEC
+    SBC.L VS_KY
+    CLC
+    ADC.W #$0020
+    CMP.W #$0040
+    BCS .seuraava
+    LDA.L VS_KX
+    SEC
+    SBC.W SamusProjectile_XPositions,X
+    STA.B DP_Temp12
+    LDA.W SamusProjectile_Directions,X
+    AND.W #$000F
+    CMP.W #$0005                        ; 0-4 = oikealle, 5-9 = vasemmalle
+    LDA.B DP_Temp12
+    BCC +
+    EOR.W #$FFFF
+    INC
++   CMP.W #!VS_VaistoMatka
+    BCS .seuraava
+    SEC
+    RTS
+  .seuraava:
+    DEX
+    DEX
+    BPL .paikka
+    CLC
+    RTS
 
 ; Varjo ampuu peilattuna samaan suuntaan kuin pelaaja, tai itse, jos pelaaja ei ammu.
 VS_VastaaLaukaukseen:
@@ -603,7 +654,13 @@ VS_ValitseHyokkays:
     db !T_Pallo, !T_Hyppy, !T_Pallo, !T_Juoksu, !T_Pallo, !T_Sarja, !T_Pallo, !T_Hyppy
 
 VS_Varoitus:
-    JSR VS_KatsoSamukseen
+    LDA.L VS_Taso
+    ORA.L VS_Ilmassa
+    BNE +
+    JSR VS_LaukausLahestyy
+    BCC +
+    JSR VS_Vaista
++   JSR VS_KatsoSamukseen
     LDY.W #VS_A_Kyykky
     LDA.L VS_Ilmassa
     BEQ +

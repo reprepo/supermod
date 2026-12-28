@@ -3,7 +3,7 @@ import struct
 import unittest
 
 from ajuri import Peli
-from kierros import aloita_kierros, samus_ohjattavissa
+from kierros import aloita_kierros, odota_ohjaus, samus_ohjattavissa
 from tgapu import harjoitus
 from varjoapu import KUOLEMA, PEILI, VALMIS, Varjotaistelu
 
@@ -164,6 +164,53 @@ class Kytkin(unittest.TestCase):
         peli.aja_pelitilaan(2, hakkaa=("a",))
         peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == 3)
         self.assertEqual(sanojen_paletit(peli), [HIMMEA, 0], "valinta säilyy, kun valikkoon palataan")
+
+    def test_valinta_sailyy_uudelleenkaynnistyksessa(self):
+        """Vaihto valikossa, konsoli kiinni ja auki: valikko muistaa valinnan, ja boss rushissa puku on sen mukainen."""
+        for alussa, valinta, paletit in ((POIS, KAYTOSSA, [HIMMEA, 0]), (KAYTOSSA, POIS, [0, HIMMEA])):
+            with self.subTest(valinta=valinta):
+                peli = asetusvalikko(alussa)
+                for _ in range(3):
+                    peli.paina("alas")
+                peli.paina("oikea")
+                sram = peli.sram()
+                peli = Peli()
+                self.assertNotEqual(tallessa(peli), (valinta, valinta), "uudessa pelissä on tyhjä tallennusmuisti")
+                peli.kirjoita_tavut(0x700000, sram)
+                peli.asetusvalikkoon()
+                peli.aja(8)
+                self.assertEqual((tallessa(peli), sanojen_paletit(peli)), ((valinta, valinta), paletit))
+                peli.paina("alas")
+                peli.paina("start")
+                peli.aja_pelitilaan(8, enintaan=3600)
+                odota_ohjaus(peli)
+                self.assertEqual((peli.lue("BR_Tila"), peli.lue("Puku_Paalla")), (1, int(valinta == KAYTOSSA)))
+
+    def test_rivien_valit_ovat_tasaiset(self):
+        """Ryhmien välissä on yksi tyhjä rivi: pelitilat, BLACK SUIT, kielet ja asetukset. Osoitin on aina valitun rivin kohdalla."""
+        peli = asetusvalikko(POIS)
+        tekstia = [y for y in range(4, 25) if {t & 0x3FF for t in rivi(peli, y)[3:30]} - {0, 0xF}]
+        self.assertEqual(tekstia, [y for alku in (5, 7, 9, 12, 15, 17, 20, 22) for y in (alku, alku + 1)])
+        paikat = []
+        for _ in range(8):
+            peli.aja(2)
+            x, y = (struct.unpack("<8H", peli.lue_tavut(f"GameOptionsMenuObject_{akseli}Positions", 16)) for akseli in "XY")
+            paikat += [korkeus for sarake, korkeus in zip(x, y) if sarake == 0x18]
+            peli.paina("alas")
+        self.assertEqual(paikat, [8 * alku + 8 for alku in (5, 7, 9, 12, 15, 17, 20, 22)])
+
+    def test_kielen_ja_boss_rushin_korostus_osuvat_siirtyneille_riveille(self):
+        peli = asetusvalikko(POIS)
+        self.assertEqual([rivi(peli, y)[4] & 0x1C00 for y in (15, 16, 17, 18)], [0, 0, HIMMEA, HIMMEA])
+        peli.paina("alas")
+        peli.paina("oikea")
+        self.assertEqual(peli.lue("V2_Valinta"), 1)
+        self.assertEqual([[rivi(peli, y)[x] & 0x1C00 for x in (15, 23)] for y in (5, 7, 8)], [[0, HIMMEA], [HIMMEA, 0], [HIMMEA, 0]])
+        for _ in range(4):
+            peli.paina("alas")
+        peli.paina("a")
+        self.assertEqual(peli.lue("AltText"), 1)
+        self.assertEqual([rivi(peli, y)[4] & 0x1C00 for y in (12, 15, 16, 17, 18, 20)], [0, HIMMEA, HIMMEA, 0, 0, 0])
 
     def test_training_grounds_aukeaa_uudelta_paikaltaan(self):
         peli = asetusvalikko(KAYTOSSA)

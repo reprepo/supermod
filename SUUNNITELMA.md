@@ -785,7 +785,8 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 ### HARD-pomot tavallisessa pelissä
 
 - Uuden pelin vaikeus valitaan asetusvalikossa rivillä START GAME vasemmalla ja oikealla. Tallennetun pelin vaikeutta ei voi vaihtaa:
-  rivillä lukee HARD, jos peli on aloitettu sillä, ja muuten ei mitään.
+  rivillä lukee HARD, jos peli on aloitettu sillä, ja muuten ei mitään. SAMUS DATA -ruudussa sana HARD on paikan nimen alla
+  (`V2_NaytaHardTallennukset`). Kopiointi- ja poistonäkymissä sitä ei ole.
 - `V2_PeliValinta` on koko pelin vaikeus. `BR_Vaikea` on 1 vain elossa olevan pomon huoneessa. Muualla, Ceresissä ja voitetun pomon
   huoneessa peli on alkuperäinen.
 - Merkintä on osoitteessa `$701330`, 4 tavua tallennuspaikkaa kohti, paikkojen ulkopuolella. Se on sidottu paikan tarkistussummaan,
@@ -804,13 +805,24 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - **Kulku:** peilikuva pimeässä, sitten valot ja musiikki. Varjo peilaa Samuksen liikkeet ja vastaa tämän laukauksiin. Valkoinen
   välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa peilikuvaksi.
   Jos Samus jää huoneen keskelle, peilikuva osuisi häneen. Varjo odottaa silloin hetken piilossa ja hyökkää seinän vierestä.
-- **NORMAL:** kunto 10 000, ja peilikuva laahaa 15 ruutua Samuksen perässä. **HARD:** kunto 16 000, tarkka peilikuva, nopeammat
+- **NORMAL:** kunto 10 000, ja peilikuva laahaa 15 ruutua Samuksen perässä. Varjo hyppää lähestyvän laukauksen yli ja hyökkää heti sen
+  jälkeen, joten paikallaan ampuminen ei riitä. **HARD:** ei väistöä, mutta kunto 16 000, tarkka peilikuva, nopeammat
   hyökkäykset ja kaksinkertainen vahinko. Kunnosta 7 000 alkaa raivo: valot sammuvat, varjo ei enää peilaa ja sillä on uusi syöksy.
 - **Ase:** säde, ohjus, superohjus tai pommit sen mukaan, millä pelaaja on tehnyt kierroksella eniten vahinkoa (`VS_AseVahinko`). Se
   valitsee laukaukset ja painottaa hyökkäyksiä. Säde näyttää samalta kuin pelaajan oma. Tasatilanteessa ase on säde.
 - **Voitto:** energia, varatankit ja ammukset täyteen, ja ovi Mother Brainiin aukeaa. **Kuolema:** kierros alusta.
-- **Musta puku** (`src/varjo/puku.asm`): ensimmäinen voitto pukee sen heti, ja asetusvalikkoon ilmestyy rivi BLACK SUIT. Valinta on
-  osoitteessa `$70133C`, tallennuspaikkojen ulkopuolella. Pelin omaa palettia ei muuteta: NMI kirjoittaa sen päälle tumman kopion.
+- **Mitattu vaikeus** (28.12.2026): ohjain, joka näkee varjon 14 ruutua myöhässä. Keskiarvot, NORMAL 8 ja muut sarakkeet 5 taistelua:
+
+  | Ohjain ja ase | NORMAL | NORMAL ennen väistöä | HARD |
+  |---|---|---|---|
+  | Seisoo, ladattu säde | 45 s, vahinko 452 | 34 s, 300 | 56 s, 1362 |
+  | Seisoo, ohjukset | 67 s, 912 | 33 s, 467 | 73 s, 2346 |
+  | Seisoo, superohjukset | 46 s, 926 | 19 s, 451 | 57 s, 2374 |
+  | Väistää, ladattu säde | 72 s, 596 | 34 s, 251 | 109 s, 2626 |
+  | Väistää, ohjukset | 88 s, 894 | 50 s, 447 | 110 s, 2759 |
+  | Väistää, superohjukset | 67 s, 893 | 29 s, 459 | 93 s, 3348 |
+- **Musta puku** (`src/varjo/puku.asm`): ensimmäinen voitto pukee sen heti, ja asetusvalikkoon ilmestyy rivi BLACK SUIT. Silloin
+  valikon rivit ryhmittyvät tiiviimmin, jotta kaikki kahdeksan mahtuvat tasavälein. Valinta on osoitteessa `$70133C`, tallennuspaikkojen ulkopuolella. Pelin omaa palettia ei muuteta: NMI kirjoittaa sen päälle tumman kopion.
 - Testit: `testit/test_varjotaistelu.py`, `testit/test_puku.py` ja `testit/test_varjo.py` (piirto).
 
 ### Varjon piirtokoe
