@@ -5,6 +5,7 @@
 !Viesti_HalliX  = $0100     ; hallin puoliväli
 !Viesti_ValintaX = $00A0    ; ennen jalustoja, kun hallissa on valinta
 !Viesti_ViidenPaikka = $0180  ; viiden nimen ruutu alkaa BG3-kartan riviltä 12
+!Viesti_SpazerTaas = 19     ; Mother Brainin Spazer. Kerrotaan vain, jos Samuksella ei ollut sitä juuri ennen
 !Viesti_Viive   = 30        ; ruutuja ennen kuin nappi kelpaa, ettei juokseva pelaaja sulje viestiä vahingossa
 
 org BR_ValintaLoppu
@@ -19,10 +20,12 @@ BR_KykyViesti:
     BNE .valittu
     LDA.L BR_Pomo
     CMP.W #!BR_Pomoja
-    BCS .paluu
+    BCS +
     INC
     CMP.L BR_ViestiNahty
-    BEQ .paluu
+    BNE .uusi
++   RTL
+  .uusi:
     LDY.W #!Viesti_KammioX
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
@@ -52,12 +55,18 @@ BR_KykyViesti:
     PHX
     PHA
     CMP.W #!Kykyja+1
-    BCS .kerrotaan          ; aseet eivät koskaan puutu
+    BCS .varma              ; aseet eivät koskaan puutu
     JSR BR_OnkoPuuttuva
     BCS .ohi
     LDA.B $01,S
     JSR BR_OnkoValittu      ; saatiin jo etuajassa
     BCS .ohi
+    BRA .kerrotaan
+  .varma:
+    CMP.W #!Viesti_SpazerTaas
+    BNE .kerrotaan
+    LDA.L BR_SpazerUusi
+    BEQ .ohi
   .kerrotaan:
     LDA.B $01,S
     JSR .lisaa
@@ -91,13 +100,13 @@ BR_KykyViesti:
     INY
     RTS
 
-; Pelin omien viestien nimirivit pankissa $85. 1-16 ovat kyvyt, 17 superohjukset ja 18 power bombit.
+; Pelin omien viestien nimirivit pankissa $85. 1-16 ovat kyvyt, 17 superohjukset, 18 power bombit ja 19 Mother Brainin Spazer.
 BR_KykyNimet:
     dw 0, MessageTilemaps_morphingBall, MessageTilemaps_bomb, MessageTilemaps_chargeBeam, MessageTilemaps_hiJumpBoots
     dw MessageTilemaps_spazer, MessageTilemaps_variaSuit, MessageTilemaps_speedBooster, MessageTilemaps_iceBeam
     dw MessageTilemaps_waveBeam, MessageTilemaps_grapplingBeam, MessageTilemaps_gravitySuit, MessageTilemaps_spaceJump
     dw MessageTilemaps_springBall, MessageTilemaps_plasmaBeam, MessageTilemaps_screwAttack, MessageTilemaps_xrayScope
-    dw MessageTilemaps_superMissile, MessageTilemaps_powerBomb
+    dw MessageTilemaps_superMissile, MessageTilemaps_powerBomb, MessageTilemaps_spazer
 
 ; Pomon uudet kyvyt ja aseet, enintään viisi, samat kuin pomot.asm:n taulukoissa.
 BR_ViestiListat:
@@ -111,7 +120,7 @@ BR_ViestiListat:
   .7:  dw 0
   .8:  dw 12, 13, 14, 0
   .9:  dw 15, 0
-  .10: dw 16, 0
+  .10: dw 16, !Viesti_SpazerTaas, 0
 
 warnpc !ROM_Kulku_B8_Loppu+1
 
