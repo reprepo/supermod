@@ -13,6 +13,8 @@
 !CB_Korkeus = 32                         ; näin paljon alun yläpuolella ollaan jo tasanteella
 !CB_Alku    = 23                         ; toisen pommin ikkuna ruutuina työnnöstä
 !CB_Leveys  = 8
+!CB_VaakaAlku   = 26                     ; sama, kun lennetään mahdollisimman pitkälle (sidebomb)
+!CB_VaakaLeveys = 4
 !CB_Toiseksi = 10                        ; tätä myöhemmin laskettu pommi on kierroksen toinen
 !CB_Ensimmaiseen = 5                     ; ensimmäinen pommi näin monen ruudun sisällä työnnöstä: muuten pallo ehtii maahan ennen räjähdystä
 !CB_Etuajassa = 20                       ; enintään näin paljon ennen työntöä laskettu pommi oli tarkoitettu ensimmäiseksi
@@ -25,6 +27,7 @@ CB_Toinen   = !TG_TekniikanMuisti+8      ; toisen pommin ruutu siitä, 0 = ei vi
 CB_EdAjat   = !TG_TekniikanMuisti+10     ; pommien laskurit edellisellä ruudulla, 5 pommia
 CB_Eka      = !TG_TekniikanMuisti+20     ; TG_Ruudut viimeisimmällä pommilla, joka ei ole kierroksen toinen
 CB_Vaadittu = !TG_TekniikanMuisti+22     ; työntöjä ilmassa ennen kuin portti aukeaa
+CB_Vaaka    = !TG_TekniikanMuisti+26     ; 1 = sidebomb: toisen pommin ikkuna on kapeampi
 CB_Pohja    = !TG_TekniikanMuisti+24     ; ketjun lähtölattia näin monta pikseliä huoneen alun yläpuolella. Vain loppuball
 
 TG_cwbj:
@@ -77,16 +80,19 @@ CB_Ruutu:
     STA.L CB_Tyontoja
     AND.W #$0001
     BNE .heikko
-    LDA.L CB_Toinen
-    SEC
-    SBC.W #!CB_Alku
-    BPL +
-    LDA.W #$0000
-+   CMP.W #!CB_Leveys
+    JSR CB_Ikkuna
+    CMP.W #$8000
     BCC +
+    LDA.W #$0000
++   CPX.W #!CB_VaakaLeveys                      ; työntö tuli, joten ajoitus oli hyvä, vaikka se olisi mitatun ikkunan reunan yli
+    BNE +
+    CMP.W #!CB_VaakaLeveys
+    BCC ++
+    LDA.W #!CB_VaakaLeveys-1
++   CMP.W #!CB_Leveys
+    BCC ++
     LDA.W #!CB_Leveys-1
-+   LDX.W #!CB_Leveys
-    JSL TG_Onnistui
+++  JSL TG_Onnistui
   .kierros:
     LDA.L TG_Ruudut
     INC                                         ; seuraava ruutu on ruutu 0, sillä ensimmäisen pommin ehtii laskea
@@ -180,11 +186,10 @@ CB_Neuvo:
   .toinen:
     LDA.L CB_Toinen
     BEQ .puuttui
-    SEC
-    SBC.W #!CB_Alku
-    CMP.W #!CB_Leveys
+    JSR CB_Ikkuna
+    STX.B DP_Temp18
+    CMP.B DP_Temp18
     BCC .ohjaus
-    LDX.W #!CB_Leveys
     JSL TG_Ohi
   .paluu:
     RTS
@@ -194,6 +199,22 @@ CB_Neuvo:
   .puuttui:
     LDA.W #CB_Huippu
 +   JSL TG_VirheTeksti
+    RTS
+
+; A = toisen pommin ruutu ikkunan alusta, X = ikkunan leveys
+CB_Ikkuna:
+    LDX.W #!CB_Leveys
+    LDA.L CB_Vaaka
+    BNE .vaaka
+    LDA.L CB_Toinen
+    SEC
+    SBC.W #!CB_Alku
+    RTS
+  .vaaka:
+    LDX.W #!CB_VaakaLeveys
+    LDA.L CB_Toinen
+    SEC
+    SBC.W #!CB_VaakaAlku
     RTS
 
 ; Kierroksen pommien ruudut talteen

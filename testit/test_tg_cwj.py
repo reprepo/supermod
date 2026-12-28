@@ -127,6 +127,19 @@ class Neuvot(unittest.TestCase):
     def test_kavelysta_moatissa(self):
         self.assertIn("MORE SPEED", self.neuvo(5, 208))
 
+    def test_reunan_yli_ilman_hyppya(self):
+        """Vauhti oli oikea, joten neuvo koskee hypyn kohtaa. Väärä vauhti kerrotaan silloinkin ensin."""
+        for taso, napit, neuvo in ((5, ("b",), "JUMP A LITTLE EARLIER"), (5, (), "MORE SPEED"),
+                                   (3, (), "JUMP A LITTLE EARLIER"), (3, ("b",), "LESS SPEED")):
+            with self.subTest(taso=taso, napit=napit):
+                n, _ = huone(taso)
+                n.kunnes(lambda: n.lue("SamusYDirection"), "oikea", *napit, enintaan=200)
+                for _ in range(100):
+                    if tgapu.palaute(n.peli):
+                        break
+                    n.aja(1, "oikea", *napit)
+                self.assertIn(neuvo, tgapu.palaute(n.peli))
+
     def test_onnistuneesta_ei_neuvota(self):
         n, _ = huone(2)
         malli.rako(n, 176, PILARI)

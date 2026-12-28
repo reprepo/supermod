@@ -34,7 +34,7 @@ def laske_pommi(n, lattia, *suunta):
               lambda: pommin_y(n) == tavoite)
 
 
-def flash(n):
+def flash(n, onnistui=lambda n: n.lue("KS_Puku")):
     """Pystyyn, hyppy räjähdyksen lopussa ja neljä nappia pohjaan."""
     n.kunnes(lambda: n.liike == 4, enintaan=60)
     n.aja(2, "ylos")
@@ -48,8 +48,8 @@ def flash(n):
     def yritys(ennen):
         n.aja(kesto - ennen)
         n.aja(2, "a")
-        n.kunnes(lambda: n.lue("KS_Puku"), *KAIKKI, enintaan=50)
-    n.kokeile([lambda e=e: yritys(e) for e in ENNEN_LOPPUA], lambda: n.lue("KS_Puku"))
+        n.kunnes(lambda: onnistui(n), *KAIKKI, enintaan=50)
+    n.kokeile([lambda e=e: yritys(e) for e in ENNEN_LOPPUA], lambda: onnistui(n))
     n.kunnes(lambda: n.liike != 0x1B, enintaan=400)
     n.aja(10)
 

@@ -85,6 +85,8 @@ Muut apurutiinit, kaikki `JSL`:
 | `TG_MaaliSaavutettu` | Harjoitus onnistui ilman maalin suorakulmiota: kello pysähtyy, ennätys ja CLEAR kuten maalissa |
 | `TG_UusiYritys` | Pomohuone alusta. Kuten `TG_Uudestaan`, mutta putki jatkuu |
 | `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
+| `TG_PoistaAmmukset` | X = viimeisen poistettavan ammuksen indeksi: $08 = laukaukset, $12 = myös pommit |
+| `TG_OsututTaulut` | X = ammus, A = suurin etäisyys pikseleinä. Palauttaa A = osuttujen maalitaulujen bitit ja C = 1, jos jokin osui. X, Y ja DP_Temp14–1E muuttuvat |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
 

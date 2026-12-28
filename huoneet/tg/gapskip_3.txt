@@ -1,30 +1,31 @@
-# Gap skip, normaali: neljän laatan rako, jonka toinen puoli on alempana.
+# Gap skip, normaali: kaksi kahden laatan rakoa lähekkäin.
+# Lähtöviiva on kauempana alusta kuin muilla tasoilla: rata ei ole hitaampi kuin 3.6.0:n taso 3, joten sen ennätyksen voi yhä lyödä.
 merkisto _koulu.txt
 koko 3 1
 laatasto A
 alku 2 12
-lahto 4
-maali 44 9 46 12
-plm TG_PLM_Este 40 9 0
-ovi oikea 9 0
+lahto 8
+maali 44 8 46 11
+plm TG_PLM_Este 42 8 0
+ovi oikea 8 0
 ovi vasen 8 1
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
-B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
-B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
-B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
-B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
-B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
-B.............CCCCCCCCCCCCCCCCCCCC......CCCCCCCB
+B.............BBBBBBBBBBBBBBBBBBBBBB......BBBBBB
+B.............BBBBBBBBBBBBBBBBBBBBBB......BBBBBB
+B.............BBBBBBBBBBBBBBBBBBBBBB......BBBBBB
+B.............BBBBBBBBBBBBBBBBBBBBBB......BBBBBB
+B.............BBBBBBBBBBBBBBBBBBBBBB......CCCCCB
+B.............CCCCCCCCCCCCCCCCCCCCCC...........B
 B..............................................B
 B..............................................B
 B..............................................B
-BFFFLFFFFFFFFFFFFFFFFFFFFF.....................B
-BBBBBBBBBBBBBBBBBBBBBBBBB=....=FFFFFFFFFFFFFLllB
-BBBBBBBBBBBBBBBBBBBBBBBBBBFFFFBBBBBBBBBBBBBBBBBB
+BFFFFFFFLFFFFFFFFFFFFFFFF=..=FFFFF=..=FFFFFFLllB
+BBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBB..BBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBFFBBBBBBBFFBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 [tausta]
@@ -46,6 +47,6 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 4 8 viiva
+tausta 8 8 viiva
 0 3 taso3
-tausta 44 9 viiva
+tausta 44 8 viiva

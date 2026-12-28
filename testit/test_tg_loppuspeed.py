@@ -9,7 +9,7 @@ import crystalspark
 import loppuspeed
 import shinespark
 import tempblue
-from crystalflash import KAIKKI, POMMIT, valitse
+from crystalflash import POMMIT, valitse
 
 OSA2, OSA3 = tg.huoneen_numero("loppuspeed_2"), tg.huoneen_numero("loppuspeed_3")
 HYLLY = (57 * 16, 299)                          # osan 2 hyllyn reuna ja seisovan Samuksen korkeus
@@ -139,21 +139,7 @@ class Osa3(unittest.TestCase):
         n.aja(2, "ylos")
         n.aja(4, "vasen")
         crystalspark.laske_pommi(n, 27 * 16, "vasen")
-        n.kunnes(lambda: n.liike == 4, enintaan=60)
-        n.aja(2, "ylos")
-        n.aja(6)
-        n.aja(2, "ylos")
-        n.kunnes(lambda: n.lue("PowerBombExplosionStatus"), enintaan=200)
-        alku = n.tallenna()
-        kesto = n.kunnes(lambda: not n.lue("PowerBombExplosionStatus"), enintaan=300)
-        n.lataa(alku)
-
-        def yritys(ennen):
-            n.aja(kesto - ennen)
-            n.aja(2, "a")
-            n.kunnes(lambda: n.lue("Pose") in FLASH, *KAIKKI, enintaan=50)
-        n.kokeile([lambda e=e: yritys(e) for e in crystalspark.ENNEN_LOPPUA], lambda: n.lue("Pose") in FLASH)
-        n.kunnes(lambda: n.liike != 0x1B, enintaan=400)
+        crystalspark.flash(n, lambda n: n.lue("Pose") in FLASH)
         self.assertEqual(n.lue("SamusBoostTimer"), 0x400)               # blue suit tuli, mutta väärästä sparkista
         self.assertEqual((n.lue("LS_Vaihe"), n.lue("TGP_Auki")), (0, 0))
 
