@@ -61,6 +61,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
 | `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/hardpeliapu.py`, `testit/varjoapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta, tavallinen peli HARD-pomoilla, Varjo-Samuksen taistelu |
+| `testit/pelaajat.py` | Automaattiset pelaajat, jotka voittavat HARD-Draygonin ja HARD-Mother Brainin toisen vaiheen pelkillä napeilla ilman ammuksia |
 | `testit/tgapu.py`, `testit/mallitekija.py`, `testit/mallit/` | Training Groundsin testien apufunktiot ja mallisuoritusten pelaajat |
 
 - `src/muisti.asm` jakaa vapaan ROM-tilan, ja rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
