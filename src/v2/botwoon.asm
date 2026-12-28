@@ -42,6 +42,8 @@ org EnemyHeaders_Botwoon+$12            ; initAI
     dw V2_BO_Init
 org EnemyHeaders_Botwoon+$18            ; mainAI
     dw V2_BO_Main
+org EnemyHeaders_Botwoon+$20            ; aika on pysähdyksissä. Alkuperäisellä pomolla ei ole tätä
+    dw V2_BO_AikaSeis
 
 org !ROM_V2_BO_Oma_Alku
 
@@ -89,6 +91,21 @@ V2_BO_Main:
     RTL
   .tilat:
     dw V2_BO_T_Reiat, V2_BO_T_Piilossa, V2_BO_T_Kiertaa, V2_BO_T_Lahestyy, V2_BO_T_Rengas
+
+; Varatankki täyttyy tai X-Ray on käytössä: pomon oma rutiini ei kulje, mutta itse piirretyt pallot ja kuplat näkyvät.
+V2_BO_AikaSeis:
+    LDA.L BR_Vaikea
+    BEQ .paluu
+    LDA.L V2_Vaihe
+    CMP.W #$0003
+    BEQ .paluu
+    LDA.L V2_BO_Tila
+    CMP.W #!BO_Lahestyy
+    BNE +
+    JSR V2_BO_RenkaanKuplat
++   JSR V2_BO_Pallot
+  .paluu:
+    RTL
 
 ; --- Reiästä reikään -----------------------------------------------------------
 V2_BO_T_Reiat:
@@ -788,7 +805,19 @@ V2_BO_Pallot:
     LDA.L V2_BO_PalloY,X
     BNE +
     JMP .seuraava
-+   TXA                                 ; suunta = ryhmän kulma + $20 * paikka ryhmässä
++   LDA.W TimeIsFrozenFlag
+    BEQ .liikkuu
+    LDA.L V2_BO_PalloX,X
+    XBA
+    AND.W #$00FF
+    STA.B DP_Temp12
+    LDA.L V2_BO_PalloY,X
+    XBA
+    AND.W #$00FF
+    STA.B DP_Temp14
+    JMP .piirra
+  .liikkuu:
+    TXA                                 ; suunta = ryhmän kulma + $20 * paikka ryhmässä
     AND.W #$0010
     LSR #3
     TAY
