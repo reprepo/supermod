@@ -495,6 +495,11 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   pois, ja hyppynappi on pohjassa, kun kuva palaa. Mitä myöhemmin hyppy alkaa, sitä korkeammalle Samus nousee: 1. ruudulla 148 ja
   30. ruudulla 382 pikseliä. Tavallinen hyppy nousee puvun kanssa 111 ja ilman 49. Palkin ikkuna on ne viimeiset ruudut, jotka riittävät
   tason kielekkeelle. Puku palaa, kun Samus seisoo. Aukot ovat kaukana seinistä tai piikkien välissä, jotta seinähypyillä ei pääse ylös.
+- **Grapple jump** (mitattu pelissä): kun heilautuksesta irrotetaan nousun aikana, Samus nousee asennosta riippumatta, kunnes nousu loppuu.
+  Pallosta avautuva Samus on kyykyssä ja voi hypätä ilmassa, ja saman voi toistaa. Pallo ja avautuminen kestävät 6 ruutua kumpikin.
+  Hyppyä on painettava ennen nousun loppua: hypyn jälkeen aikaa on 27 ruutua, Hi-Jumpilla 37, ja heiton jälkeen 4–40 ruutua sen mukaan,
+  lähteekö heitto 2 vai 6 pikselin vauhdilla. Yksi hyppy nostaa 72–112 pikseliä. Maalin pylväs aukeaa vasta, kun tason hypyt on tehty
+  ilmassa, joten heilautuksella tai seinähypyillä kielekkeelle päässyt ei pääse maaliin. Uusi heilautus nollaa hypyt paitsi tasolla 5.
 
 ### Lopputasot
 
