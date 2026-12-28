@@ -346,6 +346,25 @@ class Vahingot(unittest.TestCase):
             osumat.append(ENERGIA - taistelu.peli.lue("Energy"))
         self.assertEqual(osumat, [25, 50])
 
+    def test_paluu_peiliin_ei_tee_haamuosumaa(self):
+        """Kun varjo palaa katoamisesta peilikuvaan, vanha katoamispaikka ei tee kosketusvahinkoa."""
+        from varjoapu import PALUU
+        for vaikea in (0, 1):
+            with self.subTest(vaikea=vaikea):
+                taistelu = Varjotaistelu(vaikea)
+                peli = taistelu.peli
+                taistelu.odota(PALUU, enintaan=2500)
+                vx, vy = peli.lue("VS_KX"), peli.lue("VS_KY")
+                if 96 <= vx <= 159:
+                    vx = 48
+                    peli.kirjoita("VS_KX", vx)
+                peli.kirjoita("SamusXPosition", vx)
+                peli.kirjoita("SamusYPosition", vy)
+                peli.kirjoita("SamusInvincibilityTimer", 0)
+                e0 = peli.lue("Energy")
+                peli.aja(40)
+                self.assertEqual(peli.lue("Energy"), e0)
+
 
 class Tauko(unittest.TestCase):
     def test_varjon_kuva_palaa_tauon_jalkeen(self):
