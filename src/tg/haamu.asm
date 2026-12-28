@@ -128,6 +128,8 @@ Haamu_AlustaHuone:
     BEQ .paluu
     CMP.W #TG_Viholliset_motherbrain
     BEQ .paluu
+    CMP.W #EnemyPopulations_Phantoon_0
+    BEQ .paluu
     LDY.W #!Varjo_Laatta|$0200                  ; paletti 1
     LDX.W #Palettes_SpriteP1
     CMP.W #!EiVihollisia
