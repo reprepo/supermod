@@ -122,6 +122,39 @@ class CornerJump(unittest.TestCase):
         n.aja(3)
         self.assertEqual(n.lue("TGP_Auki"), 0)
 
+    def test_virheneuvo_nollautuu_radalle_palattaessa(self):
+        """Radalle palaaminen nollaa KJ_Kerrottu-lipun, jotta seuraava virhe näyttää uuden neuvon."""
+        n = self.aloita(YKSI)
+        cornerjump.reunalle(n, 496, 6)
+        n.aja(9, "vasen")
+        n.aja(2)
+        self.assertEqual(self.tulos(), (0, "TURN CLOSER TO THE EDGE"))
+        n.kunnes(lambda: n.x < 300, "vasen", enintaan=200)
+        n.aja(130)
+        cornerjump.reunalle(n, 496, 6)
+        n.aja(3, "vasen")
+        n.aja(8, "a")
+        self.assertEqual(self.tulos(), (0, "JUMP A LITTLE LATER"))
+
+    def test_paluu_ja_oikealle_kaantyminen_eivat_katkaise_putkea(self):
+        """Vapaalla tasolla kuopan kautta palaaminen ja radalla oikealle kääntyminen eivät anna virhettä eivätkä nollaa putkea."""
+        n = self.aloita(VAPAA)
+        cornerjump.hyppy(n, 496)
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        n.kunnes(lambda: n.y > 220 and n.lue("SamusYDirection") == 0, "vasen", enintaan=200)
+        n.aja(5)
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        self.assertEqual(self.tulos()[1], "")
+
+        n = self.aloita(VAPAA)
+        cornerjump.hyppy(n, 496)
+        n.kunnes(lambda: n.x <= 565, "vasen", "b", enintaan=60)
+        n.aja(12, "vasen", "b", "a")
+        n.kunnes(lambda: n.lue("SamusYDirection") == 0 and n.x < 496, "vasen", "b", enintaan=100)
+        n.aja(12, "oikea")
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        self.assertEqual(self.tulos()[1], "")
+
 
 if __name__ == "__main__":
     unittest.main()
