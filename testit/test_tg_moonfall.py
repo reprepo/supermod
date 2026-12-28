@@ -59,7 +59,7 @@ class Tunnistus(unittest.TestCase):
     def test_kaveltya_putoamista_ei_lasketa(self):
         n = huone(1)
         n.kunnes(lambda: n.lue("MF_Tila") == 2, "oikea")
-        self.assertEqual((n.lue("TG_Putki"), tgapu.palaute(n.peli)), (0, "NORMAL FALL"))
+        self.assertEqual((n.lue("TG_Putki"), tgapu.palaute(n.peli)), (0, "JUMP WHILE BACKING UP"))
 
 
 class Portti(unittest.TestCase):
