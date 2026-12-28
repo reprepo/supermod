@@ -475,6 +475,10 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   aukeaa, kun kaksi peräkkäistä nousua nostaa kaksi laattaa (ikkuna 14 ruutua).
 - **Mid-air morph:** raon suu on kahden laatan ja itse rako laatan korkuinen, joten siihen mahtuu vain pallona. Raot ovat 4–7 laatan
   korkeudella. Tason 4 rakojen edessä on laavakuoppa, ja tasolla 5 ensimmäiseen rakoon noustaan wall jump -kuilua.
+- **Temporary blue** (mitattu pelissä): alas täydessä vauhdissa tähtäysnappi pohjassa (viive enintään 4 ruutua), ja hyppy vasta, kun
+  välähdys on loppunut (noin 180 ruutua). Ketjuhypyssä pallo avataan tähtäysnapin kanssa 1–8 ruutua ennen lattiaa tai pompun aikana.
+  Pylväs aukeaa vain sinisistä kyykkyhypyistä, koska muuten tavallinen juoksuhyppy rikkoisi lohkot. Tasot: vapaa, yksi hyppy, yksi
+  ketjuhyppy, kolme ketjuhyppyä piikkien yli, ja lyhyt rata, jolla tarvitaan myös short charge ja wall jump.
 - **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
   sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä. Taso 4 (käyttäjän pyyntö
