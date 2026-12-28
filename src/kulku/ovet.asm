@@ -129,12 +129,20 @@ BR_OviKohde:
     LDA.L DoorHeaders_direction,X
     AND.W #$0003
     STA.L BR_OviSuunta
+    CPX.W #Ovi_Varjo
+    BEQ .varjoon
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
     BEQ .pomoon
     JSL Vali_Numero
     BCS .pomoon
-    LDA.L BR_Pomo
+    CMP.W #Huone_Varjo-Huone_Vali_1     ; Vali_Numero jättää A:han etäisyyden ensimmäisestä välihuoneesta
+    BNE +
+    LDA.L VS_Voitettu
+    BNE .pomoon                         ; varjon huoneesta Mother Brainiin
+    SEC
+    RTL
++   LDA.L BR_Pomo
     BEQ .kiinni
     DEC
     ASL
@@ -161,6 +169,15 @@ BR_OviKohde:
     RTL
   .tuloksiin:
     LDA.W #Ovi_HuoneTulos
+    CLC
+    RTL
+
+  .varjoon:                 ; kello ei käy Varjo-Samuksen huoneessa
+    LDA.W #!Varjo_SamusX
+    STA.L BR_PaikkaX
+    LDA.W #!Varjo_SamusY
+    STA.L BR_PaikkaY
+    TXA
     CLC
     RTL
 

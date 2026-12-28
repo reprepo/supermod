@@ -652,6 +652,22 @@ Huoneet eivät satuta, eikä kello käy niissä.
   näkynyt ja energialukema katosi. Boss rushissa power bombeja ei vielä ole Spore Spawnin aikaan.
 - Testit: `testit/test_hardpeli.py`. Kokonaista peliä ei ole pelattu HARDina alusta loppuun.
 
+### Varjo-Samuksen taistelu
+
+- Koodi on kansiossa `src/varjo/`, ja kaikki säädettävät arvot ovat tiedostossa `asetukset.asm`. Reitti on ovi `Ovi_Varjo`, joka vie
+  huoneeseen `Huone_Varjo` (`huoneet/varjo.txt`). Huone on symmetrinen, koska varjo on Samuksen peilikuva. Kello ei käy siellä.
+- Varjo on pelin tavallinen vihollinen, joten kaikki ammukset osuvat siihen tavalliseen tapaan. Kuvan piirtää huoneen koodi.
+- **Kulku:** peilikuva pimeässä, sitten valot ja musiikki. Varjo peilaa Samuksen liikkeet ja vastaa tämän laukauksiin. Valkoinen
+  välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa peilikuvaksi.
+- **NORMAL:** kunto 10 000, ja peilikuva laahaa 15 ruutua Samuksen perässä. **HARD:** kunto 16 000, tarkka peilikuva, nopeammat
+  hyökkäykset ja kaksinkertainen vahinko. Kunnosta 7 000 alkaa raivo: valot sammuvat, varjo ei enää peilaa ja sillä on uusi syöksy.
+- **Ase:** säde, ohjus, superohjus tai pommit sen mukaan, millä pelaaja on tehnyt kierroksella eniten vahinkoa (`VS_AseVahinko`). Se
+  valitsee laukaukset ja painottaa hyökkäyksiä. Säde näyttää samalta kuin pelaajan oma. Tasatilanteessa ase on säde.
+- **Voitto:** energia, varatankit ja ammukset täyteen, ja ovi Mother Brainiin aukeaa. **Kuolema:** kierros alusta.
+- **Musta puku** (`src/varjo/puku.asm`): ensimmäinen voitto pukee sen heti, ja asetusvalikkoon ilmestyy rivi BLACK SUIT. Valinta on
+  osoitteessa `$70133C`, tallennuspaikkojen ulkopuolella. Pelin omaa palettia ei muuteta: NMI kirjoittaa sen päälle tumman kopion.
+- Testit: `testit/test_varjotaistelu.py`, `testit/test_puku.py` ja `testit/test_varjo.py` (piirto).
+
 ### Varjon piirtokoe
 
 Toinen, itsenäisesti liikkuva Samus piirrettiin 600 ruudun ajan (28.12.2026, haara `feat/v4-varjokoe`, ei yhdistetä). Se vie 1 kt
@@ -669,7 +685,7 @@ kuulu pomojen huoneisiin. Mother Brainin huoneesta ei ole kelvollista mittausta.
 ### Järjestys ja työnjako
 
 - **lisays-4:** välihuoneet, jalustat, vihjeet ja varjon vilahdukset. Omistaa haaran `feat/v4`.
-- **lisays-5:** piirtokoe ja HARD-pomot tavalliseen peliin on tehty. Seuraavaksi varjon piirto (`src/varjo.asm`) ja Varjo-Samus.
+- **lisays-5:** piirtokoe ja HARD-pomot tavalliseen peliin on tehty. Myös Varjo-Samus ja musta puku on tehty.
 - **lisays-1:** haamu ja sekoitus V3:n lopputasojen ja suuren finaalin jälkeen, ennen uusia speedrun-temppuja.
 
 ## Avoimet kysymykset

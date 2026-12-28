@@ -250,7 +250,11 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Varjo_A2_Loppu   = $A2FFFF
 !ROM_Varjo_85_Alku    = $85FE00  ; HARD-merkintä tallennuspaikoille (v2/tallennus.asm)
 !ROM_Varjo_85_Loppu   = $85FFFF
+!Varjo_SamusX          = $0030    ; Samuksen paikka Varjo-Samuksen huoneen vasemmalla ovella
+!Varjo_SamusY          = $00AB
 !ROM_Varjo_A0_Alku    = $A0FF00  ; vihollisotsikko
+!ROM_Varjo_B4_Alku    = $B4FFE8  ; haavoittuvuudet
+!ROM_Varjo_B4_Loppu   = $B4FFFF
 !ROM_Varjo_A0_Loppu   = $A0FFFF
 
 ; Training Grounds
@@ -285,7 +289,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
 !ROM_TG_A1_Loppu      = $A1FFFF
 !ROM_TG_B4_Alku       = $B4FE00  ; ja niiden kuvat ja paletit
-!ROM_TG_B4_Loppu      = $B4FFFF
+!ROM_TG_B4_Loppu      = $B4FFE7
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF
 !ROM_TG_Data2_Alku    = $DED1C0

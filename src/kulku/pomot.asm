@@ -99,6 +99,8 @@ Ovi_GoldenTorizo:
     %BR_Ovi(RoomHeader_GoldenTorizo, 4, $01, $06, 0, 0, DoorASM_Scroll_0_Blue_1_2_3_Red)
 Ovi_Ridley:
     %BR_Ovi(RoomHeader_Ridley, 4, $01, $16, 0, 1, 0)
+Ovi_Varjo:                  ; viimeisen käytävän salainen ovi Varjo-Samuksen huoneeseen
+    %BR_Ovi(Huone_Varjo, 4, $01, $08, 0, 0, 0)
 Ovi_MotherBrain:
     %BR_Ovi(RoomHeader_MotherBrain, 5, $3E, $06, 3, 0, 0)
 

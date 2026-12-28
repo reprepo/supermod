@@ -48,6 +48,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
 | `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
 | `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `valinta.asm` (kykyjen ja aseiden anto, puuttuvien arvonta, hallin valinta), `viesti.asm` (uudet kyvyt ja aseet) |
+| `src/varjo.asm`, `src/varjo/` | Varjo-Samus: piirto, taistelu, säädöt ja musta puku |
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
 | `src/devmode.asm` | Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan. Käyttö: `SUUNNITELMA.md`, osio "Devmode" |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta, valintajalustat ja valo |
@@ -59,7 +60,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>` |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
-| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/hardpeliapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta, tavallinen peli HARD-pomoilla |
+| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/hardpeliapu.py`, `testit/varjoapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta, tavallinen peli HARD-pomoilla, Varjo-Samuksen taistelu |
 | `testit/tgapu.py`, `testit/mallitekija.py`, `testit/mallit/` | Training Groundsin testien apufunktiot ja mallisuoritusten pelaajat |
 
 - `src/muisti.asm` jakaa vapaan ROM-tilan, ja rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.

@@ -10,6 +10,7 @@
 org !ROM_V2_82_Alku
 
 ; Valikon avaaminen palauttaa tavalliset pomot. Kutsu: BR_MuokkaaValikko, DB = $82.
+assert !Puku_SanojenVali == !V2_HardKohta-!V2_NormalKohta, "Mustan puvun kytkin ei ole samoissa sarakkeissa"
 V2_ValikonTeksti:
     LDA.W #$0000
     STA.L BR_Vaikea
@@ -77,12 +78,18 @@ V2_ValikonVaihto:
     BEQ .valmis
     LDA.W MenuOptionIndex
     BEQ .peli
+    CMP.W #!Puku_ValikonRivi
+    BEQ .puku
     CMP.W #!V2_BossRushRivi
     BNE .valmis
     LDA.L V2_Valinta
     EOR.W #$0001
     STA.L V2_Valinta
     LDX.W #!V2_NormalKohta
+    BRA .vaihda
+  .puku:                                    ; BLACK SUIT: myös A vaihtaa
+    JSL Puku_Vaihda
+    LDX.W #!V2_NormalKohta-!V2_RivinKohta+!Puku_RivinKohta
     BRA .vaihda
   .peli:
     LDA.L SRAMMirror_LoadingGameState

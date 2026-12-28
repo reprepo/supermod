@@ -1,0 +1,285 @@
+"""Varjo-Samuksen taistelu (src/varjo/): voitto, kuolema, hyökkäykset, aseen valinta ja vahingot NORMALissa ja HARDissa."""
+import unittest
+
+from kierros import huone
+from varjoapu import (ALKU, ENERGIA, HYPPY, JUOKSU, KUOLEMA, OHJUS, PALLO, PALUU, PEILI, POMMI, RAIVOON, SADE, SARJA, SUPER, SYOKSY,
+                      VALMIS, VAROITUS, Varjotaistelu)
+
+HYOKKAYKSET = {JUOKSU, HYPPY, SARJA, PALLO, SYOKSY}
+RAIVO_RAJA = 7000                       # !VS_RaivoRaja
+HAAVOITTUMATON = 60000
+PEILIN_VIIVE = 15                      # !VS_PeiliViive_N ja yksi ruutu: varjo liikkuu ennen Samusta
+
+
+def ammu_varjo(taistelu, enintaan=1200):
+    """Samus kääntyy varjoa kohti ja ampuu, kunnes varjo kuolee."""
+    peli = taistelu.peli
+    for n in range(enintaan):
+        if taistelu.tila >= KUOLEMA:
+            return
+        suunta = "oikea" if peli.lue("Varjo_X") > peli.lue("SamusXPosition") else "vasen"
+        peli.aja(1, *((suunta,) if n % 16 < 2 else ("x",) if n % 16 < 8 else ()))
+    raise TimeoutError(f"Varjo ei kuollut: tila {taistelu.tila}, kunto {taistelu.kunto}")
+
+
+class Voitto(unittest.TestCase):
+    def voita(self, vaikea):
+        taistelu = Varjotaistelu(vaikea)
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        self.assertEqual(taistelu.kunto, 16000 if vaikea else 10000)
+        peli.kirjoita("SamusInvincibilityTimer", HAAVOITTUMATON)
+        if vaikea:
+            taistelu.kunto = RAIVO_RAJA + 40
+            while taistelu.tila != RAIVOON:
+                ammu_varjo_kerran(taistelu)
+            tilat = set()
+            for _ in range(900):
+                peli.aja(1)
+                tilat.add(taistelu.tila)
+            self.assertFalse(tilat & {PEILI, PALUU}, "raivossa varjo ei enää palaa peilikuvaksi")
+            self.assertEqual(peli.lue("Varjo_Peili"), 0)
+        for nimi in ("Missiles", "SuperMissiles", "PowerBombs", "ReserveEnergy"):
+            peli.kirjoita(nimi, 1)
+        peli.kirjoita("Energy", 700)
+        taistelu.kunto = 100
+        ammu_varjo(taistelu)
+        taistelu.odota(VALMIS)
+        self.assertEqual([peli.lue(nimi) for nimi in ("Energy", "Missiles", "SuperMissiles", "PowerBombs")], [ENERGIA, 230, 50, 50])
+        self.assertEqual(peli.lue("ReserveEnergy"), peli.lue("MaxReserveEnergy"))
+        self.assertEqual(peli.lue("VS_Voitettu"), 1)
+        self.assertEqual(peli.lue("BR_KelloKay"), 0, "kello ei käy varjon huoneessa")
+        tavoite = huone(peli, "RoomHeader_MotherBrain")
+        for n in range(900):
+            if peli.lue("RoomPointer") == tavoite and peli.lue("GameState") == 8:
+                break
+            peli.aja(1, "oikea", *(("x",) if n % 30 < 6 else ()))
+        self.assertEqual(peli.lue("RoomPointer"), tavoite, "voitto avaa oven Mother Brainiin")
+        self.assertEqual((peli.lue("BR_Pomo"), peli.lue("BR_KelloKay"), peli.lue("BR_Vaikea")), (9, 1, vaikea))
+
+    def test_normal(self):
+        self.voita(0)
+
+    def test_hard(self):
+        self.voita(1)
+
+
+def ammu_varjo_kerran(taistelu):
+    peli = taistelu.peli
+    suunta = "oikea" if peli.lue("Varjo_X") > peli.lue("SamusXPosition") else "vasen"
+    peli.aja(2, suunta)
+    peli.aja(6, "x")
+    peli.aja(8)
+
+
+class Kuolema(unittest.TestCase):
+    def kuole(self, vaikea):
+        """Samus seisoo paikallaan, ja varjo tappaa hänet omilla hyökkäyksillään."""
+        taistelu = Varjotaistelu(vaikea)
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 60)
+        peli.aja_pelitilaan(0x13, enintaan=2400)
+        peli.aja_pelitilaan(0x1A)
+        peli.aja_pelitilaan(8, enintaan=3000, hakkaa=("a",))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
+        self.assertEqual((peli.lue("BR_Pomo"), peli.lue("BR_Tila"), peli.lue("BR_Vaikea"), peli.lue("VS_Voitettu")), (0, 1, vaikea, 0))
+
+    def test_normal(self):
+        self.kuole(0)
+
+    def test_hard(self):
+        self.kuole(1)
+
+
+class Hyokkaykset(unittest.TestCase):
+    def seuraa(self, vaikea, ruutuja, kunto=None):
+        """Palauttaa tilat ja tarkistaa joka ruudulla, että varjo on huoneessa eikä peli jää jumiin yhteen tilaan."""
+        taistelu = Varjotaistelu(vaikea)
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        if kunto:
+            taistelu.kunto = kunto
+        tilat, sama = [], 0
+        for n in range(ruutuja):
+            peli.kirjoita("SamusInvincibilityTimer", 1000)
+            peli.aja(1, *(("oikea",) if n % 500 < 200 else ("vasen",) if n % 500 < 400 else ()))
+            tila = taistelu.tila
+            sama = sama + 1 if tilat and tilat[-1] == tila else 0
+            if not sama:
+                tilat.append(tila)
+            self.assertLess(sama, 700, f"jumissa tilassa {tila}")
+            if tila in HYOKKAYKSET | {VAROITUS}:
+                x, y = peli.lue("Varjo_X"), peli.lue("Varjo_Y")
+                self.assertTrue(16 <= x <= 240 and 50 <= y <= 192, f"varjo on kohdassa {x}, {y} tilassa {tila}")
+        return tilat
+
+    def test_normal_palaa_peilikuvaksi_joka_hyokkayksen_jalkeen(self):
+        tilat = self.seuraa(0, 3600)
+        self.assertGreaterEqual(len(set(tilat) & HYOKKAYKSET), 2)
+        self.assertNotIn(SYOKSY, tilat)
+        for ennen, jalkeen in zip(tilat, tilat[1:]):
+            self.assertIn((ennen, jalkeen), {(PEILI, VAROITUS), (PALUU, PEILI)} | {(VAROITUS, h) for h in HYOKKAYKSET}
+                          | {(h, PALUU) for h in HYOKKAYKSET})
+
+    def test_hard_ilman_raivoa(self):
+        tilat = self.seuraa(1, 3000)
+        self.assertIn(PEILI, tilat)
+        self.assertNotIn(SYOKSY, tilat)
+
+    def test_hardin_raivossa_varjo_syoksyy_eika_peilaa(self):
+        tilat = self.seuraa(1, 3600, RAIVO_RAJA - 1)
+        self.assertIn(RAIVOON, tilat)
+        tilat = tilat[tilat.index(RAIVOON):]
+        self.assertIn(SYOKSY, tilat)
+        self.assertFalse({PEILI, PALUU} & set(tilat))
+
+    def test_normalissa_ei_ole_raivoa(self):
+        self.assertNotIn(RAIVOON, self.seuraa(0, 700, 500))
+
+
+class Peilikuva(unittest.TestCase):
+    def test_hardissa_kuva_on_tarkka_ja_normalissa_se_laahaa(self):
+        for vaikea in (0, 1):
+            taistelu = Varjotaistelu(vaikea)
+            peli = taistelu.peli
+            taistelu.odota(PEILI)
+            paikat = []
+            for n in range(150):
+                peli.aja(1, *(("oikea",) if n < 60 else ("vasen",) if n < 110 else ("a",)))
+                paikat.append((peli.lue("SamusXPosition"), peli.lue("SamusYPosition")))
+                if n > 16:
+                    x, y = paikat[n] if vaikea else paikat[n - PEILIN_VIIVE]
+                    self.assertEqual((peli.lue("Varjo_X"), peli.lue("Varjo_Y")), (256 - x, y), f"ruutu {n}")
+
+    def test_roskainen_muisti_ei_vaikuta_taisteluun(self):
+        """Alue $7FF400-F7BF ei nollaudu missään, joten huoneen on alustettava se itse."""
+        for roskaa in (False, True):
+            taistelu = Varjotaistelu(1, roskaa=roskaa)
+            self.assertEqual((taistelu.tila, taistelu.kunto, taistelu.peli.lue("VS_Raivossa")), (ALKU, 16000, 0))
+            taistelu.odota(PEILI, enintaan=200)
+            self.assertEqual(taistelu.peli.lue("GameState"), 8)
+
+
+class Ase(unittest.TestCase):
+    def laukaukset(self, ase, ruutuja=1300):
+        """Varjon laukausten lajit, kun pelaaja on tehnyt eniten vahinkoa annetulla aseella."""
+        taistelu = Varjotaistelu(1, {a: 900 if a == ase else 400 for a in range(4)})
+        peli = taistelu.peli
+        self.assertEqual(peli.lue("VS_Ase"), ase)
+        lajit = set()
+        for _ in range(ruutuja):
+            peli.kirjoita("SamusInvincibilityTimer", 1000)
+            peli.aja(1)
+            lajit |= {peli.lue(peli.osoite("VS_KLaji") + 2 * n) for n in range(1, 9)}
+        return lajit - {0, 5}
+
+    def test_sade(self):
+        self.assertIn(1, self.laukaukset(SADE))
+
+    def test_ohjus(self):
+        self.assertLessEqual({2}, self.laukaukset(OHJUS))
+
+    def test_superohjus(self):
+        self.assertLessEqual({3}, self.laukaukset(SUPER))
+
+    def test_pommit(self):
+        self.assertLessEqual({1, 4}, self.laukaukset(POMMI, 1800))
+
+    def test_ilman_vahinkoja_ase_on_sade(self):
+        self.assertEqual(Varjotaistelu(0).peli.lue("VS_Ase"), SADE)
+
+
+class Vahingot(unittest.TestCase):
+    def test_kierros_kirjaa_pelaajan_aseet(self):
+        """Jokainen osuma lisää oman aseensa laskuria kahdeksasosalla vahingosta, ja kunto vähenee saman verran."""
+        taistelu = Varjotaistelu(1)
+        peli = taistelu.peli
+        laskurit = lambda: [peli.lue(taistelu.muuttuja("VS_AseVahinko", 2 * n)) for n in range(4)]
+        taistelu.odota(PEILI)
+        for valinta, ase, vahinko in ((1, OHJUS, 100), (2, SUPER, 300), (0, SADE, 150)):
+            peli.kirjoita("SamusInvincibilityTimer", 0)
+            peli.kirjoita("Energy", ENERGIA)
+            peli.kirjoita("SelectedHUDItem", valinta)
+            peli.aja_kunnes(lambda: (peli.aja(1), peli.lue("SamusProjectile_ProjectileCounter") == 0)[1], 300)   # edellisen aseen ammukset
+            ennen, kunto = laskurit(), taistelu.kunto
+            for _ in range(40):
+                ammu_varjo_kerran(taistelu)
+                if taistelu.kunto < kunto:
+                    break
+            osumia = (kunto - taistelu.kunto) // vahinko
+            self.assertGreater(osumia, 0, f"ase {ase}")
+            self.assertEqual(kunto - taistelu.kunto, osumia * vahinko)
+            muutos = [uusi - vanha for uusi, vanha in zip(laskurit(), ennen)]
+            self.assertEqual(muutos, [osumia * (vahinko // 8) if n == ase else 0 for n in range(4)])
+
+    def test_power_bomb_kirjataan_pommeihin(self):
+        taistelu = Varjotaistelu(1)
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        peli.kirjoita("SelectedHUDItem", 3)
+        for _ in range(2):
+            peli.paina("alas", jalkeen=12)
+        kunto = taistelu.kunto
+        for _ in range(12):
+            peli.kirjoita("SamusInvincibilityTimer", 1000)
+            peli.paina("x", jalkeen=20)
+            if taistelu.kunto < kunto:
+                break
+        self.assertEqual(kunto - taistelu.kunto, 200)
+        self.assertEqual(peli.lue(taistelu.muuttuja("VS_AseVahinko", 6)), 25)
+
+    def test_hard_on_kaksinkertainen(self):
+        """Paikallaan seisovaan Samukseen osuu sama säde kummallakin vaikeudella. Puku jakaa vahingon neljällä."""
+        osumat = []
+        for vaikea in (0, 1):
+            taistelu = Varjotaistelu(vaikea)
+            taistelu.odota(PEILI)
+            taistelu.peli.aja_kunnes(lambda: (taistelu.peli.aja(1), taistelu.peli.lue("Energy") < ENERGIA)[1], 400)
+            osumat.append(ENERGIA - taistelu.peli.lue("Energy"))
+        self.assertEqual(osumat, [25, 50])
+
+
+class Tauko(unittest.TestCase):
+    def test_varjon_kuva_palaa_tauon_jalkeen(self):
+        taistelu = Varjotaistelu(1)
+        peli = taistelu.peli
+        taistelu.odota(JUOKSU, HYPPY, SARJA, PALLO)
+        peli.kirjoita("SamusInvincibilityTimer", 1000)
+        peli.aja(5)
+        laatat = lambda: peli.vram()[0xE000:0xE400]
+        tila = taistelu.tila
+        peli.aja(4, "start")
+        peli.aja_pelitilaan(0xF)
+        peli.aja(30)
+        peli.aja_kunnes(lambda: (peli.aja(16, "start"), peli.aja(16), peli.lue("GameState") != 0xF)[2], 900)
+        peli.aja_pelitilaan(8)
+        self.assertEqual(taistelu.tila, tila)
+        peli.kirjoita("VS_Tila", VALMIS)                    # kuva jää paikalleen, joten vain tauko voi vaatia uuden siirron
+        peli.aja(3)
+        asento, ruutu = peli.lue("Varjo_Asento"), peli.lue("Varjo_Ruutu")
+        tauon_jalkeen = laatat()
+        peli.kirjoita("Varjo_KuvaAsento", 0xFFFF)
+        peli.aja(3)
+        self.assertEqual((peli.lue("Varjo_Asento"), peli.lue("Varjo_Ruutu")), (asento, ruutu))
+        self.assertEqual(tauon_jalkeen, laatat(), "laatat siirretään uudestaan, kun peli jatkuu")
+
+
+class Nopeus(unittest.TestCase):
+    def test_taistelu_ei_hidasta_pelia(self):
+        """NMI_FrameCounter jää jälkeen ruuduista, jotka peli ei ehdi laskea. HARDin raivo on raskain."""
+        taistelu = Varjotaistelu(1, {SADE: 500})
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        taistelu.kunto = RAIVO_RAJA - 1
+        taistelu.odota(VAROITUS)
+        alku = peli.lue("NMI_FrameCounter")
+        for n in range(1500):
+            peli.kirjoita("SamusInvincibilityTimer", 1000)
+            peli.aja(1, *(("x",) if n % 12 < 4 else ()))
+        self.assertLessEqual(1500 - (peli.lue("NMI_FrameCounter") - alku & 0xFFFF), 15)
+
+
+if __name__ == "__main__":
+    unittest.main()

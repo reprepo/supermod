@@ -83,6 +83,7 @@ BR_MuokkaaValikko:
     BPL -
     JSR TG_ValikonTeksti
     JSR V2_ValikonTeksti
+    JSR Puku_ValikonTeksti
     LDX.W #$07FE                                ; korvattu käsky
     RTS
 
@@ -109,6 +110,7 @@ BR_ValikonNuolet:
     BIT.W #$0400
     BEQ .valmis
   .siirra:
+    JSR Puku_ValikonNuolet
     PHX
     LDA.W #$0037
     JSL QueueSound_Lib1_Max6
@@ -122,9 +124,13 @@ BR_ValikonNuolet:
   .valmis:
     JMP GameOptionsMenu_3_OptionsMenu_checkB
   .seuraava:
-    db 5,2,3,4,0,6,1
+    db 5,2,3,4,0,6,1, 0,0                       ; täyte: Puku_ValikonNuolet siirtyy samalla luvulla molemmista taulukoista
   .edellinen:
     db 4,6,1,2,3,0,5
+  .seuraavaPuku:                                ; musta puku on voitettu: rivi 7 on BLACK SUIT, ja TRAINING GROUNDS on numero 8
+    db 5,2,3,4,0,8,1,1,7
+  .edellinenPuku:
+    db 4,7,1,2,3,0,5,8,5
 
 BR_ValikonToiminnot:
     dw GameOptionsMenu_StartGame
@@ -134,9 +140,12 @@ BR_ValikonToiminnot:
     dw Start_GameOptionsMenu_DissolveTransition
     dw BR_ValitseBossRush
     dw TG_ValikostaListaan
+    dw V2_ValikonVaihto_puku
+    dw TG_ValikostaListaan
 
 BR_ValikonOsoitin:
     dw $0018,$0030, $0018,$0078, $0018,$0088, $0018,$00A0, $0018,$00B8, $0018,$0048, $0018,$0060
+    dw $0018,$0068, $0018,$0058
 
 ; Kierroksen alustaa BR_AloitaPeli, kun valikko on häipynyt.
 BR_ValitseBossRush:
@@ -186,6 +195,7 @@ BR_SivunVaihto:
     PLA                                         ; myöskään painikkeiden vilkkuvia kehyksiä ei piirretä
     RTS
 
+BR_Valikko82Loppu:                              ; tästä jatkaa varjo/puku.asm
 warnpc !ROM_Valikko_82_Loppu+1
 
 org GameState_D_Pausing_LoadingPauseScreen+$3D  ; $828D2C: JSR ContinueInitializingPauseMenu
