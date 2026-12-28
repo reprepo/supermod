@@ -96,8 +96,8 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 Huone_NimiRivi   = $7FFDC0  ; valintajalustojen nimet, 32 laattaa
 
 ; Vaikeutetut pomot (v2.asm): $7FFE00-FFFF
-BR_Vaikea        = $7FFE00  ; 1 = boss rush vaikeutetuilla pomoilla. Kirjoittaa valikko.
-V2_Valinta       = $7FFE02  ; valikossa valittu: 0 = NORMAL, 1 = HARD
+BR_Vaikea        = $7FFE00  ; 1 = vaikeutetut pomot. Boss rushissa kirjoittaa valikko, tavallisessa pelissä V2_HuoneVaihtuu.
+V2_Valinta       = $7FFE02  ; valikossa rivillä BOSS RUSH valittu: 0 = NORMAL, 1 = HARD
 V2_Pimea         = $7FFE04  ; ruutuja, jotka huone on vielä musta
 V2_ValoTaso      = $7FFE06  ; 0 = taistelun valo, 1 = raivovaiheen valo
 V2_Hiljaisuus    = $7FFE08  ; ruutuja, kunnes V2_Kappale alkaa
@@ -107,6 +107,7 @@ V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä. Ennen pomon
 V2_Hyokkays      = $7FFE10  ; viimeksi valittu hyökkäys
 V2_OsumaRuutu    = $7FFE12  ; ruutu, jolla Samukseen viimeksi osui
 V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene eivätkä sammu
+V2_PeliValinta   = $7FFE16  ; ja rivillä START GAME. Tallennetulla pelillä se on tallennuksen vaikeus eikä vaihdu
 !V2_PomonMuisti  = $7FFE20  ; 96 tavua vuorossa olevan pomon omia muuttujia. V2_NollaaPomo nollaa. Nimet ovat pomon tiedostossa
 !V2_PomonMuistiKoko = $60
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
@@ -246,7 +247,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Varjo_A3_Loppu   = $A3FFFF
 !ROM_Varjo_A2_Alku    = $A2F498
 !ROM_Varjo_A2_Loppu   = $A2FFFF
-!ROM_Varjo_85_Alku    = $85FE00
+!ROM_Varjo_85_Alku    = $85FE00  ; HARD-merkintä tallennuspaikoille (v2/tallennus.asm)
 !ROM_Varjo_85_Loppu   = $85FFFF
 !ROM_Varjo_A0_Alku    = $A0FF00  ; vihollisotsikko
 !ROM_Varjo_A0_Loppu   = $A0FFFF

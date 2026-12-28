@@ -109,6 +109,7 @@ BR_AlustaKierros:
 BR_LataaAloituspaikka:
     LDA.L BR_Tila
     BNE .bossRush
+    STA.L BR_Vaikea         ; kuoleman jälkeen: tallennushuoneessa ei ole pomoa (V2_HuoneVaihtuu)
     JML LoadFromLoadStation
   .bossRush:
     LDA.L TG_Tila
@@ -146,17 +147,22 @@ BR_LataaAloituspaikka:
 BR_EstaTallennus:
     PHP
     REP #$30
-    PHB
     PHA
     LDA.L BR_Tila
     BNE .esta
-    PLA
-    JML $818004
+    LDA.B $01,S
+    JSL .tallenna
+    LDA.B $01,S
+    JSL V2_MerkitseTallennus
   .esta:
     PLA
-    PLB
     PLP
     RTL
+  .tallenna:
+    PHP                     ; korvatut käskyt
+    REP #$30
+    PHB
+    JML $818004
 
 
 ; Game Over -ruudun "jatka": boss rushissa kierros alkaa alusta.
