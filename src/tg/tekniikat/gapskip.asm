@@ -192,10 +192,17 @@ GS_Ylitti:
     STA.L TGP_Auki
   .kelpaa:
     JSL TG_Suoritus
-  .vaara:
     PLX
     RTS
+  .vaara:                                       ; A = seuraava rako, joka pitää ylittää
+    CMP.B $01,S
+    PLX
+    BCS +                                       ; jo ylitetty rako uudestaan
+    LDA.W #GS_T_Alusta
+    JSL TG_VirheTeksti
++   RTS
 
 GS_T_Juokse: db "RUN LONGER BEFORE THE EDGE",0
 GS_T_Paina:  db "HOLD ",!N_Alas," AFTER THE EDGE",0
 GS_T_Pida:   db "HOLD ",!N_Alas," LONGER",0
+GS_T_Alusta: db "START AGAIN AT THE FIRST GAP",0
