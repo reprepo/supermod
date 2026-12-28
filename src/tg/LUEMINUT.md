@@ -97,8 +97,8 @@ Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO
 
 | PLM | Toiminta |
 |---|---|
-| `TG_PLM_Este` | Neljän laatan pylväs. Poissa, kun `TGP_Auki` = 1, ja takaisin, kun se nollataan |
-| `TG_PLM_Taulu` | Maalitaulu, arvo = oma bitti. Näkyy, kun bitti on muuttujassa `TGP_Esilla`. Charge-hyökkäyksen osuma asettaa sen muuttujaan `TGP_Taulut` |
+| `TG_PLM_Este` | Neljän laatan pylväs. Poissa, kun `TGP_Auki` ei ole 0 (`1` = esteet ja X-Ray-ovi auki, `2` = vain esteet), ja takaisin, kun se nollataan |
+| `TG_PLM_Taulu` | Maalitaulu, arvo = oma bitti. Näkyy, kun bitti on muuttujassa `TGP_Esilla`. Osumat merkitään muuttujaan `TGP_Taulut`: charge-hyökkäyksissä automaattisesti (`TGP_Hyokkays`), muuten rutiinilla `TG_OsututTaulut` |
 | `TG_PLM_Paluu` | Paluureitin laatat. `tyokalut/tg.py` tekee nämä asetuksesta `paluu`, joten niitä ei kirjoiteta karttaan |
 | `TG_PLM_XrayOvi` | Ovi, joka sulkeutuu Samuksen päälle. `TGP_Kiinni` = 1, kun hän on sisällä |
 

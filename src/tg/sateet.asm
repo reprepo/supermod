@@ -95,15 +95,18 @@ TG_PoistaAmmukset:
 ; X = ammus, A = suurin etäisyys pikseleinä kumpaankin suuntaan. Palauttaa A = niiden taulujen (TG_PLM_Taulu) bitit, joihin ammus
 ; osuu, ja C = 1, jos niitä on. DP_Temp12 säilyy.
 TG_OsututTaulut:
-    STA.B DP_Temp18
-    ASL
+    TAY
+; Sama eri etäisyyksillä: A = x-suunnan ja Y = y-suunnan suurin etäisyys.
+TG_OsututTaulutXY:
     INC
-    STA.B DP_Temp1C
+    STA.B DP_Temp18
+    INY
+    STY.B DP_Temp1A
     LDA.W SamusProjectile_XPositions,X
     STA.B DP_Temp14
     LDA.W SamusProjectile_YPositions,X
     STA.B DP_Temp16
-    STZ.B DP_Temp1A
+    STZ.B DP_Temp1C
     LDX.W #$004E
   .taulu:
     LDA.W PLM_IDs,X
@@ -112,35 +115,37 @@ TG_OsututTaulut:
     JSL Calculate_PLM_Block_Coordinates
     LDA.W PLM_XBlock
     LDY.B DP_Temp14
-    JSR .osuuko
+    JSR .etaisyys
+    CMP.B DP_Temp18
     BCS .ohi
     LDA.W PLM_YBlock
     LDY.B DP_Temp16
-    JSR .osuuko
+    JSR .etaisyys
+    CMP.B DP_Temp1A
     BCS .ohi
     LDA.W PLM_RoomArgs,X
-    TSB.B DP_Temp1A
+    TSB.B DP_Temp1C
   .ohi:
     DEX
     DEX
     BPL .taulu
-    LDA.B DP_Temp1A
+    LDA.B DP_Temp1C
     CMP.W #$0001
     RTL
 
-; A = taulun sarake tai rivi, Y = ammuksen paikka. C = 0, jos ne ovat tarpeeksi lähellä.
-  .osuuko:
+; A = taulun sarake tai rivi, Y = ammuksen paikka. Palauttaa etäisyyden taulun keskeltä.
+  .etaisyys:
     ASL #4
     CLC
     ADC.W #8
-    ADC.B DP_Temp18
     STA.B DP_Temp1E
     TYA
-    EOR.W #$FFFF
     SEC
-    ADC.B DP_Temp1E                             ; taulu + raja - ammus
-    CMP.B DP_Temp1C
-    RTS
+    SBC.B DP_Temp1E
+    BPL +
+    EOR.W #$FFFF
+    INC
++   RTS
 
 ; Pelillä ei ole kaikkien viiden säteen yhdistelmälle kuvia eikä värejä: ne lainataan Plasman, Icen ja Waven yhdistelmältä.
 ; Pelin tauko lataa väärät värit takaisin, joten paletti tarkistetaan joka ruudulla.

@@ -1,23 +1,15 @@
 """Hitboxing: Plasman osuma antaa 16 ruutua aikaa juosta vihollisen läpi. Yksi laukaus kelpaa, osuma tai hakkaaminen ei."""
-import functools
 import unittest
 
 import tgapu                    # lisää tyokalut-kansion polkuun
 import tg
-from mallitekija import Nauhoitin
+from mallitekija import viivalla
 import hitboxing                # mallitekija lisää kansion testit/mallit polkuun
 
 VAPAA, YKSI, KOLME, PARIT = (tg.huoneen_numero(f"hitboxing_{t}") for t in (1, 2, 3, 4))
 JUOSTEN, KAVELLEN = ("oikea", "b"), ("oikea",)
 PYLVAS = "ONE SHOT EACH AND NO DAMAGE"
 OHI = 430                       # ainoan vihollisen (x 392) oikealla puolella
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 def viivalta(huone):

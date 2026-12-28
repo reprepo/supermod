@@ -84,18 +84,7 @@ CB_Ruutu:
     AND.W #$0001
     BNE .heikko
     JSR CB_Ikkuna
-    CMP.W #$8000
-    BCC +
-    LDA.W #$0000
-+   CPX.W #!CB_VaakaLeveys                      ; työntö tuli, joten ajoitus oli hyvä, vaikka se olisi mitatun ikkunan reunan yli
-    BNE +
-    CMP.W #!CB_VaakaLeveys
-    BCC ++
-    LDA.W #!CB_VaakaLeveys-1
-+   CMP.W #!CB_Leveys
-    BCC ++
-    LDA.W #!CB_Leveys-1
-++  JSL TG_Onnistui
+    JSL TG_Onnistui
   .kierros:
     LDA.L TG_Ruudut
     INC                                         ; seuraava ruutu on ruutu 0, sillä ensimmäisen pommin ehtii laskea

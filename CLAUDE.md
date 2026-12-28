@@ -53,17 +53,20 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/devmode.asm` | Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan. Käyttö: `SUUNNITELMA.md`, osio "Devmode" |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, valintajalustat ja valo |
 | `src/vali.asm`, `src/vali/` | Välihuoneet 1-9: pohja, tehosteet, vihjeet ja varjon vilahdukset. Kartat `huoneet/vali_<n>.txt` |
+| `src/v2.asm`, `src/v2/` | Vaikeutetut pomot (HARD): säädöt `src/v2/asetukset.asm`, kevyt ruudun kulku `src/v2/ruutu.asm`, ohje `src/v2/LUEMINUT.md` |
 | `src/tg.asm`, `src/tg/` | Training Grounds: runko, lista, varustesivu, näyttö, mallisuoritus ja `tekniikat/<nimi>.asm`. Uusi tekniikka tai huone: `src/tg/LUEMINUT.md` |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md`. Training Groundsin huoneet: `huoneet/tg/<tekniikka>_<taso>.txt` |
 | `mallit/` | Mallisuoritusten nauhat. Tehdään työkalulla `testit/mallitekija.py`, ei käsin |
 | `tyokalut/tg.py` | Kääntää Training Groundsin huoneet ja nauhat ja tarkistaa ne |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
-| `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `tyokalut/huoneet.py --rom <ROM> --ulos <rakennus/generoitu>` |
+| `tyokalut/luuranko.py` | Tekee HARD-Crocomiren luurangon halkeamamaskit ja käännetyt pään laatat |
+| `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `huoneet.py`, `tg.py` ja `luuranko.py` kansioon `rakennus/generoitu` |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
 | `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/hardpeliapu.py`, `testit/varjoapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta, tavallinen peli HARD-pomoilla, Varjo-Samuksen taistelu |
+| `testit/v2apu.py`, `testit/v2ruutu.py` | HARD-pomojen testien apufunktiot ja kevyen ruudun kulun vertailu pelin omiin rutiineihin |
 | `testit/pelaajat.py` | Automaattiset pelaajat, jotka voittavat HARD-Draygonin ja HARD-Mother Brainin toisen vaiheen pelkillä napeilla ilman ammuksia |
-| `testit/tgapu.py`, `testit/mallitekija.py`, `testit/mallit/` | Training Groundsin testien apufunktiot ja mallisuoritusten pelaajat |
+| `testit/tgapu.py`, `testit/mallitekija.py`, `testit/paluureitti.py`, `testit/mallit/` | Training Groundsin testien apufunktiot, paluureittien haku ja mallisuoritusten pelaajat |
 
 - `src/muisti.asm` jakaa vapaan ROM-tilan, ja rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva

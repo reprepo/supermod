@@ -708,11 +708,21 @@ TG_PiirraLuku:
 ; === Palaute: tekniikan rutiini kutsuu näitä =================================
 
 ; Onnistuminen, jolla on ajoitus. A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. Kasvattaa putkea.
+; Ikkunan ulkopuolelle menevä arvo rajataan reunaan: onnistunut suoritus ei näytä hudilta.
 TG_Onnistui:
     PHB
     PHK
     PLB
-    JSR TG_AsetaPalkki
+    CMP.W #$0000
+    BPL +
+    LDA.W #$0000
+    BRA ++
++   STX.B DP_Temp12
+    CMP.B DP_Temp12
+    BCC ++
+    TXA
+    DEC
+++  JSR TG_AsetaPalkki
     LDA.W #$0001
     STA.L TG_PalkkiTulos
     JSR TG_PiirraPalkki

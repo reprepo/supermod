@@ -165,59 +165,17 @@ MU_Seuraava:
 
 ; X = säteen indeksi. Merkitsee osutut taulut. Z = 1, jos kaikkiin osui.
 MU_Osumat:
-    LDA.W SamusProjectile_XPositions,X
-    STA.B DP_Temp12
-    LDA.W SamusProjectile_YPositions,X
-    STA.B DP_Temp14
-    LDA.W SamusProjectile_XRadii,X
-    AND.W #$00FF
-    STA.B DP_Temp16
     LDA.W SamusProjectile_YRadii,X
     AND.W #$00FF
-    STA.B DP_Temp18
-    LDX.W #$004E
-  .taulu:
-    LDA.W PLM_IDs,X
-    CMP.W #TG_PLM_Taulu
-    BNE .ohi
-    JSL Calculate_PLM_Block_Coordinates
-    LDA.W PLM_XBlock
-    LDY.B DP_Temp12
-    JSR .etaisyys
-    CMP.B DP_Temp16
-    BEQ +
-    BCS .ohi
-+   LDA.W PLM_YBlock
-    LDY.B DP_Temp14
-    JSR .etaisyys
-    CMP.B DP_Temp18
-    BEQ +
-    BCS .ohi
-+   LDA.W PLM_RoomArgs,X
+    TAY
+    LDA.W SamusProjectile_XRadii,X
+    AND.W #$00FF
+    JSL TG_OsututTaulutXY
     AND.L TGP_Esilla
     ORA.L TGP_Taulut
     STA.L TGP_Taulut
-  .ohi:
-    DEX
-    DEX
-    BPL .taulu
-    LDA.L TGP_Taulut
     CMP.L TGP_Esilla
     RTS
-
-; A = taulun sarake tai rivi, Y = säteen paikka. Palauttaa etäisyyden taulun keskeltä.
-  .etaisyys:
-    ASL #4
-    CLC
-    ADC.W #8
-    STA.B DP_Temp1A
-    TYA
-    SEC
-    SBC.B DP_Temp1A
-    BPL +
-    EOR.W #$FFFF
-    INC
-+   RTS
 
 ; Miksi säde ei jäänyt paikoilleen: vajaa lataus, puuttuva säde tai väärä suunta.
 MU_Neuvo:

@@ -205,7 +205,7 @@ Lihavoidut kohdat ovat käyttäjän testejä. Jokaisessa vaiheessa testataan aut
 
 ## V2: vaikeutetut pomot
 
-Valikkoon tulee kytkin "vaikeutetut pomot". Linjaukset:
+Valikossa on kytkin NORMAL / HARD (rivi BOSS RUSH). Linjaukset:
 
 - Vaikeus on "hyvin vaikea", eli se on tehty Super Metroidin osaajille.
 - Pomolla on yksi selvä uusi idea ja yksi uusi asia raivovaiheessa. Muuten taistelu on kuten NORMALissa (käyttäjän päätös
@@ -452,7 +452,7 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 
 ### Laajennus: 16 uutta tekniikkaa
 
-Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. Uudet kootaan haaraan `feat/v3-lisaa`.
+Käyttäjän päätökset 27.12.2026. Toteutettu ja julkaistu versioissa 3.1.0–3.4.0 (päähaarassa).
 
 | Erä | Tekniikat |
 |---|---|
@@ -460,12 +460,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 | B | Jatkuva wall jump, jatkuva vino bomb jump, ceiling bomb jump, moonfall, grapple jump, Kraid quick kill |
 | C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
 
-- Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jäi tästä pois ja tehtiin myöhemmin.
-- Tasoja on viisi, paitsi crystal sparkissa kolme ja murder beamissa ja spike suitissa neljä.
-- **Lista** on jaettu aiheittain neljälle sivulle: JUMPS, BALL, SPEED ja TRICKS. L ja R vaihtavat sivua. X-Ray climbin rivillä lukee, että
+- Alkuperäisillä neljällä sivulla oli 28 tekniikkariviä (ceiling bomb jump on piilossa listalta, ja myöhemmin lisättiin lopputasot ja
+  speedrunien sivut). Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja 7. Kago jäi tästä pois ja tehtiin myöhemmin.
+- Tasoja on viisi, paitsi crystal sparkissa ja ceiling bomb jumpissa kolme sekä murder beamissa ja spike suitissa neljä.
+- **Lista** on jaettu aiheittain sivuille: perussivut ovat JUMPS, BALL, SPEED ja TRICKS, ja speedrunien temput ovat omilla sivuillaan
+  (alla, "Tila ja tallennus"). L ja R vaihtavat sivua, ja lista näyttää sivun numeron. X-Ray climbin rivillä lukee, että
   tasoja on lisää. Kun kohdistin on tasolla 6 tai yli, numerorivi alkaa kuudesta ja muiden rivien tankit ovat piilossa.
-- **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja uudet ovat omassaan ($70:1480). Tilaa on
-  yhteensä 36 tekniikalle.
+- **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja seuraavat 24 ovat lohkossa 2 ($70:1480).
+  Speedrun-laajennuksessa lisättiin lohko 3 ($70:1580-187F), jolloin tilaa on yhteensä 112 tekniikalle.
 - **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
   yli sadan huoneen omille tiloille. Huoneen PLM:t ja paluureitin laatat ovat laajennetussa osassa (`ROM_TG_Tiedot`): huoneen setup
   luo PLM:t rivi kerrallaan pelin oman piirtopuskurin kautta, ja paluureitin laatat ovat piirron ajan pinossa. Uusi huone vie pankista
@@ -598,6 +600,8 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   suuntaansa ja joka reagoi 6 ruudun viiveellä, pääsi viiden ja kymmenen laatan raon yli joka kerta (14/14), kun keskiväli oli 17 tai 18.
   Kahden ruudun heitolla onnistui 3/14. Naputuksen kesto saa olla 2–6 ruutua (28/28), mutta 10 ruudun naputuksella pallo putoaa (0/7).
   Kolme tasoa: leijunta, viisi ja kymmenen laattaa. Portti vaatii 8 ja 16 työntöä raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
+  Valmis, mutta piilossa listalta (`PIILOSSA`, `tyokalut/tg.py`), kunnes käyttäjä päättää, vaaditaanko se BALLin lopputasoon. Vaatimus
+  lukitsisi lopputason uudestaan niiltä, jotka ovat jo avanneet sen. Ilman vaatimusta se on poikkeus sääntöön, että jokainen vaaditaan.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
   painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
@@ -619,9 +623,6 @@ Käyttäjän päätökset:
 - Suuri finaali tehdään viimeisenä: noin kahdeksan tärkeintä tekniikkaa, kaksi joka sivulta, ketjutettuna. Osaavalla pari minuuttia.
 - Taso koostuu osista, joiden välissä on ovi. Kuolema aloittaa osan alusta, mutta kello käy koko ajan. Ennätys on koko tason aika.
 - Lopputaso aukeaa, kun sivun jokaisesta tekniikasta on läpäisty vähintään taso 4. Suuri finaali aukeaa, kun neljä lopputasoa on läpäisty.
-  Valmis, mutta piilossa listalta (`PIILOSSA`, `tyokalut/tg.py`), kunnes käyttäjä päättää, vaaditaanko se BALLin lopputasoon. Vaatimus
-  lukitsisi lopputason uudestaan niiltä, jotka ovat jo avanneet sen. Ilman vaatimusta se on poikkeus sääntöön, että jokainen vaaditaan.
-
 - Osat järjestyksessä. Nuoli tarkoittaa, että tekniikasta jatketaan suoraan seuraavaan. Jos ketju ei toimi pelissä, se jaetaan kahteen osaan:
 
 | Lopputaso | Osat |
@@ -639,10 +640,7 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 - Kerran avattu lopputaso pysyy auki, kun siitä on ennätys, vaikka sivulle tulisi uusi tekniikka tai taso.
 - Lukittu rivi näkyy listalla, ja siitä selviää, mitä puuttuu (esimerkiksi 3/8). Mallisuoritus ja ohjeet ovat osakohtaisia.
 
-Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
-osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
-
-Kaikki neljä lopputasoa ja suuri finaali ovat valmiina. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa `tyokalut/tg.py`), ja
+Kaikki neljä lopputasoa ja suuri finaali ovat valmiina ja päähaarassa. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa `tyokalut/tg.py`), ja
 finaali näkyy vasta, kun muut neljä näkyvät. BALLin osan 4 kumpikin tasanne on noustava ketjulla: kaksi työntöä ilmassa ja sitten neljä.
 
 Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut.
@@ -684,12 +682,12 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 |---|---|---|---|---|---|---|
 | 1 | **Arm pumping** (shoulder pumping) | Juostessa painetaan L:ää ja R:ää vuorotellen; jokainen aseen asennon vaihto siirtää Samusta yhden pikselin eteenpäin. Pieni mutta jatkuva ajansäästö. | [wiki: Arm Pumping](https://wiki.supermetroid.run/Arm_Pumping); perustaito kaikissa kategorioissa, mm. Any% ja 100% | MOVES | 3 | tehty: 3 tasoa |
 | 1 | **Stop on a dime** ja elevator grab | Juoksu pysäytetään heti kulmanapilla ilman liukumista. Samus jää tarkasti hissille, oven eteen tai reunalle. | [wiki: Stop on a Dime](https://wiki.supermetroid.run/Stop_on_a_Dime), [wiki: Elevator Grab](https://wiki.supermetroid.run/Elevator_Grab); Any%, 100% | MOVES | 3 | tehty: 3 tasoa |
-| 1 | **Quick drop** (myös momentum conserving turnaround) | Käännytään juuri, kun Samus koskee murenevaan tai pommitettavaan lohkoon. Hän putoaa läpi heti tai säilyttää vauhtinsa katon reunan ohi. | [wiki: Quick Drop](https://wiki.supermetroid.run/Quick_Drop); Any% KPDR (Red Tower), 100% (Pink Brinstar) | MOVES | 5 | tehty: 3 tasoa |
+| 1 | **Quick drop** (myös momentum conserving turnaround) | Käännytään juuri, kun Samus koskee murenevaan tai pommitettavaan lohkoon. Hän putoaa läpi heti tai säilyttää vauhtinsa katon reunan ohi. | [wiki: Quick Drop](https://wiki.supermetroid.run/Quick_Drop); Any% KPDR (Red Tower), 100% (Pink Brinstar) | MOVES | 3 | tehty: 3 tasoa |
 | 1 | **Bounce ball** (morph ball bounce, waterball) | Morphataan ennen laskeutumista, ja pallo pomppaa. Pompulla ylitetään este tai mennään veteen tai laavaan menettämättä vauhtia. | [wiki: Morphball bounce](https://wiki.supermetroid.run/Morphball_bounce); Any% ja GT Code -kategoriat | ROUTES | 4 | tehty: 4 tasoa |
-| 1 | **Pseudo screw attack** | Voltti säde ladattuna vahingoittaa vihollista 200 pistettä ja suojaa monilta ammuksilta. Lataus kuluu osumasta. | [wiki: Pseudo Screw Attack](https://wiki.supermetroid.run/Pseudo_Screw_Attack); Any% (Cathedral, lava dive), 14% (Draygon) | SHOTS | 5 | tehty: 4 tasoa |
+| 1 | **Pseudo screw attack** | Voltti säde ladattuna vahingoittaa vihollista 200 pistettä ja suojaa monilta ammuksilta. Lataus kuluu osumasta. | [wiki: Pseudo Screw Attack](https://wiki.supermetroid.run/Pseudo_Screw_Attack); Any% (Cathedral, lava dive), 14% (Draygon) | SHOTS | 4 | tehty: 4 tasoa |
 | 1 | **Hero shot** | Samus kulkee laukauksensa mukana, jotta se pysyy ruudulla ja osuu kaukaiseen oveen tai viholliseen ennen häntä. | [wiki: Hero shot](https://wiki.supermetroid.run/Hero_shot); Any% (Climb, Red Tower, Ridleyn alku) | SHOTS | 4 | tehty: 4 tasoa |
 | 1 | **Bomb spread** | Ladataan säde, morphataan ja pidetään alas pohjassa: viisi pommia lähtee kerralla. Avaa monta lohkoa yhdellä kertaa. | [wiki: Bomb Spread](https://wiki.supermetroid.run/Bomb_Spread); Any% PRKD ja Low% (Red Kihunter Shaft) | SHOTS | 4 | tehty: 4 tasoa |
-| 1 | **Mid-air spark ja lava spark** | Ladattu shinespark laukaistaan ilmasta, myös vinosti. Lava sparkissa vihollisen osuma nostaa Samuksen laavasta, ja spark vie ylös. | [wiki: Lava Dive Room#Lava Spark](https://wiki.supermetroid.run/Lava_Dive_Room#Lava_Spark), [wiki: Shinespark](https://wiki.supermetroid.run/Shinespark); Any% PRKD ja PKRD | SPARKS | 5 | tehty: 4 tasoa |
+| 1 | **Mid-air spark ja lava spark** | Ladattu shinespark laukaistaan ilmasta, myös vinosti. Lava sparkissa vihollisen osuma nostaa Samuksen laavasta, ja spark vie ylös. | [wiki: Lava Dive Room#Lava Spark](https://wiki.supermetroid.run/Lava_Dive_Room#Lava_Spark), [wiki: Shinespark](https://wiki.supermetroid.run/Shinespark); Any% PRKD ja PKRD | SPARKS | 4 | tehty: 4 tasoa |
 | 2 | **Down-grab, downback ja gap skip** (ledge grab, hitbox manipulation) | Samuksen osuma-alue kutistetaan tai venytetään ilmassa alas- ja kulmanapeilla. Hän nousee reunalle, jolle hyppy ei riitä, tai kulkee matalasta aukosta ilman morphia. | [wiki: Hitbox Manipulation](https://wiki.supermetroid.run/Hitbox_Manipulation); Any%, 100% | MOVES | 5 | gap skip tehty: 4 tasoa. Downback jäi pois, down-grab tekemättä |
 | 2 | **Whomple jump** | Hypätään heti huoneen alussa edellisestä huoneesta tuodulla juoksuvauhdilla ja jatketaan Space Jumpilla koko huoneen yli koskematta pylväisiin. | [wiki: Colosseum](https://wiki.supermetroid.run/Colosseum); Any% KPDR ja 100% | MOVES | 4 | tehty: 4 tasoa. Tasolla 4 säädellään korkeutta |
 | 2 | **Horizontal bomb jump** (HBJ) | Pommit ajoitetaan niin, että pallo lentää sivulle eikä ylös. Ylitetään vesi tai kuilu ilman Speediä tai Gravitya. | [wiki: Bomb Jump](https://wiki.supermetroid.run/Bomb_Jump); Phantoon-ensin-reitit ja Low%: [Any%-ajajan maininta](https://www.speedrun.com/supermetroid/runs/zpqdokvy) | ROUTES | 5 | tehty: 5 tasoa |
@@ -745,10 +743,10 @@ TASissa nähdyt, Samus Eater teleport ja muut vain randomizerissa käytetyt sek�
 
 #### Tila ja tallennus
 
-Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut tekniikat ja lopputasot julkaistaan ennen sitä nykyisen kokoisessa ROMissa.
+Laajennettu ROM ja uudet sivut tulivat päähaaraan versiossa 3.5.0.
 
-- **ROM kasvaa 4 megatavuun** (johtajan päätös 28.12.2026). Tarve on noin 130 kt: arviolta 181 tasoa, joiden kentät ja mallit vievät keskimäärin
-  435 tavua, sekä koodi, noin 640 tavua tekniikkaa kohti. Nykyiseen mahtuisi noin 86 kt, siitä yli puolet pieninä palasina. Uusi osa on
+- **ROM on 4 megatavua** (johtajan päätös 28.12.2026). Tarve on noin 130 kt: arviolta 181 tasoa, joiden kentät ja mallit vievät keskimäärin
+  435 tavua, sekä koodi, noin 640 tavua tekniikkaa kohti. Alkuperäiseen 3 megatavun ROMiin mahtui noin 86 kt, siitä yli puolet pieninä palasina. Uusi osa on
   pankeissa $E0-$FF. BPS-patch ei juuri kasva. Kaikki vanhat flash-kortit eivät ehkä tue näin suurta LoROMia.
   Rakennus pysähtyy, jos ROMin koko, otsikon kokotavu tai tarkistussumma on väärin. Laajennettu ROM on kokeiltu snes9x-ytimellä ja
   Mesenillä. Mesenissä ajettiin valikosta Training Groundsiin ja kolme mallisuoritusta maaliin.
@@ -757,7 +755,7 @@ Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut te
   tunniste ja summa. RAMissa taulukko on paikassa $7F:E800, koska se vie 1120 tavua.
 - **Huonenumerot** eivät mahdu enää tavuun: maaliovelle tulo merkitään bitillä $4000, ja lopputasojen vaatimukset ovat sanoja.
 - **Sivut:** JUMPS, BALL, SPEED ja TRICKS lukituksineen eivät muutu. Uudet ovat MOVES, ROUTES, SHOTS, CLIPS, SPARKS, BOSSES, TOURIAN ja
-  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on. Tyhjä sivu ei näy.
+  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on, ja lista näyttää sivun numeron. Tyhjä sivu ei näy.
 - **Koodi:** vain pankeissa $80-$BF, koska muualla työmuisti ei näy osoitteissa $0000-$1FFF. Kentät ja nauhat siirtyivät laajennettuun osaan, ja
   pankeista vapautuneet noin 50 kt ovat paikkojen 36-111 koodille. Jokainen tekniikka saa pyytämänsä tilan (`; tila 768`). Vanhoilla on
   edelleen 1024 tavua kullakin.
@@ -797,10 +795,12 @@ Tarkistettu disassemblystä ja uusimmasta V2-rakennuksesta 27.12.2026:
 - **Spring Ball -hyppy** tehdään kytkemällä Spring Ball päälle tauolla kesken hypyn. Tämä ei laske omiksi varusteiksi. Start painetaan heti
   hypyn alussa ja palloksi mennään kuvan himmetessä (31 ruutua), koska hyppy onnistuu vain, jos pallo nousee vielä kuvan palatessa.
   Ikkuna on enintään 13 ruutua, ja hyppy nousee noin kaksi kertaa niin korkealle kuin tavallinen.
-- **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset vievät noin 150 tavua, ja niillä on oma
-  tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei kosketa. Rikkinäinen lohko nollataan.
-- **ROM-tila:** kartat vievät arviolta 24 kt. Vapaana on 17 kt pankissa $CE ja 22 kt pankeissa $DE ja $DF. Huoneiden otsikot
-  (pankki $8F) ovat tiukalla: tarve noin 3,3 kt, vapaana 3,3 kt ja kulun lohkossa 1,9 kt.
+- **Tallennus:** tallennuspaikkojen jälkeen on vapaana 3 260 tavua ($70:1324–1FDF). Ennätykset ovat kolmessa lohkossa
+  ($70:1400, $70:1480 ja $70:1580–187F), ja jokaisella lohkolla on oma tunniste ja tarkistussumma. Tavallisen pelin tallennuksiin ei
+  kosketa. Rikkinäinen lohko nollataan.
+- **ROM-tila:** huoneiden tila luodaan latauksessa RAMiin ($7E:1ADD), ja otsikot pankissa $8F ovat yhteisiä samankokoisille huoneille.
+  Huoneiden tiedot, PLM:t, paluureitit, kentät ja nauhat ovat pääosin laajennetun ROMin pankeissa $E0–$E9 (katso `src/muisti.asm` ja
+  yllä "Tila ja tallennus").
 - **RAM:** Training Grounds ja boss rush eivät ole koskaan yhtä aikaa päällä, joten pomojen muistia voi käyttää uudestaan.
 
 ### Vaiheet

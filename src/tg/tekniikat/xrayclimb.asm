@@ -54,15 +54,26 @@ XR_Neuvo:
     AND.W #$00FF
     CMP.W #$0005
     BNE +
+    JSL XR_Valitse
++   RTS
+
+; Jos juoksunappia painettiin eikä X-Ray ole valittuna, neuvoo valitsemaan sen. Y säilyy.
+XR_Valitse:
     LDA.B DP_Controller1New
     AND.W DashBinding
     BEQ +
     LDA.W SelectedHUDItem
     CMP.W #!XR_Valittu
     BEQ +
+    PHY
+    PHB
+    PHK
+    PLB
     LDA.W #XR_T_Valitse
     JSL TG_Palaute
-+   RTS
+    PLB
+    PLY
++   RTL
 
 ; Seinä on muutaman pikselin Samuksen sisällä, joten kyykystä ei mahdu nousemaan, eikä vasemmalle pääsisi kuin pallona. Samus
 ; siirtyy pikselin ruudussa. Kun seinä ei ole enää tiellä, peli nostaa hänet itse, ja hän kävelee pois.
@@ -163,12 +174,7 @@ XR_Ruutu:
     BRA .jalkeen                                ; käännös voi alkaa jo tällä ruudulla
   .nousi:
     JSR .kohta
-    BPL +
-    LDA.W #$0000
-+   CMP.W #!XR_Leveys
-    BCC +
-    LDA.W #!XR_Leveys-1
-+   LDX.W #!XR_Leveys
+    LDX.W #!XR_Leveys
     JSL TG_Onnistui
     JSR XR_AvaaPylvas
     RTL
