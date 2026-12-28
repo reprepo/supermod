@@ -155,6 +155,103 @@ class TasotJaSekoitus(unittest.TestCase):
         self.assertEqual(peli.lue("TG_Maalissa"), 1)
         self.assertEqual(peli.lue("TG_LoppuKello"), 1)
 
+    def test_voitto_vapauttaa_kiinni_pidetyn_samuksen(self):
+        """Jos 12. SBA-osuma osuu Ridleyn pidellessä Samusta, RI_Piilota vapauttaa Samuksen (ei softlockia)."""
+        n = kohdasta(R4)
+        # Odota Ridleyn ilmestymistä ja nappaa Samus
+        n.kunnes(lambda: n.lue("Ridley_holdingSamus") != 0, enintaan=900)
+        self.assertNotEqual(n.lue("Ridley_holdingSamus"), 0)
+        # Simuloi viimeinen 300 dmg SBA-osuma Ridleyn pidellessä Samusta
+        n.peli.kirjoita("RI_SbaVahinko", 3300)
+        n.peli.kirjoita("SamusProjectile_Types", 0x9011)
+        n.peli.kirjoita("SamusProjectile_PreInstructions", n.peli.osoite("ProjectilePreInstruction_WaveSBA") & 0xFFFF)
+        n.peli.kirjoita("Enemy_health", n.lue("RI_EdKunto") - 300)
+        n.kunnes(lambda: n.lue("RI_Vaihe") == 5, enintaan=10)
+        self.assertEqual((n.lue("Ridley_holdingSamus"), n.lue("TGP_Auki")), (0, 1))
+        # Samuksen on päästävä liikkumaan oikealle (ei jumiin ilmaan)
+        x0 = n.x
+        n.aja(45, "oikea")
+        self.assertGreater(n.x, x0 + 30)
+
+    def test_nakymaton_ridley_ei_sylje_tulipalloja_voiton_jalkeen(self):
+        """RI_Piilota pysäyttää Ridleyn AI:n ($0700), joten tulipalloja ei synny enää voiton jälkeen."""
+        n = kohdasta(R4)
+        alku = n.peli.osoite("EnemyProjectile_ID")
+        ammukset = lambda: [n.peli.lue(alku + 2 * i) for i in range(18)]
+        n.kunnes(lambda: any(ammukset()), enintaan=900)
+        n.peli.kirjoita("RI_SbaVahinko", 3300)
+        n.peli.kirjoita("SamusProjectile_Types", 0x9011)
+        n.peli.kirjoita("SamusProjectile_PreInstructions", n.peli.osoite("ProjectilePreInstruction_WaveSBA") & 0xFFFF)
+        n.peli.kirjoita("Enemy_health", n.lue("RI_EdKunto") - 300)
+        n.kunnes(lambda: n.lue("RI_Vaihe") == 5, enintaan=10)
+        for _ in range(80):
+            n.aja(1)
+            self.assertFalse(any(ammukset()), "näkymätön Ridley sylki tulipallon voiton jälkeen")
+
+    def test_taso_4_kunto_ei_putoa_kuolinsekvenssiin(self):
+        """Tason 4 Charge Wave -ampuminen ei voi käynnistää pelin kuolinsekvenssiä eikä asettaa SRAMMirror_Boss+2-lippua."""
+        n = kohdasta(R4)
+        n.kunnes(lambda: n.lue("RI_Aika") >= 270, enintaan=320)
+        n.peli.kirjoita("Enemy_health", 3500)
+        n.peli.kirjoita("RI_EdKunto", 3500)
+        n.aja(3)
+        self.assertGreaterEqual(n.lue("Enemy_health"), 10000)
+        self.assertEqual(n.lue(n.peli.osoite("SRAMMirror_Boss") + 2) & 1, 0)
+
+    def test_xray_pysayttaa_ridleyn_vaiheajan(self):
+        """TimeIsFrozenFlag (X-Ray) pysäyttää RI_Aika-laskurin."""
+        n = kohdasta(R1)
+        aika = n.lue("RI_Aika")
+        n.peli.kirjoita("TimeIsFrozenFlag", 1)
+        n.aja(30)
+        self.assertEqual(n.lue("RI_Aika"), aika)
+
+    def test_morph_pb_ja_muu_vahinko_eivat_kelpaa_xfactoriksi(self):
+        """Morph Ball PB ei lukitse RI_Laukaisua eikä ilman SBA-ammusta tehty >=300 vahinko kasvata RI_SbaVahinkoa."""
+        n = kohdasta(R3)
+        n.aja(3, "alas")
+        n.aja(6)
+        n.aja(3, "alas")
+        n.aja(8)
+        n.aja(2, "x")
+        n.aja(4)
+        self.assertEqual((n.lue("PowerBombs"), n.lue("RI_Laukaisu")), (0, 0))
+        n.peli.kirjoita("Enemy_health", 16800)
+        n.aja(2)
+        self.assertEqual((n.lue("RI_SbaVahinko"), n.lue("RI_Vaihe")), (0, 2))
+
+        # Tasolla 4 ilman SBA-ammusta tehty 900 dmg ei kasvata RI_SbaVahinkoa
+        n4 = kohdasta(R4)
+        n4.peli.kirjoita("Enemy_health", n4.lue("RI_EdKunto") - 900)
+        n4.aja(2)
+        self.assertEqual(n4.lue("RI_SbaVahinko"), 0)
+
+    def test_taso_2_ajoituspalkki_rajataan_ikkunaan(self):
+        """Tasolla 2 TG_Ajoitus rajaa arvon ikkunan sisään (0..12) vaikka 4 osumaa tulisi myöhäisestä laukaisusta."""
+        n = kohdasta(R2)
+        n.kunnes(lambda: n.lue("RI_Aika") >= 135, enintaan=180)
+        pb0 = n.lue("PowerBombs")
+        for _ in range(130):
+            n.aja(1, "x")
+            if n.lue("PowerBombs") < pb0:
+                break
+        for dt in range(60):
+            n.aja(1, "a") if 20 <= dt < 40 else n.aja(1)
+            if n.lue("RI_Vaihe") == 5:
+                break
+        self.assertEqual((n.lue("RI_Vaihe"), tgapu.palaute(n.peli)), (5, "GOOD"))
+        self.assertTrue(0 <= n.lue("TG_PalkkiArvo") < 13)
+
+    def test_taso_4_out_of_power_bombs_laukeaa_vaikka_ampuu_sateita(self):
+        """Tasolla 4 tavalliset Wave-laukaukset eivät estä OUT OF POWER BOMBS -laskuria kun PB=0."""
+        n = kohdasta(R4)
+        n.peli.kirjoita("PowerBombs", 0)
+        for i in range(90):
+            n.aja(1, "x") if i % 15 == 0 else n.aja(1)
+            if n.lue("RI_Vaihe") == 6:
+                break
+        self.assertEqual((n.lue("RI_Vaihe"), tgapu.palaute(n.peli)), (6, "OUT OF POWER BOMBS"))
+
 
 if __name__ == "__main__":
     unittest.main()

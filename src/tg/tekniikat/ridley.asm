@@ -1,4 +1,4 @@
-; tila 1536
+; tila 1792
 ; Ridley: alkuosumat ja X-factor (Any% PRKD / RBO 4X).
 ;
 ; Norfairin Ridley (18000 HP) ilmestyy tasanteen vasempaan reunaan (x=96, y=394) ja on haavoittuva 54 ruutua paikallaan
@@ -123,7 +123,11 @@ RI_Vaiheeseen:
 
 ; Piilottaa Ridleyn, siivet, hännän ja ammukset ilman pelin kuolinsekvenssiä.
 RI_Piilota:
-    LDA.W #$0000
+    LDA.L Ridley_holdingSamus
+    BEQ +
+    LDA.W #$0001                                ; vapauta Samus, jos Ridley piti kiinni voiton hetkellä (ReleaseSamus)
+    JSL Run_Samus_Command
++   LDA.W #$0000
     STA.L Ridley_movementAnimationEnable
     STA.L Ridley_fightMode
     STA.L Ridley_holdingSamus
@@ -135,25 +139,41 @@ RI_Piilota:
     LDA.W #$7FFF
     STA.W Ridley_functionTimer
     LDA.W Enemy_properties
-    ORA.W #$0500
+    ORA.W #$0700                                ; $0200 pysäyttää myös AI:n/käskylistan, ettei näkymätön Ridley sylje tulipalloja
     STA.W Enemy_properties
-    LDY.W #$0022
-  .silmukka:
-    LDA.W #$0000
-    STA.W EnemyProjectile_ID,Y
+    JSL Clear_Enemy_Projectiles
+    RTS
+
+; C = 1, jos jokin Samuksen ammus (slotit 0..3) on aito Wave SBA -pallo (X-factor).
+RI_OnkoSba:
+    LDY.W #$0006
+-   LDA.W SamusProjectile_Types,Y
+    BEQ +
+    LDA.W SamusProjectile_PreInstructions,Y
+    CMP.W #ProjectilePreInstruction_WaveSBA
+    BEQ .on
++   DEY
     DEY
-    DEY
-    BPL .silmukka
+    BPL -
+    CLC
+    RTS
+  .on:
+    SEC
     RTS
 
 RI_Ruutu:
     LDA.L RI_Vaihe
+    BEQ +
+    LDA.W TimeIsFrozenFlag
+    BNE .palaa
++   LDA.L RI_Vaihe
     ASL
     TAX
     JSR.W (.vaiheet,X)
     LDA.L RI_Aika
     INC
     STA.L RI_Aika
+  .palaa:
     RTL
   .vaiheet:
     dw RI_Alustus, RI_Odottaa, RI_AlkuXF, RI_T3Superit, RI_T4Taistelu, RI_Poissa, RI_Uusinta
@@ -194,12 +214,15 @@ RI_AlkuXF:
     BNE +
     LDA.W #RI_LataaNyt
     JSL TG_Palaute
-+   ; Tunnista Wave SBA:n laukaisu (PowerBombs väheni)
++   ; Tunnista aito Wave SBA:n laukaisu (PowerBombs väheni JA SBA-ammus ilmestyi, ei Morph Ball PB)
     LDA.L RI_Laukaisu
     BNE .laukaisuTapahtui
     LDA.W PowerBombs
     CMP.L RI_AlkuPB
     BCS .eiLaukaisua
+    STA.L RI_AlkuPB
+    JSR RI_OnkoSba
+    BCC .eiLaukaisua
     LDA.L RI_Aika
     BNE +
     INC
@@ -207,6 +230,8 @@ RI_AlkuXF:
     BRA .laukaisuTapahtui
 
   .eiLaukaisua:
+    LDA.W Enemy_health
+    STA.L RI_EdKunto
     LDA.L RI_Aika
     CMP.W #!RI_UlosRaja
     BCC .paluu
@@ -216,13 +241,17 @@ RI_AlkuXF:
     JMP RI_Vaiheeseen
 
   .laukaisuTapahtui:
-    ; Laske SBA-osumien vahinko (300/pallo; Wave=50, Charge Wave=150)
+    ; Laske vain SBA-ammusten aikana tulleet >= 300 vahingot (300/pallo)
     LDA.L RI_EdKunto
     SEC
     SBC.W Enemy_health
     BEQ .tarkistaValmis
     BMI .paivitaKunto
     CMP.W #300
+    BCC .paivitaKunto
+    PHA
+    JSR RI_OnkoSba
+    PLA
     BCC .paivitaKunto
     CLC
     ADC.L RI_SbaVahinko
@@ -272,7 +301,12 @@ RI_AlkuXF:
     LDA.L RI_Laukaisu
     SEC
     SBC.W #!RI_IkkunaAlku
-    LDX.W #!RI_IkkunaLev
+    BPL +
+    LDA.W #$0000
++   CMP.W #!RI_IkkunaLev
+    BCC +
+    LDA.W #!RI_IkkunaLev-1
++   LDX.W #!RI_IkkunaLev
     JSL TG_Ajoitus
     JSR RI_Voitto
     RTS
@@ -323,12 +357,12 @@ RI_AlkuXF:
     LDA.W #$0006
     JMP RI_Vaiheeseen
 
-; Taso 3: 1. X-factorin (1200) jälkeen osu 3 superohjusta (yht. >= 3000 vahinkoa) avauksessa.
+; Taso 3: 1. X-factorin (1200) jälkeen osu 3 superohjusta (1800 uutta vahinkoa) avauksessa.
 RI_T3Superit:
-    LDA.W #!RI_Kunto
+    LDA.L RI_EdKunto
     SEC
     SBC.W Enemy_health
-    CMP.W #!RI_TavoiteT3
+    CMP.W #1800
     BCC .eiViela
     JSR RI_Voitto
     RTS
@@ -345,13 +379,17 @@ RI_T3Superit:
 
 ; Taso 4 (RBO/4X): osu 12 X-factor-palloa (3600 vahinkoa) enintään 6 Power Bombilla.
 RI_T4Taistelu:
-    ; Laske vain SBA-vahinko (300/pallo; tavallinen Wave=50, Charge Wave=150)
+    ; Laske vain SBA-ammusten aikana tulleet >= 300 vahingot (300/pallo)
     LDA.L RI_EdKunto
     SEC
     SBC.W Enemy_health
-    BEQ .tarkistaT4
+    BEQ .tarkistaKunto4
     BMI .paivitaT4
     CMP.W #300
+    BCC .paivitaT4
+    PHA
+    JSR RI_OnkoSba
+    PLA
     BCC .paivitaT4
     CLC
     ADC.L RI_SbaVahinko
@@ -361,6 +399,18 @@ RI_T4Taistelu:
 +   STA.L RI_SbaVahinko
   .paivitaT4:
     LDA.W Enemy_health
+    STA.L RI_EdKunto
+  .tarkistaKunto4:
+    ; Estä pelin oma kuolinsekvenssi (Norfairin voittolippu SRAMMirror_Boss+2), vaikka pelaaja ampuisi säteillä
+    LDA.W Enemy_health
+    BNE +
+    JSR RI_Piilota
+    LDA.W #$0006
+    JMP RI_Vaiheeseen
++   CMP.W #4000
+    BCS .tarkistaT4
+    LDA.W #!RI_Kunto
+    STA.W Enemy_health
     STA.L RI_EdKunto
 
   .tarkistaT4:
@@ -401,8 +451,8 @@ RI_T4Taistelu:
   .tarkistaPB:
     LDA.W PowerBombs
     BNE .onPB
-    LDA.W SamusProjectile_ProjectileCounter
-    BNE .onPB
+    JSR RI_OnkoSba
+    BCS .onPB
     LDA.L RI_LoppuAika
     INC
     STA.L RI_LoppuAika
