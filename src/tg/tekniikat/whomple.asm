@@ -16,7 +16,7 @@ TG_whomple:
     %TG_Tekniikka(!Speed|!SpaceJump|!HiJump, 0, 0, 0, 0, WH_Ruutu, WH_Yritys)
     dw .o1, .o2, .o3, .o4
   .o1: db "RUN ",!N_Juoksu," AND JUMP AT THE EDGE",!N_Rivi,"PRESS ",!N_Hyppy," AS YOU FALL",!N_Rivi,"TO JUMP AGAIN IN THE AIR",0
-  .o2: db "FLY OVER THE PILLARS",!N_Rivi,"KEEP YOUR SPEED",!N_Rivi,"AND DO NOT LAND",0
+  .o2: db "FLY ACROSS THE WHOLE PIT",!N_Rivi,"KEEP YOUR SPEED",!N_Rivi,"AND DO NOT LAND",0
   .o3: db "THE CEILING IS LOW",!N_Rivi,"TAP ",!N_Hyppy," FOR SMALL JUMPS",0
   .o4: db "THE GATES GO UP AND DOWN",!N_Rivi,"HOLD ",!N_Hyppy," TO CLIMB",!N_Rivi,"WAIT TO SINK",0
 
