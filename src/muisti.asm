@@ -190,6 +190,20 @@ TG_PaluuAsetukset = $7FF7C6 ; UpBinding-AimUpBinding, 11 sanaa
 TG_PaluuTekstit  = $7FF7DC  ; AltText ja Moonwalk
 TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
+; Haamu ja sekoitus: Training Groundsin huoneessa vapaata, koska huoneen kenttä, lohkojen lisätiedot ja tausta loppuvat ennen näitä
+; (enintään 40 ruutua). $7FE800-EC5F on ennätysten.
+!Haamu_Puskuri       = $7F5002  ; nauhoitus, $7F5002-63FF. Huoneen lataus kirjoittaa päälle
+!Haamu_Puskuri_Loppu = $7F63FF
+!Haamu_RAM_Alku      = $7FEC60
+!Haamu_RAM_Loppu     = $7FECFF
+!Seka_RAM_Alku       = $7FED00
+!Seka_RAM_Loppu      = $7FEDFF
+; Tallennusmuisti: TG:n ennätykset loppuvat osoitteeseen $70187F, ja $701FE0-1FFF on pelin oma
+!Seka_SRAM_Alku      = $701880
+!Seka_SRAM_Loppu     = $7018FF
+!Haamu_SRAM_Alku     = $701900
+!Haamu_SRAM_Loppu    = $701FDF
+
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
 !Huone_OviY = $008B
@@ -354,6 +368,18 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Data21_Loppu  = $E8FFFF
 !ROM_TG_Data22_Alku   = $E98000
 !ROM_TG_Data22_Loppu  = $E9FFFF
+; Koodi pankeissa $C0-FF toimii, kun DB on pankki $80-BF: osoitteet $0000-1FFF luetaan DB:n kautta. Omat taulukot luetaan pitkällä
+; osoitteella.
+!ROM_Haamu_Alku       = $EA8000  ; haamun koodi
+!ROM_Haamu_Loppu      = $EAFFFF
+!ROM_Haamu_Data1_Alku  = $EB8000 ; mallisuoritusten haamut
+!ROM_Haamu_Data1_Loppu = $EBFFFF
+!ROM_Haamu_Data2_Alku  = $EC8000
+!ROM_Haamu_Data2_Loppu = $ECFFFF
+!ROM_Haamu_Data3_Alku  = $ED8000
+!ROM_Haamu_Data3_Loppu = $EDFFFF
+!ROM_Seka_Alku        = $EE8000  ; sekoitus
+!ROM_Seka_Loppu       = $EEFFFF
 !ROM_TG_Tiedot_Alku   = $E48000  ; huoneiden tiedot ja lopputasojen vaatimukset: yksi pankki, koska osoitteet ovat sanoja
 !ROM_TG_Tiedot_Loppu  = $E4FFFF
 !TG_TiedotPankki      = $E40000
