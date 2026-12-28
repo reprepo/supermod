@@ -25,7 +25,7 @@ TG_grapplejump:
   .o1: db "SWING. LET GO GOING UP",!N_Rivi,!N_Alas,!N_Alas," INTO A BALL, ",!N_Ylos," OUT",!N_Rivi,"THEN ",!N_Hyppy," AND REPEAT",0
   .o3: db "THREE JUMPS IN A ROW",!N_Rivi,"BEFORE YOU START TO FALL",0
   .o4: db "NO HI-JUMP. BE QUICK",!N_Rivi,"LET GO CLOSE TO THE MIDDLE",0
-  .o5: db "JUMP UP, GRAPPLE AGAIN",!N_Rivi,"AND KEEP JUMPING",0
+  .o5: db "JUMP UP. GRAPPLE AGAIN",!N_Rivi,"UP AND RIGHT WITH ",!N_TahtaaYlos,!N_Rivi,"THEN KEEP JUMPING",0
 GP_Hidas:   db "BALL AND BACK FASTER",0
 GP_Myohaan: db "JUMP BEFORE YOU STOP RISING",0
 GP_Pylvas:  dw 0, .p2, .p3, .p4, .p5
