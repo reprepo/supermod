@@ -30,7 +30,7 @@ TG_murderbeam:
   .o1: db "FACE LEFT AND HOLD ",!N_Ammu,!N_Rivi,"LET GO WHEN FULLY CHARGED",!N_Rivi,"IT HITS ALL AROUND YOU",0
   .o2: db "CROSS THE LINE AND PAUSE",!N_Rivi,"AT BOOTS PRESS ",!N_Vasen,"A TOGETHER",!N_Rivi,"TO USE SPAZER AND PLASMA",0
   .o3: db "ONE BEAM, BOTH ORBS",!N_Rivi,"SHOOT HALFWAY BETWEEN THEM",0
-  .o4: db "PAUSE AT BOOTS AND PRESS",!N_Rivi,!N_Vasen,"A TOGETHER, THEN FIGHT",!N_Rivi,"SHOOT LEFT UNDER HER HEAD",0
+  .o4: db "PAUSE. AT BOOTS PRESS",!N_Rivi,!N_Vasen,"A TOGETHER, THEN FIGHT",!N_Rivi,"SHOOT LEFT UNDER HER HEAD",0
 
 ; Vaiheiden taulujen bitit. 0 = kaikki tehty.
 MU_Tasot: dw MU_Vaiheet1, MU_Vaiheet2, MU_Vaiheet3, 0, 0, MU_Vaiheet3     ; viimeisenä lopputaso

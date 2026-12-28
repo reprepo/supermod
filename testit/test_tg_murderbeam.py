@@ -138,10 +138,10 @@ class MotherBrain(unittest.TestCase):
         self.n = Pelaaja(self.peli)
         self.kunto = (self.peli.osoite("Enemy_health") & 0xFFFF) + murderbeam.PAA
 
-    def ammu(self, sateet=KAIKKI, suunta=7):
+    def ammu(self, sateet=KAIKKI, suunta=7, siirto=0):
         """Ladattu laukaus pään alta."""
         peli = self.peli
-        peli.kirjoita("SamusXPosition", murderbeam.paa(self.n, "XPosition") + murderbeam.SATEEN_PAIKKA)
+        peli.kirjoita("SamusXPosition", murderbeam.paa(self.n, "XPosition") + murderbeam.SATEEN_PAIKKA + siirto)
         peli.kirjoita("EquippedBeams", sateet)
         peli.kirjoita("SamusProjectile_FlareCounter", 60)
         peli.kirjoita("PoseTransitionShotDirection", 0x100 | suunta)
@@ -183,6 +183,15 @@ class MotherBrain(unittest.TestCase):
         self.assertGreaterEqual(18000 - min(kunnot), 600)
         self.assertEqual(kunnot, set(range(min(kunnot), max(kunnot) + 1, 200)))
         self.assertEqual(len(murderbeam.sateet(self.n)), 3)
+
+    def test_neuvo_kun_sade_jaa_muualle_kuin_paan_kohdalle(self):
+        for siirto, neuvotaan in ((0, False), (60, True)):
+            with self.subTest(siirto=siirto):
+                self.setUp()
+                self.ammu(siirto=siirto)
+                self.n.aja(4)
+                self.assertEqual(len(murderbeam.sateet(self.n)), 1)
+                self.assertEqual(tgapu.palaute(self.peli) == "SHOOT UNDER HER HEAD", neuvotaan)
 
     def test_tavallinen_lataus_ei_vie_kuntoa(self):
         """Ilman Plasmaa ladattu säde osuisi 300:lla: taso olisi läpäistävissä ilman murder beamia."""
