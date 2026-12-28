@@ -9,8 +9,8 @@
 !TG_RiviSivu   = 4              ; sivujen nimet
 !TG_RiviNumerot = 6             ; tasojen numerot
 !TG_RiviEka    = 7              ; ensimmäinen tekniikka
-!TG_RiviSelite = 18
-!TG_RiviKytkin = 20
+!TG_RiviSelite = 17
+!TG_RiviKytkin = 19
 !TG_NimiX      = 3
 !TG_JatkoX     = 15             ; 1-5 + tai 6-7, kun rivillä on yli viisi tasoa
 !TG_TasoX      = 22             ; tasot sarakkeissa 22, 24, 26, 28 ja 30

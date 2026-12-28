@@ -147,7 +147,7 @@ class Sivu(unittest.TestCase):
             peli.kirjoita("TG_Kohta", tgapu.SEKOITUS)
             peli.paina("a")
             peli.aja(3)
-            rivi = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + 20 * 64, 64)
+            rivi = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + 19 * 64, 64)
             self.assertEqual(rivi[2 * 3] != 0x0F, bool(hidastus))
             peli.paina("b")
             peli.aja(3)

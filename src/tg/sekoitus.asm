@@ -744,7 +744,7 @@ SK_Selitteet:                                   ; samassa järjestyksessä kuin 
   .tasot:    db "WHICH LEVELS CAN COME UP.",0
   .koodi:    db "SAME CODE GIVES SAME ROOMS.",0
   .arvo:     db "PICK A RANDOM CODE.",0
-  .muokkaus: db "UP AND DOWN CHANGE. A IS OK.",0
+  .muokkaus: db "ARROWS CHANGE. A IS OK.",0
 SK_Tekstit:
   .otsikko:  db "ROOM MIX",0
   .aloita:   db "START",0

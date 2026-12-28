@@ -329,14 +329,14 @@ class Kytkin(unittest.TestCase):
 
     def test_kolme_asentoa_kiertaa_ja_selite_vaihtuu(self):
         peli = tgapu.lista()
-        self.assertEqual((self.teksti(peli, 23, 3, 10), self.teksti(peli, 23, 22, 5)), ("GHOST", "OFF"))
+        self.assertEqual((self.teksti(peli, 22, 3, 10), self.teksti(peli, 22, 22, 5)), ("GHOST", "OFF"))
         peli.kirjoita("TG_Kohta", KYTKIN - 1)
         peli.paina("alas")
         self.assertEqual(peli.lue("TG_Kohta"), KYTKIN)
         for nappi, tila, arvo, selite in (("a", PARAS, "BEST", "RACE YOUR LATEST RECORDS."), ("oikea", MALLI, "DEMO", "RACE THE DEMO RUN."),
                                           ("a", POIS, "OFF", "YOU RUN ALONE."), ("vasen", MALLI, "DEMO", "RACE THE DEMO RUN.")):
             peli.paina(nappi)
-            self.assertEqual((peli.lue("TG_Haamu"), self.teksti(peli, 23, 22, 5), self.teksti(peli, 18, 3, 28)), (tila, arvo, selite))
+            self.assertEqual((peli.lue("TG_Haamu"), self.teksti(peli, 22, 22, 5), self.teksti(peli, 17, 3, 28)), (tila, arvo, selite))
         self.assertEqual(peli.lue("TG_OmatVarusteet"), 0)
         peli.paina("alas")
         self.assertEqual(peli.lue("TG_Kohta"), tgapu.SEKOITUS)
