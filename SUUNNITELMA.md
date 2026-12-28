@@ -699,5 +699,6 @@ Vaikeutetuista pomoista tutkimatta tai ilman testiä:
   Mother Brainin toista vaihetta ei ole pelattu kokonaan ilman ammuksia pelkillä napeilla.
 - **NORMAL samassa ROMissa:** testit eivät huomaa, jos Golden Torizo ei enää pysähdy osumasta ilmassa tai jättää pallon sylkemättä,
   kun ammuksia on paljon. Nyt molemmat toimivat oikein.
-- **Testien kattavuus:** 296 tahallisesta rikkomisesta 197 jäi aluksi huomaamatta. Näkyville vaikutuksille on lisätty testit, mutta
-  lopuista ei ole tutkittu kaikkia.
+- **Testien kattavuus:** HARD-pomojen koodia rikottiin tahallaan poistamalla aliohjelmakutsuja yksi kerrallaan, ja huomaamatta
+  jääneille näkyville ja kuuluville vaikutuksille on lisätty testit. Haarojen ja muistiin tallennusten rikkomisia ei ole käyty läpi
+  järjestelmällisesti.
