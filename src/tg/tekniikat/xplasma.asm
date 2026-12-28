@@ -9,11 +9,14 @@
 !XP_Kestava   = 9000            ; vapaan tason vihollinen ei kuole
 !XP_Vihollisia = 2              ; enintään huoneessa
 !XP_Valittu   = 5               ; X-Rayn numero HUDissa
+!XP_Hyppy     = 32              ; säde ei ehdi näin pitkälle yhdessä ruudussa
 
 XP_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty
 XP_Laukaus   = !TG_TekniikanMuisti+2     ; 1 = laukaus lentää, 2 = toinen ammuttiin ennen kuin ensimmäinen katosi: ei kelpaa
 XP_Xray      = !TG_TekniikanMuisti+4     ; 1 = X-Ray oli päällä laukauksen aikana
 XP_Elossa    = !TG_TekniikanMuisti+6     ; elossa olevat viholliset, kun laukaus lähti
+XP_EdX       = !TG_TekniikanMuisti+8     ; säteen paikka edellisellä ruudulla
+XP_EdY       = !TG_TekniikanMuisti+10
 
 TG_xplasma:
     %TG_Tekniikka(!Morph|!XRay, !Plasma, 0, 0, 0, XP_Ruutu, XP_Yritys)
@@ -119,15 +122,22 @@ XP_Ruutu:
     LDY.W #$0000
 -   LDA.W SamusProjectile_Types,X
     BEQ +
+    STX.B DP_Temp16
     INY
 +   DEX
     DEX
     BPL -
     CPY.W #$0000
     BEQ .poissa
+    JSR XP_Hyppasi
     LDA.L XP_Laukaus
-    BNE .lentaa
-    INC                                         ; uusi laukaus
+    BEQ .uusi
+    BCC .lentaa
+    CPY.W #$0002
+    BCC .poissa                                 ; edellinen katosi samalla ruudulla, jolla seuraava lähti: uusi alkaa ensi ruudulla
+    BRA .lentaa
+  .uusi:
+    INC
     STA.L XP_Laukaus
     LDA.W TimeIsFrozenFlag
     STA.L XP_Xray
@@ -207,6 +217,28 @@ XP_Ruutu:
     JMP XP_Paranna
   .paluu:
     RTL
+
+; DP_Temp16 = säteen indeksi. C = 1, kun se on muualla kuin edellisellä ruudulla lentänyt: se on uusi. Y säilyy.
+XP_Hyppasi:
+    LDX.B DP_Temp16
+    LDA.W SamusProjectile_XPositions,X
+    SEC
+    SBC.L XP_EdX
+    CLC
+    ADC.W #!XP_Hyppy
+    CMP.W #2*!XP_Hyppy
+    BCS +
+    LDA.W SamusProjectile_YPositions,X
+    SEC
+    SBC.L XP_EdY
+    CLC
+    ADC.W #!XP_Hyppy
+    CMP.W #2*!XP_Hyppy
++   LDA.W SamusProjectile_XPositions,X
+    STA.L XP_EdX
+    LDA.W SamusProjectile_YPositions,X
+    STA.L XP_EdY
+    RTS
 
 ; Juoksunappi laukauksen aikana: pelaaja yritti X-Rayta. Y säilyy.
 XP_Neuvo:
