@@ -1,14 +1,14 @@
-# Temporary blue, normaali: sinisenä askelmalle pallon kautta ja siitä speed blockien läpi.
+# Temporary blue, normaali: sinisenä askelmalle pallon kautta ja siitä speed blockien läpi. Vaalea lattia on kyykyn paikka.
 merkisto _koulu.txt
 koko 4 2
 laatasto A
-ovi oikea 15 0
+ovi oikea 17 0
 alku 2 27
 lahto 5
-maali 59 15 62 18
+maali 59 17 62 20
 ovi vasen 23 1
-plm TG_PLM_Este 57 15 0
-paluu 50 19 52 19 .
+plm TG_PLM_Este 57 17 0
+paluu 48 21 55 21 .
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -17,28 +17,28 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......BBBBBBB
-B.................................................s......CCCCCCB
-B.................................................s............B
-B.................................................s............B
-B.................................................s............B
-B.................................................s............B
-B.................................................sssKFFFFFLllLB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBB
+B...............................................sCCCCCCCCBBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........BBBBBBB
+B...............................................s........CCCCCCB
+B...............................................s..............B
+B...............................................s..............B
+B...............................................s..............B
+B...............................................s..............B
+B...............................................ssssssssKFFLllLB
 B..............................................................B
 B..............................................................B
 B..............................................................B
 B..............................................................B
-B..............................................KKFFFFFFFFFFFFFFB
-B..............................................BBBBBBBBBBBBBBBBB
-B..............................................BBBBBBBBBBBBBBBBB
-BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBBBBBBBBBBBBBBBBB
+B...........................................KKFFFFFFFFFFFFFFFFFB
+BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFF=KKKKK=FFFBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -80,5 +80,5 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 5 23 viiva
-tausta 59 15 viiva
+tausta 59 17 viiva
 0 18 taso3

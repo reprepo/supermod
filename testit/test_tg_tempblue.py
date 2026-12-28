@@ -14,7 +14,7 @@ from tempblue import TAHTAYS, sininen
 HUONE = tg.huoneen_numero("tempblue_1")
 ENNEN, POMPPU = 8, 20                           # avauksen ikkunat: ennen lattiaa ja pompun aikana
 LINKKEJA = {2: 0, 3: 1, 4: 3, 5: 2}             # hyppyjä ketjussa ennen kuin seuraava avaa pylvään
-HYLLYT = {2: (672, 331), 3: (848, 283), 4: (1056, 331), 5: (704, 587)}      # hyllyn reuna ja seisovan Samuksen korkeus
+HYLLYT = {2: (800, 331), 3: (896, 315), 4: (1056, 331), 5: (704, 587)}      # hyllyn reuna ja seisovan Samuksen korkeus
 ESTEET = {2: 752, 3: 752, 4: 752, 5: 496}       # ensimmäinen seinä, askelma tai kuoppa radan jälkeen
 PORTTI = "BLUE CROUCH JUMPS OPEN THIS"
 
@@ -128,6 +128,50 @@ class Ketju(unittest.TestCase):
         self.assertEqual((sininen(n), tgapu.palaute(n.peli)), (False, "MORPH TO LAND BLUE"))
 
 
+class KyykynPaikka(unittest.TestCase):
+    """Kyykky täydestä vauhdista joka ruudulla siitä alkaen, kun Samus muuttuu siniseksi. Ikkunassa pääsee maaliin asti."""
+    # Tasolla 3 joko yksi hyppy askelmalle tai kaksi, joista toinen alkaa askelman vierestä suoraan ylös
+    TAVAT = {2: [((), (), 0)], 3: [((0,), ("oikea",), -16), ((0, 8), ("oikea",), -16)]}
+
+    def onnistuu(self, taso, ruutu):
+        """Palauttaa (Samuksen kohta ennen kyykkyä, pääsikö maaliin)."""
+        n, tila = vauhdissa(taso)
+        for linkit, suunta, siirto in self.TAVAT[taso]:
+            n.lataa(tila)
+            n.aja(ruutu, "oikea", "b")
+            kohta = n.x
+            tempblue.kyykky(n)
+            pohja = n.y
+            for ylos in linkit:
+                if sininen(n):
+                    tempblue.linkki(n, 26, ylos=ylos)
+            if sininen(n) and (not linkit or n.y < pohja) and tempblue.hyppy_kahdesti(n, *suunta, siirto=siirto):
+                return kohta, True
+        return kohta, False
+
+    def ikkuna(self, taso, vahintaan, enintaan):
+        n, tila = vauhdissa(taso)
+        n.lataa(tila)
+        alku, pituus = n.x, 0
+        while True:
+            kohta, onnistui = self.onnistuu(taso, pituus)
+            if not onnistui:
+                break
+            pituus += 1
+        kartta = (tg.KARTAT / f"tempblue_{taso}.txt").read_text().split("[kartta]\n")[1].split("\n")
+        merkki = kartta[27]                                             # vaaleat kivet lattiassa ovat kyykyn paikka
+        self.assertGreaterEqual(pituus, vahintaan)
+        self.assertLessEqual(pituus, enintaan)
+        self.assertGreaterEqual(16 * merkki.index("="), alku)
+        self.assertLessEqual(16 * merkki.rindex("=") + 16, kohta)
+
+    def test_taso_2(self):
+        self.ikkuna(2, 18, 30)
+
+    def test_taso_3(self):
+        self.ikkuna(3, 12, 17)
+
+
 class Pylvas(unittest.TestCase):
     def test_aukeaa_vasta_kun_ketju_on_tarpeeksi_pitka(self):
         for taso, tarve in LINKKEJA.items():
@@ -140,8 +184,8 @@ class Pylvas(unittest.TestCase):
                     n.aja(10, "a", TAHTAYS)
                     self.assertEqual(n.lue("TGP_Auki"), int(linkkeja == tarve))
                     n.kunnes(lambda: n.liike == 0, TAHTAYS)
-                    n.aja(5)
-                    self.assertEqual(n.lue("TGP_Auki"), 0)              # takaisin pohjalla ilman sinistä
+                    n.aja(5)                                            # takaisin pohjalla ilman sinistä
+                    self.assertEqual(n.lue("TGP_Auki"), int(linkkeja == tarve and taso <= 3))
 
     def yrita(self, taso, liike):
         """Ohitusyritys täydestä vauhdista ja sen jälkeen hyppyjä oikealle. Palauttaa, pääsikö Samus hyllylle."""

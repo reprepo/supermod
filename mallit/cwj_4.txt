@@ -1,0 +1,30 @@
+# Tehty: testit/mallitekija.py
+14 oikea
+15
+24 vasen
+10
+1 oikea
+10
+5 oikea
+69 oikea a
+2 oikea
+70 oikea a
+4
+2 alas
+6
+2 alas
+6
+33 oikea
+2 ylos
+10
+2 ylos
+10
+24 vasen
+10
+1 oikea
+10
+5 oikea
+57 oikea a
+2 oikea
+56 oikea a
+28 oikea
