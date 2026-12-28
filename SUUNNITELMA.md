@@ -832,6 +832,19 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   osoitteessa `$70133C`, tallennuspaikkojen ulkopuolella. Pelin omaa palettia ei muuteta: NMI kirjoittaa sen päälle tumman kopion.
 - Testit: `testit/test_varjotaistelu.py`, `testit/test_puku.py` ja `testit/test_varjo.py` (piirto).
 
+### Sekoitus
+
+- Listan alin rivi ROOM MIX avaa oman sivun: aloitus, vaikeus, nelinumeroinen koodi, uusi koodi ja paras aika. Koodi `src/tg/sekoitus.asm`.
+- Koodi ja vaikeus määräävät huoneet: kymmenen eri tekniikkaa ja kustakin yksi taso. Lopputasot ja piilotetut tekniikat eivät ole mukana,
+  X-Ray Climbin jatkotasot vain vaikeudella ALL. Kun huoneita lisätään uudessa versiossa, sama koodi antaa eri sarjan, ja vanhat
+  sekoitusten ajat poistuvat.
+- Kello käy huoneesta toiseen kuten lopputasossa. Ovi vie eteenpäin vasta läpäistystä huoneesta eikä koskaan taaksepäin. Vapaalla
+  tasolla 1 riittää yksi onnistuminen. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa
+  alusta.
+- Huoneiden omat ennätykset eivät muutu. Sekoituksen 28 viimeisintä parasta aikaa ovat osoitteessa `$701880`. Hidastus ja omat varusteet
+  estävät ennätyksen.
+- Testit: `testit/test_tg_sekoitus.py`. Arvonta on myös Pythonilla (`arvo_sekoitus` tiedostossa `tyokalut/tg.py`).
+
 ### Varjon piirtokoe
 
 Toinen, itsenäisesti liikkuva Samus piirrettiin 600 ruudun ajan (28.12.2026, haara `feat/v4-varjokoe`, ei yhdistetä). Se vie 1 kt
