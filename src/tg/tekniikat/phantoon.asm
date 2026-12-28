@@ -1,3 +1,4 @@
+; tila 1152
 ; Phantoon Doppler: monta ohjusta yhteen lentoon.
 ;
 ; Phantoon katoaa, kun hän on ottanut lennon aikana 300 vahinkoa eli kolme ohjusta. Osuma kuitenkin pysäyttää hänet kahdeksaksi
@@ -21,6 +22,7 @@ PH_Osumat   = !TG_TekniikanMuisti+2     ; ohjuksia tällä lennolla
 PH_EdKunto  = !TG_TekniikanMuisti+4
 PH_Aika     = !TG_TekniikanMuisti+6     ; ruutuja vaiheen alusta
 PH_Auki     = !TG_TekniikanMuisti+8     ; taso 4: silmä on jo auennut tällä kierroksella
+PH_EdOhjukset = !TG_TekniikanMuisti+10  ; ohjuksia ennen seuraavaa laskettavaa osumaa
 
 TG_phantoon:
     %TG_Tekniikka(!Morph, 0, 20, 0, 0, PH_Ruutu, PH_Yritys)
@@ -43,13 +45,18 @@ PH_Yritys:
     RTL
 
 PH_Ruutu:
-    LDA.L PH_Aika
+    LDA.L PH_Vaihe
+    BEQ +
+    LDA.W TimeIsFrozenFlag
+    BNE .palaa
++   LDA.L PH_Aika
     INC
     STA.L PH_Aika
     LDA.L PH_Vaihe
     ASL
     TAX
     JSR.W (.vaiheet,X)
+  .palaa:
     RTL
   .vaiheet:
     dw PH_Odottaa, PH_Ilmestyy, PH_Lentaa, PH_Haipyy, PH_Lapi
@@ -152,8 +159,11 @@ PH_Ilmestyy:
     LDA.W #Function_Phantoon_Figure8_SwoopingTriggered ; lento alkaa kuten silmään osuneen laukauksen jälkeen
     STA.W Phantoon_function
   .lentoon:
-    LDA.W Enemy_health
+    LDA.W #!PH_Kunto
+    STA.W Enemy_health
     STA.L PH_EdKunto
+    LDA.W Missiles
+    STA.L PH_EdOhjukset
     LDA.W #$0002
     JMP PH_Vaiheeseen
   .paluu:
@@ -161,6 +171,8 @@ PH_Ilmestyy:
 
 ; Taso 4: pelin oma kahdeksikko. Lento alkaa, kun ohjus on osunut silmään.
   .kuviosta:
+    LDA.W #!PH_Kunto                            ; kunto ei lopu silmävaiheessakaan (omat varusteet)
+    STA.W Enemy_health
     LDA.W Phantoon_function
     CMP.W #Function_Phantoon_Swooping_Opaque
     BEQ .lentoon
@@ -180,22 +192,47 @@ PH_Ilmestyy:
     STA.W Phantoon_functionTimer
     RTS
   .virhe:
-    LDA.W #Function_Phantoon_Swooping_FadeOut
-    STA.W Phantoon_function
+    JSR PH_Pois
     TXA
     JSL TG_VirheTeksti
     LDA.W #$0003
     JMP PH_Vaiheeseen
+
+; Phantoon muuttuu aineettomaksi ja häipyy näkyvistä.
+PH_Pois:
+    LDA.W #Function_Phantoon_Swooping_FadeOut
+    STA.W Phantoon_function
+    LDA.W LayerBlending_PhantoonSemiTransparencyFlag
+    ORA.W #$4000
+    STA.W LayerBlending_PhantoonSemiTransparencyFlag
+    LDA.W Enemy_properties
+    ORA.W #$0400                                ; aineeton: ei vahingoita Samusta eikä ota osumia
+    STA.W Enemy_properties
+    LDA.W #InstList_Phantoon_Body_Invulnerable
+    LDY.W #InstList_Phantoon_Eye_Close
+    JSR PH_Kuva
+    STZ.W Phantoon_fadeCompleteFlag
+    STZ.W Phantoon_roundDamage
+    RTS
 
 PH_Lentaa:
     JSL TG_TasoX
     LDA.L PH_EdKunto
     SEC
     SBC.W Enemy_health
-    CMP.W #100                                  ; vain ohjus: tavallinen säde tekee 20
-    LDA.W Enemy_health
+    PHA
+    LDA.W #!PH_Kunto                            ; kunto ei lopu koskaan (omat varusteet eivät tapa Phantoonia)
+    STA.W Enemy_health
     STA.L PH_EdKunto
-    BCC .eiOsumaa
+    PLA
+    CMP.W #100                                  ; vain tavallinen ohjus (100 vahinkoa) ja ammuttu ohjus
+    BNE .eiOsumaa
+    LDA.W Missiles
+    CMP.L PH_EdOhjukset
+    BCS .eiOsumaa
+    LDA.L PH_EdOhjukset
+    DEC
+    STA.L PH_EdOhjukset
     LDA.L PH_Osumat
     INC
     STA.L PH_Osumat
@@ -206,6 +243,7 @@ PH_Lentaa:
     JSL TG_MaaliSaavutettu
     LDA.W #$0001
     STA.L TGP_Auki
+    JSR PH_Pois
     LDA.W #$0004
     JMP PH_Vaiheeseen
   .eiOsumaa:
@@ -218,7 +256,10 @@ PH_Lentaa:
     JSL TG_Palaute
 +   LDA.W Phantoon_function
     CMP.W #Function_Phantoon_Swooping_Opaque
+    BEQ .paluu
+    CMP.W #Function_Phantoon_Figure8_SwoopingTriggered
     BNE .loppu
+  .paluu:
     RTS
   .loppu:                                       ; lento loppui: tulos ja uusi yritys samalta paikalta
     JSL TG_TasoX

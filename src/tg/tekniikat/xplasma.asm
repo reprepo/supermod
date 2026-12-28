@@ -1,4 +1,4 @@
-; tila 896
+; tila 1152
 ; X-Plasma (microwave): Plasma lävistää vihollisen, mutta osuman jälkeen vihollinen on 16 ruutua suojassa, ja säde ehtii lentää ohi.
 ; X-Ray pysäyttää säteen ja vihollisen, mutta suoja-aika kuluu silti. Kun X-Ray loppuu, sama säde osuu heti uudestaan. Osumia tulee
 ; siis yksi jokaisesta X-Rayn painalluksesta, kunnes säde on ohi. Aika X-Rayn aikana ei anna osumia.
@@ -16,6 +16,7 @@ XP_Xray      = !TG_TekniikanMuisti+4     ; 1 = X-Ray oli päällä laukauksen ai
 XP_Elossa    = !TG_TekniikanMuisti+6     ; elossa olevat viholliset, kun laukaus lähti
 XP_EdX       = !TG_TekniikanMuisti+8     ; säteen paikka edellisellä ruudulla
 XP_EdY       = !TG_TekniikanMuisti+10
+XP_Vahinko   = !TG_TekniikanMuisti+12    ; suurin raakavahinko (erottaa <150 osuman ohi menneestä)
 
 TG_xplasma:
     %TG_Tekniikka(!Morph|!XRay, !Plasma, 0, 0, 0, XP_Ruutu, XP_Yritys)
@@ -38,12 +39,19 @@ XP_Yritys:
     STA.L XP_Kaynnissa
     JSL TG_PoistaSateet                         ; ennen viivaa ammuttu ei kelpaa
     LDA.W #$FFFF                                ; runko palautti viholliset juuri
-    BRA XP_Paranna
+    JSR XP_ParannaSisa
+    JSR XP_Laske
+    STA.L XP_Elossa
+    RTL
 
 XP_Alku:                                        ; ennen lähtöviivaa kukaan ei kuole
     LDA.W #$FFFF
 ; A = $FFFF: kaikki viholliset täyteen kuntoon, 0 = vain elossa olevat. Loppuu käskyyn RTL.
 XP_Paranna:
+    JSR XP_ParannaSisa
+    RTL
+
+XP_ParannaSisa:
     STA.B DP_Temp12
     JSR XP_Taso
 -   LDA.W $0000,Y
@@ -55,7 +63,7 @@ XP_Paranna:
     STA.W Enemy_health,X
 +   JSR XP_Seuraava
     BCC -
-    RTL
+    RTS
 
 ; Y = tason ensimmäisen vihollisen kunto taulukossa, X = vihollinen
 XP_Taso:
@@ -97,7 +105,8 @@ XP_Laske:
   .seuraava:
     JSR XP_Seuraava
     BCC -
-    LDA.B DP_Temp14                             ; vahinko osumiksi
+    LDA.B DP_Temp14                             ; vahinko talteen ennen jakoa, ja sitten osumiksi
+    STA.L XP_Vahinko
     LDX.W #$0000
 -   SEC
     SBC.W #!XP_Vahinko
@@ -126,24 +135,27 @@ XP_Ruutu:
 +   DEX
     DEX
     BPL -
-    CPY.W #$0000
-    BEQ .poissa
-    JSR XP_Hyppasi
+    PHY
+    JSR XP_Laske
+    PLY
+    CMP.L XP_Elossa
+    BCS +
+    JMP .kuoli
++   CPY.W #$0000
+    BNE +
+    JMP .poissa
++   JSR XP_Hyppasi
     LDA.L XP_Laukaus
     BEQ .uusi
     BCC .lentaa
     CPY.W #$0002
-    BCC .poissa                                 ; edellinen katosi samalla ruudulla, jolla seuraava lähti: uusi alkaa ensi ruudulla
-    BRA .lentaa
+    BCS .lentaa
+    JMP .poissa                                 ; edellinen katosi samalla ruudulla, jolla seuraava lähti: uusi alkaa ensi ruudulla
   .uusi:
     INC
     STA.L XP_Laukaus
     LDA.W TimeIsFrozenFlag
     STA.L XP_Xray
-    PHY
-    JSR XP_Laske
-    STA.L XP_Elossa
-    PLY
   .lentaa:
     JSL XR_Valitse
     CPY.W #$0002
@@ -155,18 +167,45 @@ XP_Ruutu:
     BNE +
     LDA.W #$0000
     JMP XP_Paranna
-+   JSR XP_Laske
-    CMP.L XP_Elossa
-    BCC +
-    RTL
-+   CMP.W #$0000                                ; vihollinen kaatui
++   RTL
+
+  .kuoli:                                       ; A = elossa olevia nyt (< XP_Elossa), Y = laukauksia ilmassa
+    PHA
+    LDA.L XP_Laukaus
+    DEC
+    BNE .vaaraTappo
+    CPY.W #$0002
+    BCS .vaaraTappo
+    LDA.L XP_Xray
+    BEQ .vaaraTappo
+    LDA.W EquippedBeams
+    BIT.W #!Plasma
+    BEQ .vaaraTappo
+    PLA
+    STA.L XP_Elossa
     BNE +
     LDA.W #$0001
     STA.L TGP_Auki
 +   LDA.W #$0000
     STA.L XP_Laukaus
     JSL TG_PoistaSateet                         ; seuraavaa vihollista saa ampua heti
-    BRA .onnistui
+    JMP .onnistui
+
+  .vaaraTappo:                                  ; vihollinen kaatui ilman X-Plasmaa (esim. Charge+Plasma tai Screw Attack)
+    PLA
+    LDA.W #$0000
+    STA.L XP_Laukaus
+    JSL TG_PoistaSateet
+    JSR XP_PalautaKuolleet
+    LDA.W #$FFFF
+    JSR XP_ParannaSisa
+    JSR XP_Laske
+    STA.L XP_Elossa
+    LDA.W EquippedBeams
+    BIT.W #!Plasma
+    BNE +
+    JMP .eiPlasmaa
++   JMP .ilman
 
   .poissa:
     LDA.L XP_Laukaus
@@ -178,8 +217,13 @@ XP_Ruutu:
     PLA
     DEC
     BNE .monta
+    LDA.L XP_Vahinko
+    BEQ .paluu                                  ; laukaus ei osunut lainkaan
+    LDA.W EquippedBeams
+    BIT.W #!Plasma
+    BEQ .eiPlasmaa
     LDA.B DP_Temp14
-    BEQ .paluu                                  ; laukaus ei osunut
+    BEQ .paranna
     LDA.L XP_Xray
     BEQ .ilman
     JSL TG_TasoX
@@ -203,6 +247,9 @@ XP_Ruutu:
     BRA .virhe
   .ilman:
     LDA.W #XP_T_Xray
+    BRA .virhe
+  .eiPlasmaa:
+    LDA.W #XP_T_Plasma
     BRA .virhe
   .vajaa:
     LDA.B DP_Temp14                             ; tasolla vaaditaan enintään neljä osumaa
@@ -239,6 +286,35 @@ XP_Hyppasi:
     STA.L XP_EdY
     RTS
 
+; Palauttaa ilman X-Plasmaa tapetut viholliset alkuarvoihin, ettei huone jumitu.
+XP_PalautaKuolleet:
+    LDA.W EnemyIndex
+    PHA
+    LDY.W #$0000
+    LDX.W EnemyPopulationPointer
+-   LDA.L EnemyPopulations_ID,X
+    CMP.W #$FFFF
+    BEQ +
+    LDA.W Enemy_health,Y
+    BNE .seuraava
+    TYA
+    PHK
+    PEA.W .seuraava-1
+    PEA.W Disable_Enemy_Projectiles-2
+    JML Respawn_Enemy
+  .seuraava:
+    TYA
+    CLC
+    ADC.W #$0040
+    TAY
+    TXA
+    CLC
+    ADC.W #$0010
+    TAX
+    BRA -
++   PLA
+    STA.W EnemyIndex
+    RTS
 XP_Osumat:   dw .o2, .o3, .o4, .o5, .o6, .o7, .o8, .o9
   .o2: db "2 HITS",0
   .o3: db "3 HITS",0
@@ -254,6 +330,7 @@ XP_Vajaat:   dw .o1, .o2, .o3
   .o3: db "3 HITS. TAP FASTER",0
 XP_T_Yksi:    db "ONE SHOT AT A TIME",0
 XP_T_Xray:    db "TAP X-RAY DURING THE HIT",0
+XP_T_Plasma:  db "EQUIP PLASMA",0
 
 ; Pelin Ripper II:n värit, mutta tavallisen Ripperin rutiinit: se lentää suoraan ja kääntyy seinästä. Plasma tehoaa täysin.
 pushpc
