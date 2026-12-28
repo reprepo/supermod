@@ -78,12 +78,15 @@ vasemmalla tai oikealla NORMAL tilaan **HARD**. Aloita sitten kierros kuten tava
 ## Harjoittelutila: Training Grounds
 
 Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shinespark. Valitse OPTION MODE -ruudussa
-**TRAINING GROUNDS**, sitten listasta tekniikka ja taso. Kaikki tasot ovat auki heti.
+**TRAINING GROUNDS**, sitten listasta tekniikka ja taso. Tekniikoiden kaikki tasot ovat auki heti.
 
-- **Viisi tasoa:** 1 on vapaata harjoittelua ilman maalia, ja 2–5 vaikeutuvat. Tasoilla 1–3 ei voi kuolla. Tasoilla 4 ja 5 on
+- **Viisi tasoa lähes jokaisessa:** 1 on vapaata harjoittelua ilman maalia, ja 2–5 vaikeutuvat. Tasoilla 1–3 ei voi kuolla. Tasoilla 4 ja 5 on
   piikkejä ja laavaa, ja kuolemasta sama huone alkaa heti alusta.
 - **Ovista pääsee tasolta toiselle.** Maalin ovi vie seuraavalle tasolle ja alun puolella oleva ovi edelliselle. Tasolta 1 pääsee
   eteenpäin milloin vain, ja tason 5 maaliovi vie listaan.
+- **Lopputasot:** jokaisella listan sivulla on lopputaso (FINAL), jossa sivun tekniikoita käytetään peräkkäin yhdellä kellolla. Se
+  aukeaa, kun sivun tekniikoista on läpäisty taso 4 tai viimeinen taso, jos tasoja on vähemmän. Kun kaikki neljä on läpäisty,
+  aukeaa GRAND FINAL. Osia voi harjoitella yksitellen, mutta ennätys tallentuu vain koko suorituksesta.
 - **Vihreä pylväs on lähtöviiva ja maali.** Viivan ylitys aloittaa ajan alusta. Jos epäonnistut, kävele takaisin.
 - **Palkki näyttää ajoituksen:** olitko ajoissa (GOOD), liian aikaisin (EARLY) vai myöhässä (LATE). Jos tekniikka ei ole
   ajoituksesta kiinni, peli kertoo, mikä puuttui.
