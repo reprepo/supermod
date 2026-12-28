@@ -5,8 +5,8 @@ import unittest
 
 from ajuri import rakenna
 from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
-from test_v2_golden_torizo import HarvinaisetTilanteet, Ruutuvertailu
 from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
+from v2ruutu import HarvinaisetTilanteet, Ruutuvertailu
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
 LATTIA = 0x1D0
