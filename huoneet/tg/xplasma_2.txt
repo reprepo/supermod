@@ -9,7 +9,7 @@ ovi vasen 8 1
 maali 28 8 30 11
 energia 299
 plm TG_PLM_Este 26 8 0
-vihollinen PlasmaRipper 264px 163px
+vihollinen XplasmaRipper 264px 163px
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

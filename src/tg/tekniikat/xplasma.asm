@@ -241,8 +241,8 @@ XP_T_Valitse: db "SELECT X-RAY",0
 
 ; Pelin Ripper II:n värit, mutta tavallisen Ripperin rutiinit: se lentää suoraan ja kääntyy seinästä. Plasma tehoaa täysin.
 pushpc
-org !ROM_TG_A0_Alku+$40                         ; pseudoscrew.asm:n otsikon jälkeen
-EnemyHeaders_PlasmaRipper:
+org !ROM_TG_A0_Alku+$C0                         ; lohkon viimeinen paikka
+EnemyHeaders_XplasmaRipper:
     dw $0400, Palette_Ripper2, 3*!XP_Vahinko, 5, 8, 8
     db InitAI_Ripper>>16, 0
     dw $003E, 0, InitAI_Ripper, 1, 0, MainAI_Ripper

@@ -5,7 +5,7 @@ laatasto A
 alku 2 12
 lahto 4
 ovi oikea 8 0
-vihollinen PlasmaRipper 264px 163px
+vihollinen XplasmaRipper 264px 163px
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
