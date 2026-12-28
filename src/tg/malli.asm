@@ -30,7 +30,7 @@ TG_Silmukka:
     CMP.W #$0012
     BEQ .himmenee
     CMP.W #$0008
-    BNE .paluu
+    BNE .muuTila
     LDA.L TG_Hidastus                           ; joka toinen ruutu jää väliin. Sillä painettu nappi siirtyy seuraavalle
     BEQ .ruutu
     LDA.B DP_Controller1New
@@ -44,6 +44,15 @@ TG_Silmukka:
     DEC.W NMI_8bitFrameCounter
     REP #$20
     BRA .ruutu
+  .muuTila:
+    CMP.W #$000D                                ; mallin oma tauko latautuu: nauha seisoo, mutta pelaajan nappi lopettaa mallin
+    BCC .paluu
+    CMP.W #$000F                                ; tauolla napit lukee TG_TaukoNapit
+    BEQ .paluu
+    CMP.W #$0012
+    BCS .paluu
+    LDA.B DP_Controller1New
+    BEQ .paluu
   .himmenee:                                    ; vain käynnissä oleva nauha jatkuu, uutta ei aloiteta
     LDA.L TG_Siirto
     ORA.L TG_MalliPyynto
@@ -61,12 +70,12 @@ TG_Silmukka:
     ORA.L TG_MalliPyynto                        ; Start avaisi tauon uudestaan ennen mallia, eikä se enää sulkeutuisi
     BNE .siirtyy
     JSR TG_LueNauha
-    BRA .paluu
+    JML HDMAObjectHandler_HandleMusicQueue
   .siirtyy:
     STZ.B DP_Controller1Input
     STZ.B DP_Controller1New
     STZ.B DP_FakeController1New
-    BRA .paluu
+    JML HDMAObjectHandler_HandleMusicQueue
 
 TG_TaukoNapit:
     PHA
