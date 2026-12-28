@@ -1,7 +1,6 @@
 # Tehty: testit/haamutekija.py
-b0 00 99 00 19 c0 06 ef 1d 2f 1d 2e 1d c0 06 00 1e 2e 1d 2e 1e 2e 1d 2f 1d c1 03 04 83 c0 06 ee
-1f 2d 1d 2f 1e c0 06 00 1f 2d 1e 2d 1f 2d 1e 2d 1f c1 04 03 09 59 01 c1 00 05 27 c0 00 00 c1 00
-09 37 c1 00 00 1d c1 04 00 1e c0 0e 00 1c 84 c1 06 f7 3d c1 00 00 27 80 c1 00 fb 3b c1 00 00 01
-80 5c 25 64 02 5c 0a 14 6c 8a 3c 81 64 26 2c 64 01 64 09 74 19 c0 05 ee 2d 1d 2f 1d c0 06 fd c0
-05 01 2e 1e 2e 1e 2d 1e 2e c1 03 03 83 c0 06 ee 1f 2d c0 05 f6 c0 06 00 1f 2d 1e 2d 1f 2d 1e 2d
-c1 04 04 09 10 c0 06 00 c0 0a 00 2c 81 ff
+81 00 bb 00 09 c0 0b 00 82 c1 07 f2 19 11 2d 1e 2e 1d 2e c0 05 fe 2f 1e 2e 1e 2e 1d 2e 1e 2d 1f
+2d c1 04 f2 83 32 1d 2e 1e 2d 1e 2e 1e 2d 1f 2c 1f 2d 1e 2d 1f 2d 1e 2e 1d 2e c1 05 0b 09 c0 02
+00 34 c0 09 00 34 91 64 19 c0 06 ee 1d 2d 1f 2d 1e 2d c0 05 00 2e 1e 2d 1e 2e 1e 2d 1f 2d 1d 6a
+83 c0 04 ee 36 1d 2f 1d 2e 1e 2d 1e 2e 1e 2d 1e 2d 1e 2f 1c 2f 1d 2e 1e 2e c1 04 06 09 c0 02 00
+c0 06 00 c0 0a 00 2c 80 ff
