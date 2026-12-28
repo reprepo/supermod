@@ -1,0 +1,9 @@
+# Ridleyn luola (laatasto 9): oma pelkistetty sommitelma.
+# Huoneen koko (1x2) ja tasanteen korkeus (rivi 27, y=411) ovat samat kuin pelissä, jotta Ridleyn alku (x=96, y=394)
+# ja lentoradat vastaavat oikeaa taistelua.
+[merkit]
+. FF
+B 153|141 kiintea
+F 171 kiintea
+W 140|153 kiintea
+P 148 kiintea

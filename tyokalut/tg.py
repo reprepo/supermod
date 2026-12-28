@@ -141,7 +141,8 @@ SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
 # Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo ja TG_OmaPomo (src/tg/pohja.asm).
 POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": ("TG_Viholliset_motherbrain", "EnemySets_MotherBrain_0_1"),
          "phantoon": ("EnemyPopulations_Phantoon_0", "EnemySets_Phantoon_0"),
-         "crocomire": ("EnemyPopulations_Crocomire", "EnemySets_Crocomire")}
+         "crocomire": ("EnemyPopulations_Crocomire", "EnemySets_Crocomire"),
+         "ridley": ("EnemyPopulations_Ridley", "EnemySets_Ridley")}
 # Seisova Mother Brain ilman lasia, putkia ja Rinkoja: vartalo ja pää kuten pelin omassa luettelossa. Tekniikan rutiini nostaa hänet.
 MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
                  "    dw $FFFF : db 0"], 35)
@@ -350,7 +351,7 @@ class Taso:
         return [f"TG_PLM_{self.nimi}:", *plmt, "    dw $0000"], 6 * len(plmt) + 2
 
     def otsikko(self):
-        return f"TG_Huone_{self.kartta.leveys}x{self.kartta.korkeus}"
+        return f"TG_Huone_{self.kartta.leveys}x{self.kartta.korkeus}" + ("_a2" if self.pomo == "ridley" else "")
 
     def tiedot(self, malli, seuraava, edellinen):
         x, y = self.alku
@@ -606,8 +607,8 @@ def kaanna(tulos):
         if kappaleet := taso.viholliskappaleet():
             viholliset.append(kappaleet[0])
             joukot.append(kappaleet[1])
-    for nimi, leveys, korkeus in sorted({(t.otsikko(), t.kartta.leveys, t.kartta.korkeus) for t in tasot.values()}):
-        otsikot.append(([f"{nimi}:", f"    %TG_HuoneenOtsikko({leveys}, {korkeus})"], 13))
+    for nimi, leveys, korkeus, alue in sorted({(t.otsikko(), t.kartta.leveys, t.kartta.korkeus, 2 if t.pomo == "ridley" else 0) for t in tasot.values()}):
+        otsikot.append(([f"{nimi}:", f"    %TG_HuoneenOtsikko({leveys}, {korkeus}, {alue})"], 13))
     asm += sijoita(data, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_Data")], "kentät ja nauhat")
     asm += sijoita(otsikot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_8F")], "huoneiden otsikot")
     asm += sijoita(viholliset, [("ROM_TG_A1", lohkot["ROM_TG_A1"])], "viholliset")

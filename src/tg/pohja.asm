@@ -74,8 +74,8 @@ endmacro
 
 ; Huoneen otsikko on yhteinen kaikille samankokoisille huoneille. Tila on RAMissa (TG_TeeTila), koska pankissa $8F ei ole tilaa
 ; 180 huoneen tiloille. Peli lukee otsikot pankin $8F kautta, ja siellä osoitteet $0000-$1FFF ovat työmuistia.
-macro TG_HuoneenOtsikko(leveys, korkeus)
-    db $F8, $00, $02, $1D, <leveys>, <korkeus>, $70, $A0, $00
+macro TG_HuoneenOtsikko(leveys, korkeus, alue)
+    db $F8, <alue>, $02, $1D, <leveys>, <korkeus>, $70, $A0, $00
     dw TG_Ovet
     dw TG_TilaRAMista
 endmacro
@@ -169,6 +169,8 @@ TG_TeeTila:
     BRA .omaLaatasto
 +   JSR TG_OmaPomo
     BCC +
+    CMP.W #RoomState_Ridley_0                   ; Ridley on spritejä: sen huone käyttää omaa taustakerrosta
+    BEQ .omaLaatasto
     LDA.W #$0101                                ; pomo on kerroksessa 2, jonka TG_PomonTausta tyhjentää
     STA.W TG_HuoneenTila+$0C
   .omaLaatasto:
@@ -182,11 +184,20 @@ TG_LuoPLMt:
     JSR TG_OmaPomo
     BCC ++
     LDX.W #$0006                                ; esteen kivi on koulun oma: tässä laatastossa sen tilalle tulee huoneen seinä
+    CMP.W #RoomState_Ridley_0
+    BEQ .ridleyEste
 -   LDA.L TileTable+($300*8),X
     STA.L TileTable+($334*8),X
     DEX
     DEX
     BPL -
+    BRA ++
+  .ridleyEste:                                  ; laatastossa 9 $300 on tyhjä; $148 on metallipylväs
+    LDA.L TileTable+($148*8),X
+    STA.L TileTable+($334*8),X
+    DEX
+    DEX
+    BPL .ridleyEste
 ++  LDA.L TG_HuoneTiedot
     TAX
     LDA.L !TG_TiedotPankki+!TGT_Plmt,X
@@ -239,6 +250,11 @@ TG_OmaPomo:
 +   CMP.W #EnemyPopulations_Crocomire
     BNE +
     LDA.W #RoomState_Crocomire_0
+    SEC
+    RTS
++   CMP.W #EnemyPopulations_Ridley
+    BNE +
+    LDA.W #RoomState_Ridley_0
     SEC
     RTS
 +   CLC

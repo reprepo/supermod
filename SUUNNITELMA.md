@@ -656,6 +656,15 @@ Käyttäjän päätökset 27.12.2026. Toteutettu ja julkaistu versioissa 3.1.0�
   5–13 ja puolentoista enintään 2. Siksi tason 2 rako on kolme laattaa. Kolme tasoa: leijunta, kolme ja kymmenen laattaa. Tasolla 1 putki
   kasvaa jo tunnelissa, joten viisi pommia oikeassa tahdissa riittää onnistumiseen ja vie eteenpäin raolle. Portti vaatii 8 ja 16 työntöä
   raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
+- **Ridley: alkuosumat ja X-factor** (4 tasoa, mitattu pelissä): Norfairin Ridley (`AreaIndex = 2`, 18000 HP) ilmestyy
+  tasanteen vasempaan reunaan (`x=96, y=394`) ja on haavoittuvana paikallaan 54 ruutua (`RI_Aika = 269..322`) ennen
+  lentoonlähtöä (`Function_Ridley_Liftoff`, varsinainen taistelu `fightMode = 1` alkaa ruudulla 360). Wave SBA (X-factor:
+  4 × 300 = 1200 vahinkoa) vapauttaa aseet heti kaikkien neljän pallon osuessa. Tasanteella Ridleyn kohdalta (`x = 88..108`)
+  ja oikealle väistämällä 0-vahingon 4-osuman ikkuna on 13 ruutua (latauksen alku ruuduilla 120–132, laukaisu 240–252).
+  Neljä tasoa: vapaa (ajoitusmerkki `CHARGE NOW!` ruudulla 114), 4 osumaa merkillä, alkuosumat ilman merkkiä (4-osuman
+  X-factor + 3 superohjusta = 3000 vahinkoa Ridleyn noustessa, 5 superia HUD-kuvakkeella) ja RBO-tyylinen 3X-taistelu
+  (12 X-factor-palloosumaa = 3600 vahinkoa enintään 6 Power Bombilla). Pelin kuolinsekvenssi estetään, joten Norfairin
+  voittolippu pysyy nollana.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
   painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
@@ -757,7 +766,7 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 | 3 | **X-Plasma** (microwave) | X-Ray pysäyttää säteen vihollisen kohdalle, mutta vihollisen suoja-aika kuluu silti. Jokainen X-Rayn naputus antaa uuden osuman samalla Plasma-laukauksella. | [wiki: X-Plasma](https://wiki.supermetroid.run/X-Plasma); GT Classic: [Zoast](https://www.youtube.com/watch?v=qUVh6kkXl0w) | SHOTS | 3 | tehty: 3 tasoa. Osumien määrä tulee naputuksista |
 | 3 | **Phantoon Doppler** | Ohjukset ammutaan 10 ruudun välein kävellen Phantoonia kohti, jolloin ne osuvat lähes yhtä aikaa. Kierroksia tarvitaan vähemmän. | [wiki: Phantoon](https://wiki.supermetroid.run/Phantoon); Any% PRKD: [8 ohjuksen doppler](https://www.speedrun.com/supermetroid/runs/m3od22wm) | BOSSES | 4 | tehty: 4 tasoa. Viisi osumaa yhteen lentoon |
 | 3 | **Crocomire quick kill** (ohjusten ja supereiden tykitys) | Ohjukset ja superohjukset ajoitetaan niin, että jokainen osuma työntää Crocomirea enemmän. Plasma-lataus työntää yli 40 askelta. | [wiki: Crocomire](https://wiki.supermetroid.run/Crocomire); Any%, 100% | BOSSES | 4 | tehty: 4 tasoa. Ohjusparit (9 ja 15 työntöä) ja ohjus+super (7 työntöä) |
-| 3 | **Ridley: alkuosumat ja X-factor** | Hero shot osuu Ridleyyn heti alussa, ja 3–4 ladattua Wave-erikoishyökkäystä vie suurimman osan energiasta. | [wiki: Ridley](https://wiki.supermetroid.run/Ridley); Any% PRKD, [RBO, 4 X-factoria](https://www.speedrun.com/supermetroid/runs/yl23ddnz) | BOSSES | 4 | tekemättä |
+| 3 | **Ridley: alkuosumat ja X-factor** | Hero shot osuu Ridleyyn heti alussa, ja 3–4 ladattua Wave-erikoishyökkäystä vie suurimman osan energiasta. | [wiki: Ridley](https://wiki.supermetroid.run/Ridley); Any% PRKD, [RBO, 4 X-factoria](https://www.speedrun.com/supermetroid/runs/yl23ddnz) | BOSSES | 4 | tehty: 4 tasoa. 0-vahingon 4-osuman ikkuna 13 ruutua (laukaisu 240–252), taso 3 +3 superia (3000), taso 4 12 palloa (3600) |
 | 3 | **Botwoon X-factor ja D-factor** | Wave-erikoishyökkäys ajoitetaan Botwoonin ulostuloon. Säteet osuvat moneen kertaan, ja pomo kaatuu yhdellä tai kahdella kierroksella. | [wiki: Botwoon](https://wiki.supermetroid.run/Botwoon), [video](https://www.youtube.com/watch?v=uzzrPEEJrjo); Any%, 100% | BOSSES | 4 | tekemättä |
 | 3 | **Draygon grapple kill** | Annetaan Draygonin tarttua ja kiinnitytään Grapplella rikottuun tykkiin. Sähkö tappaa Draygonin. | [wiki: Draygon](https://wiki.supermetroid.run/Draygon); RBO | BOSSES | 3 | tekemättä |
 | 3 | **Draygon: blue suit -spark ja X-factor** | Draygon viimeistellään sparkilla ja Wave-erikoishyökkäyksellä. Jos hän kuolee kesken sparkin, Samus saa blue suitin. | [wiki: Draygon](https://wiki.supermetroid.run/Draygon); Any% KPDR ja PRKD | BOSSES | 4 | tekemättä |

@@ -1,0 +1,9 @@
+# Tehty: testit/mallitekija.py
+26 oikea
+15
+2 select
+92
+121 x
+16 oikea
+37
+31 oikea
