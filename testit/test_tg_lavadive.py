@@ -96,6 +96,47 @@ class Nousu(unittest.TestCase):
         n.aja(2)
         self.assertIn("WALL JUMP TO GET HIGHER", tgapu.palaute(n.peli))
 
+    def test_uusi_sukellus_kelpaa_energian_loppumisen_jalkeen(self):
+        """Vapaalla tasolla uusi yritys altaaseen kelpaa suoraan, ja tasolla 2 paluu lähtötasanteelle nollaa loppumisen (kuilusta ei)."""
+        n = pohjalla(1)
+        n.kunnes(lambda: n.lue("LD_Loppui"), enintaan=600)
+        malli.nouse(n, "oikea", samaan=999)
+        n.aja(3)
+        self.assertIn("TOO SLOW", tgapu.palaute(n.peli))
+        self.assertEqual(n.lue("TG_Putki"), 0)
+        n.kunnes(lambda: n.x < 14 * 16, "vasen")
+        n.kunnes(lambda: n.y > 200 and n.lue("SamusYDirection") == 0, enintaan=600)
+        malli.nouse(n, "oikea", samaan=999)
+        n.aja(3)
+        self.assertEqual(n.lue("LD_Loppui"), 0)
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        self.assertIn("OUT OF THE LAVA", tgapu.palaute(n.peli))
+
+        n = pohjalla(2, malli.KUILU + 24)
+        n.kunnes(lambda: n.lue("LD_Loppui"), enintaan=600)
+        malli.nouse(n, "oikea")
+        n.aja(3)
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+        self.assertEqual(n.lue("LD_Loppui"), 1)
+        n.peli.kirjoita("Energy", TASOT[2].energia)             # hyppy suoraan kuiluun ei ohita väliseinää
+        n.peli.kirjoita("LD_Energia", TASOT[2].energia)
+        n.kunnes(lambda: n.x < 19 * 16, "vasen")
+        n.kunnes(lambda: n.y > 200 and n.lue("SamusYDirection") == 0, enintaan=600)
+        malli.nouse(n, "oikea")
+        n.aja(3)
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+        n.peli.kirjoita("SamusXPosition", 110)                  # lähtötasanteella viivan oikealla puolella (sarakkeet 6-7)
+        n.peli.kirjoita("SamusYPosition", 155)
+        n.peli.kirjoita("Energy", TASOT[2].energia)
+        n.peli.kirjoita("LD_Energia", TASOT[2].energia)
+        n.aja(5)
+        self.assertEqual(n.lue("LD_Loppui"), 0)
+        malli.sukella(n, malli.KUILU + 24)
+        malli.nouse(n, "oikea")
+        n.aja(3)
+        self.assertEqual(n.lue("TGP_Auki"), 1)
+        self.assertIn("OUT OF THE LAVA", tgapu.palaute(n.peli))
+
 
 if __name__ == "__main__":
     unittest.main()

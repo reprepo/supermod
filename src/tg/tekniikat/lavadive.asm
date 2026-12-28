@@ -4,6 +4,7 @@
 ; pelissä: Hi-Jump-hyppy nousee laavassa 175 pikseliä, joten sitä syvemmältä pääsee ylös vain seinähypyillä. Tasoilla 1-3 laava
 ; ei tapa: runko täyttää loppuneen energian (TG_Energia), eikä portti silloin aukea.
 
+!LD_Alku     = 8*16             ; lähtötasanteen oikea reuna
 !LD_Raja     = 15*16            ; tämän oikealla puolella ovat kuilu ja maalitasanne. Tasolla 1 vain tasanne
 !LD_Pinta    = 12*16
 !LD_Syvalla  = 23*16            ; täältä yksi hyppy ei riitä tasanteelle
@@ -81,15 +82,27 @@ LD_Ruutu:
     BNE .paluu
     LDY.W SamusXPosition
     CPY.W #!LD_Raja
-    BCC .alkuun
+    BCC .vasen
     CMP.W #!LD_Pinta
     BCS .paluu                                  ; seisoo kuilun ulkonemalla
     LDA.L LD_Kavi
-    BEQ .paluu
+    BEQ .vapaaNollaus
     LDA.L LD_Loppui
     BEQ .onnistui
     LDA.W #LD_Loppu
     JSL TG_VirheTeksti
+  .vapaaNollaus:
+    JSL TG_TasoX
+    CPX.W #$0000
+    BNE .alkuun
+    LDA.W #$0000
+    STA.L LD_Loppui
+    BRA .alkuun
+  .vasen:
+    CPY.W #!LD_Alku                             ; lähtötasanteella (ei askelmalla): uusi yritys alkaa ilman loppumislippua
+    BCS .alkuun
+    LDA.W #$0000
+    STA.L LD_Loppui
     BRA .alkuun
   .onnistui:
     LDA.W #$0001
