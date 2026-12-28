@@ -1,3 +1,4 @@
+; tila 1152
 ; Phantoon Doppler: monta ohjusta yhteen lentoon.
 ;
 ; Phantoon katoaa, kun hän on ottanut lennon aikana 300 vahinkoa eli kolme ohjusta. Osuma kuitenkin pysäyttää hänet kahdeksaksi
@@ -180,12 +181,28 @@ PH_Ilmestyy:
     STA.W Phantoon_functionTimer
     RTS
   .virhe:
-    LDA.W #Function_Phantoon_Swooping_FadeOut
-    STA.W Phantoon_function
+    JSR PH_Pois
     TXA
     JSL TG_VirheTeksti
     LDA.W #$0003
     JMP PH_Vaiheeseen
+
+; Phantoon muuttuu aineettomaksi ja häipyy näkyvistä.
+PH_Pois:
+    LDA.W #Function_Phantoon_Swooping_FadeOut
+    STA.W Phantoon_function
+    LDA.W LayerBlending_PhantoonSemiTransparencyFlag
+    ORA.W #$4000
+    STA.W LayerBlending_PhantoonSemiTransparencyFlag
+    LDA.W Enemy_properties
+    ORA.W #$0400                                ; aineeton: ei vahingoita Samusta eikä ota osumia
+    STA.W Enemy_properties
+    LDA.W #InstList_Phantoon_Body_Invulnerable
+    LDY.W #InstList_Phantoon_Eye_Close
+    JSR PH_Kuva
+    STZ.W Phantoon_fadeCompleteFlag
+    STZ.W Phantoon_roundDamage
+    RTS
 
 PH_Lentaa:
     JSL TG_TasoX
@@ -206,6 +223,7 @@ PH_Lentaa:
     JSL TG_MaaliSaavutettu
     LDA.W #$0001
     STA.L TGP_Auki
+    JSR PH_Pois
     LDA.W #$0004
     JMP PH_Vaiheeseen
   .eiOsumaa:

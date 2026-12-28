@@ -215,6 +215,20 @@ class Jaljet(unittest.TestCase):
         self.assertEqual(jalkeen[:3], puhdas[:3])
         self.assertTrue(jalkeen[3] == puhdas[3], "seuraava huone näyttää toiselta")
 
+    def test_phantoon_ei_vahingoita_lapaisyn_jalkeen(self):
+        """CLEAR!-hetken jälkeen Phantoon häipyy aineettomana eikä vahingoita tai tapa Samusta."""
+        n, peli = harjoitus(4)
+        malli.aloita(n)
+        malli.silmaan(n)
+        malli.vasemmalle(n)
+        malli.lento(n)
+        self.assertNotEqual(peli.lue("TG_Maalissa"), 0)
+        peli.kirjoita("Energy", 40)
+        for _ in range(60):
+            n.aja(1, "oikea")
+            self.assertEqual(peli.lue("TG_Siirto"), 0)
+        self.assertEqual(peli.lue("Energy"), 40)
+
 
 class Satunnaiset(unittest.TestCase):
     def test_satunnaiset_napit_eivat_vie_maaliin(self):
