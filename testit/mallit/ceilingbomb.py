@@ -58,7 +58,7 @@ def taso_1(n):
 
 
 def taso_2(n):
-    raon_yli(n, 19 * 16)
+    raon_yli(n, 17 * 16)
 
 
 def taso_3(n):

@@ -601,9 +601,11 @@ Käyttäjän päätökset 27.12.2026. Toteutettu ja julkaistu versioissa 3.1.0�
   etsitään laatan korkuisessa tunnelissa, jonka lattia loppuu. Simuloitu pelaaja, jonka jokainen pommi heittää satunnaisesti ruudun
   suuntaansa ja joka reagoi 6 ruudun viiveellä, pääsi viiden ja kymmenen laatan raon yli joka kerta (14/14), kun keskiväli oli 17 tai 18.
   Kahden ruudun heitolla onnistui 3/14. Naputuksen kesto saa olla 2–6 ruutua (28/28), mutta 10 ruudun naputuksella pallo putoaa (0/7).
-  Kolme tasoa: leijunta, viisi ja kymmenen laattaa. Portti vaatii 8 ja 16 työntöä raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
-  Valmis, mutta piilossa listalta (`PIILOSSA`, `tyokalut/tg.py`), kunnes käyttäjä päättää, vaaditaanko se BALLin lopputasoon. Vaatimus
-  lukitsisi lopputason uudestaan niiltä, jotka ovat jo avanneet sen. Ilman vaatimusta se on poikkeus sääntöön, että jokainen vaaditaan.
+  Hidas pelaaja, joka näkee pallon 12–15 ruutua myöhässä, on herkempi: viiden laatan rako kestää yli 25 sekuntia, joten pienikin heitto
+  ehtii pudottaa pallon. Kolmen laatan rako onnistui, kun pommivälin keskihajonta oli 0,5 ruutua, noin 19 kertaa 20:stä, ruudun hajonnalla
+  5–13 ja puolentoista enintään 2. Siksi tason 2 rako on kolme laattaa. Kolme tasoa: leijunta, kolme ja kymmenen laattaa. Tasolla 1 putki
+  kasvaa jo tunnelissa, joten viisi pommia oikeassa tahdissa riittää onnistumiseen ja vie eteenpäin raolle. Portti vaatii 8 ja 16 työntöä
+  raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
   painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4

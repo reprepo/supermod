@@ -1,4 +1,4 @@
-# Ceiling bomb jump, helppo: viiden laatan rako.
+# Ceiling bomb jump, helppo: kolmen laatan rako.
 merkisto _koulu.txt
 koko 2 1
 laatasto A
@@ -6,26 +6,26 @@ alku 2 12
 lahto 5
 ovi oikea 8 0
 ovi vasen 8 1
-maali 24 8 30 11
-plm TG_PLM_Este 22 8 0
-paluu 14 12 20 12 F
+maali 22 8 30 11
+plm TG_PLM_Este 20 8 0
+paluu 14 12 18 12 F
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
-B.........BnnnnnnnBBBBBBBBBBBBBB
-B.........BnnnnnnnBBBBBBBBBBBBBB
-B.........BnnnnnnnB...B........B
-B.........BnnnnnnnB...B........B
-B.........BnnnnnnnB...B........B
-B.........BnnnnnnnB............B
-B.........BnnnnnnnB............B
-B.........KKKKKKKKK............B
+B.........BnnnnnBBBBBBBBBBBBBBBB
+B.........BnnnnnBBBBBBBBBBBBBBBB
+B.........BnnnnnB...B..........B
+B.........BnnnnnB...B..........B
+B.........BnnnnnB...B..........B
+B.........BnnnnnB..............B
+B.........BnnnnnB..............B
+B.........KKKKKKK..............B
 B..............................B
-BFFFFLFFFFFFFK.......FFFlllllllB
-BBBBBBBBBBBBBB.....FFBBBBBBBBBBB
-BBBBBBBBBBBBBB.....BBBBBBBBBBBBB
+BFFFFLFFFFFFFK.....FFFlllllllllB
+BBBBBBBBBBBBBB...FFBBBBBBBBBBBBB
+BBBBBBBBBBBBBB...BBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 [tausta]
@@ -49,4 +49,4 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 [leimaukset]
 tausta 5 8 viiva
 0 3 taso2
-tausta 24 8 viiva
+tausta 22 8 viiva
