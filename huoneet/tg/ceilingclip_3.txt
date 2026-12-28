@@ -1,0 +1,53 @@
+# Ceiling clip, vaikea: Ripper on niin lähellä kattoa, että Samus mahtuu vain palloksi. X-Ray pakottaa hänet seisomaan.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 4 0
+alku 2 13
+lahto 4
+maali 28 4 29 7
+paluu 10 4 11 7 .
+ovi vasen 9 1
+esineet morph xray
+vihollinen Ripper 296px 172px 0 2000 0 0 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.....CCCCBBCCCCCCCCCCCCCCCCCCCB
+B.........BB...................B
+B.........BB...................B
+B.........BB...................B
+B.........BB...................B
+B.........CCFFFFFKKKFFFFFFFFLllB
+B...........................BBBB
+B.....FFFFFFFFFFFF..........BBBB
+B.....CCCCCCCCCCCC.FFFFFFF..BBBB
+B...........................BBBB
+BFFFLFFFFFFFFFFFFFFFFFFFFFFFBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 9 viiva
+tausta 28 4 viiva
+0 4 taso3
