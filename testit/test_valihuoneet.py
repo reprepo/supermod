@@ -355,6 +355,31 @@ class Kynnenjaljet(unittest.TestCase):
         self.assertTrue(ladattu())
 
 
+class Alakerta(unittest.TestCase):
+    def test_huone_9_hard_alakerrassa_bg3_ei_kierra_hudia(self):
+        """Huoneen 9 HARD-alakerrassa BG3YPosition pysyy nollassa eikä kierrä HUDia ruudun alareunaan."""
+        from huoneapu import OVI_X, kavele_oikealle
+        from kierros import ENERGIA
+        p = aloita_kierros(MOTHER_BRAIN)
+        p.kirjoita("BR_Vaikea", 1)
+        p.kirjoita("BR_Pomo", 9)
+        p.kirjoita("BR_ViestiNahty", 10)
+        p.kirjoita("BR_Valinta", 1)
+        p.kirjoita("BR_ValintaKyky", 14)
+        p.kirjoita("BR_Valittu", 0)
+        p.kirjoita("BR_Reitti", 1)
+        p.kirjoita("BR_PaikkaX", OVI_X)
+        p.kirjoita("BR_PaikkaY", vali_ovi_y(9))
+        mene_ovesta(p, "Ovi_Vali_9")
+        p.aja(15)
+        p.kirjoita("BR_Valittu", ENERGIA)
+        p.aja(10)
+        kavele_oikealle(p, 84 * 16)
+        p.aja_kunnes(lambda: (p.aja(1, "oikea"), p.lue("SamusYPosition") > 350)[1], 240)
+        p.aja(20)
+        self.assertEqual(p.lue("BG3YPosition"), 0)
+
+
 class Nopeus(unittest.TestCase):
     def test_yksikaan_huone_ei_hidasta(self):
         """Tehosteet, varjo, jalustat ja ampuva Samus yhtä aikaa. Pelin laskuri jää jälkeen, kun ruudun laskenta ei ehdi valmiiksi."""

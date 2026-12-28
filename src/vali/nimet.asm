@@ -30,8 +30,9 @@ Vali_ValintaNimet:              ; DB = $9B
     ADC.W #(!Nimi_Rivi*8)+!Nimi_Etaisyys
     CLC
     ADC.W Layer1YPosition
-    BPL +
-    LDA.W #$0000                ; jalustat ovat kuvan alapuolella: nimiä ei näy, eikä HUDin rivejä saa siirtää kuvaan
+    CMP.W #256                  ; jalustat ovat kuvan ala- tai yläpuolella: nimiä ei näy, eikä HUDin rivejä saa kiertää kuvaan
+    BCC +
+    LDA.W #$0000
     STA.L BG3YPosition
     BRA .laheta
 +   STA.L BG3YPosition
