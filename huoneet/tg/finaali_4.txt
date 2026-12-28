@@ -1,0 +1,27 @@
+# Suuri finaali, osa 4: Mother Brain pelkällä murder beamilla. Huone on sama kuin murder beamin tasolla 4.
+merkisto _motherbrain.txt
+koko 1 1
+laatasto E
+pomo motherbrain
+alku 13 13
+lahto 12
+energia 499
+esineet morph varia gravity hijump space
+
+[kartta]
+0000000000000000
+0000000000000000
+xx.............g
+xx.............c
+xx.............h
+aa.............d
+bb.............e
+cc.............b
+dd.............c
+ee.............h
+ff.............d
+xx.............i
+xx.............e
+xxxxxxxxxxxxxxxj
+xxxxxxxxxxxxxxxk
+0000000000000000

@@ -1,0 +1,65 @@
+# Tehty: testit/mallitekija.py
+30
+32 start
+40
+3 oikea
+20
+3 alas
+8
+3 vasen a
+40
+6 start
+40
+16 vasen
+6 oikea
+486
+28 vasen x
+4 x
+8 oikea x
+32 x
+2 vasen x
+3
+9 oikea x
+1 x
+2 vasen x
+3
+9 oikea x
+1 x
+2 vasen x
+3
+9 oikea x
+1 x
+2 vasen x
+3
+11 oikea x
+1 x
+2 vasen x
+3
+9 oikea x
+1 x
+2 vasen x
+3
+11 oikea x
+1 x
+2 vasen x
+3
+1 x
+2 vasen x
+85
+11 vasen x
+4 x
+6 oikea x
+45 x
+2 vasen x
+3
+9 oikea x
+1 x
+2 vasen x
+3
+8 oikea x
+1 x
+2 vasen x
+3
+1 x
+2 vasen x
+1412

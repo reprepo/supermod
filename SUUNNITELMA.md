@@ -539,6 +539,7 @@ Käyttäjän päätökset:
 | BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Ceiling bomb jump → jatkuva vino bomb jump |
 | SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
 | TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
+| Suuri finaali | 1. Mockball → wall jump. 2. Short charge → shinespark laavan yli. 3. Gate glitch → damage boost → bomb jump. 4. Murder beam: taistelu Mother Brainia vastaan |
 
 Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 
@@ -550,7 +551,8 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
+Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1, TRICKSin kaikki viisi osaa ja suuren finaalin kaikki
+neljä osaa. Finaali tulee listalle vasta, kun muut neljä lopputasoa ovat valmiit. Osan ennätykseksi tallentuu
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
 

@@ -1,5 +1,6 @@
 """Suuren finaalin mallisuoritukset osittain. Käyttö: testit/mallitekija.py"""
 import damageboost
+import murderbeam
 import shortcharge
 from bombjump import palloksi, pommita
 from gateglitch import SUPERIT, valitse, vihrea
@@ -45,3 +46,7 @@ def taso_3(n):
     palloksi(n)
     pommita(n, 26 * 16 - 9)
     n.kunnes(lambda: n.maalissa, "vasen")
+
+
+def taso_4(n):
+    murderbeam.taso_4(n)
