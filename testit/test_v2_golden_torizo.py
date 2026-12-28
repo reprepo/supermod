@@ -7,10 +7,12 @@ from pathlib import Path
 from ajuri import Peli, alkuperaiset_symbolit, rakenna, symbolit
 from kierros import DRAYGON, GOLDEN_TORIZO, ammu_kunnes, aseta_kyvyt, poistu, siirra
 from pudotukset import pudotukset
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, taustan_kirkkaus
 
 GOLDEN, BOMB = 0, 1
 OHJUS, SUPEROHJUS = 0x100, 0x200
+HUUTO = 0x27                                                    # ääniefektien kirjasto 2
+TAISTELUMUSIIKKI = 5
 AMMUKSIA_ENINTAAN = 4                                           # asetukset.asm
 BOMBIN_KUNTO = 6000
 TAYNNA = 120                                                    # tämän jälkeen spritet eivät ehkä mahdu 128 paikan taulukkoon
@@ -123,6 +125,26 @@ class Taistelu(Tapaus):
         ammu_pomoon(self.peli, OHJUS)
         self.assertEqual(self.lue(GOLDEN, "Enemy_health"), 16000)
         self.assertFalse(self.lue(GOLDEN, "Torizo_behavioralProperties") & 0x1000, "ei nappaa")
+
+    def test_golden_torizo_valahtaa_osumasta(self):
+        def valkoisia():
+            self.kestaen()
+            self.peli.aja(1)
+            return self.peli.lue_tavut(self.peli.osoite("Palettes") + 0x122, 30) == b"\xff\x7f" * 15
+        self.assertFalse(any(valkoisia() for _ in range(8)))
+        for ruutu in range(200):                                # ladattu laukaus: ohjus ei tehoa
+            valkoisia()
+            self.peli.aja(1, *(("x",) if ruutu % 6 < 2 else ()))
+            for n in range(0, 10, 2):
+                tyyppi = self.peli.osoite("SamusProjectile_Types") + n
+                if self.peli.lue(tyyppi):
+                    self.peli.kirjoita(tyyppi, self.peli.lue(tyyppi) | 0x10)
+                    for suunta in "XY":
+                        self.peli.kirjoita(self.peli.osoite(f"SamusProjectile_{suunta}Positions") + n, self.lue(GOLDEN, f"Enemy_{suunta}Position"))
+            if self.lue(GOLDEN, "Enemy_health") < 16000:
+                break
+        self.assertLess(self.lue(GOLDEN, "Enemy_health"), 16000)
+        self.assertGreater(sum(valkoisia() for _ in range(8)), 1)
 
     def test_golden_torizo_nappaa_ja_heittaa_vain_superohjuksen(self):
         ammu_pomoon(self.peli, SUPEROHJUS)
@@ -273,6 +295,7 @@ class Raivo(Tapaus):
         self.kaada(jaa)
         self.peli.aja(2)
         self.assertEqual(self.peli.lue("V2_Vaihe"), 3)
+        self.peli.aja_kunnes(lambda: self.kestaen(lambda: self.peli.lue("MusicTrackIndex") == 0), 60)
         self.peli.aja_kunnes(lambda: self.kestaen(lambda: self.peli.lue("BR_Pomo") > GOLDEN_TORIZO), 600)
         self.assertGreaterEqual(valo(self.peli), ennen)
         self.assertTrue(poistu(self.peli, GOLDEN_TORIZO))
@@ -283,12 +306,22 @@ class Raivo(Tapaus):
     def test_golden_torizo_kuolee_ensin(self):
         self.raivo_alkaa(GOLDEN)
 
+    def aloita_kuolema(self, kumpi):
+        self.kirjoita(kumpi, "Enemy_health", 0)
+        self.kirjoita(kumpi, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))        # kuten viimeisestä osumasta
+        kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
+
+    def test_raivo_alkaa_karjunnalla(self):
+        for kumpi in (GOLDEN, BOMB):
+            with self.subTest(kumpi=kumpi):
+                self.peli.lataa(self.alku)
+                self.aloita_kuolema(kumpi)
+                self.assertIn(HUUTO, kuuntele(self.peli, 2, 2, lambda: self.peli.aja(1)))
+
     def kuolevat(self, valissa):
         """Kummankin kuolinkohtaus alkaa annetun ruutumäärän välein, ja voitto kirjautuu kerran."""
         for kumpi in (GOLDEN, BOMB):
-            self.kirjoita(kumpi, "Enemy_health", 0)
-            self.kirjoita(kumpi, "Torizo_function", osoite(self.peli, "RTS_AAC6AB"))    # kuten viimeisestä osumasta
-            kaskylista(self.peli, "InstList_Torizo_DeathSequence_0", kumpi)
+            self.aloita_kuolema(kumpi)
             self.peli.aja(valissa)
         kirjaukset, pomo = 0, GOLDEN_TORIZO
         for _ in range(800):                                    # kaksi räjähdystä yhtä aikaa hidastaa peliä
@@ -309,6 +342,28 @@ class Raivo(Tapaus):
 
 
 class Alku(unittest.TestCase):
+    def test_patsaat_ovat_kivenvarisia_ennen_taistelua(self):
+        peli = pomohuoneeseen(GOLDEN_TORIZO, 1)
+        rom = rakenna.ROM.read_bytes()
+        for paletti, nimi in ((9, "GoldenTorizo_SpritePalette1"), (10, "GoldenTorizo_SpritePalette2"), (15, "BombTorizo_SpritePalette1")):
+            alku = rom_paikka(peli.osoite("Palette_Torizo_Initial" + nimi))
+            self.assertEqual(peli.lue_tavut(peli.osoite("Palettes") + 32 * paletti + 2, 30), rom[alku + 2:alku + 32], nimi)
+
+    def test_heraaminen_on_hiljainen_ja_taistelu_alkaa_karjunnalla_ja_musiikilla(self):
+        peli = pomohuoneeseen(GOLDEN_TORIZO, 1)
+        siirra(peli, 0x68, 0x8B)
+        siirra(peli, 0x68, 0x130)
+        self.assertNotEqual(peli.lue("MusicTrackIndex"), 0)
+        siirra(peli, 0x178, 0x190)
+        peli.aja_kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 60)
+        for _ in range(1500):
+            kuultu = kuuntele(peli, 2, 1, lambda: peli.aja(1))
+            if peli.lue("V2_Vaihe"):
+                break
+            self.assertEqual((peli.lue("MusicTrackIndex"), HUUTO in kuultu), (0, False))
+        self.assertIn(HUUTO, kuultu | kuuntele(peli, 2, 2, lambda: peli.aja(1)))
+        peli.aja_kunnes(lambda: peli.lue("MusicTrackIndex") == TAISTELUMUSIIKKI, 60)
+
     def test_patsas_istuu_alakerrassa_eika_siihen_voi_osua(self):
         peli = pomohuoneeseen(GOLDEN_TORIZO, 1)
         self.assertGreater(taustan_kirkkaus(peli), 0)

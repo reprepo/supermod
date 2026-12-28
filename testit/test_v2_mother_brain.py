@@ -11,6 +11,8 @@ RAIVORAJA = 9000
 HAPPO = 0x321
 SARAKKEET = range(5, 15)                # lattian lohkot, jotka voivat aueta
 RENGAS = "V2_MB_Ammus_Rengas"
+RENKAAN_AANI = 0x17                     # ääniefektien kirjasto 3
+VAROITUS_AANI, SATEEN_AANI = 0x63, 0x71 # kirjasto 2
 RENKAITA, VALI = 6, 24                  # renkaiden lähtöjen väli ruutuina
 
 
@@ -161,6 +163,21 @@ class Renkaat(Taistelu):
         toinen, = set(ammukset(peli, RENGAS)) - set(kiertavat(peli)) - {rengas}
         self.assertLess(etumerkilla(ammus(peli, toinen, "XVelocity")), nopeus[0], "seuraava tähtää uuteen paikkaan")
 
+    def test_rengas_lahtee_aanen_kanssa_kohti_samusta(self):
+        peli = self.peli
+        alku = peli.tallenna()
+        for x in (0x78, 0xD0):
+            with self.subTest(x=x):
+                peli.lataa(alku)
+                self.renkaat(x)
+                self.kunnes(lambda: len(kiertavat(peli)) == RENKAITA - 1, 70)
+                self.assertIn(RENKAAN_AANI, self.aanet(3, VALI))        # seuraava rengas lähtee
+                rengas = max(set(ammukset(peli, RENGAS)) - set(kiertavat(peli)), key=lambda n: -ammus(peli, n, "YPositions"))
+                vx, vy = (etumerkilla(ammus(peli, rengas, f"{k}Velocity")) for k in "XY")
+                dx, dy = (peli.lue(f"Samus{k}Position") - ammus(peli, rengas, f"{k}Positions") for k in "XY")
+                self.assertGreater(vy, 0)
+                self.assertAlmostEqual(vx / vy, dx / dy, delta=0.25)
+
     def test_osuu_paikallaan_seisovaan_ja_kaikki_voi_vaistaa_kavelemalla(self):
         ennen = self.peli.tallenna()
         for x, suunta in ((0x78, "oikea"), (0x98, "vasen"), (0xB0, "vasen"), (0xD0, "vasen")):
@@ -245,6 +262,16 @@ class Sade(Taistelu):
                 self.assertGreaterEqual(vahinko, 75)
                 self.kunnes(lambda: self.funktio() != osoite(self.peli, "V2_MB_F_Sade"), 100)
                 self.assertFalse(ammukset(self.peli, "V2_MB_Ammus_Sade"))
+
+    def test_varoituksesta_ja_sateesta_kuuluu_aani(self):
+        self.peli.kirjoita("V2_Hyokkays", 0)
+        self.peli.kirjoita("V2_Askeleet", 9)
+        kuultu = set()
+        for _ in range(60):
+            kuultu |= self.aanet(2, 20)
+            if self.peli.lue("V2_MB_SadePaalla") == 2:          # säde palaa
+                break
+        self.assertLessEqual({VAROITUS_AANI, SATEEN_AANI}, kuultu)
 
     def test_toinen_puoli_on_turvassa_ja_sinne_ehtii(self):
         for x, suunta, turva in ((0x68, "oikea", 0xBC), (0xE0, "vasen", 0x90)):
@@ -396,6 +423,19 @@ class Lattia(Taistelu):
                     peli.kirjoita("SamusYPosition", korkeus)
                     vahinko += self.ruutu()
                 self.assertEqual(vahinko > 0, polttaa)
+
+    def test_aukko_pysyy_lattialla_seinan_vieressa(self):
+        peli = self.peli
+        for x in (0x28, 0xF0):
+            with self.subTest(x=x):
+                siirra(peli, x, LATTIALLA)
+                koko_rivi = lambda: [peli.lue(peli.osoite("LevelData") + 2 * (13 * 64 + n)) & 0x3FF for n in range(16)]
+                ennen = koko_rivi()
+                peli.kirjoita("V2_MB_Lattia", 1)
+                self.kunnes(lambda: len(happoa(peli)) == 3, 700)
+                muuttuneet = [n for n, (a, b) in enumerate(zip(ennen, koko_rivi())) if a != b]
+                self.assertEqual(muuttuneet, happoa(peli))
+                self.kunnes(lambda: not peli.lue("V2_MB_LattiaAuki"), 300)
 
     def test_raivossa_aukkoja_on_kaksi_ja_turvapaikka_jaa(self):
         peli = self.peli
