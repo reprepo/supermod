@@ -151,7 +151,7 @@ class Hyokkaykset(unittest.TestCase):
         self.assertGreaterEqual(len(set(tilat) & HYOKKAYKSET), 2)
         self.assertNotIn(SYOKSY, tilat)
         for ennen, jalkeen in zip(tilat, tilat[1:]):
-            self.assertIn((ennen, jalkeen), {(PEILI, VAROITUS), (PALUU, PEILI)} | {(VAROITUS, h) for h in HYOKKAYKSET}
+            self.assertIn((ennen, jalkeen), {(PEILI, VAROITUS), (PALUU, PEILI), (PALUU, VAROITUS)} | {(VAROITUS, h) for h in HYOKKAYKSET}
                           | {(h, PALUU) for h in HYOKKAYKSET})
 
     def test_hard_ilman_raivoa(self):
@@ -168,6 +168,37 @@ class Hyokkaykset(unittest.TestCase):
 
     def test_normalissa_ei_ole_raivoa(self):
         self.assertNotIn(RAIVOON, self.seuraa(0, 700, 500))
+
+
+class Keskella(unittest.TestCase):
+    def test_keskella_seisova_ei_ole_turvassa(self):
+        """Varjo ei voi palata peilikuvaksi Samuksen päälle, joten se hyökkää seinän vierestä."""
+        for vaikea in (0, 1):
+            for x, seinalla in ((0x78, 0xC0), (0x88, 0x40)):
+                with self.subTest(vaikea=vaikea, x=x):
+                    taistelu = Varjotaistelu(vaikea)
+                    peli = taistelu.peli
+                    taistelu.odota(PEILI)
+                    hyokkayksia = 0
+                    for _ in range(3):
+                        while taistelu.tila != PALUU:
+                            self.pysy(taistelu, x)
+                        ruutuja = 0
+                        while taistelu.tila == PALUU:
+                            self.pysy(taistelu, x)
+                            ruutuja += 1
+                            self.assertLess(ruutuja, 120, "varjo odottaa loputtomiin")
+                        self.assertEqual(taistelu.tila, VAROITUS)
+                        self.assertLess(abs(peli.lue("Varjo_X") - seinalla), 4)
+                        self.assertEqual((peli.lue("Varjo_Peili"), peli.lue("Varjo_Nakyy")), (0, 1))
+                        hyokkayksia += 1
+                    self.assertEqual(hyokkayksia, 3)
+
+    def pysy(self, taistelu, x):
+        taistelu.peli.kirjoita("SamusXPosition", x)
+        taistelu.peli.kirjoita("SamusInvincibilityTimer", 60)
+        taistelu.peli.kirjoita("Energy", ENERGIA)
+        taistelu.peli.aja(1)
 
 
 class Peilikuva(unittest.TestCase):

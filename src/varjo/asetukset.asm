@@ -23,6 +23,7 @@
 !VS_Varoitus_H      = 32
 !VS_Varoitus_R      = 22        ; raivossa
 !VS_Paluu           = 28        ; varjo katoaa vilkkuen ja ilmestyy peilikuvana
+!VS_Piilossa        = 75        ; jos Samus jää keskelle, varjo odottaa näin kauan ja hyökkää sitten seinän vierestä
 
 ; Juoksu
 !VS_Juoksu_N        = $0220

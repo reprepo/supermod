@@ -870,7 +870,8 @@ VS_Syoksy:
     LDA.W #!T_Syoksy
     JMP VS_Tilaan
 
-; Varjo vilkkuu pois ja ilmestyy peilikuvana, kun Samus ei ole huoneen keskellä, jossa peilikuva osuisi häneen.
+; Varjo vilkkuu pois ja ilmestyy peilikuvana, kun Samus ei ole huoneen keskellä, jossa peilikuva osuisi häneen. Jos Samus jää
+; keskelle, varjo ei odota loputtomiin vaan hyökkää.
 VS_Paluu:
     LDA.L VS_Aika
     LSR
@@ -888,6 +889,18 @@ VS_Paluu:
   .piilossa:
     LDA.W #$0000
     STA.L Varjo_Nakyy
+    LDA.L VS_Aika
+    CMP.W #!VS_Paluu+!VS_Piilossa
+    BCC .paluu
+    LDA.W SamusXPosition                ; keskellä ei voi olla turvassa: hyökkäys kauempaa seinältä
+    CMP.W #$0080
+    LDA.W #$0040
+    BCS +
+    LDA.W #$00C0
++   STA.L VS_KX
+    LDA.W #!VS_Liikkuu
+    JSR VS_Ominaisuudet
+    JMP VS_ValitseHyokkays
   .paluu:
     RTS
 
