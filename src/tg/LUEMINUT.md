@@ -11,8 +11,9 @@ tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
 | `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
 
 Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `NIMET`: nimi koodissa ja nimi listassa, enintään 18 merkkiä. Paikka luettelossa on
-ennätysten paikka, joten järjestystä ei muuteta. Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden
-nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
+ennätysten paikka, joten järjestystä ei muuteta. Ennen jokaista julkaisua lisää sen uudet tekniikat paikkoineen testiin
+`test_tg_tyokalu.Ketjut.test_vanhojen_tekniikoiden_paikat_eivat_muutu`: sen jälkeen paikan siirtyminen kaataa testin.
+Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
 tekniikoiden koodille on yhteensä noin 50 kt eli 640 tavua tekniikkaa kohti: pyydä vain sen verran kuin tarvitset, mieluiten 512 tai 768.
 Isot taulukot ja data eivät kuulu tänne vaan huoneisiin. Esimerkki kaikesta:
 `walljump`.

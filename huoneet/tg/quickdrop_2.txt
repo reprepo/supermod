@@ -1,0 +1,83 @@
+# Quick drop, helppo: yksi lohko.
+merkisto _koulu.txt
+koko 3 2
+laatasto A
+alku 2 12
+lahto 4
+maali 44 24 46 27
+plm TG_PLM_Este 34 24 0
+ovi oikea 24 0
+ovi vasen 8 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B................................VBBBBBBBBBBBBBB
+B................................VBBBBBBBBBBBBBB
+B................................VBBBBBBBBBBBBBB
+B................................VBBBBBBBBBBBBBB
+B................................VBBBBBBBBBBBBBB
+B................................VBBBBBBBBBBBBBB
+B..............FF................VBBBBBBBBBBBBBB
+B..............BB................VBBBBBBBBBBBBBB
+B..............BB................VBBBBBBBBBBBBBB
+BFFFLFFFFFFFF=.BBFFFFF...........VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB.........FFFFF..VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBmBB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BBFFFFF...........VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.BB................VCCCCCCCCCCCCCB
+BBBBBBBBBBBBBB............FFFFF................B
+BBBBBBBBBBBBBB.................................B
+BBBBBBBBBBBBBB.................................B
+BBBBBBBBBBBBBB.................................B
+BFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLllB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso2
+tausta 44 24 viiva

@@ -91,7 +91,7 @@ TG_MBVoitto:
 
 !TG_MBOsuu = 14                 ; säde osuu, kun se on enintään näin kaukana pään keskeltä sivusuunnassa
 
-; A = teksti, joka näytetään, kun uusi säde jäi muualle kuin pään kohdalle eikä mikään vanhakaan osu.
+; A = teksti, joka näytetään, kun uusi säde jäi muualle kuin pään kohdalle eikä osunut eikä mikään vanhakaan osu.
 ;
 ; Säteet eivät poistu huoneesta, ja peli sallii viisi ammusta. Viidennen jälkeen poistetaan siksi vanhin, joka ei osu:
 ; muuten pelaaja ei voisi enää ampua. Säteet ovat näkymättömiä, joten poisto ei näy.
@@ -115,9 +115,14 @@ TG_MBNeuvo:
     CMP.B DP_Temp12
     LDA.B DP_Temp12
     STA.L MU_Aika
+    LDA.L MU_Kunto                              ; kunto edellisellä ruudulla
+    STA.B DP_Temp12
     PLA
     BCS +
     LDX.B DP_Temp14
+    BNE +
+    LDX.W Enemy_health+$40                      ; kauempaakin voi osua: se riippuu pään asennosta
+    CPX.B DP_Temp12
     BNE +
     JSL TG_VirheTeksti
 +   LDA.L MU_Aika

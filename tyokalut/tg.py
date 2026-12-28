@@ -427,6 +427,8 @@ def listan_taulukot(olemassa, tasot):
             "TG_Edeltaja:       ; ja toisinpäin", rivi(edeltajat.get(k, 0xFFFF) for k in range(PAIKKOJA)),
             "TG_SivunNimet:", "    dw " + ", ".join(f"TG_SivunTekstit_{nimi}" for nimi in sivut),
             "TG_SivunTekstit:", *(f'  .{nimi}: db "{nimi}",0' for nimi in ("L", *sivut, "R")),
+            "TG_SivunNumerot:", "    dw " + ", ".join(f".s{k}" for k in range(len(sivut))),
+            *(f'  .s{k}: db "PAGE {k + 1} OF {len(sivut)}",0' for k in range(len(sivut))),
             "TG_Jatkotekstit:", f'    db "1-{TASOJA} +",0', f"""  .loput: db "{f'{TASOJA + 1}-{viimeinen}':5}",0""",
             f'  .numerot: db "{numerot:10}",0']
 
