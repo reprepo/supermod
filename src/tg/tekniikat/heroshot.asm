@@ -2,11 +2,11 @@
 ; Hero shot: ammus poistuu, kun se on yli 64 pikseliä kuvan ulkopuolella. Samus juoksee laukauksensa perässä, jotta kamera pitää sen
 ; kuvassa ja se osuu kauas. Paikaltaan se kantaa noin 240 pikseliä, juosten 428 ja Speed Boosterilla 569.
 ;
-; Taulu on osuttava kaukaa: laukauksen lähtöpaikka muistetaan, ja matkan on oltava vähintään tason raja. Taulut osutaan järjestyksessä.
+; Taulu on osuttava kaukaa: laukauksen lähtöpaikka muistetaan, ja matkan on oltava vähintään tason raja.
 
 !HS_Osuu = 12                   ; ammus osuu tauluun, kun etäisyys on enintään näin monta pikseliä kumpaankin suuntaan
 
-HS_Vaihe  = !TG_TekniikanMuisti+0        ; näkyvän taulun bitti, 0 = lähtöviivaa ei ole ylitetty
+HS_Vaihe  = !TG_TekniikanMuisti+0        ; 1 = lähtöviiva on ylitetty
 HS_Tyypit = !TG_TekniikanMuisti+2        ; 5 sanaa: ammuksen tyyppi edellisellä ruudulla
 HS_X      = !TG_TekniikanMuisti+12       ; 5 sanaa: lähtöpaikka
 HS_Y      = !TG_TekniikanMuisti+22       ; 5 sanaa
@@ -109,6 +109,8 @@ HS_Ruutu:
     BCC +
     STA.B DP_Temp12
 +   JSL Clear_Projectile
+    LDA.W #$0000                                ; ei katoamisen neuvoa seuraavalla ruudulla
+    STA.L HS_Tyypit,X
     JSL TG_TasoX
     LDA.B DP_Temp12
     CMP.W HS_Matkat,X
