@@ -76,7 +76,11 @@ CR_Vaiheeseen:
     RTS
 
 CR_Ruutu:
-    LDA.W #$0101                                ; Crocomire sulkee huoneensa kaksi ensimmäistä ruutua ja siirtää kameraa
+    LDA.L CR_Vaihe
+    BEQ +
+    LDA.W TimeIsFrozenFlag
+    BNE .palaa
++   LDA.W #$0101                                ; Crocomire sulkee huoneensa kaksi ensimmäistä ruutua ja siirtää kameraa
     STA.L Scrolls
     STA.L Scrolls+2
     STZ.W CameraDistanceIndex
@@ -87,6 +91,7 @@ CR_Ruutu:
     LDA.L CR_Aika
     INC
     STA.L CR_Aika
+  .palaa:
     RTL
   .vaiheet:
     dw CR_Alustus, CR_Odottaa, CR_Taistelu, CR_Uppoaa, CR_Haviaa, CR_Poissa, CR_Epaonnistui
@@ -207,6 +212,7 @@ CR_Taistelu:
     LDA.W Enemy_properties+$40
     ORA.W #$0500
     STA.W Enemy_properties+$40
+    JSL Clear_Enemy_Projectiles                 ; ilmassa olevat tulipallot pois, etteivät osu läpäisyn jälkeen
     LDA.W #$0025
     JSL QueueSound_Lib2_Max6
     LDA.W #$0003
