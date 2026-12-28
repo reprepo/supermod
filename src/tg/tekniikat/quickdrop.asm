@@ -12,7 +12,7 @@ QD_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty
 QD_EdY       = !TG_TekniikanMuisti+2
 QD_EdLiike   = !TG_TekniikanMuisti+4
 QD_Ika       = !TG_TekniikanMuisti+6     ; ruutuja viimeisen käännöksen alusta, enintään 99
-QD_Tila      = !TG_TekniikanMuisti+8     ; 0 = ilmassa, 1 = lohkolla, 2 = laskeutui, 3 = palaute on annettu
+QD_Tila      = !TG_TekniikanMuisti+8     ; 0 = ilmassa, 1 = lohkolla kääntyen, 2 = laskeutui, 3 = palaute on annettu
 QD_Kesto     = !TG_TekniikanMuisti+10    ; ruutuja osumasta
 QD_Osuma     = !TG_TekniikanMuisti+12    ; QD_Ika osuman hetkellä
 QD_IlmaLiike = !TG_TekniikanMuisti+16    ; viimeinen MovementType ennen osumaa
@@ -77,10 +77,14 @@ QD_Ruutu:
     LDA.L QD_Tila
     BNE +
     CPX.W #$0002                                ; 0 ja 1 = seisoo tai juoksee
-    BCC +
+    BCC .seisoo
     TXA
     STA.L QD_IlmaLiike
 +   RTL
+  .seisoo:                                      ; pudotus päättyi: seuraavassa lohkot lasketaan alusta
+    LDA.W #$0000
+    STA.L QD_Tehty
+    RTL
 
   .tilat: dw .ilmassa, .lohkolla, .laskeutui, .valmis
 
@@ -90,26 +94,23 @@ QD_Ruutu:
     BNE .paluu
     JSR QD_Lohkolla
     BCC .paluu
-    LDA.W #$0001
-    STA.L QD_Tila
     LDA.W #$0000
     STA.L QD_Kesto
     LDA.L QD_Ika
     STA.L QD_Osuma
+    SEC                                         ; vain ikkunassa alkanut käännös kelpaa. Lohkolta pääsee alas myös seisten,
+    SBC.W #!QD_Viive                            ; kyykyssä, pallona ja uudella hypyllä, joten Samuksen liike ei todista mitään
+    CMP.W #!QD_Ikkuna
+    LDA.W #$0001
+    BCC +
+    LDA.W #$0000
+    STA.L QD_Tehty
+    LDA.W #$0002
++   STA.L QD_Tila
   .paluu:
     RTS
 
   .lohkolla:
-    LDA.L QD_Kesto
-    INC
-    STA.L QD_Kesto
-    LDA.W MovementType
-    AND.W #$00FF
-    BEQ .maahan                                 ; seisoo, kävelee tai kääntyy maassa: laskeutui
-    CMP.W #$0001
-    BEQ .maahan
-    CMP.W #$000E
-    BEQ .maahan
     LDA.W SamusYPosition
     SEC
     SBC.L QD_EdY
@@ -132,11 +133,6 @@ QD_Ruutu:
     JSL TG_Onnistui
     RTS
 
-  .maahan:
-    LDA.W #$0002
-    STA.L QD_Tila
-    LDA.W #$0000
-    STA.L QD_Tehty
   .laskeutui:
     LDA.L QD_Kesto
     INC
