@@ -55,6 +55,9 @@ u 334 kiintea
 U 334h kiintea
 j 335 kiintea
 x FF rinne 01
+# Puolikorkea askelma: _ = alaosa kiinteä, - = yläosa kiinteä (Zebetite skip)
+_ 332 rinne 00
+- 332 rinne 80
 # Tumma kolo vihollista varten: kiinteä, joten Samus ei mahdu siihen eikä sen kohdalla putoa kesken nousun
 n FF kiintea
 # Lähtöviivan ja maalin jadelattia
