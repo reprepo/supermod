@@ -347,9 +347,11 @@ TG_Naytto:
     PHB
     PHK
     PLB
+    LDA.L SK_Kaynnissa
+    BNE +
     JSR TG_OnkoVapaa
     BEQ .kello                                  ; putki voi muuttua milloin vain
-    JSR TG_KelloKay
++   JSR TG_KelloKay
     BEQ +
   .kello:
     JSR TG_PiirraKelloRivi
@@ -585,9 +587,11 @@ TG_PiirraKelloRivi:
     JSR TG_TyhjennaRivi
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
+    LDA.L SK_Kaynnissa                          ; sekoituksessa kaikissa huoneissa näkyy yhteinen kello, ei vapaan tason putkea
+    BNE +
     JSR TG_OnkoVapaa
     BEQ .putki
-    LDX.W #22*2
++   LDX.W #22*2
     LDY.W #9
     JSR TG_PiirraTausta
     LDX.W #23*2

@@ -95,10 +95,12 @@ KQ_Ruutu:
   .kuoli:
     LDA.W #$0003
     STA.L KQ_Vaihe
+    LDA.L SK_Kaynnissa
+    BNE +
     JSL TG_TasoX
     CPX.W #$0000
     BEQ .paluu                                  ; vapaan tason putkea kasvattaa ajoissa tullut osuma, ei kaato
-    JSL TG_MaaliSaavutettu
++   JSL TG_MaaliSaavutettu
     RTL
 
 ; Nousu alkoi: kertoo palkissa, missä kohdassa ikkunaa osuma oli.
@@ -184,6 +186,8 @@ KQ_Ruutu:
 +   RTS
 
   .kamera:                                      ; peli vapauttaa kameran vasta kasvaessa, joten oikea ovi jäisi kuvan ulkopuolelle
+    LDA.L SK_Kaynnissa                          ; sekoituksessa Kraidin kaato päättää huoneen: kamera aukeaa ovelle
+    BNE +
     JSL TG_TasoX                                ; vapaalla tasolla ei ole maalia, joten viiva ei aloita alusta
     CPX.W #$0000
     BNE +
@@ -193,6 +197,9 @@ KQ_Ruutu:
 +   LDA.W Kraid_function
     CMP.W #Function_Kraid_FadeInRegularBG_SetToDead_KraidWasAlive
     BNE .paluu3
+    LDA.L SK_Kaynnissa
+    BNE +
+    JSL TG_TasoX
     CPX.W #$0000
     BNE +
     LDA.W #KQ_Alkuun

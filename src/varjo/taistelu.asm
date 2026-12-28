@@ -420,6 +420,7 @@ VS_Alku:
     JSL QueueMusicDataOrTrack_8FrameDelay
 ; Varjosta tulee taas peilikuva.
 VS_AloitaPeili:
+    JSR VS_PeiliPaikka                  ; siirretään peilipaikkaan ennen kiinteäksi muuttamista, ettei vanha katoamispaikka osu
     LDA.W #!VS_Liikkuu
     JSR VS_Ominaisuudet
     LDA.W #$0000

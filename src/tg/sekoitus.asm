@@ -558,6 +558,8 @@ SK_VapaaOnnistui:
     BNE .paluu
     LDA.L TG_Kesken
     BEQ .paluu
+    JSR TG_OnkoPomo                             ; Kraidin vapaa taso (kraidquick_1) läpäistään vasta kaadosta
+    BEQ .paluu
     JSL TG_MaaliSaavutettu
     LDA.L SK_Vuoro
     CMP.W #!SK_Huoneita-1

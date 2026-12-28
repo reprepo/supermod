@@ -268,18 +268,11 @@ Lista_Vihje:
     dw Instruction_PLM_DrawItemFrame1, Instruction_PLM_DrawItemFrame1
     dw Instruction_PLM_GotoY, .silmukka
 
-; Pelin oma lataus ottaa kuvan pankista $89. Kuva on muualla, joten siirtojonon viimeisen rivin pankki vaihdetaan.
+; Vihjeen kypärän kuva on pankissa $89, joten pelin oma lataus toimii myös taukovalikosta palatessa.
 Ohje_Vihje_Lataa:
     PHY
     LDY.W #.kuva
     JSR.W Instruction_PLM_LoadItemPLMGFX
-    PHX
-    LDX.W VRAMWriteStack
-    SEP #$20
-    LDA.B #Vihje_Kuva>>16
-    STA.B VRAMWrite_src+2-7,X
-    REP #$20
-    PLX
     PLY
     RTS
 
