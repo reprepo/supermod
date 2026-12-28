@@ -8,18 +8,19 @@ lahto 4
 maali 13 10 14 13
 plm TG_PLM_XrayOvi 9 24 0
 ovi vasen 24 1
+plm TG_PLM_Este 9 10 0
 
 [kartta]
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
-BCCCCCCCCCCCCCCB
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
+BCCCCCCCCCBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VCCCCCB
 B..............B
 B..............B
 B..............B
