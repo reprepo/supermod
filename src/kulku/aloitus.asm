@@ -70,6 +70,13 @@ BR_AlustaKierros:
     DEX
     DEX
     BPL .valinta
+    LDX.W #!BR_V4MuistiKoko-2
+  .vihjeet:                 ; vihjeet häviävät kuolemassa
+    STA.L !BR_V4Muisti,X
+    DEX
+    DEX
+    BPL .vihjeet
+    JSL Vihje_Arvo
     STZ.W IGTFrames
     STZ.W IGTSeconds
     STZ.W IGTMinutes

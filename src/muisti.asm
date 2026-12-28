@@ -19,8 +19,8 @@ BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli las
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
 BR_ViestiNahty = $7FFB16 ; monennenko pomon kyvyt on jo kerrottu, 1-10. 0 = ei minkään
-; Hallin valinta. Kulku kirjoittaa ennen kuin halli latautuu, huoneet lukee ja kutsuu kosketuksesta BR_Valitse, A = 1-3.
-BR_Valinta     = $7FFB18 ; 0 = tässä hallissa ei ole valintaa, 1 = jalustat odottavat, 2 = valinta on tehty
+; Välihuoneen valinta. Kulku kirjoittaa ennen kuin huone latautuu, huoneet lukee ja kutsuu kosketuksesta BR_Valitse, A = 1-3.
+BR_Valinta     = $7FFB18 ; 0 = tässä huoneessa ei ole valintaa, 1 = jalustat odottavat, 2 = valinta on tehty
 BR_ValintaKyky = $7FFB1A ; jalustalla oleva kyky, 0 = ei mitään tarjottavaa. 1 Morph, 2 Bombs, 3 Charge, 4 Hi-Jump, 5 Spazer,
                          ; 6 Varia, 7 Speed, 8 Ice, 9 Wave, 10 Grapple, 11 Gravity, 12 Space Jump, 13 Spring Ball, 14 Plasma,
                          ; 15 Screw Attack, 16 X-Ray
@@ -39,7 +39,7 @@ BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonn
 BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
 BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0
 
-; V4: vihjeet ja reitti Varjo-Samukseen, $7FFB60-FB7F. Kirjoittaa kulku/vihjeet.asm. BR_AlustaKierros nollaa alueen, joten kuolema ja
+; V4: vihjeet ja reitti Varjo-Samukseen, $7FFB60-FB7F. Kirjoittaa vali/vihjeet.asm. BR_AlustaKierros nollaa alueen, joten kuolema ja
 ; uusi kierros arpovat vihjeet uudestaan. Välihuoneet on numeroitu voitettujen pomojen mukaan: huone 1 on ennen Spore Spawnia,
 ; huone 9 on viimeinen käytävä ennen Mother Brainia.
 !BR_Vihjeita_Kaikki = 3
@@ -50,9 +50,10 @@ BR_VihjeHuoneet   = $7FFB66 ; kolme sanaa: välihuoneet 1-8, joissa vihjeet ovat
 BR_VihjeLoydetyt  = $7FFB6C ; bitit 0-2: mitkä edellisistä on löydetty
 BR_VihjePaikka    = $7FFB6E ; tämän huoneen vihjeen paikka 0-2, $FFFF = huoneessa ei ole vihjettä tai se on löydetty
 BR_VarjoVilahti   = $7FFB70 ; 0 = varjo ei ole vielä näkynyt tässä huoneessa, 1 = näkyy, 2 = on kadonnut
-BR_VihjeLukko     = $7FFB72 ; testejä varten: paikka 1-3, johon tämän huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
+BR_VihjePaikat    = $7FFB72 ; kolme sanaa: monennessako paikassa (0-2) kunkin huoneen vihje on
+BR_VihjeLukko     = $7FFB78 ; testejä varten: paikka 1-3, johon jokaisen huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
 !BR_V4Muisti      = $7FFB60
-!BR_V4MuistiKoko  = $12     ; BR_VihjeLukko jää yli
+!BR_V4MuistiKoko  = $18     ; BR_VihjeLukko jää yli
 ; $7FFA02-FA7F on Varjo-Samuksen (lisays-5) ja säilyy huoneesta toiseen. perusta.asm ei nollaa sitä.
 
 ; V4: huoneen aikainen muisti. Sama alue on harjoitushuoneissa Training Groundsin (alla), mutta ne eivät ole koskaan yhtä aikaa päällä.

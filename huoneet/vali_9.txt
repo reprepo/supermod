@@ -2,6 +2,8 @@
 merkisto _tourian.txt
 koko 4 1
 laatasto D
+viesti 10
+valo 10
 ovi vasen 6 0
 ovi oikea 6 1
 

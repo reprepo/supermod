@@ -1,0 +1,2 @@
+# Välihuone 3 (väliaikainen)
+pohja vali_1.txt

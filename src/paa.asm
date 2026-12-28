@@ -12,6 +12,7 @@ incsrc "perusta.asm"  ; RAM-lohkon nollaus käynnistyksessä
 incsrc "kulku.asm"    ; kierroksen kulku: pomot, ovet, kyvyt, kuolema
 incsrc "valikko.asm"  ; valikko, kello, tulosten näyttö
 incsrc "devmode.asm"  ; piilotettu lista yksittäisten pomojen kokeiluun
+incsrc "vali.asm"     ; pomojen välissä olevat huoneet: alustus, vihjeet ja tehosteet
 incsrc "huoneet.asm"  ; uudet huoneet
 incsrc "v2.asm"       ; vaikeutetut pomot
 incsrc "tg.asm"       ; Training Grounds

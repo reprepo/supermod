@@ -21,7 +21,9 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-LISAT = ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "vihollinen", "pomo")   # Training Groundsin asetukset, jotka tulkitsee tg.py
+VALI_ASETUKSET = ("jalustat", "pylvas", "vihje", "viesti", "valo", "musiikki", "tehoste")     # välihuoneiden asetukset: vali_asm
+VIHJEPAIKKOJA = 3           # helppo, perustekniikka ja vaikea
+LISAT = VALI_ASETUKSET + ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "vihollinen", "pomo")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,
@@ -318,17 +320,86 @@ def kartat(kansio):
 def kaanna(kansio, tulos):
     tulos = Path(tulos)
     tulos.mkdir(parents=True, exist_ok=True)
+    kaikki = kartat(kansio)
+    valit = [k for k in kaikki if k.nimi.startswith("vali_")]
+    kentat_asm([k for k in kaikki if k not in valit], tulos, "huoneet_kentat.asm")
+    kentat_asm(valit, tulos, "vali_kentat.asm")
+    (tulos / "vali_tiedot.asm").write_text(vali_asm(valit), encoding="utf-8")
+    (tulos / "vihje.bin").write_bytes(lue_kuva(Path(kansio) / "_vihje.txt"))
+    for alikansio in alikansiot(kansio):
+        (tulos / f"{alikansio.name}_tyyli.asm").write_text(tyyli_asm(kartat(alikansio)), encoding="utf-8")
+
+
+def kentat_asm(kartat_, tulos, nimi):
     asm = ["; Tehty työkalulla tyokalut/huoneet.py. Älä muokkaa."]
-    for kartta in kartat(kansio):
+    for kartta in kartat_:
         pakattu = pakkaa(kartta.data())
         (tulos / f"{kartta.nimi}.bin").write_bytes(pakattu)
         asm += [f"!Laatasto_{kartta.nimi} = ${kartta.laatasto:02X}",
                 f"!Leveys_{kartta.nimi} = {kartta.leveys}", f"!Korkeus_{kartta.nimi} = {kartta.korkeus}",
                 f"!Ovia_{kartta.nimi} = {kartta.ovia}",
                 f"Kentta_{kartta.nimi}:", f'incbin "{kartta.nimi}.bin" ; {len(pakattu)} tavua']
-    (tulos / "huoneet_kentat.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
-    for alikansio in alikansiot(kansio):
-        (tulos / f"{alikansio.name}_tyyli.asm").write_text(tyyli_asm(kartat(alikansio)), encoding="utf-8")
+    (tulos / nimi).write_text("\n".join(asm) + "\n", encoding="utf-8")
+
+
+def vali_tiedot(kartta):
+    """Välihuoneen asetukset: nimi -> sanat. Vihjeet ovat listana {paikka 1-3: (x, y)}."""
+    tiedot, vihjeet = {}, {}
+    for missa, (nimi, *sanat) in kartta.lisat:
+        if nimi == "vihje":
+            paikka, x, y = (_kymmenluku(s, missa) for s in sanat[:3])
+            if not 1 <= paikka <= VIHJEPAIKKOJA or not (0 <= x < kartta.laattoja[0] and 0 <= y < kartta.laattoja[1]):
+                raise Karttavirhe(f"{missa}: vihjeen paikka on 1-{VIHJEPAIKKOJA} ja sen on oltava kartalla")
+            if kartta.etuala[y][x][0] >> 12 != TYYPIT["ilma"]:
+                raise Karttavirhe(f"{missa}: vihje on seinän sisällä")
+            vihjeet[paikka] = (x, y)
+        elif nimi in VALI_ASETUKSET:
+            tiedot[nimi] = sanat
+    return tiedot, vihjeet
+
+
+def vali_asm(kartat_):
+    """Taulukko Vali_Tiedot_<n> jokaisesta välihuoneesta vali_<n>.txt. Kentät: src/vali/pohja.asm, !VT_*."""
+    asm = ["; Tehty työkalulla tyokalut/huoneet.py. Älä muokkaa."]
+    for kartta in kartat_:
+        tiedot, vihjeet = vali_tiedot(kartta)
+        missa, n = f"{kartta.nimi}.txt", kartta.nimi.split("_")[1]
+
+        def luvut(nimi, maara, oletus, muunnin=_kymmenluku):
+            sanat = tiedot.get(nimi, oletus)
+            if len(sanat) != maara:
+                raise Karttavirhe(f"{missa}: asetuksessa {nimi} pitää olla {maara} lukua")
+            return [muunnin(str(s), missa) for s in sanat]
+        ovi = next(rivi for puoli, rivi, _ in kartta.ovien_paikat if puoli == "vasen")
+        y, *xt = luvut("jalustat", 4, (0, 0, 0, 0))
+        sanat = [*luvut("valo", 1, (16,)), *luvut("viesti", 1, (10,)), ovi, y, *xt, *luvut("pylvas", 3, (0, 0, 0), _luku)]
+        for paikka in range(1, VIHJEPAIKKOJA + 1):
+            sanat += vihjeet.get(paikka, (0, 0))
+        musiikki, kappale = luvut("musiikki", 2, (0, 0), _luku)
+        asm += [f"!Musiikki_{kartta.nimi} = ${musiikki:02X}", f"!Kappale_{kartta.nimi} = {kappale}",
+                f"!Ovirivi_{kartta.nimi} = {ovi}", f"Vali_Tiedot_{n}:", "    dw " + ", ".join(map(str, sanat)),
+                f"    dw Tehoste_{tiedot.get('tehoste', ['ei'])[0]}"]
+    return "\n".join(asm) + "\n"
+
+
+def lue_kuva(polku):
+    """16x16-kuvat merkkeinä (heksaluku = väri, '.' = läpinäkyvä) pelin nelivärilaatoiksi: joka kuvasta neljä 8x8-laattaa."""
+    rivit = [r for r in Path(polku).read_text(encoding="utf-8").splitlines() if r and not r.startswith("#")]
+    if len(rivit) % RUUTU or any(len(r) != RUUTU for r in rivit):
+        raise Karttavirhe(f"{Path(polku).name}: kuvassa pitää olla 16 riviä ja 16 merkkiä rivillä")
+    ulos = bytearray()
+    for kuva in range(0, len(rivit), RUUTU):
+        for y0, x0 in ((0, 0), (0, 8), (8, 0), (8, 8)):
+            tasot = [[0] * 8 for _ in range(4)]
+            for y in range(8):
+                for x, merkki in enumerate(rivit[kuva + y0 + y][x0:x0 + 8]):
+                    vari = 0 if merkki == "." else int(merkki, 16)
+                    for t in range(4):
+                        tasot[t][y] |= (vari >> t & 1) << 7 - x
+            for a, b in ((0, 1), (2, 3)):
+                for y in range(8):
+                    ulos += bytes((tasot[a][y], tasot[b][y]))
+    return bytes(ulos)
 
 
 def tyyli_asm(kartat_):

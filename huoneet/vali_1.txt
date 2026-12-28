@@ -2,6 +2,13 @@
 merkisto _alus.txt
 koko 2 1
 laatasto 4
+jalustat 7 14 18 22
+pylvas 1BF 1BD 19F
+viesti 10
+vihje 1 6 9
+vihje 2 26 9
+vihje 3 18 10
+musiikki 30 6
 ovi vasen 6 0
 ovi oikea 6 1
 

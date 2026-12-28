@@ -1,12 +1,10 @@
 ; Uudet huoneet. Kentät pakkaa tyokalut/huoneet.py rakennuskansioon, josta incbin löytää ne pelkällä nimellä.
 ;
-; Huoneet: Huone_Aloitus -> (pomo) -> Huone_Halli -> ... -> Huone_Kaytava -> Huone_Tulos.
+; Huoneet: Huone_Aloitus -> (pomo) -> Huone_Vali_1 -> (pomo) -> ... -> Huone_Vali_9 -> (Mother Brain) -> Huone_Tulos.
 ; Jokaisessa huoneessa kuljetaan vasemmalta oikealle. Vasen ovi sulkeutuu harmaaksi eikä aukea.
-; Halli valitsee tilansa voitettujen pomojen määrästä (!Huone_Voitot) latauksen aikana.
+; Välihuoneiden alustus, vihjeet ja tehosteet ovat tiedostossa vali.asm.
 ; Valo: huoneen setup-ASM himmentää laataston paletit 4-6, ja main-ASM voi muuttaa kirkkautta. Samus, HUD, ovet,
 ; Chozo-patsas ja Tourianin punaiset lamput ovat muissa paleteissa, joten ne pysyvät kirkkaina.
-
-!Huone_Voitot = BR_Pomo         ; voitettujen pomojen määrä, hallissa 1-9
 
 !Valo_Taysi = 16
 !Tulos_Musiikki = $0C          ; Craterian teema: ladataan oven aikana, soitetaan vasta, kun valo palaa
@@ -33,13 +31,19 @@ macro HuoneenTila(kartta, musiikki, kappale, main, plmt, setup)
 endmacro
 
 ; Valinta: kolme esinettä jalustoilla (BR_Valinta = 1). Esine valitaan seisomalla hetki paikallaan sen jalustalla: pelkkä
-; kosketus valitsisi vahingossa, kun pelaaja hyppii huoneen läpi.
-!Valinta_X1 = 14
-!Valinta_X2 = 18
-!Valinta_X3 = 22
-!Valinta_Y = 7                  ; esineen rivi, lattia on rivillä 12
-!Valinta_Rivi = $0040           ; hallin yksi rivi kentässä tavuina
+; kosketus valitsisi vahingossa, kun pelaaja hyppii huoneen läpi. Jalustojen paikat ovat huoneen kartassa.
 !Valinta_Viive = 12             ; ruutuja, jotka Samuksen on seistävä jalustalla
+
+macro ValihuoneenOtsikko(n)
+Huone_Vali_<n>:
+    %HuoneenOtsikko(Vali_<n>, vali_<n>, $E0+<n>, $04, Ovet_Vali)
+    dw TilanValinta_Vali
+endmacro
+
+macro ValihuoneenTila(n)
+Tila_Vali_<n>:
+    %HuoneenTila(vali_<n>, !Musiikki_vali_<n>, !Kappale_vali_<n>, MainASM_Vali, PLM_EiMitaan, SetupASM_Vali)
+endmacro
 
 ; --- Pakatut kentät -----------------------------------------------------------
 org !ROM_Huoneet_CE_Alku
@@ -50,12 +54,25 @@ warnpc !ROM_Huoneet_CE_Loppu+1
 org !ROM_Huoneet_83_Alku
 
 ; Makro on tiedostossa kulku/pomot.asm. Suunta 4 = oikealle ja ovi sulkeutuu perässä
-Ovi_HuoneHalli:   %BR_Ovi(Huone_Halli, 4, $01, $06, 0, 0, 0)
-Ovi_HuoneKaytava: %BR_Ovi(Huone_Kaytava, 4, $01, $06, 0, 0, 0)
 Ovi_HuoneTulos:   %BR_Ovi(Huone_Tulos, 4, $01, $06, 0, 0, 0)
+
+macro ValihuoneenOvi(n)
+Ovi_Vali_<n>: %BR_Ovi(Huone_Vali_<n>, 4, $01, !Ovirivi_vali_<n>, 0, !Ovirivi_vali_<n>/16, 0)
+endmacro
+%ValihuoneenOvi(1)
+%ValihuoneenOvi(2)
+%ValihuoneenOvi(3)
+%ValihuoneenOvi(4)
+%ValihuoneenOvi(5)
+%ValihuoneenOvi(6)
+%ValihuoneenOvi(7)
+%ValihuoneenOvi(8)
+%ValihuoneenOvi(9)
 
 FX_EiMitaan:
     dw $FFFF
+
+incsrc "vali_kentat.asm"                ; välihuoneiden pakatut kentät
 warnpc !ROM_Huoneet_83_Loppu+1
 
 ; --- Huoneiden otsikot --------------------------------------------------------
@@ -67,22 +84,27 @@ Huone_Aloitus:
 Tila_Aloitus:                           ; myös harjoitushuoneen tila latauksen jälkeen (tg/pohja.asm)
     %HuoneenTila(aloitus, $00, 0, $0000, PLM_EiMitaan, SetupASM_Aloitus)
 
-Huone_Halli:
-    %HuoneenOtsikko(Halli, halli_1, $F1, $04, Ovet_Halli)
-    dw TilanValinta_Halli
-Tila_Halli_1:
-    %HuoneenTila(halli_1, $30, 6, MainASM_Halli, PLM_Halli, SetupASM_Halli)
-Tila_Halli_2:
-    %HuoneenTila(halli_2, $30, 6, MainASM_Halli_Valkynta, PLM_Halli, SetupASM_Halli)
-Tila_Halli_3:
-    %HuoneenTila(halli_3, $30, 5, MainASM_Halli, PLM_Halli, SetupASM_Halli)
-Tila_Halli_4:
-    %HuoneenTila(halli_4, $00, 0, MainASM_Halli, PLM_Halli, SetupASM_HalliHiljaa)
-
-Huone_Kaytava:
-    %HuoneenOtsikko(Kaytava, kaytava, $F2, $07, Ovet_Kaytava)
-    dw Use_StatePointer_inX
-    %HuoneenTila(kaytava, $00, 0, MainASM_Kaytava, PLM_VasenOviKiinni, SetupASM_Kaytava)
+; Välihuoneiden otsikot ovat peräkkäin: Vali_Numero laskee huoneen numeron osoitteesta.
+%ValihuoneenOtsikko(1)
+%ValihuoneenOtsikko(2)
+%ValihuoneenOtsikko(3)
+%ValihuoneenOtsikko(4)
+%ValihuoneenOtsikko(5)
+%ValihuoneenOtsikko(6)
+%ValihuoneenOtsikko(7)
+%ValihuoneenOtsikko(8)
+%ValihuoneenOtsikko(9)
+Huone_Vali_Loppu:
+assert Huone_Vali_Loppu-Huone_Vali_1 == !Vali_Otsikko*!Vali_Huoneita, "vali/pohja.asm: !Vali_Otsikko on väärin"
+%ValihuoneenTila(1)
+%ValihuoneenTila(2)
+%ValihuoneenTila(3)
+%ValihuoneenTila(4)
+%ValihuoneenTila(5)
+%ValihuoneenTila(6)
+%ValihuoneenTila(7)
+%ValihuoneenTila(8)
+%ValihuoneenTila(9)
 
 Huone_Tulos:
     %HuoneenOtsikko(Tulos, tulos, $F3, $0C, Ovet_Tulos)
@@ -92,58 +114,50 @@ Huone_Tulos:
 ; Ovilistat: järjestys on kartan ovi-rivien ovinumero. Boss rushissa kulku/ovet.asm valitsee kohteen itse, ja listasta
 ; käytetään vain suuntaa.
 Ovet_Aloitus:
-    dw Ovi_HuoneHalli
-Ovet_Halli:
-    dw Ovi_HuoneKaytava, Ovi_HuoneKaytava
-Ovet_Kaytava:
-    dw Ovi_HuoneTulos, Ovi_HuoneTulos
+    dw Ovi_Vali_1
+Ovet_Vali:                              ; ovi 1 on oikea ovi ja ovi 2 käytävän salainen ovi
+    dw Ovi_HuoneTulos, Ovi_HuoneTulos, Ovi_HuoneTulos
 Ovet_Tulos:
     dw Ovi_HuoneTulos
 Ovet_Loppu:
 
 ; Kartan oven numero ei saa osoittaa listan yli.
-assert !Ovia_aloitus <= (Ovet_Halli-Ovet_Aloitus)/2, "aloitus.txt: oven numeroa ei ole listassa Ovet_Aloitus"
-assert !Ovia_halli_1 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_1.txt: oven numeroa ei ole listassa Ovet_Halli"
-assert !Ovia_halli_2 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_2.txt: oven numeroa ei ole listassa Ovet_Halli"
-assert !Ovia_halli_3 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_3.txt: oven numeroa ei ole listassa Ovet_Halli"
-assert !Ovia_halli_4 <= (Ovet_Kaytava-Ovet_Halli)/2, "halli_4.txt: oven numeroa ei ole listassa Ovet_Halli"
-assert !Ovia_kaytava <= (Ovet_Tulos-Ovet_Kaytava)/2, "kaytava.txt: oven numeroa ei ole listassa Ovet_Kaytava"
+assert !Ovia_aloitus <= (Ovet_Vali-Ovet_Aloitus)/2, "aloitus.txt: oven numeroa ei ole listassa Ovet_Aloitus"
 assert !Ovia_tulos <= (Ovet_Loppu-Ovet_Tulos)/2, "tulos.txt: oven numeroa ei ole listassa Ovet_Tulos"
+assert !Ovia_vali_1 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_1.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_2 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_2.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_3 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_3.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_4 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_4.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_5 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_5.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_6 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_6.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_7 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_7.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_8 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_8.txt: oven numeroa ei ole listassa Ovet_Vali"
+assert !Ovia_vali_9 <= (Ovet_Tulos-Ovet_Vali)/2, "vali_9.txt: oven numeroa ei ole listassa Ovet_Vali"
 
-PLM_Halli:                      ; valinnan jalustat poistavat itsensä, jos hallissa ei ole valintaa
-    dw PLM_Valinta_Energia  : db !Valinta_X1, !Valinta_Y : dw 1
-    dw PLM_Valinta_Ammukset : db !Valinta_X2, !Valinta_Y : dw 2
-    dw PLM_Valinta_Kyky     : db !Valinta_X3, !Valinta_Y : dw 3
+; Otsikot ja tilat ovat samassa järjestyksessä, ja tila (26 tavua) on kaksi kertaa otsikon kokoinen. X = otsikon loppu.
+TilanValinta_Vali:
+    TXA
+    SEC
+    SBC.W #Huone_Vali_1+!Vali_Otsikko
+    ASL
+    CLC
+    ADC.W #Tila_Vali_1
+    TAX
+    JMP.W Use_StatePointer_inX
+
 PLM_VasenOviKiinni:
     dw PLMEntries_greyDoorFacingRight : db $01, $06 : dw $9000   ; $90: ei aukea koskaan
 PLM_EiMitaan:
     dw $0000
-
-; Huoneen tilan valinta: hyppy tilankäsittelijästä, X = seuraava tavu otsikossa. Tila valitaan aina.
-TilanValinta_Halli:
-    JSL Huone_HallinVaihe
-    LDA.W .tilat,X
-    TAX
-    JMP.W Use_StatePointer_inX
-
-  .tilat:
-    dw Tila_Halli_1, Tila_Halli_2, Tila_Halli_3, Tila_Halli_4
 
 SetupASM_Aloitus:
     JSR HiljennaMusiikki
     LDA.W #5
     BRA AsetaValo
 
-SetupASM_HalliHiljaa:
-    JSR HiljennaMusiikki
-SetupASM_Halli:
-    JSL Huone_HallinValo
-    BRA AsetaValo
-
-SetupASM_Kaytava:
-    JSR HiljennaMusiikki
-    LDA.W #10
-    BRA AsetaValo
+SetupASM_Vali:
+    JSL Vali_Alusta
+    RTS
 
 SetupASM_Tulos:
     JSR HiljennaMusiikki
@@ -157,14 +171,8 @@ HiljennaMusiikki:
     JSL QueueMusicDataOrTrack_8FrameDelay
     RTS
 
-MainASM_Halli_Valkynta:
-    JSL Huone_Valo_Valkynta
-MainASM_Halli:
-    JSL Huone_ValintaNimet
-    RTS
-
-MainASM_Kaytava:
-    JSL Huone_Valo_Kaytava
+MainASM_Vali:
+    JSL Vali_Ruutu
     RTS
 
 MainASM_Tulos:
@@ -183,35 +191,85 @@ PLM_Valinta_Ammukset:
 PLM_Valinta_Kyky:
     dw Setup_Valinta, Lista_Valinta_Kyky
 
-; Kirjoittaa jalustan kenttään ennen kuin huone piirretään. Kansi ja esine ovat paletissa 0, jota hallin himmennys ei koske.
-; Pylväs on hallin omia laattoja: se himmenee ja jää Samuksen taakse. Y = PLM.
+; Kirjoittaa jalustan kenttään ennen kuin huone piirretään. Kansi ja esine ovat paletissa 0, jota huoneen himmennys ei koske.
+; Pylväs on huoneen omia laattoja (asetus pylvas): se jää Samuksen taakse. Y = PLM.
 Setup_Valinta:
-    LDA.L BR_Valinta
-    CMP.W #1
-    BNE .pois
-    LDA.W PLM_RoomArgs,Y
-    CMP.W #3
-    BNE .jalusta
-    LDA.L BR_ValintaKyky
-    BEQ .pois                   ; ei tarjottavaa kykyä: kolmatta jalustaa ei ole
-  .jalusta:
     LDA.W #$0000
     STA.W PLM_Vars,Y
-    LDX.W PLM_BlockIndices,Y
+    LDA.W RoomWidthBlocks
+    ASL
+    STA.B DP_Temp12             ; rivi kentässä tavuina
+    LDA.W #!VT_Pylvas
+    CLC
+    ADC.L Vali_Tieto
+    STA.B DP_Temp14
+    LDA.W PLM_BlockIndices,Y
+    PHA
+    CLC
+    ADC.B DP_Temp12
+    TAX
     LDA.W #$8057                ; kiinteä kansi, jossa on Chozo-kuvio
-    STA.L LevelData+(1*!Valinta_Rivi),X
-    LDA.W #$01BF                ; pylvään yläpää, varsi ja jalka: niiden ohi kävellään
-    STA.L LevelData+(2*!Valinta_Rivi),X
-    LDA.W #$01BD
-    STA.L LevelData+(3*!Valinta_Rivi),X
-    LDA.W #$019F
-    STA.L LevelData+(4*!Valinta_Rivi),X
+    STA.L LevelData,X
+    LDA.W #$0003
+    STA.B DP_Temp16
+  .pylvas:                      ; yläpää, varsi ja jalka: niiden ohi kävellään
+    TXA
+    CLC
+    ADC.B DP_Temp12
+    PHA
+    LDX.B DP_Temp14
+    LDA.L $9B0000,X
+    PLX
+    STA.L LevelData,X
+    INC.B DP_Temp14
+    INC.B DP_Temp14
+    DEC.B DP_Temp16
+    BNE .pylvas
+    PLX
     LDA.W #$0045                ; sama kuin pelin omissa esineissä: Samus pääsee läpi, eikä ruutu reagoi muuhun
     JMP.W Write_Level_Data_Block_Type_and_BTS
-  .pois:
-    LDA.W #$0000
-    STA.W PLM_IDs,Y
+
+; Vihje: varjon kypärä. Paikka on ilmaa, ja Samus kerää sen koskettamalla.
+PLM_Vihje:
+    dw Setup_Vihje, Lista_Vihje
+Setup_Vihje:
+    LDX.W PLM_BlockIndices,Y
+    LDA.W #$0045
+    JMP.W Write_Level_Data_Block_Type_and_BTS
+
+Lista_Vihje:
+    dw Ohje_Vihje_Lataa
+    dw Instruction_PLM_PreInstruction_inY, EsiOhje_Vihje
+  .silmukka:
+    dw Instruction_PLM_DrawItemFrame0, Instruction_PLM_DrawItemFrame0, Instruction_PLM_DrawItemFrame0
+    dw Instruction_PLM_DrawItemFrame1, Instruction_PLM_DrawItemFrame1
+    dw Instruction_PLM_GotoY, .silmukka
+
+; Pelin oma lataus ottaa kuvan pankista $89. Kuva on muualla, joten siirtojonon viimeisen rivin pankki vaihdetaan.
+Ohje_Vihje_Lataa:
+    PHY
+    LDY.W #.kuva
+    JSR.W Instruction_PLM_LoadItemPLMGFX
+    PHX
+    LDX.W VRAMWriteStack
+    SEP #$20
+    LDA.B #Vihje_Kuva>>16
+    STA.B VRAMWrite_src+2-7,X
+    REP #$20
+    PLX
+    PLY
     RTS
+
+  .kuva:
+    dw Vihje_Kuva
+    db 0,0,0,0, 0,0,0,0
+
+EsiOhje_Vihje:
+    JSL Vihje_Kosketus
+    BCC +
+    LDA.W #InstList_PLM_EmptyItem
+    JMP.W EsiOhje_Valinta_listaan
++   RTS
 
 Lista_Valinta_Energia:
     dw Instruction_PLM_PreInstruction_inY, EsiOhje_Valinta
@@ -262,9 +320,14 @@ EsiOhje_Valinta:
     LDA.W SamusYPosition
     CLC
     ADC.W SamusYRadius
-    CMP.W #(!Valinta_Y+1)*16
-    BNE .poissa
+    PHA
     JSL Calculate_PLM_Block_Coordinates
+    LDA.W PLM_YBlock
+    INC
+    ASL #4
+    CMP.B $01,S
+    BNE .muualla
+    PLA
     LDA.W PLM_XBlock
     ASL #4
     CLC
@@ -286,6 +349,8 @@ EsiOhje_Valinta:
     BCC .paluu
     LDA.W #Lista_Valinta_Valittu
     BRA .listaan
+  .muualla:
+    PLA
   .poissa:
     STZ.W PLM_Vars,X
   .paluu:
@@ -335,37 +400,6 @@ warnpc !ROM_Huoneet_84_Loppu+1
 
 ; --- Valo ---------------------------------------------------------------------
 org !ROM_Huoneet_B8_Alku
-
-; Palauttaa A = voitot, enintään 9.
-Huone_RajatutVoitot:
-    LDA.L !Huone_Voitot
-    CMP.W #10
-    BCC +
-    LDA.W #9
-+   RTS
-
-; Palauttaa X = hallin vaihe 0-3 kertaa 2.
-Huone_HallinVaihe:
-    JSR Huone_RajatutVoitot
-    TAX
-    LDA.L .vaiheet,X
-    AND.W #$00FF
-    TAX
-    RTL
-
-  .vaiheet:                     ; voitot 0-9
-    db 0, 0,0, 2,2, 4,4,4, 6,6
-
-; Palauttaa A = hallin perusvalo. Valo laskee joka voitolla, ja pimeä laatasto alkaa vaiheesta 3.
-Huone_HallinValo:
-    JSR Huone_RajatutVoitot
-    TAX
-    LDA.L .valot,X
-    AND.W #$00FF
-    RTL
-
-  .valot:                       ; voitot 0-9
-    db 16, 16,14, 13,11, 15,13,11, 11,8
 
 ; Ottaa laataston värit talteen ja asettaa huoneen alkukirkkauden A (0-16) ennen häivytystä.
 Huone_AlustaValo:
@@ -457,34 +491,6 @@ Huone_HimmennaVari:
     PLX
     RTS
 
-; Halli 4 voitolla: virta pätkii noin neljän sekunnin välein, juuri ennen kuin se katkeaa. 3 voitolla valo on tasainen.
-; Enintään kaksi himmennystä peräkkäin: nopeampi välkyntä olisi vaarallista valoherkille.
-Huone_Valo_Valkynta:
-    LDA.L !Huone_Voitot
-    CMP.W #4
-    BNE .tasainen
-    LDA.L Huone_Laskuri
-    INC
-    AND.W #$00FF
-    STA.L Huone_Laskuri
-    SEC
-    SBC.W #$00C0
-    CMP.W #18
-    BCS .tasainen
-    LSR
-    TAX
-    LDA.L .katkot,X
-    AND.W #$00FF
-    BRA .aseta
-  .tasainen:
-    JSL Huone_HallinValo
-  .aseta:
-    JSR Huone_AsetaKirkkaus
-    RTL
-
-  .katkot:                      ; kirkkaus kahden ruudun välein
-    db 7,7,7, 11,11,11,11, 8,8
-
 ; Viimeinen käytävä: valo sammuu kameran edetessä, 10 -> 7 -> 5 -> 3.
 Huone_Valo_Kaytava:
     LDA.W Layer1XPosition
@@ -532,159 +538,4 @@ Huone_Valo_Tulos:
   .valmis:
     RTL
 
-; --- Valinnan nimet -----------------------------------------------------------
-; Esineiden nimet BG3-kerroksella jalustojen yläpuolella. Kerros kulkee huoneen mukana, mutta toistuu 32 laatan välein, joten
-; riville kirjoitetaan joka ruudulla vain ne merkit, jotka ovat kokonaan ruudulla: reunan yli jäävä merkki näkyisi myös
-; vastakkaisessa reunassa. Valinnan jälkeen rivi on tyhjä.
-
-!Nimi_VRAM = $5800+(13*$20)     ; juuri esineiden yläpuolella
-!Nimi_Nosto = 2                 ; pikseliä ylöspäin
-!Nimi_Leveys = 7
-!Nimi_Tyhja = $184E             ; tyhjän BG3-kerroksen oma laatta
-
-Huone_ValintaNimet:
-    LDA.L BR_Valinta
-    BNE .on
-    RTL
-  .on:
-    LDX.W #$003E
-    LDA.W #!Nimi_Tyhja
-  .tyhjenna:
-    STA.L Huone_NimiRivi,X
-    DEX
-    DEX
-    BPL .tyhjenna
-    LDA.L BR_Valittu
-    BNE .laheta
-    LDA.W #(!Valinta_X1*2)-2
-    LDX.W #Valinta_Nimet_energia
-    JSR .nimi
-    LDA.W #(!Valinta_X2*2)-1
-    LDX.W #Valinta_Nimet_ammukset
-    JSR .nimi
-    LDA.L BR_ValintaKyky
-    BEQ .laheta
-    ASL
-    TAX
-    LDA.L Valinta_KykyNimet-2,X
-    TAX
-    LDA.W #(!Valinta_X3*2)-2
-    JSR .nimi
-  .laheta:
-    SEP #$20                    ; sama BG3:n asetus kuin tulosnäytöllä (valikko.asm)
-    LDA.B #$5A
-    STA.B DP_GameplayBG1TilemapAddrSize
-    LDA.B #$04
-    TSB.B DP_MainScreenLayers
-    REP #$20
-    LDA.W Layer1XPosition
-    STA.L BG3XPosition
-    LDA.W #!Nimi_Nosto
-    STA.L BG3YPosition
-    LDA.W #$7FFF
-    STA.L Palettes_BG3P6FXPrimary
-    LDA.W #Huone_NimiRivi>>16
-    STA.B DP_Temp14
-    LDX.W #Huone_NimiRivi
-    LDY.W #$0040
-    LDA.W #!Nimi_VRAM
-    JSR BR_JonotaRivi
-    RTL
-
-; A = nimen ensimmäinen sarake huoneessa (8 pikselin laattoina), X = teksti.
-  .nimi:
-    STA.B DP_Temp12
-    LDA.W Layer1XPosition       ; ensimmäinen kokonaan näkyvä sarake
-    CLC
-    ADC.W #$0007
-    LSR #3
-    STA.B DP_Temp14
-    LDA.W Layer1XPosition       ; ja niiden määrä: 32, tai 31, kun kamera on laattojen välissä
-    LSR #3
-    CLC
-    ADC.W #$0020
-    SEC
-    SBC.B DP_Temp14
-    STA.B DP_Temp18
-    LDA.W #!Nimi_Leveys
-    STA.B DP_Temp16
-  .merkki:
-    LDA.B DP_Temp12
-    SEC
-    SBC.B DP_Temp14
-    CMP.B DP_Temp18
-    BCS .ohi                    ; ei ruudulla
-    LDA.L $B80000,X
-    PHX
-    PHA
-    LDA.B DP_Temp12
-    AND.W #$001F
-    ASL
-    TAX
-    PLA
-    STA.L Huone_NimiRivi,X
-    PLX
-  .ohi:
-    INX
-    INX
-    INC.B DP_Temp12
-    DEC.B DP_Temp16
-    BNE .merkki
-    RTS
-
-; Viestien fontti, paletti 6: huone-efektien paletti, joka on hallissa vapaa, joten väri asetetaan itse valkoiseksi
-' ' = !Nimi_Tyhja
-'A' = $38E0
-'B' = $38E1
-'C' = $38E2
-'D' = $38E3
-'E' = $38E4
-'F' = $38E5
-'G' = $38E6
-'H' = $38E7
-'I' = $38E8
-'J' = $38E9
-'K' = $38EA
-'L' = $38EB
-'M' = $38EC
-'N' = $38ED
-'O' = $38EE
-'P' = $38EF
-'Q' = $38F0
-'R' = $38F1
-'S' = $38F2
-'T' = $38F3
-'U' = $38F4
-'V' = $38F5
-'W' = $38F6
-'X' = $38F7
-'Y' = $38F8
-'Z' = $38F9
-'-' = $38CF
-Valinta_Nimet:                  ; seitsemän merkkiä, kapeat nimet keskitettyinä
-  .energia:  dw "ENERGY "
-  .ammukset: dw "AMMO   "
-  .morph:    dw " MORPH "
-  .bomb:     dw " BOMB  "
-  .charge:   dw "CHARGE "
-  .hijump:   dw "HI-JUMP"
-  .spazer:   dw "SPAZER "
-  .varia:    dw " VARIA "
-  .speed:    dw " SPEED "
-  .ice:      dw "  ICE  "
-  .wave:     dw " WAVE  "
-  .grapple:  dw "GRAPPLE"
-  .gravity:  dw "GRAVITY"
-  .space:    dw " SPACE "
-  .spring:   dw "SPRING "
-  .plasma:   dw "PLASMA "
-  .screw:    dw " SCREW "
-  .xray:     dw " X-RAY "
-cleartable
-
-Valinta_KykyNimet:              ; BR_ValintaKyky 1-16
-    dw Valinta_Nimet_morph, Valinta_Nimet_bomb, Valinta_Nimet_charge, Valinta_Nimet_hijump
-    dw Valinta_Nimet_spazer, Valinta_Nimet_varia, Valinta_Nimet_speed, Valinta_Nimet_ice
-    dw Valinta_Nimet_wave, Valinta_Nimet_grapple, Valinta_Nimet_gravity, Valinta_Nimet_space
-    dw Valinta_Nimet_spring, Valinta_Nimet_plasma, Valinta_Nimet_screw, Valinta_Nimet_xray
 warnpc !ROM_Huoneet_B8_Loppu+1

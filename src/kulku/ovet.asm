@@ -46,7 +46,7 @@ BR_SininenOvi:
     BEQ .tavallinen
     LDA.L BR_Valinta
     CMP.W #$0001
-    BEQ .lukossa            ; hallin valinta on tekemättä
+    BEQ .lukossa            ; huoneen valinta on tekemättä
     JSL BR_OnkoPomoKesken
     BCC .tavallinen
   .lukossa:
@@ -112,7 +112,7 @@ warnpc !ROM_Kulku_94_Loppu+1
 org BR_AloitusLoppu
 
 ; Valitsee oven kohteen nykyisen huoneen mukaan. C = ovi on kiinni, muuten A = oven otsikko.
-; Aloituskammion, hallin ja käytävän oikea ovi vie eteenpäin, ja voitetun pomon jokainen ovi halliin tai tuloshuoneeseen.
+; Aloituskammion ja välihuoneiden oikea ovi vie eteenpäin, ja voitetun pomon jokainen ovi välihuoneeseen tai tuloshuoneeseen.
 BR_OviKohde:
     LDA.L TG_Tila
     BEQ +
@@ -132,10 +132,8 @@ BR_OviKohde:
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
     BEQ .pomoon
-    CMP.W #Huone_Halli
-    BEQ .halli
-    CMP.W #Huone_Kaytava
-    BEQ .pomoon
+    JSL Vali_Numero
+    BCS .pomoon
     LDA.L BR_Pomo
     BEQ .kiinni
     DEC
@@ -158,21 +156,11 @@ BR_OviKohde:
     CMP.W #!BR_Pomoja
     BCS .tuloksiin
     JSL BR_AnnaKyvyt
-    LDA.W #Ovi_HuoneHalli
+    JSL Vali_Tulo           ; A = välihuoneen ovi
     CLC
     RTL
   .tuloksiin:
     LDA.W #Ovi_HuoneTulos
-    CLC
-    RTL
-
-  .halli:
-    LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja-1
-    BNE .pomoon
-    LDA.L BR_OviSuunta
-    BNE .kiinni
-    LDA.W #Ovi_HuoneKaytava ; viimeisen pomon edessä on käytävä
     CLC
     RTL
 
