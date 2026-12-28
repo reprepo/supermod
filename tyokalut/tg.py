@@ -139,6 +139,7 @@ ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
 LAAVA = 0x8000                  # !TGT_Laava: pinta on laavan eikä veden
+KUUMA = 0x4001                  # !TGT_Kuuma: koko huone on kuuma, joten sävy alkaa huoneen yläreunasta
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
 KUVASSA = 99, 187              # seisovan Samuksen korkeus kuvassa: ovi on kellon alla, ja lattian ylin rivi näkyy
 TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
@@ -200,7 +201,7 @@ class Taso:
         self.kartta = kartta = huoneet.lue_kartta(polku)
         self.alku = self.lahto = self.maali = None
         self.energia, self.plmt, self.esineet = OLETUSENERGIA, [], TEKNIIKAN_ESINEET
-        self.vesi, self.laava, self.viholliset, self.pomo = None, None, [], None
+        self.vesi, self.laava, self.viholliset, self.pomo, self.kuuma = None, None, [], None, False
         self.paluut = []                    # (x, y, laatat maaliovesta tultaessa, kartan laatat)
         leveys, korkeus = kartta.laattoja
         for missa, sanat in kartta.lisat:
@@ -213,6 +214,11 @@ class Taso:
                 if sanat[1:] not in [[p] for p in POMOT]:
                     raise Karttavirhe(f"{missa}: pomot ovat {', '.join(POMOT)}")
                 self.pomo = sanat[1]
+                continue
+            if sanat[0] == "kuuma":
+                if len(sanat) > 1:
+                    raise Karttavirhe(f"{missa}: asetuksella kuuma ei ole arvoja")
+                self.kuuma = True
                 continue
             if sanat[0] == "vihollinen":
                 self._lue_vihollinen(missa, sanat[1:])
@@ -263,8 +269,8 @@ class Taso:
                     raise Karttavirhe(f"{polku.name}: maali on vasta oven luukun kohdalla, joten kello kävisi, kunnes ovi aukeaa")
             if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
-        if self.vesi is not None and self.laava is not None:
-            raise Karttavirhe(f"{polku.name}: huoneessa voi olla vettä tai laavaa, ei molempia")
+        if (self.vesi is not None) + (self.laava is not None) + self.kuuma > 1:
+            raise Karttavirhe(f"{polku.name}: huoneessa voi olla vain yksi näistä: vesi, laava, kuuma")
         self.pinta = self.vesi if self.vesi is not None else self.laava
         if self.pinta is not None and not 1 <= self.pinta < korkeus:
             raise Karttavirhe(f"{polku.name}: veden tai laavan pinta on huoneen ulkopuolella")
@@ -348,7 +354,7 @@ class Taso:
         return [f"TG_Tiedot_{self.nimi}:", f"    dw {self.otsikko()}, " + ", ".join(map(str, luvut)),
                 f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}", "    dw " + ", ".join(map(str, ovi)),
                 f"    dl Kentta_{self.nimi} : db ${self.kartta.laatasto:02X}",
-                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.pinta or 0) + LAAVA * (self.laava is not None)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
+                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {KUUMA if self.kuuma else RUUTU * (self.pinta or 0) + LAAVA * (self.laava is not None)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
 
 
 def lue_lohkot(etuliite="ROM_TG_"):

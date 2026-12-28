@@ -36,6 +36,7 @@
 !TGT_Plmt    = 45             ; pankissa !TG_TiedotPankki
 !TGT_Vesi    = 47             ; veden tai laavan pinta pikseleinä, 0 = ei kumpaakaan
 !TGT_Laava   = $8000          ; tämä bitti pinnan lisäksi = laava
+!TGT_Kuuma   = $4000          ; koko huone on kuuma, pinta = 1
 !TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
 !TGT_Edellinen = 51           ; ja toisesta ovesta
 

@@ -38,6 +38,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `vesi RIVI`: vedenpinta tämän laattarivin yläreunassa. Vesi hidastaa ilman Gravity-pukua ja näkyy sinisenä sävynä.
 - `laava RIVI`: sama pelin omalle laavalle. Se hidastaa kuten vesi, vie energiaa (15 sekunnissa Varian kanssa, 30 ilman) ja näkyy punaisena.
+- `kuuma`: Norfairin kuumuus. Ilman Variaa ja Gravitya energiaa kuluu 15 sekunnissa, mutta vain kellon käydessä: lähtöviivan takana ja
+  maalin jälkeen energia pysyy. Samus hehkuu, ja koko huoneessa on oranssi sävy. Ei samassa huoneessa veden tai laavan kanssa.
 - `vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]`: nimi kuten disassemblyn `EnemyHeaders_<nimi>`, paikka laattana tai pikselinä
   (`197px`) ja viisi heksalukua pelin omassa muodossa. Enintään neljä eri vihollista. Lähtöviiva palauttaa viholliset: paikka, kunto ja
   jäätyminen, ja kuollut tulee takaisin. Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla.
