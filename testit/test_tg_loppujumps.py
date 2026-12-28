@@ -127,12 +127,25 @@ class Rako(unittest.TestCase):
         n.kunnes(lambda: damageboost.maassa(n), "oikea", "b")
         self.assertGreater(n.x, 38 * 16 - 8)
         n.aja(2)
-        self.assertEqual(tgapu.palaute(n.peli), "KICK OFF THE PILLAR FIRST")
+        self.assertIn("LESS SPEED", tgapu.palaute(n.peli))
         self.reunoille(malli.KYYKYT)
         self.assertEqual((n.lue("LJ_Vaihe"), n.lue("LJ_Potkaistu"), n.lue("TGP_Auki")), (3, 0, 0))
         self.assertEqual(tgapu.palaute(n.peli), "KICK OFF THE PILLAR FIRST")
         n.aja(60, "oikea", "a")
         self.assertFalse(n.maalissa)
+
+    def test_hypysta_neuvotaan_kuten_harjoituksissa(self):
+        n, tila = self.n, self.n.tallenna()
+        for ennen, napit, teksti in ((34, (), "JUMP CLOSER TO THE EDGE"), (12, ("b",), "LESS SPEED")):
+            with self.subTest(teksti=teksti):
+                n.lataa(tila)
+                n.peli.kirjoita("SamusXPosition", 15 * 16)
+                cwj.hyppy(n, REUNA - ennen, *napit)
+                for _ in range(150):
+                    if tgapu.palaute(n.peli):
+                        break
+                    n.aja(1, "oikea", "a", *napit)
+                self.assertIn(teksti, tgapu.palaute(n.peli))
 
     def test_potku_ei_yksin_avaa_pylvasta(self):
         malli.raon_yli(self.n)
@@ -158,12 +171,12 @@ class Rako(unittest.TestCase):
     def test_vain_lahtotasanteelta_alkanut_hyppy_kelpaa(self):
         """Sama potku kahdesti: toisella kerralla hypyn alku siirretään ilmassa pilarin päälle."""
         n = self.n
-        malli.pilariin(n)
+        cwj.hyppy(n, REUNA - 12)
         alku = n.tallenna()
         for lahto, tulos in ((REUNA + 4, 1), (PILARI - 4, 0)):
             with self.subTest(lahto=lahto):
                 n.lataa(alku)
-                n.peli.kirjoita("LJ_Lahto", lahto)
+                n.peli.kirjoita("CWJ_Lahto", lahto)
                 cwj.potku(n, PILARI)
                 n.aja(1, "oikea", "a")
                 self.assertEqual((n.liike, n.lue("LJ_Potkaistu")), (0x14, tulos))
@@ -282,17 +295,17 @@ class Kartat(unittest.TestCase):
     def test_osan_1_raon_mitat(self):
         """Mitat ovat samat kuin CWJ-harjoituksissa: pienikin muutos vie potkun ohjeen mukaisesta lähdöstä."""
         peli = tgapu.lista()
-        mitat = ("Lattia", "Reuna", "Pilari", "Takana", "Alempi")
-        lattia, reuna, pilari, takana, alempi = (peli.osoite("LJ_" + nimi) & 0xFFFF for nimi in mitat)
-        self.assertEqual((reuna, pilari), (REUNA, PILARI))
+        lattia, takana, alempi = (peli.osoite("LJ_" + nimi) & 0xFFFF for nimi in ("Lattia", "Takana", "Alempi"))
+        self.assertEqual([rom(peli, "CWJ_Mitat_loppu", k) for k in range(8)],
+                         [alempi, 0x7FFF, 0, PILARI, 52, REUNA - 20, REUNA, 0])
         etuala = taso(1).kartta.etuala
 
         def huippu(x):                                          # ylin kiinteä laatta käytävän katon alla
             return next(y for y in range(18, 40) if etuala[y][x][0] >> 12)
-        sarakkeet = [huippu(x) - lattia // 16 for x in range(reuna // 16 - 6, takana // 16 + 3)]
+        sarakkeet = [huippu(x) - lattia // 16 for x in range(REUNA // 16 - 6, takana // 16 + 3)]
         self.assertEqual(sarakkeet, [0] * 6 + [6] * 4 + [0, 2, 4] + [6] * 5 + [2] * 3)
-        self.assertEqual((pilari - reuna, takana - reuna, alempi - lattia), (4 * 16, 12 * 16, 2 * 16))
-        for x in range(reuna // 16 - 6, takana // 16 + 3):
+        self.assertEqual((PILARI - REUNA, takana - REUNA, alempi - lattia), (5 * 16, 12 * 16, 2 * 16))
+        for x in range(REUNA // 16 - 6, takana // 16 + 3):
             self.assertEqual([etuala[y][x][0] >> 12 for y in range(lattia // 16 - 9, lattia // 16 - 7)], [8, 0])
 
     def test_plmia_on_enintaan_40(self):

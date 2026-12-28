@@ -6,9 +6,9 @@
 4 oikea
 65 oikea a
 85 oikea
-81 oikea a
+80 oikea a
 2 oikea
-84 oikea a
+85 oikea a
 33 oikea
 12
 1 alas

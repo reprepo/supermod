@@ -516,9 +516,13 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
-  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
-  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
-  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+  painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
+  kävellään: vakiovauhti tulee heti, joten vauhdinoton pituudella ei ole väliä. Pilarin takareunan portaat antavat hyppyyn varaa: kolmella
+  sarakkeella noin 7 ruutua, kahdella 3 ja pelkällä pilarilla 2. Potkuun jää 1–6 ruutua. Juosten onnistuu enintään 2 ruutua, ja raon voi
+  silloin ylittää ilman potkua, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+- Taso 5 on **The Moat** oikeilla mitoilla. Vertailu alkuperäisessä pelissä: edellisestä huoneesta ovesta juosten ja Speed Boosterilla
+  hyppy 21 pikseliä ennen reunaa ja potku 75 ruudun päästä vie yli. Samat napit tasolla 5 antavat saman lentoradan enintään 2 pikselin
+  erolla. Portaat pilarin alla lisäävät toisen kelpaavan hypyn ruudun. Oikean huoneen vasemmalta tasanteelta ilman vauhtia raon yli ei pääse.
 
 ### Lopputasot
 

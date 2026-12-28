@@ -278,7 +278,7 @@ KS_Syy:
     RTS
 
 KS_T_Hyva:     db "THE BOMB HEIGHT IS RIGHT",0
-KS_T_Helpotettu: db "CLOSE. HEIGHT IS EASED HERE",0
+KS_T_Helpotettu: db "CLOSE ENOUGH ON THIS LEVEL",0
 KS_T_Loppui:   db "THE CHARGE RAN OUT",0
 KS_T_Ylhaalla: db "THE BOMB IS TOO HIGH",0
 KS_T_Alhaalla: db "THE BOMB IS TOO LOW",0
