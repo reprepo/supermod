@@ -253,6 +253,22 @@ class MotherBrain(unittest.TestCase):
         self.assertGreater(len(set(peli.vram()[alku:alku + 0x800])), 20)
 
 
+class Hudit(unittest.TestCase):
+    def test_viiden_hudin_jalkeen_voi_viela_osua_ja_voittaa(self):
+        """Säteet eivät poistu huoneesta, ja peli sallii viisi ammusta. Napeilla alusta loppuun."""
+        n, tila = taistelun_alku()
+        n.lataa(tila)
+        kunto = (n.peli.osoite("Enemy_health") & 0xFFFF) + murderbeam.PAA
+        laukauksia = 0
+        while laukauksia < 6:
+            laukauksia += murderbeam.ammu(n, 200)            # pään x on enintään noin 157
+            self.assertLess(len(murderbeam.sateet(n)), 5)
+            self.assertLess(len(n.ruudut), 3000)
+        self.assertEqual((len(murderbeam.sateet(n)), n.lue(kunto)), (4, 18000))
+        murderbeam.voita(n)
+        self.assertEqual((n.lue(kunto), n.lue("TG_Maalissa") != 0), (0, True))
+
+
 class JalkiaEiJaa(unittest.TestCase):
     """Boss rush ja tavallinen peli harjoituksen jälkeen: test_tg_paluu."""
 

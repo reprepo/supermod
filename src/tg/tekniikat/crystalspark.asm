@@ -20,7 +20,7 @@ KS_Puku     = !TG_TekniikanMuisti+10     ; 1 = blue suit on saatu
 TG_crystalspark:
     %TG_Tekniikka(!Morph|!Bombs|!Speed, 0, 10, 10, 11, KS_Ruutu, KS_Yritys)
     dw .o1, .o2, .o3
-  .o1: db "HOP AND LAY THE BOMB",!N_Rivi,"BLAST ENDING: PRESS ",!N_Hyppy,!N_Rivi,"THEN HOLD L R ",!N_Alas," ",!N_Ammu,0
+  .o1: db "HOP AND LAY A POWER BOMB",!N_Rivi,"AS THE BLAST ENDS PRESS ",!N_Hyppy,!N_Rivi,"THEN HOLD L R ",!N_Alas," ",!N_Ammu,0
   .o2: db "CHARGE FIRST. SPIN JUMP",!N_Rivi,"SO YOU DO NOT FLY OFF",!N_Rivi,"THEN LAY THE BOMB",0
   .o3: db "GET THE BLUE SUIT",!N_Rivi,"THEN WALK THROUGH BLOCKS",!N_Rivi,"RUNNING LOSES IT",0
 

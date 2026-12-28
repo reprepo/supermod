@@ -15,6 +15,7 @@
 !TB_EnnenLeveys = 8
 !TB_PomppuLeveys = 20
 !TB_Putoaminen = $1C            ; putoamisnopeuden kasvu ruudussa, 256 = 1 pikseli
+!TB_SulkeutuuTaso = 6           ; TG_TasoX: tasosta 4 alkaen avattu pylväs sulkeutuu, kun Samus putoaa takaisin pohjalle
 !TB_Hylly   = 64                ; näin paljon lähtöviivaa ylempänä seisova Samus on pylvään edessä
 
 TB_EdSininen = !TG_TekniikanMuisti+0     ; 1 = täysi vauhti oli päällä edellisellä ruudulla
@@ -32,7 +33,7 @@ TG_tempblue:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, TB_Ruutu, TB_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
   .o1: db "RUN BLUE, HOLD ",!N_TahtaaYlos," AND CROUCH",!N_Rivi,"KEEP HOLDING IT. JUMP ONCE",!N_Rivi,"THE FLASHING ENDS",0
-  .o2: db "HOLD ",!N_TahtaaYlos," AND CROUCH IN BLUE",!N_Rivi,"KEEP HOLDING IT. JUMP ONCE",!N_Rivi,"THE FLASHING ENDS",0
+  .o2: db "RUN UNTIL YOU TURN BLUE",!N_Rivi,"HOLD ",!N_TahtaaYlos,", CROUCH ON THE MARK",!N_Rivi,"KEEP ",!N_TahtaaYlos,", JUMP AFTER FLASH",0
   .o3: db "JUMP, LET GO OF ",!N_TahtaaYlos,", MORPH",!N_Rivi,"HOLD ",!N_Oikea," THEN UNMORPH LOW",!N_Rivi,"WITH ",!N_TahtaaYlos," TO LAND BLUE",0
   .o4: db "STAY BLUE FOR THREE JUMPS",!N_Rivi,"OVER THE SPIKES",0
   .o5: db "SHORT RUN, TWO BLUE JUMPS",!N_Rivi,"THEN WALL JUMP OUT",0
@@ -275,9 +276,12 @@ TB_Hyllylla:
     CMP.W #!TB_Hylly
     BCS .ylhaalla
   .pohjalla:
+    JSL TG_TasoX
     LDA.W #$0000
-    STA.L TGP_Auki
     STA.L TB_Kerrottu
+    CPX.W #!TB_SulkeutuuTaso
+    BCC .rts                                    ; helpoilla tasoilla lohkojen läpi pääsee sinisen hypyn jälkeen tavallisella hypyllä
+    STA.L TGP_Auki
   .rts:
     RTS
   .ylhaalla:

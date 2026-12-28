@@ -64,7 +64,7 @@ TEKNIIKAT = tuple(NIMET)
 # Sivun lopputaso aukeaa, kun sivun muut tekniikat on läpäisty tasolla VAADITTU_TASO, ja finaali, kun muut lopputasot on läpäisty.
 LOPUT = TEKNIIKAT[29:34]        # !TG_LoppuEka ja !TG_Loppuja
 FINAALI = LOPUT[-1]
-OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 0}     # keskeneräinen ei näy listassa, 0 = määrä on auki
+OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 4}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
@@ -329,8 +329,11 @@ def ketjut(tasot):
 
 
 def listalla(tekniikka, tasot):
-    """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty."""
-    return tekniikka not in LOPUT or bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot
+    """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty, ja finaali vasta, kun muut lopputasot näkyvät."""
+    if tekniikka not in LOPUT:
+        return True
+    valmis = bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot
+    return valmis and (tekniikka != FINAALI or all(listalla(muu, tasot) for muu in LOPUT[:-1]))
 
 
 def vaatimukset(loppu, tasot):

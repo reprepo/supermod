@@ -1,0 +1,111 @@
+"""Jatkuva vino bomb jump: toisen pommin ikkuna, neuvot ja portti, jonka vain työnnöt ilmassa avaavat."""
+import unittest
+
+import tgapu                    # lisää tyokalut-kansion polkuun
+import tg
+from mallitekija import Nauhoitin
+from mallit import cwbj as malli, vinobomb
+
+IKKUNA = range(23, 31)          # toisen pommin ruutu työnnöstä
+
+
+def huone(taso):
+    return Nauhoitin(tgapu.lista(), tg.huoneen_numero(f"cwbj_{taso}"))
+
+
+def laskeudu(n, *napit):
+    n.kunnes(lambda: n.lue("SamusYDirection") == 0, *napit)
+
+
+class Rytmi(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.n = huone(1)
+        cls.n.kunnes(lambda: cls.n.x >= 100, "oikea")
+        vinobomb.palloksi(cls.n)
+        malli.ketju(cls.n, 0)                   # ensimmäinen työntö maasta
+        cls.tila = cls.n.tallenna()
+
+    def setUp(self):
+        self.n.lataa(self.tila)
+
+    def kierros(self, pommi, takaisin="vasen"):
+        """Montako työntöä kierroksesta tuli, kun toinen pommi lasketaan ruudulla pommi."""
+        try:
+            malli.tyontoon(self.n, (0, 1, "x"), (12, 99, takaisin), (pommi, pommi + 1, "x"))
+            malli.tyontoon(self.n, (10, 26, "oikea"))
+        except TimeoutError:
+            laskeudu(self.n)
+            self.n.aja(1)
+        return self.n.lue("CB_Tyontoja")
+
+    def test_ikkuna_on_sama_kuin_pelissa(self):
+        for pommi in range(IKKUNA[0] - 4, IKKUNA[-1] + 5):
+            with self.subTest(pommi=pommi):
+                self.n.lataa(self.tila)
+                tyontoja, kohta = self.kierros(pommi), pommi - IKKUNA[0]
+                self.assertEqual(tyontoja, 2 if pommi in IKKUNA else 0)
+                tulos = 1 if pommi in IKKUNA else 0 if kohta < 0 else 2
+                self.assertEqual((self.n.lue("TG_PalkkiTulos"), self.n.lue("TG_PalkkiArvo")), (tulos, kohta & 0xFFFF))
+                self.assertEqual(self.n.lue("TG_Putki"), tyontoja)
+
+    def test_toinen_pommi_puuttuu(self):
+        self.assertEqual(self.kierros(200), 0)
+        self.assertIn("ANOTHER BOMB AT THE PEAK", tgapu.palaute(self.n.peli))
+
+    def test_ohjaus_puuttuu(self):
+        self.assertEqual(self.kierros(28, takaisin="oikea"), 0)
+        self.assertIn("STEER BACK  THEN FORWARD", tgapu.palaute(self.n.peli))
+
+    def test_suoraan_ylos_ei_lasketa(self):
+        n = self.n
+        laskeudu(n)
+        n.aja(60)
+        n.aja(1, "x")
+        n.kunnes(lambda: vinobomb.suunta_annettu(n) == 2)
+        n.aja(1, "x")
+        n.kunnes(lambda: not vinobomb.suunta_annettu(n))
+        n.kunnes(lambda: vinobomb.suunta_annettu(n) == 2)
+        self.assertEqual((n.lue("CB_Ilmassa"), n.lue("CB_Tyontoja")), (1, 0))
+
+
+class Portti(unittest.TestCase):
+    def test_hyppaamalla_ei_aukea(self):
+        n = huone(2)
+        n.kunnes(lambda: n.x >= 200, "oikea")
+        n.aja(40, "oikea", "a")
+        laskeudu(n, "oikea")
+        self.assertEqual(n.y, 107)              # tasanteella
+        n.aja(2, "oikea")
+        self.assertIn("MORE PUSHES IN THE AIR", tgapu.palaute(n.peli))
+        n.aja(120, "oikea")
+        self.assertEqual((n.lue("TGP_Auki"), n.maalissa), (0, False))
+
+    def test_liian_vahan_tyontoja(self):
+        """Taso 3 vaatii neljä: kahdella lattialta kuuden laatan tasanteelle ei edes pääse, joten laskuria pienennetään."""
+        n = huone(3)
+        malli.tasanteelle(n, 165, 2)
+        self.assertGreater(n.y, 400)
+        for vahemman, auki in ((1, 0), (0, 1)):
+            with self.subTest(vahemman=vahemman):
+                n = huone(3)
+                n.kunnes(lambda: n.x >= 145, "oikea")
+                vinobomb.palloksi(n)
+                n.kunnes(lambda: n.x >= 165, "oikea")
+                malli.ketju(n, 4)
+                n.peli.kirjoita("CB_Tyontoja", 4 - vahemman)
+                laskeudu(n, "oikea")
+                n.aja(2, "oikea")
+                self.assertEqual(n.lue("TGP_Auki"), auki)
+
+    def test_pudotus_lattialle_sulkee_portin(self):
+        n = huone(3)
+        malli.tasanteelle(n, 165, 4)
+        self.assertEqual(n.lue("TGP_Auki"), 1)
+        n.kunnes(lambda: n.y > 400 and n.lue("SamusYDirection") == 0, "vasen")
+        n.aja(2)
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

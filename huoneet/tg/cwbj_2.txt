@@ -1,0 +1,51 @@
+# Vinot bomb jumpit ketjuna, helppo: kaksi työntöä ilmassa.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 12
+lahto 5
+ovi oikea 4 0
+ovi vasen 8 1
+maali 24 4 30 7
+plm TG_PLM_Este 21 4 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B....................B.........B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B................KFFFFFFLllllllB
+B................BBBBBBBBBBBBBBB
+B................BBBBBBBBBBBBBBB
+B................BBBBBBBBBBBBBBB
+BFFFFLFFFFFKFFFFFBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,bbb,,pq,,,,,,pq,,,
+,,,pqbb,,,,pq,bbb,,pq,,,,,,pq,,,
+,,,pqbb,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+bbbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 8 viiva
+0 3 taso2
+tausta 24 4 viiva
