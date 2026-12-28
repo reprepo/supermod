@@ -320,7 +320,7 @@ Vali_Hiukkaset:
 !Uija_Vali = 13                         ; pikseliä palojen välissä
 !Uija_Vasen = 8*16+4                    ; lasin reunat
 !Uija_Oikea = 23*16-4
-!Uija_Korkeus = 20*16+7                 ; ylemmän lasikaistaleen takana: heijastukset piirtyvät uijan eteen
+!Uija_Korkeus = 20*16+6                 ; ylemmän lasikaistaleen takana: heijastukset piirtyvät uijan eteen
 Uija_X = !Vali_TehosteMuisti+0          ; pään paikka huoneessa
 Uija_Lataus = !Vali_TehosteMuisti+2
 Tehoste_uija:
