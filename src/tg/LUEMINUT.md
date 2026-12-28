@@ -34,7 +34,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
   jäätyminen, ja kuollut tulee takaisin. Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla.
 - `pomo kraid`: pelin oma pomo ja tausta. Huoneen on oltava pelin pomohuoneen muotoinen (merkistö `_kraid.txt`), eikä siinä ole
   `maali`-riviä: tekniikka kutsuu rutiinia `TG_MaaliSaavutettu`, kun pomo kuolee. Pomoa ei voi palauttaa alkuun, joten lähtöviiva
-  toimii kerran latausta kohti ja uusi yritys lataa huoneen (`TG_Uudestaan`). Maaliovesta tultaessa pomo on kuollut.
+  toimii kerran latausta kohti ja uusi yritys lataa huoneen (`TG_UusiYritys`: vapaan tason putki jatkuu). Kun pomo on kuollut,
+  viiva tekee sen itse. Maaliovesta tultaessa pomo on kuollut.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
@@ -73,6 +74,7 @@ Muut apurutiinit, kaikki `JSL`:
 |---|---|
 | `TG_TasoX` | Palauttaa X = tason numero kertaa kaksi: taso 1 = 0 ja taso 5 = 8. A muuttuu |
 | `TG_MaaliSaavutettu` | Harjoitus onnistui ilman maalin suorakulmiota: kello pysähtyy, ennätys ja CLEAR kuten maalissa |
+| `TG_UusiYritys` | Pomohuone alusta. Kuten `TG_Uudestaan`, mutta putki jatkuu |
 | `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:

@@ -29,7 +29,7 @@ TG_murderbeam:
   .o3: db "ONE BEAM, BOTH ORBS",!N_Rivi,"SHOOT HALFWAY BETWEEN THEM",0
 
 ; Vaiheiden taulujen bitit. 0 = kaikki tehty.
-MU_Tasot: dw MU_Vaiheet1, MU_Vaiheet2, MU_Vaiheet3
+MU_Tasot: dw MU_Vaiheet1, MU_Vaiheet2, MU_Vaiheet3, 0, 0, MU_Vaiheet3     ; viimeisenä lopputaso
 MU_Vaiheet1: dw $003F, 0
 MU_Vaiheet2: dw $000F, 0
 MU_Vaiheet3: dw $0003, $000C, $0030, 0
@@ -55,18 +55,25 @@ MU_AloitaVaihe:
     STA.L TGP_Taulut
     RTL
 
-; Tasolla 2 Plasma on kerätty mutta pois päältä.
+; Tasolla 2 ja lopputasolla Plasma on kerätty mutta pois päältä.
 MU_AnnaSateet:
     JSL TG_OmatKaytossa
     BNE .paluu
-    JSL TG_TasoX
-    CPX.W #1*2
+    JSR MU_PitaaKytkea
     BNE .paluu
     LDA.W #!MU_Kaikki-!Plasma
     STA.W EquippedBeams
     JSL Load_Beam_Palette_External
   .paluu:
     RTS
+
+; Z = 1, kun Plasma pitää kytkeä itse. A ja X muuttuvat.
+MU_PitaaKytkea:
+    JSL TG_TasoX
+    CPX.W #1*2
+    BEQ +
+    CPX.W #5*2
++   RTS
 
 ; Pelin tauko lataa väärät värit takaisin, joten paletti tarkistetaan joka ruudulla.
 MU_LainaaKuvat:
@@ -261,8 +268,7 @@ MU_Neuvo:
   .sateet:
     JSL TG_OmatKaytossa
     BNE .viesti
-    JSL TG_TasoX
-    CPX.W #1*2
+    JSR MU_PitaaKytkea
     BNE .viesti
     LDY.W #MU_T_Kytke
     BRA .viesti

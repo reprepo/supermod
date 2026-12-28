@@ -31,8 +31,9 @@ TG_charge:
   .o5: db "THE ICE FOLLOWS YOU",!N_Rivi,"CARRY IT UP THE SHAFT",0
 
 ; Vaiheet: säde ja sen taulujen bitit. Säde 0 = kaikki tehty.
-CH_Tasot:    dw CH_Vaiheet1, CH_Vaiheet2, CH_Vaiheet3, CH_Vaiheet4, CH_Vaiheet5
-CH_Pommit:   dw 5, 5, 6, 3, 2
+; Viimeisenä lopputaso: kaksi hyökkäystä, ja jäljelle jää Crystal Flashin 11 pommia.
+CH_Tasot:    dw CH_Vaiheet1, CH_Vaiheet2, CH_Vaiheet3, CH_Vaiheet4, CH_Vaiheet5, CH_Vaiheet6
+CH_Pommit:   dw 5, 5, 6, 3, 2, 13
 CH_Vaiheet1:
 CH_Vaiheet3:
     dw !Ice, $0003, !Wave, $000C, !Spazer, $0070, !Plasma, $0380, 0
@@ -42,6 +43,8 @@ CH_Vaiheet4:
     dw !Wave, $0003, !Spazer, $001C, !Plasma, $00E0, 0
 CH_Vaiheet5:
     dw !Ice, $0007, 0
+CH_Vaiheet6:
+    dw !Wave, $0003, !Spazer, $001C, 0
 
 CH_Yritys:
     JSR CH_OnkoHyokkays                         ; ennen viivaa ammuttu ei kelpaa: se säästäisi latauksen ajan ja power bombin

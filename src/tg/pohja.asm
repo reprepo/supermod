@@ -8,7 +8,7 @@
 !TG_Tasoja     = 5
 !TG_LoppuEka   = 29             ; lopputasot ovat listassa tekniikoita, joiden tasot ovat osia (LOPUT tiedostossa tyokalut/tg.py)
 !TG_Loppuja    = 5
-!TG_OsanKoko   = 16             ; %TG_Osa
+!TG_OsanKoko   = 18             ; %TG_Osa
 !TG_Listaan    = $FFFF          ; TG_Kohde
 !TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
 !TG_KelloKatto = 35999          ; 9:59.98
@@ -47,15 +47,27 @@
 !TGK_Ruutu    = 10
 !TGK_Yritys   = 12
 !TGK_Ohjeet   = 14
+!TGK_Taso     = 16             ; vain lopputason osalla
 
 macro TG_Tekniikka(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys)
     dw <esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>
 endmacro
 
 ; Lopputason osa: samat tiedot kuin tekniikalla, mutta joka osalla omansa ja vain yksi ohje. Osat ovat peräkkäin.
-macro TG_Osa(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys, ohje)
+; taso = minkä tason säännöillä tekniikan rutiinit toimivat (TG_TasoX). 6 = tekniikan oma rivi lopputasoa varten, 1, jos sitä ei kysytä.
+macro TG_Osa(esineet, sateet, ohjukset, superit, pommit, ruutu, yritys, taso, ohje)
     %TG_Tekniikka(<esineet>, <sateet>, <ohjukset>, <superit>, <pommit>, <ruutu>, <yritys>)
-    dw <ohje>
+    dw <ohje>, <taso>-1
+endmacro
+
+; Toisen tekniikan Ruutu tai Yritys: se lukee taulukkonsa ja tekstinsä omasta pankistaan.
+macro TG_Kutsu(rutiini)
+    PHB
+    PEA.W (<rutiini>>>16)*$0101
+    PLB
+    PLB
+    JSL <rutiini>
+    PLB
 endmacro
 
 ; Huoneen otsikko on yhteinen kaikille samankokoisille huoneille. Tila on RAMissa (TG_TeeTila), koska pankissa $8F ei ole tilaa
@@ -188,6 +200,13 @@ TG_PoistaPomo:
 
 ; === Huoneeseen =============================================================
 
+; Uusi yritys pomohuoneessa, jota ei voi palauttaa alkuun ilman latausta. Vapaan tason putki jatkuu.
+TG_UusiYritys:
+    LDX.W #$0000
+    LDA.L TG_Siirto
+    BNE TG_Uudestaan
+    INC
+    STA.L TG_PidaPutki
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
@@ -273,18 +292,31 @@ TG_HaeTiedot:
     LDA.L TG_Tasot,X
     STA.L TG_HuoneTiedot
     JSR TG_TasonNumero
+    STA.L TG_Saannot
     TXY
     JSR TG_OnkoTekniikkaa
     STA.L TG_Tekniikka
     LDA.L TG_Tekniikat+1,X
     STA.L TG_Tekniikka+1
-    JSR TG_OnkoOsa
-    BCC +
     JSR TG_TasonNumero
-    ASL #4                                      ; !TG_OsanKoko
+    TAY
+    TXA
+    JSR TG_OnkoLoppu
+    BCC .paluu
+    TYA
+    ASL
+    PHA
+    ASL #3
+    ADC 1,S                                     ; !TG_OsanKoko
     ADC.L TG_Tekniikka
     STA.L TG_Tekniikka
-+   RTS
+    PLA
+    JSR TG_TekniikkaDP
+    LDY.W #!TGK_Taso
+    LDA.B [DP_Temp12],Y
+    STA.L TG_Saannot
+  .paluu:
+    RTS
 
 ; Palauttaa C = 1, kun huone on lopputason osa 2-5. A ja X muuttuvat.
 TG_OnkoOsa:
@@ -330,9 +362,9 @@ TG_OnkoVapaa:
     CMP.W #$FFFF
     RTS
 
-; Tekniikoille: X = tason numero kertaa kaksi, 0-8. A muuttuu.
+; Tekniikoille: X = tason numero kertaa kaksi, 0-8. Lopputason osassa se taso, jonka osa on valinnut, tai 10. A muuttuu.
 TG_TasoX:
-    JSR TG_TasonNumero
+    LDA.L TG_Saannot
     ASL
     TAX
     RTL
@@ -447,7 +479,6 @@ TG_AlustaHuone:
     STA.L TG_Uusi
     STA.L TG_Kesken
     STA.L TG_Maalissa
-    STA.L TG_Putki
     STA.L TG_Ruudut
     STA.L TG_PalkkiAika
     STA.L TG_MalliPyynto
@@ -459,6 +490,11 @@ TG_AlustaHuone:
     STA.L TG_EiEnnatysta
     STA.L TG_LoppuKello
 +
+    LDA.L TG_PidaPutki
+    BNE +
+    STA.L TG_Putki
++   LDA.W #$0000
+    STA.L TG_PidaPutki
     JSR TG_OnkoPomo                             ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
     BEQ +                                       ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten muistakin kuin pomohuoneista
     LDA.W #Tila_Aloitus
@@ -612,9 +648,12 @@ TG_Lahtoviiva:
     JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
     BNE +
     LDA.L TG_Kesken
-    ORA.L TG_Maalissa
-    ORA.L TG_Paluulla
     BNE .paluu
+    LDA.L TG_Maalissa
+    ORA.L TG_Paluulla
+    BEQ +
+    JSL TG_UusiYritys                           ; pomo on kuollut: viivalta uuteen taisteluun
+    RTS
 +   JSR TG_KelloAlkuun
     LDA.W #$0000
     STA.L TG_Maalissa

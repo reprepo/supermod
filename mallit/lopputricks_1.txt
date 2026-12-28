@@ -1,0 +1,21 @@
+# Tehty: testit/mallitekija.py
+18 oikea
+2 select
+4
+28 vasen
+8 vasen a
+28 vasen
+36
+4 r
+6 vasen a r
+2 vasen a x r
+78 vasen
+26 vasen a
+57 vasen
+20
+2 vasen
+20
+104 oikea x r
+1 oikea a x r
+31 oikea x r
+115 vasen

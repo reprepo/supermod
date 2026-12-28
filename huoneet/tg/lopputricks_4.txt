@@ -1,0 +1,57 @@
+# TRICKS-sivun lopputaso, osa 4: Plasma päälle tauolla, ja kolme murder beamia piikkien välistä. Pari osuu vain puolivälistä.
+merkisto _koulu.txt
+koko 3 1
+laatasto A
+alku 2 12
+lahto 4
+energia 99
+ovi oikea 8 0
+maali 45 8 46 11
+plm TG_PLM_Este 40 8 0
+plm TG_PLM_Taulu 3 5 1
+plm TG_PLM_Taulu 18 7 2
+plm TG_PLM_Taulu 13 4 4
+plm TG_PLM_Taulu 28 5 8
+plm TG_PLM_Taulu 23 7 16
+plm TG_PLM_Taulu 38 4 32
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.......................................VBBBBBBB
+B.......................................VBBBBBBB
+B.......................................VBBBBBBB
+B.......................................VBBBBBBB
+B.......................................VCCCCCCB
+B..............................................B
+B..............................................B
+B..............................................B
+B..............................................B
+BFFFLFFFF^^==^^FFFF^^==^^FFFF^^==^^FFFFFFFFFFLlB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,bbb,,pq,,,,,,pq,,,
+,,,pq,,bb,,pq,,,,,,pq,,,,,,pq,bbb,,pq,,,,,,pq,,,
+,,,pq,,bb,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 45 8 viiva
+0 3 taso4

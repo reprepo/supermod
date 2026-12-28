@@ -2,11 +2,12 @@
 ;
 ; Tavallinen putoaminen pysähtyy nopeuteen 5 pikseliä ruudussa, moonfall kiihtyy koko matkan. Yli 14 pikselin nopeus voisi painaa
 ; Samuksen osin lattian sisään, joten kuilu saa olla enintään 40 laattaa.
+; Muuttujat ovat gate glitchin muuttujien jälkeen, koska TRICKS-sivun lopputaso käyttää molempia samassa huoneessa.
 ; Moonwalk on käytössä vain näissä huoneissa: peli kysyy asetusta rutiinista MF_Moonwalk, eikä pelaajan omaan asetukseen kosketa.
 
-MF_Tila   = !TG_TekniikanMuisti         ; 0 = reunan yläpuolella, 1 = putoaa, 2 = putoaminen on arvioitu
-MF_Aika   = !TG_TekniikanMuisti+2       ; ruutuja siitä, kun Samus ohitti reunan
-MF_Yritti = !TG_TekniikanMuisti+4       ; Samuksen x, kun hyppyä painettiin moonwalkissa. 0 = ei painettu
+MF_Tila   = !TG_TekniikanMuisti+26      ; 0 = reunan yläpuolella, 1 = putoaa, 2 = putoaminen on arvioitu
+MF_Aika   = !TG_TekniikanMuisti+28      ; ruutuja siitä, kun Samus ohitti reunan
+MF_Yritti = !TG_TekniikanMuisti+30      ; Samuksen x, kun hyppyä painettiin moonwalkissa. 0 = ei painettu
 
 !MF_Nopeus   = 6                        ; pikseliä ruudussa: tavallinen putoaminen ei yllä tähän
 !MF_Matka    = 32                       ; näin kaukana reunan alapuolella putoaminen on alkanut
@@ -131,10 +132,15 @@ MF_Moonwalk:
     BEQ .asetus
     LDA.L TG_Tekniikka
     CMP.W #TG_moonfall
+    BEQ +
+    CMP.W #TG_lopputricks                       ; lopputason osa 1
     BNE .asetus
-    LDA.L TG_Tekniikka+1                        ; samassa kohdassa voi olla tekniikka myös toisessa pankissa
++   LDA.L TG_Tekniikka+1                        ; samassa kohdassa voi olla tekniikka myös toisessa pankissa
     CMP.W #TG_moonfall>>8
+    BEQ +
+    CMP.W #TG_lopputricks>>8
     BNE .asetus
++
     LDA.W #$0001
     CLC
     RTL

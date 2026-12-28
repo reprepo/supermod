@@ -1,0 +1,114 @@
+# TRICKS-sivun lopputaso, osa 2: X-Ray climb piikkiseinää vastapäätä ja wall jump kuilua ylös.
+merkisto _koulu.txt
+koko 1 3
+laatasto A
+alku 2 44
+lahto 4
+ovi oikea 12 0
+maali 13 12 14 15
+plm TG_PLM_XrayOvi 9 40 0
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBB.......B
+BBBBBBBBVW...LlB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BBBBBBBBVW...VWB
+BCCCCCCCVW...VWC
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B........KKKK^^B
+B........uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B>.......uUBBBBB
+B........uUBBBBB
+B........uUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+B........xUBBBBB
+BFFFLF^^FFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,
+,,,pq,bb,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,bb,pq,,,
+,,,pq,,,bb,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 40 viiva
+tausta 13 12 viiva
+0 35 taso2
