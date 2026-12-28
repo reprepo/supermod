@@ -7,7 +7,20 @@ import gravityjump
 import springball
 import yksiseina
 
+REUNA, PILARI = 26 * 16, 30 * 16        # osa 1: lähtötasanteen oikea reuna ja pilarin vasen reuna
 KYYKYT = 44 * 16, 49 * 16 + 4           # osa 1: mistä crouch jumpit lähtevät
+
+
+def pilariin(n, ennen=12):
+    """Kävellen tasanteen reunalle ja hyppy, kun reunaan on enintään ennen pikseliä. Hyppynappi jää pohjaan."""
+    n.kunnes(lambda: n.x >= REUNA - ennen, "oikea")
+    n.aja(4, "oikea", "a")
+
+
+def raon_yli(n):
+    pilariin(n)
+    cwj.potku(n, PILARI, 1)
+    n.kunnes(lambda: damageboost.maassa(n), "oikea", "a")
 
 
 def taso_1(n):
@@ -16,12 +29,7 @@ def taso_1(n):
     n.seinahyppy("oikea")
     n.seinahyppy("vasen")
     n.kunnes(lambda: damageboost.maassa(n), "oikea", "a")
-    n.kunnes(lambda: n.x >= 19 * 16, "oikea")
-    n.aja(24, "oikea", "a")                                 # askelman yli
-    n.kunnes(lambda: n.x >= 25 * 16 + 8, "oikea")
-    n.kunnes(lambda: damageboost.maassa(n))
-    cwj.seinaan(n)
-    cwj.hyppy(n, 25 * 16, [(30 * 16, 2)])
+    raon_yli(n)
     for x in KYYKYT:
         n.kunnes(lambda: n.x >= x, "oikea", enintaan=500)
         crouchjump.nousu(n)

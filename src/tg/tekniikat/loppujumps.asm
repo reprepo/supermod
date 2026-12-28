@@ -8,23 +8,30 @@ LJ_Vaihe    = !TG_TekniikanMuisti+42    ; monesko tekniikka on käynnissä, 0 = 
 LJ_Putki    = !TG_TekniikanMuisti+44    ; TG_Putki ennen tekniikan rutiinia
 LJ_Kerrottu = !TG_TekniikanMuisti+46    ; 1 = kiinni olevasta pylväästä on jo kerrottu
 LJ_Potkaistu = !TG_TekniikanMuisti+48   ; osa 1: 1 = pilarista on potkaistu
+LJ_EdLiike  = !TG_TekniikanMuisti+6     ; osan 1 rako: MovementType edellisellä ruudulla. Sitä ennen on walljump.asm:n muisti
+LJ_Lahto    = !TG_TekniikanMuisti+8     ; osan 1 rako: Samuksen x hypyn alussa, $7FFF = hyppyä ei lasketa
 
 TG_loppujumps:
     %TG_Osa(0, 0, 0, 0, 0, LJ_Ruutu1, LJ_Yritys, 6, .o1)
     %TG_Osa(0, 0, 0, 0, 0, LJ_Ruutu2, LJ_Yritys, 1, .o2)
     %TG_Osa(!Morph|!Gravity|!SpringBall, 0, 0, 0, 0, LJ_Ruutu3, LJ_Yritys, 6, .o3)
     %TG_Osa(!Morph|!Grapple, 0, 0, 0, 0, LJ_Ruutu4, LJ_Yritys4, 6, .o4)
-  .o1: db "WALL JUMP UP THE SHAFT",!N_Rivi,"CONT. WALL JUMP ONE PILLAR",!N_Rivi,"CROUCH JUMP BOTH LEDGES",0
+  .o1: db "WALK AND JUMP AT THE EDGE",!N_Rivi,"PRESS ",!N_Hyppy," PAST THE PILLAR",!N_Rivi,"THEN CROUCH JUMP TWICE",0
   .o2: db "CLIMB WITH ONE WALL ONLY",!N_Rivi,"THEN DAMAGE BOOST",!N_Rivi,"FROM THE RIPPER",0
   .o3: db "GRAVITY JUMP UP",!N_Rivi,"THEN SPRING BALL JUMP",!N_Rivi,"INTO THE SMALL GAP",0
   .o4: db "GRAPPLE JUMP UP THE SHAFT",!N_Rivi,"FOUR JUMPS IN A ROW",0
 LJ_T_Pilari: db "KICK OFF THE PILLAR FIRST",0
+LJ_T_Katto:  db "HIT THE CEILING OR RETAP ",!N_Oikea,0
 LJ_T_Boost:  db "DAMAGE BOOST OPENS THIS",0
 LJ_T_Pallo:  db "SPRING BALL JUMP OPENS THIS",0
 
-; Osa 1: käytävän lattia ja kohta, josta crouch jumpit alkavat
-!LJ_Kaytava  = 28*16
-!LJ_Kyykkyyn = 43*16
+; Osa 1: rako pikseleinä. Pilari on kolmen sarakkeen porras, joten potkun voi saada kolmesta reunasta.
+; Samat kuin kartassa: testit/test_tg_loppujumps.py tarkistaa.
+LJ_Lattia = 26*16       ; lähtötasanteen ja pilarin huipun korkeus
+LJ_Reuna  = 26*16       ; lähtötasanteen oikea reuna
+LJ_Pilari = 30*16       ; pilarin vasen reuna
+LJ_Takana = 38*16       ; raon takaisen tasanteen vasen reuna
+LJ_Alempi = 28*16       ; sen lattia
 ; Osat 2 ja 3: jälkimmäisen tekniikan alin lattia ja kielekkeen vasen reuna pylvään edessä. Samat kuin kartoissa: testit/test_tg_loppujumps.py tarkistaa.
 LJ_Lattiat: dw 0, 16*16, 21*16
 LJ_Reunat:  dw 0, 37*16, 51*16
@@ -40,12 +47,15 @@ LJ_Ruutu1:
     JSR LJ_Seisooko
     BCC .sama
     LDY.W #$0003
-    LDA.W SamusXPosition
-    CMP.W #!LJ_Kyykkyyn
-    BCS +
-    DEY
     LDA.W SamusYPosition
-    CMP.W #!LJ_Kaytava-20
+    CMP.W #LJ_Alempi-20                         ; seisovan Samuksen keskikohta on 21 pikseliä lattian yläpuolella
+    BCS .kuoppa
+    LDX.W SamusXPosition
+    CPX.W #LJ_Takana-8                          ; reunalla voi seistä, kun x on 5 pikseliä sen ulkopuolella
+    BCS +
+  .kuoppa:
+    DEY
+    CMP.W #LJ_Lattia-20
     BCC +
     DEY                                         ; alhaalla tai pilarin kuopassa: potkut alkavat alusta
     LDA.W #$0000
@@ -53,18 +63,10 @@ LJ_Ruutu1:
 +   JSR LJ_Vaihda
   .sama:
     LDA.L LJ_Vaihe
-    CMP.W #$0002
-    BEQ .pilari
+    CMP.W #$0003
     BCS .kyykysta
     %TG_Kutsu(WJ_Ruutu)
-    RTL
-  .pilari:
-    %TG_Kutsu(CWJ_Ruutu)
-    LDA.L TGP_Auki
-    BEQ .paluu
-    STA.L LJ_Potkaistu
-    LDA.W #$0000                                ; pylvään avaa vasta crouch jump
-    STA.L TGP_Auki
+    JSR LJ_Potku
   .paluu:
     RTL
   .kyykysta:
@@ -73,14 +75,80 @@ LJ_Ruutu1:
     %TG_Kutsu(CJ_Ruutu)
     LDA.L LJ_Potkaistu
     BNE .paluu
-    STA.L TGP_Auki                              ; molemmat reunat voi nousta myös ilman potkua
-    LDA.L LJ_Kerrottu
+    LDA.L TGP_Auki                              ; molemmat reunat voi nousta myös ilman potkua. Syy kerrotaan heti raon jälkeen ja
+    CMP.L LJ_Kerrottu                           ; uudestaan, kun crouch jumpit onnistuivat
     BNE .paluu
+    LDA.W #$0000
+    STA.L TGP_Auki
+    STA.L CJ_Alku                               ; muuten sama nousu onnistuisi joka ruudulla uudestaan
     INC
     STA.L LJ_Kerrottu
     LDA.W #LJ_T_Pilari
     JSL TG_VirheTeksti
     RTL
+
+; Osan 1 rako: laskee potkun pilarin takareunasta (tekniikka: cwj.asm), kun hyppy alkoi lähtötasanteelta eikä muualta ole potkaistu.
+LJ_Potku:
+    LDA.L LJ_EdLiike
+    TAX
+    LDA.W MovementType
+    AND.W #$00FF
+    STA.L LJ_EdLiike
+    CMP.W #$0014
+    BEQ .potku
+    CMP.W #$0003
+    BEQ .pyorii
+    JSR LJ_Seisooko
+    BCC .paluu
+    LDA.W SamusXPosition
+    STA.L LJ_Lahto
+  .paluu:
+    RTS
+
+  .potku:
+    CPX.W #$0014
+    BEQ .paluu
+    JSR .takana
+    BCC +
+    LDA.W #$7FFF
+    STA.L LJ_Lahto
+    RTS
++   LDA.W #$0001
+    STA.L LJ_Potkaistu
+    RTS
+
+  .pyorii:                                      ; painallus, jota peli ei hyväksy, koska edellinen asento ei ollut pyörivä
+    CPX.W #$0003
+    BNE .paluu
+    LDA.B DP_Controller1New
+    AND.W JumpBinding
+    BEQ .paluu
+    LDA.W LastDifferentPoseMovementType
+    AND.W #$00FF
+    CMP.W #$0003
+    BEQ .paluu
+    CMP.W #$0014
+    BEQ .paluu
+    JSR .takana
+    BCS .paluu
+    LDA.W #LJ_T_Katto
+    JSL TG_VirheTeksti
+    RTS
+
+; C = 0: hyppy alkoi lähtötasanteelta, ja Samus on pilarin huipun alapuolella ja potkun etäisyydellä jostain sen portaasta
+  .takana:
+    LDA.L LJ_Lahto
+    CMP.W #LJ_Reuna+5                           ; tasanteen reunalla x on enintään 4 pikseliä sen ulkopuolella, raossa enemmän
+    BCS .ei
+    LDA.W #LJ_Lattia-17
+    CMP.W SamusYPosition
+    BCS .ei
+    LDA.W SamusXPosition
+    SEC
+    SBC.W #LJ_Pilari+16                         ; ylimmän portaan oikea reuna
+    CMP.W #2*16+20
+  .ei:
+    RTS
 
 LJ_Ruutu2:
     LDX.W #$0002
