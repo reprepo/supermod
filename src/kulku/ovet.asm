@@ -117,6 +117,10 @@ BR_OviKohde:
     LDA.L TG_Tila
     BEQ +
     JML TG_OviOsuma
++   LDA.L Dev_Tila                              ; devmodessa ei poistuta ovesta vaan odotetaan paluuta listaan
+    BEQ +
+    SEC
+    RTL
 +
     LDX.W CurrentBlockIndex
     LDA.L BTS,X

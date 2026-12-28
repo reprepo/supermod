@@ -307,6 +307,18 @@ class Varjo(unittest.TestCase):
         taisteluun(peli, MOTHER_BRAIN)
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, MOTHER_BRAIN))
 
+    def test_voiton_jalkeen_ovi_ei_vie_pois_vaan_palaa_listaan(self):
+        """SHADOW SAMUS -voiton jälkeen oikea ovi ei vie Mother Brainiin, vaan peli palaa listaan."""
+        taistelu = self.taistelu()
+        peli = taistelu.peli
+        taistelu.kunto = 0
+        peli.aja_kunnes(lambda: peli.lue("VS_Voitettu") == 1, 250)
+        for i in range(150):
+            peli.aja(1, "oikea", *(("x",) if i % 6 < 2 else ()))
+            self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Varjo"))
+        odota_lista(peli)
+        self.assertEqual((peli.lue("Dev_Kohta"), peli.lue("Dev_Tila")), (VARJO, 0))
+
 
 class Taukohetket(unittest.TestCase):
     """Tauolta listaan taistelun eri kohdissa, joka pomolla: lista ei saa jumittua, ja uusi taistelu alkaa."""
