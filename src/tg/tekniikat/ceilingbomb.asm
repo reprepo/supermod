@@ -36,8 +36,8 @@ CL_Jaljessa  = !TG_TekniikanMuisti+24    ; ruutuja, jotka pommit ovat yhteensä 
 TG_ceilingbomb:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, CL_Ruutu, CL_Yritys)
     dw .o1, .o2, .o3, 0, 0
-  .o1: db "IN THE TUNNEL LAY A BOMB",!N_Rivi,!N_Ammu," 3 TIMES A SECOND THEN",!N_Rivi,"TAP ",!N_Oikea," TO LEAVE IT",0
-  .o2: db "KEEP THE RHYTHM. TAP ",!N_Oikea,!N_Rivi,"WHEN THE BALL IS NOT",!N_Rivi,"RIGHT OF THE BOMBS",0
+  .o1: db "IN THE TUNNEL LAY A BOMB",!N_Rivi,!N_Ammu," 3 TIMES A SECOND THEN",!N_Rivi,"TAP ",!N_Oikea," TO GO OVER THE PIT",0
+  .o2: db "KEEP THE RHYTHM. TAP ",!N_Oikea,!N_Rivi,"TO KEEP THE BALL A LITTLE",!N_Rivi,"RIGHT OF THE BOMBS",0
   .o3: db "SHORT TAPS OF ",!N_Oikea," ONLY",!N_Rivi,"TOO FAR FROM THE BOMBS",!N_Rivi,"AND THE BALL DROPS",0
 CL_Aikaisin: db "TOO EARLY: NO BOMB CAME",0
 CL_Myohaan:  db "BOMB TOO LATE",0
