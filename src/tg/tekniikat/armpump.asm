@@ -1,23 +1,26 @@
 ; tila 512
 ; Arm pumping: jokainen kulmanapin (L tai R) painallus ja irrotus juoksun aikana siirtää Samusta yhden pikselin eteenpäin.
-; Tasoilla 2 ja 3 este aukeaa vain, jos Samus ehtii vaalealle merkille ajoissa: pelkkä juoksu ei riitä.
+; Tasoilla 2 ja 3 este aukeaa vain, jos Samus ehtii vaalealta merkiltä toiselle ajoissa: pelkkä juoksu ei riitä. Ensimmäinen merkki
+; on niin kaukana, että vauhti on siinä täysi, olipa lähtöpaikka mikä tahansa.
 
 !AP_Vali = 12                   ; vapaa taso: pisin väli painallusten vaihdoissa, ruutuja
 
-AP_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty eikä merkillä ole vielä käyty
-AP_Kello     = !TG_TekniikanMuisti+2     ; ruutuja lähtöviivasta
+!AP_Alku = 328                  ; ensimmäisen merkin x: kello käynnistyy
+
+AP_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty eikä toisella merkillä ole vielä käyty
+AP_Kello     = !TG_TekniikanMuisti+2     ; ruutuja ensimmäisestä merkistä
 AP_Asento    = !TG_TekniikanMuisti+4     ; Pose edellisellä ruudulla, 0 = ei juossut
 AP_Odotus    = !TG_TekniikanMuisti+6     ; ruutuja edellisestä vaihdosta
 
 TG_armpump:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, AP_Ruutu, AP_Yritys)
     dw .o1, .o2, .o3
-  .o1: db "RUN ",!N_Juoksu," AND TAP ",!N_TahtaaYlos," AGAIN",!N_Rivi,"AND AGAIN. EACH TAP",!N_Rivi,"MOVES YOU TWO PIXELS",0
-  .o2: db "RUNNING IS TOO SLOW HERE",!N_Rivi,"TAP ",!N_TahtaaYlos," ALL THE WAY",0
-  .o3: db "TAP ",!N_TahtaaYlos," AS FAST AS YOU CAN",0
+  .o1: db "RUN ",!N_Juoksu," AND TAP ",!N_TahtaaAlas," AND ",!N_TahtaaYlos,!N_Rivi,"IN TURN. EACH TAP",!N_Rivi,"MOVES YOU FORWARD",0
+  .o2: db "RUNNING IS TOO SLOW HERE",!N_Rivi,"TAP ",!N_TahtaaAlas," AND ",!N_TahtaaYlos," ALL THE WAY",!N_Rivi,"FROM MARK TO MARK",0
+  .o3: db "TAP AS FAST AS YOU CAN",!N_Rivi,"FROM MARK TO MARK",0
 
-AP_Merkit:  dw 0, 808, 1336       ; merkin x tasoittain
-AP_Rajat:   dw 0, 154, 255        ; ruutuja lähtöviivasta merkille. Pelkkä juoksu alusta asti: 160 ja 271
+AP_Merkit:  dw 0, 1064, 1336      ; toisen merkin x tasoittain
+AP_Rajat:   dw 0, 152, 203        ; ruutuja merkiltä toiselle. Pelkkä juoksu: 156 ja 213
 
 AP_Yritys:
     LDA.W #$0000
@@ -31,12 +34,18 @@ AP_Yritys:
 AP_Ruutu:
     LDA.L AP_Kaynnissa
     BEQ .paluu
-    LDA.L AP_Kello
-    INC
-    STA.L AP_Kello
     JSL TG_TasoX
     CPX.W #0*2
     BEQ .vapaa
+    LDA.W SamusXPosition
+    CMP.W #!AP_Alku
+    BCS +
+    LDA.W #$0000                                ; takaisin merkin taakse: uusi yritys
+    STA.L AP_Kello
+    RTL
++   LDA.L AP_Kello
+    INC
+    STA.L AP_Kello
     LDA.W SamusXPosition
     CMP.W AP_Merkit,X
     BCC .paluu
@@ -58,6 +67,9 @@ AP_Ruutu:
     RTL
 
   .vapaa:
+    LDA.B DP_Controller1Input
+    BIT.W #$0300                                ; vasen tai oikea: loppuliuku ei katkaise putkea
+    BEQ .eiJuokse
     LDA.W MovementType
     AND.W #$00FF
     CMP.W #$0001
@@ -93,5 +105,5 @@ AP_Ruutu:
     STA.L AP_Odotus
     RTL
 
-AP_T_Hidas: db "TOO SLOW. TAP FASTER",0
+AP_T_Hidas: db "TAP FASTER TO BE IN TIME",0
 AP_T_Rytmi: db "KEEP TAPPING",0
