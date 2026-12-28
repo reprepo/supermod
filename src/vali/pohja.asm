@@ -17,7 +17,7 @@
 !Reitti_Sarake = 83             ; käytävän salainen reitti: murenevan lattian vasen yläkulma, 3 x 4 laattaa
 !Reitti_Rivi = 10
 !Reitti_Riveja = 4
-!Reitti_Etaisyys = 88           ; pikseliä, joiden päästä lattia alkaa murentua
+!Reitti_Etaisyys = 88           ; pikseliä, joiden päästä lattia alkaa murentua kävelijän edestä
 
 ; Huoneen aikainen muisti, !Vali_RAM_Alku. Nollautuu latauksessa.
 Vali_Tieto    = !Vali_RAM_Alku+$00      ; huoneen taulukko Vali_Tiedot_<n>, 0 = ei välihuoneessa
@@ -178,9 +178,23 @@ Vali_Reitti:
     RTS
 
 ; PLM_Reitti odottaa Samusta. C = 1, kun lattia alkaa murentua. X ja Y säilyvät.
+; Murtuminen kestää 25 ruutua, ja Speed Boosterilla Samus kulkee lähes 10 pikseliä ruudussa. Siksi etäisyys kasvaa vauhdin mukaan:
+; 32 + 28 kertaa vauhti, mutta vähintään !Reitti_Etaisyys. Muuten hän juoksisi yli ennen kuin lattia on poissa.
 Vali_ReittiAukeaa:
-    LDA.W SamusXPosition
-    CMP.W #!Reitti_Sarake*16-!Reitti_Etaisyys
+    LDA.W TotalSamusXSpeed
+    ASL #2
+    STA.B DP_Temp12
+    ASL #3
+    SEC
+    SBC.B DP_Temp12
+    CLC
+    ADC.W #32
+    CMP.W #!Reitti_Etaisyys
+    BCS +
+    LDA.W #!Reitti_Etaisyys
++   CLC
+    ADC.W SamusXPosition
+    CMP.W #!Reitti_Sarake*16
     BCC .paluu
     LDA.W #$000A                ; sama pieni tärinä kuin huoneen 2 askelissa
     STA.W EarthquakeType
