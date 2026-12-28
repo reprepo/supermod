@@ -54,7 +54,18 @@ CR_Ammukset:
     STA.W MaxMissiles
     LDA.W CR_Supereita,X
     STA.W SuperMissiles
+    BEQ .eiSupereita
+    LDY.W MaxSuperMissiles
     STA.W MaxSuperMissiles
+    TYA
+    BNE .paluu
+    PHX
+    JSL AddSuperMissilesToHUDTilemap
+    PLX
+    RTL
+  .eiSupereita:
+    STA.W MaxSuperMissiles
+  .paluu:
     RTL
 
 ; A = uusi vaihe.
