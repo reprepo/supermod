@@ -136,6 +136,29 @@ class Portti(unittest.TestCase):
                 n.aja(2, "oikea")
                 self.assertEqual(n.lue("TGP_Auki"), auki)
 
+    def test_tasanteelta_alkanut_ketju_ei_kelpaa(self):
+        """Tason 2 tasanteelle voi hypätä. Siellä tehty ketju ei avaa porttia, vaikka työnnöt riittävät."""
+        n = huone(2)
+        n.kunnes(lambda: n.x >= 200, "oikea")
+        n.aja(40, "oikea", "a")
+        laskeudu(n, "oikea")
+        vinobomb.palloksi(n)
+        tila, tyontoja = n.tallenna(), 0
+        for alku in range(284, 316, 4):
+            n.lataa(tila)
+            n.kunnes(lambda: abs(n.x - alku) < 4, "oikea" if n.x < alku else "vasen", enintaan=60)
+            n.aja(8)
+            try:
+                malli.ketju(n, 2)
+            except TimeoutError:                # ketjulle ei ole tilaa tästä kohdasta
+                continue
+            tyontoja = max(tyontoja, n.lue("CB_Tyontoja"))
+            laskeudu(n)
+            n.aja(2)
+            self.assertEqual(n.lue("TGP_Auki"), 0, alku)
+            self.assertIn("START AGAIN FROM THE LEFT", tgapu.palaute(n.peli))
+        self.assertGreaterEqual(tyontoja, 2)
+
     def test_pudotus_lattialle_sulkee_portin(self):
         n = huone(3)
         malli.tasanteelle(n, 165, 4)

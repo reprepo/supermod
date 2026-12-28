@@ -27,6 +27,7 @@ CB_Toinen   = !TG_TekniikanMuisti+8      ; toisen pommin ruutu siitä, 0 = ei vi
 CB_EdAjat   = !TG_TekniikanMuisti+10     ; pommien laskurit edellisellä ruudulla, 5 pommia
 CB_Eka      = !TG_TekniikanMuisti+20     ; TG_Ruudut viimeisimmällä pommilla, joka ei ole kierroksen toinen
 CB_Vaadittu = !TG_TekniikanMuisti+22     ; työntöjä ilmassa ennen kuin portti aukeaa
+CB_Ylhaalta = !TG_TekniikanMuisti+28     ; 1 = tämä lento lähti tasanteelta, jonka ketju vasta avaisi
 CB_Vaaka    = !TG_TekniikanMuisti+26     ; 1 = sidebomb: toisen pommin ikkuna on kapeampi
 CB_Pohja    = !TG_TekniikanMuisti+24     ; ketjun lähtölattia näin monta pikseliä huoneen alun yläpuolella. Vain loppuball
 
@@ -37,6 +38,7 @@ TG_cwbj:
   .o3: db "FOUR PUSHES IN THE AIR",!N_Rivi,"AFTER THE FIRST ONE",!N_Rivi,"OPEN THE GATE",0
   .o4: db "FOUR PUSHES IN THE AIR",!N_Rivi,"THE LAVA IS DEADLY",0
   .o5: db "SIX PUSHES IN THE AIR",!N_Rivi,"THEN ROLL THROUGH THE GAP",0
+CB_Vasemmalta: db "START AGAIN FROM THE LEFT",0
 CB_Lisaa:  db "MORE PUSHES IN THE AIR",0
 CB_Huippu: db "ANOTHER BOMB AT THE PEAK",0
 CB_Aikaisin: db "1ST BOMB TOO EARLY",0
@@ -55,6 +57,7 @@ CB_Yritys:
     STA.L CB_Kierros
     STA.L CB_Eka
     STA.L CB_Pohja
+    STA.L CB_Ylhaalta
     STA.L TGP_Auki
     JSL TG_TasoX
     LDA.W CB_Vaaditut,X
@@ -106,9 +109,15 @@ CB_Ruutu:
   .lento:
     LDA.W SamusYDirection
     BEQ .maassa
-    LDA.W #$0001
+    LDA.L CB_Ilmassa
+    BNE +
+    INC
     STA.L CB_Ilmassa
-    RTL
+    JSR CB_Tasanteella
+    LDA.W #$0000
+    ROL
+    STA.L CB_Ylhaalta
++   RTL
 
   .maassa:
     LDA.L CB_Ilmassa
@@ -117,26 +126,24 @@ CB_Ruutu:
     STA.L CB_Ilmassa
     LDA.L TG_Kesken
     BEQ .poikki
-    LDA.L TG_HuoneTiedot
-    TAX
-    LDA.L !TG_TiedotPankki+!TGT_AlkuY,X
-    SEC
-    SBC.W SamusYPosition
-    SEC
-    SBC.L CB_Pohja
-    BMI .alhaalla
-    CMP.W #!CB_Korkeus
+    JSR CB_Tasanteella
     BCC .alhaalla
+    LDA.L CB_Ylhaalta                           ; tasanteelle voi myös hypätä: vain alempaa lähtenyt ketju kelpaa
+    BNE .vaara
     LDA.L CB_Tyontoja                           ; tasanteella: portti jää auki, vaikka pallo pomppisi siinä uudestaan
     CMP.L CB_Vaadittu
     BCC .vajaa
     LDA.W #$0001
     STA.L TGP_Auki
     BRA .nollaa
+  .vaara:
+    LDY.W #CB_Vasemmalta
+    BRA +
   .vajaa:
-    LDA.L TGP_Auki
+    LDY.W #CB_Lisaa
++   LDA.L TGP_Auki
     BNE .nollaa
-    LDA.W #CB_Lisaa
+    TYA
     JSL TG_VirheTeksti
     BRA .nollaa
   .alhaalla:
@@ -152,6 +159,21 @@ CB_Ruutu:
     STA.L CB_Kierros
   .paluu:
     RTL
+
+; Palauttaa C = 1, kun Samus on ketjun lähtölattian yläpuolella olevan tasanteen korkeudella.
+CB_Tasanteella:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L !TG_TiedotPankki+!TGT_AlkuY,X
+    SEC
+    SBC.W SamusYPosition
+    SEC
+    SBC.L CB_Pohja
+    BMI +
+    CMP.W #!CB_Korkeus
+    RTS
++   CLC
+    RTS
 
 ; Pallo putosi maahan, ja ketju katkesi. Syy näkyy kierroksen pommeista: jompikumpi puuttui tai oli väärään aikaan tai ohjaus vei ohi
 CB_Neuvo:
