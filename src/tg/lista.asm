@@ -325,6 +325,14 @@ TG_PiirraSivu:
     BNE .nimi
     STZ.B DP_Temp16
     LDA.W #TG_SivunTekstit_R
+    JSR TG_ValikkoTeksti
+    LDA.W #!TG_VPois                            ; himmeä: ei näytä listan riviltä
+    STA.B DP_Temp16
+    LDA.L TG_ListaSivu
+    ASL
+    TAY
+    LDA.W TG_SivunNumerot,Y                     ; toisten ryhmien sivut eivät näy nimirivillä
+    LDX.W #TG_ListanPaikka(!TG_RiviNumerot,!TG_NimiX)
     JMP TG_ValikkoTeksti
   .paluu:
     RTS
