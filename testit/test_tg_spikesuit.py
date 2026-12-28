@@ -41,13 +41,29 @@ class SpikeSuit(unittest.TestCase):
     def neuvo(self):
         return tgapu.palaute(self.n.peli)
 
-    def test_avauksen_ikkuna_on_kaksi_ruutua(self):
-        tulokset = []
-        for avaus in range(6):
+    def test_vapaalla_tasolla_palkki_arvioi_avauksen_ja_hypyn_ilman_latausta(self):
+        def tulos(avaus, hyppy):
             self.alku(VAPAA, False)
-            self.yrita(avaus)
-            tulokset.append(self.n.lue("TG_PalkkiTulos"))
-        self.assertEqual(tulokset, [1, 1, 2, 2, 2, 2])
+            self.yrita(avaus, hyppy, odotus=2)
+            return self.n.lue("TG_PalkkiTulos"), self.n.lue("TG_Putki")
+        self.assertEqual([tulos(avaus, 8) for avaus in range(4)], [(1, 1), (1, 1), (2, 0), (2, 0)])
+        self.assertEqual([tulos(1, hyppy)[1] for hyppy in range(6, 12)], [0, 0, 1, 0, 0, 0])
+
+    def test_kuilusta_ei_paase_hyllylle_seinahypyilla(self):
+        n = Nauhoitin(tgapu.lista(), KUILU)
+        for nimi, arvo in (("X", 53 * 16), ("Y", 411)):
+            n.peli.kirjoita(f"Samus{nimi}Position", arvo)
+            n.peli.kirjoita(f"SamusPrevious{nimi}Position", arvo)
+        n.aja(30)
+        ylin = n.y
+        for _ in range(8):
+            try:
+                n.aja(8, "oikea", "a")
+                n.seinahyppy("vasen")
+            except TimeoutError:
+                pass
+            ylin = min(ylin, n.y)
+        self.assertGreater(ylin, 14 * 16, "hylly on rivillä 14")
 
     def test_spark_jaa_talteen_vain_yhdella_hypyn_ruudulla_ja_este_aukeaa(self):
         for hyppy in range(6, 13):
