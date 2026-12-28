@@ -578,8 +578,9 @@ palautteen mukaan.
 
 ## V4: suunnitelma uusille ominaisuuksille
 
-Käyttäjän valinnat 28.12.2026: Varjo-Samus, erilaiset välihuoneet, haamu, sekoitus ja HARD-pomot tavalliseen peliin. Toteutusta ei ole
-aloitettu. V3:n lopputasot tehdään ensin.
+Käyttäjän valinnat 28.12.2026: Varjo-Samus, erilaiset välihuoneet, haamu, sekoitus ja HARD-pomot tavalliseen peliin. Toteutus alkoi
+28.12.2026 haarassa `feat/v4`. Haara pysyy paikallisena: sitä tai sen suunnitelmaa ei pushata eikä yhdistetä päähaaraan, ennen kuin
+käyttäjä on kokeillut V4:ää ja antanut luvan. README ei kerro Varjo-Samuksesta senkään jälkeen.
 
 Käyttäjän päätökset 28.12.2026:
 
@@ -587,11 +588,23 @@ Käyttäjän päätökset 28.12.2026:
   Brainia aukeaa salainen reitti.
 - **Varjo seuraa:** Varjo-Samus vilahtaa välihuoneissa kierroksen aikana, joka kerta lähempänä.
 - **Varjo oppii:** se suosii asetta, jolla pelaaja on tehnyt kierroksella eniten vahinkoa.
-- **Salaisuudet:** Training Groundsin tekniikoilla pääsee välihuoneissa piiloihin, joissa on pieni palkinto tai vihje.
+- **Salaisuudet:** välihuoneiden piiloissa on vain vihjeitä, ei energiaa eikä ammuksia. Vihjeiden paikat arvotaan joka kierroksella.
+  Osaan pääsee perustekniikoilla ja osaan vaikeilla, ja joskus vihje on helposti löydettävissä. Esimerkki vaikeasta: hajoavan
+  kattopalan takaa pääsee ylöspäin, ja siellä pitää tehdä mockball. Jokainen arvottu vihje on saatavissa niillä kyvyillä, jotka
+  pelaajalla sillä kierroksella on.
+- **Vihjeet kierroksella:** kaikki kolme on löydettävä samalla kierroksella. Kuolema nollaa ne.
+- **Välihuoneet:** kaikki yhdeksän tehdään, ja jokainen sopii pomon alkuperäisen alueen teemaan.
+- **Varjo-Samuksen taistelu:** NORMALissa hitaampi ja vähemmän vahinkoa, HARDissa lisäksi raivovaihe, jossa varjo irtoaa peilikuvasta
+  kokonaan. Kuolemasta kierros alkaa alusta. Voitosta energia ja ammukset täyttyvät ennen Mother Brainia.
 - **Valintajalustat** tulevat uusiin välihuoneisiin, ja nykyinen halli jää pois. Kierros ei pitene.
 - **HARD-pomot tavallisessa pelissä:** kaikki kuten boss rushin HARDissa, myös pimeys.
 - **Sekoituksen koodi:** koodi määrää huoneet, joten kaverit voivat pelata saman sarjan.
-- **Musta puku:** Varjo-Samuksen voittaja saa sen boss rushiin ja Training Groundsiin.
+- **Musta puku:** Varjo-Samuksen voittaja saa sen boss rushiin ja Training Groundsiin. Voiton jälkeen valikkoon ilmestyy kytkin, joka
+  tallentuu.
+- **Haamu:** listan kytkimessä on kolme asentoa: pois, oma paras suoritus ja mallisuoritus. Viimeisimpien ennätysten haamut
+  tallentuvat niin kauan kuin tilaa riittää, ja vanhimmat poistuvat. Ennätykset ja tavalliset tallennukset eivät saa muuttua.
+- **Sekoituksen vaikeus:** pelaaja valitsee helpot (tasot 1–2), keskitason (1–4) tai kaikki tasot. Sama koodi ja vaikeus antavat
+  kaikille samat huoneet.
 
 Muut yksityiskohdat alla ovat ehdotuksia, kunnes käyttäjä on hyväksynyt ne.
 
@@ -603,42 +616,38 @@ ruutua 1 500 ruudussa, muut 0). Testi ei kata pomojen kuolemia, loppuvaiheita ei
 | Ominaisuus | Ehdotus | Tekniikka |
 |---|---|---|
 | **Sekoitus** (Training Grounds) | Kymmenen arvottua huonetta peräkkäin yhdellä kellolla. Kuolema aloittaa huoneen alusta, kello käy | Lopputasojen osien ketju, kello ja ennätys käyvät pohjaksi |
-| **Haamu** (Training Grounds) | Paras suoritus juoksee vieressä läpikuultavana. Kytkin listalla. Vaihtoehtona mallisuorituksen haamu | Nauhoitetaan paikka ja asento. Tallennustiedostossa on tilaa vain noin yhdelle minuutille, joten nauha pidetään työmuistissa |
+| **Haamu** (Training Grounds) | Paras suoritus juoksee vieressä läpikuultavana. Kytkin listalla. Vaihtoehtona mallisuorituksen haamu | Nauhoitetaan paikka ja asento. Tallennustiedostossa on tilaa vain noin yhdelle minuutille, joten vain viimeisimmät haamut säilyvät |
 | **Välihuoneet** | Yhdeksän väliä, jokaisella oma huone ja tunnelma, joka enteilee seuraavaa pomoa | Hallin ovi, valinta, jalustat ja valo siirtyvät uusiin huoneisiin ja toimivat huoneen numeron mukaan. Pankissa $8F on vähän tilaa: otsikko tehdään RAMiin kuten Training Groundsissa |
 | **HARD-pomot tavalliseen peliin** | Valinta uuden pelin alussa. Se tallentuu tallennuspaikkaan kuuluvana eikä vaihdu kesken pelin | Pomot lukevat jo kytkintä `BR_Vaikea`, mutta vahingon kerroin lukee boss rushin pomon numeroa `BR_Pomo`. Numero on pääteltävä huoneesta. Merkintä tallennuspaikkojen ulkopuolelle, jotta tavalliset tallennukset eivät muutu |
 | **Varjo-Samus** | Salainen 11. pomo viimeisessä käytävässä ennen Mother Brainia. Matkii ensin peilikuvana ja irtoaa ragessa. Käyttää pelaajan aseita ja suosii eniten käytettyä |  Samuksen kuva vie videomuistia 1 kt ja vaihtuu asennon mukana. Peilikuva käyttää samaa kuvaa. Itsenäinen varjo vaatii toisen 1 kt:n alueen ja oman siirron joka ruudulla: kokeillaan ensin |
 
-### Välihuoneet: ehdotus
+### Välihuoneet
 
-| Ennen pomoa | Huone |
-|---|---|
-| Spore Spawn | Umpeen kasvanut Chozo-kasvihuone, itiöitä ilmassa |
-| Kraid | Luola, jonka lattia tärisee askelten tahdissa |
-| Crocomire | Romahtanut silta, alhaalla hehkuva happo |
-| Phantoon | Hylyn käytävä, jossa valot sammuvat yksi kerrallaan |
-| Botwoon | Putki veden alla. Jokin pitkä ui lasin takana |
-| Draygon | Hiekkaan hautautunut sali ja rikkinäisiä tykkejä |
-| Golden Torizo | Patsassali. Yksi patsas puuttuu jalustaltaan |
-| Ridley | Hissikuilu Norfairin syvyyksiin, kynnenjälkiä seinissä |
-| Mother Brain | Nykyinen pimeä käytävä. Jalustat (HARD) ennen sitä. Salainen reitti Varjo-Samukseen |
+Huone noudattaa pomon alkuperäisen alueen ulkoasua. Jos kuvaus ja alueen teema ovat ristiriidassa, teema voittaa.
+
+| Ennen pomoa | Alue | Huone |
+|---|---|---|
+| Spore Spawn | Brinstar | Umpeen kasvanut Chozo-kasvihuone, itiöitä ilmassa |
+| Kraid | Brinstar, Kraidin luola | Luola, jonka lattia tärisee askelten tahdissa |
+| Crocomire | Norfair | Romahtanut silta, alhaalla hehkuva happo |
+| Phantoon | Wrecked Ship | Hylyn käytävä, jossa valot sammuvat yksi kerrallaan |
+| Botwoon | Maridia | Putki veden alla. Jokin pitkä ui lasin takana |
+| Draygon | Maridia | Hiekkaan hautautunut sali ja rikkinäisiä tykkejä |
+| Golden Torizo | Lower Norfair | Patsassali. Yksi patsas puuttuu jalustaltaan |
+| Ridley | Lower Norfair | Hissikuilu Norfairin syvyyksiin, kynnenjälkiä seinissä |
+| Mother Brain | Tourian | Nykyinen pimeä käytävä. Jalustat (HARD) ennen sitä. Salainen reitti Varjo-Samukseen |
 
 Huoneet eivät satuta, eikä kello käy niissä.
 
-### Järjestys
+### Järjestys ja työnjako
 
-1. Sekoitus ja haamu, koska pohja syntyy lopputasoissa.
-2. Välihuoneet, ensin kaksi kokeeksi.
-3. HARD-pomot tavalliseen peliin.
-4. Varjo-Samus. Kahden Samuksen piirto kokeillaan jo aiemmin, koska se ratkaisee, millainen taistelu on mahdollinen.
+- **lisays-4:** välihuoneet, jalustat, vihjeet ja varjon vilahdukset. Omistaa haaran `feat/v4`.
+- **lisays-5:** ensin koe kahden Samuksen piirtämisestä, sitten HARD-pomot tavalliseen peliin ja lopuksi Varjo-Samus.
+- **lisays-1:** haamu ja sekoitus V3:n lopputasojen ja suuren finaalin jälkeen, ennen uusia speedrun-temppuja.
 
 ## Avoimet kysymykset
 
-V4, käyttäjän päätettäviä ennen kunkin osan toteutusta:
-
-- **Vihjeet:** missä huoneissa ne ovat ja millä tekniikoilla ne saa? Osa kyvyistä arvotaan puuttuviksi, joten jokaisen vihjeen on oltava
-  saatavissa ilman niitä.
-- **Salaisuuksien palkinnot:** mitä ja kuinka paljon, jotta kierroksen tasapaino säilyy?
-- **Kuolema Varjo-Samukseen:** alkaako koko kierros alusta kuten muilla pomoilla?
+V4:stä ei ole avoimia kysymyksiä. Vaikeus ja vihjeiden löydettävyys arvioidaan pelaamalla.
 
 Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
 
