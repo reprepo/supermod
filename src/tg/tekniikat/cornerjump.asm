@@ -14,7 +14,7 @@ KJ_Kerrottu  = !TG_TekniikanMuisti+10    ; 1 = tästä reunasta on jo annettu ne
 TG_cornerjump:
     %TG_Tekniikka(0, 0, 0, 0, 0, KJ_Ruutu, KJ_Yritys)
     dw .o1, .o2, .o3, .o4
-  .o1: db "RUN ",!N_Juoksu," OFF THE EDGE",!N_Rivi,"TURN ",!N_Vasen," JUST BEFORE YOU FALL",!N_Rivi,"THEN JUMP ",!N_Hyppy," AND GO ",!N_Oikea,0
+  .o1: db "RUN ",!N_Juoksu," OFF THE EDGE",!N_Rivi,"TURN ",!N_Vasen," JUST BEFORE FALLING",!N_Rivi,"THEN JUMP ",!N_Hyppy," AND GO ",!N_Oikea,0
   .o2: db "THE CEILING IS TOO LOW",!N_Rivi,"JUMP PAST THE EDGE",!N_Rivi,"AND LAND ON THE LEDGE",0
   .o3: db "TWO JUMPS IN A ROW",!N_Rivi,"DO NOT FALL",0
   .o4: db "THREE JUMPS IN A ROW",!N_Rivi,"THE RUNWAYS ARE SHORT",0
