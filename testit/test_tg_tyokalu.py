@@ -16,6 +16,18 @@ class Ketjut(unittest.TestCase):
                                              "springball", "gateglitch", "xrayclimb", "crystalflash", "charge"))
         self.assertLessEqual(len(tg.TEKNIIKAT), tg.PAIKKOJA)
         self.assertEqual(len(set(tg.TEKNIIKAT)), len(tg.TEKNIIKAT))
+        self.assertEqual(tg.TEKNIIKAT[12:34], ("crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",
+                                               "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
+                                               "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
+                                               "loppuspeed", "lopputricks", "finaali"))
+        self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
+
+    def test_jokainen_sivu_nakyy_omassa_ryhmassaan(self):
+        ryhmat = tg.sivujen_ryhmat(list(tg.SIVUT))
+        self.assertEqual(ryhmat[:4], [(0, 8)] * 4, "neljä ensimmäistä sivua näkyvät kuten ennen")
+        for k, (alku, loppu) in enumerate(ryhmat):
+            self.assertTrue(alku <= 2 * k < loppu)
+            self.assertLessEqual(len(" ".join(list(tg.SIVUT)[alku // 2:loppu // 2])), tg.SIVURIVI)
 
     def test_jatko_tulee_viidennen_tason_peraan(self):
         nimet = {f"xrayclimb_{k}" for k in range(1, 6)} | {"iceclip_1", "iceclip_2", "spikesuit_1", "spikesuit_2"}

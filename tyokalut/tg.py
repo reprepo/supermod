@@ -18,16 +18,51 @@ REPO = Path(__file__).resolve().parent.parent
 KARTAT = REPO / "huoneet/tg"
 MALLIT = REPO / "mallit"
 KOODI = REPO / "src/tg/tekniikat"
-# Järjestys on sama kuin listassa ja tallennuksessa: sitä ei saa muuttaa julkaisun jälkeen.
-TEKNIIKAT = ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "yksiseina", "vinobomb", "springball",
-             "gateglitch", "xrayclimb", "crystalflash", "charge",
-             "crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",      # erä A
-             "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick",                     # erä B
-             "tempblue", "spikesuit", "crystalspark", "iceclip", "murderbeam",                          # erä C
-             "loppujumps", "loppuball", "loppuspeed", "lopputricks", "finaali")
+# Tekniikan nimi koodissa ja listassa (enintään 18 merkkiä). Järjestys on sama kuin tallennuksessa: sitä ei saa muuttaa julkaisun jälkeen.
+# Paikat 34- ovat luettelosta "Kaikki speedrunien tekniikat" (SUUNNITELMA.md). Tekniikka näkyy listassa vasta, kun sen koodi on olemassa.
+NIMET = {
+    "walljump": "WALL JUMP", "bombjump": "BOMB JUMP", "mockball": "MOCKBALL", "shinespark": "SHINESPARK",
+    "shortcharge": "SHORT CHARGE", "yksiseina": "ONE-WALL JUMP", "vinobomb": "DIAGONAL BOMB JUMP", "springball": "SPRING BALL JUMP",
+    "gateglitch": "GATE GLITCH", "xrayclimb": "X-RAY CLIMB", "crystalflash": "CRYSTAL FLASH", "charge": "CHARGE COMBOS",
+    # erä A
+    "crouchjump": "CROUCH JUMP", "midairmorph": "MID-AIR MORPH", "damageboost": "DAMAGE BOOST", "gravityjump": "GRAVITY JUMP",
+    "doublebomb": "DOUBLE BOMB JUMP", "speedball": "SPEEDBALL",
+    # erä B
+    "cwj": "CONT. WALL JUMP", "cwbj": "CONT. DIAGONAL BJ", "ceilingbomb": "CEILING BOMB JUMP", "moonfall": "MOONFALL",
+    "grapplejump": "GRAPPLE JUMP", "kraidquick": "KRAID QUICK KILL",
+    # erä C. Ice clip on X-Ray climbin jatko
+    "tempblue": "TEMPORARY BLUE", "spikesuit": "SPIKE SUIT", "crystalspark": "CRYSTAL SPARK", "iceclip": "X-RAY CLIMB",
+    "murderbeam": "MURDER BEAM",
+    "loppujumps": "JUMPS FINAL", "loppuball": "BALL FINAL", "loppuspeed": "SPEED FINAL", "lopputricks": "TRICKS FINAL",
+    "finaali": "GRAND FINAL",
+    # MOVES
+    "armpump": "ARM PUMPING", "stopdime": "STOP ON A DIME", "quickdrop": "QUICK DROP", "gapskip": "GAP SKIP",
+    "cornerjump": "CORNER JUMP", "hypojump": "HYPO JUMP", "whomple": "WHOMPLE JUMP", "rjump": "R-JUMP",
+    # ROUTES
+    "bounceball": "BOUNCE BALL", "sidebomb": "HORIZ. BOMB JUMP", "lavadive": "LAVA DIVE", "hellrun": "HELL RUN",
+    "suitless": "SUITLESS MARIDIA", "waterwall": "WATER WALL JUMP", "frozenclimb": "FROZEN ENEMY CLIMB",
+    # SHOTS
+    "pseudoscrew": "PSEUDO SCREW", "heroshot": "HERO SHOT", "bombspread": "BOMB SPREAD", "wraparound": "WRAP-AROUND SHOT",
+    "hitboxing": "HITBOXING", "kago": "KAGO", "xplasma": "X-PLASMA",
+    # CLIPS
+    "mochtroidclip": "MOCHTROID CLIP", "ceilingclip": "CEILING CLIP", "grappleclip": "GRAPPLE CLIP", "moondance": "MOONDANCE",
+    "frogspeedway": "FROG SPEEDWAY",
+    # SPARKS
+    "midairspark": "MID-AIR SPARK", "sparkcarry": "SHINECHARGE CARRY", "speedkeep": "SPEEDKEEP", "chainblue": "CHAIN TEMP. BLUE",
+    "bluesuit": "BLUE SUIT", "flashsuit": "FLASH SUIT", "slopespark": "SLOPE SPARK", "grapplehang": "GRAPPLE-BOMB HANG",
+    # BOSSES
+    "phantoon": "PHANTOON DOPPLER", "crocomire": "CROCOMIRE KILL", "ridley": "RIDLEY X-FACTOR", "botwoon": "BOTWOON X-FACTOR",
+    "draygongrapple": "DRAYGON GRAPPLE", "draygonspark": "DRAYGON SPARK", "goldentorizo": "GOLDEN TORIZO", "pauseabuse": "PAUSE ABUSE",
+    # TOURIAN
+    "zebetiteskip": "ZEBETITE SKIP", "zebetitekill": "ZEBETITE 10 SHOTS", "babyskip": "BABY SKIP", "standup": "STANDUP GLITCH",
+    # GLITCHES
+    "xmode": "X-MODE", "superjump": "SUPERJUMP", "rmode": "R-MODE", "gmode": "G-MODE", "grappleteleport": "GRAPPLE TELEPORT",
+    "gtcode": "GT CODE", "doorskip": "DOORSKIP", "spacetime": "SPACETIME BEAM", "chainsaw": "CHAINSAW BEAM",
+}
+TEKNIIKAT = tuple(NIMET)
 # Lopputasot ovat listassa tekniikoita, joiden tasot ovat osia: kello käy osasta toiseen, ja ovia taaksepäin ei ole.
 # Sivun lopputaso aukeaa, kun sivun muut tekniikat on läpäisty tasolla VAADITTU_TASO, ja finaali, kun muut lopputasot on läpäisty.
-LOPUT = TEKNIIKAT[-5:]
+LOPUT = TEKNIIKAT[29:34]        # !TG_LoppuEka ja !TG_Loppuja
 FINAALI = LOPUT[-1]
 OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 0}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
@@ -43,7 +78,16 @@ SIVUT = {
     "SPEED": ("shinespark", "shortcharge", "tempblue", "spikesuit", "crystalspark", "loppuspeed"),
     "TRICKS": ("gateglitch", "xrayclimb", "crystalflash", "charge", "moonfall", "kraidquick", "murderbeam",
                "lopputricks", "finaali"),
+    "MOVES": ("armpump", "stopdime", "quickdrop", "gapskip", "cornerjump", "hypojump", "whomple", "rjump"),
+    "ROUTES": ("bounceball", "sidebomb", "lavadive", "hellrun", "suitless", "waterwall", "frozenclimb"),
+    "SHOTS": ("pseudoscrew", "heroshot", "bombspread", "wraparound", "hitboxing", "kago", "xplasma"),
+    "CLIPS": ("mochtroidclip", "ceilingclip", "grappleclip", "moondance", "frogspeedway"),
+    "SPARKS": ("midairspark", "sparkcarry", "speedkeep", "chainblue", "bluesuit", "flashsuit", "slopespark", "grapplehang"),
+    "BOSSES": ("phantoon", "crocomire", "ridley", "botwoon", "draygongrapple", "draygonspark", "goldentorizo", "pauseabuse"),
+    "TOURIAN": ("zebetiteskip", "zebetitekill", "babyskip", "standup"),
+    "GLITCHES": ("xmode", "superjump", "rmode", "gmode", "grappleteleport", "gtcode", "doorskip", "spacetime", "chainsaw"),
 }
+SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
 # Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo (src/tg/pohja.asm).
@@ -51,15 +95,15 @@ POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": 
 # Seisova Mother Brain ilman lasia, putkia ja Rinkoja: vartalo ja pää kuten pelin omassa luettelossa. Tekniikan rutiini nostaa hänet.
 MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
                  "    dw $FFFF : db 0"], 35)
-PAIKKOJA = 36                   # tekniikoita enintään (!TG_Tekniikoita)
-TEKNIIKAN_TILA = 0x400
+PAIKKOJA = 112                  # tekniikoita enintään (!TG_Tekniikoita)
+TEKNIIKAN_TILA = 0x400, 0x800   # paikat 0-35 ja uudemmat
 ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
 KUVASSA = 56, 203              # seisovan Samuksen korkeus kuvassa: HUDin alla ja kuvan sisällä
 TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
-LISTAAN, MAALIOVELLE = 0xFFFF, 0x0100   # TG_Kohde: !TG_Listaan ja !TG_Maaliovelle
+LISTAAN, MAALIOVELLE = 0xFFFF, 0x4000   # TG_Kohde: !TG_Listaan ja !TG_Maaliovelle
 PALUUJAKSO = 4                  # paluureitin laattoja yhdessä PLM:ssä: lyhyet listat ovat huoneille yhteisiä
 # Huoneen omat varusteet tekniikan varusteiden sijaan: asetus "esineet"
 ESINEET = {"varia": 0x0001, "springball": 0x0002, "morph": 0x0004, "screw": 0x0008, "gravity": 0x0020, "hijump": 0x0100,
@@ -311,6 +355,19 @@ def sijoita(kappaleet, lohkot, mita):
     return ulos
 
 
+def sivujen_ryhmat(nimet):
+    """Kaikki sivujen nimet eivät mahdu riville. Palauttaa jokaiselle sivulle (alku, loppu) sanataulukon tavuina."""
+    ryhmat = [[]]
+    for nimi in nimet:
+        if ryhmat[-1] and len(" ".join([*ryhmat[-1], nimi])) > SIVURIVI:
+            ryhmat.append([])
+        ryhmat[-1].append(nimi)
+    ulos = []
+    for ryhma in ryhmat:
+        ulos += [(2 * len(ulos), 2 * (len(ulos) + len(ryhma)))] * len(ryhma)
+    return ulos
+
+
 def listan_taulukot(olemassa, tasot):
     """Sivujen nimet ja rivit sekä tekniikoiden jatkot (src/tg/lista.asm). $FFFF = ei mitään."""
     puuttuu = set(TEKNIIKAT) - set(JATKOT.values()) ^ {t for sivu in SIVUT.values() for t in sivu}
@@ -326,6 +383,10 @@ def listan_taulukot(olemassa, tasot):
     numerot = " ".join(str(n) for n in range(TASOJA + 1, viimeinen + 1))
     return [f"TG_Sivuja = {len(sivut)}", "TG_ListanRivit:    ; tekniikat sivuittain",
             *(rivi((rivit + [0xFFFF] * SIVULLA)[:SIVULLA]) for rivit in sivut.values()),
+            "TG_SivunRyhma:     ; sivun kanssa samalla rivillä näkyvät: ensimmäinen ja viimeistä seuraava, tavuina taulukossa TG_SivunNimet",
+            *(rivi(ryhma) for ryhma in sivujen_ryhmat(list(sivut))),
+            "TG_Nimet:", "    dw " + ", ".join(f".n{k}" for k in range(len(TEKNIIKAT))),
+            *(f'  .n{k}: db "{nimi}",0' for k, nimi in enumerate(NIMET.values())),
             "TG_Jatko:          ; tekniikka, jossa tasot jatkuvat", rivi(jatkot.get(k, 0xFFFF) for k in range(PAIKKOJA)),
             "TG_Edeltaja:       ; ja toisinpäin", rivi(edeltajat.get(k, 0xFFFF) for k in range(PAIKKOJA)),
             "TG_SivunNimet:", "    dw " + ", ".join(f"TG_SivunTekstit_{nimi}" for nimi in sivut),
@@ -388,8 +449,8 @@ def kaanna(tulos):
     asm += sijoita(joukot, [("ROM_TG_B4", lohkot["ROM_TG_B4"])], "vihollisten kuvat")
     vaaditut = {loppu: vaatimukset(loppu, tasot) for loppu in LOPUT if f"{loppu}_1" in tasot}
     for loppu, ryhmat in vaaditut.items():
-        tavut = [n for ryhma in ryhmat for n in (*map(huoneen_numero, ryhma), 0xFF)] + [0xFE]
-        tiedot.append(([f"TG_Vaaditut_{loppu}:", "    db " + ", ".join(map(str, tavut))], len(tavut)))
+        sanat = [n for ryhma in ryhmat for n in (*map(huoneen_numero, ryhma), 0xFFFF)] + [0xFFFE]
+        tiedot.append(([f"TG_Vaaditut_{loppu}:", "    dw " + ", ".join(map(str, sanat))], 2 * len(sanat)))
     asm += sijoita(tiedot, [(n, a) for n, a in lohkot.items() if n == "ROM_TG_Tiedot"], "huoneiden tiedot")
 
     asm += ["; Paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
@@ -397,7 +458,7 @@ def kaanna(tulos):
                sum(2 * len(laatat) + 4 for laatat in pari)) for pari, nimi in paluulistat.items()]
     asm += sijoita(listat, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_84_")], "paluureittien piirtolistat")
 
-    asm += ["org TG_KoodiLoppu", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
+    asm += ["org !ROM_TG_B8_2_Alku", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
     for tekniikka in TEKNIIKAT:
         nimet = [f"{tekniikka}_{t}" for t in range(1, TASOJA + 1)]
         asm.append("    dw " + ", ".join(f"TG_Tiedot_{n}" if n in tasot else "0" for n in nimet))
@@ -407,12 +468,14 @@ def kaanna(tulos):
     asm += ["TG_Tekniikat:      ; tekniikan taulukko, 0 = tekniikkaa ei vielä ole"]
     olemassa = [t for t in TEKNIIKAT if (KOODI / f"{t}.asm").is_file()]
     asm += [f"    dl {'TG_' + t if t in olemassa else '0'}" for t in TEKNIIKAT] + ["    dl 0"] * (PAIKKOJA - len(TEKNIIKAT))
-    asm += listan_taulukot(olemassa, tasot) + ["warnpc !ROM_TG_B8_Loppu+1"]
-    paikat = [alku + k for nimi, (alku, loppu) in lohkot.items() if nimi.startswith("ROM_TG_Tekniikat")
-              for k in range(0, loppu + 1 - alku, TEKNIIKAN_TILA)]
-    for tekniikka, paikka in zip(TEKNIIKAT, paikat, strict=False):
+    asm += listan_taulukot(olemassa, tasot) + ["warnpc !ROM_TG_B8_2_Loppu+1"]
+    paikat = [(alku + k, koko) for koko, etu in zip(TEKNIIKAN_TILA, ("ROM_TG_Tekniikat", "ROM_TG_UudetTekniikat"))
+              for nimi, (alku, loppu) in lohkot.items() if nimi.startswith(etu) for k in range(0, loppu + 1 - alku, koko)]
+    if len(paikat) < PAIKKOJA:
+        raise Karttavirhe(f"koodille on vain {len(paikat)} paikkaa (muisti.asm)")
+    for tekniikka, (paikka, koko) in zip(TEKNIIKAT, paikat, strict=False):
         if tekniikka in olemassa:
-            asm += [f"!TG_Alku = ${paikka:06X}", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"', f"warnpc ${paikka + TEKNIIKAN_TILA:06X}"]
+            asm += [f"!TG_Alku = ${paikka:06X}", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"', f"warnpc ${paikka + koko:06X} ; {koko} tavua"]
     (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 
 

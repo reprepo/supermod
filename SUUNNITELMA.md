@@ -625,10 +625,11 @@ Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut te
   Mesenillä. Mesenissä ajettiin valikosta Training Groundsiin ja kolme mallisuoritusta maaliin.
 - **Paikat:** 112 tekniikkaa ja lopputasoa (oli 36), siis 560 huonetta. Vanhat numerot 0-179 eivät muutu.
 - **Ennätykset:** lohkot 1 ($70:1400) ja 2 ($70:1480) säilyvät tavulleen samoina. Uudet ennätykset ovat lohkossa 3 ($70:1580-187F), jolla on oma
-  tunniste ja summa. RAMissa taulukko siirtyy paikkaan $7F:E800, koska se vie 1120 tavua.
+  tunniste ja summa. RAMissa taulukko on paikassa $7F:E800, koska se vie 1120 tavua.
 - **Huonenumerot** eivät mahdu enää tavuun: maaliovelle tulo merkitään bitillä $4000, ja lopputasojen vaatimukset ovat sanoja.
 - **Sivut:** JUMPS, BALL, SPEED ja TRICKS lukituksineen eivät muutu. Uudet ovat MOVES, ROUTES, SHOTS, CLIPS, SPARKS, BOSSES, TOURIAN ja
-  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on.
+  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on. Tyhjä sivu ei näy.
+- **Koodi:** paikoilla 36-111 on 2048 tavua kullekin (pankit $E5-$E9), vanhoilla edelleen 1024.
 
 ### Tekninen toteutus
 

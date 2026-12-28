@@ -91,15 +91,16 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 ; Training Grounds (tg.asm). Tämä lohko nollautuu käynnistyksessä: $7FFBC0-FBDF
 TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin 2
 TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmoden
-TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-35, sen jälkeen kytkimet
+TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-111, sen jälkeen kytkimet
 TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4
 ; Listan avaaminen alustaa nämä. Alueella on suurten huoneiden tausta, mutta Training Groundsin huoneet ovat niin pieniä
 ; (enintään 40 ruutua, tarkistaa tyokalut/tg.py), etteivät ne yllä tähän: $7FF000-F9FF
+; ja TG_Ennatykset $7FE800-EC5F: 40 ruudun tausta loppuu $7FE601
 !TG_RAM_Alku     = $7FF000
 !TG_RAM_Loppu    = $7FF9FF
-TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-179
+TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-559
 TG_Siirto        = $7FF002  ; 0 = ei siirtymää, 1 = kuva pimenee ja sitten huoneeseen TG_Kohde
-TG_Kohde         = $7FF004  ; huone 0-179, $FFFF = listaan
+TG_Kohde         = $7FF004  ; huone 0-559 ja $4000, kun tullaan maaliovesta. $FFFF = listaan
 TG_Uusi          = $7FF006  ; 1 = huone on juuri ladattu eikä Samusta ole vielä alustettu
 TG_Kesken        = $7FF008  ; 1 = lähtöviiva on ylitetty ja kello käy
 TG_Aika          = $7FF00A  ; yrityksen ruudut
@@ -150,12 +151,13 @@ TG_VesiEdTila    = $7FF0B4  ; GameState edellisellä ruudulla
 TG_PidaPutki     = $7FF0BE  ; 1 = sama pomohuone latautuu uutta yritystä varten, ja putki jatkuu (TG_UusiYritys)
 TG_Saannot       = $7FF0C0  ; tason numero 0-4, jonka säännöillä tekniikan rutiinit toimivat (TG_TasoX). Lopputason osa valitsee sen itse, 5 = oma rivi
 TG_LoppuOsa      = $7FF0C2  ; 1 = listalta valittiin lopputason yksi osa: harjoittelua ilman ennätystä, ja osan ovi vie listaan
+; Seuraava vapaa sana on $7FF0C4
 TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 ; Paluu harjoittelusta OPTION MODE -ruutuun (paluu.asm). Säilyy uudelleenkäynnistyksen yli, koska se nollaa vain pankin $7E ja
 ; alueen $7FFB00-FFFF. Muulloin sisältö on satunnainen, ja siksi tunnisteessa on kaksi sanaa.
-TG_Ennatykset    = $7FF800  ; 180 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
+TG_Ennatykset    = $7FE800  ; 560 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
 TG_PaluuTunniste = $7FF7C0
 TG_PaluuVaihe    = $7FF7C4
 TG_PaluuAsetukset = $7FF7C6 ; UpBinding-AimUpBinding, 11 sanaa
@@ -222,7 +224,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
 !ROM_TG_B8_Loppu      = $B8DFFF
-!ROM_TG_B8_2_Alku     = $B8E800  ; tyhjä: huoneiden tiedot olivat tässä ja lohkoissa 3 ja 4
+!ROM_TG_B8_2_Alku     = $B8E800  ; listan taulukot (tyokalut/tg.py). Lohkot 3 ja 4 ovat vapaina
 !ROM_TG_B8_2_Loppu    = $B8FFFF
 !ROM_TG_B8_3_Alku     = $B89A00
 !ROM_TG_B8_3_Loppu    = $B89FFF
@@ -294,6 +296,17 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Tiedot_Alku   = $E48000  ; huoneiden tiedot ja lopputasojen vaatimukset: yksi pankki, koska osoitteet ovat sanoja
 !ROM_TG_Tiedot_Loppu  = $E4FFFF
 !TG_TiedotPankki      = $E40000
+; Tekniikat 36-111, 2 kt kullekin
+!ROM_TG_UudetTekniikat1_Alku  = $E58000
+!ROM_TG_UudetTekniikat1_Loppu = $E5FFFF
+!ROM_TG_UudetTekniikat2_Alku  = $E68000
+!ROM_TG_UudetTekniikat2_Loppu = $E6FFFF
+!ROM_TG_UudetTekniikat3_Alku  = $E78000
+!ROM_TG_UudetTekniikat3_Loppu = $E7FFFF
+!ROM_TG_UudetTekniikat4_Alku  = $E88000
+!ROM_TG_UudetTekniikat4_Loppu = $E8FFFF
+!ROM_TG_UudetTekniikat5_Alku  = $E98000
+!ROM_TG_UudetTekniikat5_Loppu = $E9FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin

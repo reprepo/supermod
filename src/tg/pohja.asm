@@ -3,14 +3,14 @@
 ; Jokainen huone, myös kuoleman jälkeen, ladataan samalla tavalla kuin pelin alku (GameState 6). Siksi alkutila on aina
 ; täsmälleen sama, ja mallisuoritus toistuu samanlaisena.
 
-!TG_Tekniikoita = 36            ; paikkoja listassa ja tallennuksessa: kolme sivua
+!TG_Tekniikoita = 112           ; paikkoja listassa ja tallennuksessa (PAIKKOJA tiedostossa tyokalut/tg.py)
 !TG_Huoneita   = !TG_Tekniikoita*5
 !TG_Tasoja     = 5
 !TG_LoppuEka   = 29             ; lopputasot ovat listassa tekniikoita, joiden tasot ovat osia (LOPUT tiedostossa tyokalut/tg.py)
 !TG_Loppuja    = 5
 !TG_OsanKoko   = 18             ; %TG_Osa
 !TG_Listaan    = $FFFF          ; TG_Kohde
-!TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
+!TG_Maaliovelle = $4000         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
 !TG_KelloKatto = 35999          ; 9:59.98
 !TG_Haivytys   = 2              ; kirkkausaskelia ruudussa
 
@@ -226,7 +226,7 @@ TG_UusiYritys:
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
-; A = huone 0-179, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
+; A = huone 0-559, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
 TG_Siirry:
     PHA
     LDA.L TG_Siirto
@@ -267,11 +267,13 @@ TG_AloitaListalta:
 ; Kuva on pimeä: TG_Kohde latautuu.
 TG_Lataa:
     LDA.L TG_Kohde
-    AND.W #$00FF
+    AND.W #!TG_Maaliovelle-1
     STA.L TG_Huone
     LDA.L TG_Kohde
-    AND.W #!TG_Maaliovelle
-    XBA
+    ASL
+    ASL                                         ; !TG_Maaliovelle C-lippuun
+    LDA.W #$0000
+    ROL
     STA.L TG_Paluulla
     JSR TG_HaeTiedot
     JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
