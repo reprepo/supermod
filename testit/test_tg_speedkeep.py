@@ -56,17 +56,27 @@ class Ikkuna(unittest.TestCase):
         return n.lue("TGP_Auki"), n.lue("TG_PalkkiTulos"), arvo - 0x10000 * (arvo > 0x7FFF), tgapu.palaute(n.peli)
 
     def test_yksi_ruutu_lahtopaikasta_riippumatta(self):
-        for huone, reuna, lento in ((PYLVAS, 530, 12), (PYLVAS, 560, 14), (KAYTAVA, 520, 0), (KAYTAVA, 550, 0), (KAYTAVA, 580, 0)):
+        for huone, reuna, lento in ((KAYTAVA, 520, 0), (KAYTAVA, 550, 0), (KAYTAVA, 580, 0)):
             for siirto in range(-1, 3):
                 with self.subTest(huone=huone, reuna=reuna, siirto=siirto):
                     auki, _, arvo, _ = self.avaa(huone, reuna, lento, siirto)
                     self.assertEqual((auki, arvo), (int(siirto == 0), siirto))
 
+    def test_helpolla_tasolla_kolme_ruutua_ohi_riittaa(self):
+        aikaisin, myohassa = "A BIT EARLY BUT IT COUNTS", "A BIT LATE BUT IT COUNTS"
+        for reuna, lento in ((530, 12), (560, 14)):
+            for siirto, odotus in {-3: (1, aikaisin), -1: (1, aikaisin), 1: (1, myohassa), 3: (1, myohassa)}.items():
+                with self.subTest(reuna=reuna, siirto=siirto):
+                    self.assertEqual(self.avaa(PYLVAS, reuna, lento, siirto)[::3], odotus)
+            for siirto in (-8, 4):
+                with self.subTest(reuna=reuna, siirto=siirto):
+                    self.assertEqual(self.avaa(PYLVAS, reuna, lento, siirto)[0], 0)
+
     def test_hyppynappi_avaa_myos(self):
         self.assertEqual(self.avaa(PYLVAS, 530, 12, 0, nappi="a")[0], 1)
 
     def test_selvasti_liian_aikainen_nakyy_palkissa(self):
-        auki, _, arvo, _ = self.avaa(PYLVAS, 530, 12, -4)
+        auki, _, arvo, _ = self.avaa(PYLVAS, 530, 12, -8)
         self.assertEqual(auki, 0)
         self.assertLess(arvo, 0)
 

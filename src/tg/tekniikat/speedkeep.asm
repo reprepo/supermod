@@ -1,8 +1,9 @@
-; tila 768
+; tila 896
 ; Speedkeep: sininen pallo osuu piikkiin, ja pallo avataan heti osuman jälkeen. Juoksunopeus ja sininen tila säilyvät.
 ;
 ; Mitattu pelissä: ikkuna on yksi ruutu, osumaa seuraava. Osuman ruudulla painettu avaus ei tee mitään, ja sitä ennen painettu avaa
 ; pallon niin aikaisin, että osuma tulee kyykkyyn ja vie vauhdin. Ruutua myöhemmin takaisku ehtii loppua, kun Samus vasta nousee.
+; Tasolla 2 pylväs aukeaa myös, kun avaus on enintään !SK_Vara ruutua ohi, vaikka vauhti ei silloin säily.
 ; Avaus käy ylös- ja hyppynapilla, ja eteen on oltava pohjassa, kunnes Samus taas juoksee.
 
 SK_EdAjastin = !TG_TekniikanMuisti+0     ; SamusKnockbackTimer edellisellä ruudulla
@@ -11,6 +12,8 @@ SK_Tila      = !TG_TekniikanMuisti+4      ; 0 = odottaa osumaa, 1 = osui pallona
 SK_Ruutuja   = !TG_TekniikanMuisti+6      ; ruutuja osumasta
 SK_Kerrottu  = !TG_TekniikanMuisti+8      ; 1 = kiinni olevasta pylväästä on jo kerrottu
 SK_Painettu  = !TG_TekniikanMuisti+10     ; 1 = avausta painettiin osuman ruudulla
+
+!SK_Vara = 3
 
 TG_speedkeep:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SK_Ruutu, SK_Yritys)
@@ -22,6 +25,8 @@ SK_T_Eteen:  db "HOLD FORWARD WHEN YOU STAND",0
 SK_T_Avaa:   db "UNMORPH RIGHT AFTER THE HIT",0
 SK_T_Sininen: db "BE BLUE WHEN YOU HIT",0
 SK_T_Pylvas: db "KEEP YOUR SPEED TO OPEN THIS",0
+SK_T_Aikaisin: db "A BIT EARLY BUT IT COUNTS",0
+SK_T_Myohassa: db "A BIT LATE BUT IT COUNTS",0
 SK_T_Pallona: db "HIT THE SPIKES AS A BALL",0
 
 SK_Pylvaat: dw 0, 79*16-24, 78*16-24        ; pylvään eteen tulleen Samuksen x tasoittain, 0 = ei pylvästä
@@ -118,6 +123,30 @@ SK_Osui:
   .aikaisin:
     LDA.L SK_Avaus                              ; 1 = avaus alkoi osuman ruudulla
     EOR.W #$FFFF
+; Avaus oli A ruutua ohi, negatiivinen = liian aikaisin
+SK_Ohi:
+    PHA
+    JSL TG_TasoX
+    PLA
+    CPX.W #1*2
+    BNE .ohi
+    CLC
+    ADC.W #!SK_Vara
+    CMP.W #2*!SK_Vara+1
+    BCS .palauta
+    LDX.W #SK_T_Aikaisin
+    CMP.W #!SK_Vara
+    BCC +
+    LDX.W #SK_T_Myohassa
++   LDA.W #$0001
+    STA.L TGP_Auki
+    TXA
+    JSL TG_Palaute
+    RTS
+  .palauta:
+    SEC
+    SBC.W #!SK_Vara
+  .ohi:
     LDX.W #$0001
     JSL TG_Ohi
     RTS
@@ -145,8 +174,7 @@ SK_Odottaa:
     BEQ .eiAvausta
     LDA.W #$FFFF                                ; painallus osui osuman ruudulle eikä tehnyt mitään
   .ohi:
-    LDX.W #$0001
-    JSL TG_Ohi
+    JSR SK_Ohi
     BRA .loppu
   .eiAvausta:
     LDA.W #SK_T_Avaa
