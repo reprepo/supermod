@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 12 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.0.1 GitHub Releases -sivulla. Seuraavaksi Training Groundsiin tulee 16 uutta tekniikkaa.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 20 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.1.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -51,7 +51,7 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
 | 7 | Draygon | Ei uutta |
 | 8 | Golden Torizo | Space Jump, Plasma (Spazerin tilalle), Spring Ball |
 | 9 | Ridley | Screw Attack |
-| 10 | Mother Brain | X-Ray |
+| 10 | Mother Brain | X-Ray, Spazer (Plasman lisäksi) |
 
 ### Hallin valinta
 
@@ -71,6 +71,10 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
   Torizon ja Ridleyn huoneissa, joten Varia saa puuttua. Vaikka kaikki muut puuttuisivat, jokaisesta huoneesta pääsee ulos
   ja jokaisen pomon voi voittaa. Kraid vaatii silloin seinähypyn tai nousun vatsapiikin päältä, eikä sinne lisätä askelmaa.
 - Plasma korvaa Spazerin, eikä puuttuvaa Spazeria sen jälkeen tarjota. Jos Plasma puuttuu, Spazer jää.
+- Mother Brainissa Samuksella on aina myös Spazer, vaikka se olisi puuttunut kierrokselta (käyttäjän pyyntö 28.12.2026). Plasma on
+  valmiiksi päällä, ja SAMUS-sivulla niistä saa valita jommankumman. Molemmat saa päälle vain alkuperäisen pelin valikkoglitchillä
+  (Spazer päälle, sitten saappaiden kohdalla vasen ja A yhtä aikaa). Silloin peli saa jumittua tai kaatua, eikä sitä estetä.
+  Tallennukset eivät saa muuttua: `testit/test_mother_brain_spazer.py`.
 - Jokainen kierros arpoo kyvyt uudestaan.
 
 Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomoista mukana ovat vain yllä luetellut.
@@ -471,7 +475,7 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   aukeaa, kun kaksi peräkkäistä nousua nostaa kaksi laattaa (ikkuna 14 ruutua).
 - **Mid-air morph:** raon suu on kahden laatan ja itse rako laatan korkuinen, joten siihen mahtuu vain pallona. Raot ovat 4–7 laatan
   korkeudella. Tason 4 rakojen edessä on laavakuoppa, ja tasolla 5 ensimmäiseen rakoon noustaan wall jump -kuilua.
-- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
+- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
   sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
