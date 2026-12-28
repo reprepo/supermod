@@ -67,7 +67,11 @@ FINAALI = LOPUT[-1]
 OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 4}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
 # Huoneet ovat valmiina, mutta tekniikka ei ole listassa eikä lopputason vaatimuksissa. Ennätyspaikka säilyy.
-PIILOSSA = ()
+# Ceiling bomb jump odottaa käyttäjän päätöstä: vaaditaanko se BALLin lopputasoon (silloin se poistuu EI_VAADITAsta).
+PIILOSSA = ("ceilingbomb",)
+# Listassa, mutta ei lopputason vaatimuksissa: selvästi muita vaikeampi, tai tullut sen jälkeen, kun lopputaso julkaistiin. Muuten uusi
+# tekniikka lukitsisi lopputason niiltä, jotka ovat jo avanneet sen.
+EI_VAADITA = ("ceilingbomb",)
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
 JATKOT = {"xrayclimb": "iceclip"}
@@ -345,7 +349,7 @@ def vaatimukset(loppu, tasot):
     sivu = next(sivu for sivu in SIVUT.values() if loppu in sivu)
     # Jos tasoa 4 ei ole, vaaditaan tekniikan vaikein taso.
     return [ketju[VAADITTU_TASO - 1:] or ketju[-1:] for ketju in ketjut(tasot)
-            if ketju and ketju[0][:-2] in sivu and ketju[0][:-2] not in (*LOPUT, *PIILOSSA)]
+            if ketju and ketju[0][:-2] in sivu and ketju[0][:-2] not in (*LOPUT, *PIILOSSA, *EI_VAADITA)]
 
 
 def sijoita(kappaleet, lohkot, mita):
