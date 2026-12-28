@@ -1,0 +1,85 @@
+"""Corner jump: käännöksen ja hypyn ikkunat, neuvot ja hyppyjen järjestys."""
+import functools
+import unittest
+
+import tgapu
+from mallitekija import Nauhoitin
+import cornerjump               # mallitekija lisää kansion testit/mallit polkuun
+import tg
+
+VAPAA, YKSI, KAKSI, KOLME = (tg.TEKNIIKAT.index("cornerjump") * tg.TASOJA + k for k in range(4))
+
+
+@functools.cache
+def viivalla(huone):
+    n = Nauhoitin(tgapu.lista(), huone)
+    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
+    return n, n.tallenna()
+
+
+class CornerJump(unittest.TestCase):
+    def aloita(self, huone):
+        """Yksi huone testiä kohti: prosessissa voi olla vain yksi peli."""
+        self.n, tila = viivalla(huone)
+        self.n.lataa(tila)
+        return self.n
+
+    def tulos(self):
+        return self.n.lue("TGP_Auki"), " ".join(tgapu.palaute(self.n.peli).split())
+
+    def hyppy(self, aiemmin, kaannos, kavely=0, juoksu=("b",)):
+        n = self.aloita(YKSI)
+        n.kunnes(lambda: n.x >= kavely, "oikea", enintaan=400)
+        cornerjump.hyppy(n, 496, aiemmin, kaannos, juoksu)
+        n.aja(2)
+        return self.tulos()
+
+    def test_ikkuna(self):
+        for kavely, juoksu in ((0, ("b",)), (300, ("b",)), (400, ("b",)), (0, ())):
+            for aiemmin in (2, 3):
+                for kaannos in (4, 5):
+                    with self.subTest(kavely=kavely, juoksu=juoksu, aiemmin=aiemmin, kaannos=kaannos):
+                        self.assertEqual(self.hyppy(aiemmin, kaannos, kavely, juoksu), (1, ""))
+
+    def test_neuvot(self):
+        for aiemmin, kaannos, neuvo in ((1, 4, "TURN BEFORE YOU FALL"), (2, 8, "JUMP SOONER AFTER TURNING"), (6, 9, "TURN CLOSER TO THE EDGE"),
+                                        (6, 3, "JUMP A LITTLE LATER")):
+            with self.subTest(neuvo=neuvo):
+                n = self.aloita(YKSI)
+                cornerjump.reunalle(n, 496, aiemmin)
+                n.aja(kaannos, "vasen")
+                n.aja(8, "a")
+                self.assertEqual(self.tulos(), (0, neuvo))
+
+    def test_ilman_kaannosta(self):
+        for napit in (("oikea",), ("oikea", "b")):
+            with self.subTest(napit=napit):
+                self.aloita(YKSI)
+                self.n.kunnes(lambda: self.n.y > 200, *napit, enintaan=400)
+                self.n.aja(40, "oikea")
+                self.assertEqual(self.tulos(), (0, "TURN AT THE EDGE"))
+
+    def test_tavallinen_hyppy_ei_kelpaa(self):
+        n = self.aloita(YKSI)
+        cornerjump.reunalle(n, 496)
+        n.aja(90, "oikea", "a")
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+
+    def test_jarjestys(self):
+        """Toinen hyppy ei yksin avaa pylvästä, ja syy kerrotaan."""
+        n = self.aloita(KAKSI)
+        cornerjump.hyppy(n, 496)
+        self.assertEqual((n.lue("TGP_Auki"), n.lue("KJ_Tehty")), (0, 8))
+        cornerjump.hyppy(n, 784)
+        n.aja(2)
+        self.assertEqual((n.lue("TGP_Auki"), n.lue("KJ_Tehty")), (1, 16))
+        self.aloita(KAKSI)
+        cornerjump.hyppy(n, 496)
+        n.peli.kirjoita("KJ_Tehty", 0)
+        cornerjump.hyppy(n, 784)
+        n.aja(2)
+        self.assertEqual(self.tulos(), (0, "START AGAIN AT EDGE 1"))
+
+
+if __name__ == "__main__":
+    unittest.main()
