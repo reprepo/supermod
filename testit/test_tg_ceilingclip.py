@@ -9,7 +9,7 @@ import ceilingclip as cc        # mallitekija lisää kansion testit/mallit polk
 
 VAPAA, LIIKKUVA, XRAY = (tg.huoneen_numero(f"ceilingclip_{t}") for t in (1, 2, 3))
 SEISOI, TAHTASI, VOLTTI, LYHYT = "CROUCH FIRST", "DO NOT AIM IN THE CROUCH", "JUMP STRAIGHT UP", "HOLD JUMP LONGER"
-LAPI, KAANNY, NOUSE = "THROUGH THE CEILING", "TURN AS YOU LET GO", "STAND UP WITH X-RAY FIRST"
+LAPI, KAANNY, NOUSE = "THROUGH THE CEILING", "TURN AS YOU LET GO", "STAND UP WITH X RAY FIRST"
 
 
 @functools.cache
@@ -70,9 +70,7 @@ class Kyykkyhyppy(unittest.TestCase):
         for napit, paikat, pito in ((("oikea",), (236, 240, 244, 248, 252), 8), (("oikea", "b"), (200, 204), 8), (("oikea", "b"), (216, 224, 232), 6)):
             for paikka in paikat:
                 with self.subTest(napit=napit, paikka=paikka):
-                    n = tilanteesta(VAPAA, lambda n: n.kunnes(lambda: n.x >= 190, "oikea"))
-                    if "b" in napit:
-                        n = tilanteesta(VAPAA, huoneen_alussa)
+                    n = tilanteesta(VAPAA, huoneen_alussa)
                     n.kunnes(lambda: n.x >= paikka, *napit)
                     n.aja(pito, "a", *napit)
                     for _ in range(50):
@@ -175,7 +173,7 @@ class PakotettuNousu(unittest.TestCase):
         n.kunnes(lambda: n.lue("SelectedHUDItem") == 0, "select")
         n.aja(4)
         n.aja(4, "b")
-        self.assertEqual(tgapu.palaute(n.peli), "SELECT X-RAY")
+        self.assertEqual(tgapu.palaute(n.peli), "SELECT X RAY")
 
     def test_jumiin_ei_jaa(self):
         """Katon sisältä pääsee pallona pois seisten, kyykystä ja epäonnistuneen hypyn jälkeen."""

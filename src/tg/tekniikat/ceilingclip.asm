@@ -1,4 +1,4 @@
-; tila 896
+; tila 960
 ; Ceiling clip: Samus hyppää jäätyneen vihollisen päältä yhden laatan paksuisen katon läpi (crouch jump clip, Puyo clip, forced stand).
 ;
 ; Peli tutkii ylöspäin liikkuessa vain rivin, jolle Samuksen pää siirtyy, eikä matkaa välissä. Jos pää on jo niin syvällä katossa, että
@@ -124,7 +124,7 @@ CC_Seuraa:
     JSL TG_TasoX
     CPX.W #2*2
     BNE +
-    LDY.W #CC_T_Seiso
+    LDY.W #CC_T_Pohjaan
     BRA .syy
 +   LDY.W #$0001
     LDA.L CC_Vaara
@@ -193,7 +193,12 @@ CC_XrayNeuvo:
     CPX.W #2*2
     BNE .rts
     LDA.B DP_Controller1New
-    AND.W DashBinding
+    BIT.W JumpBinding
+    BEQ +
+    LDA.W #CC_T_Seiso
+    JSL TG_VirheTeksti
+    RTS
++   AND.W DashBinding
     BEQ .rts
     LDA.W SelectedHUDItem
     CMP.W #!XR_Valittu
