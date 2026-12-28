@@ -41,7 +41,10 @@ def taso_1(n):
     n.kunnes(lambda: n.x >= 180, "oikea")
     for _ in range(2):
         osumaan(n)
-        n.kokeile([lambda a=a: (avaa(n, a), n.aja(30)) for a in (1, 0)], lambda: n.lue("TG_PalkkiTulos") == 1)
+        avaa(n, 1)
+        n.aja(6)                                            # hyppy ruudulla, jolla tönäisy loppuu
+        n.aja(2, "a")
+        n.aja(40)
         n.kunnes(lambda: n.x <= 180, "vasen", "a")
         n.aja(20)
 

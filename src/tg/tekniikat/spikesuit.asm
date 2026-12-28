@@ -24,7 +24,7 @@ SU_Loppu    = !TG_TekniikanMuisti+10     ; ruutuja huoneen alkuun, 0 = ei tuloss
 TG_spikesuit:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SU_Ruutu, SU_Yritys)
     dw .o1, .o2, .o3, .o4
-  .o1: db "ROLL ONTO THE SPIKES",!N_Rivi,"PRESS ",!N_Ylos," AT ONCE",!N_Rivi,"WHEN YOU GET HIT",0
+  .o1: db "ROLL ONTO THE SPIKES",!N_Rivi,"PRESS ",!N_Ylos," AS YOU GET HIT",!N_Rivi,"THEN ",!N_Hyppy," AS YOU STOP",0
   .o2: db "CHARGE, ROLL TO THE SPIKES",!N_Rivi,"PRESS ",!N_Ylos," AS YOU GET HIT",!N_Rivi,"THEN ",!N_Hyppy," AS YOU STOP",0
   .o3: db "SHORT RUNWAY",!N_Rivi,"PRESS ",!N_Ylos," AS YOU GET HIT",!N_Rivi,"THEN ",!N_Hyppy," AS YOU STOP",0
   .o4: db "KEEP THE SPARK",!N_Rivi,"AND USE IT TO GO UP",!N_Rivi,"AT THE END OF THE ROOM",0
@@ -138,16 +138,9 @@ SU_Osui:
     BMI .vaarin
     CMP.W #!SU_AvausL
     BCS .vaarin
-    PHA
     LDA.W #$0001
     STA.L SU_Avattu
-    JSL TG_TasoX
-    PLA
-    CPX.W #0*2                                  ; tasolla 1 riittää avaus
-    BNE .paluu
-    LDX.W #!SU_AvausL
-    JSL TG_Onnistui
-    BRA .loppu
+    RTS
   .vaarin:
     LDX.W #!SU_AvausL
     JSL TG_Ohi
@@ -175,6 +168,9 @@ SU_Osui:
     SBC.W #!SU_Hyppy
     BNE .ohi
     JSL TG_Onnistui
+    JSL TG_TasoX
+    CPX.W #0*2                                  ; tasolla 1 ei ole latausta: ajoitus riittää
+    BEQ .loppu
     LDA.W #$0000
     STA.L SU_Kello
     LDA.W #$0004
@@ -301,6 +297,6 @@ SU_T_Lataa:    db "CHARGE BEFORE THE SPIKES",0
 SU_T_Avaa:     db "STAND UP AS YOU GET HIT",0
 SU_T_Hyppaa:   db "THEN JUMP AS YOU STOP",0
 SU_T_Aikaisin: db "WAIT BEFORE YOU FLY",0
-SU_T_Nyt:      db "NOW HOLD ",!N_Hyppy," AND A DIRECTION",0
+SU_T_Nyt:      db "NOW HOLD ",!N_Hyppy," AND ",!N_Ylos,0
 SU_T_Tallessa: db "SPARK STORED",0
 SU_T_Hukassa:  db "THE STORED SPARK IS GONE",0

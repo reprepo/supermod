@@ -130,6 +130,16 @@ class Lista(unittest.TestCase):
         self.assertIn([f"{LOPPU}_{OSIA}"], tg.vaatimukset(tg.FINAALI, tasot))
 
 
+class Piilossa(unittest.TestCase):
+    def test_piilotettu_ei_ole_listassa_eika_vaatimuksissa_mutta_pitaa_paikkansa(self):
+        tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")} | {"loppujumps_1"}
+        for tekniikka in tg.PIILOSSA:
+            self.assertFalse(tg.listalla(tekniikka, tasot))
+            self.assertIn(tekniikka, tg.TEKNIIKAT)
+            for loppu in tg.LOPUT[:-1]:
+                self.assertNotIn(tekniikka, {nimi[:-2] for ryhma in tg.vaatimukset(loppu, tasot) for nimi in ryhma})
+
+
 class Kello(unittest.TestCase):
     def test_kello_kay_osasta_toiseen_ja_kuoleman_yli(self):
         peli = tgapu.harjoitus(OSA1)
