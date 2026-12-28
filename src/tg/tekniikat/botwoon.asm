@@ -263,7 +263,11 @@ BO_Taistelu:
     LDX.W #!BO_IkkunaLev
     JSL TG_Onnistui
     JSR BO_Piilota
-    LDA.W #$0005
+    LDA.L TG_Maalissa                           ; sekoituksessa yksi onnistuminen avaa oven: älä aloita uutta yritystä
+    BEQ +
+    LDA.W #$0004
+    JMP BO_Vaiheeseen
++   LDA.W #$0005
     JMP BO_Vaiheeseen
 
   .taso2Tai3Voitto:

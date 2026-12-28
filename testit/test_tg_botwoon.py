@@ -160,6 +160,24 @@ class DFactorJaTasot(unittest.TestCase):
         self.assertEqual(n.lue("SRAMMirror_Boss_Maridia") & 2, 0)
         self.assertEqual(n.lue("Scrolls") & 0xFFFF, 0x0101)
 
+    def test_sekoituksen_vapaa_taso_ei_nollaa_lapaisya(self):
+        """Sekoituksessa botwoon_1:n onnistuminen jättää Botwoonin piiloon ja oven auki eikä käynnistä uutta yritystä."""
+        from test_tg_sekoitus import aloita, sivu
+        peli = aloita(sivu(koodi=1), ("botwoon_1", "walljump_2"))
+        for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "botwoon_1.txt"):
+            for _ in range(ruutuja):
+                peli.aja(1, *(n for n, bitti in tg.NAPIT.items() if bitit & bitti))
+                if peli.lue("TG_Maalissa"):
+                    break
+            if peli.lue("TG_Maalissa"):
+                break
+        self.assertEqual(peli.lue("TG_Maalissa"), 1)
+        self.assertEqual(peli.lue("BO_Vaihe"), 4)
+        peli.aja(150)  # yli BO_UusintaAika (75): uusi yritys ei saa käynnistyä
+        self.assertEqual(peli.lue("BO_Vaihe"), 4)
+        self.assertEqual(peli.lue("TG_Maalissa"), 1)
+        self.assertEqual(peli.lue("TG_LoppuKello"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
