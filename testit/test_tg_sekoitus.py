@@ -389,6 +389,31 @@ class Kulku(unittest.TestCase):
         tgapu.odota_huone(peli)
         self.assertEqual((huone(peli), peli.lue("SK_Vuoro")), ("walljump_2", 1))
 
+    def test_lahtoviiva_poistaa_vauhdin_myos_sekoituksen_seuraavissa_huoneissa(self):
+        """Sekoituksen huoneissa 2-10 lähtöviivan ylitys poistaa Blue suitin ja Flash suitin, muttei nollaa kelloa."""
+        peli = aloita(sivu(koodi=1), ("walljump_2", "flashsuit_2", "bluesuit_2"))
+        viivan_yli(peli)
+        maaliin(peli)
+        ovesta(peli, tg.SEURAAVA)
+        self.assertEqual((huone(peli), peli.lue("SK_Vuoro")), ("flashsuit_2", 1))
+        aika = peli.lue("TG_Aika")
+        viivan_yli(peli)
+        peli.aja_kunnes(lambda: peli.lue("FS_Puku") == 1, 200, "oikea")
+        peli.aja_kunnes(lambda: peli.lue("SamusXPosition") <= 60, 200, "vasen")
+        peli.aja_kunnes(lambda: peli.lue("SamusXPosition") >= 100, 200, "oikea")
+        peli.aja(4)
+        self.assertEqual([peli.lue(k) for k in ("FS_Puku", "SpecialSamusPaletteType", "SpecialPaletteTimer")], [0, 0, 0])
+        self.assertGreater(peli.lue("TG_Aika"), aika)
+
+        peli.kirjoita("SK_Vuoro", 2)
+        tgapu.vaihda_huone(peli, tg.huoneen_numero("bluesuit_2"))
+        viivan_yli(peli)
+        peli.aja_kunnes(lambda: peli.lue("BL_Puku") == 1, 200, "oikea")
+        peli.aja_kunnes(lambda: peli.lue("SamusXPosition") <= 60, 200, "vasen")
+        peli.aja_kunnes(lambda: peli.lue("SamusXPosition") >= 100, 200, "oikea")
+        peli.aja(4)
+        self.assertEqual((peli.lue("BL_Puku"), peli.lue("SamusBoostTimer")), (0, 0))
+
     def test_tauolta_poistuminen_palaa_sivulle_ja_tavallinen_huone_on_taas_tavallinen(self):
         peli = aloita(sivu(koodi=7))
         peli.kirjoita("TG_Kohde", 0xFFFF)

@@ -823,7 +823,7 @@ TG_Lahtoviiva:
 ; Lopputason kello käynnistyy vain osasta 1. Yksi osa kerrallaan on harjoittelua ilman ennätystä.
 TG_KelloAlkuun:
     JSR TG_JatkuukoLoppu
-    BCS .paluu
+    BCS .vauhti
     LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_LoppuKello
