@@ -88,10 +88,12 @@ class Ohjain:
 
     def palloksi(self):
         self.aja(8)                         # vauhdista Samus ei kyykisty
-        for _ in range(2):
+        for _ in range(4):                  # kyykky ja pallo; liian aikainen painallus ei tee mitään
             self.aja(3, "alas")
             self.aja(12)
-        if self.liike not in (4, 8):
+            if self.liike in (4, 8):
+                break
+        else:
             raise TimeoutError(f"ei ole pallona: {self.tilanne()}")
 
     def nouse(self):

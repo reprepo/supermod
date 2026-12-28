@@ -12,7 +12,7 @@ def seinilla_ylos(s, rivi, alku, kohti):
     for _ in range(14):
         s.seinahyppy(alku)
         alku = valiapu.VASTAKKAINEN[alku]
-        if alku == kohti and s.y < rivi * 16 - 21 + 48:
+        if alku == kohti and s.y < rivi * 16 - 21 + 72:
             s.kunnes(lambda: s.maassa, kohti, "a")
             return
     raise TimeoutError(f"seinähypyt eivät riittäneet: {s.tilanne()}")
@@ -295,18 +295,14 @@ def huone_6_1(s):
 
 
 def huone_6_2(s):
-    """Rikkinäisen tykin putkelle, siitä syvennykseen ja pommi."""
+    """Hyllylle rikkinäisen tykin viereen, ja pommi oven yläpuoliseen seinään."""
     s.x_kohtaan(17 * 16, enintaan=500)
     for reuna, rivi in ((19, 27), (24, 26)):                # hiekan askelmat
         s.x_kohtaan(reuna * 16 - 20)
         s.hyppaa("oikea", rivi, reuna * 16)
-    s.x_kohtaan(26 * 16 + 4)
-    s.putoa()
     s.asetu(26 * 16 + 8)
-    s.hyppaa("vasen", 22, 26 * 16)
-    s.asetu(25 * 16 + 12)
-    s.hyppaa("oikea", 20, 27 * 16)
-    s.asetu(27 * 16 + 12)
+    s.hyppaa("oikea", 22, 27 * 16)
+    s.asetu(27 * 16 + 8)
     s.palloksi()
     pommi_viereen(s, "oikea")
     s.kunnes(lambda: s.loytyi, "oikea")
@@ -314,23 +310,19 @@ def huone_6_2(s):
     s.x_kohtaan(26 * 16 + 8)
     s.putoa()
     s.nouse()
+    s.x_kohtaan(28 * 16)                # hyllyn alle
 
 
 def huone_6_3(s):
-    """Kuilua ylös seinähypyillä, ja ilmassa palloksi kapeaan rakoon kesken putoamisen."""
+    """Seinähypyillä kuilun hyllylle, ja siltä hypystä ilmassa palloksi kapeaan rakoon."""
     s.asetu(5 * 16)
-    alku = "vasen"
-    s.aja(3, alku)
-    s.aja(1, alku, "a")
-    for _ in range(14):
-        s.seinahyppy(alku)
-        alku = valiapu.VASTAKKAINEN[alku]
-        if alku == "oikea" and s.y < 12 * 16:
-            break
-    s.aja(16, "oikea", "a")
-    s.aja(2, "alas", "a")
-    s.aja(4, "a")
-    s.aja(2, "alas", "a")
+    seinilla_ylos(s, 15, "vasen", "vasen")
+    s.asetu(3 * 16 + 10)
+    s.aja(27, "oikea", "a")
+    s.aja(8, "oikea")
+    s.aja(2, "alas")
+    s.aja(2)
+    s.aja(2, "alas")
     s.kunnes(lambda: s.loytyi, "oikea")
     s.kiitos()
     s.x_kohtaan(5 * 16)

@@ -10,8 +10,8 @@ musiikki 1B 6
 tehoste hiekka
 # Helppo: pommi hiekkaan huoneen keskellä
 vihje 1 8 29
-# Perustekniikka: hyppy tykin päälle ja pallona sen putkeen
-vihje 2 30 19
+# Perustekniikka: hylly oikean oven yllä, ja pommi sen seinään
+vihje 2 29 21
 # Vaikea: seinähyppyjä kuilussa ja ilmassa palloksi rakoon
 vihje 3 15 11
 
@@ -24,7 +24,7 @@ b 2B6|2AF
 c 2B5|2B6
 d 2AF|2B6
 e 2B0|2B1
-k 262
+k 34E|34F
 p 2E8
 0 81 kiintea
 A 179 kiintea
@@ -77,17 +77,17 @@ BBG....HAAFFFFFFFFC0000000000000
 CCG....HFFAAAAAAAAB0000000000000
 FCG....IIEIIDIEEBAB0000000000000
 ABG.............HFC0000000000000
-BAG....JKJKJJKKJFCF0000BBACFCFFC
-CFG....HFCBACFFCABA0000CCFBABAAB
-FCG....HCFABFCCFBAB0000FFCDEEBBA
-ABFK...HBA0000000000CFBAAG...HCF
-BAG....HAB0000000000FCABBG...HFC
-CFG....HFCBACFFCABABABFIID...HAB
-FCG....HCFABFCCFBABABAG......HEA
-ABG....HBAEEIIIIDDEDIEI......L.H
-BAG....DEE.................JKFJC
-EEE........................EEIEE
-........................MM......
+BAG....JKJKJJKKJFCF0000BBACFCFF0
+CFG....HFCBACFFCABA0000CCFBABAA0
+FCG....HCFABFCCFBAB0000FFCDEABB0
+ABFK...HBA0000000000CFBAAG..HCC0
+BAG....HAB0000000000FCABBG..HFF0
+CFG....HFCBACFFCABABABFIID..HAA0
+FCG....HCFABFCCFBABABAG.....HBBA
+ABG....HBAEEIIIIDDEDIEI.....HCCF
+BAG....DEE..................HEFC
+EEE.........................L.EE
+........................MM.JIJ..
 ................................
 ................................
 ................................

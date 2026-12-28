@@ -3,7 +3,7 @@ koko 2 2
 laatasto 9
 ovi vasen 6 0
 ovi oikea 6 1
-viesti 8
+viesti 3
 musiikki 15 5
 fx Happo
 # Helppo: ammuttava lohko vasemmassa seinässä sillan alla

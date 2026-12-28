@@ -231,25 +231,49 @@ def muuttuneet_laatat(peli, ennen):
     return muutokset
 
 
+def aukon_yli(peli):
+    """Välihuoneen 3 romahtanut silta: aukon keskellä olevalle tasolle ja siltä toiselle puolelle. Onnistuu ilman Hi-Jumpia."""
+    def maahan(*napit):
+        peli.aja(4, *napit)
+        for _ in range(90):
+            if peli.lue("SamusYDirection") == 0:
+                break
+            peli.aja(1, *(napit if peli.lue("SamusXPosition") < 264 else ()))
+        peli.aja(10)
+
+    peli.aja(5, "oikea", "a")
+    maahan("oikea")
+    for _ in range(60):
+        if peli.lue("SamusXPosition") >= 272:
+            break
+        peli.aja(1, "oikea")
+    peli.aja(10)
+    for _ in range(60):                                             # ylös reunan viereen ja vasta sitten sen päälle
+        if peli.lue("SamusYPosition") < 138:
+            break
+        peli.aja(1, "a", *(("oikea",) if peli.lue("SamusXPosition") < 308 else ()))
+    peli.aja(20, "oikea", "a")
+
+
 def kulje(peli, suunta, enintaan=900, hyppien=False):
     """Kävelee ja ampuu, kunnes ovi vie seuraavaan huoneeseen. Palauttaa False, jos ovi ei aukea."""
     lahto = peli.lue("RoomPointer")
     # Uusissa huoneissa ja usean pomon luona ovelle noustaan portaita.
-    hyppien = hyppien or lahto in [peli.symbolit.get(nimi, 0) & 0xFFFF for nimi in ("Huone_Aloitus", *VALIHUONEET)]
-    silta = peli.symbolit.get("Huone_Vali_3", 0) & 0xFFFF          # romahtanut kohta ylitetään yhdellä hypyllä
+    valit = [peli.symbolit.get(nimi, 0) & 0xFFFF for nimi in ("Huone_Aloitus", *VALIHUONEET)]
+    hyppien = hyppien or lahto in valit
+    silta = peli.symbolit.get("Huone_Vali_3", 0) & 0xFFFF
     ennen, paikallaan = None, 0
     for ruutu in range(enintaan):
         if peli.lue("GameState") != 8:
             break
         nyt = peli.lue("SamusXPosition")
         ennen, paikallaan = nyt, paikallaan + 1 if nyt == ennen else 0
-        if hyppien and paikallaan == 100:                           # syvennys tai hylly: takaisin ja alas
+        if lahto in valit and paikallaan == 100:            # syvennys tai hylly: takaisin ja alas
             peli.aja(40, "vasen" if suunta == "oikea" else "oikea")
-        if lahto == silta and suunta == "oikea" and 176 <= peli.lue("SamusXPosition") <= 330:
-            peli.aja(1, suunta, "a", "b")                           # juoksuhyppy: ampuminen katkaisisi pyörähdyksen
-            continue
-        peli.aja(1, suunta, *(("b",) if lahto == silta else ()), *(("x",) if ruutu % 8 < 4 else ()),
-                 *(("a",) if hyppien and lahto != silta and ruutu % 80 < 40 else ()))
+        sillalla = lahto == silta and peli.lue("SamusYPosition") < 150
+        if sillalla and suunta == "oikea" and 176 <= nyt < 192:
+            aukon_yli(peli)
+        peli.aja(1, suunta, *(("x",) if ruutu % 8 < 4 else ()), *(("a",) if hyppien and not sillalla and ruutu % 80 < 40 else ()))
     else:
         return False
     peli.aja_pelitilaan(8)
