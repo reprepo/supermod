@@ -313,27 +313,23 @@ Varjo_OnkoAlaosaa:
     dw $00FF,$00FF,$00FF,$000B,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF
     dw $00FF,$0000,$00FF,$00FF,$00FF,$00FF,$000D,$00FF,$00FF,$00FF,$00FF,$0009,$00FF,$00FF
 
-; Varjon ammus. Y = spritekuva pankissa $93, DP_Temp12 = ruudun y, DP_Temp14 = ruudun x. X säilyy.
-Varjo_PiirraAmmus:
-    PHB
-    PHX
-    PEA.W $9393
-    PLB
-    PLB
-    STZ.B DP_Temp1C
-    LDA.W #!Varjo_AmmusPaletti
-    STA.B DP_Temp1E
-    JSR Varjo_Sprite_osoite
-    PLX
-    PLB
-    RTL
-
 ; A = spritekuvan numero. Ruudun ylä- tai alapuolelle jäävät spritet jätetään pois.
 Varjo_Sprite:
     ASL
     TAX
     LDY.W SamusSpritemapTable,X
   .osoite:
+    LDA.B DP_Temp1C
+    BNE .oma
+    LDA.B DP_Temp12
+    CMP.W #$00E0
+    BCS .oma
+    LDA.B DP_Temp1E
+    STA.B DP_Temp16
+    JSL AddSpritemapToOAM
+    STZ.B DP_Temp1C
+    RTS
+  .oma:
     LDA.W $0000,Y
     BNE +
     RTS

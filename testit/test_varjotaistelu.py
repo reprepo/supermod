@@ -373,18 +373,80 @@ class Tauko(unittest.TestCase):
 
 
 class Nopeus(unittest.TestCase):
+    def hitaat(self, peli, ruutuja, napit_fn):
+        hitaat, ennen = 0, peli.lue("NMI_FrameCounter")
+        for n in range(ruutuja):
+            peli.kirjoita("Energy", ENERGIA)
+            peli.aja(1, *napit_fn(n))
+            nyt = peli.lue("NMI_FrameCounter")
+            hitaat += nyt == ennen
+            ennen = nyt
+        return hitaat
+
+    def puku_paalle(self, peli):
+        peli.kirjoita(0x70133C, 0x5651)
+        peli.kirjoita(0x70133E, 0x5651 ^ 0xFFFF)
+
     def test_taistelu_ei_hidasta_pelia(self):
-        """NMI_FrameCounter jää jälkeen ruuduista, jotka peli ei ehdi laskea. HARDin raivo on raskain."""
-        taistelu = Varjotaistelu(1, {SADE: 500})
+        """NMI_FrameCounter jää jälkeen ruuduista, jotka peli ei ehdi laskea. Testataan NORMAL ja HARD raivo (säde ja pommit) mustalla puvulla."""
+        for vaikea, ase, raivo in ((0, SADE, False), (1, SADE, True), (1, POMMI, True)):
+            with self.subTest(vaikea=vaikea, ase=ase, raivo=raivo):
+                taistelu = Varjotaistelu(vaikea, {ase: 900})
+                peli = taistelu.peli
+                self.puku_paalle(peli)
+                taistelu.odota(PEILI)
+                if raivo:
+                    taistelu.kunto = RAIVO_RAJA - 1
+                    taistelu.odota(VAROITUS)
+
+                def napit(n):
+                    if taistelu.kunto < 4000:
+                        taistelu.kunto = 5000 if raivo else 10000
+                    suunta = "oikea" if peli.lue("Varjo_X") > peli.lue("SamusXPosition") else "vasen"
+                    t = [suunta] if n % 12 < 3 else []
+                    if n % 4 < 2:
+                        t.append("x")
+                    if n % 24 < 12:
+                        t.append("a")
+                    return t
+
+                self.assertEqual(self.hitaat(peli, 900, napit), 0)
+
+    def test_monta_sadetta_yhta_aikaa_ei_hidasta(self):
+        """Viisi samanaikaista ladattua Plasma+Ice+Wave -sädettä (14 spriteä kukin) pelaajan ampuessa ja musta puku päällä."""
+        taistelu = Varjotaistelu(1, {SADE: 900})
         peli = taistelu.peli
+        self.puku_paalle(peli)
         taistelu.odota(PEILI)
         taistelu.kunto = RAIVO_RAJA - 1
         taistelu.odota(VAROITUS)
-        alku = peli.lue("NMI_FrameCounter")
-        for n in range(1500):
-            peli.kirjoita("SamusInvincibilityTimer", 1000)
-            peli.aja(1, *(("x",) if n % 12 < 4 else ()))
-        self.assertLessEqual(1500 - (peli.lue("NMI_FrameCounter") - alku & 0xFFFF), 15)
+        k_laji, k_x, k_y = peli.osoite("VS_KLaji"), peli.osoite("VS_KX"), peli.osoite("VS_KY")
+        k_vx, k_vy = peli.osoite("VS_KVX"), peli.osoite("VS_KVY")
+        k_lista, k_aika = peli.osoite("VS_KLista"), peli.osoite("VS_KKuvaAika")
+
+        def napit(n):
+            if taistelu.kunto < 4000:
+                taistelu.kunto = 5000
+            for i in range(1, 9):
+                if i <= 5:
+                    if peli.lue(k_laji + 2 * i) != 1:
+                        peli.kirjoita(k_laji + 2 * i, 1)
+                        peli.kirjoita(k_x + 2 * i, 40 + i * 24)
+                        peli.kirjoita(k_y + 2 * i, 90 + (i % 3) * 25)
+                        peli.kirjoita(k_vx + 2 * i, 0x0020)
+                        peli.kirjoita(k_vy + 2 * i, 0)
+                        peli.kirjoita(k_lista + 2 * i, 0x9D93)
+                        peli.kirjoita(k_aika + 2 * i, 2)
+                else:
+                    peli.kirjoita(k_laji + 2 * i, 0)
+            t = ["oikea" if n % 60 < 30 else "vasen"]
+            if n % 4 < 2:
+                t.append("x")
+            if n % 20 < 10:
+                t.append("a")
+            return t
+
+        self.assertEqual(self.hitaat(peli, 300, napit), 0)
 
 
 if __name__ == "__main__":

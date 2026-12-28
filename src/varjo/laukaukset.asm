@@ -28,46 +28,39 @@ VS_KKuvaAika    = !Varjo_RAM_Alku+$D4   ; ruutuja seuraavaan kuvaan
 
 ; Siirtää kappaletta X nopeutensa verran. X säilyy.
 VS_Siirra:
-    LDA.L VS_KVX,X
-    AND.W #$00FF
+    SEP #$20
+    LDA.L VS_KXS,X
     CLC
-    ADC.L VS_KXS,X
-    STA.B DP_Temp12
-    AND.W #$00FF
+    ADC.L VS_KVX,X
     STA.L VS_KXS,X
-    LDA.L VS_KVX,X
-    JSR .kokonaiset
+    LDA.L VS_KVX+1,X
+    BPL .x_pos
+    REP #$20
+    ORA.W #$FF00
+    BRA .x_lisaa
+  .x_pos:
+    REP #$20
+    AND.W #$00FF
+  .x_lisaa:
     ADC.L VS_KX,X
     STA.L VS_KX,X
-    LDA.L VS_KVY,X
-    AND.W #$00FF
+    SEP #$20
+    LDA.L VS_KYS,X
     CLC
-    ADC.L VS_KYS,X
-    STA.B DP_Temp12
-    AND.W #$00FF
+    ADC.L VS_KVY,X
     STA.L VS_KYS,X
-    LDA.L VS_KVY,X
-    JSR .kokonaiset
+    LDA.L VS_KVY+1,X
+    BPL .y_pos
+    REP #$20
+    ORA.W #$FF00
+    BRA .y_lisaa
+  .y_pos:
+    REP #$20
+    AND.W #$00FF
+  .y_lisaa:
     ADC.L VS_KY,X
     STA.L VS_KY,X
     RTL
-  .kokonaiset:                          ; A = nopeus / 256 etumerkillisenä + osien ylivuoto, C = 0
-    XBA
-    AND.W #$00FF
-    BIT.W #$0080
-    BEQ +
-    ORA.W #$FF00
-+   PHA
-    LDA.B DP_Temp12
-    AND.W #$0100
-    BEQ +
-    PLA
-    INC
-    CLC
-    RTS
-+   PLA
-    CLC
-    RTS
 
 ; Etsii vapaan laukauksen. C = 1 ja X = kappale, tai C = 0.
 VS_VapaaLaukaus:
@@ -339,15 +332,19 @@ VS_KerroVahinko:
 
 ; Huoneen main-ASM:stä varjon piirron jälkeen. Kuvat ovat pelin omia: pelaajan säde, ohjukset ja pommi, mutta varjon väreissä.
 VS_PiirraLaukaukset:
+    PHB
+    PEA.W $9393
+    PLB
+    PLB
+    LDA.W #!Varjo_AmmusPaletti
+    STA.B DP_Temp16
     LDX.W #(!VS_Kappaleita-1)*2
   .laukaus:
     LDA.L VS_KLaji,X
     BEQ .seuraava
     CMP.W #!L_Rajahdys
     BEQ .seuraava
-    PHX
     JSR VS_LaukauksenKuva
-    PLX
     LDA.L VS_KX,X
     SEC
     SBC.W Layer1XPosition
@@ -356,12 +353,77 @@ VS_PiirraLaukaukset:
     SEC
     SBC.W Layer1YPosition
     STA.B DP_Temp12
-    JSL Varjo_PiirraAmmus
+    JSR VS_PiirraAmmus
   .seuraava:
     DEX
     DEX
     BNE .laukaus
+    PLB
     RTL
+
+; Nopea piirto areenan sisällä oleville ammuksille (kaikki spritemapit mahtuvat +-40 px sisään). Reunoilla pelin oma rutiini.
+VS_PiirraAmmus:
+    LDA.B DP_Temp14
+    SEC
+    SBC.W #40
+    CMP.W #176
+    BCS .hidas
+    LDA.B DP_Temp12
+    SEC
+    SBC.W #40
+    CMP.W #144
+    BCS .hidas
+    LDA.W $0000,Y
+    BEQ .paluu
+    STA.B DP_Temp18
+    ASL #2
+    CLC
+    ADC.W OAMStack
+    CMP.W #$0201
+    BCS .hidas
+    PHX
+    LDX.W OAMStack
+    INY
+    INY
+  .silmukka:
+    LDA.W $0000,Y
+    BMI .iso
+    CLC
+    ADC.B DP_Temp14
+    STA.W OAMLow,X
+  .y:
+    LDA.W $0002,Y
+    CLC
+    ADC.B DP_Temp12
+    STA.W OAMLow+1,X
+    LDA.W $0003,Y
+    AND.W #$F1FF
+    ORA.B DP_Temp16
+    STA.W OAMLow+2,X
+    INX #4
+    TYA
+    CLC
+    ADC.W #$0005
+    TAY
+    DEC.B DP_Temp18
+    BNE .silmukka
+    STX.W OAMStack
+    PLX
+  .paluu:
+    RTS
+  .iso:
+    CLC
+    ADC.B DP_Temp14
+    STA.W OAMLow,X
+    LDA.L MapOfOAMIndexToHighOAM_address,X
+    STA.B DP_Temp1C
+    LDA.B (DP_Temp1C)
+    ORA.L MapOfOAMIndex_sizeBit,X
+    STA.B (DP_Temp1C)
+    BRA .y
+  .hidas:
+    JSL AddSpritemapToOAM
+    RTS
 
 ; Uuden laukauksen X kuvalista lajin ja suunnan mukaan. X säilyy.
 VS_LaukauksenLista:
@@ -402,7 +464,7 @@ VS_LaukauksenLista:
     STA.L VS_KKuvaAika,X
     RTS
 
-; X = laukaus. Palauttaa Y = spritekuva pankissa $93. Lista: aika, kuva, koko (4 tavua) tai käsky (ylin bitti) ja sen kohde.
+; X = laukaus. DB = $93. Palauttaa Y = spritekuva pankissa $93. X säilyy.
 VS_LaukauksenKuva:
     LDA.L VS_KLista,X
     TAY
@@ -415,32 +477,25 @@ VS_LaukauksenKuva:
     ADC.W #$0008
     TAY
   .kasky:
-    PHX
-    TYX
-    LDA.L $930000,X
+    LDA.W $0000,Y
     BPL .aika
     CMP.W #Instruction_SamusProjectile_GotoY
     BNE .loppu
-    LDA.L $930002,X
-    PLX
+    LDA.W $0002,Y
     TAY
     BRA .kasky
   .loppu:                               ; lista loppui: viimeinen kuva jää
-    PLX
     TYA
     SEC
     SBC.W #$0008
     TAY
     LDA.W #$7FFF
-    BRA +
   .aika:
-    PLX
-+   STA.L VS_KKuvaAika,X
+    STA.L VS_KKuvaAika,X
     TYA
     STA.L VS_KLista,X
   .kuva:
-    TYX
-    LDA.L $930002,X
+    LDA.W $0002,Y
     TAY
     RTS
 

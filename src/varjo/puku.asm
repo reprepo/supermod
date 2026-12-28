@@ -112,21 +112,21 @@ Puku_Ruutu:
     RTL
   .laske:                               ; kirkkaus = punainen + vihreä + sininen, 0-93
     STA.L Puku_Lahde,X
+    TAY
     AND.W #$001F
-    PHA
-    LDA.L Puku_Lahde,X
+    STA.L Puku_Varit,X
+    TYA
     LSR #5
-    PHA
+    TAY
     AND.W #$001F
     CLC
-    ADC.B $03,S
-    STA.B $03,S
-    PLA
+    ADC.L Puku_Varit,X
+    STA.L Puku_Varit,X
+    TYA
     LSR #5
     AND.W #$001F
     CLC
-    ADC.B $01,S
-    PLY
+    ADC.L Puku_Varit,X
     ASL
     CPX.W #!Puku_Visiiri*2
     BNE +
