@@ -152,6 +152,17 @@ class XPlasma(unittest.TestCase):
                 kunnot = [int.from_bytes(n.peli._rom[kohta + 2 * k:kohta + 2 * k + 2], "little") for k in (0, 1)]
                 self.assertEqual([xplasma.vihollinen(n, k, "health") for k in (0, 1)], kunnot)
 
+    def test_power_beam_parantaa_ja_neuvoo_plasman_puuttuessa(self):
+        """Jos Plasma otetaan pois tauolla, Power Beam -osuma parantaa vihollisen ja pyytää kytkemään Plasman."""
+        n = self.alku(KOLME)
+        n.peli.kirjoita("EquippedBeams", 0)
+        for _ in range(3):
+            n.aja(2, "x")
+            n.kunnes(lambda: not xplasma.lentaa(n), enintaan=100)
+            n.aja(3)
+            self.assertTrue(self.kunnossa())
+            self.assertEqual(self.neuvo(), "EQUIP PLASMA")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-; tila 896
+; tila 1024
 ; X-Plasma (microwave): Plasma lävistää vihollisen, mutta osuman jälkeen vihollinen on 16 ruutua suojassa, ja säde ehtii lentää ohi.
 ; X-Ray pysäyttää säteen ja vihollisen, mutta suoja-aika kuluu silti. Kun X-Ray loppuu, sama säde osuu heti uudestaan. Osumia tulee
 ; siis yksi jokaisesta X-Rayn painalluksesta, kunnes säde on ohi. Aika X-Rayn aikana ei anna osumia.
@@ -17,6 +17,7 @@ XP_Xray      = !TG_TekniikanMuisti+4     ; 1 = X-Ray oli päällä laukauksen ai
 XP_Elossa    = !TG_TekniikanMuisti+6     ; elossa olevat viholliset, kun laukaus lähti
 XP_EdX       = !TG_TekniikanMuisti+8     ; säteen paikka edellisellä ruudulla
 XP_EdY       = !TG_TekniikanMuisti+10
+XP_Vahinko   = !TG_TekniikanMuisti+12    ; suurin raakavahinko (erottaa <150 osuman ohi menneestä)
 
 TG_xplasma:
     %TG_Tekniikka(!Morph|!XRay, !Plasma, 0, 0, 0, XP_Ruutu, XP_Yritys)
@@ -98,7 +99,8 @@ XP_Laske:
   .seuraava:
     JSR XP_Seuraava
     BCC -
-    LDA.B DP_Temp14                             ; vahinko osumiksi
+    LDA.B DP_Temp14                             ; vahinko talteen ennen jakoa, ja sitten osumiksi
+    STA.L XP_Vahinko
     LDX.W #$0000
 -   SEC
     SBC.W #!XP_Vahinko
@@ -179,8 +181,13 @@ XP_Ruutu:
     PLA
     DEC
     BNE .monta
+    LDA.L XP_Vahinko
+    BEQ .paluu                                  ; laukaus ei osunut lainkaan
+    LDA.W EquippedBeams
+    BIT.W #!Plasma
+    BEQ .eiPlasmaa
     LDA.B DP_Temp14
-    BEQ .paluu                                  ; laukaus ei osunut
+    BEQ .paranna
     LDA.L XP_Xray
     BEQ .ilman
     JSL TG_TasoX
@@ -204,6 +211,9 @@ XP_Ruutu:
     BRA .virhe
   .ilman:
     LDA.W #XP_T_Xray
+    BRA .virhe
+  .eiPlasmaa:
+    LDA.W #XP_T_Plasma
     BRA .virhe
   .vajaa:
     LDA.B DP_Temp14                             ; tasolla vaaditaan enintään neljä osumaa
@@ -270,6 +280,7 @@ XP_Vajaat:   dw .o1, .o2, .o3
 XP_T_Yksi:    db "ONE SHOT AT A TIME",0
 XP_T_Xray:    db "TAP X-RAY DURING THE HIT",0
 XP_T_Valitse: db "SELECT X-RAY",0
+XP_T_Plasma:  db "EQUIP PLASMA",0
 
 ; Pelin Ripper II:n värit, mutta tavallisen Ripperin rutiinit: se lentää suoraan ja kääntyy seinästä. Plasma tehoaa täysin.
 pushpc
