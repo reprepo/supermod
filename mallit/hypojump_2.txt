@@ -1,0 +1,7 @@
+# Tehty: testit/mallitekija.py
+97 oikea
+20 oikea a
+8 vasen
+19 vasen a
+22 oikea a
+162 oikea
