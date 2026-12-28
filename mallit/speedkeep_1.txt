@@ -1,0 +1,20 @@
+# Tehty: testit/mallitekija.py
+101 b oikea
+8 b oikea a
+12 b oikea
+1 b alas
+1 b a
+1 b alas
+17 b oikea
+3 b ylos oikea
+141 b oikea
+20
+109 b vasen
+8 b vasen a
+12 b vasen
+1 b alas
+1 b a
+1 b alas
+17 b vasen
+3 b ylos vasen
+89 b vasen
