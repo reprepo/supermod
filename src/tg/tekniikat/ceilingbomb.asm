@@ -20,7 +20,7 @@
 !CL_Reuna   = 14*16                      ; tunnelin lattia loppuu
 !CL_Katossa = 11*16+7                    ; pallon korkeus kattoa vasten
 !CL_Pudonnut = 32                        ; näin kaukana katosta ketju on poikki. Kuopan pohjalla seisova Samus on 36 pikselin päässä
-!CL_Tahti   = 5                          ; näin monta oikeaa väliä putkeen: tasolla 1 neuvotaan raolle
+!CL_Tahti   = 5                          ; näin monesta oikeasta välistä alkaen tasolla 1 neuvotaan raolle
 !CL_Viive   = 50                         ; ruutuja putoamisesta uuteen yritykseen: neuvon ehtii nähdä
 
 CL_Edellinen = !TG_TekniikanMuisti+0     ; TG_Ruudut viimeisimmällä pommilla, 0 = ei pommeja
@@ -266,7 +266,7 @@ CL_Pommit:
     JSL TG_Onnistui
     LDA.L TG_Putki
     CMP.W #!CL_Tahti
-    BNE +
+    BCC +
     LDA.W #CL_Raolle
     JSL TG_Palaute
 +   RTS

@@ -54,6 +54,15 @@ class Rytmi(unittest.TestCase):
         self.assertEqual(self.pommit(14)[0], 0)
         self.assertEqual(self.n.lue("TG_Putki"), 0)
 
+    def test_neuvo_raolle_pysyy_nakyvissa_rytmin_jatkuessa(self):
+        self.pommit(*[18] * 5)
+        self.n.aja(1)
+        for _ in range(3):
+            for ruutu in range(18):
+                self.n.aja(1, *(["x"] if ruutu == 16 else []))
+                self.assertIn("NOW GO RIGHT", tgapu.palaute(self.n.peli))
+        self.assertEqual(self.n.lue("TG_Putki"), 8)
+
     def test_muilla_tasoilla_putki_kasvaa_vasta_raon_kohdalla(self):
         n = huone(2)
         malli.tunneliin(n)
