@@ -732,6 +732,14 @@ VS_Juoksu:
 +   LDY.W #VS_T_JuoksuAmpuu
 ; Ampuu eteen Y:n taulukon välein. C = 1 sillä ruudulla.
 VS_AmmuValein:
+    JSR VS_AjastinValmis
+    BCC +
+    JSR VS_AmmuEteen
+    SEC
++   RTS
+
+; Kasvattaa ajastinta ja palauttaa C = 1, kun Y:n taulukon väli täyttyy.
+VS_AjastinValmis:
     JSR VS_Arvo
     STA.B DP_Temp12
     LDA.L VS_Ajastin
@@ -741,7 +749,6 @@ VS_AmmuValein:
     BCC +
     LDA.W #$0000
     STA.L VS_Ajastin
-    JSR VS_AmmuEteen
     SEC
 +   RTS
 
@@ -853,15 +860,8 @@ VS_Pallo:
     BNE +
     JMP VS_Loppu
 +   LDY.W #VS_T_PommiVali
-    JSR VS_Arvo
-    STA.B DP_Temp12
-    LDA.L VS_Ajastin
-    INC
-    STA.L VS_Ajastin
-    CMP.B DP_Temp12
+    JSR VS_AjastinValmis
     BCC +
-    LDA.W #$0000
-    STA.L VS_Ajastin
     JSL VS_LaskePommi
 +   RTS
 
