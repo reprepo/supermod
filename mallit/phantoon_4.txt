@@ -1,0 +1,22 @@
+# Tehty: testit/mallitekija.py
+3 select
+10 oikea
+18 vasen
+21 oikea
+78 r
+2 x r
+30 r
+13 vasen
+2 oikea
+193
+4 oikea x
+6 oikea
+4 oikea x
+6 oikea
+4 oikea x
+6 oikea
+4 oikea x
+6 oikea
+4 oikea x
+6 oikea
+2 oikea x

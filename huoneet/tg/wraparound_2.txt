@@ -44,7 +44,7 @@ B..............B
 B..............B
 B..............B
 B..............B
-BllLFFFFF=FFFFFB
+BllLFFFFFKFFFFFB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 

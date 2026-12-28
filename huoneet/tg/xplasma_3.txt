@@ -1,0 +1,54 @@
+# X-Plasma, normaali: ensin neljä osumaa paikallaan olevaan, sitten kolme osumaa katon alla lentävään.
+merkisto _koulu.txt
+koko 3 1
+laatasto A
+alku 2 12
+lahto 4
+ovi oikea 8 0
+ovi vasen 8 1
+maali 44 8 46 11
+energia 299
+plm TG_PLM_Este 42 8 0
+vihollinen XplasmaRipper 248px 163px
+vihollinen XplasmaRipper 30 5 0 2800 0 16 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.....................Q..............P....VBBBBB
+B.....................Q..............P....VBBBBB
+B.....................Q..............P....VBBBBB
+B.....................Q..............P....VBBBBB
+B.........................................VCCCCB
+B..............................................B
+B..............................................B
+B..............................................B
+B..............................................B
+BFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLlFB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 44 8 viiva
+0 3 taso3

@@ -1,0 +1,82 @@
+# Lava dive, vapaa: allas, jonka askelmaa pitkin pääsee takaisin.
+merkisto _koulu.txt
+koko 2 2
+laatasto A
+alku 2 11
+lahto 5
+laava 12
+energia 99
+ovi oikea 7 0
+paluu 8 11 14 11 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFFLFK.......KFFFFFFFFFFFFFFFB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBBKK.....VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBB.......VWBBBBBBBBBBBBBBB
+BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bbbpqbb,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 7 viiva
+0 2 taso1

@@ -137,7 +137,7 @@ TG_HuoneTiedot   = $7FF046  ; huoneen taulukon osoite pankissa $B8
 TG_VarusteKohta  = $7FF048  ; varustesivun kohdistin
 TG_Paluulla      = $7FF04A  ; 1 = Samus tuli maaliovesta tai pääsi maaliin: reitti alkuun on auki, kunnes lähtöviiva ylitetään
 TG_ListaSivu     = $7FF04C  ; listan sivu, 9 riviä sivulla (SIVUT tiedostossa tyokalut/tg.py)
-TG_Vesi          = $7FF04E  ; vedenpinta pikseleinä huoneen yläreunasta, 0 = huoneessa ei ole vettä
+TG_Vesi          = $7FF04E  ; veden tai laavan pinta pikseleinä huoneen yläreunasta, 0 = huoneessa ei ole kumpaakaan
 !TG_TekniikanMuisti = $7FF050 ; 64 tavua nykyisen tekniikan omia muuttujia. Nollautuu, kun huone latautuu
 !TG_TekniikanMuistiKoko = $40
 TG_VesiTaulut    = $7FF090  ; veden värin kaksi HDMA-taulukkoa, 16 tavua kumpikin
@@ -254,7 +254,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Tekniikat3_Loppu = $87FFFF
 !ROM_TG_Tekniikat4_Alku  = $88F000
 !ROM_TG_Tekniikat4_Loppu = $88FFFF
-!ROM_TG_A0_Alku       = $A0FB00  ; omat vihollisotsikot, 64 tavua kukin: pseudoscrew +0, hitboxing +$40, kago +$80
+!ROM_TG_A0_Alku       = $A0FB00  ; omat vihollisotsikot, 64 tavua kukin: pseudoscrew +0, hitboxing +$40, kago +$80, xplasma +$C0. Täynnä
 !ROM_TG_A0_Loppu      = $A0FBFF
 !ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
 !ROM_TG_A1_Loppu      = $A1FFFF

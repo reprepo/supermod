@@ -34,6 +34,7 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `maali X0 Y0 X1 Y1`: suorakulmio laattoina. Samuksen keskikohta sen sisällä = maalissa. Tasolla 1 ei ole maalia.
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `vesi RIVI`: vedenpinta tämän laattarivin yläreunassa. Vesi hidastaa ilman Gravity-pukua ja näkyy sinisenä sävynä.
+- `laava RIVI`: sama pelin omalle laavalle. Se hidastaa kuten vesi, vie energiaa (15 sekunnissa Varian kanssa, 30 ilman) ja näkyy punaisena.
 - `vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]`: nimi kuten disassemblyn `EnemyHeaders_<nimi>`, paikka laattana tai pikselinä
   (`197px`) ja viisi heksalukua pelin omassa muodossa. Enintään neljä eri vihollista. Lähtöviiva palauttaa viholliset: paikka, kunto ja
   jäätyminen, ja kuollut tulee takaisin. Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla.
@@ -44,10 +45,14 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `pomo motherbrain`: seisova Mother Brain ilman lasia ja putkia (merkistö `_motherbrain.txt`, yksi ruutu, ei ovia). `alku` on lähtöviivan
   oikealla puolella, ja viiva ylitetään vasemmalle. Tekniikan rutiini nostaa hänet (`MU_Taistelu`). Voitosta palataan
   listaan, joten viiva ei silloin aloita uutta yritystä.
+- `pomo phantoon`: pelin oma Phantoon (merkistö `_phantoon.txt`, yksi ruutu, ei `maali`-riviä). Tekniikka aloittaa jokaisen yrityksen itse, joten
+  huonetta ei ladata uudestaan ja viivan voi ylittää takaisin kesken taistelun. Tällaiset pomot luettelee `TG_OmaPomo` (`src/tg/pohja.asm`).
+  Tekniikka pitää pomon piilossa, kunnes yritys alkaa, tyhjentää taustakerroksen rutiinilla `TG_PomonTausta` eikä anna pomon kuolla: silloin
+  voittolippu ei tule eikä alueen tila muutu.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
-- Laava on lohkoja (`~`), ei huoneen laavaa: se piirtyisi tekstien tilalle.
+- Tappava este on laavalohkoja (`~`). Pelin oma laavakuva piirtyisi tekstien tilalle, joten `laava RIVI` on vain sävy.
 - Jokaisesta kohdasta, myös maaliovelta, pääsee takaisin alkuun ilman opetettavaa tekniikkaa. Tasoilla 1–3 ei voi kuolla.
 
 ## Tekniikan tiedosto
@@ -103,6 +108,9 @@ Huoneen läpi ei saa päästä ilman tekniikkaa. `test_tg_ohitus` kokeilee jokai
 itse pelissä ainakin tavallinen hyppy ja yhden seinän hyppy (`testit/mallit/yksiseina.py`).
 Jos huoneen muoto ei estä ohitusta, laita maalin eteen `TG_PLM_Este` ja sen yläpuolelle kiveä kattoon asti. Tekniikka avaa pylvään,
 kun kaikki kohdat on tehty oikein, nollaa `TGP_Auki`:n Yritys-rutiinissa ja kertoo syyn, jos pelaaja tulee kiinni olevan pylvään eteen.
+Jos maalin puolelle pääsee ilman tekniikkaa (esim. hyppäämällä raon yli), tee tekniikan testiin koe: mene sinne ilman tekniikkaa,
+tee tekniikka siellä monesta kohdasta ja tarkista, että pylväs pysyy kiinni ja että lähtöpuolelta tehty yritys kelpaa sen jälkeen.
+`test_tg_ohitus` ei löydä tätä. Malli: `test_tg_cwbj.Portti.test_tasanteelta_alkanut_ketju_ei_kelpaa`.
 Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` (`src/tg/tekniikat/crouchjump.asm`).
 
 ## Lopputaso

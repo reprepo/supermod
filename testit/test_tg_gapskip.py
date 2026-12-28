@@ -110,6 +110,27 @@ class GapSkip(unittest.TestCase):
         n.aja(2)
         self.assertEqual((n.lue("GS_Tehty"), n.lue("TG_Putki"), tgapu.palaute(n.peli)), (6, 1, ""))
 
+    def test_maalin_puolelta_takaisin_ei_kelpaa(self):
+        """Kuopasta pääsee hyppäämällä maalin puolelle. Rako vasemmalle ylitettynä ei avaa pylvästä, oikealle ylitettynä avaa."""
+        n, tila = viivalla(KAPEA)
+        n.lataa(tila)
+        n.peli.kirjoita("SamusXPosition", 600)
+        n.aja(10)
+        maalissa, ylityksia = n.tallenna(), 0
+        for viive in range(5):
+            n.lataa(maalissa)
+            n.kunnes(lambda: n.liike == 6, "vasen", "b", enintaan=200)
+            n.aja(viive, "vasen", "b")
+            n.aja(10, "alas", "b")
+            n.aja(20, "vasen", "b")
+            ylityksia += n.x < 410 and n.lue("SamusYDirection") == 0
+            self.assertEqual(n.lue("TGP_Auki"), 0)
+        self.assertGreater(ylityksia, 2)
+        n.kunnes(lambda: n.x <= 200, "vasen", enintaan=400)
+        gapskip.yli(n, 416, 448, pito=10)
+        n.aja(2)
+        self.assertEqual(n.lue("TGP_Auki"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

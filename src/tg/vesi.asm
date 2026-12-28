@@ -1,13 +1,17 @@
-; Vesi huoneessa, kartan asetus "vesi RIVI".
+; Vesi tai laava huoneessa, kartan asetus "vesi RIVI" tai "laava RIVI".
 ;
 ; Pelin oma vesi piirtyy BG3:lle, jossa ovat harjoituksen tekstit. Siksi käytössä on vain sen fysiikka: peli vertaa Samuksen
 ; paikkaa muuttujaan FX_YPosition. Vesi näkyy siitä, että pinnan alapuolelle lisätään sinistä (HDMA rekisteriin $2132).
+; Laava on samanlainen: pelin oma fysiikka ja energian kuluminen muuttujasta FX_LavaAcidYPosition, ja sävy on punainen.
 
 !TGV_VesiHUD   = 32             ; HUDin ruuturivit, joiden päälle väri ei tule
 !TGV_VesiSini  = $88            ; sininen 8 ja ...
 !TGV_VesiVihrea = $43           ; ... vihreä 3
+!TGV_LaavaPuna = $2E            ; punainen 14 ja ...
+!TGV_LaavaVihrea = $43          ; ... vihreä 3
 !TGV_ReunaRiveja = 3            ; BG3-rivit, jotka jäävät tekstirivien (naytto.asm) ulkopuolelle mutta näkyvät kuvassa
 !TGV_VesiKoko  = 16             ; tavua taulukossa
+!TGV_Laava     = $0002          ; FX_Type
 
 org TG_PaluunLoppu
 
@@ -16,11 +20,18 @@ TG_AlustaVesi:
     LDA.L TG_HuoneTiedot
     TAX
     LDA.L !TG_TiedotPankki+!TGT_Vesi,X
+    AND.W #!TGT_Laava-1
     STA.L TG_Vesi
     BEQ .paluu
+    LDA.L !TG_TiedotPankki+!TGT_Vesi,X
+    BMI +
     STA.W FX_YPosition
     LDA.W #$0006                                ; vesi
-    STA.W FX_Type
+    BRA ++
++   LDA.L TG_Vesi
+    STA.W FX_LavaAcidYPosition
+    LDA.W #!TGV_Laava
+++  STA.W FX_Type
     STZ.W FX_LiquidOptions
     LDA.W #$0000
     STA.L TG_VesiVuoro
@@ -118,10 +129,18 @@ TG_VedenTaulu:
     SEP #$20
     LDA.B #$01
     STA.L TG_VesiTaulut,X
+    LDA.W FX_Type
+    CMP.B #!TGV_Laava
+    BEQ .laava
     LDA.B #!TGV_VesiSini
     STA.L TG_VesiTaulut+1,X
     LDA.B #!TGV_VesiVihrea
-    STA.L TG_VesiTaulut+2,X
+    BRA +
+  .laava:
+    LDA.B #!TGV_LaavaPuna
+    STA.L TG_VesiTaulut+1,X
+    LDA.B #!TGV_LaavaVihrea
++   STA.L TG_VesiTaulut+2,X
     LDA.B #$00
     STA.L TG_VesiTaulut+3,X
     REP #$20
@@ -130,9 +149,8 @@ TG_VedenTaulu:
   .kirkas:                                      ; A = ruuturivejä ilman väriä
     SEP #$20
     STA.L TG_VesiTaulut,X
-    LDA.B #$80
+    LDA.B #$E0                                  ; kaikki värit nollaan
     STA.L TG_VesiTaulut+1,X
-    LDA.B #$40
     STA.L TG_VesiTaulut+2,X
     REP #$20
     INX

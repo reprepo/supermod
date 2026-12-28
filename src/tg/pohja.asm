@@ -34,7 +34,8 @@
 !TGT_Viholliset = 41          ; pankissa $A1
 !TGT_Joukko  = 43             ; pankissa $B4
 !TGT_Plmt    = 45             ; pankissa !TG_TiedotPankki
-!TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
+!TGT_Vesi    = 47             ; veden tai laavan pinta pikseleinä, 0 = ei kumpaakaan
+!TGT_Laava   = $8000          ; tämä bitti pinnan lisäksi = laava
 !TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
 !TGT_Edellinen = 51           ; ja toisesta ovesta
 
@@ -164,6 +165,11 @@ TG_TeeTila:
     STA.W TG_HuoneenTila+$0C
     LDA.L RoomState_MotherBrain_1+$16
     STA.W TG_HuoneenTila+$16
+    BRA .omaLaatasto
++   JSR TG_OmaPomo
+    BCC +
+    LDA.W #$0101                                ; pomo on kerroksessa 2, jonka TG_PomonTausta tyhjentää
+    STA.W TG_HuoneenTila+$0C
   .omaLaatasto:
     LDA.W #TG_SetupPomo                         ; koulun värejä ja laattoja ei ole tässä laatastossa
     STA.W TG_HuoneenTila+$18
@@ -172,7 +178,15 @@ TG_TeeTila:
 ; Huoneen PLM:t. Kutsu: huoneen setup latauksessa. Pelin luontirutiini lukee rivin pankista $8F, joten rivit käyvät yksitellen
 ; työmuistissa, joka näkyy siellä: pelin oma piirtopuskuri on täsmälleen rivin kokoinen.
 TG_LuoPLMt:
-    LDA.L TG_HuoneTiedot
+    JSR TG_OmaPomo
+    BCC ++
+    LDX.W #$0006                                ; esteen kivi on koulun oma: tässä laatastossa sen tilalle tulee huoneen seinä
+-   LDA.L TileTable+($300*8),X
+    STA.L TileTable+($334*8),X
+    DEX
+    DEX
+    BPL -
+++  LDA.L TG_HuoneTiedot
     TAX
     LDA.L !TG_TiedotPankki+!TGT_Plmt,X
   .seuraava:
@@ -209,6 +223,48 @@ TG_OnkoMB:
     LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #TG_Viholliset_motherbrain
     RTS
+
+; Pomot, joiden tekniikka aloittaa taistelun itse alusta, joten huonetta ei ladata uudestaan. C = 1 ja A = pelin oma tila
+; pankissa $8F, jos huoneessa on sellainen. A ja X muuttuvat.
+TG_OmaPomo:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
+    CMP.W #EnemyPopulations_Phantoon_0
+    BNE +
+    LDA.W #RoomState_Phantoon_0
+    SEC
+    RTS
++   CLC
+    RTS
+
+; Kerroksen 2 laattakartta VRAMiin pomon alustamasta puskurista. Pelin oma taustan lataus tekisi sen harjoitushuoneessa
+; ennen kuin pomo on täyttänyt puskurin. A = 0 tai 1: kumpi puolikas. Kutsu: tekniikan rutiini huoneen kahdella ensimmäisellä ruudulla.
+TG_PomonTausta:
+    XBA
+    ASL
+    ASL
+    PHA                                         ; puolikas on $400 sanaa ja $800 tavua
+    LDX.W VRAMWriteStack
+    CLC
+    ADC.W #$4800
+    STA.B VRAMWrite_dest,X
+    PLA
+    ASL
+    CLC
+    ADC.W #EnemyBG2Tilemap
+    STA.B VRAMWrite_src,X
+    LDA.W #$0800
+    STA.B VRAMWrite_size,X
+    SEP #$20
+    LDA.B #$7E
+    STA.B VRAMWrite_src+2,X
+    REP #$20
+    TXA
+    CLC
+    ADC.W #$0007
+    STA.W VRAMWriteStack
+    RTL
 
 ; A = pelin oma tila pankissa $8F: Kraid elossa tai kuollut.
 TG_PomonTila:
@@ -549,6 +605,8 @@ TG_AlustaHuone:
     LDA.W #RoomState_MotherBrain_1
     BRA ++
   .koulu:
+    JSR TG_OmaPomo
+    BCS ++
     LDA.W #Tila_Aloitus
     BRA ++
 +   JSR TG_PomonTila
@@ -713,6 +771,8 @@ TG_Lahtoviiva:
     BCC .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
+    JSR TG_OmaPomo                              ; tekniikka aloittaa seuraavat yritykset itse: viivan voi ylittää välillä takaisin
+    BCS .kerran
     JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
     BNE +
   .kerran:
@@ -787,6 +847,8 @@ TG_PalautaViholliset:
     BEQ .paluu
     CMP.W #TG_Viholliset_motherbrain
     BEQ .paluu
+    JSR TG_OmaPomo
+    BCS .paluu
     LDA.W EnemyIndex
     PHA
     LDY.W #$0000

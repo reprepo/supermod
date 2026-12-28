@@ -35,7 +35,7 @@ class WrapAround(unittest.TestCase):
         return n.lue("TGP_Taulut"), tgapu.palaute(n.peli)
 
     def test_etaisyys_reunasta_valitsee_rivin(self):
-        for x, tulos in ((148, (1, "")), (158, (1, "")), (115, (0, "TOO HIGH   STEP RIGHT")), (190, (0, "TOO LOW   STEP LEFT"))):
+        for x, tulos in ((148, (1, "")), (158, (1, "")), (115, (0, "TOO HIGH STEP RIGHT")), (190, (0, "TOO LOW STEP LEFT"))):
             with self.subTest(x):
                 osutut, neuvo = self.ammu(YKSI, x, "r")
                 self.assertEqual((osutut, " ".join(neuvo.split())), (tulos[0], " ".join(tulos[1].split())))

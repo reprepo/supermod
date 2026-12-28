@@ -66,6 +66,13 @@ class Vesi(unittest.TestCase):
                 self.assertEqual(peli.lue("FX_YPosition"), TASOT[f"{tg.TEKNIIKAT[huone // 5]}_{huone % 5 + 1}"].vesi * 16)
                 self.assertEqual(peli.lue("FX_Type"), 6)
 
+    def test_laavan_pinta_on_oikealla_korkeudella(self):
+        for huone in huoneet_joissa(lambda t: t.laava is not None):
+            peli = tgapu.harjoitus(huone)
+            with self.subTest(huone=huone):
+                self.assertEqual(peli.lue("FX_LavaAcidYPosition"), TASOT[f"{tg.TEKNIIKAT[huone // 5]}_{huone % 5 + 1}"].laava * 16)
+                self.assertEqual((peli.lue("FX_Type"), peli.lue("FX_YPosition") >> 15), (2, 1))
+
 
 class Viholliset(unittest.TestCase):
     def test_lahtoviiva_palauttaa_viholliset(self):
