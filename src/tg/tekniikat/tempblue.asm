@@ -43,7 +43,7 @@ TB_Eteen:    db "HOLD FORWARD AS A BALL",0
 TB_Pallo:    db "MORPH TO LAND BLUE",0
 TB_Portti:   db "BLUE CROUCH JUMPS OPEN THIS",0
 
-TB_Tarve: dw 999, 0, 1, 3, 2            ; hyppyjä ketjussa ennen hyppyä, joka avaa pylvään
+TB_Tarve: dw 999, 0, 1, 3, 2, 2         ; hyppyjä ketjussa ennen hyppyä, joka avaa pylvään. Viimeinen: loppuspeed_2
 
 TB_Yritys:
     LDA.W SamusYPosition

@@ -29,10 +29,10 @@ TEKNIIKAT = ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "y
 # Sivun lopputaso aukeaa, kun sivun muut tekniikat on läpäisty tasolla VAADITTU_TASO, ja finaali, kun muut lopputasot on läpäisty.
 LOPUT = TEKNIIKAT[-5:]
 FINAALI = LOPUT[-1]
-OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 0}     # keskeneräinen ei näy listassa, 0 = määrä on auki
+OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 4}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
 # Huoneet ovat valmiina, mutta tekniikka ei ole listassa eikä lopputason vaatimuksissa. Ennätyspaikka säilyy.
-PIILOSSA = ("cwj",)
+PIILOSSA = ()
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
 JATKOT = {"xrayclimb": "iceclip"}
@@ -59,7 +59,7 @@ ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
-KUVASSA = 56, 187              # seisovan Samuksen korkeus kuvassa: HUDin alla, ja lattian ylin rivi näkyy
+KUVASSA = 99, 187              # seisovan Samuksen korkeus kuvassa: ovi on kellon alla, ja lattian ylin rivi näkyy
 TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
 LISTAAN, MAALIOVELLE = 0xFFFF, 0x0100   # TG_Kohde: !TG_Listaan ja !TG_Maaliovelle
 PALUUJAKSO = 4                  # paluureitin laattoja yhdessä PLM:ssä: lyhyet listat ovat huoneille yhteisiä
@@ -285,8 +285,11 @@ def ketjut(tasot):
 
 
 def listalla(tekniikka, tasot):
-    """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty."""
-    return tekniikka not in PIILOSSA and (tekniikka not in LOPUT or bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot)
+    """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty, ja finaali vasta, kun muut lopputasot näkyvät."""
+    if tekniikka in PIILOSSA or tekniikka not in LOPUT:
+        return tekniikka not in PIILOSSA
+    valmis = bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot
+    return valmis and (tekniikka != FINAALI or all(listalla(muu, tasot) for muu in LOPUT[:-1]))
 
 
 def vaatimukset(loppu, tasot):

@@ -1,39 +1,39 @@
-# Continuous wall jump, helppo: leveämpi kuoppa, josta pääsee vain takaisin.
+# Continuous wall jump, helppo: kuopasta pääsee vain takaisin.
 merkisto _koulu.txt
 koko 2 2
 laatasto A
-alku 9 12
-lahto 11
-ovi oikea 9 0
-maali 25 9 30 12
-ovi vasen 8 1
-plm TG_PLM_Este 23 9 0
-paluu 12 13 14 13 F
-paluu 16 13 20 13 F
+alku 5 13
+lahto 8
+ovi oikea 11 0
+maali 28 11 30 14
+ovi vasen 9 1
+plm TG_PLM_Este 26 11 0
+paluu 12 13 15 13 F
+paluu 18 15 23 15 F
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BCCCCCCCCCCCCCCCCCCCCCCBCCCCCCCB
-B......................B.......B
-B......................B.......B
-B......................B.......B
-B......................C.......B
+BCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBB
+B.......................BBBBBBBB
+B.......................CCBCCCCB
+B.........................B....B
+B.........................B....B
+B.........................B....B
+B.........................C....B
 B..............................B
 B..............................B
-B..............K...............B
-BFFFFFFFFK.....K...............B
-BBBBBBBBBBFL...K.....KFFFLlllllB
-BBBBBBBBBBBB...K.....<BBBBBBBBBB
-BBBBBBBBBBBB...K.....<BBBBBBBBBB
-BBBBBBBBBBBB...K.....<BBBBBBBBBB
-BBBBBBBBBBBBFF.......<BBBBBBBBBB
-BBBBBBBBBBBBPP.......<BBBBBBBBBB
-BBBBBBBBBBBBPP.......<BBBBBBBBBB
-BBBBBBBBBBBBPP.......<BBBBBBBBBB
-BBBBBBBBBBBBFFFFFFFFFBBBBBBBBBBB
+BFFFFFFFLFFK....K..............B
+BBBBBBBBBBBB....K..............B
+BBBBBBBBBBBB....KK......KFFFLllB
+BBBBBBBBBBBB....KK......<BBBBBBB
+BBBBBBBBBBBBFF..KKK.....<BBBBBBB
+BBBBBBBBBBBBPP..........<BBBBBBB
+BBBBBBBBBBBBPP..........<BBBBBBB
+BBBBBBBBBBBBPP..........<BBBBBBB
+BBBBBBBBBBBBFFFFFFFFFFFFBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -80,6 +80,6 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 11 9 viiva
-0 3 taso2
-tausta 25 9 viiva
+tausta 8 9 viiva
+0 4 taso2
+tausta 28 11 viiva
