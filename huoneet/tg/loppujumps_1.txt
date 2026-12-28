@@ -1,5 +1,5 @@
-# JUMPS-sivun lopputaso, osa 1: wall jump piikkikuilua ylös ja kaksi crouch jumpia laavan yllä.
-# VÄLIAIKAINEN: jatkuva wall jump (CWJ) tulee käytävään sarakkeisiin 18-38, lattia rivillä 28 ja katto rivillä 20.
+# JUMPS-sivun lopputaso, osa 1: wall jump piikkikuilua ylös, jatkuva wall jump laavan yli ja kaksi crouch jumpia.
+# Askelman vierestä hypätään: rako, pilari ja katto ovat samat kuin tason cwj_5 ensimmäisessä raossa.
 merkisto _koulu.txt
 koko 4 3
 laatasto A
@@ -37,10 +37,10 @@ BBBBBB..........................................VVW..VWBBBBBBBBB
 BBBBBB..........................................VVW..VWBBBBBBBBB
 BBBBBB..........................................VVW..VWBBBBBBBBB
 BBBBBB..........................................VVW..VWBBBBBBBBB
-BBBBBB..........................................VVW..VWBBBBBBBBB
-BBBBBB..........................................VVW..VWBBBBBBBBB
-BBBBVW......KKFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFVVW~~BBBBBBBBBBB
-BBBBVW......VWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBB.......................K..................VVW..VWBBBBBBBBB
+BBBBBB................KKK....K..................VVW..VWBBBBBBBBB
+BBBBVW......KKFFFFFFFFFFFFK..K.....KFFFFFFFFFFFFVVW~~BBBBBBBBBBB
+BBBBVW......VWBBBBBBBBBBBBB~~K~~~~~BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBVW......VWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBVW......VWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBVW......<WBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

@@ -1,5 +1,5 @@
 # JUMPS-sivun lopputaso, osa 2: yhden seinän wall jump laavan yltä ja damage boost toisen laavan yli.
-# Vasemman seinän piikit estävät nousun seiniä vuorottelemalla.
+# Vasemman seinän piikit varmistavat, ettei ylös pääse seiniä vuorottelemalla.
 merkisto _koulu.txt
 koko 4 3
 laatasto A

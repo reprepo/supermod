@@ -5,7 +5,19 @@
 64 vasen a
 4 oikea
 65 oikea a
-194 oikea
+49 oikea
+24 oikea a
+51 oikea
+15
+24 vasen
+10
+1 oikea
+10
+5 oikea
+57 oikea a
+2 oikea
+56 oikea a
+58 oikea
 12
 1 alas
 10

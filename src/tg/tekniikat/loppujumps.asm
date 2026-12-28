@@ -1,47 +1,85 @@
 ; JUMPS-sivun lopputaso. Osat ja niiden järjestys: SUUNNITELMA.md, "Lopputasot".
 ;
-; Osissa 1-3 on kaksi tekniikkaa peräkkäin samassa huoneessa. Vain toinen niistä on kerrallaan käynnissä, joten ne voivat käyttää samaa
-; muistia: vaihe on 2, kun Samus seisoo jälkimmäisen tekniikan lattialla tai sitä ylempänä, ja muuten 1. Maalin pylvään avaa
-; jälkimmäinen tekniikka. Ensimmäisestä ei pääse ohi huoneen muodon takia.
-;
-; Osaan 1 tulee väliin vielä jatkuva wall jump (CWJ).
+; Osissa 1-3 on monta tekniikkaa peräkkäin samassa huoneessa. Vain yksi niistä on kerrallaan käynnissä, joten ne voivat käyttää samaa
+; muistia: vaihe riippuu siitä, minkä tekniikan lattialla Samus viimeksi seisoi. Maalin pylvään avaa viimeinen tekniikka.
+; Ensimmäisestä ei pääse ohi huoneen muodon takia. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös potkun pilarista (CWJ).
 
-LJ_Vaihe    = !TG_TekniikanMuisti+42    ; 1 = ensimmäinen tekniikka, 2 = toinen, 0 = Samus ei ole vielä seissyt
+LJ_Vaihe    = !TG_TekniikanMuisti+42    ; monesko tekniikka on käynnissä, 0 = Samus ei ole vielä seissyt
 LJ_Putki    = !TG_TekniikanMuisti+44    ; TG_Putki ennen tekniikan rutiinia
 LJ_Kerrottu = !TG_TekniikanMuisti+46    ; 1 = kiinni olevasta pylväästä on jo kerrottu
+LJ_Potkaistu = !TG_TekniikanMuisti+48   ; osa 1: 1 = pilarista on potkaistu
 
 TG_loppujumps:
     %TG_Osa(0, 0, 0, 0, 0, LJ_Ruutu1, LJ_Yritys, 6, .o1)
     %TG_Osa(0, 0, 0, 0, 0, LJ_Ruutu2, LJ_Yritys, 1, .o2)
     %TG_Osa(!Morph|!Gravity|!SpringBall, 0, 0, 0, 0, LJ_Ruutu3, LJ_Yritys, 6, .o3)
     %TG_Osa(!Morph|!Grapple, 0, 0, 0, 0, LJ_Ruutu4, LJ_Yritys4, 6, .o4)
-  .o1: db "WALL JUMP UP THE SHAFT",!N_Rivi,"THEN CROUCH JUMP",!N_Rivi,"TO BOTH LEDGES",0
+  .o1: db "WALL JUMP UP THE SHAFT",!N_Rivi,"CONT. WALL JUMP ONE PILLAR",!N_Rivi,"CROUCH JUMP BOTH LEDGES",0
   .o2: db "CLIMB WITH ONE WALL ONLY",!N_Rivi,"THEN DAMAGE BOOST",!N_Rivi,"FROM THE RIPPER",0
   .o3: db "GRAVITY JUMP UP",!N_Rivi,"THEN SPRING BALL JUMP",!N_Rivi,"INTO THE SMALL GAP",0
   .o4: db "GRAPPLE JUMP UP THE SHAFT",!N_Rivi,"FOUR JUMPS IN A ROW",0
+LJ_T_Pilari: db "KICK OFF THE PILLAR FIRST",0
 LJ_T_Boost:  db "DAMAGE BOOST OPENS THIS",0
 LJ_T_Pallo:  db "SPRING BALL JUMP OPENS THIS",0
 
-; Jälkimmäisen tekniikan alin lattia ja kielekkeen vasen reuna pylvään edessä. Samat kuin kartoissa: testit/test_tg_loppujumps.py tarkistaa.
-LJ_Lattiat: dw 28*16, 16*16, 21*16
+; Osa 1: käytävän lattia ja kohta, josta crouch jumpit alkavat
+!LJ_Kaytava  = 28*16
+!LJ_Kyykkyyn = 43*16
+; Osat 2 ja 3: jälkimmäisen tekniikan alin lattia ja kielekkeen vasen reuna pylvään edessä. Samat kuin kartoissa: testit/test_tg_loppujumps.py tarkistaa.
+LJ_Lattiat: dw 0, 16*16, 21*16
 LJ_Reunat:  dw 0, 37*16, 51*16
 
 LJ_Yritys:
     LDA.W #$0000
     STA.L TGP_Auki
     STA.L LJ_Vaihe
+    STA.L LJ_Potkaistu
     RTL
 
 LJ_Ruutu1:
-    LDX.W #$0000
-    JSR LJ_ValitseVaihe
+    JSR LJ_Seisooko
+    BCC .sama
+    LDY.W #$0003
+    LDA.W SamusXPosition
+    CMP.W #!LJ_Kyykkyyn
+    BCS +
+    DEY
+    LDA.W SamusYPosition
+    CMP.W #!LJ_Kaytava-20
+    BCC +
+    DEY                                         ; alhaalla tai pilarin kuopassa: potkut alkavat alusta
+    LDA.W #$0000
+    STA.L LJ_Potkaistu
++   JSR LJ_Vaihda
+  .sama:
     LDA.L LJ_Vaihe
     CMP.W #$0002
-    BEQ .kyykysta
+    BEQ .pilari
+    BCS .kyykysta
     %TG_Kutsu(WJ_Ruutu)
     RTL
+  .pilari:
+    %TG_Kutsu(CWJ_Ruutu)
+    LDA.L TGP_Auki
+    BEQ .paluu
+    STA.L LJ_Potkaistu
+    LDA.W #$0000                                ; pylvään avaa vasta crouch jump
+    STA.L TGP_Auki
+  .paluu:
+    RTL
   .kyykysta:
+    LDA.L TGP_Auki
+    BNE .paluu
     %TG_Kutsu(CJ_Ruutu)
+    LDA.L LJ_Potkaistu
+    BNE .paluu
+    STA.L TGP_Auki                              ; molemmat reunat voi nousta myös ilman potkua
+    LDA.L LJ_Kerrottu
+    BNE .paluu
+    INC
+    STA.L LJ_Kerrottu
+    LDA.W #LJ_T_Pilari
+    JSL TG_VirheTeksti
     RTL
 
 LJ_Ruutu2:
@@ -108,10 +146,11 @@ LJ_Yritys4:
     %TG_Kutsu(GP_Yritys)
     RTL
 
-; X = osan rivi. Vaihe voi muuttua vain, kun Samus seisoo tai juoksee. C = 1: vaihe vaihtui, ja tekniikoiden muisti on nollattu.
+; Osat 2 ja 3, X = osan rivi. Vaihe voi muuttua vain, kun Samus seisoo tai juoksee.
+; C = 1: vaihe vaihtui, ja tekniikoiden muisti on nollattu.
 LJ_ValitseVaihe:
     JSR LJ_Seisooko
-    BCC .paluu
+    BCC LJ_Vaihda_paluu
     LDY.W #$0001
     LDA.W LJ_Lattiat,X
     SEC
@@ -119,7 +158,10 @@ LJ_ValitseVaihe:
     CMP.W SamusYPosition
     BCC +
     INY
-+   TYA
++
+; Y = uusi vaihe
+LJ_Vaihda:
+    TYA
     CMP.L LJ_Vaihe
     CLC
     BEQ .paluu

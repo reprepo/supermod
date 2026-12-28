@@ -26,12 +26,13 @@ CWJ_Pilari: db "KICK OFF EVERY PILLAR",0
 
 ; Tasanteen lattia, pylvään vasen reuna ja pilarien oikeat reunat pikseleinä. Samat kuin kartoissa: testit/test_tg_cwj.py tarkistaa.
 CWJ_Mitat:
-    dw .t1, .t2, .t3, .t4, .t5
+    dw .t1, .t2, .t3, .t4, .t5, .loppu
   .t1: dw 13*16, $7FFF, 16*16, 0
   .t2: dw 13*16, 23*16, 16*16, 0
   .t3: dw 12*16, 21*16, 15*16, 0
   .t4: dw 12*16, 40*16, 16*16, 33*16, 0
   .t5: dw 12*16, 40*16, 15*16, 32*16, 0
+  .loppu: dw 28*16, $7FFF, 30*16, 0             ; loppujumps, osa 1. Pylväästä kertoo sen oma rutiini
 
 CWJ_Aloita:
     LDA.W #$0000
