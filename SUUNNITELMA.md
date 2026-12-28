@@ -532,7 +532,7 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1 ja 2, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
+Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
 
