@@ -167,14 +167,7 @@ TB_Sinisena:                                    ; DP_Temp12 = MovementType
     INC
     STA.L TB_Linkit
     JSR TB_Kohta
-    BPL +
-    LDA.W #$0000
-+   STX.B DP_Temp12
-    CMP.B DP_Temp12
-    BCC +
-    TXA
-    DEC
-+   JSL TG_Onnistui
+    JSL TG_Onnistui
     JSL TB_HyppyAlusta
     RTS
 
