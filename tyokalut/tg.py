@@ -47,7 +47,10 @@ SIVUT = {
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
 # Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo (src/tg/pohja.asm).
-POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid")}
+POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": ("TG_Viholliset_motherbrain", "EnemySets_MotherBrain_0_1")}
+# Seisova Mother Brain ilman lasia, putkia ja Rinkoja: vartalo ja pää kuten pelin omassa luettelossa. Tekniikan rutiini nostaa hänet.
+MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
+                 "    dw $FFFF : db 0"], 35)
 PAIKKOJA = 36                   # tekniikoita enintään (!TG_Tekniikoita)
 TEKNIIKAN_TILA = 0x400
 ENITEN_RUUTUJA = 40
@@ -158,7 +161,8 @@ class Taso:
         for nimi, x, y, _ in self.plmt:                     # paluureitti poistaa laattojensa muut PLM:t (TGP_Esi_Paluu)
             if any(rivi == y and x0 <= x < x0 + len(omat) for x0, rivi, _, omat in self.paluut):
                 raise Karttavirhe(f"{polku.name}: {nimi} on paluureitin laatalla {x}, {y}")
-        ovet = [SEURAAVA] if ensimmainen or lopputaso else [SEURAAVA, EDELLINEN]
+        areena = self.pomo == "motherbrain"             # suljettu huone: Samus tulee oikealta, ja voitosta palataan listaan
+        ovet = [] if areena else [SEURAAVA] if ensimmainen or lopputaso else [SEURAAVA, EDELLINEN]
         if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
             raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")
         for puoli, ylin, _ in kartta.ovien_paikat:
@@ -179,8 +183,10 @@ class Taso:
         if self.vesi is not None and not 1 <= self.vesi < korkeus:
             raise Karttavirhe(f"{polku.name}: vedenpinta on huoneen ulkopuolella")
         x, y = self.alku
-        if not (0 <= x < leveys and 3 <= y < korkeus) or x >= self.lahto:
-            raise Karttavirhe(f"{polku.name}: alku on huoneen ulkopuolella tai lähtöviivan oikealla puolella")
+        if areena:
+            self.ovi = x, y, 2
+        if not (0 <= x < leveys and 3 <= y < korkeus) or (x <= self.lahto if areena else x >= self.lahto):
+            raise Karttavirhe(f"{polku.name}: alku on huoneen ulkopuolella tai lähtöviivan väärällä puolella")
         for rivi in range(y - 3, y + 1):
             kiintea = kartta.etuala[rivi][x][0] >> 12 != 0
             if kiintea != (rivi == y):
@@ -358,7 +364,7 @@ def kaanna(tulos):
             if nimi[:-2] not in LOPUT:
                 edelliset[seuraava] = huoneen_numero(nimi) | MAALIOVELLE
 
-    data, otsikot, tiedot, paluulistat, viholliset, joukot = [], [], [], {}, [], []
+    data, otsikot, tiedot, paluulistat, viholliset, joukot = [], [], [], {}, [MOTHER_BRAIN], []
     for nimi, taso in tasot.items():
         nauha = MALLIT / f"{nimi}.txt"
         malli = nauha.is_file()

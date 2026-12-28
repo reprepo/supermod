@@ -7,6 +7,7 @@ import tgapu
 from ajuri import Peli
 
 HUONEET = (3, 46, 53, 58)                                       # wall jump, X-Ray climb, Crystal Flash ja charge-hyökkäys
+MOTHER_BRAIN = 143                                              # murder beamin taso 4: pomo, tausta ja musiikki
 # Paikat, jotka riippuvat ajasta tai joihin alkuruutu jättää jotain, mitä kukaan ei enää lue.
 SAA_EROTA = (
     (0x7E005F, 1), (0x7E0080, 3), (0x7E02C0, 0x20),             # Mode 7 -asetus, HDMA-kanavat ja siirtojonon vanhat rivit
@@ -34,13 +35,18 @@ def puhdas(peli):
 
 
 def harjoiteltu(peli):
-    """Neljä huonetta hidastettuna ja omilla varusteilla, joka kerta tauolta takaisin listaan. Lopuksi B."""
+    """Neljä huonetta hidastettuna ja omilla varusteilla ja taistelu, joka kerta tauolta takaisin listaan. Lopuksi B."""
     tgapu.listalle(peli)
     peli.kirjoita("TG_Hidastus", 1)
     peli.kirjoita("TG_OmatVarusteet", 1)
-    for huone in HUONEET:
+    for huone in (*HUONEET, MOTHER_BRAIN):
         tgapu.huoneeseen(peli, huone)
-        peli.aja(80, "oikea", "b")
+        if huone == MOTHER_BRAIN:
+            peli.kirjoita("TG_Hidastus", 0)
+            peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
+            peli.aja(900)
+        else:
+            peli.aja(80, "oikea", "b")
         peli.aja(10, "x")
         peli.aja_pelitilaan(0xF, hakkaa=("start",))
         peli.aja(20)
