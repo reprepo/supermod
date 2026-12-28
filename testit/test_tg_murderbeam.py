@@ -138,10 +138,10 @@ class MotherBrain(unittest.TestCase):
         self.n = Pelaaja(self.peli)
         self.kunto = (self.peli.osoite("Enemy_health") & 0xFFFF) + murderbeam.PAA
 
-    def ammu(self, sateet=KAIKKI, suunta=7):
+    def ammu(self, sateet=KAIKKI, suunta=7, siirto=0):
         """Ladattu laukaus pään alta."""
         peli = self.peli
-        peli.kirjoita("SamusXPosition", murderbeam.paa(self.n, "XPosition") + murderbeam.SATEEN_PAIKKA)
+        peli.kirjoita("SamusXPosition", murderbeam.paa(self.n, "XPosition") + murderbeam.SATEEN_PAIKKA + siirto)
         peli.kirjoita("EquippedBeams", sateet)
         peli.kirjoita("SamusProjectile_FlareCounter", 60)
         peli.kirjoita("PoseTransitionShotDirection", 0x100 | suunta)
@@ -163,6 +163,16 @@ class MotherBrain(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
         self.assertEqual(peli.lue("Energy"), 499, "viivalle pääsee ilman osumaa")
 
+    def test_ohjeen_tausta_on_musta_viivalle_asti(self):
+        """Nousun HDMA ottaisi tekstikerroksen pois pääkuvasta, ja ohje näkyisi huoneen päällä ilman taustaa."""
+        peli = tgapu.harjoitus(TAISTELU)
+        peli.aja(300)
+        tyhja = peli.kuva().convert("RGB").crop((24, 102, 232, 108))       # ohjeen ja taukorivin väli
+        self.assertEqual(tyhja.getextrema(), ((0, 0),) * 3)
+        self.assertEqual(peli.lue("MotherBrainBody_HDMAObjectIndex"), 0xFFFF)
+        peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
+        self.assertLess(peli.lue("MotherBrainBody_HDMAObjectIndex"), 0x8000, "nousussa jalat ovat lattian takana")
+
     def test_osuma_vie_200_ja_sade_jaa_osumaan(self):
         kunnot = set()
         for _ in range(3):                                   # pää liikkuu: uusi säde sen alle
@@ -173,6 +183,15 @@ class MotherBrain(unittest.TestCase):
         self.assertGreaterEqual(18000 - min(kunnot), 600)
         self.assertEqual(kunnot, set(range(min(kunnot), max(kunnot) + 1, 200)))
         self.assertEqual(len(murderbeam.sateet(self.n)), 3)
+
+    def test_neuvo_kun_sade_jaa_muualle_kuin_paan_kohdalle(self):
+        for siirto, neuvotaan in ((0, False), (60, True)):
+            with self.subTest(siirto=siirto):
+                self.setUp()
+                self.ammu(siirto=siirto)
+                self.n.aja(4)
+                self.assertEqual(len(murderbeam.sateet(self.n)), 1)
+                self.assertEqual(tgapu.palaute(self.peli) == "SHOOT UNDER HER HEAD", neuvotaan)
 
     def test_tavallinen_lataus_ei_vie_kuntoa(self):
         """Ilman Plasmaa ladattu säde osuisi 300:lla: taso olisi läpäistävissä ilman murder beamia."""
@@ -232,6 +251,22 @@ class MotherBrain(unittest.TestCase):
         peli.aja(5)
         self.assertLess(peli.lue("TG_Aika") - aika, 100, "kello käy vain kuvan himmetessä ja kirkastuessa")
         self.assertGreater(len(set(peli.vram()[alku:alku + 0x800])), 20)
+
+
+class Hudit(unittest.TestCase):
+    def test_viiden_hudin_jalkeen_voi_viela_osua_ja_voittaa(self):
+        """Säteet eivät poistu huoneesta, ja peli sallii viisi ammusta. Napeilla alusta loppuun."""
+        n, tila = taistelun_alku()
+        n.lataa(tila)
+        kunto = (n.peli.osoite("Enemy_health") & 0xFFFF) + murderbeam.PAA
+        laukauksia = 0
+        while laukauksia < 6:
+            laukauksia += murderbeam.ammu(n, 200)            # pään x on enintään noin 157
+            self.assertLess(len(murderbeam.sateet(n)), 5)
+            self.assertLess(len(n.ruudut), 3000)
+        self.assertEqual((len(murderbeam.sateet(n)), n.lue(kunto)), (4, 18000))
+        murderbeam.voita(n)
+        self.assertEqual((n.lue(kunto), n.lue("TG_Maalissa") != 0), (0, True))
 
 
 class JalkiaEiJaa(unittest.TestCase):

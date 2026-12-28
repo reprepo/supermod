@@ -39,26 +39,27 @@
 1 x
 2 vasen x
 3
-3 oikea x
+11 oikea x
 1 x
 2 vasen x
 3
-15 vasen x
 1 x
 2 vasen x
-777
-18 oikea x
-6 x
-3 vasen x
+85
+11 vasen x
 4 x
-1 vasen x
-1 x
-1 vasen x
-1 x
-393
-40 vasen x
-8 x
-8 vasen x
-10 x
+6 oikea x
+45 x
 2 vasen x
-307
+3
+9 oikea x
+1 x
+2 vasen x
+3
+8 oikea x
+1 x
+2 vasen x
+3
+1 x
+2 vasen x
+1412

@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 20 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.1.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 22 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.2.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -479,6 +479,8 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   välähdys on loppunut (noin 180 ruutua). Ketjuhypyssä pallo avataan tähtäysnapin kanssa 1–8 ruutua ennen lattiaa tai pompun aikana.
   Pylväs aukeaa vain sinisistä kyykkyhypyistä, koska muuten tavallinen juoksuhyppy rikkoisi lohkot. Tasot: vapaa, yksi hyppy, yksi
   ketjuhyppy, kolme ketjuhyppyä piikkien yli, ja lyhyt rata, jolla tarvitaan myös short charge ja wall jump.
+  Tasoilla 2 ja 3 vaalea lattia näyttää kyykyn paikan. Taso 2: 27 ruutua. Taso 3: 16 ruutua, joista viimeiset 9 yhdellä
+  ketjuhypyllä ja aiemmat kahdella. Niillä kerran avattu pylväs pysyy auki, joten rikotuista lohkoista voi nousta tavallisella hypyllä.
 - **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
   sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä. Taso 4 (käyttäjän pyyntö
@@ -486,6 +488,13 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   nousta, ja pysähtyy, kun hänet on lannistettu ennen sateenkaarisädettä. Voitosta palataan listaan. Vain murder beam vie kuntoa.
   Tässä huoneessa säde osuu vain kapeana pystysuorana kaistana, kuten boss rushissa: laukaus on ammuttava pään alta. Osuma vie 200
   noin 17 ruudun välein niin kauan kuin pää on kohdalla, joten 18000 vaatii 90 osumaa. Mallisuoritus kestää 38 sekuntia.
+- **Spike suit** (mitattu oikealla piikillä): Samus osuu piikkiin pallona ja ladattuna. Pallo avataan osuman jälkeen ruudulla 2 tai 3,
+  ja hyppynappi painetaan täsmälleen ruudulla 10, kun tönäisy loppuu. Samus jää sparkin lähtöasentoon. Kun latauksen väri on ehtinyt
+  sammua, lento lähtee mutta spark jää talteen, ja seuraava lähtee ilman latausta. Taso 1 opettaa pelkän avauksen, tasoilla 2 ja 3 spark
+  avaa maalin esteen, ja tasolla 4 talteen saatu spark on käytettävä kuilussa ylöspäin.
+- **Crystal spark** (mitattu pelissä): Crystal Flash alkaa sparkin lähtöasennosta, ja vauhti jää päälle (blue suit). Power bombin on oltava
+  tarkalleen Samuksen kohdalla ja 22 pikseliä lattian yläpuolella, joten se lasketaan hypystä. Tasolla 1 lataus tulee itsestään,
+  tasolla 2 se tehdään itse, ja tasolla 3 puku viedään tasanteita pitkin lohkoseinien läpi kävellen, koska juoksu vie sen.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
@@ -500,6 +509,11 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   Hyppyä on painettava ennen nousun loppua: hypyn jälkeen aikaa on 27 ruutua, Hi-Jumpilla 37, ja heiton jälkeen 4–40 ruutua sen mukaan,
   lähteekö heitto 2 vai 6 pikselin vauhdilla. Yksi hyppy nostaa 72–112 pikseliä. Maalin pylväs aukeaa vasta, kun tason hypyt on tehty
   ilmassa, joten heilautuksella tai seinähypyillä kielekkeelle päässyt ei pääse maaliin. Uusi heilautus nollaa hypyt paitsi tasolla 5.
+- **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
+  hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
+  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
+  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
+  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
 
 ### Lopputasot
 
@@ -532,7 +546,7 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1 ja 2, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
+Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
 
