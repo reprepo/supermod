@@ -572,7 +572,54 @@ palautteen mukaan.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 
+## V4: suunnitelma uusille ominaisuuksille
+
+Käyttäjän valinnat 28.12.2026: Varjo-Samus, erilaiset välihuoneet, haamu, sekoitus ja HARD-pomot tavalliseen peliin. Toteutusta ei ole
+aloitettu. Alla olevat yksityiskohdat ovat ehdotuksia, kunnes käyttäjä on hyväksynyt ne. V3:n lopputasot tehdään ensin.
+
+**Ehto (käyttäjä):** tavallinen peli pysyy alkuperäisenä. Ainoa poikkeus on erikseen valittava peli HARD-pomoilla.
+`testit/test_peruspeli.py` ajaa samat napit alkuperäiseen ROMiin ja modiin ja vertaa työmuistia ruutu ruudulta jokaisen kymmenen
+pomon huoneessa. Raja: modi voi hidastua raskaassa huoneessa muutaman ruudun enemmän (mitattu 28.12.2026: Kraid 4 ja Crocomire 2
+ruutua 1 500 ruudussa, muut 0). Testi ei kata pomojen kuolemia, loppuvaiheita eikä muita huoneita.
+
+| Ominaisuus | Ehdotus | Tekniikka |
+|---|---|---|
+| **Sekoitus** (Training Grounds) | Kymmenen arvottua huonetta peräkkäin yhdellä kellolla. Kuolema aloittaa huoneen alusta, kello käy | Lopputasojen osien ketju, kello ja ennätys käyvät pohjaksi |
+| **Haamu** (Training Grounds) | Paras suoritus juoksee vieressä läpikuultavana. Kytkin listalla. Vaihtoehtona mallisuorituksen haamu | Nauhoitetaan paikka ja asento. Tallennustiedostossa on tilaa vain noin yhdelle minuutille, joten nauha pidetään työmuistissa |
+| **Välihuoneet** | Yhdeksän väliä, jokaisella oma huone ja tunnelma, joka enteilee seuraavaa pomoa | Hallin ovi, valinta ja valo toimivat huoneen numeron mukaan. Pankissa $8F on vähän tilaa: otsikko tehdään RAMiin kuten Training Groundsissa |
+| **HARD-pomot tavalliseen peliin** | Valinta uuden pelin alussa. Se tallentuu tallennuspaikkaan kuuluvana eikä vaihdu kesken pelin | Pomot lukevat jo kytkintä `BR_Vaikea`, mutta vahingon kerroin lukee boss rushin pomon numeroa `BR_Pomo`. Numero on pääteltävä huoneesta. Merkintä tallennuspaikkojen ulkopuolelle, jotta tavalliset tallennukset eivät muutu |
+| **Varjo-Samus** | Salainen 11. pomo viimeisessä käytävässä ennen Mother Brainia. Matkii ensin peilikuvana, irtoaa ragessa ja käyttää kierroksella valittuja kykyjä ja aseita | Samuksen kuva vie videomuistia 1 kt ja vaihtuu asennon mukana. Peilikuva käyttää samaa kuvaa. Itsenäinen varjo vaatii toisen 1 kt:n alueen ja oman siirron joka ruudulla: kokeillaan ensin |
+
+### Välihuoneet: ehdotus
+
+| Ennen pomoa | Huone |
+|---|---|
+| Spore Spawn | Umpeen kasvanut Chozo-kasvihuone, itiöitä ilmassa |
+| Kraid | Luola, jonka lattia tärisee askelten tahdissa |
+| Crocomire | Romahtanut silta, alhaalla hehkuva happo |
+| Phantoon | Hylyn käytävä, jossa valot sammuvat yksi kerrallaan |
+| Botwoon | Putki veden alla. Jokin pitkä ui lasin takana |
+| Draygon | Hiekkaan hautautunut sali ja rikkinäisiä tykkejä |
+| Golden Torizo | Patsassali. Yksi patsas puuttuu jalustaltaan |
+| Ridley | Hissikuilu Norfairin syvyyksiin, kynnenjälkiä seinissä |
+| Mother Brain | Nykyinen pimeä käytävä. Salainen reitti Varjo-Samukseen |
+
+Huoneet eivät satuta, eikä kello käy niissä.
+
+### Järjestys
+
+1. Sekoitus ja haamu, koska pohja syntyy lopputasoissa.
+2. Välihuoneet, ensin kaksi kokeeksi.
+3. HARD-pomot tavalliseen peliin.
+4. Varjo-Samus. Kahden Samuksen piirto kokeillaan jo aiemmin, koska se ratkaisee, millainen taistelu on mahdollinen.
+
 ## Avoimet kysymykset
+
+V4, käyttäjän päätettäviä:
+
+- Miten Varjo-Samukseen pääsee: salainen ovi, ehto kierroksella vai molemmat? Onko se pakollinen HARDissa?
+- Säilyykö valintajalustojen halli omana huoneenaan vai tulevatko jalustat uusiin välihuoneisiin?
+- Mitkä HARD-pomojen muutokset kuuluvat tavalliseen peliin: kaikki, vai jätetäänkö esimerkiksi pimeys pois?
 
 Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
 
