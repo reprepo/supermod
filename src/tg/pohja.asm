@@ -168,6 +168,8 @@ TG_TeeTila:
     BRA .omaLaatasto
 +   JSR TG_OmaPomo
     BCC +
+    CMP.W #RoomState_Botwoon_0                  ; Botwoon on spritejä: sen huone käyttää omaa taustakerrosta (reiät ja kallio)
+    BEQ .omaLaatasto
     LDA.W #$0101                                ; pomo on kerroksessa 2, jonka TG_PomonTausta tyhjentää
     STA.W TG_HuoneenTila+$0C
   .omaLaatasto:
@@ -233,6 +235,11 @@ TG_OmaPomo:
     CMP.W #EnemyPopulations_Phantoon_0
     BNE +
     LDA.W #RoomState_Phantoon_0
+    SEC
+    RTS
++   CMP.W #EnemyPopulations_Botwoon
+    BNE +
+    LDA.W #RoomState_Botwoon_0
     SEC
     RTS
 +   CLC

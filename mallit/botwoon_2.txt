@@ -1,0 +1,10 @@
+# Tehty: testit/mallitekija.py
+13 oikea
+15
+2 select
+123
+106 x
+15 a x
+22 vasen
+30
+161 oikea

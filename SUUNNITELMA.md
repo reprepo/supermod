@@ -602,6 +602,15 @@ Käyttäjän päätökset 27.12.2026. Toteutettu ja julkaistu versioissa 3.1.0�
   Kolme tasoa: leijunta, viisi ja kymmenen laattaa. Portti vaatii 8 ja 16 työntöä raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
   Valmis, mutta piilossa listalta (`PIILOSSA`, `tyokalut/tg.py`), kunnes käyttäjä päättää, vaaditaanko se BALLin lopputasoon. Vaatimus
   lukitsisi lopputason uudestaan niiltä, jotka ovat jo avanneet sen. Ilman vaatimusta se on poikkeus sääntöön, että jokainen vaaditaan.
+- **Botwoon X-factor ja D-factor** (4 tasoa, mitattu pelissä): pelissä Botwoon odottaa 256 ruutua (`$0100`) ja tulee aina ulos
+  vasemmasta yläreiästä (`x=67, y=114`) täsmälleen 289 ruutua lähtöviivan ylityksestä (4 satunnaista reittiä sen jälkeen). Wave SBA
+  (X-factor: Charge + Wave, Power Bombs valittuna, 120 ruudun lataus) synnyttää neljä palloa `±128 px` päähän Samuksesta (300 vahinkoa
+  kukin, yht. 1200); pallot kohtaavat Samuksen kohdalla 31 ruutua laukaisusta. Kun Samus hyppää reiän 0 korkeudelle 14 ruutua ennen
+  laukaisua ja väistää sivulle (D-factor), kaikki neljä palloa osuvat Botwoonin päähän samalla ruudulla 7 ruudun ikkunassa
+  (latauksen alku ruuduilla 140–146, laukaisu 260–266) kaikilla neljällä reitillä ilman että Samus ottaa vahinkoa, ja aseet vapautuvat
+  heti viimeistelyä varten. Neljä tasoa: vapaa (ajoitusmerkki `CHARGE NOW!` ruudulla 134), 4 osumaa merkillä, D-factor (4 osumaa ilman
+  merkkiä ja vahingotta) ja täysi kaato (4 osumaa + 7 superohjusta, joista 6 osuvaa riittää 3000 HP:hen). Pelin oma kuolinsekvenssi
+  estetään, joten seinän murtuminen ja Maridian voittolippu eivät laukea.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
   painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
@@ -702,7 +711,7 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 | 3 | **Phantoon Doppler** | Ohjukset ammutaan 10 ruudun välein kävellen Phantoonia kohti, jolloin ne osuvat lähes yhtä aikaa. Kierroksia tarvitaan vähemmän. | [wiki: Phantoon](https://wiki.supermetroid.run/Phantoon); Any% PRKD: [8 ohjuksen doppler](https://www.speedrun.com/supermetroid/runs/m3od22wm) | BOSSES | 4 | tehty: 4 tasoa. Viisi osumaa yhteen lentoon |
 | 3 | **Crocomire quick kill** (ohjusten ja supereiden tykitys) | Ohjukset ja superohjukset ajoitetaan niin, että jokainen osuma työntää Crocomirea enemmän. Plasma-lataus työntää yli 40 askelta. | [wiki: Crocomire](https://wiki.supermetroid.run/Crocomire); Any%, 100% | BOSSES | 3 | tekemättä |
 | 3 | **Ridley: alkuosumat ja X-factor** | Hero shot osuu Ridleyyn heti alussa, ja 3–4 ladattua Wave-erikoishyökkäystä vie suurimman osan energiasta. | [wiki: Ridley](https://wiki.supermetroid.run/Ridley); Any% PRKD, [RBO, 4 X-factoria](https://www.speedrun.com/supermetroid/runs/yl23ddnz) | BOSSES | 4 | tekemättä |
-| 3 | **Botwoon X-factor ja D-factor** | Wave-erikoishyökkäys ajoitetaan Botwoonin ulostuloon. Säteet osuvat moneen kertaan, ja pomo kaatuu yhdellä tai kahdella kierroksella. | [wiki: Botwoon](https://wiki.supermetroid.run/Botwoon), [video](https://www.youtube.com/watch?v=uzzrPEEJrjo); Any%, 100% | BOSSES | 4 | tekemättä |
+| 3 | **Botwoon X-factor ja D-factor** | Wave-erikoishyökkäys ajoitetaan Botwoonin ulostuloon. Säteet osuvat moneen kertaan, ja pomo kaatuu yhdellä tai kahdella kierroksella. | [wiki: Botwoon](https://wiki.supermetroid.run/Botwoon), [video](https://www.youtube.com/watch?v=uzzrPEEJrjo); Any%, 100% | BOSSES | 4 | tehty: 4 tasoa. 4 osuman (1200) ja 0 vahingon ikkuna on 7 ruutua (laukaisu 260–266), taso 4 + 7 superohjusta |
 | 3 | **Draygon grapple kill** | Annetaan Draygonin tarttua ja kiinnitytään Grapplella rikottuun tykkiin. Sähkö tappaa Draygonin. | [wiki: Draygon](https://wiki.supermetroid.run/Draygon); RBO | BOSSES | 3 | tekemättä |
 | 3 | **Draygon: blue suit -spark ja X-factor** | Draygon viimeistellään sparkilla ja Wave-erikoishyökkäyksellä. Jos hän kuolee kesken sparkin, Samus saa blue suitin. | [wiki: Draygon](https://wiki.supermetroid.run/Draygon); Any% KPDR ja PRKD | BOSSES | 4 | tekemättä |
 | 3 | **Golden Torizo quick kill** | Torizo ajetaan seinää vasten, ja sen jalan päältä ylöspäin ammuttu lataus osuu kahdesti. Yksittäisen superohjuksen Torizo nappaa ja heittää takaisin. | [wiki: Golden Torizo](https://wiki.supermetroid.run/Golden_Torizo); 100%, RBO, GT Classic | BOSSES | 3 | tekemättä |

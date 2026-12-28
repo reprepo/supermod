@@ -1,0 +1,46 @@
+# Botwoon X-factor, vapaa: merkki kertoo milloin lataus alkaa, ja 4 osumaa kasvattaa putkea. Ovi vasemmalla.
+merkisto _botwoon.txt
+koko 1 1
+laatasto 0C
+pomo botwoon
+alku 2 13
+lahto 3
+vesi 1
+energia 299
+ovi vasen 9 0
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBCCCCCCCCCCCCCB
+BB.............W
+BB.............W
+BB.............W
+BB.............W
+BB.............W
+...............W
+...............W
+...............W
+...............W
+BBFFFFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,ab,,,,,
+,,,ab,,,,cd,,,,,
+,,,cd,,,,,,,,,,,
+,,,,,,,,,,,,,ab,
+,,,,,,,,,,,,,cd,
+,,,,,,,ab,,,,,,,
+,,,,,,,cd,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,

@@ -1,0 +1,14 @@
+# Botwoonin huone (laatasto 0C): oma pelkistetty sommitelma.
+# Seinät, lattia ja neljä mustaa reikää ovat samoissa paikoissa kuin pelissä, koska Botwoonin reikäkoordinaatit ovat kiinteät.
+# Kalliotausta ja reiät ovat kerroksessa 2 ([tausta]), jotta Samus ja Botwoon piirtyvät niiden edessä.
+[merkit]
+. FF
+B 3B7|37F kiintea
+C 3B7|09E kiintea
+F 3B7|09E kiintea
+W 377|376 kiintea
+, 271|272
+a 1C0
+b 1C1
+c 1C2
+d 1C3

@@ -1,0 +1,97 @@
+# Tehty: testit/mallitekija.py
+13 oikea
+15
+2 select
+2
+2 select
+119
+106 x
+15 a x
+22 vasen
+10
+2 select
+2
+22 oikea
+2 ylos
+2 ylos x
+13 oikea
+6 ylos
+53 oikea
+2
+11 vasen
+2 vasen x
+26
+45 vasen
+1 ylos
+1 vasen
+1 ylos
+1 vasen
+1 ylos
+9 vasen
+1 ylos
+1 vasen
+1 ylos
+1 vasen
+6 ylos
+27 oikea
+2 ylos
+25 vasen
+58
+19 vasen
+58 oikea
+3 ylos
+43 vasen
+2 ylos
+2 ylos x
+23 vasen
+30 oikea
+48
+23 oikea
+7 ylos
+15 oikea
+7 ylos
+1 vasen
+2 ylos
+2 ylos x
+38 vasen
+4 ylos
+23 oikea
+2 ylos
+2 ylos x
+8 ylos
+5 oikea
+18 vasen
+68
+17 vasen
+1 ylos
+1 vasen
+2 ylos
+2 ylos x
+1 ylos
+12 vasen
+52 oikea
+3
+52 vasen
+3 ylos
+15 oikea
+18 vasen
+39
+3 vasen
+26 oikea
+1 ylos
+15 vasen
+4 ylos
+2 ylos x
+4 ylos
+7 oikea
+22 vasen
+54 oikea
+44 vasen
+6
+33 oikea
+39 vasen
+6 oikea
+2 ylos
+2 ylos x
+20
+138 oikea

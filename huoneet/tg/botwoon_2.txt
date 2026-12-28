@@ -1,0 +1,48 @@
+# Botwoon X-factor, helppo: osu kaikki 4 X-factor-palloa (1200 vahinkoa) merkin avulla.
+merkisto _botwoon.txt
+koko 2 1
+laatasto 0C
+pomo botwoon
+alku 2 13
+lahto 3
+vesi 1
+energia 299
+ovi oikea 9 0
+ovi vasen 9 1
+plm TG_PLM_Este 15 9 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBCCCCCCCCCCCCCBBBBBBBBBBBBBBBBB
+BB.............WBBBBBBBBBBBBBBBB
+BB.............WBBBBBBBBBBBBBBBB
+BB.............WBBBBBBBBBBBBBBBB
+BB.............WBBBBBBBBBBBBBBBB
+BB.............CCCCCCCCCCCCCCCCC
+................................
+................................
+................................
+................................
+BBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,ab,,,,,,,,,,,,,,,,,,,,,
+,,,ab,,,,cd,,,,,,,,,,,,,,,,,,,,,
+,,,cd,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,ab,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,cd,,,,,,,,,,,,,,,,,
+,,,,,,,ab,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,cd,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
