@@ -118,13 +118,14 @@ class Maaliovelta(unittest.TestCase):
         peli.aja(125)
         self.assertEqual(tgapu.palaute(peli), "")
 
-    def test_lattia_nakyy_heti(self):
-        """Kamera pysyy paikallaan, kunnes pelaaja hyppää, joten Samus ei saa seistä aivan kuvan alareunassa."""
+    def test_ovi_ja_lattia_nakyvat_heti(self):
+        """Kamera pysyy paikallaan, kunnes pelaaja hyppää, joten Samus ei saa seistä kellon takana eikä aivan kuvan alareunassa."""
         for polku in sorted(tg.KARTAT.glob("*_[0-9].txt")):
             with self.subTest(huone=polku.stem):
                 ovi = tg.Taso(polku).tiedot(False, 0, 0)[0][3]
                 _, samus_y, _, kamera_y, _ = map(int, ovi.split("dw")[1].split(","))
-                self.assertGreaterEqual(samus_y - kamera_y, 56, "HUDin alla")
+                if kamera_y:                    # huoneen yläreunassa kamera ei pääse ylemmäs
+                    self.assertGreaterEqual(samus_y + tg.LATTIASTA - 4 * tg.RUUTU - kamera_y, 56, "ovi kellon alla")
                 self.assertLessEqual(samus_y + tg.LATTIASTA - kamera_y, 224 - tg.RUUTU, "lattian ylin rivi kuvassa")
 
     def test_portin_neuvo_nakyy_kunnes_portti_aukeaa(self):

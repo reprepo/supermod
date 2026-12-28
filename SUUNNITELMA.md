@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 22 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.2.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 25 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.3.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -490,11 +490,12 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   noin 17 ruudun välein niin kauan kuin pää on kohdalla, joten 18000 vaatii 90 osumaa. Mallisuoritus kestää 38 sekuntia.
 - **Spike suit** (mitattu oikealla piikillä): Samus osuu piikkiin pallona ja ladattuna. Pallo avataan osuman jälkeen ruudulla 2 tai 3,
   ja hyppynappi painetaan täsmälleen ruudulla 10, kun tönäisy loppuu. Samus jää sparkin lähtöasentoon. Kun latauksen väri on ehtinyt
-  sammua, lento lähtee mutta spark jää talteen, ja seuraava lähtee ilman latausta. Taso 1 opettaa pelkän avauksen, tasoilla 2 ja 3 spark
-  avaa maalin esteen, ja tasolla 4 talteen saatu spark on käytettävä kuilussa ylöspäin.
+  sammua, lento lähtee mutta spark jää talteen, ja seuraava lähtee ilman latausta. Tasolla 1 harjoitellaan ajoitus ilman latausta, tasoilla 2 ja 3 spark
+  avaa maalin esteen, ja tasolla 4 talteen saatu spark on käytettävä kuilussa ylöspäin (piikit estävät seinähypyt).
 - **Crystal spark** (mitattu pelissä): Crystal Flash alkaa sparkin lähtöasennosta, ja vauhti jää päälle (blue suit). Power bombin on oltava
   tarkalleen Samuksen kohdalla ja 22 pikseliä lattian yläpuolella, joten se lasketaan hypystä. Tasolla 1 lataus tulee itsestään,
-  tasolla 2 se tehdään itse, ja tasolla 3 puku viedään tasanteita pitkin lohkoseinien läpi kävellen, koska juoksu vie sen.
+  tasolla 2 se tehdään itse, ja tasolla 3 puku viedään tasanteita pitkin lohkoseinien läpi kävellen, koska juoksu vie sen. Tasoilla 1 ja 2 korkeus saa heittää kolme
+  pikseliä: pommi siirtyy oikeaan kohtaan, ja peli kertoo sen. Huoneella tarkkaa korkeutta ei saa: lohkon päältä pommi jää 23 pikseliin.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
@@ -551,10 +552,21 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1, TRICKSin kaikki viisi osaa ja suuren finaalin kaikki
-neljä osaa. Finaali tulee listalle vasta, kun muut neljä lopputasoa ovat valmiit. Osan ennätykseksi tallentuu
+Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. JUMPSin lopputaso ja continuous wall jump ovat
+piilossa (`PIILOSSA` tiedostossa `tyokalut/tg.py`), kunnes jälkimmäisen huoneet on korjattu. Finaali tulee listalle vasta, kun muut
+neljä lopputasoa näkyvät. Osan ennätykseksi tallentuu
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+
+JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
+onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
+potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Osassa 3 varusteet vaihtuvat samalla:
+alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
+
+SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi
+hyllylle. Kyykylle on kaksi kuuden ruudun ikkunaa. Osassa 3 spike suitin talteen jättämä spark kelpaa crystal sparkiin, kun kaikki
+hypyt ennen räjähdyksen loppua lähtevät vauhdista: paikaltaan hypätty hyppy käyttää sparkin, ja osa alkaa alusta. Pylväs aukeaa vasta
+blue suitista, ja tavallisella latauksella tehty crystal spark ei kelpaa.
 
 Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
 (käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla

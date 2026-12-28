@@ -19,7 +19,7 @@ class Ketjut(unittest.TestCase):
         self.assertEqual(tg.TEKNIIKAT[12:34], ("crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",
                                                "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
                                                "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
-                                               "loppuspeed", "lopputricks", "finaali"))
+                                               "loppuspeed", "lopputricks", "finaali"), "paikka on ennätysten paikka")
         self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
 
     def test_huoneen_tiedot_luetaan_oikeasta_pankista(self):

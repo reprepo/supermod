@@ -28,7 +28,7 @@ NIMET = {
     "crouchjump": "CROUCH JUMP", "midairmorph": "MID-AIR MORPH", "damageboost": "DAMAGE BOOST", "gravityjump": "GRAVITY JUMP",
     "doublebomb": "DOUBLE BOMB JUMP", "speedball": "SPEEDBALL",
     # erä B
-    "cwj": "CONT. WALL JUMP", "cwbj": "CONT. DIAGONAL BJ", "ceilingbomb": "CEILING BOMB JUMP", "moonfall": "MOONFALL",
+    "cwj": "CONT. WALL JUMP", "cwbj": "CHAINED BOMB JUMP", "ceilingbomb": "CEILING BOMB JUMP", "moonfall": "MOONFALL",
     "grapplejump": "GRAPPLE JUMP", "kraidquick": "KRAID QUICK KILL",
     # erä C. Ice clip on X-Ray climbin jatko
     "tempblue": "TEMPORARY BLUE", "spikesuit": "SPIKE SUIT", "crystalspark": "CRYSTAL SPARK", "iceclip": "X-RAY CLIMB",
@@ -66,6 +66,8 @@ LOPUT = TEKNIIKAT[29:34]        # !TG_LoppuEka ja !TG_Loppuja
 FINAALI = LOPUT[-1]
 OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 4}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
+# Huoneet ovat valmiina, mutta tekniikka ei ole listassa eikä lopputason vaatimuksissa. Ennätyspaikka säilyy.
+PIILOSSA = ("cwj", "loppujumps")
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
 JATKOT = {"xrayclimb": "iceclip"}
@@ -103,7 +105,7 @@ ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
-KUVASSA = 56, 187              # seisovan Samuksen korkeus kuvassa: HUDin alla, ja lattian ylin rivi näkyy
+KUVASSA = 99, 187              # seisovan Samuksen korkeus kuvassa: ovi on kellon alla, ja lattian ylin rivi näkyy
 TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
 LISTAAN, MAALIOVELLE = 0xFFFF, 0x4000   # TG_Kohde: !TG_Listaan ja !TG_Maaliovelle
 PALUUJAKSO = 4                  # paluureitin laattoja yhdessä PLM:ssä: lyhyet listat ovat huoneille yhteisiä
@@ -330,8 +332,8 @@ def ketjut(tasot):
 
 def listalla(tekniikka, tasot):
     """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty, ja finaali vasta, kun muut lopputasot näkyvät."""
-    if tekniikka not in LOPUT:
-        return True
+    if tekniikka in PIILOSSA or tekniikka not in LOPUT:
+        return tekniikka not in PIILOSSA
     valmis = bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot
     return valmis and (tekniikka != FINAALI or all(listalla(muu, tasot) for muu in LOPUT[:-1]))
 
@@ -342,7 +344,8 @@ def vaatimukset(loppu, tasot):
         return [ketju[-1:] for ketju in ketjut(tasot) if ketju and ketju[0][:-2] in LOPUT[:-1]]
     sivu = next(sivu for sivu in SIVUT.values() if loppu in sivu)
     # Jos tasoa 4 ei ole, vaaditaan tekniikan vaikein taso.
-    return [ketju[VAADITTU_TASO - 1:] or ketju[-1:] for ketju in ketjut(tasot) if ketju and ketju[0][:-2] in sivu and ketju[0][:-2] not in LOPUT]
+    return [ketju[VAADITTU_TASO - 1:] or ketju[-1:] for ketju in ketjut(tasot)
+            if ketju and ketju[0][:-2] in sivu and ketju[0][:-2] not in (*LOPUT, *PIILOSSA)]
 
 
 def sijoita(kappaleet, lohkot, mita):
