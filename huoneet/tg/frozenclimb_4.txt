@@ -23,9 +23,9 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
-B..............................B
-B..............................B
-B..............................B
+B.......................VBBBBBBB
+B.......................VBBBBBBB
+B.......................VCCCCCCB
 B..............................B
 B..............................B
 B..............................B

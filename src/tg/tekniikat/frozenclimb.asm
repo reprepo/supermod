@@ -1,4 +1,4 @@
-; tila 896
+; tila 1024
 ; Climbing with frozen enemies: viholliset jäädytetään askelmiksi ja niiden päältä hypätään ylöspäin. Super Missile pudottaa
 ; seinällä tai katolla kulkevat Sciserit alas maanjäristyksellä. Tasot 4-5 ovat veden alla ilman Gravity Suitia (14% Ice).
 ;
@@ -14,6 +14,7 @@ FC_Seisottu  = !TG_TekniikanMuisti+2    ; bittimaski vihollisista, joiden pääl
 FC_EdPaalla  = !TG_TekniikanMuisti+4    ; 1 = edellisellä ruudulla jäädytetyn vihollisen päällä (vapaa taso)
 FC_Kerrottu  = !TG_TekniikanMuisti+6    ; 1 = pylväästä on jo kerrottu tällä nousulla
 FC_VihOsuma  = !TG_TekniikanMuisti+8    ; 1 = suorasta Super-osumasta viholliseen on kerrottu
+FC_Pudotettu = !TG_TekniikanMuisti+10   ; 1 = tasojen 3/5 Zeela on pudotettu kiveltä (y >= 22*16)
 
 TG_frozenclimb:
     %TG_Tekniikka(!Varia|!Morph|!Bombs, !Ice, 0, 10, 0, FC_Ruutu, FC_Yritys)
@@ -39,6 +40,7 @@ FC_Yritys:
     STA.L FC_EdPaalla
     STA.L FC_Kerrottu
     STA.L FC_VihOsuma
+    STA.L FC_Pudotettu
     INC
     STA.L FC_Kaynnissa
     JSR FC_PidatElossa
@@ -116,7 +118,16 @@ FC_PidatElossa:
     BNE .seuraava
     LDA.W Enemy_freezeTimer,X
     BNE .jaassa
+    PHX
+    JSL TG_OmatKaytossa                         ; omilla varusteilla ladattu Plasma+Wave+Ice (900) ei saa tappaa Zeelaa
+    PLX
+    CMP.W #$0000
+    BEQ .vakioKunto
+    LDA.W #1000
+    BRA .asetaKunto
+  .vakioKunto:
     LDA.W #30
+  .asetaKunto:
     STA.W Enemy_health,X
     BRA .seuraava
   .jaassa:
@@ -129,7 +140,7 @@ FC_PidatElossa:
     TAX
     CMP.W #!FC_MaxViholl*$40
     BCC .silmukka
-    ; Tasoilla 3 ja 5 (Zeela indeksissä 0): jos Zeela tapettiin suoralla Superilla, kerrotaan virhe
+    ; Tasoilla 3 ja 5 (Zeela indeksissä 0): seuraa pudotusta kiveltä ja kerro virhe suorasta Super-taposta
     JSL TG_TasoX
     CPX.W #4
     BEQ .tarkista_elossa
@@ -137,7 +148,14 @@ FC_PidatElossa:
     BNE .pois_elossa
   .tarkista_elossa:
     LDA.W Enemy_ID
-    BNE .pois_elossa
+    BEQ .kuoli
+    LDA.W Enemy_YPosition
+    CMP.W #22*16
+    BCC .pois_elossa
+    LDA.W #$0001
+    STA.L FC_Pudotettu
+    BRA .pois_elossa
+  .kuoli:
     LDA.L FC_VihOsuma
     BNE .pois_elossa
     LDA.W #$0001
@@ -154,10 +172,15 @@ FC_TarkistaSeisominen:
     RTS
 +   LDA.W MovementType
     AND.W #$00FF
-    CMP.W #$0002
-    BCC +
+    CMP.W #$0002                                ; seisoo (0), juoksee (1)
+    BCC .maassa
+    CMP.W #$0004                                ; pallo (4), kyykky (5)
+    BEQ .maassa
+    CMP.W #$0005
+    BEQ .maassa
     RTS
-+   LDA.W SamusYPosition
+  .maassa:
+    LDA.W SamusYPosition
     CLC
     ADC.W SamusYRadius
     STA.B DP_Temp18                             ; Samuksen jalkojen Y
@@ -179,7 +202,7 @@ FC_TarkistaSeisominen:
     ADC.W #!FC_Toleranssi
     CMP.W #!FC_Toleranssi*2+1
     BCS .seuraava
-    ; X-tarkistus: |SamusX - EnemyX| <= SamusXRadius + EnemyXRadius
+    ; X-tarkistus: |SamusX - EnemyX| < SamusXRadius + EnemyXRadius (pelin fysiikassa <= 12 kun 5+8=13)
     LDA.W SamusXPosition
     SEC
     SBC.W Enemy_XPosition,X
@@ -191,11 +214,30 @@ FC_TarkistaSeisominen:
     CLC
     ADC.W Enemy_XHitboxRadius,X
     CMP.B DP_Temp1C
+    BEQ .seuraava
     BCC .seuraava
+    ; Tasoilla 3 ja 5 (Zeela indeksissä 0): kivellä jäädytetty Zeela ei kelpaa ennen pudotusta
+    CPX.W #$0000
+    BNE .osuma
+    PHX
+    JSL TG_TasoX
+    CPX.W #4
+    BEQ .vaadiPudotus
+    CPX.W #8
+    BNE .salli
+  .vaadiPudotus:
+    LDA.L FC_Pudotettu
+    BEQ .hylkaa
+  .salli:
+    PLX
+  .osuma:
     ; Osuma! Vapaalla tasolla riittää ensimmäinen kerta (palautetaan nollaan kun käy maassa).
     LDA.L FC_Seisottu
     ORA.B DP_Temp1A
     STA.L FC_Seisottu
+    BRA .seuraava
+  .hylkaa:
+    PLX
   .seuraava:
     ASL.B DP_Temp1A
     TXA
