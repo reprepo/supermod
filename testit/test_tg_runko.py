@@ -379,11 +379,12 @@ class MalliTauolta(unittest.TestCase):
     def test_nappi_lopettaa_mallin_myos_tauolla(self):
         peli = harjoitus(SB2)
         peli.kirjoita("TG_MalliPyynto", 1)
-        for tila in (0xC, 0xF, 0x12):
+        for tila in (0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x12):
             peli.aja_kunnes(lambda: peli.lue("GameState") == tila and peli.lue("TG_Malli") == 2, 1200)
             ennen = peli.tallenna()
             with self.subTest(tila=tila):
-                peli.aja(3)
+                if tila in (0xC, 0xF, 0x12):                    # muut kestävät vain muutaman ruudun
+                    peli.aja(3)
                 peli.paina("b")
                 peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 300)
                 odota_huone(peli)
