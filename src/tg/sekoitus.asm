@@ -12,28 +12,34 @@
 !SK_RiviEka     = 6             ; rivit ovat kahden välein
 !SK_RiviParas   = 15
 !SK_ArvoX       = 17
-!SK_Ennatyksia = 28             ; viimeisimmät, neljä tavua kukin
+!SK_Ennatyksia = 20             ; viimeisimmät, kuusi tavua kukin: avain, kirjain ja aika
 
 pushpc
 org !ROM_Seka_Alku
-incsrc "tg_sekoitus.asm"        ; tyokalut/tg.py: SK_Listat ja !SK_TaulukkoTunniste
+incsrc "tg_sekoitus.asm"        ; tyokalut/tg.py: SK_Listat, !SK_Kirjaimia ja !SK_TaulukkoTunniste
 warnpc !ROM_Seka_Loppu+1
 pullpc
+
+!SK_MuokkausEka = 2             ; yhdellä kirjaimella muokataan vain numeroita 2-5; useammalla myös kirjainta 1
+if !SK_Kirjaimia > 1
+    !SK_MuokkausEka = 1
+endif
 
 SK_Kaynnissa = !Seka_RAM_Alku+0         ; 1 = huone kuuluu sekoitukseen
 SK_Vuoro     = !Seka_RAM_Alku+2         ; monesko huone, 0-9
 SK_Vaikeus   = !Seka_RAM_Alku+4         ; 0 = tasot 1-2, 1 = 1-4, 2 = kaikki
 SK_Kohta     = !Seka_RAM_Alku+6         ; sivun kohdistin: SK_Rivit
-SK_Muokkaus  = !Seka_RAM_Alku+8         ; 0 = ei, 1-4 = muutettava numero
+SK_Muokkaus  = !Seka_RAM_Alku+8         ; 0 = ei, 1 = kirjain, 2-5 = muutettava numero
 SK_Luku      = !Seka_RAM_Alku+10        ; satunnaisluku
 SK_Lista     = !Seka_RAM_Alku+12        ; vaikeuden taulukko
-SK_Numerot   = !Seka_RAM_Alku+14        ; koodin neljä numeroa
-SK_Huoneet   = !Seka_RAM_Alku+22        ; kymmenen huonetta
-SK_Arvotut   = !Seka_RAM_Alku+42        ; ja niiden tekniikat taulukon riveinä
-SK_Avain     = !Seka_RAM_Alku+62        ; koodi ja vaikeus yhtenä lukuna 1-30000
-SK_Paikat    = !Seka_RAM_Alku+64        ; ennätykset muistissa: avain ja aika, !SK_Ennatyksia kertaa
-!SK_PaikatKoko = !SK_Ennatyksia*4
-SK_PaneeliAika = !Seka_RAM_Alku+64+!SK_PaikatKoko     ; ruutuja, jotka CLEAR vielä näkyy vapaalla tasolla
+SK_Kirjain   = !Seka_RAM_Alku+14        ; koodin eräkirjain: 0 = A, 1 = B, ...
+SK_Numerot   = !Seka_RAM_Alku+16        ; koodin neljä numeroa
+SK_Huoneet   = !Seka_RAM_Alku+24        ; kymmenen huonetta
+SK_Arvotut   = !Seka_RAM_Alku+44        ; ja niiden tekniikat taulukon riveinä
+SK_Avain     = !Seka_RAM_Alku+64        ; koodi ja vaikeus yhtenä lukuna 1-30000
+SK_Paikat    = !Seka_RAM_Alku+66        ; ennätykset muistissa: avain, kirjain ja aika, !SK_Ennatyksia kertaa
+!SK_PaikatKoko = !SK_Ennatyksia*6
+SK_PaneeliAika = !Seka_RAM_Alku+66+!SK_PaikatKoko     ; ruutuja, jotka CLEAR vielä näkyy vapaalla tasolla
 !SK_PaneelinKesto = 120
 
 ; Tallennus: "SK", taulukoiden tunniste, summa ja ennätykset uusimmasta vanhimpaan.
@@ -163,7 +169,7 @@ SK_Sivu:
 +   STA.L SK_Vaikeus
     BRA .siirtyi
   .koodi:
-    LDA.W #$0001
+    LDA.W #!SK_MuokkausEka
     STA.L SK_Muokkaus
     BRA .siirtyi
   .arvo:
@@ -175,7 +181,7 @@ SK_Sivu:
 
   .muokkaus:
     ASL
-    TAX                                         ; numero: SK_Numerot-2,X
+    TAX                                         ; 2 = kirjain, 4-10 = SK_Numerot-4,X
     TYA
     BIT.W #$9080
     BNE .valmis
@@ -190,16 +196,17 @@ SK_Sivu:
     TXA
     LSR
     INC
-    CMP.W #$0005
+    CMP.W #$0006
     BCC +
-    LDA.W #$0001
+    LDA.W #!SK_MuokkausEka
     BRA +
   .edellinen:
     TXA
     LSR
     DEC
-    BNE +
-    LDA.W #$0004
+    CMP.W #!SK_MuokkausEka
+    BCS +
+    LDA.W #$0005
     BRA +
   .poistu:
     JMP .paluu
@@ -208,18 +215,36 @@ SK_Sivu:
 +   STA.L SK_Muokkaus
     JMP .siirtyi
   .kasvaa:
-    LDA.L SK_Numerot-2,X
+    CPX.W #$0002
+    BEQ .kirjainKasvaa
+    LDA.L SK_Numerot-4,X
     INC
     CMP.W #10
     BCC +
     LDA.W #$0000
     BRA +
   .vahenee:
-    LDA.L SK_Numerot-2,X
+    CPX.W #$0002
+    BEQ .kirjainVahenee
+    LDA.L SK_Numerot-4,X
     DEC
     BPL +
     LDA.W #9
-+   STA.L SK_Numerot-2,X
++   STA.L SK_Numerot-4,X
+    JMP .siirtyi
+  .kirjainKasvaa:
+    LDA.L SK_Kirjain
+    INC
+    CMP.W #!SK_Kirjaimia
+    BCC +
+    LDA.W #$0000
+    BRA +
+  .kirjainVahenee:
+    LDA.L SK_Kirjain
+    DEC
+    BPL +
+    LDA.W #!SK_Kirjaimia-1
++   STA.L SK_Kirjain
     JMP .siirtyi
 
 ; Osoittimen paikka. X = objekti. DB on pelin. Hyppy rutiinista TG_ListanOsoitin.
@@ -257,13 +282,26 @@ SK_PiirraSivu:
     LDA.W #SK_Tekstit_arvo
     LDX.W #TG_ListanPaikka(!SK_RiviEka+6,!TG_NimiX)
     JSR TG_ValikkoTeksti
+    LDY.W #!TG_VPois                            ; koodin kirjain: valkoinen normaalisti tai kun sitä muokataan
+    LDA.L SK_Muokkaus
+    BEQ .kirjValk
+    DEC
+    BNE +
+  .kirjValk:
+    LDY.W #$0000
++   STY.B DP_Temp12
+    LDA.L SK_Kirjain
+    CLC
+    ADC.W #$006A                                ; 'A' = $6A taulukossa TG_ValikkoMerkit
+    ORA.B DP_Temp12
+    STA.L !TG_Kartta+TG_ListanPaikka(!SK_RiviEka+4,!SK_ArvoX)
     LDX.W #$0006                                ; muutettava numero on valkoinen, muut himmeitä
 -   LDY.W #!TG_VPois
     LDA.L SK_Muokkaus
     BEQ .valkoinen
+    SEC
+    SBC.W #$0002
     ASL
-    DEC
-    DEC
     STA.B DP_Temp12
     CPX.B DP_Temp12
     BNE +
@@ -273,7 +311,7 @@ SK_PiirraSivu:
     LDA.L SK_Numerot,X
     ORA.W #$0060
     ORA.B DP_Temp12
-    STA.L !TG_Kartta+TG_ListanPaikka(!SK_RiviEka+4,!SK_ArvoX),X
+    STA.L !TG_Kartta+TG_ListanPaikka(!SK_RiviEka+4,!SK_ArvoX+1),X
     DEX
     DEX
     BPL -
@@ -340,6 +378,8 @@ SK_Jaannos:
     RTS
 
 SK_UusiKoodi:
+    LDA.W #!SK_Kirjaimia-1
+    STA.L SK_Kirjain
     LDA.W NMI_FrameCounter
     ASL #2
     EOR.W RandomNumberSeed
@@ -382,7 +422,11 @@ SK_ArvoHuoneet:
 -   JSR SK_Arvo
     DEX
     BNE -
-    LDA.L SK_Vaikeus
+    LDA.L SK_Kirjain
+    ASL
+    CLC
+    ADC.L SK_Kirjain
+    ADC.L SK_Vaikeus
     ASL
     TAX
     LDA.L SK_Listat,X
@@ -626,21 +670,24 @@ SK_Summa:
     BPL -
     RTS
 
-; Palauttaa A = koodin ja vaikeuden ennätys ja X = sen kohta. Ei ennätystä: A = 0, Z = 1 ja X = viimeinen kohta.
+; Palauttaa A = koodin, kirjaimen ja vaikeuden ennätys ja X = sen kohta. Ei ennätystä: A = 0, Z = 1 ja X = viimeinen kohta.
 SK_Ennatys:
     JSR SK_LaskeAvain
     LDX.W #$0000
 -   LDA.L SK_Paikat,X
     CMP.L SK_Avain
+    BNE +
+    LDA.L SK_Paikat+2,X
+    CMP.L SK_Kirjain
     BEQ .loytyi
-    INX #4
++   INX #6
     CPX.W #!SK_PaikatKoko
     BCC -
-    LDX.W #!SK_PaikatKoko-4
+    LDX.W #!SK_PaikatKoko-6
     LDA.W #$0000
     RTS
   .loytyi:
-    LDA.L SK_Paikat+2,X
+    LDA.L SK_Paikat+4,X
     RTS
 
 ; Kellon aika on uusi ennätys: C = 1. Uusin tulee ensimmäiseksi, ja vanhin putoaa pois.
@@ -656,17 +703,21 @@ SK_TallennaAika:
   .uusi:
     TXA
     BEQ .kirjoita
--   LDA.L SK_Paikat-4,X
+-   LDA.L SK_Paikat-6,X
     STA.L SK_Paikat,X
-    LDA.L SK_Paikat-2,X
+    LDA.L SK_Paikat-4,X
     STA.L SK_Paikat+2,X
-    DEX #4
+    LDA.L SK_Paikat-2,X
+    STA.L SK_Paikat+4,X
+    DEX #6
     BNE -
   .kirjoita:
     LDA.L SK_Avain
     STA.L SK_Paikat
-    LDA.L TG_Aika
+    LDA.L SK_Kirjain
     STA.L SK_Paikat+2
+    LDA.L TG_Aika
+    STA.L SK_Paikat+4
     LDX.W #!SK_PaikatKoko-2
 -   LDA.L SK_Paikat,X
     STA.L !Seka_SRAM_Alku+6,X

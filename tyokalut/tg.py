@@ -96,6 +96,32 @@ SIVUT = {
     "GLITCHES": ("xmode", "superjump", "rmode", "gmode", "grappleteleport", "gtcode", "doorskip", "spacetime", "chainsaw"),
 }
 SEKOITUS = 2, 4, 5              # sekoituksen vaikeudet: vaikein mukana oleva taso
+# Glitchiä vaativat tekniikat: nämä eivät tule helpoimpaan (1-2 EASY) sekoitukseen.
+GLITCHIT = (
+    "gateglitch", "xrayclimb", "iceclip", "murderbeam",
+    "spikesuit", "crystalspark", "moonfall",
+    "wraparound", "xplasma", "kago", "hitboxing",
+    "speedkeep", "tempblue", "chainblue",
+    "bluesuit", "flashsuit", "grapplehang", "standup",
+    *SIVUT["CLIPS"], *SIVUT["GLITCHES"],
+)
+# Sekoituksen koodin etukirjain (A1234) valitsee erän, joten vanhat koodit antavat aina samat kymmenen huonetta, vaikka myöhemmin
+# lisättäisiin uusia tekniikoita tai tasoja. Kukin julkaistu erä jäädytetään tähän tupleksi: (tekniikka, tasoja). Kun uusia
+# huoneita tulee, sekoituksen_erat lisää niille automaattisesti seuraavan kirjaimen (B, C, ...).
+SEKOITUS_ERAT = (
+    (
+        ("walljump", 5), ("bombjump", 5), ("mockball", 5), ("shinespark", 5), ("shortcharge", 5),
+        ("yksiseina", 5), ("vinobomb", 5), ("springball", 5), ("gateglitch", 5), ("xrayclimb", 5),
+        ("crystalflash", 5), ("charge", 5), ("crouchjump", 5), ("midairmorph", 5), ("damageboost", 5),
+        ("gravityjump", 5), ("doublebomb", 5), ("speedball", 5), ("cwj", 5), ("cwbj", 5),
+        ("moonfall", 5), ("grapplejump", 5), ("kraidquick", 5), ("tempblue", 5), ("spikesuit", 4),
+        ("crystalspark", 3), ("iceclip", 2), ("murderbeam", 4), ("armpump", 3), ("stopdime", 3),
+        ("quickdrop", 3), ("gapskip", 4), ("cornerjump", 4), ("whomple", 4), ("bounceball", 4),
+        ("sidebomb", 5), ("lavadive", 5), ("pseudoscrew", 4), ("heroshot", 4), ("bombspread", 4),
+        ("wraparound", 3), ("hitboxing", 4), ("kago", 3), ("xplasma", 3), ("midairspark", 4),
+        ("sparkcarry", 5), ("speedkeep", 3), ("chainblue", 4), ("phantoon", 4),
+    ),
+)
 SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
@@ -442,30 +468,53 @@ def listan_taulukot(olemassa, tasot):
             f'  .numerot: db "{numerot:10}",0']
 
 
-def sekoituksen_luettelot(tasot):
-    """Sekoituksen huoneet vaikeuksittain: [[(ensimmäinen huone, tasoja), ...], ...] tekniikoittain. Lopputasot eivät ole mukana."""
+def _nykyiset_sekoitukseen(tasot):
+    return tuple((t, m) for t in TEKNIIKAT
+                 if (m := sum(f"{t}_{k}" in tasot for k in range(1, TASOJA + 1))) and t not in (*LOPUT, *PIILOSSA))
+
+
+def _luettelot_erasta(era):
     luettelot = []
-    for katto in SEKOITUS:
+    for vaikeus, katto in enumerate(SEKOITUS):
         luettelo = []
-        for tekniikka in TEKNIIKAT:
-            maara = sum(f"{tekniikka}_{k}" in tasot for k in range(1, katto + 1))
+        for tekniikka, tasoja in era:
+            maara = min(tasoja, katto)
             jatko = tekniikka in JATKOT.values()            # tasot 6- ovat mukana vain, kun kaikki ovat
-            if maara and tekniikka not in (*LOPUT, *PIILOSSA) and not (jatko and katto < TASOJA):
+            if maara and not (jatko and katto < TASOJA) and not (vaikeus == 0 and tekniikka in GLITCHIT):
                 luettelo.append((huoneen_numero(f"{tekniikka}_1"), maara))
         luettelot.append(luettelo)
     return luettelot
 
 
+def sekoituksen_erat(tasot):
+    """Kaikki sekoituksen erät kirjaimittain: [(kirjain, luettelot), ...]. Viimeinen vastaa aina nykyisiä huoneita."""
+    erat = list(SEKOITUS_ERAT)
+    nykyiset = _nykyiset_sekoitukseen(tasot)
+    if not erat or erat[-1] != nykyiset:
+        erat.append(nykyiset)
+    return [(chr(ord("A") + k), _luettelot_erasta(era)) for k, era in enumerate(erat)]
+
+
+def sekoituksen_luettelot(tasot):
+    """Uusimman erän huoneet vaikeuksittain: [[(ensimmäinen huone, tasoja), ...], ...] tekniikoittain. Lopputasot eivät ole mukana."""
+    return sekoituksen_erat(tasot)[-1][1]
+
+
 def sekoituksen_taulukot(tasot):
-    """SK_Listat (src/tg/sekoitus.asm): rivin koko on 4 tavua, ja ensimmäistä edeltää määrä. Tunniste muuttuu huoneiden mukana."""
-    luettelot = sekoituksen_luettelot(tasot)
-    if min(map(len, luettelot)) < 10 or max(map(len, luettelot)) > 255:
-        raise Karttavirhe("sekoitukseen tarvitaan 10-255 tekniikkaa")
+    """SK_Listat (src/tg/sekoitus.asm): (kirjain * 3 + vaikeus) -> taulukko. Rivin koko on 4 tavua, ja ensimmäistä edeltää määrä."""
+    erat = sekoituksen_erat(tasot)
+    if len(erat) > 26:
+        raise Karttavirhe("sekoituksessa voi olla enintään 26 kirjainta (A-Z)")
+    for kirjain, luettelot in erat:
+        if min(map(len, luettelot)) < 10 or max(map(len, luettelot)) > 255:
+            raise Karttavirhe(f"sekoituksen erään {kirjain} tarvitaan 10-255 tekniikkaa")
     asm = ["; Tehty työkalulla tyokalut/tg.py. Älä muokkaa.",
-           f"!SK_TaulukkoTunniste = ${zlib.crc32(repr(luettelot).encode()) & 0xFFFF:04X}",
-           "SK_Listat: dw " + ", ".join(f".v{k}" for k in range(len(luettelot)))]
-    for k, luettelo in enumerate(luettelot):
-        asm += [f"  .v{k}: dw {len(luettelo)}", *(f"    dw {huone}, {maara}" for huone, maara in luettelo)]
+           f"!SK_Kirjaimia = {len(erat)}",
+           "!SK_TaulukkoTunniste = $0002",
+           "SK_Listat: dw " + ", ".join(f".{kirjain}{k}" for kirjain, _ in erat for k in range(len(SEKOITUS)))]
+    for kirjain, luettelot in erat:
+        for k, luettelo in enumerate(luettelot):
+            asm += [f"  .{kirjain}{k}: dw {len(luettelo)}", *(f"    dw {huone}, {maara}" for huone, maara in luettelo)]
     return asm
 
 

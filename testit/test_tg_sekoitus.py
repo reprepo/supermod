@@ -21,17 +21,18 @@ def sanat(peli, nimi, maara):
     return [peli.lue(alku + 2 * k) for k in range(maara)]
 
 
-def sivu(koodi=None, vaikeus=0):
+def sivu(koodi=None, vaikeus=0, kirjain=0):
     peli = tgapu.lista()
     peli.kirjoita("TG_Kohta", tgapu.SEKOITUS)
     peli.paina("a")
     peli.aja(3)
     if koodi is not None:
-        aseta(peli, koodi, vaikeus)
+        aseta(peli, koodi, vaikeus, kirjain)
     return peli
 
 
-def aseta(peli, koodi, vaikeus=0):
+def aseta(peli, koodi, vaikeus=0, kirjain=0):
+    peli.kirjoita("SK_Kirjain", kirjain)
     for k, numero in enumerate(f"{koodi:04}"):
         peli.kirjoita(peli.osoite("SK_Numerot") + 2 * k, int(numero))
     peli.kirjoita("SK_Vaikeus", vaikeus)
@@ -117,8 +118,16 @@ class Sivu(unittest.TestCase):
         peli.kirjoita("SK_Kohta", KOODI)
         for nappi in ("a", "alas", "alas", "oikea", "ylos", "oikea", "oikea", "ylos", "oikea", "ylos", "a"):
             peli.paina(nappi)
-        self.assertEqual((sanat(peli, "SK_Numerot", 4), peli.lue("SK_Muokkaus")), ([0, 0, 0, 0], 0))
+        self.assertEqual((peli.lue("SK_Kirjain"), sanat(peli, "SK_Numerot", 4), peli.lue("SK_Muokkaus")), (0, [0, 0, 0, 0], 0))
         self.assertEqual(peli.lue("SK_Kohta"), KOODI, "numeroa vaihtaessa kohdistin pysyy")
+
+    def test_koodin_edessa_nakyy_kirjain(self):
+        peli = sivu(koodi=1234)
+        peli.kirjoita("SK_Kohta", KOODI)
+        peli.paina("a")
+        peli.paina("a")
+        rivi = peli.lue_tavut(peli.osoite("GameOptionsMenuTilemap") + 10 * 64 + 17 * 2, 10)[::2]
+        self.assertEqual(list(rivi), [0x6A, 0x61, 0x62, 0x63, 0x64], "A1234")
 
     def test_uusi_koodi_vaihtuu_ja_on_numeroita(self):
         peli = sivu()
@@ -126,6 +135,7 @@ class Sivu(unittest.TestCase):
         koodit = set()
         for _ in range(12):
             peli.paina("a")
+            self.assertEqual(peli.lue("SK_Kirjain"), len(tg.sekoituksen_erat(TASOLISTA)) - 1)
             koodit.add(tuple(sanat(peli, "SK_Numerot", 4)))
         self.assertGreater(len(koodit), 9)
         self.assertLessEqual(max(map(max, koodit)), 9)
@@ -156,7 +166,7 @@ class Arvonta(unittest.TestCase):
             tgapu.odota_lista(peli)
 
     def test_kaikki_sarjat_ovat_kelvollisia(self):
-        """Joka koodilla kymmenen eri tekniikkaa, vain vaikeuden tasoja, ei lopputasoja eikä piilotettuja."""
+        """Joka koodilla kymmenen eri tekniikkaa, vain vaikeuden tasoja, ei lopputasoja, piilotettuja eikä glitchejä helpoimmassa."""
         nahdyt = set()
         for vaikeus, katto in enumerate(tg.SEKOITUS):
             for koodi in range(0, 10000, 7):
@@ -168,8 +178,26 @@ class Arvonta(unittest.TestCase):
                     self.assertNotIn(t, (*tg.LOPUT, *tg.PIILOSSA))
                     self.assertLessEqual(taso, katto)
                     self.assertFalse(t in tg.JATKOT.values() and katto < 5)
+                    if vaikeus == 0:
+                        self.assertNotIn(t, tg.GLITCHIT)
                 nahdyt |= {h for h in huoneet if vaikeus == 2}
         self.assertEqual(nahdyt, {eka + k for eka, maara in LUETTELOT[2] for k in range(maara)}, "jokainen huone voi tulla")
+
+    def test_helpoin_sekoitus_ei_sisalla_glitcheja_mutta_vaikeammat_sisaltavat(self):
+        easy = {tg.TEKNIIKAT[eka // 5] for eka, _ in LUETTELOT[0]}
+        medium = {tg.TEKNIIKAT[eka // 5] for eka, _ in LUETTELOT[1]}
+        self.assertFalse(easy & set(tg.GLITCHIT))
+        self.assertTrue({"gateglitch", "xrayclimb", "murderbeam", "spikesuit", "crystalspark", "xplasma", "kago"} <= medium)
+
+    def test_vanha_kirjain_antaa_samat_huoneet_kun_uusia_temppuja_lisataan(self):
+        erat_nyt = tg.sekoituksen_erat(TASOLISTA)
+        erat_uusi = tg.sekoituksen_erat(TASOLISTA | {"bluesuit_1", "bluesuit_2", "cornerjump_5"})
+        self.assertEqual([k for k, _ in erat_uusi], ["A", "B"])
+        self.assertEqual(erat_uusi[0], erat_nyt[0])
+        for vaikeus in range(len(tg.SEKOITUS)):
+            for koodi in (0, 42, 1234, 9999):
+                self.assertEqual(tg.arvo_sekoitus(erat_uusi[0][1], koodi, vaikeus),
+                                 tg.arvo_sekoitus(erat_nyt[0][1], koodi, vaikeus))
 
 
 class Kulku(unittest.TestCase):
@@ -191,7 +219,7 @@ class Kulku(unittest.TestCase):
         self.assertEqual(peli.lue("TG_LoppuKello"), 2)
         self.assertEqual(sanat(peli, "TG_Ennatykset", tg.PAIKKOJA * tg.TASOJA), ennatykset, "huoneiden ennätykset muuttuivat")
         self.assertEqual((peli.lue("TG_Sivu"), peli.lue("TG_Kohta"), peli.lue("SK_Kaynnissa")), (2, tgapu.SEKOITUS, 0))
-        self.assertEqual(sanat(peli, "SK_Paikat", 2), [43, aika])
+        self.assertEqual(sanat(peli, "SK_Paikat", 3), [43, 0, aika])
         self.assertEqual("".join(map(str, sanat(peli, "SK_Numerot", 4))), "0042", "koodi säilyy")
 
     def test_ovi_ei_vie_ennen_lapaisya_eika_taaksepain(self):
@@ -295,8 +323,8 @@ class Kulku(unittest.TestCase):
 
 
 class Ennatykset(unittest.TestCase):
-    def tallenna(self, peli, koodi, aika, vaikeus=0):
-        aseta(peli, koodi, vaikeus)
+    def tallenna(self, peli, koodi, aika, vaikeus=0, kirjain=0):
+        aseta(peli, koodi, vaikeus, kirjain)
         peli.kirjoita("TG_Aika", aika)
         peli.kirjoita("TG_LoppuKello", 1)
         peli.kirjoita("SK_Vuoro", 9)
@@ -306,22 +334,23 @@ class Ennatykset(unittest.TestCase):
         maaliin(peli)
         return peli.lue("TG_Maalissa") == 2
 
-    def test_paras_aika_koodin_ja_vaikeuden_mukaan(self):
+    def test_paras_aika_koodin_kirjaimen_ja_vaikeuden_mukaan(self):
         peli = aloita(sivu(koodi=5), ("walljump_2",))
         self.assertTrue(self.tallenna(peli, 5, 3000))
         self.assertFalse(self.tallenna(peli, 5, 3000))
         self.assertTrue(self.tallenna(peli, 5, 2500))
+        self.assertTrue(self.tallenna(peli, 5, 3500, kirjain=1))
         self.assertTrue(self.tallenna(peli, 5, 4000, vaikeus=2))
-        self.assertEqual(sanat(peli, "SK_Paikat", 6), [20006, 4001, 6, 2501, 0, 0])
+        self.assertEqual(sanat(peli, "SK_Paikat", 12), [20006, 0, 4001, 6, 1, 3501, 6, 0, 2501, 0, 0, 0])
 
     def test_vanhin_poistuu_ja_muu_tallennusmuisti_sailyy(self):
         peli = aloita(sivu(koodi=5), ("walljump_2",))
         for osoite in range(0x700000, 0x702000, 2):
             if not SRAM <= osoite < SRAM_LOPPU:
                 peli.kirjoita(osoite, osoite * 7 & 0xFFFF)
-        for koodi in range(30):
+        for koodi in range(22):
             self.tallenna(peli, koodi, 1000 + koodi)
-        self.assertEqual(sanat(peli, "SK_Paikat", 56), [n for k in range(29, 1, -1) for n in (k + 1, 1001 + k)])
+        self.assertEqual(sanat(peli, "SK_Paikat", 60), [n for k in range(21, 1, -1) for n in (k + 1, 0, 1001 + k)])
         self.assertEqual([hex(o) for o in range(0x700000, 0x702000, 2)
                           if not SRAM <= o < SRAM_LOPPU and peli.lue(o) != o * 7 & 0xFFFF], [])
 
@@ -333,7 +362,7 @@ class Ennatykset(unittest.TestCase):
         tgapu.odota_lista(peli)
         peli.paina("b")                         # sekoituksen sivulta listalle
         ehja = [peli.lue(SRAM + k) for k in range(0, SRAM_LOPPU - SRAM, 2)]
-        for kohta, odotettu in ((None, 3001), (1, 0), (2, 0), (4, 0)):     # tunniste, summa ja aika
+        for kohta, odotettu in ((None, 3001), (1, 0), (2, 0), (5, 0)):     # tunniste, summa ja aika
             for k, arvo in enumerate(ehja):
                 peli.kirjoita(SRAM + 2 * k, arvo ^ (k == kohta))
             peli.paina("b")
@@ -343,13 +372,13 @@ class Ennatykset(unittest.TestCase):
             peli.aja(8)
             peli.paina("a")
             tgapu.odota_lista(peli)
-            self.assertEqual(peli.lue(peli.osoite("SK_Paikat") + 2), odotettu, kohta)
+            self.assertEqual(peli.lue(peli.osoite("SK_Paikat") + 4), odotettu, kohta)
 
     def test_hidastus_ei_tee_ennatysta(self):
         peli = aloita(sivu(koodi=5), ("walljump_2",))
         peli.kirjoita("TG_Hidastus", 1)
         self.assertFalse(self.tallenna(peli, 5, 3000))
-        self.assertEqual(sanat(peli, "SK_Paikat", 2), [0, 0])
+        self.assertEqual(sanat(peli, "SK_Paikat", 3), [0, 0, 0])
 
 
 if __name__ == "__main__":
