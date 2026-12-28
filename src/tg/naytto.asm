@@ -450,7 +450,7 @@ TG_PiirraTeksti:
     BCC .suunta
     PHX
     TAX
-    CMP.W #'9'+1                                ; numeroilla on oma väritys
+    CMP.W #':'+1                                ; numeroilla ja kaksoispisteellä on oma väritys
     BCS +
     CMP.W #'0'
     BCC +
