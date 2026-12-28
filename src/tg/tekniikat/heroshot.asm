@@ -7,7 +7,7 @@
 !HS_Osuu = 12                   ; ammus osuu tauluun, kun etäisyys on enintään näin monta pikseliä kumpaankin suuntaan
 
 HS_Vaihe  = !TG_TekniikanMuisti+0        ; 1 = lähtöviiva on ylitetty
-HS_Tyypit = !TG_TekniikanMuisti+2        ; 5 sanaa: ammuksen tyyppi edellisellä ruudulla
+HS_Tyypit = !TG_TekniikanMuisti+2        ; 5 sanaa: 0 = ei ammusta, 1 = lentää, 2 = osui seinään
 HS_X      = !TG_TekniikanMuisti+12       ; 5 sanaa: lähtöpaikka
 HS_Y      = !TG_TekniikanMuisti+22       ; 5 sanaa
 HS_Odota  = !TG_TekniikanMuisti+32       ; ruutuja, jotka osuttu taulu vielä näkyy
@@ -64,14 +64,18 @@ HS_Ruutu:
     BNE +
     LDA.L HS_Tyypit,X
     BEQ .seuraava
-    LDA.W #$0000                                ; laukaus katosi osumatta
+    LDY.W #HS_T_Katosi
+    DEC
+    BEQ ++
+    LDY.W #HS_T_Seina
+++  LDA.W #$0000                                ; laukaus katosi osumatta
     STA.L HS_Tyypit,X
     LDA.W PoseXDirection                        ; vasemmalla on ovi, jota saa ampua
     AND.W #$00FF
     CMP.W #$0004
     BEQ .seuraava
     PHX
-    LDA.W #HS_T_Katosi
+    TYA
     JSL TG_VirheTeksti
     PLX
     BRA .seuraava
@@ -88,6 +92,12 @@ HS_Ruutu:
     JSL TG_OsututTaulut
     PLX
     BCS .osui
+    LDA.W SamusProjectile_Types,X
+    AND.W #$0F00
+    CMP.W #$0700                                ; räjähdys: osui seinään, lattiaan tai kattoon
+    BCC .seuraava
+    LDA.W #$0002
+    STA.L HS_Tyypit,X
   .seuraava:
     DEX
     DEX
@@ -135,4 +145,5 @@ HS_Itseisarvo:
 +   RTS
 
 HS_T_Katosi:  db "THE SHOT WENT OUT OF VIEW",0
+HS_T_Seina:   db "THE SHOT MISSED THE TARGET",0
 HS_T_Lahelta: db "SHOOT FROM FARTHER AWAY",0

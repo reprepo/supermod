@@ -49,6 +49,17 @@ class HeroShot(unittest.TestCase):
     def test_paikaltaan_laukaus_katoaa(self):
         self.assertEqual(self.paikaltaan(LYHYT, 215), (0, "THE SHOT WENT OUT OF VIEW"))
 
+    def test_seinaan_osunut_laukaus_ei_kadonnut_kuvasta(self):
+        for huone, napit in ((LYHYT, ("ylos",)), (LYHYT, ("l",)), (PITKA, ("ylos",))):
+            with self.subTest(huone=huone, napit=napit):
+                n = self.alku(huone)
+                n.aja(60, "oikea")
+                n.aja(20)
+                n.aja(4, *napit)
+                n.aja(2, "x", *napit)
+                n.aja(80, *napit)
+                self.assertEqual((n.lue("TGP_Auki"), tgapu.palaute(n.peli)), (0, "THE SHOT MISSED THE TARGET"))
+
     def test_pitkalla_tasolla_paikaltaan_ei_osu_mistaan(self):
         for x in (240, 400, 560, 640):
             with self.subTest(x=x):

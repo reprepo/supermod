@@ -80,8 +80,14 @@ SD_Ruutu:
     STA.L SD_Tila
     LDA.W MovementType                          ; hypystä tai pallosta pysähtyminen ei ole tämä temppu
     AND.W #$00FF
+    BEQ +
+    CMP.W #$0005                                ; kyykky pysäyttää samoin, mutta se on eri temppu
     BNE .paluu
     LDA.L SD_Vauhti
+    BEQ .paluu
+    LDA.W #SD_T_Kyykky
+    BRA .virhe
++   LDA.L SD_Vauhti
     BNE +
     LDA.W #SD_T_Hidas
     BRA .virhe
@@ -125,4 +131,5 @@ SD_Ruutu:
 
 SD_T_Hidas: db "RUN FASTER BEFORE YOU STOP",0
 SD_T_Liuku: db "YOU SLID TOO FAR",0
+SD_T_Kyykky: db "USE ",!N_TahtaaYlos," AND DO NOT CROUCH",0
 SD_T_Ohi:   db "STOP ON THE NEXT MARK",0
