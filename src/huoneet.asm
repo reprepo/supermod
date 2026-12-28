@@ -56,6 +56,10 @@ Ovi_HuoneTulos:   %BR_Ovi(Huone_Tulos, 4, $01, $06, 0, 0, 0)
 
 FX_EiMitaan:
     dw $FFFF
+    fillbyte $FF : fill 14
+    ; Mother Brainin alustus lataa luettelon toisen tietueen katsomatta, onko sitä. Harjoitushuoneissa se on tämä: ei efektiä.
+    dw $0000, $FFFF, $FFFF, $0000
+    db $00, $00, $02, $02, $00, $00, $00, $00
 warnpc !ROM_Huoneet_83_Loppu+1
 
 ; --- Huoneiden otsikot --------------------------------------------------------
