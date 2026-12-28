@@ -638,7 +638,8 @@ TG_PiirraValinta:
     LDA.L TG_Ennatykset,X
     BEQ .eiEnnatysta
     PHA
-    LDA.W !TGT_MaaliX0,Y                        ; vapaalla tasolla ei ole maalia
+    TYX
+    LDA.L !TG_TiedotPankki+!TGT_MaaliX0,X       ; vapaalla tasolla ei ole maalia
     CMP.W #$FFFF
     BEQ .putki
     LDA.W #TG_Tekstit_paras
@@ -705,7 +706,7 @@ TG_LaskeLoppu:
     LDA.L TG_Vaatimukset,X
     TAX
   .ryhma:
-    LDA.L $B80000,X
+    LDA.L !TG_TiedotPankki,X
     AND.W #$00FF
     CMP.W #$00FE
     BEQ .valmis
@@ -713,7 +714,7 @@ TG_LaskeLoppu:
     INC
     STA.L TG_LoppuTarve
   .huone:
-    LDA.L $B80000,X
+    LDA.L !TG_TiedotPankki,X
     INX
     AND.W #$00FF
     CMP.W #$00FF
@@ -728,7 +729,7 @@ TG_LaskeLoppu:
     LDA.L TG_LoppuTehty
     INC
     STA.L TG_LoppuTehty
--   LDA.L $B80000,X
+-   LDA.L !TG_TiedotPankki,X
     INX
     AND.W #$00FF
     CMP.W #$00FF
@@ -791,7 +792,7 @@ TG_EnnatyksenHuone:                             ; Y muuttuu
     TAX
     LDA.L TG_Tasot,X
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
     CMP.W #!TG_Listaan
     BNE -
     TYA

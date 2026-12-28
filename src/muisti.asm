@@ -222,7 +222,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
 !ROM_TG_B8_Loppu      = $B8DFFF
-!ROM_TG_B8_2_Alku     = $B8E800  ; tässä ja lohkoissa 3 ja 4 ovat huoneiden tiedot
+!ROM_TG_B8_2_Alku     = $B8E800  ; tyhjä: huoneiden tiedot olivat tässä ja lohkoissa 3 ja 4
 !ROM_TG_B8_2_Loppu    = $B8FFFF
 !ROM_TG_B8_3_Alku     = $B89A00
 !ROM_TG_B8_3_Loppu    = $B89FFF
@@ -282,6 +282,18 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Data12_Loppu  = $B5FFFF
 !ROM_TG_Data13_Alku   = $B6F200
 !ROM_TG_Data13_Loppu  = $B6FFFF
+; ROMin laajennettu osa $E0-$FF (tyokalut/rakenna.py: ROM_KOKO). Alkuperäisessä ROMissa sitä ei ole.
+!ROM_TG_Data14_Alku   = $E08000
+!ROM_TG_Data14_Loppu  = $E0FFFF
+!ROM_TG_Data15_Alku   = $E18000
+!ROM_TG_Data15_Loppu  = $E1FFFF
+!ROM_TG_Data16_Alku   = $E28000
+!ROM_TG_Data16_Loppu  = $E2FFFF
+!ROM_TG_Data17_Alku   = $E38000
+!ROM_TG_Data17_Loppu  = $E3FFFF
+!ROM_TG_Tiedot_Alku   = $E48000  ; huoneiden tiedot ja lopputasojen vaatimukset: yksi pankki, koska osoitteet ovat sanoja
+!ROM_TG_Tiedot_Loppu  = $E4FFFF
+!TG_TiedotPankki      = $E40000
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin

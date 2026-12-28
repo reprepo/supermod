@@ -116,7 +116,7 @@ TG_OvenHuone:
 +   PHX
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Otsikko,X
+    LDA.L !TG_TiedotPankki+!TGT_Otsikko,X
     PLX
     RTL
 
@@ -124,24 +124,24 @@ TG_OvenHuone:
 TG_TeeTila:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Kentta,X
+    LDA.L !TG_TiedotPankki+!TGT_Kentta,X
     STA.W TG_HuoneenTila
-    LDA.L $B80000+!TGT_Kentta+2,X               ; pankki ja laatasto
+    LDA.L !TG_TiedotPankki+!TGT_Kentta+2,X               ; pankki ja laatasto
     STA.W TG_HuoneenTila+$02
     LDA.W #$0300                                ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
     STA.W TG_HuoneenTila+$04
     LDA.W #FX_EiMitaan
     STA.W TG_HuoneenTila+$06
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     STA.W TG_HuoneenTila+$08
-    LDA.L $B80000+!TGT_Joukko,X
+    LDA.L !TG_TiedotPankki+!TGT_Joukko,X
     STA.W TG_HuoneenTila+$0A
     STZ.W TG_HuoneenTila+$0C                    ; tausta kulkee kentän tahdissa
     LDA.W #$0001                                ; koko huone näkyy
     STA.W TG_HuoneenTila+$0E
     STZ.W TG_HuoneenTila+$10
     STZ.W TG_HuoneenTila+$12
-    LDA.L $B80000+!TGT_Plmt,X
+    LDA.L !TG_TiedotPankki+!TGT_Plmt,X
     STA.W TG_HuoneenTila+$14
     STZ.W TG_HuoneenTila+$16
     LDA.W #TG_SetupASM
@@ -172,7 +172,7 @@ TG_TeeTila:
 TG_OnkoPomo:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #EnemyPopulations_Kraid
     RTS
 
@@ -180,7 +180,7 @@ TG_OnkoPomo:
 TG_OnkoMB:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #TG_Viholliset_motherbrain
     RTS
 
@@ -377,7 +377,7 @@ TG_TasonNumero:
 TG_OnkoVapaa:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_MaaliX0,X
+    LDA.L !TG_TiedotPankki+!TGT_MaaliX0,X
     CMP.W #$FFFF
     RTS
 
@@ -410,7 +410,7 @@ TG_AnnaVarusteet:
     JSR TG_TekniikkaDP
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Esineet,X
+    LDA.L !TG_TiedotPankki+!TGT_Esineet,X
     CMP.W #$FFFF
     BNE +
     LDY.W #!TGK_Esineet
@@ -443,7 +443,7 @@ TG_AnnaVarusteet:
     STA.W MaxPowerBombs
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Energia,X
+    LDA.L !TG_TiedotPankki+!TGT_Energia,X
     STA.W Energy
     CMP.W #99
     BCS +
@@ -458,7 +458,7 @@ TG_LataaAloituspaikka:
     STA.W SaveStationLockoutFlag
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Otsikko,X
+    LDA.L !TG_TiedotPankki+!TGT_Otsikko,X
     STA.W RoomPointer
     LDA.W #TG_Ovi
     STA.W DoorPointer
@@ -470,19 +470,19 @@ TG_LataaAloituspaikka:
     ADC.W #!TGT_OviX-!TGT_AlkuX
     TAX
 +
-    LDA.L $B80000+!TGT_KameraX,X
+    LDA.L !TG_TiedotPankki+!TGT_KameraX,X
     STA.W Layer1XPosition
     STA.W Layer2ScrollY+1
     STZ.W BG1XOffset
-    LDA.L $B80000+!TGT_KameraY,X
+    LDA.L !TG_TiedotPankki+!TGT_KameraY,X
     STA.W Layer1YPosition
     STA.W BG1YOffset
     STZ.B DP_BG1XScroll
     STZ.B DP_BG1YScroll
-    LDA.L $B80000+!TGT_AlkuX,X
+    LDA.L !TG_TiedotPankki+!TGT_AlkuX,X
     STA.W SamusXPosition
     STA.W SamusPreviousXPosition
-    LDA.L $B80000+!TGT_AlkuY,X
+    LDA.L !TG_TiedotPankki+!TGT_AlkuY,X
     STA.W SamusYPosition
     STA.W SamusPreviousYPosition
     STZ.W AreaIndex
@@ -535,7 +535,7 @@ TG_AlustaHuone:
     STZ.W NMI_FrameCounter
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_OviAsento,X
+    LDA.L !TG_TiedotPankki+!TGT_OviAsento,X
     TAY
     LDA.L TG_Paluulla
     BNE +
@@ -640,7 +640,7 @@ TG_OhjeAlussa:
     LDA.L TG_HuoneTiedot
     TAX
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
@@ -652,7 +652,7 @@ TG_OhjeAlussa:
 TG_AlunKorkeudella:
     LDA.W SamusYPosition
     SEC
-    SBC.L $B80000+!TGT_AlkuY,X
+    SBC.L !TG_TiedotPankki+!TGT_AlkuY,X
     BPL +
     EOR.W #$FFFF
     INC
@@ -665,18 +665,18 @@ TG_Lahtoviiva:
     JSR TG_OnkoMB
     BNE .oikealle
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     LDA.L TG_EdellinenX
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .kerran
     RTS
   .oikealle:
     LDA.L TG_EdellinenX
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCC .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
@@ -747,7 +747,7 @@ TG_KelloAlkuun:
 TG_PalautaViholliset:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #!EiVihollisia
     BEQ .paluu
     CMP.W #EnemyPopulations_Kraid
@@ -832,15 +832,15 @@ TG_Maali:
     LDA.L TG_HuoneTiedot
     TAX
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_MaaliX0,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliX0,X
     BCC .paluu
-    CMP.L $B80000+!TGT_MaaliX1,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliX1,X
     BEQ +
     BCS .paluu
 +   LDA.W SamusYPosition
-    CMP.L $B80000+!TGT_MaaliY0,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliY0,X
     BCC .paluu
-    CMP.L $B80000+!TGT_MaaliY1,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliY1,X
     BEQ +
     BCS .paluu
 +   JSL TG_MaaliSaavutettu
@@ -863,7 +863,7 @@ TG_MaaliSaavutettu:
     STA.L TG_Maalissa
 +   LDA.L TG_HuoneTiedot                        ; lopputason viimeinen osa: kello pysähtyy. Malli ei lopeta pelaajan suoritusta
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
     CMP.W #!TG_Listaan
     BNE +
     LDA.L TG_Malli
@@ -909,7 +909,7 @@ TG_OviOsuma:
     BEQ .eteen
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Edellinen,X
+    LDA.L !TG_TiedotPankki+!TGT_Edellinen,X
     BRA .mene
   .eteen:
     LDA.L TG_LoppuOsa
@@ -918,7 +918,7 @@ TG_OviOsuma:
     BRA .mene
 +   LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
   .mene:
     LDX.W #$0000
     JSL TG_Siirry

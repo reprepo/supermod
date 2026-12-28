@@ -95,8 +95,7 @@ class Ennatykset(unittest.TestCase):
         sram = peli.sram()
         vanha = bytes(sram[0x1400:0x1480])
         peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 200, "oikea")
-        tiedot = 0xB80000 + peli.lue("TG_HuoneTiedot")
-        rom = peli._rom[0x38 * 0x8000 + (tiedot & 0x7FFF) + 12:][:4]
+        rom = peli._rom[tgapu.rom_kohta(tg.lue_lohkot()["ROM_TG_Tiedot"][0] & 0xFF0000 | peli.lue("TG_HuoneTiedot")) + 12:][:4]
         for nimi, k in (("X", 0), ("Y", 2)):
             peli.kirjoita(f"Samus{nimi}Position", int.from_bytes(rom[k:k + 2], "little") + 8)
         peli.aja_kunnes(lambda: peli.lue("TG_Maalissa"), 20)

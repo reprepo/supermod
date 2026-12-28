@@ -7,6 +7,11 @@ HIDASTUS, NAPIT = PAIKKOJA, PAIKKOJA + 1                                # TG_Koh
 PALAUTERIVI = 20                                        # !TGR_Palkki
 
 
+def rom_kohta(osoite):
+    """LoROM-osoite kohdaksi ROM-tiedostossa."""
+    return (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
+
+
 def listalle(peli):
     peli.asetusvalikkoon()
     peli.aja(8)

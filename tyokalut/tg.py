@@ -390,7 +390,7 @@ def kaanna(tulos):
     for loppu, ryhmat in vaaditut.items():
         tavut = [n for ryhma in ryhmat for n in (*map(huoneen_numero, ryhma), 0xFF)] + [0xFE]
         tiedot.append(([f"TG_Vaaditut_{loppu}:", "    db " + ", ".join(map(str, tavut))], len(tavut)))
-    asm += sijoita(tiedot, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_B8_")], "huoneiden tiedot")
+    asm += sijoita(tiedot, [(n, a) for n, a in lohkot.items() if n == "ROM_TG_Tiedot"], "huoneiden tiedot")
 
     asm += ["; Paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
     listat = [([f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in pari)],

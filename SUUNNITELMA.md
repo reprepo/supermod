@@ -621,6 +621,8 @@ Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut te
 - **ROM kasvaa 4 megatavuun** (johtajan päätös 28.12.2026). Tarve on noin 130 kt: arviolta 181 tasoa, joiden kentät ja mallit vievät keskimäärin
   435 tavua, sekä koodi, noin 640 tavua tekniikkaa kohti. Nykyiseen mahtuisi noin 86 kt, siitä yli puolet pieninä palasina. Uusi osa on
   pankeissa $E0-$FF. BPS-patch ei juuri kasva. Kaikki vanhat flash-kortit eivät ehkä tue näin suurta LoROMia.
+  Rakennus pysähtyy, jos ROMin koko, otsikon kokotavu tai tarkistussumma on väärin. Laajennettu ROM on kokeiltu snes9x-ytimellä ja
+  Mesenillä. Mesenissä ajettiin valikosta Training Groundsiin ja kolme mallisuoritusta maaliin.
 - **Paikat:** 112 tekniikkaa ja lopputasoa (oli 36), siis 560 huonetta. Vanhat numerot 0-179 eivät muutu.
 - **Ennätykset:** lohkot 1 ($70:1400) ja 2 ($70:1480) säilyvät tavulleen samoina. Uudet ennätykset ovat lohkossa 3 ($70:1580-187F), jolla on oma
   tunniste ja summa. RAMissa taulukko siirtyy paikkaan $7F:E800, koska se vie 1120 tavua.

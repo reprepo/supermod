@@ -15,7 +15,7 @@ org TG_PaluunLoppu
 TG_AlustaVesi:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Vesi,X
+    LDA.L !TG_TiedotPankki+!TGT_Vesi,X
     STA.L TG_Vesi
     BEQ .paluu
     STA.W FX_YPosition
