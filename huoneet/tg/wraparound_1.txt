@@ -1,0 +1,86 @@
+# Wrap-around shot, vapaa: kolme lohkoa vasemmassa seinässä näyttää, mihin reunan yli lentänyt säde osuu. Ei maalia.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+alku 2 12
+lahto 4
+ovi oikea 25 0
+plm TG_PLM_Taulu 1 24 1
+plm TG_PLM_Taulu 1 21 2
+plm TG_PLM_Taulu 1 20 4
+
+[merkit]
+# Pelin oma ampumislohko: palautuu itsestään noin 7 sekunnissa
+R 52 ammuttava 00
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFF......B
+BBBCCCCCC......B
+BBB............B
+BBB............B
+BBB.........FFFB
+BBB............B
+BBB............B
+BBB............B
+RBB......FF....B
+RBB............B
+BBB............B
+BBB............B
+RBB.........FFFB
+BBB............B
+BBB............B
+BBB............B
+BBB............B
+BFFFFFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso1
