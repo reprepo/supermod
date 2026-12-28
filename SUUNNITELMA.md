@@ -557,7 +557,11 @@ Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
 Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. Siksi BALLin lopputaso ja suuri finaali
-eivät ole vielä listalla.
+eivät ole vielä listalla (`OSIA` tiedostossa `tyokalut/tg.py`): finaali tulee, kun muut neljä lopputasoa näkyvät.
+
+Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut.
+Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi,
+mutta sen ajaksi jää katto.
 
 JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
 onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
