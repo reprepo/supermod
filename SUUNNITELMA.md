@@ -513,6 +513,7 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 
 - Jos tekniikassa on vain kolme tasoa, vaaditaan niistä vaikein. Taso 5 tai ylempi kelpaa tason 4 sijaan.
 - Läpäisy on tallennettu ennätys: versiossa 3.0.0 tehdyt kelpaavat, mutta hidastuksella tai omilla varusteilla tehdyt eivät.
+- Kerran avattu lopputaso pysyy auki, kun siitä on ennätys, vaikka sivulle tulisi uusi tekniikka tai taso.
 - Lukittu rivi näkyy listalla, ja siitä selviää, mitä puuttuu (esimerkiksi 3/8). Mallisuoritus ja ohjeet ovat osakohtaisia.
 
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä

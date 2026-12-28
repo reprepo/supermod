@@ -672,13 +672,31 @@ TG_PiirraValinta:
 ++  JMP TG_ValikkoTeksti
 
 ; A = tekniikka. Palauttaa C = 1, kun sen saa aloittaa: lopputaso on lukossa, kunnes vaatimukset täyttyvät. Vaatimus on ryhmä
-; huoneita, joista yhden ennätys riittää (TG_Vaatimukset, tyokalut/tg.py). A ja X muuttuvat, Y säilyy.
+; huoneita, joista yhden ennätys riittää (TG_Vaatimukset, tyokalut/tg.py). Kerran auki ollut pysyy auki, vaikka sivulle tulisi uusia
+; tasoja: yhdenkin osan ennätys riittää. TG_LoppuTehty ja TG_LoppuTarve ovat voimassa vain lukossa. A ja X muuttuvat, Y säilyy.
 TG_LaskeLoppu:
     JSR TG_OnkoLoppu
     BCS +
     SEC
     RTS
-+   SBC.W #!TG_LoppuEka
++   PHA
+    ASL
+    ASL
+    ADC 1,S
+    ASL
+    TAX
+    LDA.L TG_Ennatykset,X
+    ORA.L TG_Ennatykset+2,X
+    ORA.L TG_Ennatykset+4,X
+    ORA.L TG_Ennatykset+6,X
+    ORA.L TG_Ennatykset+8,X
+    BEQ +
+    PLA
+    SEC
+    RTS
++   PLA
+    SEC
+    SBC.W #!TG_LoppuEka
     ASL
     TAX
     LDA.W #$0000

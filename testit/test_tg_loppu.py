@@ -82,6 +82,15 @@ class Lista(unittest.TestCase):
         tgapu.odota_huone(peli)
         self.assertEqual(peli.lue("TG_Huone"), OSA1)
 
+    def test_avattu_pysyy_auki_vaikka_vaatimuksia_tulisi_lisaa(self):
+        peli = tgapu.lista()
+        rivilla(peli)
+        self.assertFalse(self.yrita(peli))
+        ennatys(peli, OSA1, 500)                                # suoritus on ollut ainakin kesken
+        self.assertTrue(self.yrita(peli))
+        tgapu.odota_huone(peli)
+        self.assertEqual(peli.lue("TG_Huone"), OSA1)
+
     def test_koko_taso_on_oletus_ja_osat_valitaan_sen_jalkeen(self):
         peli = tgapu.lista()
         peli.kirjoita("TG_Taso", 3)
