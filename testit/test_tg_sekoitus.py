@@ -302,6 +302,16 @@ class Kulku(unittest.TestCase):
         self.assertEqual(peli.lue("Phantoon_function"), peli.osoite("Function_Phantoon_HidingBeforeFigure8_Hiding") & 0xFFFF)
         self.assertEqual(peli.lue("Energy"), energia)
 
+    def test_kraidquick_vapaa_taso_vaatii_kaadon_ja_vapauttaa_kameran(self):
+        """Sekoituksessa kraidquick_1 ei läpäise ensimmäisestä suuosumasta vaan Kraidin kaadosta, ja kamera aukeaa ovelle."""
+        from test_tg_kraidquick import malli as kraidquick
+        peli = aloita(sivu(koodi=1), ("kraidquick_1", "walljump_2"))
+        kraidquick.nelja_superia(Pelaaja(peli))
+        peli.aja(250)
+        self.assertEqual(peli.lue("Enemy_health"), 0)
+        self.assertEqual((peli.lue("KQ_Vaihe"), peli.lue("TG_Maalissa")), (3, 1))
+        self.assertEqual([peli.lue(peli.osoite("Scrolls") + i) & 0xFF for i in range(4)], [2, 2, 1, 1])
+
     def test_ohjeessa_lukee_monesko_huone(self):
         peli = aloita(sivu(koodi=1), ("walljump_2", "walljump_3"))
         rivit = []
