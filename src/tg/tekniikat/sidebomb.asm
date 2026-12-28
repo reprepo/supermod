@@ -4,13 +4,14 @@
 ; Mitattu pelissä: yksi vino työntö kantaa 100 pikseliä ja kolme 194-209, kun lasketaan lähtökorkeudelle. Jos kolmas työntö jää
 ; tulematta, matka on alle 125. Rytmi on sama kuin jatkuvassa vinossa bomb jumpissa, joten pommit, palkki, neuvot ja portti
 ; tulevat sen rutiinista (cwbj.asm). Kolmannen pommin ikkuna on kuitenkin kapeampi: pallo ohittaa sen 4-5 pikseliä ruudussa, ja työntö
-; osuu vain 1-8 pikselin päähän. Täällä maalitasanne on lähdön tasolla ja kuopan pohjalta alkanut ketju ei kelpaa.
+; osuu vain 1-8 pikselin päähän. Täällä maalitasanne on lähdön tasolla, joten vain lähtötasanteelta alkanut ketju kelpaa: raon yli
+; voi myös hypätä juosten.
 
 !HBJ_Lattia = 11*16                       ; tasanteiden lattia
 !HBJ_Nousu  = -48                         ; cwbj vaatii tasanteen 32 pikseliä lähtöä ylemmäs, ja pallo on 14 pikseliä seisovaa alempana
 !HBJ_Kuopasta = 99                        ; niin monta työntöä, ettei portti aukea
 
-HBJ_Kuopassa = !TG_TekniikanMuisti+32     ; 1 = Samus kävi kuopan pohjalla eikä ole vielä palannut lähtötasanteelle
+HBJ_Kuopassa = !TG_TekniikanMuisti+32     ; 1 = Samus kävi kuopan pohjalla tai maalitasanteella eikä ole vielä palannut lähtötasanteelle
 
 TG_sidebomb:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, HBJ_Ruutu, HBJ_Yritys)
@@ -69,4 +70,10 @@ HBJ_Ruutu:
   .talteen:
     STA.L CB_Vaadittu
     %TG_Kutsu(CB_Ruutu)
-    RTL
+    LDA.W SamusYDirection                       ; vasta laskeutumisen jälkeen: juuri päättynyt ketju on jo arvioitu
+    BNE +
+    LDA.L CB_Pohja                              ; nollasta poikkeava vain maalitasanteen puolella
+    BEQ +
+    LDA.W #$0001
+    STA.L HBJ_Kuopassa
++   RTL
