@@ -37,12 +37,7 @@ BS_Yritys:
     STA.L BS_Pommi
     STA.W SamusProjectile_FlareCounter          ; ennen viivaa ladattu säästäisi latauksen ajan
     LDX.W #$0012                                ; samoin ennen viivaa heitetyt pommit
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
+    JSL TG_PoistaAmmukset
     JSL TG_TasoX
     LDA.W BS_Tasot,X
 ; A = vaiheen osoite

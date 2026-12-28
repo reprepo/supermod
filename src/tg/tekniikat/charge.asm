@@ -49,7 +49,8 @@ CH_Vaiheet6:
 CH_Yritys:
     JSR CH_OnkoHyokkays                         ; ennen viivaa ammuttu ei kelpaa: se säästäisi latauksen ajan ja power bombin
     BEQ +
-    JSR CH_PoistaHyokkays
+    LDX.W #$0006
+    JSL TG_PoistaAmmukset
 +   LDA.W #$0000
     STA.L TGP_Auki
     STA.L TGP_Hyokkays
@@ -151,7 +152,8 @@ CH_Ruutu:
     STA.L CH_Kesto
     RTL
   .poista:
-    JSR CH_PoistaHyokkays
+    LDX.W #$0006
+    JSL TG_PoistaAmmukset
     RTL
 
   .eiHyokkaysta:
@@ -208,16 +210,6 @@ CH_Ruutu:
     LDA.W #!CH_Odotus
     STA.L CH_Loppu
     RTL
-
-CH_PoistaHyokkays:
-    LDX.W #$0006
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
-    RTS
 
 CH_Kaikki:                                      ; Z = kaikkiin vaiheen tauluihin on osuttu
     LDA.L TGP_Taulut

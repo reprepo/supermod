@@ -82,6 +82,8 @@ TG_EtsiMurderBeam:
 
 TG_PoistaSateet:
     LDX.W #$0008
+; X = viimeisen poistettavan ammuksen indeksi: $08 = kaikki laukaukset, $12 = myös pommit
+TG_PoistaAmmukset:
 -   LDA.W SamusProjectile_Types,X
     BEQ +
     JSL Clear_Projectile

@@ -31,12 +31,10 @@ HS_Yritys:
     INC
     STA.L HS_Vaihe
     STA.L TGP_Esilla
-    LDX.W #$0008                                ; ennen viivaa ammuttu ei kelpaa
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   LDA.W #$0000
-    STA.L HS_Tyypit,X
+    JSL TG_PoistaSateet                         ; ennen viivaa ammuttu ei kelpaa
+    LDX.W #$0008
+    LDA.W #$0000
+-   STA.L HS_Tyypit,X
     DEX
     DEX
     BPL -
