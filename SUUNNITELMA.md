@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 27 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.4.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 35 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.5.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -506,6 +506,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   Pelin Ripper ei välitä siitä, joten huoneissa on Ripperin oma versio (`EnemyHeaders_LatausRipper`), johon laukaukset eivät tehoa.
 - **Mid-air spark** (4 tasoa): ladattu Samus hyppää juoksusta ja painaa ilmassa ylös. Paikaltaan hyppynappi laukaisee sparkin jo maassa.
   Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
+- **Arm pumping** (3 tasoa, sillä taito on pelkkä rytmi): jokainen kulmanapin painallus ja irrotus juostessa siirtää Samusta pikselin.
+  Kello käy kahden vaalean merkin väliä, joten lähtöpaikka ei vaikuta. Pelkkä juoksu vie 156 ja 213 ruutua, rajat ovat 152 ja 203.
+- **Stop on a dime** (3 tasoa, sillä ajoituksia on yksi): kulmanappi suunnan irrotuksen aikana lyhentää liu'un 59 pikselistä 11:een.
+  Liuku saa olla enintään 14 pikseliä. Tasolla 3 pysähdytään kolmelle merkille järjestyksessä.
+- **Quick drop** (3 tasoa): käännös ilmassa 1–3 ruutua ennen murenevaa lohkoa säilyttää putoamisen vauhdin. Ikkuna on sama kaikilta
+  korkeuksilta, mutta kahden lohkon rajalla se kapenee yhteen ruutuun. Siksi kuilu on laatan levyinen. Voltista ei voi kääntyä.
+- **Bounce ball** (4 tasoa): pallo säilyttää juoksuvauhdin, kun hyppynappi pysyy pohjassa muodonmuutoksen yli, ja pomppaa vedessä noin 14
+  laattaa. Jalat vedessä vievät vauhdin heti. Tasolla 3 pompataan piikkien yli, ja tasolla 4 altaita on kaksi.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.

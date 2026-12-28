@@ -992,7 +992,7 @@ V2_PH_PiirraSpritet:
     BPL .haamu
     RTS
 
-; Varatankki täyttyy, crystal flash on kesken tai X-Ray on käytössä: pomon oma rutiini ei kulje, mutta haamujen spritet on piirrettävä
+; Varatankki täyttyy tai X-Ray on käytössä: pomon oma rutiini ei kulje, mutta haamujen spritet on piirrettävä
 ; joka ruudulla. Taustahaamu pysyy paikallaan itsestään, eikä taustakerrokseen kosketa: X-Ray käyttää sitä itse.
 V2_PH_AikaSeis:
     LDA.L BR_Vaikea
