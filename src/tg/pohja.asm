@@ -664,6 +664,8 @@ TG_AlunKorkeudella:
 TG_Lahtoviiva:
     JSR TG_OnkoMB
     BNE .oikealle
+    LDA.L TG_Maalissa                           ; voitosta palataan listaan. Säde osuu itsekseen, joten Samus voi olla viivan takana
+    BNE .paluu
     LDA.W SamusXPosition
     CMP.L $B80000+!TGT_Lahto,X
     BCS .paluu
