@@ -11,6 +11,7 @@
 WH_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty
 WH_Tila      = !TG_TekniikanMuisti+2     ; 0 = radalla, 1 = ilmassa, 2 = palaute on annettu
 WH_Voltti    = !TG_TekniikanMuisti+4     ; 1 = lento alkoi hypystä
+WH_VauhtiOli = !TG_TekniikanMuisti+6     ; 1 = lisävauhti oli riittävä lennon aikana
 
 TG_whomple:
     %TG_Tekniikka(!Speed|!SpaceJump|!HiJump, 0, 0, 0, 0, WH_Ruutu, WH_Yritys)
@@ -26,6 +27,8 @@ WH_Yritys:
     LDA.W #$0000
     STA.L TGP_Auki
     STA.L WH_Tila
+    STA.L WH_Voltti
+    STA.L WH_VauhtiOli
     INC
     STA.L WH_Kaynnissa
   .paluu:
@@ -47,6 +50,7 @@ WH_Ruutu:
     LDA.W #$0000                                ; radalla: uusi yritys
     STA.L WH_Tila
     STA.L WH_Voltti
+    STA.L WH_VauhtiOli
     RTL
   .laskeutui:
     LDA.L WH_Tila
@@ -67,7 +71,8 @@ WH_Ruutu:
     BCC +
     LDA.W SamusYPosition
     CMP.W #192                                  ; maalitasanteella (rivi 12 = 192, kuopassa alempana)
-    BCC .onnistui
+    BCS +
+    JMP .onnistui
 +   LDA.W #WH_T_Laskeutui
   .virhe:
     JSL TG_VirheTeksti
@@ -86,6 +91,11 @@ WH_Ruutu:
     CPY.W #$0003
     BNE +
     STA.L WH_Voltti
+    LDA.W SamusXExtraRunSpeed
+    CMP.W #!WH_Vauhti
+    BCC +
+    LDA.W #$0001
+    STA.L WH_VauhtiOli
 +   CPX.W #!WH_Reuna
     BCC .paluu
     CPY.W #$0003                                ; voltti koko matkan: juosten reunan yli tai shinesparkilla ei kelpaa
@@ -98,10 +108,17 @@ WH_Ruutu:
     LDA.W SamusXExtraRunSpeed
     CMP.W #!WH_Vauhti
     BCS .vauhdissa
-    LDA.W #WH_T_Hidas                           ; vauhtia ei ollut jo reunalla, tai se katosi matkalla seinään
-    CPX.W #!WH_Reuna+48
-    BCC .virhe
-    LDA.W #WH_T_Osui
+    LDA.W PoseXDirection                        ; vastakkaisen suunnan painallus ilmassa nollaa lisävauhdin
+    AND.W #$00FF
+    CMP.W #$0004
+    BNE +
+    LDA.W #WH_T_Suunta
+    BRA .virhe
++   LDA.L WH_VauhtiOli                          ; vauhtia ei ollut jo reunalla, tai se katosi matkalla seinään
+    BNE +
+    LDA.W #WH_T_Hidas
+    BRA .virhe
++   LDA.W #WH_T_Osui
     BRA .virhe
   .vauhdissa:
     TXA
@@ -116,10 +133,11 @@ WH_Ruutu:
     LDA.W #$0001
     STA.L TGP_Auki
 +   JSL TG_Suoritus
-    BRA .valmis
+    JMP .valmis
 
 WH_T_Hyppaa:    db "JUMP AT THE EDGE",0
 WH_T_Laskeutui: db "DO NOT LAND ON THE WAY",0
 WH_T_Pyori:     db "KEEP SPINNING",0
 WH_T_Hidas:     db "RUN FROM THE DOOR",0
 WH_T_Osui:      db "YOU HIT A WALL",0
+WH_T_Suunta:    db "KEEP HOLDING ",!N_Oikea,0
