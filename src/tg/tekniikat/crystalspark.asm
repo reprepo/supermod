@@ -7,6 +7,7 @@
 ; Tasolla 1 lataus tulee itsestään, kun pommi on laskettu. Juoksu sinisenä vie puvun, joten tason 3 lohkot särjetään kävellen.
 
 !KS_Korkeus = 22                ; Samuksen keskikohta lattiasta lähtöasennossa
+!KS_Vara    = 3                 ; tasoilla 1 ja 2 pommin korkeus saa heittää näin monta pikseliä: pelissä se on osuttava tarkalleen
 !KS_Energia = 50
 !KS_Lataus  = 180
 
@@ -21,7 +22,7 @@ TG_crystalspark:
     %TG_Tekniikka(!Morph|!Bombs|!Speed, 0, 10, 10, 11, KS_Ruutu, KS_Yritys)
     dw .o1, .o2, .o3
   .o1: db "HOP AND LAY A POWER BOMB",!N_Rivi,"AS THE BLAST ENDS PRESS ",!N_Hyppy,!N_Rivi,"THEN HOLD L R ",!N_Alas," ",!N_Ammu,0
-  .o2: db "CHARGE FIRST. SPIN JUMP",!N_Rivi,"SO YOU DO NOT FLY OFF",!N_Rivi,"THEN LAY THE BOMB",0
+  .o2: db "CHARGE, SPIN JUMP AT ONCE",!N_Rivi,"AND LAY THE BOMB. BE QUICK",!N_Rivi,"OR THE CHARGE RUNS OUT",0
   .o3: db "GET THE BLUE SUIT",!N_Rivi,"THEN WALK THROUGH BLOCKS",!N_Rivi,"RUNNING LOSES IT",0
 
 KS_Lattiat: dw 192, 192, 432    ; lattian yläreuna tasoittain
@@ -108,9 +109,29 @@ KS_Lasku:
   .paluu:
     RTS
   .pommi:
+    PHX
+    JSL TG_TasoX
+    LDA.W KS_Lattiat,X
+    CPX.W #2*2
+    PLX
+    BCS .tarkka
+    SBC.W #!KS_Korkeus-1                        ; C = 0
+    STA.B DP_Temp12
+    SEC
+    SBC.W SamusProjectile_YPositions,X
+    BEQ .tarkka
+    CLC
+    ADC.W #!KS_Vara
+    CMP.W #2*!KS_Vara+1
+    BCS .tarkka
+    LDA.B DP_Temp12                             ; pommi siirtyy oikealle korkeudelle
+    STA.W SamusProjectile_YPositions,X
+    LDA.W #KS_T_Helpotettu
+    BRA +
+  .tarkka:
     LDA.W SamusProjectile_YPositions,X
     JSR KS_KorkeusTeksti
-    JSL TG_Palaute
++   JSL TG_Palaute
     RTS
 
 ; A = räjähdyksen y. Palauttaa A = teksti. Z = 1, jos korkeus on oikea.
@@ -238,7 +259,14 @@ KS_Syy:
     BEQ .asennossa
     CMP.W #$00C8
     BEQ .asennossa
-    LDA.W #KS_T_Hyppaa
+    LDA.W SpecialSamusPaletteType               ; tasolla 1 lataus tulee itsestään ja on jo poistettu
+    BNE +
+    JSL TG_TasoX
+    CPX.W #0*2
+    BEQ +
+    LDA.W #KS_T_Loppui
+    RTS
++   LDA.W #KS_T_Hyppaa
     RTS
   .asennossa:
     LDA.W SamusXPosition
@@ -251,6 +279,8 @@ KS_Syy:
     RTS
 
 KS_T_Hyva:     db "THE BOMB HEIGHT IS RIGHT",0
+KS_T_Helpotettu: db "CLOSE. HEIGHT IS EASED HERE",0
+KS_T_Loppui:   db "THE CHARGE RAN OUT",0
 KS_T_Ylhaalla: db "THE BOMB IS TOO HIGH",0
 KS_T_Alhaalla: db "THE BOMB IS TOO LOW",0
 KS_T_Aikaisin: db "YOU JUMPED TOO EARLY",0
