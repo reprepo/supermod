@@ -57,6 +57,17 @@ class Asento(unittest.TestCase):
         self.assertNotEqual(self.n.liike, 0x14)
         self.assertIn("HIT THE CEILING OR RETAP", tgapu.palaute(self.n.peli))
 
+    def test_potku_ilman_suuntaa_saa_wall_jumpin_neuvon(self):
+        """Neuvo on tiedostossa walljump.asm, joka on eri pankissa kuin tämä tekniikka."""
+        n, _ = huone(1)
+        n.kunnes(lambda: n.x >= 170, "oikea")
+        n.aja(4, "oikea", "a")
+        n.kunnes(lambda: n.x >= 252, "oikea", "a")
+        n.kunnes(lambda: malli.vapaa(n), "oikea", "a")
+        n.aja(2, "oikea")
+        n.aja(4, "a")
+        self.assertEqual((n.liike, tgapu.palaute(n.peli)), (3, "HOLD AWAY FROM THE WALL"))
+
     def test_nuolen_uusi_painallus_riittaa(self):
         self.n.aja(1)
         self.n.aja(2, "oikea")
