@@ -39,9 +39,10 @@ class GapSkip(unittest.TestCase):
                     self.assertEqual(self.rako(KAPEA, viive, 16, juoksu), (1, ""))
 
     def test_kaksi_rakoa_joka_askeleesta(self):
-        n, tila = viivalla(KAKSI)
+        n = Nauhoitin(tgapu.lista(), KAKSI)                                 # lähtöviiva on kaukana: juoksu alkaa jo ennen sitä
+        tila = n.tallenna()
         for viive in (0, 4):
-            for juoksu in range(80, 101, 4):
+            for juoksu in range(44, 101, 4):
                 with self.subTest(viive=viive, juoksu=juoksu):
                     n.lataa(tila)
                     n.kunnes(lambda: n.x >= juoksu, "oikea", enintaan=400)

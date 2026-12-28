@@ -1,9 +1,10 @@
 # Gap skip, normaali: kaksi kahden laatan rakoa lähekkäin.
+# Lähtöviiva on kauempana alusta kuin muilla tasoilla: rata ei ole hitaampi kuin 3.6.0:n taso 3, joten sen ennätyksen voi yhä lyödä.
 merkisto _koulu.txt
 koko 3 1
 laatasto A
 alku 2 12
-lahto 4
+lahto 8
 maali 44 8 46 11
 plm TG_PLM_Este 42 8 0
 ovi oikea 8 0
@@ -22,7 +23,7 @@ B.............CCCCCCCCCCCCCCCCCCCCCC...........B
 B..............................................B
 B..............................................B
 B..............................................B
-BFFFLFFFFFFFFFFFFFFFFFFFF=..=FFFFF=..=FFFFFFLllB
+BFFFFFFFLFFFFFFFFFFFFFFFF=..=FFFFF=..=FFFFFFLllB
 BBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBB..BBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBFFBBBBBBBFFBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -46,6 +47,6 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 4 8 viiva
+tausta 8 8 viiva
 0 3 taso3
 tausta 44 8 viiva
