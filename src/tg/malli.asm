@@ -4,6 +4,7 @@
 
 !TG_MalliAlkuviive   = 40        ; ruutuja ennen ensimmäistä nauhan riviä
 !TG_MalliLoppuviive  = 90        ; ja lopusta huoneen alkuun
+!TG_MalliSiemen      = $1234     ; satunnaisluku mallin alussa: pomot ja viholliset liikkuvat aina samoin, koska nauha on sokea
 
 org MainGameLoop_loop+$03                       ; $82894B: JSL HDMAObjectHandler_HandleMusicQueue
     JSL TG_Silmukka
@@ -84,9 +85,23 @@ TG_TaukoNapit:
 
 TG_AlustaMalli:
     LDA.L TG_Malli
+    BNE .malli
+    LDA.L TG_MalliArpa
     BEQ .paluu
+    STA.W RandomNumberSeed                      ; pelaajan yritys mallin jälkeen on taas satunnainen
+    LDA.W #$0000
+    STA.L TG_MalliArpa
+  .paluu:
+    RTL
+  .malli:
     LDA.W #$0002
     STA.L TG_Malli
+    LDA.L TG_MalliArpa
+    BNE +
+    LDA.W RandomNumberSeed
+    STA.L TG_MalliArpa
++   LDA.W #!TG_MalliSiemen
+    STA.W RandomNumberSeed
     LDA.L TG_HuoneTiedot
     TAX
     LDA.L !TG_TiedotPankki+!TGT_Nauha,X
@@ -98,7 +113,6 @@ TG_AlustaMalli:
     STA.L TG_MalliNapit
     LDA.W #!TG_MalliAlkuviive
     STA.L TG_MalliViive
-  .paluu:
     RTL
 
 ; Korvaa napit mallin napeilla. Pelaajan painallus lopettaa mallin.
@@ -124,6 +138,9 @@ TG_LueNauha:
     BEQ .nauha
     DEC
     STA.L TG_MalliViive
+    BNE .ohjattu
+    LDA.W #!TG_MalliSiemen                      ; huoneen alun kesto vaihtelee ruudun tai kaksi
+    STA.W RandomNumberSeed
     BRA .ohjattu
   .nauha:
     LDA.L TG_MalliOhjaus

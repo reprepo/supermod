@@ -151,7 +151,8 @@ TG_VesiEdTila    = $7FF0B4  ; GameState edellisellä ruudulla
 TG_PidaPutki     = $7FF0BE  ; 1 = sama pomohuone latautuu uutta yritystä varten, ja putki jatkuu (TG_UusiYritys)
 TG_Saannot       = $7FF0C0  ; tason numero 0-4, jonka säännöillä tekniikan rutiinit toimivat (TG_TasoX). Lopputason osa valitsee sen itse, 5 = oma rivi
 TG_LoppuOsa      = $7FF0C2  ; 1 = listalta valittiin lopputason yksi osa: harjoittelua ilman ennätystä, ja osan ovi vie listaan
-; Seuraava vapaa sana on $7FF0C6. $7FF0C4 on TG_MalliArpa (feat/tg-mallin-arpa)
+TG_MalliArpa     = $7FF0C4  ; satunnaisluku ennen mallia, 0 = ei tallessa: malli lukitsee satunnaisluvun, pelaaja saa sen takaisin
+; Seuraava vapaa sana on $7FF0C6
 TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
