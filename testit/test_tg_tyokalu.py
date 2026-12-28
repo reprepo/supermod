@@ -82,7 +82,7 @@ class Huone(unittest.TestCase):
         self.assertEqual((luettelo[1], joukko[0][1], joukko[1]), (35, "    dw EnemyHeaders_Zoomer, 1", 6))
 
     def test_virheet(self):
-        for asetus in ("vihollinen Zoomer 4", "vihollinen Zoomer 400 5", "vihollinen Zoomer 4 5 G 0 0 0 0", "vesi 999"):
+        for asetus in ("vihollinen Zoomer 4", "vihollinen Zoomer 400 5", "vihollinen Zoomer 4 5 G 0 0 0 0", "vesi 999", "laava 999", "vesi 5\nlaava 5"):
             with self.subTest(asetus), self.assertRaises(huoneet.Karttavirhe):
                 self.lue(asetus)
 

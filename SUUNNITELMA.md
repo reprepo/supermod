@@ -528,6 +528,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   4 ja 5 laavan yli. Simuloitu pelaaja, jonka lähtöpaikka, pommit ja ohjaus heittävät kaikki satunnaisesti ruudun, pääsi 8, 9 ja 10 laatan
   yli 21, 17 ja 15 kertaa 30:stä; kahden ruudun heitolla 11, 7 ja 5. Yhdentoista laatan rako ja kaksi kierrosta peräkkäin vaativat ruudun
   tarkkuutta, joten niitä ei ole. Portti vaatii kaksi työntöä ilmassa, ja ketjun on alettava lähtötasanteelta.
+- **Lava dive** (5 tasoa): tasanteelta sukelletaan laavaan, mennään katosta riippuvan väliseinän ali ja noustaan kuilua ylös seinähypyillä
+  ennen kuin energia loppuu. Laava on pelin omaa (kartan asetus `laava`), mutta kuva on vain punainen sävy, koska pelin laavakuva
+  piirtyisi tekstien tilalle. Varusteina ovat Varia ja Hi-Jump, kuten GT Classicissa: energiaa kuluu 15 sekunnissa, ja hyppy nousee 175
+  pikseliä. Seinähyppy vastakkaiseen seinään nostaa viiden laatan kuilussa noin 130 pikseliä ja kahdeksan laatan kuilussa 173. Se onnistuu
+  laavassa samoin kuin ilmassa, joten vaikeus tulee syvyydestä, kuilun muodosta ja energiasta. Kuilu on 18 laattaa tasolla 2 ja 33 muilla,
+  tasosta 4 alkaen kahdeksan laattaa leveä, ja tasolla 5 siinä on kaksi ulkonemaa. Suoritus vie 74, 121, 112–126 ja 121–158 energiaa
+  (tasot 2–5), ja sitä on 149, 199, 170 ja 160. Simuloitu pelaaja, jonka seinähypyn viive on satunnainen, pääsi tasot 2–4 aina ja tason 5
+  11–19 kertaa 20:stä etenemistavan mukaan. Tasoilla 1–3 energia täyttyy, kun se loppuu, eikä portti silloin aukea.
 - **Gap skip** (4 tasoa): reunan yli juossut Samus painaa ilmassa alas, jolloin osuma-alue lyhenee ja jalat nousevat 11 pikseliä. Tasolla
   2 rako on 2 laattaa, tasolla 3 niitä on kaksi seitsemän laatan välein, tasolla 4 rakoja on kolme, ja keskimmäinen on 4 laattaa
   leveä ja toinen puoli laatan alempana. Kapealla raolla alas on painettava 0-4 ruudun päästä reunasta. Tasainen 3 laatan rako
@@ -651,7 +659,7 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 | 2 | **Down-grab, downback ja gap skip** (ledge grab, hitbox manipulation) | Samuksen osuma-alue kutistetaan tai venytetään ilmassa alas- ja kulmanapeilla. Hän nousee reunalle, jolle hyppy ei riitä, tai kulkee matalasta aukosta ilman morphia. | [wiki: Hitbox Manipulation](https://wiki.supermetroid.run/Hitbox_Manipulation); Any%, 100% | MOVES | 5 | gap skip tehty: 4 tasoa. Downback jäi pois, down-grab tekemättä |
 | 2 | **Whomple jump** | Hypätään heti huoneen alussa edellisestä huoneesta tuodulla juoksuvauhdilla ja jatketaan Space Jumpilla koko huoneen yli koskematta pylväisiin. | [wiki: Colosseum](https://wiki.supermetroid.run/Colosseum); Any% KPDR ja 100% | MOVES | 3 | tekemättä |
 | 2 | **Horizontal bomb jump** (HBJ) | Pommit ajoitetaan niin, että pallo lentää sivulle eikä ylös. Ylitetään vesi tai kuilu ilman Speediä tai Gravitya. | [wiki: Bomb Jump](https://wiki.supermetroid.run/Bomb_Jump); Phantoon-ensin-reitit ja Low%: [Any%-ajajan maininta](https://www.speedrun.com/supermetroid/runs/zpqdokvy) | ROUTES | 5 | tehty: 5 tasoa |
-| 2 | **Lava dive** | Noustaan laavan läpi seinähypyillä ilman Gravitya, ennen kuin energia loppuu. | [wiki: Lava Dive Room](https://wiki.supermetroid.run/Lava_Dive_Room); GT Classic, Any% GT, RBO: [ajajan maininta, GT Code](https://www.speedrun.com/supermetroid/runs/yve3lvom) | ROUTES | 5 | tekemättä |
+| 2 | **Lava dive** | Noustaan laavan läpi seinähypyillä ilman Gravitya, ennen kuin energia loppuu. | [wiki: Lava Dive Room](https://wiki.supermetroid.run/Lava_Dive_Room); GT Classic, Any% GT, RBO: [ajajan maininta, GT Code](https://www.speedrun.com/supermetroid/runs/yve3lvom) | ROUTES | 5 | tehty: 5 tasoa |
 | 2 | **Wrap-around shot** | Pitkä Wave-säde jatkuu huoneen muistin reunan yli ja ilmestyy toiselle puolelle. Sillä avataan ovi, johon ei muuten osu. | [wiki: Wrap-around Shot](https://wiki.supermetroid.run/Wrap-around_Shot); [100%, Crocomiren huone](https://www.youtube.com/watch?v=t6Tmu8w9yIQ) | SHOTS | 3 | tekemättä |
 | 2 | **Hitboxing** (passing through enemies) | Vihollista ammutaan Plasmalla tai ladatulla säteellä juuri ennen kosketusta. Osuman jälkeen sen läpi voi juosta vahingoittumatta. | [wiki: Red Kihunter Shaft](https://wiki.supermetroid.run/Red_Kihunter_Shaft), [wiki: KPDR Room Strategies](https://wiki.supermetroid.run/KPDR_Room_Strategies); Any% KPDR | SHOTS | 4 | tekemättä |
 | 2 | **Kago** (kagoing, kagoball) | Keskeytymätön liike, kuten morph tai kääntyminen, aloitetaan juuri osuman hetkellä. Samus kulkee vihollisen läpi ilman iskua taaksepäin. | [wiki: Kagoing](https://wiki.supermetroid.run/Kagoing); [Kago the Kagos RTA](https://www.youtube.com/watch?v=wwhAvjtkfKg), Any% KPDR (Attic) | SHOTS | 3 | yritetään uudestaan |
