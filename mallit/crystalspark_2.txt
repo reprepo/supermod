@@ -1,0 +1,28 @@
+# Tehty: testit/mallitekija.py
+2 select
+4
+2 select
+4
+2 select
+4
+90 b oikea
+1 alas
+10
+2 ylos
+4 vasen
+6 vasen a
+4
+1 alas
+1
+1 alas
+9
+1 x
+7
+2 ylos
+6
+2 ylos
+117
+2 a
+18 alas x l r
+261
+173 oikea

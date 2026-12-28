@@ -3,7 +3,8 @@ from charge import paikalle
 from crystalflash import KAIKKI, POMMIT, valitse
 from shinespark import lataa
 
-KORKEUS = 19                            # sama kuin !KS_Korkeus (src/tg/tekniikat/crystalspark.asm)
+KORKEUS = 22                            # sama kuin !KS_Korkeus (src/tg/tekniikat/crystalspark.asm)
+SEISOO = 21                             # Samuksen keskikohta lattiasta seistessä
 ENNEN_LOPPUA = (20, 16, 24, 12, 28)     # ruutuja lähtöasennon hypystä räjähdyksen loppuun
 
 
@@ -76,15 +77,21 @@ def taso_2(n):
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=500)
 
 
+def tasanteelle(n, x, lattia, enintaan=200):
+    """Hyppää ja ohjaa ilmassa kohti saraketta x, kunnes seisoo lattian korkeudella. Ei juokse, koska juoksu vie puvun."""
+    for _ in range(enintaan):
+        if abs(n.y - (lattia - SEISOO)) <= 2 and n.liike in (0, 1):
+            return
+        n.aja(1, "a", *(("oikea",) if n.x < x - 4 else ("vasen",) if n.x > x + 4 else ()))
+    raise TimeoutError(f"tasanteelle ei päästy: x {n.x}, y {n.y}")
+
+
 def taso_3(n):
     lataus_ja_temppu(n, 432)
     n.kunnes(lambda: n.x >= 44 * 16, "oikea", enintaan=300)
-    n.kunnes(lambda: n.x >= 48 * 16 and n.y < 23 * 16 and n.liike in (0, 1), "oikea", "a", enintaan=200)
-    n.aja(10)
-    n.kunnes(lambda: n.y < 19 * 16 and n.liike in (0, 1), "vasen", "a", enintaan=200)
-    n.aja(10)
-    n.kunnes(lambda: n.x >= 51 * 16 and n.liike in (0, 1), "oikea", "a", enintaan=200)
-    n.aja(10)
+    for x, lattia in ((49 * 16, 368), (46 * 16, 304), (52 * 16, 240)):
+        tasanteelle(n, x, lattia)
+        n.aja(10)
     n.kunnes(lambda: n.x >= 55 * 16 + 4, "oikea", enintaan=200)
     n.aja(6)
     n.kunnes(lambda: n.y < 12 * 16 and n.liike in (0, 1), "oikea", "a", enintaan=200)

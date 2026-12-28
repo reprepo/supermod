@@ -47,7 +47,7 @@ class SpikeSuit(unittest.TestCase):
             self.alku(VAPAA, False)
             self.yrita(avaus)
             tulokset.append(self.n.lue("TG_PalkkiTulos"))
-        self.assertEqual(tulokset, [0, 1, 1, 2, 2, 2])
+        self.assertEqual(tulokset, [1, 1, 2, 2, 2, 2])
 
     def test_spark_jaa_talteen_vain_yhdella_hypyn_ruudulla_ja_este_aukeaa(self):
         for hyppy in range(6, 13):
@@ -55,11 +55,11 @@ class SpikeSuit(unittest.TestCase):
                 self.alku(PITKA)
                 self.yrita(1, hyppy)
                 tallessa = self.n.lue("SpecialPaletteTimer") == 1 and self.n.lue("SpecialSamusPaletteType") == 0
-                self.assertEqual((tallessa, self.n.lue("TGP_Auki")), (hyppy == 9, int(hyppy == 9)))
+                self.assertEqual((tallessa, self.n.lue("TGP_Auki")), (hyppy == 8, int(hyppy == 8)))
 
     def test_liian_aikainen_lento_ei_talleta_ja_neuvo_kertoo_syyn(self):
         self.alku(PITKA)
-        self.yrita(1, 9, odotus=30)
+        self.yrita(1, 8, odotus=30)
         self.assertEqual((self.n.lue("SpecialPaletteTimer"), self.n.lue("TGP_Auki")), (0, 0))
 
     def test_ilman_latausta_neuvotaan_lataamaan(self):
@@ -69,7 +69,7 @@ class SpikeSuit(unittest.TestCase):
 
     def test_tallessa_oleva_spark_lahtee_ilman_latausta(self):
         n = self.alku(PITKA)
-        self.yrita(1, 9)
+        self.yrita(1, 8)
         n.kunnes(lambda: n.liike in (0, 1), enintaan=200)
         n.aja(60)
         n.aja(3, "a")
@@ -78,7 +78,7 @@ class SpikeSuit(unittest.TestCase):
 
     def test_vaarin_kaytetty_spark_aloittaa_viimeisen_huoneen_alusta(self):
         n = self.alku(KUILU)
-        self.yrita(1, 9)
+        self.yrita(1, 8)
         self.assertEqual(n.lue("TGP_Auki"), 1)
         n.kunnes(lambda: n.liike in (0, 1), enintaan=200)
         n.aja(60)
@@ -92,7 +92,7 @@ class SpikeSuit(unittest.TestCase):
 
     def test_lahtoviiva_vie_talteen_saadun_sparkin(self):
         n = self.alku(PITKA)
-        self.yrita(1, 9)
+        self.yrita(1, 8)
         n.kunnes(lambda: n.liike in (0, 1), enintaan=200)
         n.peli.kirjoita("SamusXPosition", 60)
         n.aja(4)

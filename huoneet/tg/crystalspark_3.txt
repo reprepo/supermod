@@ -32,7 +32,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........FFFFFFBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...........BBBBBBBBBBBBB
 B..................................................BBBBBBBBBBBBB
-B.......................................FFFF.......BBBBBBBBBBBBB
+B.......................................FFFFFFF....BBBBBBBBBBBBB
 B..................................................BBBBBBBBBBBBB
 B..................................................BBBBBBBBBBBBB
 B..................................................BBBBBBBBBBBBB

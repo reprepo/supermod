@@ -33,7 +33,7 @@ def talteen(n):
         n.aja(6, "a", "ylos")
         n.kunnes(lambda: n.liike != 0x1B, enintaan=200)
         n.aja(2)
-    n.kokeile([lambda a=a, h=h: yritys(a, h) for a in (1, 2, 0, 3) for h in (9, 8, 10, 7, 11)], lambda: n.lue("TGP_Auki"))
+    n.kokeile([lambda a=a, h=h: yritys(a, h) for a in (1, 0) for h in (8, 9, 7)], lambda: n.lue("TGP_Auki"))
     n.kunnes(lambda: n.liike in (0, 1, 2) and n.lue("SamusYSpeed") == 0, enintaan=200)
 
 
@@ -41,7 +41,7 @@ def taso_1(n):
     n.kunnes(lambda: n.x >= 180, "oikea")
     for _ in range(2):
         osumaan(n)
-        n.kokeile([lambda a=a: (avaa(n, a), n.aja(30)) for a in (1, 2, 0, 3)], lambda: n.lue("TG_PalkkiTulos") == 1)
+        n.kokeile([lambda a=a: (avaa(n, a), n.aja(30)) for a in (1, 0)], lambda: n.lue("TG_PalkkiTulos") == 1)
         n.kunnes(lambda: n.x <= 180, "vasen", "a")
         n.aja(20)
 

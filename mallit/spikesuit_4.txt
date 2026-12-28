@@ -1,0 +1,22 @@
+# Tehty: testit/mallitekija.py
+90 b oikea
+3 alas
+4
+2 alas
+4
+2 alas
+4
+31 oikea
+1
+1 ylos
+6
+2 a
+65
+6 ylos a
+117
+119 oikea
+20
+6 a
+30 ylos a
+67
+62 oikea

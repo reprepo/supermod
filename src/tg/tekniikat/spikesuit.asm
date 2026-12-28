@@ -6,10 +6,10 @@
 ;
 ; Tasoilla 2-4 este aukeaa, kun spark on tallessa. Tasolla 4 huone alkaa alusta, jos tallessa olleen sparkin käyttää väärin.
 
-; Ruudut lasketaan osumasta, ja osuman oma ruutu on 1. AJAMATTA: luvut on mitattu jäljitellyllä osumalla, ei oikealla piikillä.
-!SU_Avaus    = 3                ; ensimmäinen ruutu, jolla pallon saa avata
+; Ruudut lasketaan osumasta, ja osuman oma ruutu on 1. Mitattu oikealla piikillä.
+!SU_Avaus    = 2                ; ensimmäinen ruutu, jolla pallon saa avata
 !SU_AvausL   = 2
-!SU_Hyppy    = 11               ; ainoa ruutu, jolla hyppy kelpaa
+!SU_Hyppy    = 10               ; ainoa ruutu, jolla hyppy kelpaa
 !SU_Myohaan  = 8                ; näin monta ruutua myöhässä painettu hyppy lasketaan vielä yritykseksi
 !SU_Hylly    = 256              ; taso 4: tätä alempana käytetty spark on hukassa
 !SU_Odotus   = 100              ; ruutuja viestistä huoneen alkuun

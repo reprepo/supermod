@@ -6,7 +6,7 @@
 ;
 ; Tasolla 1 lataus tulee itsestään, kun pommi on laskettu. Juoksu sinisenä vie puvun, joten tason 3 lohkot särjetään kävellen.
 
-!KS_Korkeus = 19                ; Samuksen keskikohta lattiasta lähtöasennossa (AJAMATTA)
+!KS_Korkeus = 22                ; Samuksen keskikohta lattiasta lähtöasennossa
 !KS_Energia = 50
 !KS_Lataus  = 180
 
