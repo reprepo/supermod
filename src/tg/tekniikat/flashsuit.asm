@@ -319,17 +319,13 @@ FS_Hissi:
     RTS
   .ohi:
     CMP.W #-30                                  ; kauan sitten painettu alas oli muuta kuin yritys
-    BCC .alussa
-    LDX.W #2*!FS_Vara+1
-    JSL TG_Ohi
-    BRA .loppu
-  .alussa:
+    BCS .ohiPalkki
     CMP.W #!FS_Odotus
-    BCC .ohiMyohassa
+    BCC .ohiPalkki
     LDA.W #$0000
     STA.L FS_Alas
     RTS
-  .ohiMyohassa:
+  .ohiPalkki:
     LDX.W #2*!FS_Vara+1
     JSL TG_Ohi
     JMP .loppu
@@ -373,11 +369,18 @@ FS_Ehdot:
 
 ; Hissi ylös ja Samus sen päälle, kun matka alkoi turhaan.
 FS_Takaisin:
+    LDA.W #!FS_Yla
+; Pysäyttää hissin lattialle A ja vapauttaa Samuksen sen päälle.
+FS_PysaytaHissi:
     STZ.W ElevatorStatus
     STZ.W ElevatorProperties
-    LDA.W #!FS_Yla+2
+    PHA
+    CLC
+    ADC.W #2
     STA.W Enemy_YPosition
-    LDA.W #!FS_Yla-$18
+    PLA
+    SEC
+    SBC.W #$18
     STA.W SamusYPosition
     STA.W SamusPreviousYPosition
     LDA.W #$000B
@@ -391,16 +394,8 @@ FS_Matka:
     LDA.W Enemy_YPosition
     CMP.W #!FS_Ala+2
     BCC .paluu
-    LDA.W #!FS_Ala+2
-    STA.W Enemy_YPosition
-    LDA.W #!FS_Ala-$18
-    STA.W SamusYPosition
-    STA.W SamusPreviousYPosition
-    STZ.W ElevatorStatus
-    STZ.W ElevatorProperties
-    LDA.W #$000B
-    JSL Run_Samus_Command
-    RTS
+    LDA.W #!FS_Ala
+    BRA FS_PysaytaHissi
   .perilla:                                     ; ilman pukua alhaalta ei pääse mihinkään
     LDA.L FS_Puku
     ORA.L TG_Paluulla
