@@ -46,10 +46,7 @@ WJ_Ruutu:
     CPY.W #$0014
     BEQ .nollaa
     JSR .kulunut
-    CMP.W #!WJ_Leveys
-    BCC +
-    LDA.W #!WJ_Leveys-1
-+   LDX.W #!WJ_Leveys
+    LDX.W #!WJ_Leveys
     JSL TG_Onnistui
     BRA .nollaa
 

@@ -163,12 +163,7 @@ XR_Ruutu:
     BRA .jalkeen                                ; käännös voi alkaa jo tällä ruudulla
   .nousi:
     JSR .kohta
-    BPL +
-    LDA.W #$0000
-+   CMP.W #!XR_Leveys
-    BCC +
-    LDA.W #!XR_Leveys-1
-+   LDX.W #!XR_Leveys
+    LDX.W #!XR_Leveys
     JSL TG_Onnistui
     JSR XR_AvaaPylvas
     RTL

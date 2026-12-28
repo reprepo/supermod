@@ -48,9 +48,7 @@ VB_Ruutu:
 +   CPY.W #$0000
     BEQ .eiOsunut
     DEC
-    BPL +
-    LDA.W #$0000
-+   LDX.W #!VB_Leveys
+    LDX.W #!VB_Leveys
     JSL TG_Onnistui
     RTL
   .suora:

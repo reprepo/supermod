@@ -158,14 +158,7 @@ GG_Seuraa:
     LDA.B DP_Temp14                             ; portti alkoi juuri aueta
     BEQ .paluu
     JSR GG_Kohta
-    BPL +
-    LDA.W #$0000
-+   STX.B DP_Temp12
-    CMP.B DP_Temp12
-    BCC +
-    TXA
-    DEC
-+   JSL TG_Onnistui
+    JSL TG_Onnistui
   .paluu:
     RTS
 
