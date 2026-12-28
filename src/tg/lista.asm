@@ -626,7 +626,7 @@ TG_PiirraValinta:
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX+9)
     JSR TG_ValikkoTeksti
     LDA.W #TG_Selitteet_harjoitus
-    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-9)
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-10)
     JMP TG_ValikkoTeksti
 +
     JSR TG_EnnatyksenHuone
@@ -1171,11 +1171,11 @@ TG_Selitteet:                                   ; samassa järjestyksessä kuin 
   .omat:     db "CUSTOM ITEMS. NO RECORDS.",0
   .tyhja:    db "NO RECORD YET",0
   .putki:    db "BEST     IN A ROW",0
-  .lukossa:  db "CLEAR LEVEL 4 OF EACH",0
+  .lukossa:  db "CLEAR 4 OR THE LAST OF EACH",0
   .finaali:  db "CLEAR THE FOUR FINALS",0
   .auki:     db "ALL PARTS",0
   .osa:      db "PRACTICE",0
-  .harjoitus: db "NO RECORD",0
+  .harjoitus: db "NO RECORDS",0
   .osuus:    db " OF ",0
 TG_Tasonimet:
     dw .t1,.t2,.t3,.t4,.t5
