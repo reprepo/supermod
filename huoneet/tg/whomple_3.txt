@@ -1,0 +1,84 @@
+# Whomple jump, normaali: matala katto ja korkeat pilarit.
+merkisto _koulu.txt
+koko 7 2
+laatasto A
+alku 2 12
+lahto 4
+maali 108 8 110 11
+plm TG_PLM_Este 102 8 0
+paluu 31 12 88 12 F
+ovi oikea 8 0
+ovi vasen 8 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............BBBBBBBBBB
+B.................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............BBBBBBBBBB
+B.................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.............BBBBBBBBBB
+B.....................................................................................................BBBBBBBBBB
+B.....................................................................................................CCCCCCCCCB
+B..............................................................................................................B
+B..............................................................................................................B
+B..............................................................................................................B
+B...................................................FF..................FF.....................................B
+BFFFLFFFFFFFFFFFFFFFFFFFFFFFFF=...........FF........BB........FF........BB........FF.....=FFFFFFFFFFFFFFFFFFLllB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........BB........BB........BB........BB........BB.....BBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso3
+tausta 108 8 viiva
