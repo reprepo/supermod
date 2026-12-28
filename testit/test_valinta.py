@@ -220,6 +220,39 @@ class Arvonta(unittest.TestCase):
         self.assertEqual(sivut[1][rivi], bytes(18), "puuttuvan kyvyn rivi on tyhjä")
 
 
+class MotherBraininSpazer(unittest.TestCase):
+    """Mother Brainissa Samuksella on Plasman lisäksi aina Spazer, mutta uutena vain Plasma on päällä."""
+
+    def test_spazer_tulee_aina_ja_viesti_kertoo_vain_uudesta(self):
+        ovella = Ovella()
+        for puuttuu, paalla, uusi in (((), 0x100B, True), ((SPAZER,), 0x100B, True), ((PLASMA,), 0x1007, False), ((PLASMA, SPAZER), 0x1007, True)):
+            with self.subTest(puuttuu=puuttuu):
+                ennen = 0x1003 | 8 * (PLASMA not in puuttuu) | 4 * (puuttuu == (PLASMA,))
+                peli = ovella.halliin(MOTHER_BRAIN, puuttuu, CollectedBeams=ennen, EquippedBeams=ennen)
+                self.assertEqual((peli.lue("CollectedBeams"), peli.lue("EquippedBeams")), (0x1007 if PLASMA in puuttuu else 0x100F, paalla))
+                Arvonta.kulje_viestiin(self, peli)
+                self.assertEqual(viesti(peli), ["X-RAY SCOPE", "SPAZER"] if uusi else ["X-RAY SCOPE"])
+
+    def test_jalustalta_otettu_plasma_ei_tule_paalle_spazerin_kanssa(self):
+        peli = Ovella().halliin(MOTHER_BRAIN, (PLASMA,), BR_Vaikea=1)
+        self.assertEqual(peli.lue("BR_ValintaKyky"), PLASMA)
+        valitse(peli, UUSI_KYKY)
+        self.assertEqual((peli.lue("CollectedBeams"), peli.lue("EquippedBeams")), (0x100F, 0x100B))
+
+    def test_puuttunutta_spazeria_ei_enaa_tarjota(self):
+        ovella = Ovella()
+        for viive in range(12):
+            peli = ovella.halliin(MOTHER_BRAIN, (SPAZER, PLASMA, SCREW), viive=viive, perille=False, BR_Vaikea=1)
+            self.assertIn(peli.lue("BR_ValintaKyky"), (PLASMA, SCREW))
+
+    def test_pelaajan_valitsema_sade_ei_vaihdu(self):
+        peli = Ovella().halliin(MOTHER_BRAIN, EquippedBeams=0x1003)
+        self.assertEqual(peli.lue("EquippedBeams"), 0x1003, "pois kytketty Plasma pysyy pois, eikä Spazer tule tilalle")
+
+    def test_ridleyssa_spazeria_ei_ole(self):
+        self.assertEqual(Ovella().halliin(MOTHER_BRAIN - 1).lue("CollectedBeams"), 0x100B)
+
+
 class VaikeaKierros(unittest.TestCase):
     """Vaikeutetuilla pomoilla valinta on jokaisessa hallissa paitsi kolmannen pomon jälkeen."""
 

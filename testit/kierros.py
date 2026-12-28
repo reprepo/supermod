@@ -13,7 +13,7 @@ POMOT = (("BombTorizo", 0x1004, 0x0000),        # Morph, Bombs
          ("Draygon", 0x7125, 0x1007),
          ("GoldenTorizo", 0x7327, 0x100B),      # + Space Jump, Spring Ball; Plasma Spazerin tilalle
          ("Ridley", 0x732F, 0x100B),            # + Screw Attack
-         ("MotherBrain", 0xF32F, 0x100B))       # + X-Ray
+         ("MotherBrain", 0xF32F, 0x100F))       # + X-Ray, Spazer takaisin
 SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 1, 2, 3, 6, 7, 9
 TILA = ("Energy", "MaxEnergy", "ReserveEnergy", "MaxReserveEnergy", "Missiles", "MaxMissiles",
         "SuperMissiles", "MaxSuperMissiles", "PowerBombs", "MaxPowerBombs")
@@ -92,19 +92,26 @@ def pomon_aseet(numero):
     return {"SuperMissiles": superit, "MaxSuperMissiles": superit, "PowerBombs": bombit, "MaxPowerBombs": bombit}
 
 
+def paalla(sateet):
+    """Kerätyistä säteistä ne, jotka modi kytkee: Spazer jää pois, kun Plasma on."""
+    return sateet & ~KYKY[SPAZER][2] if sateet & KYKY[PLASMA][2] else sateet
+
+
 def aseta_kyvyt(peli, esineet, sateet):
-    for nimi, arvo in zip(KYVYT, (esineet, esineet, sateet, sateet)):
+    for nimi, arvo in zip(KYVYT, (esineet, esineet, sateet, paalla(sateet))):
         peli.kirjoita(nimi, arvo)
 
 
 def pomon_kyvyt(numero, puuttuu=()):
-    """Kyvyt pomon luona, kun osa puuttuu. Spazer jää, jos sen korvaava Plasma puuttuu."""
+    """Kyvyt pomon luona, kun osa puuttuu. Spazer jää, jos sen korvaava Plasma puuttuu, ja Mother Brainissa se on aina."""
     _, esineet, sateet = POMOT[numero]
     if PLASMA in puuttuu and numero >= GOLDEN_TORIZO:
         sateet |= KYKY[SPAZER][2]
     for kyky in puuttuu:
         esineet, sateet = esineet & ~KYKY[kyky][1], sateet & ~KYKY[kyky][2]
-    return dict(zip(KYVYT, (esineet, esineet, sateet, sateet)))
+    if numero == MOTHER_BRAIN:
+        sateet |= KYKY[SPAZER][2]
+    return dict(zip(KYVYT, (esineet, esineet, sateet, paalla(sateet))))
 
 
 def merkitse_puuttuviksi(peli, *kyvyt):
@@ -116,6 +123,8 @@ def merkitse_puuttuviksi(peli, *kyvyt):
         arvo = peli.lue(nimi) & ~(esineet if nimi.endswith("Items") else sateet)
         if PLASMA in kyvyt and SPAZER not in kyvyt and nimi.endswith("Beams") and peli.lue("BR_Pomo") >= GOLDEN_TORIZO:
             arvo |= KYKY[SPAZER][2]                                 # Plasma ei ole korvannut Spazeria
+        if peli.lue("BR_Pomo") == MOTHER_BRAIN and (nimi == "CollectedBeams" or nimi == "EquippedBeams" and PLASMA in kyvyt):
+            arvo |= KYKY[SPAZER][2]                                 # Mother Brainissa se on aina
         peli.kirjoita(nimi, arvo)
 
 
