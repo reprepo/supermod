@@ -55,6 +55,35 @@ class CrystalSpark(unittest.TestCase):
         self.assertEqual(n.lue("PowerBombs"), 11, "uusi yritys heti")
         self.assertEqual(n.lue("SpecialSamusPaletteType"), 0, "annettu lataus loppuu räjähdykseen")
 
+    def test_helpoilla_tasoilla_korkeus_saa_heittaa_kolme_pikselia(self):
+        self.korkeudet(OMA, 192, 3)
+
+    def test_viimeisella_tasolla_pommin_on_osuttava_itse(self):
+        self.korkeudet(LOHKOT, 432, 0)
+
+    def korkeudet(self, huone, lattia, vara):
+        """Väljyyden sisällä pommi siirtyy oikealle korkeudelle."""
+        oikea = lattia - crystalspark.KORKEUS
+        n = Nauhoitin(tgapu.lista(), huone)
+        crystalspark.valitse(n, crystalspark.POMMIT)
+        n.kunnes(lambda: n.x >= 120, "oikea")
+        for _ in range(2):
+            n.aja(3, "alas")
+            n.aja(12)
+        tila = n.tallenna()
+        for ero in (-4, -3, -1, 0, 1, 3, 4):
+            with self.subTest(huone=huone, ero=ero):
+                n.lataa(tila)
+                for nimi in ("SamusYPosition", "SamusPreviousYPosition"):
+                    n.peli.kirjoita(nimi, oikea + ero)
+                n.aja(1, "x")
+                n.aja(1)
+                alku = crystalspark.pommin_y(n)
+                n.aja(2)
+                self.assertIsNotNone(alku)
+                kelpaa = abs(ero) <= vara
+                self.assertEqual(crystalspark.pommin_y(n) == oikea, kelpaa, (alku, oikea))
+
     def test_matalalle_laskettu_pommi(self):
         n = self.n
         self.rajahdyksen_loppuun()
@@ -85,6 +114,23 @@ class Puku(unittest.TestCase):
         n.aja(20, "oikea", "b")
         n.aja(2)
         self.assertEqual((n.lue("KS_Puku"), n.lue("Energy"), n.lue("PowerBombs")), (0, 50, 11))
+
+    def test_neuvo_kun_lataus_loppui_ennen_rajahdyksen_loppua(self):
+        n = Nauhoitin(tgapu.lista(), OMA)
+        crystalspark.valitse(n, crystalspark.POMMIT)
+        crystalspark.lataa(n)
+        n.aja(36)
+        n.aja(2, "ylos")
+        n.aja(4, "vasen")
+        crystalspark.laske_pommi(n, 192, "vasen")
+        n.kunnes(lambda: n.liike == 4, enintaan=60)
+        n.aja(2, "ylos")
+        n.aja(6)
+        n.aja(2, "ylos")
+        n.kunnes(lambda: n.lue("PowerBombExplosionStatus"), enintaan=200)
+        n.kunnes(lambda: not n.lue("PowerBombExplosionStatus"), enintaan=300)
+        n.aja(2)
+        self.assertEqual(tgapu.palaute(n.peli), "THE CHARGE RAN OUT")
 
     def test_lahtoviiva_vie_puvun(self):
         n = self.n
