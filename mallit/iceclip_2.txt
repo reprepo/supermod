@@ -1,0 +1,168 @@
+# Tehty: testit/mallitekija.py
+26 oikea
+22
+2 x
+30 b oikea
+4
+2 select
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+3 alas
+3
+12 b
+2 vasen
+4
+3 alas
+3
+12 b
+2 oikea
+4
+38 oikea

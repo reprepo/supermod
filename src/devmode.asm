@@ -776,6 +776,7 @@ Dev_SiivoaPeli:
     BNE .taistelusta
     RTL
   .taistelusta:
+    JSL TG_PoistaPomo
     LDA.W #$0000
     STA.L Dev_Tila
     STA.L TG_Tila

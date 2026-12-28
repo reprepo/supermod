@@ -5,7 +5,7 @@ laatasto A
 ovi oikea 8 0
 alku 2 12
 lahto 4
-maali 14 8 14 11
+maali 13 8 14 11
 plm TG_PLM_Este 12 8 0
 plm TG_PLM_Taulu 7 10 1
 plm TG_PLM_Taulu 11 10 2
@@ -57,5 +57,5 @@ bbbpqbbbbbbpqbbb
 
 [leimaukset]
 tausta 4 8 viiva
-tausta 14 8 viiva
+tausta 13 8 viiva
 0 3 taso3

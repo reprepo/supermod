@@ -1,0 +1,19 @@
+# Tehty: testit/mallitekija.py
+36 oikea
+38 oikea a
+4 vasen
+41 vasen a
+4 oikea
+94 oikea a
+34
+1 start
+26
+5 a
+8
+1 a
+5
+6 start
+106 a
+101 oikea a
+6
+17 oikea

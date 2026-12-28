@@ -17,6 +17,10 @@ def taso(huone):
     return tg.Taso(tg.KARTAT / f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{huone % tg.TASOJA + 1}.txt")
 
 
+def tasoja(tekniikka):
+    return sum((tg.KARTAT / f"{tg.TEKNIIKAT[tekniikka]}_{t + 1}.txt").is_file() for t in range(tg.TASOJA))
+
+
 def puoli(huone, numero):
     return next(p for p, _, n in taso(huone).kartta.ovien_paikat if n == numero)
 
@@ -48,7 +52,7 @@ def ovipaikka(huone):
 
 class Ovet(unittest.TestCase):
     def molempiin_suuntiin(self, tekniikka):
-        for huone in range(tekniikka * tg.TASOJA + 1, (tekniikka + 1) * tg.TASOJA):
+        for huone in range(tekniikka * tg.TASOJA + 1, tekniikka * tg.TASOJA + tasoja(tekniikka)):
             with self.subTest(huone=huone):
                 edellinen = huone - 1
                 peli = tgapu.harjoitus(edellinen)
@@ -64,12 +68,13 @@ class Ovet(unittest.TestCase):
                 self.assertEqual(peli.lue("TG_Taso"), edellinen % tg.TASOJA)
                 self.assertEqual(ovesta(peli, tg.SEURAAVA), huone)
                 self.assertEqual(paikka(peli), alkupaikka(huone))
-                self.assertEqual(peli.lue_tavut("TG_Ennatykset", 120), bytes(120))
+                self.assertEqual(peli.lue_tavut("TG_Ennatykset", 360), bytes(360))
 
 
 def _lisaa():
     for k, nimi in enumerate(tg.TEKNIIKAT):
-        setattr(Ovet, f"test_{nimi}", lambda self, k=k: self.molempiin_suuntiin(k))
+        if tasoja(k):
+            setattr(Ovet, f"test_{nimi}", lambda self, k=k: self.molempiin_suuntiin(k))
 
 
 _lisaa()
@@ -142,8 +147,10 @@ class Maaliovelta(unittest.TestCase):
     def test_paluureitti_on_auki_lahtoviivaan_asti(self):
         """Maaliovesta tultaessa ja alusta alettaessa laatat ovat oikein, ja lähtöviiva palauttaa ne."""
         for huone in range(len(tg.TEKNIIKAT) * tg.TASOJA):
+            if huone % tg.TASOJA >= tasoja(huone // tg.TASOJA) - 1:         # viimeisen tason maaliovi vie listaan
+                continue
             tiedot = taso(huone)
-            if not tiedot.paluut or huone % tg.TASOJA == tg.TASOJA - 1:     # tason 5 maaliovi vie listaan
+            if not tiedot.paluut:
                 continue
             with self.subTest(tiedot.nimi):
                 peli = self.saavu(huone)
@@ -192,6 +199,22 @@ class Maaliovelta(unittest.TestCase):
                     else:
                         tg.Taso(polku)
 
+    def test_este_ei_saa_olla_oven_luukun_paalla(self):
+        with tempfile.TemporaryDirectory() as kansio:
+            kartat = Path(kansio) / "tg"
+            shutil.copytree(tg.KARTAT, kartat)
+            polku = kartat / "charge_5.txt"
+            polku.write_text(polku.read_text(encoding="utf-8").replace("TG_PLM_Este 13 4", "TG_PLM_Este 14 4"), encoding="utf-8")
+            self.assertRaisesRegex(tg.Karttavirhe, "este on oven luukun päällä", tg.Taso, polku)
+
+    def test_maalin_on_oltava_oven_edessa(self):
+        with tempfile.TemporaryDirectory() as kansio:
+            kartat = Path(kansio) / "tg"
+            shutil.copytree(tg.KARTAT, kartat)
+            polku = kartat / "charge_3.txt"
+            polku.write_text(polku.read_text(encoding="utf-8").replace("maali 13 8", "maali 14 8"), encoding="utf-8")
+            self.assertRaisesRegex(tg.Karttavirhe, "maali on vasta oven luukun kohdalla", tg.Taso, polku)
+
 
 class ValmisVauhti(unittest.TestCase):
     """Vauhtia tai latausta ei voi hakea ennen lähtöviivaa eikä viedä ovesta seuraavaan huoneeseen."""
@@ -228,9 +251,11 @@ class Kavely(unittest.TestCase):
 
     def kavele(self, tekniikka):
         reitit = json.loads(paluureitti.REITIT.read_text(encoding="utf-8"))
+        if not tasoja(tekniikka):
+            self.skipTest("huoneita ei vielä ole")
         peli = tgapu.lista()
         tgapu.huoneeseen(peli, tekniikka * tg.TASOJA)
-        for huone in range(tekniikka * tg.TASOJA, (tekniikka + 1) * tg.TASOJA):
+        for huone in range(tekniikka * tg.TASOJA, tekniikka * tg.TASOJA + tasoja(tekniikka)):
             nimi = f"{tg.TEKNIIKAT[tekniikka]}_{huone % tg.TASOJA + 1}"
             with self.subTest(nimi):
                 paluureitti.maaliovelle(peli, huone)
@@ -240,7 +265,7 @@ class Kavely(unittest.TestCase):
                     self.assertTrue(paluureitti.liiku(peli, liike), (liike, paikka(peli)))
                 self.assertTrue(paluureitti.Matka(peli, nimi).perilla(), paikka(peli))
                 if not peli.lue("TG_Kesken"):                   # muuten reitti ylitti jo lähtöviivan
-                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 60, "vasen")
+                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 240, "vasen")
 
 
 class SarkyneetLohkot(unittest.TestCase):

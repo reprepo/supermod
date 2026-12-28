@@ -81,9 +81,7 @@ TG_NaytaTulo:
     LDX.W #(!TGR_Palkki*$40)+(2*2)
     JSR TG_OmaTeksti
     JSR TG_TasonNumero
-    ASL
-    TAY
-    LDA.W TG_Tasonimet,Y
+    JSR TG_TasonNimi
     LDX.W #(!TGR_Palkki*$40)+(10*2)
     JSR TG_OmaTeksti
     LDA.W #!TG_PalkinKesto
@@ -119,6 +117,7 @@ TG_NaytaOhje:
     LDA.W #!TG_Oranssi
     STA.L TG_Vari
     JSR TG_TasonNumero                          ; tekniikan nimi ja taso
+    PHX
     PHA
     TXA
     ASL
@@ -127,9 +126,8 @@ TG_NaytaOhje:
     LDX.W #TG_Paikka(7,3)
     JSR TG_OmaTeksti
     PLA
-    ASL
-    TAY
-    LDA.W TG_Tasonimet,Y
+    PLX
+    JSR TG_TasonNimi
     LDX.W #TG_Paikka(8,3)                       ; omalla rivillään: pisin nimi on 18 merkkiä
     JSR TG_OmaTeksti
     LDA.W #!TG_Valkoinen
@@ -153,14 +151,16 @@ TG_NaytaOhje:
     LDX.W #TG_Paikka(8,17)
     LDA.W #TG_Tekstit_paras
     JSR TG_OmaTeksti
-    JSR TG_TasonNumero
-    TAY
     JSR TG_HuoneenEnnatys
-    LDX.W #TG_Paikka(8,22)
-    CPY.W #$0000
+    PHA
+    JSR TG_OnkoVapaa
     BEQ +
+    PLA
+    LDX.W #TG_Paikka(8,22)
     JMP TG_PiirraAika
-+   JMP TG_PiirraLuku
++   PLA
+    LDX.W #TG_Paikka(8,22)
+    JMP TG_PiirraLuku
   .paluu:
     RTS
 
@@ -291,8 +291,7 @@ TG_Naytto:
     PHB
     PHK
     PLB
-    JSR TG_TasonNumero
-    CMP.W #$0000
+    JSR TG_OnkoVapaa
     BEQ .kello                                  ; putki voi muuttua milloin vain
     LDA.L TG_Kesken
     BEQ +
@@ -524,8 +523,7 @@ TG_PiirraKelloRivi:
     JSR TG_TyhjennaRivi
     LDA.W #!TG_Valkoinen
     STA.L TG_Vari
-    JSR TG_TasonNumero
-    CMP.W #$0000
+    JSR TG_OnkoVapaa
     BEQ .putki
     LDX.W #22*2
     LDY.W #9
@@ -752,8 +750,7 @@ TG_PutkiKasvaa:
     BCS +
     INC
     STA.L TG_Putki
-+   JSR TG_TasonNumero
-    CMP.W #$0000
++   JSR TG_OnkoVapaa
     BNE .paluu
     JSR TG_OnkoApuja
     BNE .paluu

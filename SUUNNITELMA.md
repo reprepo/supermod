@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 27.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 12 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.0.0 GitHub Releases -sivulla. Seuraavaksi Training Groundsiin tulee 16 uutta tekniikkaa.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 20 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.1.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -51,7 +51,7 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
 | 7 | Draygon | Ei uutta |
 | 8 | Golden Torizo | Space Jump, Plasma (Spazerin tilalle), Spring Ball |
 | 9 | Ridley | Screw Attack |
-| 10 | Mother Brain | X-Ray |
+| 10 | Mother Brain | X-Ray, Spazer (Plasman lisäksi) |
 
 ### Hallin valinta
 
@@ -71,6 +71,10 @@ Kyvyt ja aseet kertyvät, eli jokainen rivi lisätään edellisiin:
   Torizon ja Ridleyn huoneissa, joten Varia saa puuttua. Vaikka kaikki muut puuttuisivat, jokaisesta huoneesta pääsee ulos
   ja jokaisen pomon voi voittaa. Kraid vaatii silloin seinähypyn tai nousun vatsapiikin päältä, eikä sinne lisätä askelmaa.
 - Plasma korvaa Spazerin, eikä puuttuvaa Spazeria sen jälkeen tarjota. Jos Plasma puuttuu, Spazer jää.
+- Mother Brainissa Samuksella on aina myös Spazer, vaikka se olisi puuttunut kierrokselta (käyttäjän pyyntö 28.12.2026). Plasma on
+  valmiiksi päällä, ja SAMUS-sivulla niistä saa valita jommankumman. Molemmat saa päälle vain alkuperäisen pelin valikkoglitchillä
+  (Spazer päälle, sitten saappaiden kohdalla vasen ja A yhtä aikaa). Silloin peli saa jumittua tai kaatua, eikä sitä estetä.
+  Tallennukset eivät saa muuttua: `testit/test_mother_brain_spazer.py`.
 - Jokainen kierros arpoo kyvyt uudestaan.
 
 Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomoista mukana ovat vain yllä luetellut.
@@ -383,7 +387,7 @@ Käyttäjä pyysi 27.12.2026 toteuttamaan koko suunnitelman: seuraava vaihe alka
 
 ### Miten se toimii
 
-- **Valikko:** OPTION MODE -ruudussa on näkyvä rivi TRAINING GROUNDS. Siitä avautuu lista: 12 tekniikkaa ja jokaisessa viisi tasoa.
+- **Valikko:** OPTION MODE -ruudussa on näkyvä rivi TRAINING GROUNDS. Siitä avautuu lista, jossa on tekniikat ja niiden tasot.
   Kaikki ovat auki alusta asti. Listassa näkyvät suoritetut tasot ja ennätykset, ja kun kaikki on suoritettu, otsikko vaihtaa väriä.
 - **Tasot:** jokainen on oma huoneensa.
 
@@ -445,6 +449,74 @@ Julkaistaan kolmessa erässä. Huoneiden sisältö on ehdotus, joka tarkentuu pe
 | 3 | X-Ray climb | Muutama askel | Yksi ruutu ylös | Kaksi ruutua ylös | Nousu, ja ylhäältä wall jump ulos |
 | 3 | Crystal Flash | Huone antaa oikean tilanteen | Lohkoihin kuluu ammuksia, ja loput on säästettävä | Piikeistä yksi osuma, ja täysi energia vie seuraavien yli | Lohkot, osuma piikeistä ja Crystal Flash kapealla pylväällä |
 | 3 | Charge-hyökkäykset | Yksi ase, yksi kohde | Kaikki neljä asetta | Kohteet piikkien takana | Hyökkäys kesken wall jump -nousun |
+
+### Laajennus: 16 uutta tekniikkaa
+
+Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. Uudet kootaan haaraan `feat/v3-lisaa`.
+
+| Erä | Tekniikat |
+|---|---|
+| A | Crouch jump ja down-grab, mid-air morph, damage boost, gravity jump, double bomb jump, speedball |
+| B | Jatkuva wall jump, jatkuva vino bomb jump, ceiling bomb jump, moonfall, grapple jump, Kraid quick kill |
+| C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
+
+- Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jää pois.
+- Tasoja on viisi, paitsi murder beamissa ja crystal sparkissa kolme ja spike suitissa neljä.
+- **Lista** on jaettu aiheittain neljälle sivulle: JUMPS, BALL, SPEED ja TRICKS. L ja R vaihtavat sivua. X-Ray climbin rivillä lukee, että
+  tasoja on lisää. Kun kohdistin on tasolla 6 tai yli, numerorivi alkaa kuudesta ja muiden rivien tankit ovat piilossa.
+- **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja uudet ovat omassaan ($70:1480). Tilaa on
+  yhteensä 36 tekniikalle.
+- **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
+  yli sadan huoneen omille tiloille.
+- **Vesi:** pelin omaa vettä ei voi piirtää, koska harjoitusten tekstit ovat samalla kerroksella. Vedestä on fysiikka ja sininen sävy.
+- **Crouch jump:** jokainen reuna on 8 laattaa korkea, joten tavallinen hyppy tai pelkkä kyykkyhyppy ei riitä. Tasoilla 2–5 maalin edessä
+  on pylväs, joka aukeaa vasta, kun kaikille reunoille on noustu crouch jumpilla: muuten yksi seinähyppy riittäisi.
+- **Double bomb jump** on sama liike kuin bomb jump, mutta tiukemmalla rytmillä. Käyttäjä päätti pitää sen omana rivinään: maalin portti
+  aukeaa, kun kaksi peräkkäistä nousua nostaa kaksi laattaa (ikkuna 14 ruutua).
+- **Mid-air morph:** raon suu on kahden laatan ja itse rako laatan korkuinen, joten siihen mahtuu vain pallona. Raot ovat 4–7 laatan
+  korkeudella. Tason 4 rakojen edessä on laavakuoppa, ja tasolla 5 ensimmäiseen rakoon noustaan wall jump -kuilua.
+- **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
+  maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
+  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
+- **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
+  sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
+- **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
+  pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
+  Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
+- **Gravity jump** (mitattu pelissä): peli kulkee Startin jälkeen 31 ruutua kuvan himmetessä, ja hyppy painetaan silloin. Tauolla puku
+  pois, ja hyppynappi on pohjassa, kun kuva palaa. Mitä myöhemmin hyppy alkaa, sitä korkeammalle Samus nousee: 1. ruudulla 148 ja
+  30. ruudulla 382 pikseliä. Tavallinen hyppy nousee puvun kanssa 111 ja ilman 49. Palkin ikkuna on ne viimeiset ruudut, jotka riittävät
+  tason kielekkeelle. Puku palaa, kun Samus seisoo. Aukot ovat kaukana seinistä tai piikkien välissä, jotta seinähypyillä ei pääse ylös.
+
+### Lopputasot
+
+Käyttäjän pyyntö 28.12.2026: "Lisää jokaiseen tekniikkaharjoittelukohtaan (esim. Jump) oma lopputaso, jossa hyödynnetään kaikkia opittuja
+tekniikoita."
+
+Käyttäjän päätökset:
+
+- Neljä lopputasoa: JUMPS, BALL, SPEED ja TRICKS. Kussakin tarvitaan sivun jokaista tekniikkaa. TRICKSin viimeinen osa on Kraid quick kill.
+- Suuri finaali tehdään viimeisenä: noin kahdeksan tärkeintä tekniikkaa, kaksi joka sivulta, ketjutettuna. Osaavalla pari minuuttia.
+- Taso koostuu osista, joiden välissä on ovi. Kuolema aloittaa osan alusta, mutta kello käy koko ajan. Ennätys on koko tason aika.
+- Lopputaso aukeaa, kun sivun jokaisesta tekniikasta on läpäisty vähintään taso 4. Suuri finaali aukeaa, kun neljä lopputasoa on läpäisty.
+
+- Osat järjestyksessä. Nuoli tarkoittaa, että tekniikasta jatketaan suoraan seuraavaan. Jos ketju ei toimi pelissä, se jaetaan kahteen osaan:
+
+| Lopputaso | Osat |
+|---|---|
+| JUMPS | 1. Wall jump → jatkuva wall jump → crouch jump. 2. Yhden seinän wall jump → damage boost. 3. Gravity jump → Spring Ball -hyppy. 4. Grapple jump |
+| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Ceiling bomb jump → jatkuva vino bomb jump |
+| SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
+| TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
+
+Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
+
+- Jos tekniikassa on vain kolme tasoa, vaaditaan niistä vaikein. Taso 5 tai ylempi kelpaa tason 4 sijaan.
+- Läpäisy on tallennettu ennätys: versiossa 3.0.0 tehdyt kelpaavat, mutta hidastuksella tai omilla varusteilla tehdyt eivät.
+- Lukittu rivi näkyy listalla, ja siitä selviää, mitä puuttuu (esimerkiksi 3/8). Mallisuoritus ja ohjeet ovat osakohtaisia.
+
+Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
+osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
 ### Tekninen toteutus
 

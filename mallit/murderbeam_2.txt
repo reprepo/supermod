@@ -1,0 +1,17 @@
+# Tehty: testit/mallitekija.py
+26 oikea
+32 start
+40
+3 oikea
+20
+3 vasen a
+40
+6 start
+40
+6 oikea
+12
+12 vasen
+6
+66 x
+52
+50 oikea

@@ -44,6 +44,7 @@ Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
 | `V` `W` `K` `=` | Vaalea kivi | Tekniikan paikka: hyppyseinä (`VW`), kulmakivi (`K`), raon tai laukaisupaikan reuna (`=`) |
 | `L` `l`, leima `viiva` | Jade | Lähtöviiva ja maali: pylväs taustalla ja lattia sen alla. Maalin pylväs on alueen `maali` alkureunassa, jossa kello pysähtyy, ja jade jatkuu siitä ovelle. Ei mihinkään muuhun |
 | `^` `v` `<` `>` `~` | Valkoiset piikit ja laava | Vaara, vain tasoilla 4 ja 5. Laava on lohkoja, koska pelin oma laava piirtyisi tekstien tilalle |
+| `n` | Musta | Seinän kolo vihollista varten. Kiinteä: Samus ei mahdu siihen |
 | `s` `m` | Pelin omat lohkot | Speed block ja mureneva lohko, molemmat palautuvat |
 | leimat `taso1`–`taso5` | Viisi spiraalia vasemmassa seinässä päällekkäin | Huoneen taso: palavien määrä. Paikka on aina `0 <alun rivi - 9>`, jolloin ne näkyvät ohjeen vieressä, kun huone alkaa |
 
@@ -51,7 +52,8 @@ Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
 - `[paletti]` ja `[kopiot]` saavat olla vain merkistössä. Edellinen vaihtaa laataston värejä (`paletti väri RRGGBB...`), jälkimmäinen tekee
   uuden laatan pelin laatasta (`uusi lähde paletti [takana|edessa]`, `-` = paletti ennallaan, `takana` = Samuksen takana). Rakennus tekee
   niistä taulukot tiedostoon `tg_tyyli.asm`, ja `src/tg/tyyli.asm` kirjoittaa ne RAMiin, kun huone latautuu.
-- Asetukset `alku`, `lahto`, `maali`, `paluu`, `plm`, `esineet` ja `energia` tulkitsee `tyokalut/tg.py`.
+- Pomohuone (`pomo kraid`) käyttää merkistöä `tg/_kraid.txt` ja pelin omaa luolaa: koulun merkkejä, jadea ja tasomerkkejä ei ole.
+- Asetukset `alku`, `lahto`, `maali`, `paluu`, `pomo`, `plm`, `esineet` ja `energia` tulkitsee `tyokalut/tg.py`.
 
 ## Uuden kartan käyttöönotto
 

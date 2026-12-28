@@ -26,4 +26,4 @@
 4 vasen
 29 vasen a
 4 oikea
-45 oikea a
+32 oikea a
