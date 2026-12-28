@@ -101,6 +101,8 @@ BO_Piilota:
     LDA.W #$0000
     STA.L Botwoon_deathFlag
     STA.L Botwoon_bodyDeathFlag
+    INC
+    STA.W Enemy_health
     LDA.W #Function_Botwoon_Initial
     STA.W Botwoon_function
     LDA.W #$7FFF
@@ -110,26 +112,52 @@ BO_Piilota:
     LDA.W Enemy_properties
     ORA.W #$0500
     STA.W Enemy_properties
-    LDY.W #$0022
-  .silmukka:
-    LDA.W EnemyProjectile_ID,Y
-    CMP.W #EnemyProjectile_BotwoonsBody
-    BNE +
-    LDA.W #$0000
-    STA.W EnemyProjectile_ID,Y
-+   DEY
+    JSL Clear_Enemy_Projectiles                 ; vartalo ja ilmassa olevat sylkyt pois
+    RTS
+
+; C = 1, jos jokin Samuksen ammus (slotit 0..3) on Special Beam Attack ($8000-bitti).
+BO_OnkoSba:
+    LDY.W #$0006
+-   LDA.W SamusProjectile_Types,Y
+    BMI .on
     DEY
-    BPL .silmukka
+    DEY
+    BPL -
+    CLC
+    RTS
+  .on:
+    SEC
+    RTS
+
+; Estä pelin oma kuolinsekvenssi (seinän murtuminen) jos Botwoon kuolee X-factor-vaiheessa.
+BO_TarkistaKuolema:
+    LDA.W Enemy_health
+    BEQ .kuoli
+    LDA.L Botwoon_deathFlag
+    ORA.L Botwoon_bodyDeathFlag
+    BNE .kuoli
+    CLC
+    RTS
+  .kuoli:
+    JSR BO_Piilota
+    LDA.W #$0005
+    JSR BO_Vaiheeseen
+    SEC
     RTS
 
 BO_Ruutu:
     LDA.L BO_Vaihe
+    BEQ +
+    LDA.W TimeIsFrozenFlag
+    BNE .palaa
++   LDA.L BO_Vaihe
     ASL
     TAX
     JSR.W (.vaiheet,X)
     LDA.L BO_Aika
     INC
     STA.L BO_Aika
+  .palaa:
     RTL
   .vaiheet:
     dw BO_Alustus, BO_Odottaa, BO_Taistelu, BO_Viimeistely, BO_Poissa, BO_Uusinta
@@ -161,17 +189,7 @@ BO_Odottaa:
 BO_Taistelu:
     LDA.W #$0001
     STA.L Scrolls
-    ; Estä pelin oma kuolinsekvenssi joka tapauksessa
-    LDA.W Enemy_health
-    BEQ .suojaa
-    LDA.L Botwoon_deathFlag
-    BEQ +
-  .suojaa:
-    LDA.W #$0000
-    STA.L Botwoon_deathFlag
-    LDA.W #$0001
-    STA.W Enemy_health
-+   ; Ajoitusmerkki tasoilla 1 ja 2
+    ; Ajoitusmerkki tasoilla 1 ja 2
     JSL TG_TasoX
     CPX.W #$0004
     BCS +
@@ -186,12 +204,15 @@ BO_Taistelu:
     BCS +
     LDA.W #$0001
     STA.L BO_OsumaSamus
-+   ; Tunnista Wave SBA:n laukaisu (PowerBombs väheni)
++   ; Tunnista aito Wave SBA:n laukaisu (PowerBombs väheni JA SBA-ammus ilmestyi, ei Morph Ball PB)
     LDA.L BO_Laukaisu
     BNE .laukaisuTapahtui
     LDA.W PowerBombs
     CMP.L BO_AlkuPB
     BCS .eiLaukaisua
+    STA.L BO_AlkuPB
+    JSR BO_OnkoSba
+    BCC .eiLaukaisua
     LDA.L BO_Aika
     BNE +
     INC                                         ; varmista että BO_Laukaisu != 0
@@ -199,6 +220,10 @@ BO_Taistelu:
     BRA .laukaisuTapahtui
 
   .eiLaukaisua:
+    LDA.W Enemy_health
+    STA.L BO_EdKunto
+    JSR BO_TarkistaKuolema
+    BCS .paluu
     LDA.L BO_Aika
     CMP.W #!BO_UlosRaja
     BCC .paluu
@@ -208,13 +233,17 @@ BO_Taistelu:
     JMP BO_Vaiheeseen
 
   .laukaisuTapahtui:
-    ; Laske SBA-osumien vahinko (300/pallo; yksittäinen Wave-säde 50, ladattu 150)
+    ; Laske vain SBA-ammusten aikana tulleet >= 300 vahingot (300/pallo)
     LDA.L BO_EdKunto
     SEC
     SBC.W Enemy_health
     BEQ .tarkistaValmis
     BMI .paivitaKunto
     CMP.W #300
+    BCC .paivitaKunto
+    PHA
+    JSR BO_OnkoSba
+    PLA
     BCC .paivitaKunto
     CLC
     ADC.L BO_SbaVahinko
@@ -230,6 +259,8 @@ BO_Taistelu:
     LDA.L BO_SbaVahinko
     CMP.W #1200
     BCS .neljaOsumaa
+    JSR BO_TarkistaKuolema
+    BCS .paluu
     LDA.L BO_Aika
     CMP.W #!BO_UlosRaja
     BCC .paluu
@@ -274,7 +305,12 @@ BO_Taistelu:
     LDA.L BO_Laukaisu
     SEC
     SBC.W #!BO_IkkunaAlku
-    LDX.W #!BO_IkkunaLev
+    BPL +
+    LDA.W #$0000
++   CMP.W #!BO_IkkunaLev
+    BCC +
+    LDA.W #!BO_IkkunaLev-1
++   LDX.W #!BO_IkkunaLev
     JSL TG_Ajoitus
     JSR BO_Voitto
     RTS
@@ -374,7 +410,14 @@ BO_Poissa:
     RTS
 
 BO_Uusinta:
-    LDA.L BO_Aika
+    LDA.W Enemy_health
+    BEQ .piilota
+    LDA.L Botwoon_deathFlag
+    ORA.L Botwoon_bodyDeathFlag
+    BEQ +
+  .piilota:
+    JSR BO_Piilota
++   LDA.L BO_Aika
     CMP.W #!BO_UusintaAika
     BCC +
     JSL TG_UusiYritys

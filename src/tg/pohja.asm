@@ -381,6 +381,7 @@ TG_Lataa:
     LDA.W #$0000
     STA.L TG_Siirto
     STA.L TG_PaluuKierros
+    STA.L TG_OhitaViiva
     LDX.W #!TG_TekniikanMuistiKoko-2
 -   STA.L !TG_TekniikanMuisti,X
     DEX
@@ -773,20 +774,21 @@ TG_Lahtoviiva:
     RTS
 +   LDA.W SamusXPosition
     CMP.L !TG_TiedotPankki+!TGT_Lahto,X
-    BCS .paluu
+    BCS .mbPaluu
     LDA.L TG_EdellinenX
     CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .kerran
+  .mbPaluu:
     RTS
   .oikealle:
     LDA.L TG_EdellinenX
     CMP.L !TG_TiedotPankki+!TGT_Lahto,X
-    BCS .paluu
+    BCS .mbPaluu
     LDA.W SamusXPosition
     CMP.L !TG_TiedotPankki+!TGT_Lahto,X
-    BCC .paluu
+    BCC .mbPaluu
     JSR TG_AlunKorkeudella
-    BCS .paluu
+    BCS .mbPaluu
     JSR TG_OmaPomo                              ; tekniikka aloittaa seuraavat yritykset itse: viivan voi ylittää välillä takaisin
     BCS .kerran
     JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
@@ -795,13 +797,24 @@ TG_Lahtoviiva:
     LDA.L TG_Kesken
     BNE .paluu
     LDA.L TG_Maalissa
-    ORA.L TG_Paluulla
+    BEQ .tarkistaPaluu
+    LDA.L SK_Kaynnissa                          ; sekoituksessa läpäistyä pomohuonetta ei aloiteta enää alusta
+    BNE .paluu
+    LDA.L TG_OhitaViiva                         ; voitto tuli viivan vasemmalta: ensimmäinen ylitys maaliovelle ei resetoi
+    BEQ .uusiTaistelu
+    LDA.W #$0000
+    STA.L TG_OhitaViiva
+    RTS
+  .tarkistaPaluu:
+    LDA.L TG_Paluulla
     BEQ +
+  .uusiTaistelu:
     JSL TG_UusiYritys                           ; pomo on kuollut: viivalta uuteen taisteluun
     RTS
 +   JSR TG_KelloAlkuun
     LDA.W #$0000
     STA.L TG_Maalissa
+    STA.L TG_OhitaViiva
     STA.L TG_Paluulla                           ; särkyneet lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
     INC
     STA.L TG_Kesken
@@ -975,7 +988,14 @@ TG_MaaliSaavutettu:
     INC
     STA.L TG_Maalissa
     STA.L TG_Paluulla                           ; reitti takaisin alkuun aukeaa
-    LDA.L TG_Aika
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.W SamusXPosition
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
+    BCS +
+    LDA.W #$0001                                ; voitto tuli lähtöviivan vasemmalla puolella (esim. Botwoon D-factor -väistö)
+    STA.L TG_OhitaViiva
++   LDA.L TG_Aika
     JSL TG_TarkistaAika
     BCC +
     LDA.W #$0002
