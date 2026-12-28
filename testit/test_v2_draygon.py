@@ -729,6 +729,7 @@ class KevytRuutu(KevytApu):
             peli.lataa(alku)
             isoja, pienia = divmod(lisaa, 8)
             arvot = [peli.lue(kentta + 2 * malli) for kentta in kentat]
+            arvot[1] = arvot[1] & ~0x0E00 | 0x0A00              # paletti 5: liman oma on 7 kuten Draygonilla, ja osat lasketaan siitä
             for jarjestys, n in enumerate(n for n in range(18) if n != malli):
                 if jarjestys >= isoja + pienia:
                     peli.kirjoita(kentat[0] + 2 * n, 0)
