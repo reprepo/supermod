@@ -125,17 +125,21 @@ TG_KuumaRuutu:
     AND.W #$000F
     STA.W PaletteFXObject_SamusInHeatIndex
     LDA.L TG_Kesken
-    BNE .kuluu
+    BEQ .pidetaan
+    LDA.W SamusXPosition
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
+    BCC .pidetaan
+  .kuluu:
+    LDA.W Energy
+    STA.L TG_KuumaEnergia
+    RTS
+  .pidetaan:
     LDA.L TG_KuumaEnergia
     BEQ .kuluu
     STA.W Energy
     LDA.W #$FFFF                                ; seuraavan ruudun vahinko ei ylitä yhtä energiaa
     STA.W SubUnitEnergy
   .paluu:
-    RTS
-  .kuluu:
-    LDA.W Energy
-    STA.L TG_KuumaEnergia
     RTS
 
 ; Pelin tyhjä BG3-laatta on musta, ja sen kohdalle väri ei tule. Rivit vaihdetaan läpinäkyviksi samassa tahdissa kuin tekstirivit,

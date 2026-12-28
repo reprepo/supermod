@@ -34,6 +34,23 @@ class Kuumuus(unittest.TestCase):
         n.aja(120)
         self.assertEqual((n.lue("TG_Kesken"), n.lue("Energy")), (0, jaljella))
 
+    def test_vapaalla_tasolla_energia_pysyy_perilla(self):
+        n = huone(1)
+        malli.taso_1(n)
+        n.aja(2)
+        jaljella = n.lue("Energy")
+        n.aja(240)
+        self.assertEqual((n.lue("TG_Kesken"), n.lue("Energy")), (0, jaljella))
+
+    def test_energia_ei_kulu_lahtoviivan_vasemmalla_puolella(self):
+        n = huone(1)
+        n.aja(20, "oikea")
+        n.kunnes(lambda: n.x < 60, "vasen", enintaan=200)
+        n.aja(4)
+        jaljella = n.lue("Energy")
+        n.aja(180)
+        self.assertEqual(n.lue("Energy"), jaljella)
+
 
 class Kiire(unittest.TestCase):
     def test_kavely_ei_riita(self):
