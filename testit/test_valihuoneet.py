@@ -263,5 +263,22 @@ class Vilahdukset(unittest.TestCase):
         self.assertEqual(jalkeen, ennen)
 
 
+
+class Nopeus(unittest.TestCase):
+    def test_yksikaan_huone_ei_hidasta(self):
+        """Tehosteet, varjo, jalustat ja ampuva Samus yhtä aikaa. Pelin laskuri jää jälkeen, kun ruudun laskenta ei ehdi valmiiksi."""
+        peli, hitaat = HuonePeli(), {}
+        for n in range(1, 10):
+            peli.mene_valiin(n)
+            hitaat[n], ennen = 0, peli.lue("NMI_FrameCounter")
+            for ruutu in range(400):
+                peli.aja(1, "oikea" if ruutu % 200 < 140 else "vasen", *(("x",) if ruutu % 10 < 3 else ()), *(("a",) if ruutu % 60 < 25 else ()))
+                if peli.lue("GameState") != PELAAMINEN:
+                    break
+                nyt = peli.lue("NMI_FrameCounter")
+                hitaat[n], ennen = hitaat[n] + (nyt == ennen), nyt
+        self.assertEqual(hitaat, dict.fromkeys(range(1, 10), 0))
+
+
 if __name__ == "__main__":
     unittest.main()
