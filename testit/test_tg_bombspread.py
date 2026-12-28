@@ -57,6 +57,21 @@ class BombSpread(unittest.TestCase):
                 n.aja(10)
         self.assertEqual((n.lue("TGP_Taulut"), n.lue("TGP_Auki")), (0, 0))
 
+    def test_vajaa_lataus_kerrotaan_heti_palloksi_mentaessa(self):
+        n, tila = viivalla(LATTIA)
+        for lataus, neuvo in ((0, ""), (3, "CHARGE FULLY BEFORE ROLLING"), (44, "CHARGE FULLY BEFORE ROLLING"), (70, "")):
+            with self.subTest(lataus=lataus):
+                n.lataa(tila)
+                napit = ("x",) if lataus else ()
+                n.aja(max(lataus, 1), *napit)
+                n.aja(3, "alas", *napit)
+                n.aja(5, *napit)
+                self.assertEqual(tgapu.palaute(n.peli), "")
+                n.aja(3, "alas", *napit)
+                n.kunnes(lambda: n.liike == 4, *napit, enintaan=20)
+                n.aja(2, *napit)
+                self.assertEqual(tgapu.palaute(n.peli), neuvo)
+
     def test_sarjassa_huti_ei_vie_aiempia_vaiheita(self):
         self.heitto(SARJA, 184, bombspread.LYHYT)
         self.assertEqual(self.n.lue("TGP_Esilla"), 0x38)
