@@ -1,0 +1,51 @@
+# Gap skip, normaali: neljän laatan rako, jonka toinen puoli on alempana.
+merkisto _koulu.txt
+koko 3 1
+laatasto A
+alku 2 12
+lahto 4
+maali 44 9 46 12
+plm TG_PLM_Este 40 9 0
+ovi oikea 9 0
+ovi vasen 8 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
+B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
+B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
+B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
+B.............BBBBBBBBBBBBBBBBBBBB......BBBBBBBB
+B.............CCCCCCCCCCCCCCCCCCCC......CCCCCCCB
+B..............................................B
+B..............................................B
+B..............................................B
+BFFFLFFFFFFFFFFFFFFFFFFFFF.....................B
+BBBBBBBBBBBBBBBBBBBBBBBBB=....=FFFFFFFFFFFFFLllB
+BBBBBBBBBBBBBBBBBBBBBBBBBBFFFFBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+0 3 taso3
+tausta 44 9 viiva
