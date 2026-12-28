@@ -5,6 +5,7 @@ peliä Nauhoitin-olion kautta ja saa lukea muistia. Tulos on nauha mallit/<tekni
 tehdään uudestaan tällä. Vaihtoehto --kuvat <kansio> tallentaa kuvan 30 ruudun välein.
 """
 import argparse
+import functools
 import importlib.util
 import sys
 from pathlib import Path
@@ -115,6 +116,14 @@ class Nauhoitin:
         self.kunnes_pysahtyy(suunta, enintaan=90)
         self.aja(viive, pois)
         self.kunnes(lambda: self.liike == 0x14, pois, "a", enintaan=3)
+
+
+@functools.cache
+def viivalla(huone):
+    """Nauhoitin ja tilatallennus heti lähtöviivan ylityksen jälkeen."""
+    n = Nauhoitin(tgapu.lista(), huone)
+    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
+    return n, n.tallenna()
 
 
 def nimet(argumentit):

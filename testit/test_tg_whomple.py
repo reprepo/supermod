@@ -1,20 +1,12 @@
 """Whomple jump: lähdöt, rytmit, neuvot ja se, ettei muu kuin yhtenäinen voltti kelpaa."""
-import functools
 import unittest
 
 import tgapu
-from mallitekija import Nauhoitin
+from mallitekija import viivalla
 import whomple                  # mallitekija lisää kansion testit/mallit polkuun
 import tg
 
 VAPAA, HELPPO, MATALA, PORTIT = (tg.TEKNIIKAT.index("whomple") * tg.TASOJA + k for k in range(4))
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 class Whomple(unittest.TestCase):

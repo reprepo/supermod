@@ -198,9 +198,7 @@ DB_Ruutu:
 +   LDA.L DB_Painettu
     SEC
     SBC.L DB_Osuma
-    BPL +
-    LDA.W #$0000                                ; painoi jo ennen osumaa, mutta ei ehtinyt kääntyä
-+   LDX.W #!DB_Leveys
+    LDX.W #!DB_Leveys
     JSL TG_Onnistui
   .valmis:
     LDA.W #$0000

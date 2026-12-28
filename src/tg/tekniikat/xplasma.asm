@@ -8,7 +8,6 @@
 !XP_Vahinko   = 150             ; lataamaton Plasma
 !XP_Kestava   = 9000            ; vapaan tason vihollinen ei kuole
 !XP_Vihollisia = 2              ; enintään huoneessa
-!XP_Valittu   = 5               ; X-Rayn numero HUDissa
 !XP_Hyppy     = 32              ; säde ei ehdi näin pitkälle yhdessä ruudussa
 
 XP_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty
@@ -158,7 +157,7 @@ XP_Ruutu:
     LDA.W TimeIsFrozenFlag
     STA.L XP_Xray
   .lentaa:
-    JSR XP_Neuvo
+    JSL XR_Valitse
     CPY.W #$0002
     BCC +
     LDA.W #$0002                                ; monta peräkkäistä laukausta kaataisi vihollisen ilman X-Rayta
@@ -316,21 +315,6 @@ XP_PalautaKuolleet:
 +   PLA
     STA.W EnemyIndex
     RTS
-
-; Juoksunappi laukauksen aikana: pelaaja yritti X-Rayta. Y säilyy.
-XP_Neuvo:
-    LDA.B DP_Controller1New
-    AND.W DashBinding
-    BEQ +
-    LDA.W SelectedHUDItem
-    CMP.W #!XP_Valittu
-    BEQ +
-    PHY
-    LDA.W #XP_T_Valitse
-    JSL TG_Palaute
-    PLY
-+   RTS
-
 XP_Osumat:   dw .o2, .o3, .o4, .o5, .o6, .o7, .o8, .o9
   .o2: db "2 HITS",0
   .o3: db "3 HITS",0
@@ -346,7 +330,6 @@ XP_Vajaat:   dw .o1, .o2, .o3
   .o3: db "3 HITS. TAP FASTER",0
 XP_T_Yksi:    db "ONE SHOT AT A TIME",0
 XP_T_Xray:    db "TAP X-RAY DURING THE HIT",0
-XP_T_Valitse: db "SELECT X-RAY",0
 XP_T_Plasma:  db "EQUIP PLASMA",0
 
 ; Pelin Ripper II:n värit, mutta tavallisen Ripperin rutiinit: se lentää suoraan ja kääntyy seinästä. Plasma tehoaa täysin.

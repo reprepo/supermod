@@ -1,20 +1,12 @@
 """Gap skip: alas-napin ikkuna, askeleen vaihe, neuvot ja rakojen järjestys."""
-import functools
 import unittest
 
 import tgapu
-from mallitekija import Nauhoitin
+from mallitekija import Nauhoitin, viivalla
 import gapskip                  # mallitekija lisää kansion testit/mallit polkuun
 import tg
 
 VAPAA, KAPEA, KAKSI, SARJA = (tg.TEKNIIKAT.index("gapskip") * tg.TASOJA + k for k in range(4))
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 class GapSkip(unittest.TestCase):

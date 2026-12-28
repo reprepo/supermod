@@ -58,14 +58,7 @@ IC_Ruutu:
     INX
 +   TXA
     STA.L TGP_Kiinni
-    PHB
-    SEP #$20
-    LDA.B #XR_Ruutu>>16
-    PHA
-    PLB
-    REP #$20
-    JSL XR_Ruutu
-    PLB
+    %TG_Kutsu(XR_Ruutu)
     RTL
 
 IC_Ripper:
