@@ -1,0 +1,29 @@
+# Phantoon Doppler, vaikea: lento alkaa pelin omasta kahdeksikosta, kun ohjus on osunut silmään.
+merkisto _phantoon.txt
+koko 1 1
+laatasto 5
+pomo phantoon
+alku 2 13
+lahto 3
+energia 299
+ovi oikea 9 0
+plm TG_PLM_Este 13 9 0
+ovi vasen 9 1
+
+[kartta]
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBB
+CC............CC
+CCnnnnnnnnnnnnCC
+CC...k....k...CC
+CC...o....o...CC
+CC...u....u...CC
+CC...k....k...CC
+CC...o....o...CC
+CC...u....u...CC
+CCnnnnnnnnnnnnCC
+CC............CC
+FFFFFFFFFFFFFFFF
+PPPPPPPPPPPPPPPP
+PPPPPPPPPPPPPPPP

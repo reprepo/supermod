@@ -1,0 +1,13 @@
+# Phantoonin huone (laatasto 5): oma, pelin huonetta pelkistetympi kuviointi. Pomo ja sen taustakerros tulevat asetuksesta pomo phantoon.
+# Seinät ja lattia ovat samoissa paikoissa kuin pelissä, koska Phantoonin radat on mitoitettu yhden ruudun huoneeseen.
+[merkit]
+. 044
+C 300 kiintea
+A 303 kiintea
+B 323 kiintea
+F 305h|305 kiintea
+P 13C|13Ch kiintea
+n 2AC
+k 2BB
+o 2DB
+u 2FB

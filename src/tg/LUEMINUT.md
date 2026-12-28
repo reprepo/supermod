@@ -44,6 +44,10 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `pomo motherbrain`: seisova Mother Brain ilman lasia ja putkia (merkistö `_motherbrain.txt`, yksi ruutu, ei ovia). `alku` on lähtöviivan
   oikealla puolella, ja viiva ylitetään vasemmalle. Tekniikan rutiini nostaa hänet (`MU_Taistelu`). Voitosta palataan
   listaan, joten viiva ei silloin aloita uutta yritystä.
+- `pomo phantoon`: pelin oma Phantoon (merkistö `_phantoon.txt`, yksi ruutu, ei `maali`-riviä). Tekniikka aloittaa jokaisen yrityksen itse, joten
+  huonetta ei ladata uudestaan ja viivan voi ylittää takaisin kesken taistelun. Tällaiset pomot luettelee `TG_OmaPomo` (`src/tg/pohja.asm`).
+  Tekniikka pitää pomon piilossa, kunnes yritys alkaa, tyhjentää taustakerroksen rutiinilla `TG_PomonTausta` eikä anna pomon kuolla: silloin
+  voittolippu ei tule eikä alueen tila muutu.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).
