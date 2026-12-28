@@ -31,12 +31,10 @@ HS_Yritys:
     INC
     STA.L HS_Vaihe
     STA.L TGP_Esilla
-    LDX.W #$0008                                ; ennen viivaa ammuttu ei kelpaa
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   LDA.W #$0000
-    STA.L HS_Tyypit,X
+    JSL TG_PoistaSateet                         ; ennen viivaa ammuttu ei kelpaa
+    LDX.W #$0008
+    LDA.W #$0000
+-   STA.L HS_Tyypit,X
     DEX
     DEX
     BPL -
@@ -86,9 +84,10 @@ HS_Ruutu:
     LDA.W SamusProjectile_YPositions,X
     STA.L HS_Y,X
 +   PHX
-    JSR HS_Osuiko
+    LDA.W #!HS_Osuu
+    JSL TG_OsututTaulut
     PLX
-    BCC .osui
+    BCS .osui
   .seuraava:
     DEX
     DEX
@@ -134,46 +133,6 @@ HS_Itseisarvo:
     EOR.W #$FFFF
     INC
 +   RTS
-
-; X = ammus. C = 0, jos se on taulun kohdalla.
-HS_Osuiko:
-    LDA.W SamusProjectile_XPositions,X
-    STA.B DP_Temp14
-    LDA.W SamusProjectile_YPositions,X
-    STA.B DP_Temp16
-    LDX.W #$004E
-  .taulu:
-    LDA.W PLM_IDs,X
-    CMP.W #TG_PLM_Taulu
-    BNE .ohi
-    JSL Calculate_PLM_Block_Coordinates
-    LDA.W PLM_XBlock
-    LDY.B DP_Temp14
-    JSR .osuuko
-    BCS .ohi
-    LDA.W PLM_YBlock
-    LDY.B DP_Temp16
-    JSR .osuuko
-    BCC .paluu
-  .ohi:
-    DEX
-    DEX
-    BPL .taulu
-    SEC
-  .paluu:
-    RTS
-
-  .osuuko:
-    ASL #4
-    CLC
-    ADC.W #8+!HS_Osuu
-    STA.B DP_Temp18
-    TYA
-    EOR.W #$FFFF
-    SEC
-    ADC.B DP_Temp18                             ; taulu + raja - ammus
-    CMP.W #2*!HS_Osuu+1
-    RTS
 
 HS_T_Katosi:  db "THE SHOT WENT OUT OF VIEW",0
 HS_T_Lahelta: db "SHOOT FROM FARTHER AWAY",0

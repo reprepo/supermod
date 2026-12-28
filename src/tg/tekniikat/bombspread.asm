@@ -37,12 +37,7 @@ BS_Yritys:
     STA.L BS_Pommi
     STA.W SamusProjectile_FlareCounter          ; ennen viivaa ladattu säästäisi latauksen ajan
     LDX.W #$0012                                ; samoin ennen viivaa heitetyt pommit
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
+    JSL TG_PoistaAmmukset
     JSL TG_TasoX
     LDA.W BS_Tasot,X
 ; A = vaiheen osoite
@@ -78,7 +73,11 @@ BS_Ruutu:
     BNE +
     PHX
     PHY
-    JSR BS_Osumat
+    LDA.W #!BS_Osuu
+    JSL TG_OsututTaulut
+    AND.L TGP_Esilla
+    ORA.L TGP_Taulut
+    STA.L TGP_Taulut
     PLY
     PLX
 +   TYA
@@ -183,49 +182,6 @@ BS_VajaaLataus:
     LDA.W #BS_T_Lataa
     JSL TG_VirheTeksti
   .paluu:
-    RTS
-
-; X = räjähtävä pommi. Merkitsee näkyvät taulut, joihin se osuu.
-BS_Osumat:
-    LDA.W SamusProjectile_XPositions,X
-    STA.B DP_Temp14
-    LDA.W SamusProjectile_YPositions,X
-    STA.B DP_Temp16
-    LDX.W #$004E
-  .taulu:
-    LDA.W PLM_IDs,X
-    CMP.W #TG_PLM_Taulu
-    BNE .ohi
-    JSL Calculate_PLM_Block_Coordinates
-    LDA.W PLM_XBlock
-    LDY.B DP_Temp14
-    JSR .osuuko
-    BCS .ohi
-    LDA.W PLM_YBlock
-    LDY.B DP_Temp16
-    JSR .osuuko
-    BCS .ohi
-    LDA.W PLM_RoomArgs,X
-    AND.L TGP_Esilla
-    ORA.L TGP_Taulut
-    STA.L TGP_Taulut
-  .ohi:
-    DEX
-    DEX
-    BPL .taulu
-    RTS
-
-; A = taulun sarake tai rivi, Y = pommin paikka. C = 0, jos ne ovat tarpeeksi lähellä.
-  .osuuko:
-    ASL #4
-    CLC
-    ADC.W #8+!BS_Osuu
-    STA.B DP_Temp18
-    TYA
-    EOR.W #$FFFF
-    SEC
-    ADC.B DP_Temp18                             ; taulu + raja - pommi
-    CMP.W #2*!BS_Osuu+1
     RTS
 
 BS_T_Lataa: db "CHARGE FULLY BEFORE ROLLING",0
