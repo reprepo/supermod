@@ -201,9 +201,10 @@ class Kartat(unittest.TestCase):
 
         Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä.
         Mid-air morphin rakojen suut ovat matalia, jotta niihin pääsee vain pallona. Sama rako on BALL-sivun lopputasossa.
+        Zebetite skipissä ulkoneman ja puolikorkean lattian väli on 2,5 laattaa (Mother Brain -huoneen mitat), ja Samus mahtuu seisomaan siinä.
         Välihuoneessa 5 on myös vinon bomb jumpin tunneli."""
         for kartta in KAIKKI_KARTAT:
-            if kartta.nimi.startswith(("vinobomb_", "midairmorph_", "loppuball_", "vali_5")):
+            if kartta.nimi.startswith(("vinobomb_", "midairmorph_", "loppuball_", "zebetiteskip_", "vali_5")):
                 continue
             leveys, korkeus = kartta.laattoja
             ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]

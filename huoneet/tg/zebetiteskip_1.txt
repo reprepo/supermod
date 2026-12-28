@@ -1,12 +1,12 @@
-# Zebetite skip, koehuone 1: jäädytetty Rinka seinän sisällä (oikean huoneen mitoilla).
+# Zebetite skip, vapaa: vino shinespark ulkoneman alta seinään ja kyykkyhyppy Zebetiten läpi.
 merkisto _koulu.txt
 koko 4 1
 laatasto A
-alku 2 11
+alku 2 13
 lahto 5
-ovi vasen 7 0
+ovi vasen 9 0
+esineet morph speed hijump
 vihollinen Zebetite 51 6
-vihollinen Rinka 825px 166px
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -20,9 +20,9 @@ B..............................................................B
 B.................................................._...........B
 B..................................................B...........B
 B.................................................-B-..........B
-BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFFFFFFFFFB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..................................................B...........B
+B..................................................B...........B
+BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF___BFFFFFFFFFFFB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
@@ -45,5 +45,5 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 5 7 viiva
-0 2 taso1
+tausta 5 9 viiva
+0 4 taso1

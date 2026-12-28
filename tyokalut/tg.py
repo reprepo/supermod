@@ -297,10 +297,14 @@ class Taso:
             return None
         lajit = list(dict.fromkeys(v[0] for v in self.viholliset))
         if "Zebetite" in lajit:
-            lajit = ["MotherBrainHead", "Rinka", *(l for l in lajit if l not in ("Zebetite", "MotherBrainHead", "Rinka"))]
+            # Paletti 2 jää haamulle (src/tg/haamu.asm): MotherBrainHead palettiin 1, Rinka palettiin 3
+            muut = [l for l in lajit if l not in ("Zebetite", "MotherBrainHead", "Rinka")]
+            joukko = ["    dw EnemyHeaders_MotherBrainHead, 1", "    dw EnemyHeaders_Rinka, 3",
+                      *(f"    dw EnemyHeaders_{nimi}, 7" for nimi in muut)]
+        else:
+            joukko = [f"    dw EnemyHeaders_{nimi}, {paletti}" for nimi, paletti in zip(lajit, VIHOLLISPALETIT)]
         rivit = [f"    dw EnemyHeaders_{nimi}, {x}, {y}, " + ", ".join(f"${int(a, 16):04X}" for a in arvot)
                  for nimi, x, y, arvot in self.viholliset]
-        joukko = [f"    dw EnemyHeaders_{nimi}, {paletti}" for nimi, paletti in zip(lajit, VIHOLLISPALETIT)]
         return (([f"TG_Viholliset_{self.nimi}:", *rivit, "    dw $FFFF : db 0"], 16 * len(rivit) + 3),
                 ([f"TG_Joukko_{self.nimi}:", *joukko, "    dw $FFFF"], 4 * len(joukko) + 2))
 

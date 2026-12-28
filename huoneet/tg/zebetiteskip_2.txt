@@ -1,12 +1,13 @@
-# Zebetite skip, koehuone 2: vino shinespark puolikorkean askelman läpi (oikean huoneen mitoilla).
+# Zebetite skip, helppo: vino shinespark ulkoneman alta seinään ja kyykkyhyppy Zebetiten läpi maaliin.
 merkisto _koulu.txt
 koko 4 1
 laatasto A
-alku 2 11
+alku 2 13
 lahto 5
-ovi oikea 7 0
-ovi vasen 7 1
-maali 58 7 61 10
+ovi oikea 9 0
+ovi vasen 9 1
+maali 58 9 61 12
+paluu 51 9 51 12 .
 esineet morph speed hijump
 vihollinen Zebetite 51 6
 
@@ -22,9 +23,9 @@ B..............................................................B
 B.................................................._...........B
 B..................................................B...........B
 B.................................................-B-..........B
-BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFFFFFllllB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..................................................B...........B
+B..................................................B...........B
+BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF___BFFFFFFLllllB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
@@ -47,6 +48,6 @@ bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
 ,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
 
 [leimaukset]
-tausta 5 7 viiva
-0 2 taso2
-tausta 58 7 viiva
+tausta 5 9 viiva
+0 4 taso2
+tausta 58 9 viiva
