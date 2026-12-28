@@ -20,6 +20,12 @@ class Ketjut(unittest.TestCase):
                                                "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
                                                "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
                                                "loppuspeed", "lopputricks", "finaali"), "paikka on ennätysten paikka")
+        # versiot 3.5.0 ja 3.6.0. Lisää tähän jokaisen version uudet tekniikat ennen julkaisua (src/tg/LUEMINUT.md)
+        for nimi, paikka in {"armpump": 34, "stopdime": 35, "quickdrop": 36, "bounceball": 42,
+                             "pseudoscrew": 49, "heroshot": 50, "bombspread": 51, "midairspark": 61,
+                             "gapskip": 37, "whomple": 40, "sidebomb": 43, "lavadive": 44, "sparkcarry": 62, "speedkeep": 63,
+                             "chainblue": 64}.items():
+            self.assertEqual(tg.TEKNIIKAT.index(nimi), paikka, f"{nimi}: paikka on ennätysten paikka")
         self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
 
     def test_huoneen_tiedot_luetaan_oikeasta_pankista(self):

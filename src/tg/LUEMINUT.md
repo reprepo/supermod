@@ -11,8 +11,9 @@ tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
 | `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
 
 Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `NIMET`: nimi koodissa ja nimi listassa, enintään 18 merkkiä. Paikka luettelossa on
-ennätysten paikka, joten järjestystä ei muuteta. Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden
-nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
+ennätysten paikka, joten järjestystä ei muuteta. Ennen jokaista julkaisua lisää sen uudet tekniikat paikkoineen testiin
+`test_tg_tyokalu.Ketjut.test_vanhojen_tekniikoiden_paikat_eivat_muutu`: sen jälkeen paikan siirtyminen kaataa testin.
+Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
 tekniikoiden koodille on yhteensä noin 50 kt eli 640 tavua tekniikkaa kohti: pyydä vain sen verran kuin tarvitset, mieluiten 512 tai 768.
 Isot taulukot ja data eivät kuulu tänne vaan huoneisiin. Esimerkki kaikesta:
 `walljump`.
@@ -95,7 +96,8 @@ Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO
 
 Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.
 
-Huoneen läpi ei saa päästä ilman tekniikkaa. Kokeile pelissä ainakin tavallinen hyppy ja yhden seinän hyppy (`testit/mallit/yksiseina.py`).
+Huoneen läpi ei saa päästä ilman tekniikkaa. `test_tg_ohitus` kokeilee jokaisesta huoneesta pohjassa pidetyt napit ja pomppimisen. Kokeile
+itse pelissä ainakin tavallinen hyppy ja yhden seinän hyppy (`testit/mallit/yksiseina.py`).
 Jos huoneen muoto ei estä ohitusta, laita maalin eteen `TG_PLM_Este` ja sen yläpuolelle kiveä kattoon asti. Tekniikka avaa pylvään,
 kun kaikki kohdat on tehty oikein, nollaa `TGP_Auki`:n Yritys-rutiinissa ja kertoo syyn, jos pelaaja tulee kiinni olevan pylvään eteen.
 Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` (`src/tg/tekniikat/crouchjump.asm`).

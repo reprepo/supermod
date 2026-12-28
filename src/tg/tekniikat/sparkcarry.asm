@@ -18,7 +18,7 @@ TG_sparkcarry:
   .o1: db "CROUCH WHEN BLUE AND KEEP",!N_Rivi,"MOVING. THEN SPARK UP",!N_Rivi,"FROM THE PALE FLOOR",0
   .o2: db "CROUCH NEAR THE BLOCKS",!N_Rivi,"SPIN JUMP OVER THEM AND",!N_Rivi,"SPARK UP ON THE PALE FLOOR",0
   .o3: db "ROLL THROUGH THE TUNNEL",!N_Rivi,"THE CHARGE STAYS ON",!N_Rivi,"SPARK UP ON THE PALE FLOOR",0
-  .o4: db "CARRY THE CHARGE ACROSS",!N_Rivi,"JUMP AT THE LAVA, PRESS ",!N_Ylos,!N_Rivi,"THEN HOLD ",!N_Hyppy," AND ",!N_Oikea,0
+  .o4: db "CARRY THE CHARGE ACROSS",!N_Rivi,"JUMP AT LAVA AND PRESS ",!N_Ylos,!N_Rivi,"THEN HOLD ",!N_Hyppy," AND ",!N_Oikea,0
   .o5: db "SPARK FROM THE PALE FLOOR",!N_Rivi,"HOLD ",!N_Hyppy," AND ",!N_TahtaaYlos,!N_Rivi,"TO FLY UP THE SLANT",0
 
 ; Laukaisupaikka alkaa kohdasta Vasen ja pylvään puoli kohdasta Oikea. Lennon pitää päättyä: vähintään LoppuX, enintään LoppuY

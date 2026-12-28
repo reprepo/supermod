@@ -37,3 +37,23 @@
 12 b
 2 vasen
 10
+3 alas
+3
+12 b
+2 oikea
+10
+3 alas
+3
+12 b
+2 vasen
+10
+3 alas
+3
+12 b
+2 oikea
+10
+3 alas
+3
+12 b
+2 vasen
+10
