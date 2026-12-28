@@ -26,7 +26,7 @@ def hissille(n):
     valitse(n, POMMIT)
     n.kunnes(lambda: n.x >= HISSI - 6, "oikea")
     n.aja(12)
-    laske_pommi(n, YLA + 1)                # samassa paikassa on seisovan Samuksen keskikohta
+    laske_pommi(n, YLA + 1, hypyt=range(3, 12), odotukset=range(3, 16))      # yhtä pikseliä alempana kuin crystal sparkissa
     n.kunnes(lambda: n.liike == 4, enintaan=60)
     n.aja(2, "ylos")
     n.aja(6)
@@ -76,7 +76,7 @@ def taso_3(n):
     hissille(n)
     hissin_lahto(n)
     alas(n)
-    kavele(n, 42 * 16)
+    kavele(n, 44 * 16)
     laukaise(n)
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=400)
 
@@ -89,6 +89,6 @@ def taso_4(n):
         kavele(n, reuna * 16 - 12)
         n.kunnes(lambda: n.x >= taakse * 16, "oikea", "a", enintaan=200)
         n.kunnes(lambda: n.liike in (0, 1), "oikea", enintaan=100)
-    kavele(n, 60 * 16)
+    kavele(n, 62 * 16)
     laukaise(n)
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=400)

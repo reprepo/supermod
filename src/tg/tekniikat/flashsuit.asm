@@ -41,7 +41,7 @@ TG_flashsuit:
   .o3: db "HOP AND BOMB THE LIFT",!N_Rivi,"HOLD L R ",!N_Ammu," AND PRESS ",!N_Alas,!N_Rivi,"JUST AS THE BLAST ENDS",0
   .o4: db "NOW IT MUST BE EXACT",!N_Rivi,"STORE A SPARK ON THE LIFT",!N_Rivi,"AND CARRY IT TO THE SHAFT",0
 
-FS_Pylvas:  dw 0, 40*16, 38*16, 58*16            ; tästä oikealle laukaistu spark avaa pylvään
+FS_Pylvas:  dw 0, 40*16, 41*16, 59*16            ; tästä oikealle laukaistu spark avaa pylvään
 FS_Viereen: dw $FFFF, 55*16, 55*16, 73*16        ; kiinni olevan pylvään edessä
 
 FS_Yritys:

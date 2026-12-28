@@ -8,6 +8,7 @@
 
 !BL_AlkuX   = 8*16              ; vaalea lattia, jolta puvun saa
 !BL_AlkuL   = 3*16
+!BL_Kanto   = 46*16             ; taso 4: puku on tehtävä ennen laavaa ja kannettava sen yli
 !BL_AlkuY   = 27*16-21          ; seisovan Samuksen keskikohta lattialla
 
 ; Paikat 16-27 ovat crystalspark.asm:n.
@@ -61,8 +62,15 @@ BL_Ruutu:
     BEQ +
     LDA.L BL_Puku
     BNE +
-    INC
+    LDA.W SamusXPosition
+    CMP.W #!BL_Kanto
+    BCS .liianLahella
+    LDA.W #$0001
     STA.L BL_Puku
+    BRA +
+  .liianLahella:
+    LDA.W #BL_T_Kanna
+    JSR BL_Kerro
     BRA +
   .annettu:
     JSR BL_Anna
@@ -233,4 +241,5 @@ BL_T_Puku:   db "BLUE SUIT. DO NOT RUN",0
 BL_T_Irti:   db "LET GO OF RUN FIRST",0
 BL_T_Meni:   db "RUNNING TOOK THE SUIT",0
 BL_T_Kului:  db "THE SPARK USED UP THE SUIT",0
+BL_T_Kanna:  db "CARRY A SUIT PAST THE LAVA",0
 BL_T_Pylvas: db "BRING THE BLUE SUIT HERE",0

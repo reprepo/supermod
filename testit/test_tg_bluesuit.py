@@ -5,6 +5,7 @@ import unittest
 import tgapu
 from mallitekija import Nauhoitin
 import bluesuit                 # mallitekija lisää kansion testit/mallit polkuun
+import crystalspark
 import tg
 
 VAPAA, KANTO, LENTO, OMA = (tg.huoneen_numero(f"bluesuit_{t}") for t in (1, 2, 3, 4))
@@ -23,6 +24,12 @@ def crystal_spark():
     n = Nauhoitin(tgapu.lista(), OMA)
     bluesuit.lataus_ja_temppu(n, 432)
     return n, n.tallenna()
+
+
+def siirra(n, x, y):
+    for akseli, arvo in (("X", x), ("Y", y)):
+        for nimi in (f"Samus{akseli}Position", f"SamusPrevious{akseli}Position"):
+            n.peli.kirjoita(nimi, arvo)
 
 
 def puku(n):
@@ -68,11 +75,7 @@ class Puku(unittest.TestCase):
         n.kunnes(lambda: n.x >= bluesuit.VAALEA, "oikea", "b")
         n.aja(2, "b")
         self.assertEqual(n.lue("BL_Puku"), 0)
-        self.assertEqual(self.neuvo_huoneesta(n), "LET GO OF RUN FIRST")
-
-    @staticmethod
-    def neuvo_huoneesta(n):
-        return tgapu.palaute(n.peli)
+        self.assertEqual(tgapu.palaute(n.peli), "LET GO OF RUN FIRST")
 
     def test_lento_kuluttaa_puvun(self):
         n = self.n
@@ -131,11 +134,32 @@ class Pylvaat(unittest.TestCase):
         self.assertEqual((n.lue("BL_Puku"), n.lue("PowerBombs")), (0, 11))
         self.assertEqual(tgapu.palaute(n.peli), "RUNNING TOOK THE SUIT")
 
+    def test_laavan_takana_tehty_puku_ei_kelpaa(self):
+        """Lohkoseinän saa rikki myös juoksemalla. Kuilun alla tehty puku ei avaa pylvästä, mutta vasemmalla tehty kelpaa sen jälkeen."""
+        n = Nauhoitin(tgapu.lista(), OMA)
+        siirra(n, 65 * 16, 27 * 16 - 21)
+        n.aja(60)
+        crystalspark.valitse(n, crystalspark.POMMIT)
+        n.peli.kirjoita("SpecialSamusPaletteType", 1)
+        n.peli.kirjoita("SpecialPaletteTimer", 180)
+        crystalspark.laske_pommi(n, 432)
+        crystalspark.flash(n)
+        self.assertEqual((n.lue("SamusBoostTimer"), n.lue("BL_Puku")), (TAYSI, 0))
+        self.assertEqual(tgapu.palaute(n.peli), "CARRY A SUIT PAST THE LAVA")
+        bluesuit.nouse_lentoon(n)
+        n.kunnes(lambda: n.liike in (0, 1), "oikea", enintaan=200)
+        n.aja(120, "oikea")
+        self.assertLess(n.y, 14 * 16)
+        self.assertEqual((n.lue("TGP_Auki"), n.maalissa), (0, 0))
+        siirra(n, 20 * 16, 27 * 16 - 21)
+        n.kunnes(lambda: n.x < 60, "vasen")
+        bluesuit.lataus_ja_temppu(n, 432)
+        self.assertTrue(puku(n))
+
     def test_juoksu_ei_avaa_pylvasta(self):
         """Tasolla 2 lohkoseinät särkyvät myös juoksulla, joten pylvään on erotettava juoksu puvusta."""
         n = self.alkuun(KANTO)
-        n.peli.kirjoita("SamusXPosition", 50 * 16)
-        n.peli.kirjoita("SamusYPosition", 23 * 16 - 21)
+        siirra(n, 50 * 16, 23 * 16 - 21)
         n.peli.kirjoita("SamusRunningMomentumFlag", 1)
         n.aja(4, "oikea", "b")
         n.peli.kirjoita("SamusBoostTimer", TAYSI)
@@ -151,7 +175,7 @@ class Pylvaat(unittest.TestCase):
         n = self.alkuun(LENTO)
         n.aja(2, "oikea", "b")
         n.aja(4)
-        n.peli.kirjoita("SamusXPosition", 38 * 16)
+        siirra(n, 42 * 16 + 8, 27 * 16 - 21)
         n.aja(2)
         self.assertEqual(n.lue("BL_Puku"), 0)
         n.peli.kirjoita("SpecialSamusPaletteType", 1)
