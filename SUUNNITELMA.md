@@ -541,7 +541,7 @@ Käyttäjän päätökset:
 | Lopputaso | Osat |
 |---|---|
 | JUMPS | 1. Wall jump → jatkuva wall jump → crouch jump. 2. Yhden seinän wall jump → damage boost. 3. Gravity jump → Spring Ball -hyppy. 4. Grapple jump |
-| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Ceiling bomb jump → jatkuva vino bomb jump |
+| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Jatkuva vino bomb jump kahdesti (ceiling bomb jump tulee mukaan, jos sille löytyy rytmi, joka ei ole ruudun tarkka) |
 | SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
 | TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
 | Suuri finaali | 1. Mockball → wall jump. 2. Short charge → shinespark laavan yli. 3. Gate glitch → damage boost → bomb jump. 4. Murder beam: taistelu Mother Brainia vastaan |
@@ -556,8 +556,8 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. Siksi BALLin lopputaso ja suuri finaali
-eivät ole vielä listalla (`OSIA` tiedostossa `tyokalut/tg.py`): finaali tulee, kun muut neljä lopputasoa näkyvät.
+Kaikki neljä lopputasoa ja suuri finaali ovat valmiina. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa `tyokalut/tg.py`), ja
+finaali näkyy vasta, kun muut neljä näkyvät. BALLin osan 4 kumpikin tasanne on noustava ketjulla: kaksi työntöä ilmassa ja sitten neljä.
 
 Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut.
 Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi,

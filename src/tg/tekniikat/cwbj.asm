@@ -24,6 +24,8 @@ CB_Kierros  = !TG_TekniikanMuisti+6      ; TG_Ruudut kierroksen aloittaneella ty
 CB_Toinen   = !TG_TekniikanMuisti+8      ; toisen pommin ruutu siitä, 0 = ei vielä
 CB_EdAjat   = !TG_TekniikanMuisti+10     ; pommien laskurit edellisellä ruudulla, 5 pommia
 CB_Eka      = !TG_TekniikanMuisti+20     ; TG_Ruudut viimeisimmällä pommilla, joka ei ole kierroksen toinen
+CB_Vaadittu = !TG_TekniikanMuisti+22     ; työntöjä ilmassa ennen kuin portti aukeaa
+CB_Pohja    = !TG_TekniikanMuisti+24     ; ketjun lähtölattia näin monta pikseliä huoneen alun yläpuolella. Vain loppuball
 
 TG_cwbj:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, CB_Ruutu, CB_Yritys)
@@ -40,7 +42,7 @@ CB_Puuttuu: db "BOMB RIGHT AFTER THE PUSH",0
 CB_Ohjaus: db "STEER BACK, THEN FORWARD",0
 
 ; Työntöjä ilmassa ennen kuin portti aukeaa, tasoittain. 0 = ei porttia
-CB_Vaaditut: dw 0, 2, 4, 4, 6
+CB_Vaaditut: dw 0, 2, 4, 4, 6, 2           ; viimeinen: loppuball, osan 4 ensimmäinen tasanne
 
 CB_Yritys:
     LDA.W #$0000
@@ -49,7 +51,11 @@ CB_Yritys:
     STA.L CB_Ilmassa
     STA.L CB_Kierros
     STA.L CB_Eka
+    STA.L CB_Pohja
     STA.L TGP_Auki
+    JSL TG_TasoX
+    LDA.W CB_Vaaditut,X
+    STA.L CB_Vaadittu
     RTL
 
 CB_Ruutu:
@@ -110,12 +116,13 @@ CB_Ruutu:
     LDA.L $B80000+!TGT_AlkuY,X
     SEC
     SBC.W SamusYPosition
+    SEC
+    SBC.L CB_Pohja
     BMI .alhaalla
     CMP.W #!CB_Korkeus
     BCC .alhaalla
-    JSL TG_TasoX                                ; tasanteella: portti jää auki, vaikka pallo pomppisi siinä uudestaan
-    LDA.L CB_Tyontoja
-    CMP.W CB_Vaaditut,X
+    LDA.L CB_Tyontoja                           ; tasanteella: portti jää auki, vaikka pallo pomppisi siinä uudestaan
+    CMP.L CB_Vaadittu
     BCC .vajaa
     LDA.W #$0001
     STA.L TGP_Auki
