@@ -674,6 +674,18 @@ TG_Onnistui:
     PLB
     RTL
 
+; Oikea ajoitus, joka ei vielä ole suoritus: GOOD ja palkki kuten edellä, mutta putki ei kasva.
+TG_Ajoitus:
+    PHB
+    PHK
+    PLB
+    JSR TG_AsetaPalkki
+    LDA.W #$0001
+    STA.L TG_PalkkiTulos
+    JSR TG_PiirraPalkki
+    PLB
+    RTL
+
 ; Väärään aikaan painettu. A = ruutu ikkunan alusta: negatiivinen = liian aikaisin, vähintään leveys = liian myöhään. X = leveys.
 TG_Ohi:
     PHB

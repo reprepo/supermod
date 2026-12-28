@@ -72,6 +72,7 @@ Palaute, kaikki `JSL`:
 |---|---|
 | `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. GOOD, putki kasvaa |
 | `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
+| `TG_Ajoitus` | Kuten `TG_Onnistui`, mutta putki ei kasva: oikea ajoitus, joka ei vielä ole suoritus |
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
 | `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
 | `TG_VirheTeksti` | `TG_Virhe` ja `TG_Palaute` samalla kutsulla: putki nollautuu, ja teksti A kertoo syyn |
@@ -84,6 +85,8 @@ Muut apurutiinit, kaikki `JSL`:
 | `TG_MaaliSaavutettu` | Harjoitus onnistui ilman maalin suorakulmiota: kello pysähtyy, ennätys ja CLEAR kuten maalissa |
 | `TG_UusiYritys` | Pomohuone alusta. Kuten `TG_Uudestaan`, mutta putki jatkuu |
 | `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
+| `TG_PoistaAmmukset` | X = viimeisen poistettavan ammuksen indeksi: $08 = laukaukset, $12 = myös pommit |
+| `TG_OsututTaulut` | X = ammus, A = suurin etäisyys pikseleinä. Palauttaa A = osuttujen maalitaulujen bitit ja C = 1, jos jokin osui. X, Y ja DP_Temp14–1E muuttuvat |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
 
