@@ -18,10 +18,12 @@ class SlopeSpark(unittest.TestCase):
         self.assertEqual(n.lue("MovementHandler"), norm)
         self.assertEqual(n.lue("SpecialPaletteTimer"), 0)
         self.assertEqual(n.lue("SL_Tila"), 2)
+        self.assertEqual(n.lue("TG_Putki"), 0)
         self.assertEqual(tgapu.palaute(n.peli), "NOW PRESS UP AND JUMP")
         y0 = n.y
         slopespark.laukaise_ylos(n)
         self.assertLess(n.y, y0 - 150)
+        self.assertEqual(n.lue("TG_Putki"), 1)
 
     def test_liian_pitka_painallus_laukaisee_vaakasparkin(self):
         n = Nauhoitin(tgapu.lista(), VAPAA)

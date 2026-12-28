@@ -120,9 +120,9 @@ MC_Ruutu:
 
 ; Tarkista aktiivisen Mochtroidin jäätymiskorkeus ja mahdollinen tappaminen
 MC_TarkistaVihollinen:
+    LDY.W #$0001
     LDA.L MC_Slotti
     TAX
-    LDY.W #$0001
     BEQ +
     INY                                         ; Y = 1 (slotti 0) tai 2 (slotti $40)
 +   LDA.W Enemy_ID,X

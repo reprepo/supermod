@@ -30,7 +30,19 @@ WW_Yritys:
     RTL
 
 WW_Ruutu:
-    JSL WJ_Ruutu
+    LDA.W SamusYPosition
+    CMP.W FX_YPosition                          ; vedenpinnan yläpuolella kuiva seinähyppy ei laskeudu vedenalaiseksi
+    BCC .pinnalla
+    %TG_Kutsu(WJ_Ruutu)
+    BRA .tarkista
+  .pinnalla:
+    LDA.W #$0000
+    STA.L WJ_IkkunaAlku
+    STA.L WJ_Painettu
+    LDA.W MovementType
+    AND.W #$00FF
+    STA.L WJ_EdLiike
+  .tarkista:
     LDA.L WW_EdLiike
     TAY
     LDA.W MovementType

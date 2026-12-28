@@ -246,6 +246,29 @@ class Jaljet(unittest.TestCase):
         tgapu.odota_lista(peli)
         self.assertEqual(peli.sram(), ennen)
 
+    def test_tulipallot_poistuvat_lapaisyn_hetkella(self):
+        """Ilmassa olevat tulipallot katoavat CLEAR!:n hetkellä eivätkä tapa Samusta voiton jälkeen."""
+        n, peli = taistelu(4)
+        alku = peli.osoite("EnemyProjectile_ID")
+        ammukset = lambda: [peli.lue(alku + 2 * i) for i in range(18)]
+        peli.kirjoita("Crocomire_fightFunctionIndex", 8)
+        n.kunnes(lambda: any(ammukset()), enintaan=300)
+        self.assertTrue(any(ammukset()), "Crocomiren olisi pitänyt sylkeä tulipalloja")
+        peli.kirjoita("Enemy_XPosition", 745)
+        n.kunnes(lambda: malli.vaihe(n) == 3, enintaan=20)
+        self.assertTrue(peli.lue("TG_Maalissa"))
+        self.assertFalse(any(ammukset()), "tulipallojen pitää kadota läpäisyssä")
+
+    def test_xray_pysayttaa_crocomiren_vaiheajan(self):
+        """Kun X-Ray pysäyttää ajan, CR_Aika ja uppoaminen eivät etene."""
+        n, peli = taistelu(2)
+        peli.kirjoita("Enemy_XPosition", 745)
+        n.kunnes(lambda: malli.vaihe(n) == 3, enintaan=30)
+        peli.kirjoita("TimeIsFrozenFlag", 1)
+        aika, y = peli.lue("CR_Aika"), peli.lue("Enemy_YPosition")
+        peli.aja(15)
+        self.assertEqual((peli.lue("CR_Aika"), peli.lue("Enemy_YPosition")), (aika, y))
+
 
 class Satunnaiset(unittest.TestCase):
     def aja_taso(self, taso):

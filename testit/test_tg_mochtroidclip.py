@@ -214,6 +214,24 @@ class PalautusJaTaso3(unittest.TestCase):
         n.kunnes(lambda: n.x <= 48, "vasen", enintaan=300)
         self.assertLessEqual(n.x, 48)
 
+    def test_molemmilla_sloteilla_on_oma_bitti(self):
+        """Slotti 0 käyttää bittiä 0 (1) ja slotti $40 bittiä 1 (2): tason 3 ylemmän tapon jälkeen alempikin neuvoo."""
+        n = tilanteesta(KAKSI, alussa)
+        n.kunnes(lambda: n.x >= 280, "oikea")
+        mc.klippaa(n, 26 * 16, slotti=0)
+        self.assertEqual(n.lue("MC_Jaassa") & 1, 1)
+        n.peli.kirjoita(n.peli.osoite("Enemy_health") + 0x40, 0)
+        n.aja(5)
+        self.assertEqual(n.lue("MC_Kuollut"), 2)
+        self.assertEqual(tgapu.palaute(n.peli), "TOO MANY SHOTS")
+        n.peli.kirjoita("TG_PalkkiAika", 1)
+        n.kunnes(lambda: n.x <= 184, "vasen")
+        n.kunnes(lambda: n.y > 26 * 16, enintaan=120)
+        n.peli.kirjoita(n.peli.osoite("Enemy_health"), 0)
+        n.aja(5)
+        self.assertEqual(n.lue("MC_Kuollut"), 3)
+        self.assertEqual(tgapu.palaute(n.peli), "TOO MANY SHOTS")
+
 
 if __name__ == "__main__":
     unittest.main()

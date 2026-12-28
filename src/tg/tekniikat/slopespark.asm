@@ -124,10 +124,6 @@ SL_Seuraa:
     STA.L SL_Osui
     LDA.W #SL_T_Paaalla
     JSL TG_Palaute
-    JSL TG_TasoX
-    CPX.W #$0000
-    BNE .paluu
-    JSL TG_Suoritus
     RTS
 
   .tavallinen:
@@ -150,7 +146,6 @@ SL_Seuraa:
     BNE .paluu2
     LDA.W #$0002
     STA.L SL_Tila
-    JSL TG_Suoritus
     LDA.W #SL_T_Valmis
     JSL TG_Palaute
     RTS

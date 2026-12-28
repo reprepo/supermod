@@ -88,6 +88,15 @@ class Puku(unittest.TestCase):
         n = self.n
         bluesuit.kavele(n, 40 * 16)
         self.assertEqual(n.lue("TG_Putki"), 3)
+        # Puvun menettämisen ja uuden hakemisen jälkeen seinät kasvattavat putkea taas
+        n.aja(2, "vasen", "b")
+        n.aja(2)
+        self.assertEqual((n.lue("BL_Puku"), n.lue("BL_Seinat"), n.lue("TG_Putki")), (0, 0, 0))
+        n.kunnes(lambda: n.x <= 10 * 16, "vasen", enintaan=400)
+        n.aja(4)
+        self.assertTrue(puku(n))
+        bluesuit.kavele(n, 40 * 16)
+        self.assertEqual(n.lue("TG_Putki"), 3)
 
     def test_lahtoviiva_ja_ovi_vievat_puvun(self):
         n = self.n

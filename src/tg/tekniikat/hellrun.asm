@@ -21,8 +21,8 @@ HE_Hidas:  db "TOO SLOW: OUT OF ENERGY",0
 HE_Hyva:   db "YOU MADE IT",0
 HE_Seis:   db "DO NOT STOP",0
 
-; Tästä eteenpäin yritys on perillä: portin eteen
-HE_Perilla: dw 37*16, 69*16, 101*16, 136*16
+; Tästä eteenpäin yritys on perillä: portin eteen (tasolla 4 ei ole porttia, joten maaliviiva)
+HE_Perilla: dw 37*16, 69*16, 101*16, 139*16
 
 HE_Yritys:
     LDA.W #$0000
@@ -37,15 +37,23 @@ HE_Yritys:
 HE_Ruutu:
     LDA.L TG_Kesken
     BEQ .paluu
-    LDA.L HE_Valmis
-    BNE .paluu
     LDA.L HE_Energia
     CMP.W Energy
     BCS +
     LDA.W #$0001                                ; energia nousi: se oli loppunut
     STA.L HE_Loppui
+    LDA.L HE_Valmis                             ; jos energia loppui vielä portin ja maalin välissä, suoritus ei kelpaa
+    BEQ +
+    LDA.W #$0000
+    STA.L TGP_Auki
+    STA.L TG_Kesken
+    LDA.W #HE_Hidas
+    JSL TG_VirheTeksti
+    RTL
 +   LDA.W Energy
     STA.L HE_Energia
+    LDA.L HE_Valmis
+    BNE .paluu
     JSL TG_TasoX
     LDA.W SamusXPosition
     CMP.W HE_Perilla,X
@@ -68,18 +76,19 @@ HE_Ruutu:
   .perilla:
     LDA.W #$0001
     STA.L HE_Valmis
+    LDA.L HE_Loppui
+    BEQ +
+    LDA.W #HE_Hidas
+    JSL TG_VirheTeksti
+    BRA .lopeta
++   LDA.W #$0001
+    STA.L TGP_Auki
+    JSL TG_Suoritus                             ; ennen TG_Kesken=0:aa, jotta sekoitus (SK_VapaaOnnistui) läpäisee vapaan tason
+    LDA.W #HE_Hyva
+    JSL TG_Palaute
+  .lopeta:
     JSL TG_TasoX
     BNE +
     LDA.W #$0000                                ; vapaa taso (ei maalia): kuumuus pysähtyy perillä
     STA.L TG_Kesken
-+   LDA.L HE_Loppui
-    BEQ +
-    LDA.W #HE_Hidas
-    JSL TG_VirheTeksti
-    RTL
-+   LDA.W #$0001
-    STA.L TGP_Auki
-    JSL TG_Suoritus
-    LDA.W #HE_Hyva
-    JSL TG_Palaute
-    RTL
++   RTL
