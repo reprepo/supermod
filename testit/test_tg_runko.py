@@ -77,6 +77,18 @@ class Lista(unittest.TestCase):
                 peli.paina("r")
         self.assertEqual(peli.lue("TG_ListaSivu"), 0, "viimeiseltä sivulta ensimmäiselle")
 
+    def test_sivun_numero_kertoo_montako_sivua_on(self):
+        """Nimirivillä näkyvät vain saman ryhmän sivut, joten muista kertoo vain numero."""
+        peli = lista()
+        osoite = peli.osoite("TG_ValikkoMerkit")
+        kohta = (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
+        for k in range(len(sivut())):
+            teksti = f"PAGE {k + 1} OF {len(sivut())}"
+            peli.aja(2)
+            self.assertEqual(peli.lue("TG_ListaSivu"), k)
+            self.assertEqual(list(kartan_rivi(peli, 5)[3:3 + len(teksti)]), [peli._rom[kohta + ord(m) - 0x20] for m in teksti])
+            peli.paina("r")
+
     def test_sivu_vaihtuu_samalle_riville_tai_viimeiselle(self):
         peli = lista()
         maara = len(sivut())

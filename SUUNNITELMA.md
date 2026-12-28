@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 27 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.4.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 35 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.5.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -506,6 +506,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   Pelin Ripper ei välitä siitä, joten huoneissa on Ripperin oma versio (`EnemyHeaders_LatausRipper`), johon laukaukset eivät tehoa.
 - **Mid-air spark** (4 tasoa): ladattu Samus hyppää juoksusta ja painaa ilmassa ylös. Paikaltaan hyppynappi laukaisee sparkin jo maassa.
   Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
+- **Arm pumping** (3 tasoa, sillä taito on pelkkä rytmi): jokainen kulmanapin painallus ja irrotus juostessa siirtää Samusta pikselin.
+  Kello käy kahden vaalean merkin väliä, joten lähtöpaikka ei vaikuta. Pelkkä juoksu vie 156 ja 213 ruutua, rajat ovat 152 ja 203.
+- **Stop on a dime** (3 tasoa, sillä ajoituksia on yksi): kulmanappi suunnan irrotuksen aikana lyhentää liu'un 59 pikselistä 11:een.
+  Liuku saa olla enintään 14 pikseliä. Tasolla 3 pysähdytään kolmelle merkille järjestyksessä.
+- **Quick drop** (3 tasoa): käännös ilmassa 1–3 ruutua ennen murenevaa lohkoa säilyttää putoamisen vauhdin. Ikkuna on sama kaikilta
+  korkeuksilta, mutta kahden lohkon rajalla se kapenee yhteen ruutuun. Siksi kuilu on laatan levyinen. Voltista ei voi kääntyä.
+- **Bounce ball** (4 tasoa): pallo säilyttää juoksuvauhdin, kun hyppynappi pysyy pohjassa muodonmuutoksen yli, ja pomppaa vedessä noin 14
+  laattaa. Jalat vedessä vievät vauhdin heti. Tasolla 3 pompataan piikkien yli, ja tasolla 4 altaita on kaksi.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
@@ -620,8 +628,8 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 | 2 | **Hitboxing** (passing through enemies) | Vihollista ammutaan Plasmalla tai ladatulla säteellä juuri ennen kosketusta. Osuman jälkeen sen läpi voi juosta vahingoittumatta. | [wiki: Red Kihunter Shaft](https://wiki.supermetroid.run/Red_Kihunter_Shaft), [wiki: KPDR Room Strategies](https://wiki.supermetroid.run/KPDR_Room_Strategies); Any% KPDR | SHOTS | 4 | tekemättä |
 | 2 | **Kago** (kagoing, kagoball) | Keskeytymätön liike, kuten morph tai kääntyminen, aloitetaan juuri osuman hetkellä. Samus kulkee vihollisen läpi ilman iskua taaksepäin. | [wiki: Kagoing](https://wiki.supermetroid.run/Kagoing); [Kago the Kagos RTA](https://www.youtube.com/watch?v=wwhAvjtkfKg), Any% KPDR (Attic) | SHOTS | 3 | yritetään uudestaan |
 | 2 | **Shinechargen kuljetus: halfie, Ocean Fly ja Behemoth spark** | Lataus kuljetetaan kohti seuraavaa huonetta tai estettä ennen kuin se sammuu, ja spark laukaistaan kesken hypyn. | [wiki: West Ocean](https://wiki.supermetroid.run/West_Ocean), [wiki: Climb](https://wiki.supermetroid.run/Climb); [Any%, full halfie](https://www.speedrun.com/supermetroid/runs/yojvev0m), [100%, Ocean Fly](https://www.speedrun.com/supermetroid/runs/zn59vj8z) | SPARKS | 5 | tekemättä |
-| 2 | **Speedkeep** | Pallo avataan juuri piikkiin osuessa, jolloin juoksunopeus säilyy osuman yli. | [wiki: Speedkeep](https://wiki.supermetroid.run/Speedkeep); [100%, Attic](https://www.speedrun.com/supermetroid/runs/yd5g97wm) | SPARKS | 3 | tekemättä |
-| 2 | **Chain temporary blue** | Temporary bluen tilaa jatketaan hypyillä, jotta samalla latauksella rikotaan monta speed-lohkojen riviä. | [wiki: Blue Suit Glitch#Temporary](https://wiki.supermetroid.run/Blue_Suit_Glitch#Temporary), [wiki: Aqueduct](https://wiki.supermetroid.run/Aqueduct); 100%, Any% KPDR (Attic) | SPARKS | 4 | tehty |
+| 2 | **Speedkeep** | Pallo avataan juuri piikkiin osuessa, jolloin juoksunopeus säilyy osuman yli. | [wiki: Speedkeep](https://wiki.supermetroid.run/Speedkeep); [100%, Attic](https://www.speedrun.com/supermetroid/runs/yd5g97wm) | SPARKS | 3 | tehty: 3 tasoa. Ikkuna on yksi ruutu osuman jälkeen |
+| 2 | **Chain temporary blue** | Temporary bluen tilaa jatketaan hypyillä, jotta samalla latauksella rikotaan monta speed-lohkojen riviä. | [wiki: Blue Suit Glitch#Temporary](https://wiki.supermetroid.run/Blue_Suit_Glitch#Temporary), [wiki: Aqueduct](https://wiki.supermetroid.run/Aqueduct); 100%, Any% KPDR (Attic) | SPARKS | 4 | tehty: 4 tasoa. Alkaa speedballista ja vie 2-3 lohkorivin läpi |
 | 3 | **X-Plasma** (microwave) | X-Ray pysäyttää ajan, mutta Plasma osuu viholliseen joka ruudulla. Pomo kaatuu muutamassa sekunnissa. | [wiki: X-Plasma](https://wiki.supermetroid.run/X-Plasma); GT Classic: [Zoast](https://www.youtube.com/watch?v=qUVh6kkXl0w) | SHOTS | 3 | tekemättä |
 | 3 | **Phantoon Doppler** | Ohjukset ammutaan 10 ruudun välein kävellen Phantoonia kohti, jolloin ne osuvat lähes yhtä aikaa. Kierroksia tarvitaan vähemmän. | [wiki: Phantoon](https://wiki.supermetroid.run/Phantoon); Any% PRKD: [8 ohjuksen doppler](https://www.speedrun.com/supermetroid/runs/m3od22wm) | BOSSES | 4 | tekemättä |
 | 3 | **Crocomire quick kill** (ohjusten ja supereiden tykitys) | Ohjukset ja superohjukset ajoitetaan niin, että jokainen osuma työntää Crocomirea enemmän. Plasma-lataus työntää yli 40 askelta. | [wiki: Crocomire](https://wiki.supermetroid.run/Crocomire); Any%, 100% | BOSSES | 3 | tekemättä |

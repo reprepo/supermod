@@ -22,7 +22,7 @@ TG_chainblue:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, CT_Ruutu, CT_Yritys)
     dw .o1, .o2, .o3, .o4
   .o1: db "ROLL A SPEEDBALL. HOLD ",!N_TahtaaYlos,!N_Rivi,"PRESS ",!N_Ylos," AND LET GO OF ",!N_Oikea,!N_Rivi,"YOU CAN JUMP AT ONCE",0
-  .o2: db "UNMORPH ON THE PALE FLOOR",!N_Rivi,"JUMP THEN LAND BLUE",!N_Rivi,"THEN JUMP AGAIN",0
+  .o2: db "UNMORPH ON THE PALE FLOOR",!N_Rivi,"JUMP AND MORPH IN THE AIR",!N_Rivi,"LAND BLUE AND JUMP AGAIN",0
   .o3: db "STAY BLUE THROUGH",!N_Rivi,"THREE ROWS OF BLOCKS",0
   .o4: db "THREE ROWS AND A WALL",!N_Rivi,"DO NOT LAND IN THE SPIKES",0
 CT_T_Tahtaa: db "HOLD AIM AS YOU UNMORPH",0
