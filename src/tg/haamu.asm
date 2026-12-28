@@ -132,38 +132,30 @@ Haamu_AlustaHuone:
     CMP.W #EnemyPopulations_Phantoon_0
     BEQ .paluu
     LDY.W #!Varjo_Laatta|$0200                  ; paletti 1
-    LDX.W #Palettes_SpriteP1
+    LDX.W #$001E
     CMP.W #!EiVihollisia
     BEQ +
     LDY.W #!Haamu_VihLaatta|$0400               ; huoneen vihollisella on laatat $7000 ja paletti 1, haamulla $7C00 ja paletti 2
-    LDX.W #Palettes_SpriteP1+$20
+    LDX.W #$003E
 +   TYA
     STA.L Varjo_Maareet
     LDA.W #$0001
     STA.L Haamu_Piirtyy
     LDA.W #$FFFF
     STA.L Varjo_KuvaAsento
-    STX.B DP_Temp12
-    LDA.W #Palettes_SpriteP1>>16
-    STA.B DP_Temp14
+    PHB
+    PHK
+    PLB
     LDY.W #$001E
--   TYX
-    LDA.L .varit,X
-    STA.B [DP_Temp12],Y
+-   LDA.W .varit,Y
+    STA.L Palettes_SpriteP1,X
+    STA.L TargetPalettes_SpriteP1,X
+    DEX
+    DEX
     DEY
     DEY
     BPL -
-    LDA.B DP_Temp12
-    CLC
-    ADC.W #TargetPalettes_SpriteP1-Palettes_SpriteP1
-    STA.B DP_Temp12
-    LDY.W #$001E
--   TYX
-    LDA.L .varit,X
-    STA.B [DP_Temp12],Y
-    DEY
-    DEY
-    BPL -
+    PLB
   .paluu:
     RTL
   .varit:                                       ; Samuksen värit himmeänä sinisenä, samassa järjestyksessä kuin puvun paletti
