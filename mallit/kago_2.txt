@@ -1,0 +1,4 @@
+# Tehty: testit/mallitekija.py
+80 b oikea
+6 vasen
+85 b oikea
