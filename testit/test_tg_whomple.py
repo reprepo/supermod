@@ -115,6 +115,47 @@ class Whomple(unittest.TestCase):
         n.aja(3, "oikea", "b")
         self.assertEqual(self.tulos(), (1, ""))
 
+    def test_maalitasanteen_reunalle_laskeutuminen_kelpaa(self):
+        """Maalitasanteelle laskeutuminen (myös reunalle x=1416..1424) hyväksytään eikä anna laskeutumisvirhettä."""
+        self.n, tila = viivalla(HELPPO)
+        self.n.lataa(tila)
+        whomple.lahto(self.n, 9)
+        whomple.portille(self.n, 1220, 0x290, 9)
+        self.n.aja(1, "oikea", "b", "a")
+        for _ in range(80):
+            self.n.aja(1, "oikea", "b")
+            if self.n.lue("SamusYDirection") == 0 and self.n.liike != 3:
+                break
+        self.assertGreaterEqual(self.n.x, 1416)
+        self.assertEqual(self.tulos(), (1, ""))
+
+    def test_vasen_ilmassa_antaa_suuntaneuvon(self):
+        """Vastakkaisen suunnan painaminen tyhjässä ilmassa ei väitä seinään osumista eikä lyhyttä vauhtia."""
+        for pito, odota in ((14, 580), (4, 0)):
+            with self.subTest(pito=pito, odota=odota):
+                self.n, tila = viivalla(HELPPO)
+                self.n.lataa(tila)
+                whomple.lahto(self.n, pito)
+                if odota:
+                    self.n.kunnes(lambda: self.n.x >= odota, "oikea", "b", enintaan=100)
+                else:
+                    self.n.aja(2, "oikea", "b")
+                self.n.aja(5, "vasen", "b")
+                auki, neuvo = self.tulos()
+                self.assertEqual(auki, 0)
+                self.assertIn("KEEP HOLDING", neuvo)
+
+    def test_lahtoviiva_nollaa_voltin(self):
+        """WH_Voltti ei vuoda uuteen yritykseen lähtöviivan ylityksessä."""
+        self.n, tila = viivalla(HELPPO)
+        self.n.lataa(tila)
+        self.n.kunnes(lambda: self.n.x >= 90, "oikea", enintaan=60)
+        self.n.aja(18, "vasen", "a")
+        self.n.kunnes(lambda: self.n.x < 60, "vasen", enintaan=40)
+        self.n.aja(2, "oikea", "x")
+        self.n.kunnes(lambda: self.n.x >= 68, "oikea", enintaan=40)
+        self.assertEqual(self.n.lue("WH_Voltti"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
