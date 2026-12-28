@@ -134,6 +134,8 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Kraid vaatii ilman Hi-Jumpia seinähypyn tai nousun vatsapiikin päältä. Askelmaa ei lisätä (käyttäjän päätös 27.12.2026).
 - Crocomiren kattoluukkuun tarvitaan Hi-Jump tai seinähyppy. Vasemmalle ovelle ja pois happoaltaista pääsee ilman kumpaakin.
 - Kuolemasta koko kierros alkaa alusta, eikä kierrosta voi tallentaa.
+- Mother Brainia vastaan Samuksella on sekä Plasma että Spazer. Niiden yhtäaikainen käyttö valikkoglitchillä saa kaataa pelin, kunhan
+  tallennukset ja ennätykset säilyvät. Glitchiä ei korjata eikä estetä (käyttäjän päätös 28.12.2026).
 - Kyvyt ja aseet annetaan pomoittain, ja Plasma tulee Spazerin tilalle. Superohjukset saa vasta Kraidiin ja power bombit vasta
   Crocomireen: ennen sitä niitä ei ole HUDissa eikä pudotuksissa. Uusi ase tulee kerran täytenä.
 - Ceres-aseman Ridley ja pakokohtaus puuttuvat.

@@ -33,7 +33,8 @@ BR_ValitutEsineet = $7FFB24 ; jalustalta otetut kyvyt
 BR_ValitutSateet  = $7FFB26
 BR_ViestiKyky     = $7FFB28 ; juuri otettu kyky, josta viesti on vielä näyttämättä
 BR_Ehdokkaita     = $7FFB2A ; arvonnan ehdokkaiden määrä
-BR_ValintaMuistiLoppu = $7FFB2C ; uusi kierros nollaa tähän asti
+BR_SpazerUusi     = $7FFB2C ; 1 = Spazer tuli Samukselle vasta Mother Brainiin: viesti kertoo sen
+BR_ValintaMuistiLoppu = $7FFB2E ; uusi kierros nollaa tähän asti
 BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonnan aina, kun se on ehdolla. 0 = satunnainen
 BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
 BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0

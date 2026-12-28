@@ -161,13 +161,14 @@ class Kierros(unittest.TestCase):
     def test_viesti_kertoo_uudet_kyvyt_kerran(self):
         odotetut = (["MORPHING BALL", "BOMB"], ["CHARGE BEAM"], ["HI-JUMP BOOTS", "SPAZER", "SUPER MISSILE"],
                     ["VARIA SUIT", "SPEED BOOSTER", "ICE BEAM", "WAVE BEAM", "POWER BOMB"], ["GRAPPLING BEAM"], ["GRAVITY SUIT"], [],
-                    ["SPACE JUMP", "SPRING BALL", "PLASMA BEAM"], ["SCREW ATTACK"], ["X-RAY SCOPE"])
+                    ["SPACE JUMP", "SPRING BALL", "PLASMA BEAM"], ["SCREW ATTACK"], ["X-RAY SCOPE", "SPAZER"])
         peli = aloita_kierros()
         alku = peli.tallenna()
         for numero, nimet in enumerate(odotetut):
             with self.subTest(pomo=POMOT[numero][0]):
                 peli.lataa(alku)
                 peli.kirjoita("BR_Pomo", numero)
+                peli.kirjoita("BR_SpazerUusi", int(numero == MOTHER_BRAIN))     # tämän ovi asettaisi: test_valinta.MotherBraininSpazer
                 peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
                 peli.aja(5)                                    # HUDin pomonumero vaihtuu
                 ennen = peli.vram()[0xB000:0xB800]
