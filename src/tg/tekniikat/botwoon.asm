@@ -115,12 +115,15 @@ BO_Piilota:
     JSL Clear_Enemy_Projectiles                 ; vartalo ja ilmassa olevat sylkyt pois
     RTS
 
-; C = 1, jos jokin Samuksen ammus (slotit 0..3) on Special Beam Attack ($8000-bitti).
+; C = 1, jos jokin Samuksen ammus (slotit 0..3) on aito Wave SBA -pallo (X-factor).
 BO_OnkoSba:
     LDY.W #$0006
 -   LDA.W SamusProjectile_Types,Y
-    BMI .on
-    DEY
+    BEQ +
+    LDA.W SamusProjectile_PreInstructions,Y
+    CMP.W #ProjectilePreInstruction_WaveSBA
+    BEQ .on
++   DEY
     DEY
     BPL -
     CLC
