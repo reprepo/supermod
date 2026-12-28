@@ -163,6 +163,16 @@ class MotherBrain(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
         self.assertEqual(peli.lue("Energy"), 499, "viivalle pääsee ilman osumaa")
 
+    def test_ohjeen_tausta_on_musta_viivalle_asti(self):
+        """Nousun HDMA ottaisi tekstikerroksen pois pääkuvasta, ja ohje näkyisi huoneen päällä ilman taustaa."""
+        peli = tgapu.harjoitus(TAISTELU)
+        peli.aja(300)
+        tyhja = peli.kuva().convert("RGB").crop((24, 102, 232, 108))       # ohjeen ja taukorivin väli
+        self.assertEqual(tyhja.getextrema(), ((0, 0),) * 3)
+        self.assertEqual(peli.lue("MotherBrainBody_HDMAObjectIndex"), 0xFFFF)
+        peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
+        self.assertLess(peli.lue("MotherBrainBody_HDMAObjectIndex"), 0x8000, "nousussa jalat ovat lattian takana")
+
     def test_osuma_vie_200_ja_sade_jaa_osumaan(self):
         kunnot = set()
         for _ in range(3):                                   # pää liikkuu: uusi säde sen alle

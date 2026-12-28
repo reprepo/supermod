@@ -50,7 +50,7 @@ MU_Yritys:
     BNE +
     LDA.W #$0002                                ; Mother Brain alkaa nousta
     STA.L MU_Pomo
-    RTL
+    JML TG_MBNouse
 +   PHX
     JSR MU_AnnaSateet
     PLX
