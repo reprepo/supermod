@@ -336,6 +336,20 @@ class Kulku(unittest.TestCase):
         siirra_ovelle(peli)
         self.assertEqual(nimi(ovesta(peli, tg.SEURAAVA)), "walljump_2")
 
+    def test_hellrun_vapaa_taso_lapaisy_avaa_oven(self):
+        """Sekoituksessa hellrun_1:n läpäisy asettaa TG_Maalissa-lipun ennen TG_Kesken-nollausta, jotta ovi vie eteenpäin."""
+        peli = aloita(sivu(koodi=1), ("hellrun_1", "walljump_2"))
+        for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "hellrun_1.txt"):
+            for _ in range(ruutuja):
+                peli.aja(1, *(n for n, bitti in tg.NAPIT.items() if bitit & bitti))
+                if peli.lue("TG_Maalissa"):
+                    break
+            if peli.lue("TG_Maalissa"):
+                break
+        self.assertEqual(peli.lue("TG_Maalissa"), 1)
+        siirra_ovelle(peli)
+        self.assertEqual(nimi(ovesta(peli, tg.SEURAAVA)), "walljump_2")
+
     def test_vapaan_tason_ylapalkissa_nakyy_sekoituksen_kello(self):
         """Sekoituksessa myös vapaalla tasolla (_1) yläpalkissa näkyy sekoituksen kello eikä tavallisen TG:n IN A ROW / BEST."""
         peli = tgapu.lista()

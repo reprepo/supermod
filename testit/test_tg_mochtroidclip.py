@@ -214,6 +214,20 @@ class PalautusJaTaso3(unittest.TestCase):
         n.kunnes(lambda: n.x <= 48, "vasen", enintaan=300)
         self.assertLessEqual(n.x, 48)
 
+    def test_tason_3_molemmat_slottiliput_ovat_erilliset(self):
+        """Slotin 0 ja slotin $40 liput (MC_Kuollut / MC_Jaassa) eivät sotkeudu keskenään."""
+        n = tilanteesta(KAKSI, alussa)
+        n.kunnes(lambda: n.x >= 80, "oikea")
+        n.aja(4)
+        n.peli.kirjoita(n.peli.osoite("Enemy_health"), 0)
+        n.aja(3)
+        self.assertEqual(n.lue("MC_Kuollut"), 1)
+        self.assertEqual(tgapu.palaute(n.peli), "TOO MANY SHOTS")
+        n.peli.kirjoita("SamusYPosition", 24 * 16)
+        n.peli.kirjoita(n.peli.osoite("Enemy_health") + 0x40, 0)
+        n.aja(3)
+        self.assertEqual(n.lue("MC_Kuollut"), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

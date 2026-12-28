@@ -223,6 +223,19 @@ class TasotJaPaluu(unittest.TestCase):
                 self.assertLessEqual(n.x, 60)
                 self.assertLessEqual(n.y, 160)
 
+    def test_hyppy_ilman_suuntaa_nayttaa_oikean_neuvon(self):
+        """WJ_Ruutu kutsutaan oikealla pankilla (DB), jotta WJ_Poispain ei lue roskaa pankista $AF."""
+        n = tilanteesta(W2, alussa)
+        ww.altaaseen(n, 310)
+        n.aja(8, "oikea")
+        n.aja(1, "oikea", "a")
+        n.kunnes(lambda: n.x >= ww.SEINA_X and n.lue("SamusYDirection") == 2, "oikea", "a", enintaan=110)
+        n.kunnes(lambda: n.lue("WJ_IkkunaAlku") > 0, "vasen", enintaan=20)
+        n.aja(1)
+        n.aja(2, "a")
+        n.aja(2)
+        self.assertEqual(tgapu.palaute(n.peli), "HOLD AWAY FROM THE WALL")
+
 
 if __name__ == "__main__":
     unittest.main()

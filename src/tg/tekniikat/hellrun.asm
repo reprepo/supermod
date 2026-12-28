@@ -68,18 +68,19 @@ HE_Ruutu:
   .perilla:
     LDA.W #$0001
     STA.L HE_Valmis
-    JSL TG_TasoX
-    BNE +
-    LDA.W #$0000                                ; vapaa taso (ei maalia): kuumuus pysähtyy perillä
-    STA.L TG_Kesken
-+   LDA.L HE_Loppui
+    LDA.L HE_Loppui
     BEQ +
     LDA.W #HE_Hidas
     JSL TG_VirheTeksti
-    RTL
+    BRA .lopeta
 +   LDA.W #$0001
     STA.L TGP_Auki
     JSL TG_Suoritus
     LDA.W #HE_Hyva
     JSL TG_Palaute
-    RTL
+  .lopeta:
+    JSL TG_TasoX
+    BNE +
+    LDA.W #$0000                                ; vapaa taso (ei maalia): kuumuus pysähtyy perillä
+    STA.L TG_Kesken
++   RTL

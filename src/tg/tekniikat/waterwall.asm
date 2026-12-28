@@ -30,7 +30,7 @@ WW_Yritys:
     RTL
 
 WW_Ruutu:
-    JSL WJ_Ruutu
+    %TG_Kutsu(WJ_Ruutu)
     LDA.L WW_EdLiike
     TAY
     LDA.W MovementType
