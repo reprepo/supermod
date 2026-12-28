@@ -4,20 +4,13 @@ import unittest
 
 import tgapu                    # lisää tyokalut-kansion polkuun
 import tg
-from mallitekija import Nauhoitin
+from mallitekija import Nauhoitin, viivalla
 import kago                     # mallitekija lisää kansion testit/mallit polkuun
 
 VAPAA, YKSI, KAKSI = (tg.huoneen_numero(f"kago_{t}") for t in (1, 2, 3))
 JUOSTEN, KAVELLEN = ("oikea", "b"), ("oikea",)
 EI_MITAAN, KYYKKY, PYLVAS = "TURN BACK AS YOU TOUCH IT", "CROUCHING IS TOO SHORT", "KAGO EVERY HIVE TO OPEN THIS"
 VAHAN_AIKAISIN, VAHAN_MYOHASSA = "A BIT EARLY  BUT IT COUNTS", "A BIT LATE  BUT IT COUNTS"      # pilkku luetaan välilyöntinä
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 @functools.cache

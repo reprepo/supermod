@@ -140,10 +140,6 @@ GJ_Ruutu:
     BPL +
     JSL TG_Ohi
     RTS
-+   CMP.B DP_Temp12
-    BCC +
-    LDA.B DP_Temp12
-    DEC
 +   JSL TG_Onnistui
     RTS
 
