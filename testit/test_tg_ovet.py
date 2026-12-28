@@ -28,7 +28,13 @@ def puoli(huone, numero):
 def ovesta(peli, numero, odota=tgapu.odota_huone):
     """Kävelee lähellä olevalle ovelle, ampuu sen auki ja menee läpi. Palauttaa huoneen, johon tuli."""
     suunta = puoli(peli.lue("TG_Huone"), numero)
-    peli.aja(60, suunta)
+    siirtyi = peli.lue("TG_Siirto")
+    for _ in range(60):
+        siirtyi = siirtyi or peli.lue("TG_Siirto")
+        peli.aja(1, *() if siirtyi else (suunta,))
+    if siirtyi:                                                 # ovi oli jo auki
+        odota(peli)
+        return peli.lue("TG_Huone")
     peli.aja(10)
     peli.paina("x", jalkeen=25)
     peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 300, suunta)

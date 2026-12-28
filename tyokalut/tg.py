@@ -29,6 +29,7 @@ TEKNIIKAT = ("walljump", "bombjump", "mockball", "shinespark", "shortcharge", "y
 # Sivun lopputaso aukeaa, kun sivun muut tekniikat on läpäisty tasolla VAADITTU_TASO, ja finaali, kun muut lopputasot on läpäisty.
 LOPUT = TEKNIIKAT[-5:]
 FINAALI = LOPUT[-1]
+OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 0}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
@@ -273,6 +274,11 @@ def ketjut(tasot):
     return [omat[t] + omat.get(JATKOT.get(t), []) for t in TEKNIIKAT if t not in JATKOT.values()]
 
 
+def listalla(tekniikka, tasot):
+    """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty."""
+    return tekniikka not in LOPUT or bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot
+
+
 def vaatimukset(loppu, tasot):
     """Mitä lopputason avaaminen vaatii: [[nimi, ...], ...]. Jokaisesta ryhmästä riittää yhden huoneen ennätys."""
     if loppu == FINAALI:
@@ -302,7 +308,7 @@ def listan_taulukot(olemassa, tasot):
     puuttuu = set(TEKNIIKAT) - set(JATKOT.values()) ^ {t for sivu in SIVUT.values() for t in sivu}
     if puuttuu or max(map(len, SIVUT.values())) > SIVULLA:
         raise Karttavirhe(f"listan sivut (SIVUT) eivät vastaa tekniikoita: {', '.join(sorted(puuttuu)) or 'liian pitkä sivu'}")
-    sivut = {nimi: rivit for nimi, sivu in SIVUT.items() if (rivit := [TEKNIIKAT.index(t) for t in sivu if t in olemassa])}
+    sivut = {nimi: rivit for nimi, sivu in SIVUT.items() if (rivit := [TEKNIIKAT.index(t) for t in sivu if t in olemassa and listalla(t, tasot)])}
     jatkot = {TEKNIIKAT.index(a): TEKNIIKAT.index(j) for a, j in JATKOT.items() if f"{j}_1" in tasot}
     edeltajat = {j: a for a, j in jatkot.items()}
     viimeinen = TASOJA + max((sum(f"{j}_{k}" in tasot for k in range(1, TASOJA + 1)) for j in JATKOT.values()), default=0)

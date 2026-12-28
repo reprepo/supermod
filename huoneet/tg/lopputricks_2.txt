@@ -7,6 +7,7 @@ lahto 4
 ovi oikea 12 0
 maali 13 12 14 15
 plm TG_PLM_XrayOvi 9 40 0
+plm TG_PLM_Este 9 22 0
 
 [kartta]
 BBBBBBBBBBBBBBBB
@@ -30,7 +31,7 @@ BBBBBBBBVW...VWB
 BBBBBBBBVW...VWB
 BBBBBBBBVW...VWB
 BCCCCCCCVW...VWC
-B..............B
+B........C.....B
 B..............B
 B..............B
 B..............B

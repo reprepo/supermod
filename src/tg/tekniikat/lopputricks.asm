@@ -8,7 +8,7 @@ LT_Vaihe  = !TG_TekniikanMuisti+42      ; osa 3: 0 = charge-hyökkäykset, 1 = v
 
 TG_lopputricks:
     %TG_Osa(!Morph, 0, 0, 10, 0, LT_Ruutu1, LT_Yritys1, 3, .o1)
-    %TG_Osa(!Morph|!XRay, 0, 0, 0, 0, LT_Ruutu2, LT_Yritys2, 1, .o2)
+    %TG_Osa(!Morph|!XRay, 0, 0, 0, 0, LT_Ruutu2, LT_Yritys2, 6, .o2)
     %TG_Osa(!Morph|!Bombs, !Charge|!Wave, 10, 10, 13, LT_Ruutu3, LT_Yritys3, 6, .o3)
     %TG_Osa(!HiJump, $100F, 0, 0, 0, LT_Ruutu4, LT_Yritys4, 6, .o4)
     %TG_Osa(!Morph, !Charge, 0, 4, 0, LT_Ruutu5, LT_Yritys5, 4, .o5)

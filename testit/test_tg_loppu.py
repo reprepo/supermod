@@ -3,10 +3,16 @@ import unittest
 
 import tgapu
 import tg
-from test_tg_ovet import alkupaikka, ovesta, ovipaikka, paikka
+from mallitekija import Nauhoitin  # mallit-kansio tulee polkuun tästä
+import charge
+import crystalflash
+import gateglitch
+import lopputricks as tricks
+from test_tg_kraidquick import Pelaaja, malli
+from test_tg_ovet import alkupaikka, ovesta, paikka, puoli
 from test_tg_runko import kartan_rivi
 
-LOPPU = "loppuball"
+LOPPU = "lopputricks"
 K = tg.TEKNIIKAT.index(LOPPU)
 OSA1 = K * tg.TASOJA
 OSIA = sum((tg.KARTAT / f"{LOPPU}_{k}.txt").exists() for k in range(1, tg.TASOJA + 1))
@@ -23,10 +29,13 @@ def viivan_yli(peli):
 
 
 def maaliin(peli):
-    """Siirtää Samuksen maaliin oven eteen."""
+    """Siirtää Samuksen maaliin tai kaataa pomon."""
     taso = tg.Taso(tg.KARTAT / f"{LOPPU}_{peli.lue('TG_Huone') - OSA1 + 1}.txt")
-    x, y = ovipaikka(peli.lue("TG_Huone"))
-    peli.kirjoita("SamusXPosition", x - 24)
+    if taso.pomo:                                               # maali on pomon kaato
+        return malli.nelja_superia(Pelaaja(peli))
+    x0, _, x1, y = taso.maali                                   # maalin reuna, joka on kauempana oven kuoresta
+    x, y = (x0 if puoli(peli.lue("TG_Huone"), tg.SEURAAVA) == "oikea" else x1) * tg.RUUTU + 8, (y + 1) * tg.RUUTU - tg.LATTIASTA
+    peli.kirjoita("SamusXPosition", x)
     peli.kirjoita("SamusYPosition", y)
     for nimi, arvo in (("X", x // 256 * 256), ("Y", max(0, min(y - 128, taso.kartta.korkeus * 256 - 256)))):
         peli.kirjoita(f"Layer1{nimi}Position", arvo)
@@ -152,7 +161,7 @@ class Kello(unittest.TestCase):
         self.assertEqual((peli.lue("TG_Huone"), peli.lue("TG_Aika"), peli.lue("TG_LoppuKello")), (OSA1, 0, 0))
 
     def test_yksi_osa_on_harjoittelua_ja_sen_ovi_vie_listaan(self):
-        for osa in range(1, OSIA + 1):
+        for osa in range(1, OSIA):                              # viimeinen on Kraid, ja ovelle on pitkä matka
             with self.subTest(osa=osa):
                 peli = tgapu.lista()
                 tgapu.avaa_loppu(peli, LOPPU)
@@ -222,7 +231,44 @@ class Varusteet(unittest.TestCase):
         for osa in (1, 2):
             peli = tgapu.harjoitus(OSA1 + osa - 1)
             esineet.append(peli.lue("EquippedItems"))
-        self.assertEqual(esineet, [0x0004, 0x3004])
+        self.assertEqual(esineet, [0x0004, 0x8004])
+
+
+class TricksOsat(unittest.TestCase):
+    """Osat, joissa on kaksi tekniikkaa samassa huoneessa. Läpäisyn todistaa malli (test_tg_mallit)."""
+
+    def osa(self, numero):
+        return Nauhoitin(tgapu.lista(), OSA1 + numero - 1)
+
+    def test_osa_1_alkaa_alusta_kun_kuiluun_putoaa_ilman_moonfallia(self):
+        n = self.osa(1)
+        n.kunnes(lambda: n.x >= 374, "oikea")
+        gateglitch.valitse(n, gateglitch.SUPERIT)
+        gateglitch.piikkien_yli(n, 21 * 16, tricks.PORTTI)
+        gateglitch.vihrea(n, tricks.PORTTI)
+        n.kunnes(lambda: n.lue("TG_Siirto"), "vasen", enintaan=900)
+        self.assertEqual((n.lue("TG_Kohde"), n.lue("TG_Maalissa")), (OSA1, 0))
+
+    def test_osa_3_este_aukeaa_vasta_crystal_flashista(self):
+        n = self.osa(3)
+        n.kunnes(lambda: n.x >= 66, "oikea")
+        crystalflash.valitse(n, crystalflash.POMMIT)
+        for lahto, x in ((88, 136), (148, 232)):
+            self.assertEqual(n.lue("LT_Vaihe"), 0)
+            charge.hyppaa(n, lahto, x)
+            charge.hyokkaa(n)
+        n.kunnes(lambda: n.lue("LT_Vaihe") == 2, enintaan=400)
+        self.assertEqual((n.lue("TGP_Auki"), n.lue("PowerBombs")), (0, 11))
+        charge.hyppaa(n, 244, 20 * 16 + 16)
+        n.kunnes(lambda: n.lue("Energy") < 50, "oikea")
+        n.kunnes(lambda: n.x >= 29 * 16, "oikea")
+        crystalflash.crystal_flash(n)
+        n.kunnes(lambda: n.lue("TGP_Auki"), enintaan=600)
+
+    def test_osa_4_kolme_sadetta_on_kytkettava_tauolla(self):
+        n = self.osa(4)
+        self.assertEqual(n.lue("EquippedBeams") & 8, 0)
+        self.assertEqual(n.lue("CollectedBeams") & 0xF, 0xF)
 
 
 if __name__ == "__main__":

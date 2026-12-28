@@ -14,7 +14,9 @@ SB2 = 36                                                # Spring Ball -hyppy, he
 
 def sivut():
     """Listan sivut: olemassa olevat tekniikat järjestyksessä."""
-    return [rivit for sivu in tg.SIVUT.values() if (rivit := [t for t in sivu if (tg.KOODI / f"{t}.asm").is_file()])]
+    tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")}
+    return [rivit for sivu in tg.SIVUT.values()
+            if (rivit := [t for t in sivu if (tg.KOODI / f"{t}.asm").is_file() and tg.listalla(t, tasot)])]
 
 
 def kartan_rivi(peli, rivi):
