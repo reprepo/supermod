@@ -5,7 +5,7 @@ laatasto A
 ovi oikea 8 0
 alku 2 12
 lahto 4
-maali 9 5 10 8
+maali 9 5 10 7
 plm TG_PLM_XrayOvi 9 8 0
 plm TG_PLM_Este 10 8 0
 ovi vasen 8 1

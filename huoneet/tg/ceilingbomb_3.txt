@@ -1,0 +1,52 @@
+# Ceiling bomb jump, normaali: kymmenen laatan rako.
+merkisto _koulu.txt
+koko 3 1
+laatasto A
+alku 2 12
+lahto 5
+ovi oikea 8 0
+ovi vasen 8 1
+maali 29 8 46 11
+plm TG_PLM_Este 27 8 0
+paluu 14 12 25 12 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.........BnnnnnnnnnnnnBBBBBBBBBBBBBBBBBBBBBBBBB
+B.........BnnnnnnnnnnnnBBBBBBBBBBBBBBBBBBBBBBBBB
+B.........BnnnnnnnnnnnnB...B...................B
+B.........BnnnnnnnnnnnnB...B...................B
+B.........BnnnnnnnnnnnnB...B...................B
+B.........BnnnnnnnnnnnnB.......................B
+B.........BnnnnnnnnnnnnB.......................B
+B.........KKKKKKKKKKKKKK.......................B
+B..............................................B
+BFFFFLFFFFFFFK............FFFllllllllllllllllllB
+BBBBBBBBBBBBBB..........FFBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB..........BBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,bbbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 8 viiva
+0 3 taso3
+tausta 29 8 viiva
