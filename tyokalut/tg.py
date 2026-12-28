@@ -161,6 +161,8 @@ class Taso:
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä ei ole lattiaa")
             if numero == SEURAAVA:
                 self.ovi = vieressa, ylin + 4, 2 if puoli == "oikea" else 1
+                if self.maali and (self.maali[0] > vieressa if puoli == "oikea" else self.maali[2] < vieressa):
+                    raise Karttavirhe(f"{polku.name}: maali on vasta oven luukun kohdalla, joten kello kävisi, kunnes ovi aukeaa")
             if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
         if self.vesi is not None and not 1 <= self.vesi < korkeus:
