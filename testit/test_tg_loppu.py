@@ -1,5 +1,6 @@
 """Lopputasot: lukitus listalla, kello osasta toiseen ja kuoleman yli, ja ennätys koko tason ajasta."""
 import unittest
+from unittest import mock
 
 import tgapu
 import tg
@@ -310,9 +311,10 @@ class Ball3(unittest.TestCase):
 class Finaali(unittest.TestCase):
     def test_nakyy_vasta_kun_kaikki_lopputasot_ovat_valmiit(self):
         kaikki = {f"{loppu}_{osa}" for loppu in tg.LOPUT for osa in range(1, tg.OSIA[loppu] + 1)}
-        self.assertTrue(tg.listalla(tg.FINAALI, kaikki | {f"{loppu}_{tg.OSIA[loppu]}" for loppu in tg.LOPUT}))
-        for loppu in tg.LOPUT:
-            self.assertFalse(tg.listalla(tg.FINAALI, kaikki - {f"{loppu}_{tg.OSIA[loppu]}"}), loppu)
+        with mock.patch.object(tg, "PIILOSSA", ()):
+            self.assertTrue(tg.listalla(tg.FINAALI, kaikki | {f"{loppu}_{tg.OSIA[loppu]}" for loppu in tg.LOPUT}))
+            for loppu in tg.LOPUT:
+                self.assertFalse(tg.listalla(tg.FINAALI, kaikki - {f"{loppu}_{tg.OSIA[loppu]}"}), loppu)
 
     def test_mother_brainin_kaato_on_koko_finaalin_ennatys_ja_vie_listaan(self):
         eka = tg.huoneen_numero("finaali_1")
