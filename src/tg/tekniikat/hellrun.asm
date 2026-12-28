@@ -80,15 +80,15 @@ HE_Ruutu:
     BEQ +
     LDA.W #HE_Hidas
     JSL TG_VirheTeksti
-    BRA .vapaaLoppu
+    BRA .lopeta
 +   LDA.W #$0001
     STA.L TGP_Auki
     JSL TG_Suoritus                             ; ennen TG_Kesken=0:aa, jotta sekoitus (SK_VapaaOnnistui) läpäisee vapaan tason
     LDA.W #HE_Hyva
     JSL TG_Palaute
-  .vapaaLoppu:
+  .lopeta:
     JSL TG_TasoX
-    BNE .paluu
+    BNE +
     LDA.W #$0000                                ; vapaa taso (ei maalia): kuumuus pysähtyy perillä
     STA.L TG_Kesken
-    RTL
++   RTL
