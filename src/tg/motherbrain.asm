@@ -84,6 +84,9 @@ TG_MBVoitto:
 !TG_MBOsuu = 14                 ; säde osuu, kun se on enintään näin kaukana pään keskeltä sivusuunnassa
 
 ; A = teksti, joka näytetään, kun uusi säde jäi muualle kuin pään kohdalle eikä mikään vanhakaan osu.
+;
+; Säteet eivät poistu huoneesta, ja peli sallii viisi ammusta. Viidennen jälkeen poistetaan siksi vanhin, joka ei osu:
+; muuten pelaaja ei voisi enää ampua. Säteet ovat näkymättömiä, joten poisto ei näy.
 TG_MBNeuvo:
     PHA
     STZ.B DP_Temp12                             ; säteitä
@@ -94,12 +97,7 @@ TG_MBNeuvo:
     CMP.W #$101F
     BNE +
     INC.B DP_Temp12
-    LDA.W SamusProjectile_XPositions,X
-    CLC
-    ADC.W #!TG_MBOsuu
-    SEC
-    SBC.W Enemy_XPosition+$40
-    CMP.W #2*!TG_MBOsuu+1
+    JSR .osuuko
     BCS +
     INC.B DP_Temp14
 +   DEX
@@ -109,11 +107,46 @@ TG_MBNeuvo:
     CMP.B DP_Temp12
     LDA.B DP_Temp12
     STA.L MU_Aika
-    BCS .paluu
-    LDA.B DP_Temp14
-    BNE .paluu
     PLA
-    JML TG_VirheTeksti
+    BCS +
+    LDX.B DP_Temp14
+    BNE +
+    JSL TG_VirheTeksti
++   LDA.L MU_Aika
+    CMP.W #$0005
+    BCC .paluu
+    DEC
+    STA.L MU_Aika
+    LDA.L MU_Vaihe                              ; paikat täyttyvät järjestyksessä, joten vanhin on viimeksi poistetun jälkeen
+    TAX
+    LDY.W #$0005
+-   JSR .osuuko
+    BCS .poista
+    JSR .seuraava
+    DEY
+    BNE -
+  .poista:
+    JSL Clear_Projectile
+    JSR .seuraava
+    TXA
+    STA.L MU_Vaihe
   .paluu:
-    PLA
     RTL
+
+; C = 0, jos säde X on pään kohdalla.
+  .osuuko:
+    LDA.W SamusProjectile_XPositions,X
+    CLC
+    ADC.W #!TG_MBOsuu
+    SEC
+    SBC.W Enemy_XPosition+$40
+    CMP.W #2*!TG_MBOsuu+1
+    RTS
+
+  .seuraava:
+    INX
+    INX
+    CPX.W #$000A
+    BCC +
+    LDX.W #$0000
++   RTS

@@ -280,5 +280,21 @@ class TricksOsat(unittest.TestCase):
         self.assertEqual(n.lue("CollectedBeams") & 0xF, 0xF)
 
 
+class Ball3(unittest.TestCase):
+    def test_laavarakojen_onnistumiset_eivat_auta_kuilussa(self):
+        """Pylväs vaatii yhdeksän nopeaa nousua, joten putki alkaa kuilun alla nollasta, mutta kuilussa se ei nollaudu."""
+        peli = tgapu.harjoitus(tg.huoneen_numero("loppuball_3"))
+        viivan_yli(peli)
+        peli.kirjoita("TG_Putki", 8)
+        peli.aja(5)
+        self.assertEqual(peli.lue("TG_Putki"), 8)
+        peli.kirjoita("SamusXPosition", 40 * 16)
+        peli.aja(3)
+        self.assertEqual((peli.lue("TG_Putki"), peli.lue("TGP_Auki")), (0, 0))
+        peli.kirjoita("TG_Putki", 4)
+        peli.aja(5)
+        self.assertEqual(peli.lue("TG_Putki"), 4)
+
+
 if __name__ == "__main__":
     unittest.main()
