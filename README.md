@@ -108,8 +108,13 @@ Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shines
 - **Palkki näyttää ajoituksen:** olitko ajoissa (GOOD), liian aikaisin (EARLY) vai myöhässä (LATE). Jos tekniikka ei ole
   ajoituksesta kiinni, peli kertoo, mikä puuttui.
 - **Mallisuoritus:** paina tauolla X, niin peli näyttää huoneen itse ja napit näkyvät ruudulla. Selectillä pääsee tauolta listaan.
-- **Listan alaosassa** ovat hidastus (SLOW MOTION), nappien näyttö (SHOW BUTTONS) ja omat varusteet (EQUIPMENT). Hidastettuna tai
-  omilla varusteilla ennätys ei tallennu.
+- **Haamu (GHOST):** listan kytkimellä vierelläsi juoksee läpikuultava haamu joko omasta parhaasta suorituksestasi tai
+  mallisuorituksesta. Viimeisimmät ennätyshaamut tallentuvat, mutta pomohuoneissa haamua ei ole.
+- **Sekoitus (ROOM MIX):** listan alimmalta riviltä avautuu kymmenen arvotun huoneen sarja yhdellä kellolla. Vaikeustaso valitsee
+  huoneet (1-2 EASY, 1-4 MEDIUM tai ALL; helpoimmassa ei ole glitchiä vaativia tekniikoita), ja koodi (esimerkiksi `A1234`) antaa
+  kaikille saman sarjan.
+- **Listan alaosassa** ovat hidastus (SLOW MOTION), nappien näyttö (SHOW BUTTONS), omat varusteet (EQUIPMENT), haamu (GHOST) ja
+  sekoitus (ROOM MIX). Hidastettuna tai omilla varusteilla ennätys ei tallennu.
 - **Ennätykset tallentuvat** pelin tallennustiedostoon, mutta tallennuspaikkoihin ei kosketa.
 
 ## Rakentaminen itse
