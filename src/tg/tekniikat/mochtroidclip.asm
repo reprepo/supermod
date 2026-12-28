@@ -18,7 +18,6 @@ MC_Kuollut   = !TG_TekniikanMuisti+2    ; bit 0/1 = kuolema ilmoitettu
 MC_Lattialla = !TG_TekniikanMuisti+4    ; 1 = Samus oli lattialla jäätyneen Mochtroidin kohdalla
 MC_Paalla    = !TG_TekniikanMuisti+6    ; 1 = Samus oli jäätyneen Mochtroidin päällä
 MC_Asento    = !TG_TekniikanMuisti+8    ; Pose edellisellä ruudulla
-MC_Sade      = !TG_TekniikanMuisti+10   ; SamusYRadius edellisellä ruudulla
 MC_Hyppy     = !TG_TekniikanMuisti+12   ; 0 = ei hyppyä lattialla, 1.. = ruutuja hypyn alusta
 MC_AlasOsui  = !TG_TekniikanMuisti+14   ; 1 = alas painettu tämän hypyn aikana
 MC_Klippi    = !TG_TekniikanMuisti+16   ; 0 = ei, muuten katon yläpinta (Y), jonka läpi hypätään
@@ -149,13 +148,9 @@ MC_TarkistaVihollinen:
     ADC.W #32
     CMP.W Enemy_YPosition,X
     BEQ .rts
-    ; Väärä korkeus: sulaa nopeasti ja kerro syy
+    ; Väärä korkeus: sulaa nopeasti ja kerro syy (C säilyy vertailusta)
     LDA.W #!MC_Huti
     STA.W Enemy_freezeTimer,X
-    LDA.L MC_Katto
-    CLC
-    ADC.W #32
-    CMP.W Enemy_YPosition,X
     BCS .liianKorkea
     LDA.W #MC_T_Matala
     BRA .virhe
@@ -315,9 +310,6 @@ MC_SeuraaHyppy:
   .laskeutui:
     LDA.W #$0000
     STA.L MC_Hyppy
-    ; Jos pääsi Mochtroidin päälle, ei virhettä!
-    JSR MC_OnkoPaalla
-    BNE .rts
     ; Jos ajoitus oli jo kerrottu (esim. myöhässä tai osui mutta hyppy lyhyt)
     LDA.L MC_AlasOsui
     BEQ .eiPainanut
@@ -362,7 +354,7 @@ MC_OnkoPaalla:
     LDA.W #$0000
     RTS
 
-; Päivitä seuraavaa ruutua varten: MC_Paalla, MC_Lattialla, MC_Asento, MC_Sade
+; Päivitä seuraavaa ruutua varten: MC_Paalla, MC_Lattialla, MC_Asento
 MC_PaivitaTila:
     JSR MC_OnkoPaalla
     STA.L MC_Paalla
@@ -401,6 +393,4 @@ MC_PaivitaTila:
   .loppu:
     LDA.W Pose
     STA.L MC_Asento
-    LDA.W SamusYRadius
-    STA.L MC_Sade
     RTS

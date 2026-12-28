@@ -7,8 +7,6 @@
 ; mitattu pelissä +3,5–4,0 px/hyppy Hi-Jumpilla ja +1,0–1,1 px/hyppy ilman Hi-Jumpia. Tavallinen hyppy vedessä nousee 101 px
 ; Hi-Jumpilla ja 49 px ilman.
 
-!WW_Pinta  = 12*16
-
 WW_EdLiike = !TG_TekniikanMuisti+16     ; MovementType edellisellä ruudulla (WJ_Ruutu käyttää +0..+5)
 WW_EdY     = !TG_TekniikanMuisti+18     ; SamusYPosition edellisessä vedenalaisessa seinähypyssä (0 = ei vielä)
 WW_Laskeva = !TG_TekniikanMuisti+20     ; peräkkäisiä vedenalaisia hyppyjä, joissa ei noustu

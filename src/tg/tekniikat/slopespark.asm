@@ -7,8 +7,6 @@
 ; juostaan itse ennen mäkeä. Tasoilla 2 ja 3 maalin pylväs aukeaa vasta, kun lähtöasentoa on pidetty vilkkumisen loppuun
 ; asti (SpecialPaletteTimer = 0) ja spark on laukaistu siitä.
 
-!SL_PintaY = 27*16-21           ; seisovan Samuksen keskikohta lattialla
-
 SL_Tila     = !TG_TekniikanMuisti+0      ; 0 ei, 1 slope spark päällä, 2 pidetty vilkkumisen loppuun, 3 laukaistu siitä
 SL_Osui     = !TG_TekniikanMuisti+2      ; 1 = tönäisy on ollut käynnissä tämän yrityksen aikana
 SL_Kerrottu = !TG_TekniikanMuisti+4      ; 1 = pylvään syy kerrottu
