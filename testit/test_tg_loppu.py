@@ -359,7 +359,32 @@ class Ball4(unittest.TestCase):
         cwbj.tasanteelle(n, 437, 4)
         n.aja(3)
         self.assertEqual(self.tila(n), (0, 0))
-        self.assertEqual(tgapu.palaute(n.peli), "FIRST TWO PUSHES IN THE AIR")
+        self.assertEqual(tgapu.palaute(n.peli), "START AGAIN FROM THE LEFT")
+
+    def test_reitti_kelpaa_tasanteilla_kaynnin_jalkeen(self):
+        """Tasanteelta lähtenyt lento ei saa jäädä estämään seuraavaa ketjua, joka alkaa oikeasta paikasta."""
+        n = self.osa()
+        n.kunnes(lambda: n.lue("TG_Kesken"), "oikea", enintaan=120)
+        for sarake, rivi in ((24, 23), (38, 17), (24, 23)):     # tasanteilla käynti ja pommihyppy kummallakin
+            self.siirra(n, sarake, rivi)
+            cwbj.palloksi(n)
+            n.aja(1, "x")
+            n.aja(120)
+            self.assertEqual((*self.tila(n), n.lue("CB_Ylhaalta")), (0, 0, 1), (sarake, rivi))
+            n.kunnes(lambda: n.liike not in (4, 8), "ylos", enintaan=60)
+        self.siirra(n, 6, 27)
+        cwbj.tasanteelle(n, 170, 2)
+        n.aja(3)
+        self.assertEqual(self.tila(n), (1, 0))
+        cwbj.tasanteelle(n, 437, 4)
+        n.aja(3)
+        self.assertEqual(self.tila(n), (1, 1))
+        n.kunnes(lambda: n.liike not in (4, 8), "ylos", enintaan=60)
+        self.siirra(n, 24, 21)                                  # putoaa takaisin alemmalle: ketju uudestaan
+        self.assertEqual(self.tila(n), (1, 0))
+        cwbj.tasanteelle(n, 437, 4)
+        n.aja(3)
+        self.assertEqual(self.tila(n), (1, 1))
 
     def test_lahtolattia_aloittaa_alusta(self):
         n = self.osa()

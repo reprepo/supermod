@@ -99,8 +99,9 @@ SEKOITUS = 2, 4, 5              # sekoituksen vaikeudet: vaikein mukana oleva ta
 SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
-# Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo (src/tg/pohja.asm).
-POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": ("TG_Viholliset_motherbrain", "EnemySets_MotherBrain_0_1")}
+# Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo ja TG_OmaPomo (src/tg/pohja.asm).
+POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": ("TG_Viholliset_motherbrain", "EnemySets_MotherBrain_0_1"),
+         "phantoon": ("EnemyPopulations_Phantoon_0", "EnemySets_Phantoon_0")}
 # Seisova Mother Brain ilman lasia, putkia ja Rinkoja: vartalo ja pää kuten pelin omassa luettelossa. Tekniikan rutiini nostaa hänet.
 MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
                  "    dw $FFFF : db 0"], 35)
@@ -111,6 +112,7 @@ KOODIPANKIT = range(0x80, 0xC0) # muissa pankeissa työmuisti ei näy osoitteiss
 ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
+LAAVA = 0x8000                  # !TGT_Laava: pinta on laavan eikä veden
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
 KUVASSA = 99, 187              # seisovan Samuksen korkeus kuvassa: ovi on kellon alla, ja lattian ylin rivi näkyy
 TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
@@ -172,7 +174,7 @@ class Taso:
         self.kartta = kartta = huoneet.lue_kartta(polku)
         self.alku = self.lahto = self.maali = None
         self.energia, self.plmt, self.esineet = OLETUSENERGIA, [], TEKNIIKAN_ESINEET
-        self.vesi, self.viholliset, self.pomo = None, [], None
+        self.vesi, self.laava, self.viholliset, self.pomo = None, None, [], None
         self.paluut = []                    # (x, y, laatat maaliovesta tultaessa, kartan laatat)
         leveys, korkeus = kartta.laattoja
         for missa, sanat in kartta.lisat:
@@ -196,7 +198,7 @@ class Taso:
                 luvut = [int(s) for s in sanat[1:]] if sanat[0] != "plm" else [int(s, 0) for s in sanat[2:]]
             except ValueError:
                 raise Karttavirhe(f"{missa}: odotettiin lukuja") from None
-            maara = {"alku": 2, "lahto": 1, "maali": 4, "energia": 1, "vesi": 1, "plm": 3}[sanat[0]]
+            maara = {"alku": 2, "lahto": 1, "maali": 4, "energia": 1, "vesi": 1, "laava": 1, "plm": 3}[sanat[0]]
             if len(luvut) != maara:
                 raise Karttavirhe(f"{missa}: '{sanat[0]}' tarvitsee {maara} lukua")
             if sanat[0] == "plm":
@@ -235,8 +237,11 @@ class Taso:
                     raise Karttavirhe(f"{polku.name}: maali on vasta oven luukun kohdalla, joten kello kävisi, kunnes ovi aukeaa")
             if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
-        if self.vesi is not None and not 1 <= self.vesi < korkeus:
-            raise Karttavirhe(f"{polku.name}: vedenpinta on huoneen ulkopuolella")
+        if self.vesi is not None and self.laava is not None:
+            raise Karttavirhe(f"{polku.name}: huoneessa voi olla vettä tai laavaa, ei molempia")
+        self.pinta = self.vesi if self.vesi is not None else self.laava
+        if self.pinta is not None and not 1 <= self.pinta < korkeus:
+            raise Karttavirhe(f"{polku.name}: veden tai laavan pinta on huoneen ulkopuolella")
         x, y = self.alku
         if areena:
             self.ovi = x, y, 2
@@ -316,7 +321,7 @@ class Taso:
         return [f"TG_Tiedot_{self.nimi}:", f"    dw {self.otsikko()}, " + ", ".join(map(str, luvut)),
                 f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}", "    dw " + ", ".join(map(str, ovi)),
                 f"    dl Kentta_{self.nimi} : db ${self.kartta.laatasto:02X}",
-                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.vesi or 0)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
+                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.pinta or 0) + LAAVA * (self.laava is not None)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
 
 
 def lue_lohkot(etuliite="ROM_TG_"):

@@ -23,7 +23,7 @@ LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
 VALI_ASETUKSET = ("jalustat", "pylvas", "vihje", "viesti", "valo", "musiikki", "tehoste", "fx", "varjo")     # välihuoneiden asetukset: vali_asm
 VIHJEPAIKKOJA = 3           # helppo, perustekniikka ja vaikea
-LISAT = VALI_ASETUKSET + ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "vihollinen", "pomo")   # Training Groundsin asetukset, jotka tulkitsee tg.py
+LISAT = VALI_ASETUKSET + ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "laava", "vihollinen", "pomo")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
 TYYPIT = {
     "ilma": 0x0, "rinne": 0x1, "ovi": 0x9, "piikki": 0xA, "kiintea": 0x8, "ammuttava": 0xC,

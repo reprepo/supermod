@@ -311,6 +311,6 @@ WA_Lensi:
 
 WA_T_Suora: db "HIT IT OVER THE RIGHT EDGE",0
 WA_T_Vaaka: db "AIM DIAGONALLY",0
-WA_T_Alas:  db "TOO LOW   STEP LEFT",0
-WA_T_Ylos:  db "TOO HIGH   STEP RIGHT",0
+WA_T_Alas:  db "TOO LOW, STEP LEFT",0
+WA_T_Ylos:  db "TOO HIGH, STEP RIGHT",0
 WA_T_Hidas: db "TOO SLOW",0

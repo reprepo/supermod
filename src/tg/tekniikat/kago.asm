@@ -27,9 +27,9 @@ KG_Kerrottu  = !TG_TekniikanMuisti+18    ; 1 = kiinni olevasta pylväästä on j
 TG_kago:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, KG_Ruutu, KG_Yritys)
     dw .o1, .o2, .o3
-  .o1: db "TOUCH THE HIVE AND PRESS ",!N_Vasen,!N_Rivi,"AT THE SAME MOMENT,",!N_Rivi,"OR JUMP AND MORPH INTO IT.",0
-  .o2: db "TURN BACK AS YOU TOUCH IT,",!N_Rivi,"THEN RUN THROUGH THE HIVE",!N_Rivi,"WHILE YOU FLASH.",0
-  .o3: db "TWO HIVES, EXACT TIMING.",!N_Rivi,"MORPH AS YOU FALL ON THE",!N_Rivi,"SECOND: PRESS ",!N_Alas," TWICE.",0
+  .o1: db "TOUCH THE HIVE AND PRESS ",!N_Vasen,!N_Rivi,"AT THE SAME MOMENT,",!N_Rivi,"OR JUMP AND MORPH INTO IT",0
+  .o2: db "TURN BACK AS YOU TOUCH IT,",!N_Rivi,"THEN RUN THROUGH THE HIVE",!N_Rivi,"WHILE YOU FLASH",0
+  .o3: db "TWO HIVES, EXACT TIMING.",!N_Rivi,"MORPH AS YOU FALL ON THE",!N_Rivi,"SECOND: PRESS ",!N_Alas," TWICE",0
 KG_T_Kaanny:   db "TURN BACK AS YOU TOUCH IT",0
 KG_T_Kyykky:   db "CROUCHING IS TOO SHORT",0
 KG_T_Pylvas:   db "KAGO EVERY HIVE TO OPEN THIS",0
