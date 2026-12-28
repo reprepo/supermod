@@ -26,7 +26,7 @@ TG_crystalspark:
   .o2: db "CHARGE, SPIN JUMP AT ONCE",!N_Rivi,"AND LAY THE BOMB. BE QUICK",!N_Rivi,"OR THE CHARGE RUNS OUT",0
   .o3: db "GET THE BLUE SUIT",!N_Rivi,"THEN WALK THROUGH BLOCKS",!N_Rivi,"RUNNING LOSES IT",0
 
-KS_Lattiat: dw 192, 192, 432, 0, 0, 368     ; lattian yläreuna tasoittain. Viimeinen: loppuspeed_3
+KS_Lattiat: dw 192, 192, 432, 432, 0, 368   ; lattian yläreuna tasoittain. Neljäs: bluesuit_4, viimeinen: loppuspeed_3
 
 KS_Yritys:
     LDA.W #$0000

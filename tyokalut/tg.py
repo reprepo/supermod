@@ -295,7 +295,8 @@ class Taso:
         """Vihollisten luettelo pankkiin $A1 ja niiden kuvat pankkiin $B4: kaksi (rivit, koko) -paria tai None."""
         if not self.viholliset:
             return None
-        lajit = list(dict.fromkeys(v[0] for v in self.viholliset))
+        # hissin kuva on aina muistissa, eikä sitä ole pelinkään joukoissa: lataus osoitteesta 0 sotkisi tekstit
+        lajit = list(dict.fromkeys(v[0] for v in self.viholliset if v[0] != "Elevator"))
         rivit = [f"    dw EnemyHeaders_{nimi}, {x}, {y}, " + ", ".join(f"${int(a, 16):04X}" for a in arvot)
                  for nimi, x, y, arvot in self.viholliset]
         joukko = [f"    dw EnemyHeaders_{nimi}, {paletti}" for nimi, paletti in zip(lajit, VIHOLLISPALETIT)]

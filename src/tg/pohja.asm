@@ -917,7 +917,16 @@ TG_PoistaVauhti:
   .paluu:
     RTS
   .lento:
-    LDA.W #$0001
+    CMP.W #$0007                                ; keskeytynyt Crystal Flash: spark on varastossa (flashsuit.asm)
+    BNE +
+    LDA.W MovementType
+    AND.W #$00FF
+    CMP.W #$001B
+    BEQ +
+    LDA.W #$FFFF                                ; peli lopettaa flashin itse ja palauttaa värit
+    STA.W SpecialPaletteTimer
+    RTS
++   LDA.W #$0001
     STA.L TG_EiEnnatysta
     RTS
 
