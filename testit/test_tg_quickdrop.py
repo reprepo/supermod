@@ -3,6 +3,7 @@ import functools
 import unittest
 
 import tgapu
+from kierros import siirra
 from mallitekija import Nauhoitin
 import quickdrop                # mallitekija lisää kansion testit/mallit polkuun
 import tg
@@ -46,6 +47,23 @@ class QuickDrop(unittest.TestCase):
         n.aja(80)
         self.assertEqual(self.tulos(), (0, 0, "TURN BEFORE YOU LAND"))
 
+    def test_ilman_kaannosta_pylvas_ei_aukea(self):
+        """Lohkolta pääsee alas myös seinää vasten, kyykyssä, pallona ja hyppäämällä."""
+        for huone in (YKSI, KAKSI):
+            for nimi, napit in (("eteen", lambda f: ("oikea",)), ("taakse", lambda f: ("vasen",)),
+                                ("eteen ja hyppy", lambda f: ("oikea", "a")), ("alas", lambda f: ("alas",) * (f % 8 < 3)),
+                                ("hyppy", lambda f: ("a",) * (f % 8 < 3)), ("ylös", lambda f: ("oikea", "ylos"))):
+                with self.subTest(huone=huone, napit=nimi):
+                    n = self.alku(huone)
+                    for f in range(120):
+                        n.aja(1, *napit(f))
+                    self.assertEqual((n.lue("TGP_Auki"), n.lue("TG_Putki")), (0, 0))
+
+    def test_eteen_pohjassa_lahdosta_asti(self):
+        n = self.n = Nauhoitin(tgapu.lista(), YKSI)
+        n.kunnes(lambda: n.y > 17 * 16, "oikea", enintaan=400)
+        self.assertEqual(self.tulos(), (0, 0, "TURN BEFORE YOU LAND"))
+
     def test_kaannos_kelpaa_myos_pystyhypysta(self):
         n = Nauhoitin(tgapu.lista(), YKSI)
         n.kunnes(lambda: n.x >= 205, "oikea")
@@ -81,6 +99,19 @@ class QuickDrop(unittest.TestCase):
         quickdrop.kaanny(n)
         n.aja(12)
         self.assertEqual(self.tulos(), (0, 1, "GOOD"))
+
+    def test_lohkot_eri_pudotuksissa_eivat_riita(self):
+        """Ensin vain toinen lohko, sitten portaita ylös ja vain ensimmäinen."""
+        n = self.alku(KAKSI)
+        n.kunnes(lambda: n.y > 17 * 16, enintaan=120)
+        quickdrop.kaanny(n)
+        quickdrop.pohjalle(n, 36)
+        siirra(n.peli, 190, 12 * 16 - 21, askel=8)
+        n.aja(20)
+        quickdrop.kuiluun(n)
+        quickdrop.kaanny(n)
+        n.aja(12)
+        self.assertEqual(self.tulos(), (0, 2, "GOOD"))
 
 
 if __name__ == "__main__":

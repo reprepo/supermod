@@ -9,6 +9,7 @@ BP_EdPomppu  = !TG_TekniikanMuisti+2     ; MorphBallBounceState edellisellä ruu
 BP_EdLiike   = !TG_TekniikanMuisti+4     ; MovementType edellisellä ruudulla
 BP_Allas     = !TG_TekniikanMuisti+6     ; tehdyt altaat * 2
 BP_Vauhti    = !TG_TekniikanMuisti+8     ; juoksunapin lisävauhti ensimmäisessä pompussa
+BP_Juoksu    = !TG_TekniikanMuisti+12    ; juoksunapin lisävauhti viimeksi maassa
 BP_EdIsku    = !TG_TekniikanMuisti+10    ; SamusInvincibilityTimer edellisellä ruudulla
 
 TG_bounceball:
@@ -44,8 +45,9 @@ BP_Ruutu:
     LDA.W SamusInvincibilityTimer
     BEQ .ehja
     LDA.L BP_EdIsku
-    BNE .muista
-    LDA.W #BP_T_Piikki
+    BEQ +
+    JMP .muista
++   LDA.W #BP_T_Piikki
     BRA .virhe
   .ehja:
     LDA.W MorphBallBounceState
@@ -91,7 +93,11 @@ BP_Ruutu:
     JSL TG_Suoritus
     BRA .muista
   .hidas:
+    LDA.L BP_Juoksu
+    BEQ +
     LDA.W #BP_T_Hidas
+    BRA .virhe
++   LDA.W #BP_T_Juokse
   .virhe:
     JSL TG_VirheTeksti
   .muista:
@@ -102,7 +108,11 @@ BP_Ruutu:
     LDA.W MovementType
     AND.W #$00FF
     STA.L BP_EdLiike
-    RTL
+    CMP.W #$0002                                ; 0 ja 1 = seisoo tai juoksee
+    BCS +
+    LDA.W SamusXExtraRunSpeed
+    STA.L BP_Juoksu
++   RTL
 
   .maassa:                                      ; pallo pohjaan ilman pomppua: se tehtiin liian myöhään
     LDA.L BP_EdPomppu
@@ -122,5 +132,6 @@ BP_Ruutu:
     JMP .virhe
 
 BP_T_Hidas:   db "HOLD JUMP AS YOU MORPH",0
+BP_T_Juokse:  db "RUN LONGER BEFORE YOU JUMP",0
 BP_T_Myohaan: db "MORPH EARLIER",0
 BP_T_Piikki:  db "LAND ON THE LIGHT STONES",0
