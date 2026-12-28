@@ -1,0 +1,56 @@
+# Continuous wall jump, vaikea: kaksi erilaista rakoa peräkkäin laavan yllä.
+merkisto _koulu.txt
+koko 3 1
+laatasto A
+alku 9 11
+lahto 11
+ovi oikea 8 0
+maali 42 8 46 11
+ovi vasen 7 1
+plm TG_PLM_Este 40 8 0
+energia 60
+paluu 12 12 14 12 F
+paluu 16 12 21 12 F
+paluu 30 12 31 12 F
+paluu 33 12 37 12 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBB
+B........................BBBCCCCCCCCCCCCBCCCCCCB
+B........................BBB............B......B
+B........................BBB............B......B
+B........................BBB............C......B
+B........................BBB...................B
+B........................BBB...................B
+B..............K.........===....K..............B
+BFFFFFFFFK.....K................K..............B
+BBBBBBBBBBFL...K......KFFFFFFK..K.....KFFFLllllB
+BBBBBBBBBBBB~~~K~~~~~~BBBBBBBB~~K~~~~~BBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 11 8 viiva
+0 2 taso4
+tausta 42 8 viiva

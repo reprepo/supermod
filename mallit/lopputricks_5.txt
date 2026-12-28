@@ -1,0 +1,21 @@
+# Tehty: testit/mallitekija.py
+11 oikea
+547
+12 a
+2 a x
+1 a
+33
+2 select
+45
+12 a
+2 a x
+1 a
+18
+2 x
+13
+12 a
+2 a x
+1 a
+18
+2 x
+13

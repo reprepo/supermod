@@ -3,11 +3,12 @@ import unittest
 
 from ajuri import Peli
 from kierros import kaada, kierros_valikosta, kulje, odota_ohjaus, siirra
-from v2apu import ammukset, ammus, osoite, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, taustan_kirkkaus
 
 OSUMA = 48                              # pommin ja pallon vahinko: 8 x kerroin 6
 LATTIALLA = 0xA0                        # pomon Y
 KATOSSA = 0x60
+HUUTO, RYSAYS = 0x27, 0x24              # ääniefektien kirjasto 2
 NOUSU, KIIPEILY, IRTOAA, PUTOAA, MAASSA, JUOKSUN_VAROITUS, JUOKSU, SEINA = range(1, 9)     # V2_BT_Tila
 
 
@@ -285,6 +286,128 @@ class Katto(unittest.TestCase):
                 return
             peli.kirjoita("SamusXPosition", peli.lue("Enemy_XPosition"))
             self.aja(1, "ylos", *(("x",) if ruutu % 8 < 2 else ()))
+
+
+class Varoitukset(unittest.TestCase):
+    """Mitä pelaaja näkee ja kuulee: pimeys, huudot, tärähdykset ja se, minne pomo katsoo."""
+
+    def ruutu(self):
+        suojaa(self.peli)
+        self.peli.aja(1)
+
+    def aanet_kunnes(self, ehto, enintaan=400):
+        """Äänet siihen ruutuun asti, jolla ehto täyttyy."""
+        kuultu = set()
+        for _ in range(enintaan):
+            kuultu |= kuuntele(self.peli, 2, 1, self.ruutu)
+            if ehto():
+                return kuultu
+        self.fail("ehto ei täyttynyt: " + self.peli.tilanne())
+
+    def tilassa(self, tila):
+        return lambda: katossa(self.peli) and self.peli.lue("V2_BT_Tila") == tila
+
+    def katsoo_samusta(self):
+        oikealle = bool(self.peli.lue("Torizo_graphicalProperties") & 0x8000)
+        self.assertEqual(oikealle, self.peli.lue("SamusXPosition") > self.peli.lue("Enemy_XPosition"))
+
+    def test_huone_pimenee_kun_pomo_heraa_ja_valo_palaa_huudon_kanssa(self):
+        self.peli = peli = Peli()
+        kierros_valikosta(peli)
+        peli.kirjoita("BR_Vaikea", 1)
+        self.assertTrue(kulje(peli, "oikea"))
+        kirkkaudet = []
+        def alkoi():
+            kirkkaudet.append(taustan_kirkkaus(peli))
+            return peli.lue("V2_Vaihe") == 1
+        self.assertIn(HUUTO, self.aanet_kunnes(alkoi, 1500))
+        self.assertGreater(max(kirkkaudet), 0)
+        self.assertEqual(set(kirkkaudet[-30:-1]), {0}, "huone on musta, kunnes taistelu alkaa")
+        for _ in range(4):
+            self.ruutu()
+        self.assertGreater(taustan_kirkkaus(peli), 0)
+
+    def test_kattoliike_alkaa_huudolla_ja_tarahtaa_kattoon(self):
+        for samus, pomo in ((0x40, 0xB0), (0xC0, 0x50)):
+            with self.subTest(samus=samus):
+                self.peli = peli = aloita(vaikea_taistelu)
+                siirra(peli, samus, 0xB8)
+                peli.kirjoita("Enemy_XPosition", pomo)
+                kaskylista(peli, "InstList_Torizo_FacingLeft_Walking_RightLegMoving")
+                peli.kirjoita("V2_BT_Odotus", 2000)
+                self.assertIn(HUUTO, self.aanet_kunnes(self.tilassa(0)))
+                self.assertIn(RYSAYS, self.aanet_kunnes(self.tilassa(KIIPEILY)))
+                self.assertGreater(peli.lue("EarthquakeTimer"), 0)
+                self.katsoo_samusta()
+
+    def test_kiipeilyn_kuva_kaantyy_seinalla(self):
+        self.peli = peli = aloita(vaikea_taistelu)
+        kattoon(peli)
+        kuvat, koko = osoite(peli, "V2_BT_KattoKuvat"), osoite(peli, "V2_BT_KattoKuvatLoppu") - osoite(peli, "V2_BT_KattoKuvat")
+        suunnat = set()
+        self.ruutu()
+        while peli.lue("V2_BT_Tila") == KIIPEILY:
+            oikealle = peli.lue("Torizo_graphicalProperties") >> 15
+            self.ruutu()
+            if peli.lue("Torizo_graphicalProperties") >> 15 == oikealle and peli.lue("V2_BT_Tila") == KIIPEILY:
+                kohta = peli.lue("Enemy_spritemap") - kuvat
+                self.assertIn(kohta, range(koko))
+                self.assertEqual(kohta >= koko // 2, bool(oikealle))
+                suunnat.add(oikealle)
+        self.assertEqual(suunnat, {0, 1})
+
+    def test_putoaminen_ja_seina_tarahtavat_ja_juoksu_alkaa_huudolla(self):
+        self.peli = peli = aloita(vaikea_taistelu)
+        raivoon(peli)
+        kattoon(peli, IRTOAA, 0x80)
+        self.aanet_kunnes(self.tilassa(PUTOAA))
+        siirra(peli, 0x40 if peli.lue("Torizo_graphicalProperties") & 0x8000 else 0xC0, 0xB8)       # selän taakse
+        peli.kirjoita("EarthquakeTimer", 0)
+        self.assertLessEqual({RYSAYS, HUUTO}, self.aanet_kunnes(self.tilassa(JUOKSUN_VAROITUS)))
+        self.assertGreater(peli.lue("EarthquakeTimer"), 0)
+        self.katsoo_samusta()
+        self.aanet_kunnes(self.tilassa(JUOKSU))
+        self.assertIn(RYSAYS, self.aanet_kunnes(self.tilassa(SEINA)))
+        siirra(peli, 0x80, 0xB8)
+        self.aanet_kunnes(lambda: not katossa(peli))
+        self.katsoo_samusta()
+
+    def test_raivo_alkaa_huudolla(self):
+        self.peli = peli = aloita(vaikea_taistelu)
+        peli.kirjoita("Enemy_health", 999)
+        peli.kirjoita("V2_BT_Odotus", 0)
+        self.assertIn(HUUTO, self.aanet_kunnes(lambda: peli.lue("V2_Vaihe") == 2, 290))
+
+    def test_paa_irtoaa_vasta_kun_kunto_on_vahissa(self):
+        self.peli = peli = aloita(vaikea_taistelu)
+        raivoon(peli)
+        for kunto, irti in ((310, 0), (290, 0x4000)):
+            peli.kirjoita("Enemy_health", kunto)
+            for _ in range(60):
+                peli.kirjoita("V2_BT_Odotus", 0)
+                self.ruutu()
+            self.assertEqual(peli.lue("Torizo_behavioralProperties") & 0x4000, irti)
+
+    def test_osuma_valayttaa_pomoa_eika_pysayta_pimeytta(self):
+        self.peli = peli = aloita(vaikea_taistelu)
+        peli.kirjoita("Enemy_health", 999)
+        peli.aja_kunnes(lambda: (suojaa(peli), peli.lue("V2_Vaihe") == 2)[1], 900)
+        pimea, valahti = peli.lue("V2_Pimea"), False
+        for _ in range(20):
+            peli.kirjoita("Enemy_AI", 2)
+            peli.kirjoita("Enemy_flashTimer", 7)
+            self.ruutu()
+            valahti |= bytes.fromhex("ff7f") * 12 in peli.lue_tavut(peli.osoite("Palettes") + 0x100, 0x100)
+        self.assertTrue(valahti)
+        self.assertLess(peli.lue("V2_Pimea"), pimea - 10)
+
+    def test_musiikki_vaikenee_kuolemaan(self):
+        self.peli = peli = aloita(vaikea_taistelu)
+        self.aanet_kunnes(lambda: peli.lue("MusicTrackIndex") == 5)
+        peli.kirjoita("Enemy_health", 0)
+        peli.kirjoita("Enemy_AI", 2)
+        peli.kirjoita("Enemy_flashTimer", 7)
+        self.aanet_kunnes(lambda: peli.lue("MusicTrackIndex") == 0, 60)
 
 
 class Raivo(unittest.TestCase):

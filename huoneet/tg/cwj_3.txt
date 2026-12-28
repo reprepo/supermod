@@ -1,0 +1,54 @@
+# Continuous wall jump, normaali: matalampi katto ja laava.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 9 11
+lahto 11
+ovi oikea 8 0
+maali 23 8 30 11
+ovi vasen 7 1
+plm TG_PLM_Este 21 8 0
+energia 60
+paluu 12 12 13 12 F
+paluu 15 12 18 12 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBB
+B......CCCCCCCCCCCCCCBCCCCCCCCCB
+B....................B.........B
+B....................B.........B
+B....................C.........B
+B..............................B
+B..............................B
+B.............K................B
+BFFFFFFFFK....K................B
+BBBBBBBBBBFL..K....KFFFLlllllllB
+BBBBBBBBBBBB~~K~~~~BBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,
+,,,pq,,,bbbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,bbbpq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqbbb,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 11 8 viiva
+0 2 taso3
+tausta 23 8 viiva
