@@ -253,6 +253,21 @@ class MotherBrain(unittest.TestCase):
         self.assertGreater(len(set(peli.vram()[alku:alku + 0x800])), 20)
 
 
+class Lataus(unittest.TestCase):
+    def test_huoneen_efektit_ovat_kunnossa_latauksen_joka_ruudulla(self):
+        """Mother Brainin alustus lataa efektien luettelosta toisen tietueen. Jos siinä on muuta dataa, peli voi kaatua jo latauksessa."""
+        peli = tgapu.lista()
+        peli.kirjoita("TG_Kohta", TAISTELU // tg.TASOJA)
+        peli.kirjoita("TG_Taso", TAISTELU % tg.TASOJA)
+        peli.paina("a")
+        arvot = set()
+        for _ in range(200):
+            peli.aja(1)
+            arvot |= {peli.lue(f"LayerBlending_{nimi}", 1) for nimi in ("DefaultConfig", "Layer3Config", "Config")}
+        self.assertEqual(peli.lue("GameState"), 8)
+        self.assertEqual([arvo for arvo in arvot if arvo > 0x34 or arvo % 2], [], "asetusta ei ole pelin taulukossa")
+
+
 class Hudit(unittest.TestCase):
     def test_viiden_hudin_jalkeen_voi_viela_osua_ja_voittaa(self):
         """Säteet eivät poistu huoneesta, ja peli sallii viisi ammusta. Napeilla alusta loppuun."""

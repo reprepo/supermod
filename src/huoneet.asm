@@ -71,6 +71,10 @@ endmacro
 
 FX_EiMitaan:
     dw $FFFF
+    fillbyte $FF : fill 14
+    ; Mother Brainin alustus lataa luettelon toisen tietueen katsomatta, onko sitä. Harjoitushuoneissa se on tämä: ei efektiä.
+    dw $0000, $FFFF, $FFFF, $0000
+    db $00, $00, $02, $02, $00, $00, $00, $00
 FX_Happo:                               ; huone 3: pinta on ritilälattian alla, joten Samus ei koske siihen
     dw $0000, $01B9, $FFFF, $0000       ; ovi, pinnan korkeus pikseleinä, ei nouse
     db $00, $04, $02, $1E, $81, $00, $01, $02 ; happo samoin asetuksin kuin Crocomiren huoneessa (FXHeader_Crocomire_State0_1)
