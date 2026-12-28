@@ -55,9 +55,12 @@ class BossRush(unittest.TestCase):
 
     def test_uudet_huoneet(self):
         peli = HuonePeli()
-        for ovi, voitot in (("Ovi_HuoneHalli", 1), ("Ovi_HuoneKaytava", 9), ("Ovi_HuoneTulos", 9)):
-            with self.subTest(ovi):
-                peli.mene(ovi, voitot)
+        for n in (1, 3, 9, None):                       # 3: happo, 9: pimenevä käytävä, None: tuloshuone
+            with self.subTest(n):
+                if n:
+                    peli.mene_valiin(n)
+                else:
+                    peli.mene("Ovi_HuoneTulos", 9)
                 peli.kirjoita("BR_Tila", 1)
                 self.tarkista_tauko(peli)
 

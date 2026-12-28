@@ -1,2 +1,128 @@
-# Välihuone 2 (väliaikainen)
-pohja vali_1.txt
+# Välihuone 2, ennen Kraidia: sininen luola, jonka lattia tärisee Samuksen askelista.
+koko 2 2
+laatasto 7
+ovi vasen 22 0
+ovi oikea 22 1
+jalustat 23 11 15 19
+pylvas 1B3 193 1B3
+viesti 8
+musiikki 12 5
+tehoste tarina
+# Helppo: ammuttava lohko oikean oven edessä katossa, vihje sen yllä
+vihje 1 28 19
+# Perustekniikka: seinähypyillä kuilua ylös ja hyllylle
+vihje 2 17 7
+# Vaikea: superohjus kattoon ja pommihypyillä kapeaa kuilua ylös
+vihje 3 29 12
+
+[merkit]
+. FF
+# Tausta
+, 80
+a 2E9
+b 309
+c 2EA
+d 315
+e 2F5
+f 2F4
+g 314
+v 2E6|2E7
+w 306|307
+x 2E5
+y 2E8
+0 81 kiintea
+A 198 kiintea
+B 199 kiintea
+C 1B4 kiintea
+D 1B5 kiintea
+E 1AAh kiintea
+F 1AA kiintea
+G 1B3 ammuttava 0B
+H 194 ammuttava 04
+" 19C
+( 19D
+) 19E
+' 1BF
+
+[leimat]
+tippa:
+19C
+tippa2:
+19D 19E
+kallot:
+181 183 185 187
+kynnet:
+192 192h
+
+[kartta]
+00000000000000000000000000000000
+0000000AA00A0AAB0000000000000000
+000000BB0CDDDD00BBA0BA0000000000
+00000A00DCCCCCCCCCDA0A0000000000
+000000A0C.....CCCCC0A00000000000
+00000B0E...........FA00000000000
+00000A0E...........FAAB0AAAAABA0
+00000A0E...........FA0AACCCCABA0
+00000AAE...FFFFFFFFB0ABDCCCCCBAA
+000000AE...F0A0A00BBAB0C....C0AA
+0000000E...FAAAA0BA00BE......F00
+0000000E...FAB000000BBE......CAB
+0000000E...FBB000000A0E.......FA
+00000BAE...FB000000000E.FFFFFF0A
+000000AE...FAA000000A0E.F0A0A0AB
+00000B0E...FA0000000BBE.FBABA00B
+0000000E...F00000000A0E.F0B0A000
+000B0AAE...FA00BAAAAABE.F0AADB0B
+AA00ABCE...FDCCDDCDCDAE.F0BAC0AA
+BA0CCDCC...CCCCCCCCCCDE.FDDE.FC0
+DCCCCC...............CCGCCCDHCCC
+CCC....F...................C...C
+.......F........................
+.......C........................
+................................
+................................
+FFFFF.................FFFFFFFFFF
+AABB0F...............F00A00AA00B
+0AA0BAFFFFFFFFFFFFFFFAA000B0BB00
+00BBABBAABA0AAB0A0B00A0A00000000
+000BA0BA000000B00A0B0B0A00000000
+00000000000000000000000000000000
+
+[tausta]
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+,,xwwy,,,,,xwwy,,,,,xwwy,,,,,xww
+,,xvvy,,,,,xvvy,,,,,xvvy,,,,,xvv
+
+[leimaukset]
+13 20 tippa
+17 20 tippa2
+22 21 tippa

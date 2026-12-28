@@ -84,8 +84,7 @@ Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomois
 | Huone | Tarkoitus | Tunnelma |
 |---|---|---|
 | Aloituskammio | Kierroksen alku | Hiljainen Chozo-huone, yksi valo |
-| Välihalli | Lepo pomojen välissä, joka toisella kerralla valinta | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
-| Viimeinen käytävä | Ennen Mother Brainia | Pitkä, lähes pimeä, ei vihollisia |
+| Yhdeksän välihuonetta | Lepo pomojen välissä, joka toisella kerralla valinta | Jokainen seuraavan pomon alueelta: osio "Välihuoneet" (V4). Viimeinen on pitkä, lähes pimeä käytävä |
 | Tuloshuone | Aika ja lopetus | Valo palaa |
 
 Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa käytetään pelin omia laattoja, joten tyyli pysyy alkuperäisenä.
@@ -125,7 +124,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 
 - Pomot, niiden järjestys, ovet ja kyvyt ovat taulukoissa tiedostossa `src/kulku/pomot.asm`, yksittäisten pomojen muutokset
   tiedostossa `src/kulku/pomokorjaukset.asm`.
-- Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Halli` → … → Ridley → `Huone_Halli` → `Huone_Kaytava` → Mother Brain → `Huone_Tulos`.
+- Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Vali_1` → … → Ridley → `Huone_Vali_9` → Mother Brain → `Huone_Tulos`.
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
 - Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
   tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
@@ -137,8 +136,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Vaikutus tulee saman ruudun lopussa.
 - Aseen saamisen ratkaisee sen maksimi: kun se on 0, `BR_AnnaAseet` antaa aseen täytenä ja lisää sen HUDiin. Pomojen pudotusten
   arvonta ohittaa itsestään aseen, jonka määrä ja maksimi ovat 0.
-- Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
-  puolivälissä, tai jo ennen jalustoja, jos hallissa on valinta. Puuttuvaa kykyä ei mainita, ja jalustalta otetusta kerrotaan heti.
+- Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja
+  välihuoneessa kartan määräämässä kohdassa, aina ennen jalustoja. Puuttuvaa kykyä ei mainita, ja jalustalta otetusta kerrotaan heti.
   Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
 - Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
@@ -638,6 +637,17 @@ Huone noudattaa pomon alkuperäisen alueen ulkoasua. Jos kuvaus ja alueen teema 
 | Mother Brain | Tourian | Nykyinen pimeä käytävä. Jalustat (HARD) ennen sitä. Salainen reitti Varjo-Samukseen |
 
 Huoneet eivät satuta, eikä kello käy niissä.
+
+Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset `huoneet/LUEMINUT.md`):
+
+- `BR_Pomo` on myös välihuoneen numero. Jalustat, viestin paikka, valo, musiikki, vihjeiden paikat ja tehoste tulevat kartasta.
+- **Vihjeet:** kierroksen alussa arvotaan kolme eri huonetta huoneista 1–8 ja se, missä niistä vihje on helpossa, missä
+  perustekniikan ja missä vaikeassa paikassa. Joka kierroksella on siis yksi kutakin. Testit lukitsevat paikan muuttujalla
+  `BR_VihjeLukko`.
+- Jokaiseen paikkaan pääsee ja sieltä pääsee pois ilman mitään arvottavaa kykyä. Hi-Jumpia ei tarvita missään.
+- **Salainen reitti:** kun kolmas vihje on löydetty, huoneen 9 lattia murenee Samuksen edestä, ja alempana on toinen ovi (`Ovi_Varjo`).
+  Sieltä pääsee tasoja pitkin takaisin, joten reitti ei pakota taisteluun.
+- Hylyn valot vain himmenevät, porras kerrallaan. Nopeaa välkyntää ei ole missään huoneessa, koska se on vaarallista valoherkille.
 
 ### Järjestys ja työnjako
 

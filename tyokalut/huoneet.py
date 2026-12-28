@@ -21,7 +21,7 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-VALI_ASETUKSET = ("jalustat", "pylvas", "vihje", "viesti", "valo", "musiikki", "tehoste")     # välihuoneiden asetukset: vali_asm
+VALI_ASETUKSET = ("jalustat", "pylvas", "vihje", "viesti", "valo", "musiikki", "tehoste", "fx")     # välihuoneiden asetukset: vali_asm
 VIHJEPAIKKOJA = 3           # helppo, perustekniikka ja vaikea
 LISAT = VALI_ASETUKSET + ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "vihollinen", "pomo")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
@@ -377,7 +377,7 @@ def vali_asm(kartat_):
             sanat += vihjeet.get(paikka, (0, 0))
         musiikki, kappale = luvut("musiikki", 2, (0, 0), _luku)
         asm += [f"!Musiikki_{kartta.nimi} = ${musiikki:02X}", f"!Kappale_{kartta.nimi} = {kappale}",
-                f"!Ovirivi_{kartta.nimi} = {ovi}", f"Vali_Tiedot_{n}:", "    dw " + ", ".join(map(str, sanat)),
+                f"!Ovirivi_{kartta.nimi} = {ovi}", f"!Fx_{kartta.nimi} = FX_{tiedot.get('fx', ['EiMitaan'])[0]}", f"Vali_Tiedot_{n}:", "    dw " + ", ".join(map(str, sanat)),
                 f"    dw Tehoste_{tiedot.get('tehoste', ['ei'])[0]}"]
     return "\n".join(asm) + "\n"
 

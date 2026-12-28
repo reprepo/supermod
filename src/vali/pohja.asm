@@ -13,6 +13,11 @@
 !Vali_Otsikko = 13              ; huoneen otsikon koko pankissa $8F
 !Vali_Huoneita = 9
 
+!Reitti_Sarake = 83             ; käytävän salainen reitti: murenevan lattian vasen yläkulma, 3 x 4 laattaa
+!Reitti_Rivi = 10
+!Reitti_Riveja = 4
+!Reitti_Etaisyys = 88           ; pikseliä, joiden päästä lattia alkaa murentua
+
 ; Huoneen aikainen muisti, !Vali_RAM_Alku. Nollautuu latauksessa.
 Vali_Tieto    = !Vali_RAM_Alku+$00      ; huoneen taulukko Vali_Tiedot_<n>, 0 = ei välihuoneessa
 Vali_Vihje    = !Vali_RAM_Alku+$02      ; huoneen vihjeen järjestysnumero 0-2
@@ -89,8 +94,9 @@ Vali_Alusta:
     JSR .jalusta
   .eiValintaa:
     JSR Vihje_Alusta
+    JSR Vali_Reitti
     LDX.W RoomStatePointer
-    LDA.L $8F0000+RoomStates_musicData,X
+    LDA.L RoomStates_musicData,X
     AND.W #$00FF
     BNE +
     JSL QueueMusicDataOrTrack_8FrameDelay       ; A = 0: huone ilman musiikkia on hiljainen
@@ -137,6 +143,56 @@ Vali_LuoPLM:
     JSL Spawn_Room_PLM
     PLX
     RTS
+
+; Käytävä on kahden ruudun korkuinen, mutta alempi kerros näkyy vasta, kun salainen reitti aukeaa.
+Vali_Reitti:
+    LDA.L BR_Valihuone
+    CMP.W #!Vali_Huoneita
+    BNE .paluu
+    LDX.W #$0004
+  .vieritys:                    ; yläkerta: 1 = kamera ei laske, alakerta: 0 = kamera ei mene sinne
+    LDA.W #$0101
+    STA.L Scrolls,X
+    LDA.W #$0000
+    STA.L Scrolls+6,X
+    DEX
+    DEX
+    BPL .vieritys
+    LDA.L BR_Reitti
+    BEQ .paluu
+    STZ.B DP_Temp16
+    LDX.W #!Reitti_Riveja-1
+  .rivi:
+    TXA
+    CLC
+    ADC.W #!Reitti_Rivi
+    XBA
+    ORA.W #!Reitti_Sarake
+    LDY.W #PLM_Reitti
+    JSR Vali_LuoPLM
+    DEX
+    BPL .rivi
+  .paluu:
+    RTS
+
+; PLM_Reitti odottaa Samusta. C = 1, kun lattia alkaa murentua. X ja Y säilyvät.
+Vali_ReittiAukeaa:
+    LDA.W SamusXPosition
+    CMP.W #!Reitti_Sarake*16-!Reitti_Etaisyys
+    BCC .paluu
+    LDA.W #$000A                ; sama pieni tärinä kuin huoneen 2 askelissa
+    STA.W EarthquakeType
+    LDA.W #$0028
+    STA.W EarthquakeTimer
+    SEP #$20
+    LDA.B #$02                  ; ylempi ruutu saa vieriä alas asti, ja alempi tulee esiin
+    STA.L Scrolls+5
+    DEC
+    STA.L Scrolls+11
+    REP #$20
+    SEC
+  .paluu:
+    RTL
 
 ; Huoneen main-ASM, joka ruudulla spritejen piirron jälkeen.
 Vali_Ruutu:

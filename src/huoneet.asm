@@ -22,10 +22,10 @@ macro HuoneenOtsikko(nimi, kartta, numero, karttaX, ovet)
     dw <ovet>
 endmacro
 
-macro HuoneenTila(kartta, musiikki, kappale, main, plmt, setup)
+macro HuoneenTila(kartta, musiikki, kappale, fx, main, plmt, setup)
     dl Kentta_<kartta>
     db !Laatasto_<kartta>, <musiikki>, <kappale>
-    dw FX_EiMitaan, !EiVihollisia, !EiVihollisjoukkoa
+    dw <fx>, !EiVihollisia, !EiVihollisjoukkoa
     db $00, $00                         ; tausta tulee kentästä ja kulkee kentän tahdissa
     dw $0000, $0000, <main>, <plmt>, $0000, <setup>
 endmacro
@@ -42,7 +42,7 @@ endmacro
 
 macro ValihuoneenTila(n)
 Tila_Vali_<n>:
-    %HuoneenTila(vali_<n>, !Musiikki_vali_<n>, !Kappale_vali_<n>, MainASM_Vali, PLM_EiMitaan, SetupASM_Vali)
+    %HuoneenTila(vali_<n>, !Musiikki_vali_<n>, !Kappale_vali_<n>, !Fx_vali_<n>, MainASM_Vali, PLM_EiMitaan, SetupASM_Vali)
 endmacro
 
 ; --- Pakatut kentät -----------------------------------------------------------
@@ -71,6 +71,9 @@ endmacro
 
 FX_EiMitaan:
     dw $FFFF
+FX_Happo:                               ; huone 3: pinta on ritilälattian alla, joten Samus ei koske siihen
+    dw $0000, $01B9, $FFFF, $0000       ; ovi, pinnan korkeus pikseleinä, ei nouse
+    db $00, $04, $02, $1E, $81, $00, $01, $02 ; happo samoin asetuksin kuin Crocomiren huoneessa (FXHeader_Crocomire_State0_1)
 
 incsrc "vali_kentat.asm"                ; välihuoneiden pakatut kentät
 warnpc !ROM_Huoneet_83_Loppu+1
@@ -82,7 +85,7 @@ Huone_Aloitus:
     %HuoneenOtsikko(Aloitus, aloitus, $F0, $02, Ovet_Aloitus)
     dw Use_StatePointer_inX
 Tila_Aloitus:                           ; myös harjoitushuoneen tila latauksen jälkeen (tg/pohja.asm)
-    %HuoneenTila(aloitus, $00, 0, $0000, PLM_EiMitaan, SetupASM_Aloitus)
+    %HuoneenTila(aloitus, $00, 0, FX_EiMitaan, $0000, PLM_EiMitaan, SetupASM_Aloitus)
 
 ; Välihuoneiden otsikot ovat peräkkäin: Vali_Numero laskee huoneen numeron osoitteesta.
 %ValihuoneenOtsikko(1)
@@ -109,14 +112,14 @@ assert Huone_Vali_Loppu-Huone_Vali_1 == !Vali_Otsikko*!Vali_Huoneita, "vali/pohj
 Huone_Tulos:
     %HuoneenOtsikko(Tulos, tulos, $F3, $0C, Ovet_Tulos)
     dw Use_StatePointer_inX
-    %HuoneenTila(tulos, !Tulos_Musiikki, 0, MainASM_Tulos, PLM_VasenOviKiinni, SetupASM_Tulos)
+    %HuoneenTila(tulos, !Tulos_Musiikki, 0, FX_EiMitaan, MainASM_Tulos, PLM_VasenOviKiinni, SetupASM_Tulos)
 
 ; Ovilistat: järjestys on kartan ovi-rivien ovinumero. Boss rushissa kulku/ovet.asm valitsee kohteen itse, ja listasta
 ; käytetään vain suuntaa.
 Ovet_Aloitus:
     dw Ovi_Vali_1
 Ovet_Vali:                              ; ovi 1 on oikea ovi ja ovi 2 käytävän salainen ovi
-    dw Ovi_HuoneTulos, Ovi_HuoneTulos, Ovi_HuoneTulos
+    dw Ovi_HuoneTulos, Ovi_HuoneTulos, Ovi_Varjo
 Ovet_Tulos:
     dw Ovi_HuoneTulos
 Ovet_Loppu:
@@ -398,6 +401,40 @@ Ohje_Valinta_Valitse:
     RTS
 warnpc !ROM_Huoneet_84_Loppu+1
 
+
+; Salainen reitti: huoneen 9 lattia murenee, kun Samus lähestyy sitä. PLM:t luodaan vain, kun kaikki vihjeet on löydetty.
+; Jokainen murentaa yhden rivin, kolme laattaa.
+org !ROM_Reitti_84_Alku
+PLM_Reitti:
+    dw .alustus, .lista
+  .alustus:
+    RTS
+
+  .odota:
+    JSL Vali_ReittiAukeaa
+    BCC .alustus
+    LDA.W #.auki
+    JMP.W EsiOhje_Valinta_listaan
+
+  .lista:
+    dw Instruction_PLM_PreInstruction_inY, .odota
+    dw Instruction_PLM_Sleep
+  .auki:
+    dw Instruction_PLM_QueueSound_Y_Lib2_Max1
+    db $43                      ; mureneva lattia
+    dw $0008, .muru1, $0008, .muru2, $0008, .muru3, $0001, .tyhja
+    dw Instruction_PLM_Delete
+
+  .muru1:
+    dw 3, $8053, $8053, $8053, 0
+  .muru2:
+    dw 3, $8054, $8054, $8054, 0
+  .muru3:
+    dw 3, $8055, $8055, $8055, 0
+  .tyhja:
+    dw 3, $00FF, $00FF, $00FF, 0
+warnpc !ROM_Reitti_84_Loppu+1
+
 ; --- Valo ---------------------------------------------------------------------
 org !ROM_Huoneet_B8_Alku
 
@@ -442,6 +479,11 @@ Huone_AsetaKirkkaus:
     PLA
   .valmis:
     RTS
+
+; Sama toisesta pankista.
+Huone_AsetaKirkkausL:
+    JSR Huone_AsetaKirkkaus
+    RTL
 
 ; Huone_ValoTaulu[i] = i * A / 16, kun i = 0-31.
 Huone_TeeTaulu:
@@ -491,21 +533,21 @@ Huone_HimmennaVari:
     PLX
     RTS
 
-; Viimeinen käytävä: valo sammuu kameran edetessä, 10 -> 7 -> 5 -> 3.
+; Huone 9: eteinen on valaistu, ja käytävän valo sammuu kameran edetessä, 12 -> 3.
 Huone_Valo_Kaytava:
     LDA.W Layer1XPosition
     ASL
     ASL
     XBA
-    AND.W #$000F
+    AND.W #$001F
     TAX
     LDA.L .portaat,X
     AND.W #$00FF
     JSR Huone_AsetaKirkkaus
     RTL
 
-  .portaat:                     ; kameran x 64 pikselin välein, enintään 768
-    db 10,9,8,8, 7,7,6,6, 5,5,4,4, 3,3,3,3
+  .portaat:                     ; kameran x 64 pikselin välein, enintään 1280
+    db 12,12,12,12, 12,11,11,10, 10,9,8,8, 7,7,6,6, 5,5,4,4, 3
 
 ; Tuloshuone: kun Samus on huoneen keskellä, valo palaa kahdessa sekunnissa ja jää päälle.
 ; BR_Valmis = 2 kertoo silloin valikko.asm:lle, että tulokset saa näyttää.
