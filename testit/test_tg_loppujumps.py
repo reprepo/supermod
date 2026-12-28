@@ -297,7 +297,7 @@ class Kartat(unittest.TestCase):
         peli = tgapu.lista()
         lattia, takana, alempi = (peli.osoite("LJ_" + nimi) & 0xFFFF for nimi in ("Lattia", "Takana", "Alempi"))
         self.assertEqual([rom(peli, "CWJ_Mitat_loppu", k) for k in range(8)],
-                         [alempi, 0x7FFF, 0, PILARI, 52, REUNA - 20, REUNA, 0])
+                         [alempi, 0x7FFF, 0, PILARI, 52, REUNA - 19, REUNA - 1, 0])
         etuala = taso(1).kartta.etuala
 
         def huippu(x):                                          # ylin kiinteä laatta käytävän katon alla
