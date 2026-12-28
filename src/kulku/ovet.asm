@@ -46,7 +46,7 @@ BR_SininenOvi:
     BEQ .tavallinen
     LDA.L BR_Valinta
     CMP.W #$0001
-    BEQ .lukossa            ; hallin valinta on tekemättä
+    BEQ .lukossa            ; huoneen valinta on tekemättä
     JSL BR_OnkoPomoKesken
     BCC .tavallinen
   .lukossa:
@@ -112,11 +112,15 @@ warnpc !ROM_Kulku_94_Loppu+1
 org BR_AloitusLoppu
 
 ; Valitsee oven kohteen nykyisen huoneen mukaan. C = ovi on kiinni, muuten A = oven otsikko.
-; Aloituskammion, hallin ja käytävän oikea ovi vie eteenpäin, ja voitetun pomon jokainen ovi halliin tai tuloshuoneeseen.
+; Aloituskammion ja välihuoneiden oikea ovi vie eteenpäin, ja voitetun pomon jokainen ovi välihuoneeseen tai tuloshuoneeseen.
 BR_OviKohde:
     LDA.L TG_Tila
     BEQ +
     JML TG_OviOsuma
++   LDA.L Dev_Tila                              ; devmodessa ei poistuta ovesta vaan odotetaan paluuta listaan
+    BEQ +
+    SEC
+    RTL
 +
     LDX.W CurrentBlockIndex
     LDA.L BTS,X
@@ -129,14 +133,20 @@ BR_OviKohde:
     LDA.L DoorHeaders_direction,X
     AND.W #$0003
     STA.L BR_OviSuunta
+    CPX.W #Ovi_Varjo
+    BEQ .varjoon
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
     BEQ .pomoon
-    CMP.W #Huone_Halli
-    BEQ .halli
-    CMP.W #Huone_Kaytava
-    BEQ .pomoon
-    LDA.L BR_Pomo
+    JSL Vali_Numero
+    BCS .pomoon
+    CMP.W #Huone_Varjo-Huone_Vali_1     ; Vali_Numero jättää A:han etäisyyden ensimmäisestä välihuoneesta
+    BNE +
+    LDA.L VS_Voitettu
+    BNE .pomoon                         ; varjon huoneesta Mother Brainiin
+    SEC
+    RTL
++   LDA.L BR_Pomo
     BEQ .kiinni
     DEC
     ASL
@@ -158,7 +168,7 @@ BR_OviKohde:
     CMP.W #!BR_Pomoja
     BCS .tuloksiin
     JSL BR_AnnaKyvyt
-    LDA.W #Ovi_HuoneHalli
+    JSL Vali_Tulo           ; A = välihuoneen ovi
     CLC
     RTL
   .tuloksiin:
@@ -166,13 +176,12 @@ BR_OviKohde:
     CLC
     RTL
 
-  .halli:
-    LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja-1
-    BNE .pomoon
-    LDA.L BR_OviSuunta
-    BNE .kiinni
-    LDA.W #Ovi_HuoneKaytava ; viimeisen pomon edessä on käytävä
+  .varjoon:                 ; kello ei käy Varjo-Samuksen huoneessa
+    LDA.W #!Varjo_SamusX
+    STA.L BR_PaikkaX
+    LDA.W #!Varjo_SamusY
+    STA.L BR_PaikkaY
+    TXA
     CLC
     RTL
 
@@ -227,6 +236,7 @@ BR_CRE:
   .paluu:
     RTL
   .tavallinen:
+    JSL V2_HuoneVaihtuu     ; HARD-pomot tavallisessa pelissä
     LDA.W $0008,X
     AND.W #$00FF
     RTL

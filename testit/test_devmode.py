@@ -7,9 +7,11 @@ from kierros import (CROCOMIRE, DRAYGON, GOLDEN_TORIZO, KRAID, MOTHER_BRAIN, POM
                      samus_ohjattavissa, siirra, taustan_vinous, tila)
 from test_saapuminen import PAIKAT
 from test_valikko import asetusvalikko, hud
+import varjoapu
+from varjoapu import Varjotaistelu
 
 LISTA, ASETUKSET = 0x10, 3                  # GameOptionsMenuIndex
-VAIKEUS, KUOLEMATON, AMMUKSET, RAIVO, KUNTO = range(10, 15)     # Dev_Kohta
+VAIKEUS, KUOLEMATON, AMMUKSET, RAIVO, KUNTO, VARJO = range(10, 16)     # Dev_Kohta
 BOMB_TORIZO, PHANTOON, BOTWOON, RIDLEY = 0, 4, 5, 8
 # Kunto raivovaiheesta aloitettaessa. Crocomirella ei ole kuntoa ja Mother Brainilla on oma testi.
 RAIVORAJAT = {0: 300, 1: 380, 2: 250, 4: 620, 5: 740, 6: 1490, 7: 3300, 8: 4500}
@@ -79,8 +81,9 @@ class Lista(unittest.TestCase):
 
     def test_kohdistin_kulkee_palstoja_ja_kytkimia(self):
         peli = pomolista()
-        reitit = (("alas", [1, 2, 3, 4, 10, 11, 12, 13, 14, 0]), ("oikea", [5]), ("alas", [6, 7, 8, 9, 10, 11, 12, 13, 14, 5]),
-                  ("ylos", [14, 13, 12, 11, 10, 9, 8, 7, 6, 5]), ("vasen", [0]), ("ylos", [14]))
+        reitit = (("alas", [1, 2, 3, 4, VARJO, 10, 11, 12, 13, 14, 0]), ("oikea", [5]), ("alas", [6, 7, 8, 9, 10, 11, 12, 13, 14, 5]),
+                  ("ylos", [14, 13, 12, 11, 10, 9, 8, 7, 6, 5]), ("vasen", [0]),
+                  ("ylos", [14, 13, 12, 11, 10, VARJO]), ("oikea", [VARJO]), ("vasen", [VARJO]), ("ylos", [4, 3, 2, 1, 0]))
         for nappi, kohdat in reitit:
             for kohta in kohdat:
                 peli.paina(nappi)
@@ -88,7 +91,7 @@ class Lista(unittest.TestCase):
 
     def test_kytkimet_vaihtuvat_ja_nakyvat(self):
         peli = pomolista()
-        kartta = lambda kohta: peli.lue(peli.osoite("GameOptionsMenuTilemap") + ((15 + 2 * (kohta - 10)) * 32 + 21) * 2 + 2)
+        kartta = lambda kohta: peli.lue(peli.osoite("GameOptionsMenuTilemap") + ((16 + 2 * (kohta - 10)) * 32 + 21) * 2 + 2)
         for kohta, nappi in ((KUOLEMATON, "a"), (AMMUKSET, "start"), (RAIVO, "vasen"), (KUNTO, "oikea")):
             kohtaan(peli, kohta)
             muuttuja = peli.osoite("Dev_Kytkimet") + 2 * (kohta - VAIKEUS)
@@ -243,6 +246,78 @@ class Loppu(unittest.TestCase):
         odota_lista(peli)
         kaynnista(peli)
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, SPORE_SPAWN))
+
+
+class Varjo(unittest.TestCase):
+    """Varjo-Samus listalta, NORMAL ja HARD: alku, raivosta aloitus, voitto ja kuolema palaavat listaan."""
+
+    def taistelu(self, *avut):
+        peli = pomolista()
+        taisteluun(peli, VARJO, *avut)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Varjo"))
+        self.assertEqual((peli.lue("SamusXPosition"), peli.lue("SamusYPosition")), (0x30, 0xAB))
+        self.assertEqual((peli.lue("Energy"), peli.lue("BR_Vaikea")), (1499, int(VAIKEUS in avut)))
+        self.assertEqual({k: peli.lue(k) for k in pomon_kyvyt(MOTHER_BRAIN)}, pomon_kyvyt(MOTHER_BRAIN))
+        taistelu = Varjotaistelu(peli=peli)
+        taistelu.odota(varjoapu.PEILI)
+        return taistelu
+
+    def test_voitto_ja_uusi_yritys(self):
+        for avut, kunto in (((), "10000 "), ((VAIKEUS,), "16000 ")):
+            taistelu = self.taistelu(KUNTO, *avut)
+            peli = taistelu.peli
+            self.assertEqual(hud(peli, 2), kunto)
+            taistelu.kunto = 0
+            taistelu.odota(varjoapu.VALMIS)
+            odota_lista(peli)
+            self.assertEqual((peli.lue("Dev_Kohta"), peli.lue("Dev_Tila"), peli.lue("BR_Tila")), (VARJO, 0, 0))
+            kaynnista(peli)
+            self.assertEqual((peli.lue("RoomPointer"), peli.lue("VS_Voitettu")), (huone(peli, "Huone_Varjo"), 0))
+            taistelu.odota(varjoapu.PEILI)
+
+    def test_kuolema_ja_tauko(self):
+        peli = self.taistelu().peli
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        peli.paina("select")
+        odota_lista(peli)
+        kaynnista(peli)
+        Varjotaistelu(peli=peli).odota(varjoapu.PEILI)
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 0)
+        peli.aja_pelitilaan(0x13, enintaan=10)
+        odota_lista(peli)
+        self.assertEqual(peli.lue("Dev_Kohta"), VARJO)
+
+    def test_raivosta_aloitus(self):
+        for avut in ((), (VAIKEUS,)):
+            taistelu = self.taistelu(RAIVO, *avut)
+            taistelu.peli.aja(5)
+            self.assertEqual(taistelu.kunto, 6999 if avut else 2500)
+            self.assertEqual(taistelu.tila, varjoapu.RAIVOON if avut else varjoapu.PEILI)
+
+    def test_varjon_jalkeen_pomo_alkaa_tavallisesti(self):
+        peli = self.taistelu().peli
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        peli.paina("select")
+        odota_lista(peli)
+        taisteluun(peli, MOTHER_BRAIN)
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, MOTHER_BRAIN))
+
+    def test_voiton_jalkeen_ovi_ei_vie_pois_vaan_palaa_listaan(self):
+        """SHADOW SAMUS -voiton jälkeen oikea ovi ei vie Mother Brainiin, vaan peli palaa listaan."""
+        taistelu = self.taistelu()
+        peli = taistelu.peli
+        taistelu.kunto = 0
+        peli.aja_kunnes(lambda: peli.lue("VS_Voitettu") == 1, 250)
+        for i in range(150):
+            peli.aja(1, "oikea", *(("x",) if i % 6 < 2 else ()))
+            self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Varjo"))
+        odota_lista(peli)
+        self.assertEqual((peli.lue("Dev_Kohta"), peli.lue("Dev_Tila")), (VARJO, 0))
 
 
 class Taukohetket(unittest.TestCase):

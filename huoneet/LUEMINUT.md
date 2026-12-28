@@ -15,7 +15,7 @@ Alussa ovat asetukset, sitten osiot missä tahansa järjestyksessä. `#` rivin a
 | Asetus | Merkitys |
 |---|---|
 | `merkisto _alus.txt` | Lukee merkit ja leimat toisesta tiedostosta |
-| `pohja halli_1.txt` | Perii toisen kartan kokonaan. Omat rivit korvaavat sen rivit, ja omat leimaukset tulevat sen päälle |
+| `pohja vali_1.txt` | Perii toisen kartan kokonaan. Omat rivit korvaavat sen rivit, ja omat leimaukset tulevat sen päälle |
 | `koko 2 1` | Leveys ja korkeus ruutuina. Ruutu on 16×16 laattaa |
 | `laatasto 4` | Pelin tileset-numero heksana |
 | `ovi vasen 6 0` | Ovi reunaan: puoli, ylin rivi, oven numero huoneen ovilistassa |
@@ -59,3 +59,26 @@ Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
 
 Kartasta `nimi.txt` syntyvät nimet `Kentta_nimi`, `!Laatasto_nimi`, `!Leveys_nimi` ja `!Korkeus_nimi`. Huoneen otsikko, tila,
 ovet ja valo kirjoitetaan tiedostoon `src/huoneet.asm`.
+
+## Välihuoneet `vali_<n>.txt`
+
+Huone n on n:nnen voitetun pomon jälkeen. Nämä rivit tulevat ennen osiota `[kartta]`. Kääntäjä tekee niistä taulukon
+`Vali_Tiedot_<n>`, jonka lukee `src/vali/pohja.asm`. Tiedostot `_vihje.txt` ja `_kynnet.txt` ovat 16×16-kuvia, eivät karttoja.
+
+| Rivi | Merkitys |
+|---|---|
+| `jalustat <rivi> <x1> <x2> <x3>` | Valinnan esineiden rivi ja sarakkeet: energia, ammukset ja kyky. Lattian on oltava viisi riviä alempana. Pakollinen muissa paitsi huoneessa 3 |
+| `pylvas <laatta> <laatta> <laatta>` | Jalustan pylväs ylhäältä alas |
+| `vihje <1-3> <x> <y>` | Vihjeen paikka: 1 = helppo, 2 = perustekniikka, 3 = vaikea. Kaikki kolme tarvitaan huoneissa 1–8, ja paikan on oltava ilmaa |
+| `varjo <x> <rivi>` | Lattian kohta, jolla varjo seisoo, kunnes Samus tulee lähelle (`src/vali/vilahdus.asm`). Yläpuolella on oltava kolme laattaa tilaa |
+| `viesti <x>` | Sarake, jonka jälkeen uudet kyvyt kerrotaan |
+| `valo <0-16>` | Kirkkaus, kun huone latautuu |
+| `musiikki <hex> <kappale>` | Äänidata ja kappale. Ilman riviä huone on hiljainen |
+| `tehoste <nimi>` | Rutiinit `Tehoste_<nimi>` tiedostossa `src/vali/tehosteet.asm` |
+| `fx <nimi>` | Pelin oma FX, `FX_<nimi>` tiedostossa `src/huoneet.asm`. Jalustojen nimet käyttävät samaa taustaa, joten vain huone 3 voi käyttää tätä |
+
+- Vihjeen paikkaan on päästävä ja sieltä pois niillä kyvyillä, joita arvonta ei vie: Morph Ball, pommit ja Charge, huoneesta 5
+  alkaen myös Gravity. Huoneessa 2 on lisäksi superohjuksia ja huoneessa 3 power bombeja. Hi-Jumpia ei ole, joten hyppy nousee
+  neljä laattaa.
+- Tee jokaiselle paikalle reitti tiedostoon `testit/valireitit.py`. `testit/test_valihuoneet.py` ajaa ne pelkillä napeilla.
+- Kahden ruudun korkuisen huoneen alareunassa kamera näyttää rivit 18–29: lattia on rivillä 28 ja ovet riveillä 22–25.

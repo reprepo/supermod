@@ -1,0 +1,114 @@
+# Välihuone 4, ennen Phantoonia: hylyn käytävä, jonka valot sammuvat yksi kerrallaan.
+koko 2 2
+laatasto 4
+varjo 28 26
+ovi vasen 22 0
+ovi oikea 22 1
+jalustat 23 17 21 25
+pylvas 1CD 1CD 1CD
+viesti 10
+valo 15
+musiikki 30 5
+tehoste valot
+# Helppo: matala aukko oikean oven kynnyksen alla
+vihje 1 29 27
+# Perustekniikka: laatikolta katon aukosta ylös ja pommi seinään
+vihje 2 1 20
+# Vaikea: yhden seinän seinähypyt ylätasanteelle
+vihje 3 24 7
+
+[merkit]
+. FF
+# Tausta
+, 80
+t 2F3
+u 2F0
+s 2EC
+a 2E0
+e 2E1
+c 2E2
+d 2E3
+1 2E4
+2 2E5
+3 2E6
+k 30A
+r 2B5
+0 81 kiintea
+A 121 kiintea
+B 130 kiintea
+C 129 kiintea
+D 13Ch kiintea
+E 13C kiintea
+F 101 kiintea
+G 13E kiintea
+H 13Eh kiintea
+I 1BC pommitettava 04
+J 11E kiintea
+
+[kartta]
+00000000000000000000000000000000
+AAAAAAAAAABBBBBBBBCCAAAAAAAA0000
+AAAAAAAAAACCCCCCCCBBAAAAAAAA0000
+BBBDDDDDEEDDDDDDDDEEDDDDDBBB0000
+CCF......................FCC0000
+AAF......................FAA0000
+AAF......................FAA0000
+BBF......................FBB0000
+CCF.............GGHHGGGGGCCC0000
+AAF.............FBCCAAAAAAAA0000
+AAF.............FBCBCBAAAABC0000
+BCF.............FAA0000000000000
+CBF.............FAA0000000000000
+AAF.............FCB0000000000000
+AAF.............FBC0000000000000
+BCF.............FAA0000000000000
+CBF.............FAA0000000000000
+AAF.............FCBCBCAAAACBCBBC
+AAF.............FBCBCBAAAABCBCCB
+BEF.............DEDEDEEDDEEDEAAA
+F.I..........................FAA
+DGEHHG....GHH................DDE
+................................
+................................
+................................
+.......JJ.......................
+GHHGG..JJ..................GHGGH
+BCAAF..JJ.....................FA
+CBAAAHHCBGHGGHHGGHGHGHHGGHHGHGAA
+00CBBCAAAACBAAAABCBCBCAAAACBCBBC
+00AAAACBCBAABCCBAAAAAACBBCAAAAAA
+00000000000000000000000000000000
+
+[tausta]
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,k,,,t,,,k,,,t,,,k,,,t,,,k
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+rrrtrrrrrrrtrrrrrrrtrrrrrrrtrrrr
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,k,,,t,,,k,,,t,,,k,,,t,,,k
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,k,,,t,,,k,,,t,,,k,,,t,,,k
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+rrrtrrrrrrrtrrrrrrrtrrrrrrrtrrrr
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,k,,,t,,,k,,,t,,,k,,,t,,,k
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+rrrtrrrrrrrtrrrrrrrtrrrrrrrtrrrr
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,k,,,t,,,k,,,t,,,k,,,t,,,k
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,
+,,,t,,,,,,,t,,,,,,,t,,,,,,,t,,,,

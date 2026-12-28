@@ -9,10 +9,13 @@ tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
 | `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5. Tasoja saa olla vähemmän, mutta ei aukkoja välissä |
 | `testit/mallit/<nimi>.py` | Funktiot `taso_<N>(n)`, jotka pelaavat mallisuorituksen |
 | `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
+| `mallit/haamut/<nimi>_<taso>.txt` | Mallin haamu (`testit/haamutekija.py`), ei pomohuoneisiin |
 
 Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `NIMET`: nimi koodissa ja nimi listassa, enintään 18 merkkiä. Paikka luettelossa on
 ennätysten paikka, joten järjestystä ei muuteta. Ennen jokaista julkaisua lisää sen uudet tekniikat paikkoineen testiin
 `test_tg_tyokalu.Ketjut.test_vanhojen_tekniikoiden_paikat_eivat_muutu`: sen jälkeen paikan siirtyminen kaataa testin.
+Glitchiä vaativat tekniikat merkitään luetteloon `GLITCHIT` (jäävät pois helpoimmasta sekoituksesta), ja julkaistu sekoituserä
+jäädytetään taulukkoon `SEKOITUS_ERAT`, jotta vanhat koodit (`A1234`) antavat aina samat huoneet.
 Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
 tekniikoiden koodille on yhteensä noin 50 kt eli 640 tavua tekniikkaa kohti: pyydä vain sen verran kuin tarvitset, mieluiten 512 tai 768.
 Isot taulukot ja data eivät kuulu tänne vaan huoneisiin. Esimerkki kaikesta:
@@ -75,7 +78,7 @@ Palaute, kaikki `JSL`:
 
 | Rutiini | Käyttö |
 |---|---|
-| `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. GOOD, putki kasvaa |
+| `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys (rajataan ikkunan reunoihin). GOOD, putki kasvaa |
 | `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
 | `TG_Ajoitus` | Kuten `TG_Onnistui`, mutta putki ei kasva: oikea ajoitus, joka ei vielä ole suoritus |
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
@@ -91,7 +94,7 @@ Muut apurutiinit, kaikki `JSL`:
 | `TG_UusiYritys` | Pomohuone alusta. Kuten `TG_Uudestaan`, mutta putki jatkuu |
 | `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
 | `TG_PoistaAmmukset` | X = viimeisen poistettavan ammuksen indeksi: $08 = laukaukset, $12 = myös pommit |
-| `TG_OsututTaulut` | X = ammus, A = suurin etäisyys pikseleinä. Palauttaa A = osuttujen maalitaulujen bitit ja C = 1, jos jokin osui. X, Y ja DP_Temp14–1E muuttuvat |
+| `TG_OsututTaulut`, `TG_OsututTaulutXY` | X = ammus, A = suurin etäisyys pikseleinä (`XY`: A = x- ja Y = y-etäisyys). Palauttaa A = osuttujen maalitaulujen bitit ja C = 1, jos jokin osui. X, Y ja DP_Temp14–1E muuttuvat |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
 
@@ -141,9 +144,10 @@ Sivun lopputaso ja suuri finaali (`LOPUT` tiedostossa `tyokalut/tg.py`) ovat lis
 ```
 PY=/home/reino/dev/supermod/tools/venv/bin/python
 $PY testit/mallitekija.py walljump 2 --kuvat <väliaikaiskansio>     # tekee nauhan ja kuvan 30 ruudun välein
-$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin
+$PY testit/haamutekija.py walljump_2                                # tekee mallista haamun (mallit/haamut/), ei pomohuoneisiin
+$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin, ja haamu on sama kuin malli
 ```
 
-Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
+Kun huone, varusteet tai nauha muuttuu, tee nauha ja haamu uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
 `$PY testit/paluureitti.py walljump_2`. Jos reittiä ei löydy, avaa sitä asetuksella `paluu`. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
-loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py`.
+loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py` ja `mallitekija.viivalla(huone)`.

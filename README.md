@@ -1,7 +1,8 @@
 # Super Metroid: boss rush
 
 Modi, joka lisää Super Metroidiin (SNES) boss rush -tilan: kymmenen pomoa peräkkäin, ilman tallennuksia ja kelloa vastaan.
-Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta.
+Tavallinen peli säilyy samassa ROMissa, ja tila valitaan pelin omasta valikosta. Tavallisen pelin voi halutessaan pelata myös
+[vaikeutetuilla pomoilla](#hard-tavallisessa-pelissä).
 
 **[Lataa uusin patch](https://github.com/reprepo/supermod/releases/latest)** ja ota se käyttöön [ohjeen](#patchin-käyttöönotto) mukaan.
 Modin voi myös [rakentaa itse](#rakentaminen-itse).
@@ -19,10 +20,10 @@ Repossa ei ole peliä eikä mitään siitä purettua. Tarvitset oman ROMin, eik�
   vain ohjukset) tai puuttuvan kyvyn. Jokaisen pomon voi voittaa ilman puuttuvia kykyjä.
 - **Energia ja ammukset eivät täyty itsestään pomojen välissä.** Alussa energia ja ohjukset ovat täynnä, ja uusi ase tulee
   kerran täytenä. Sen jälkeen lisää saa vain siitä, mitä taistelun aikana putoaa esimerkiksi ammutuista
-  liekeistä, ja hallin valinnasta. Kuollut pomo ei pudota mitään.
+  liekeistä, ja välihuoneen valinnasta. Kuollut pomo ei pudota mitään.
 - **Kuolemasta kierros alkaa alusta.** Kierrosta ei voi tallentaa.
-- **Uusia huoneita:** aloituskammio, pomojen välinen halli, joka pimenee ja rapistuu voittojen myötä, käytävä ennen Mother Brainia
-  ja tuloshuone.
+- **Uusia huoneita:** aloituskammio, tuloshuone ja yhdeksän välihuonetta. Jokainen välihuone on seuraavan pomon alueelta,
+  esimerkiksi umpeen kasvanut kasvihuone ennen Spore Spawnia. Niissä voi levätä: mikään ei satuta, eikä kello käy.
 - **Kello** käy vain pomojen luona. Lopussa näkyvät kokonaisaika ja jokaisen pomon oma aika. Aikoja ei tallenneta, joten ota
   hyvästä tuloksesta kuva.
 
@@ -60,7 +61,7 @@ ROM on jo patchattu: aja uusikin versio aina alkuperäiseen ROMiin.
 Hyvä tietää:
 
 - Pomon huoneesta pääsee pois vasta, kun pomo on voitettu.
-- Kun hallissa on kolme jalustaa, valitse hyppäämällä yhden päälle ja seisomalla siinä hetki paikallasi. Muut katoavat, ja ovi
+- Kun välihuoneessa on kolme jalustaa, valitse hyppäämällä yhden päälle ja seisomalla siinä hetki paikallasi. Muut katoavat, ja ovi
   eteenpäin aukeaa vasta sitten.
 - Pikkukartan paikalla näkyy, monesko pomo on menossa ja paljonko aikaa on kulunut. Himmeä kello on pysähdyksissä.
 - Start avaa suoraan SAMUS-sivun, jolla kykyjä voi kytkeä päälle ja pois. Karttaa ei ole.
@@ -74,9 +75,18 @@ vasemmalla tai oikealla NORMAL tilaan **HARD**. Aloita sitten kierros kuten tava
 
 - **Jokaisella pomolla on jotain uutta,** ja lopussa se raivostuu. Useimmat myös kestävät enemmän ja lyövät kovempaa. Huoneet ovat
   pimeämpiä. Muuta emme paljasta.
-- **Hallissa on valinta joka välissä,** paitsi Kraidin jälkeen.
+- **Välihuoneessa on valinta joka kerta,** paitsi Kraidin jälkeen.
 - **Täydennykset ovat pienemmät:** 750 energiaa tai 50 ohjusta ja 25 superohjusta. Ennen Kraidia ammuksista saa 100 ohjusta.
 - **Kuolemasta kierros alkaa alusta** samalla vaikeudella. Tulosten otsikko on HARD CLEAR, joten ajat erottaa tavallisista.
+
+### HARD tavallisessa pelissä
+
+Samat vaikeutetut pomot saa myös tavalliseen peliin. Kun aloitat uuden pelin, vaihda rivillä START GAME vasemmalla tai oikealla
+NORMAL tilaan **HARD**.
+
+- Vain modin kymmenen pomoa muuttuvat. Muu peli on alkuperäinen, ja tallentaminen toimii kuten ennenkin.
+- Vaikeutta ei voi vaihtaa kesken pelin. Tallennetun HARD-pelin tunnistaa siitä, että rivillä START GAME lukee HARD.
+- NORMAL-peli on täsmälleen alkuperäinen.
 
 ## Harjoittelutila: Training Grounds
 
@@ -98,8 +108,13 @@ Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shines
 - **Palkki näyttää ajoituksen:** olitko ajoissa (GOOD), liian aikaisin (EARLY) vai myöhässä (LATE). Jos tekniikka ei ole
   ajoituksesta kiinni, peli kertoo, mikä puuttui.
 - **Mallisuoritus:** paina tauolla X, niin peli näyttää huoneen itse ja napit näkyvät ruudulla. Selectillä pääsee tauolta listaan.
-- **Listan alaosassa** ovat hidastus (SLOW MOTION), nappien näyttö (SHOW BUTTONS) ja omat varusteet (EQUIPMENT). Hidastettuna tai
-  omilla varusteilla ennätys ei tallennu.
+- **Haamu (GHOST):** listan kytkimellä vierelläsi juoksee läpikuultava haamu joko omasta parhaasta suorituksestasi tai
+  mallisuorituksesta. Viimeisimmät ennätyshaamut tallentuvat, mutta pomohuoneissa haamua ei ole.
+- **Sekoitus (ROOM MIX):** listan alimmalta riviltä avautuu kymmenen arvotun huoneen sarja yhdellä kellolla. Vaikeustaso valitsee
+  huoneet (1-2 EASY, 1-4 MEDIUM tai ALL; helpoimmassa ei ole glitchiä vaativia tekniikoita), ja koodi (esimerkiksi `A1234`) antaa
+  kaikille saman sarjan.
+- **Listan alaosassa** ovat hidastus (SLOW MOTION), nappien näyttö (SHOW BUTTONS), omat varusteet (EQUIPMENT), haamu (GHOST) ja
+  sekoitus (ROOM MIX). Hidastettuna tai omilla varusteilla ennätys ei tallennu.
 - **Ennätykset tallentuvat** pelin tallennustiedostoon, mutta tallennuspaikkoihin ei kosketa.
 
 ## Rakentaminen itse

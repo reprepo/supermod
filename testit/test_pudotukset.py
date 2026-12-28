@@ -22,8 +22,11 @@ class TavallinenPeli(unittest.TestCase):
         peli = pomon_luona(numero)
         seuranta = Seuranta(peli, numero)
         peli.kirjoita("BR_Tila", 0)
-        seuranta.kun_putoaa = lambda: peli.kirjoita("BR_Pomo", numero + 1)      # kaada() odottaa voittoa, jota ei nyt kirjata
         kaada(peli, numero)
+        for _ in range(600):                                # osa pomoista pudottaa tavarat vasta voittolipun jälkeen
+            if seuranta.kuolleena:
+                break
+            peli.aja(1)
         self.assertGreater(seuranta.kuolleena, 0)
 
 

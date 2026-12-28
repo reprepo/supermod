@@ -152,6 +152,45 @@ class XPlasma(unittest.TestCase):
                 kunnot = [int.from_bytes(n.peli._rom[kohta + 2 * k:kohta + 2 * k + 2], "little") for k in (0, 1)]
                 self.assertEqual([xplasma.vihollinen(n, k, "health") for k in (0, 1)], kunnot)
 
+    def test_power_beam_parantaa_ja_neuvoo_plasman_puuttuessa(self):
+        """Jos Plasma otetaan pois tauolla, Power Beam -osuma parantaa vihollisen ja pyytää kytkemään Plasman."""
+        n = self.alku(KOLME)
+        n.peli.kirjoita("EquippedBeams", 0)
+        for _ in range(3):
+            n.aja(2, "x")
+            n.kunnes(lambda: not xplasma.lentaa(n), enintaan=100)
+            n.aja(3)
+            self.assertTrue(self.kunnossa())
+            self.assertEqual(self.neuvo(), "EQUIP PLASMA")
+
+    def test_tappo_ilman_xrayta_ei_avaa_estetta_eika_jumita(self):
+        """Charge+Plasma ilman X-Rayta ja Screw Attack eivät avaa estettä, vaan vihollinen palaa eloon."""
+        peli = tgapu.lista()
+        peli.kirjoita("TG_OmatVarusteet", 1)
+        peli.kirjoita("TG_OmatEsineet", 0x8004)
+        peli.kirjoita("TG_OmatSateet", 0x1008)
+        tgapu.huoneeseen(peli, KOLME)
+        n = Nauhoitin(peli, KOLME)
+        xplasma.paikalle(n, 190)
+        n.aja(70, "x")
+        n.aja(2)
+        n.kunnes(lambda: not xplasma.lentaa(n), enintaan=100)
+        n.aja(5)
+        self.assertEqual(peli.lue("TGP_Auki"), 0)
+        self.assertEqual(xplasma.vihollinen(n, 0, "health"), 3 * VAHINKO)
+
+        peli.kirjoita("TG_OmatEsineet", 0x800C)
+        peli.kirjoita("TG_OmatSateet", 0x0008)
+        tgapu.vaihda_huone(peli, KOLME)
+        n = Nauhoitin(peli, KOLME)
+        n.kunnes(lambda: n.x >= 256, "oikea", enintaan=250)
+        n.aja(3, "oikea")
+        n.aja(2, "oikea", "a")
+        n.aja(15, "oikea")
+        n.aja(5)
+        self.assertEqual(peli.lue("TGP_Auki"), 0)
+        self.assertEqual(xplasma.vihollinen(n, 0, "health"), 3 * VAHINKO)
+
 
 if __name__ == "__main__":
     unittest.main()

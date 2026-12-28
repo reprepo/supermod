@@ -5,10 +5,14 @@
 ; sen. Asetusvalikon avaaminen nollaa sen, eikä taistelun jälkeen pääse listalta muualle kuin pelin käynnistykseen. Siksi mikään
 ; ei voi jäädä päälle tavalliseen peliin tai kierrokseen. Harjoittelusta palataan asetusvalikkoon: tg/paluu.asm.
 
-; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus ja 11-14 muut kytkimet.
+; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus, 11-14 muut kytkimet ja
+; 15 Varjo-Samus, joka on vasemman palstan alimpana.
 !Dev_Palsta      = 5
 !Dev_EkaKytkin   = 10
 !Dev_VikaKytkin  = 14
+!Dev_Varjo       = 15
+!Dev_VarjonRivi  = 14           ; laattarivejä
+!Dev_KytkinRivi  = 16
 
 !Dev_VoitonViive = 150          ; ruutuja voitosta kuvan pimenemiseen
 !Dev_OviX        = $0027        ; tähän Samus päätyy vasemman reunan ovesta
@@ -218,9 +222,14 @@ Dev_OsoitinPaikka:                              ; X = objekti
     STA.W GameOptionsMenuObject_YPositions,X
     RTS
   .rivit:                                       ; pikseleinä, rivit kuten Dev_PiirraListassa
-    db 5*8+4, 7*8+4, 9*8+4, 11*8+4, 13*8+4
+    db 4*8+4, 6*8+4, 8*8+4, 10*8+4, 12*8+4
     db 0,0,0,0,0
-    db 15*8+4, 17*8+4, 19*8+4, 21*8+4, 23*8+4
+!i = 0
+while !i < 5
+    db (!Dev_KytkinRivi+(!i*2))*8+4
+    !i #= !i+1
+endif
+    db !Dev_VarjonRivi*8+4
 
 ; Joka ruudulla ennen kuin peli katsoo, loppuiko energia. Palauttaa A = energia ja sen liput.
 Dev_Energia:
@@ -391,28 +400,29 @@ Dev_PiirraLista:
     CLC
     ADC.W #$0006
     TAY
-    CPY.W #(!Dev_VikaKytkin+1)*6
+    CPY.W #(!Dev_Varjo+1)*6
     BNE .rivi
     JSR Dev_PiirraArvot
     PLB
     RTL
 
   .nimet:
-    %Dev_Nimi(5, !Dev_VasenX, bombTorizo)
-    %Dev_Nimi(7, !Dev_VasenX, sporeSpawn)
-    %Dev_Nimi(9, !Dev_VasenX, kraid)
-    %Dev_Nimi(11, !Dev_VasenX, crocomire)
-    %Dev_Nimi(13, !Dev_VasenX, phantoon)
-    %Dev_Nimi(5, !Dev_OikeaX, botwoon)
-    %Dev_Nimi(7, !Dev_OikeaX, draygon)
-    %Dev_Nimi(9, !Dev_OikeaX, goldenTorizo)
-    %Dev_Nimi(11, !Dev_OikeaX, ridley)
-    %Dev_Nimi(13, !Dev_OikeaX, motherBrain)
-    %Dev_Nimi(15, !Dev_VasenX, vaikeus)
-    %Dev_Nimi(17, !Dev_VasenX, kuolematon)
-    %Dev_Nimi(19, !Dev_VasenX, ammukset)
-    %Dev_Nimi(21, !Dev_VasenX, raivo)
-    %Dev_Nimi(23, !Dev_VasenX, kunto)
+    %Dev_Nimi(4, !Dev_VasenX, bombTorizo)
+    %Dev_Nimi(6, !Dev_VasenX, sporeSpawn)
+    %Dev_Nimi(8, !Dev_VasenX, kraid)
+    %Dev_Nimi(10, !Dev_VasenX, crocomire)
+    %Dev_Nimi(12, !Dev_VasenX, phantoon)
+    %Dev_Nimi(4, !Dev_OikeaX, botwoon)
+    %Dev_Nimi(6, !Dev_OikeaX, draygon)
+    %Dev_Nimi(8, !Dev_OikeaX, goldenTorizo)
+    %Dev_Nimi(10, !Dev_OikeaX, ridley)
+    %Dev_Nimi(12, !Dev_OikeaX, motherBrain)
+    %Dev_Nimi(16, !Dev_VasenX, vaikeus)
+    %Dev_Nimi(18, !Dev_VasenX, kuolematon)
+    %Dev_Nimi(20, !Dev_VasenX, ammukset)
+    %Dev_Nimi(22, !Dev_VasenX, raivo)
+    %Dev_Nimi(24, !Dev_VasenX, kunto)
+    %Dev_Nimi(14, !Dev_VasenX, varjo)
 
   .bombTorizo:   dw "BOMB TORIZO"
   .bombTorizoLoppu:
@@ -444,6 +454,8 @@ Dev_PiirraLista:
   .raivoLoppu:
   .kunto:        dw "SHOW BOSS HEALTH"
   .kuntoLoppu:
+  .varjo:        dw "SHADOW SAMUS"
+  .varjoLoppu:
 
 ; BOSS SELECT valikon isoilla kirjaimilla, yhtä leveä kuin OPTION MODE, joten sama kehys sopii
   .otsikko:
@@ -493,8 +505,8 @@ Dev_PiirraArvot:
     RTS
 
   .paikat:
-!i = 15
-while !i < 24
+!i = !Dev_KytkinRivi
+while !i < !Dev_KytkinRivi+10
     dw !Dev_Kartta+(!i*$40)+(!Dev_ArvoX*2)
     !i #= !i+2
 endif
@@ -518,6 +530,8 @@ Dev_Lista:
     BIT.W #$0C00                                ; ylös tai alas
     BNE .siirra
     BIT.W #$0300                                ; vasen tai oikea: toinen palsta tai kytkimen vaihto
+    BEQ .paluu
+    CPY.W #!Dev_Varjo                           ; sen vieressä ei ole mitään
     BEQ .paluu
     CPY.W #!Dev_EkaKytkin
     BCS .vaihda
@@ -543,6 +557,8 @@ Dev_Lista:
     LDX.W #!Dev_TilaTaistelu
     CPY.W #!Dev_EkaKytkin
     BCC .tilaan
+    CPY.W #!Dev_Varjo
+    BEQ .tilaan
   .vaihda:
     TYA
     SEC
@@ -590,7 +606,11 @@ Dev_UusiKohta:
     RTS
 
   .ylos:
-    CPY.B DP_Temp12
+    CPY.W #!Dev_Varjo
+    BNE +
+    LDY.W #!Dev_Palsta-1
+    RTS
++   CPY.B DP_Temp12
     BEQ .palstanLoppuun
     DEY
     BMI .viimeiseen
@@ -598,22 +618,26 @@ Dev_UusiKohta:
     BEQ .viimeiseen
     RTS
   .palstanLoppuun:
+    LDY.W #!Dev_Varjo
     LDA.L Dev_PalstanAlku
-    CLC
-    ADC.W #!Dev_Palsta-1
-    TAY
-    RTS
+    BEQ +
+    LDY.W #(!Dev_Palsta*2)-1
++   RTS
   .viimeiseen:
     LDY.W #!Dev_VikaKytkin
     RTS
 
   .alas:
+    CPY.W #!Dev_Varjo
+    BEQ .kytkimiin
     INY
     CPY.W #!Dev_VikaKytkin+1
     BEQ .palstanAlkuun
     CPY.W #!Dev_Palsta
-    BEQ .kytkimiin
-    CPY.W #!Dev_Palsta*2
+    BNE +
+    LDY.W #!Dev_Varjo
+    RTS
++   CPY.W #!Dev_Palsta*2
     BEQ .kytkimiin
     RTS
   .palstanAlkuun:
@@ -638,7 +662,10 @@ Dev_AloitaTaistelu:
     JSL BR_AlustaKierros                        ; energia ja ohjukset täyteen, kello ja kyvyt nollaan
     JSR Dev_OtaVaikeus
     LDA.L Dev_Kohta
-    STA.L Dev_Pomo
+    CMP.W #!Dev_Varjo
+    BNE +
+    LDA.W #!Dev_MotherBrain                     ; varjo tulee ennen Mother Brainia: samat varusteet
++   STA.L Dev_Pomo
     STA.L BR_Pomo
     JSR BR_PaivitaKyvyt                         ; arvontaa ei tehdä, joten mitään ei puutu
     JSR BR_AnnaAseet
@@ -699,7 +726,17 @@ Dev_MenePomoon:
     STA.W MusicDataIndex
     LDA.W #$0001
     STA.L BR_KelloKay
-    LDA.L BR_PomoPaikatX,X
+    LDA.L Dev_Kohta
+    CMP.W #!Dev_Varjo
+    BNE +
+    LDA.W #Ovi_Varjo
+    STA.W DoorPointer
+    LDA.W #!Varjo_SamusX
+    STA.L BR_PaikkaX
+    LDA.W #!Varjo_SamusY
+    STA.L BR_PaikkaY
+    RTL
++   LDA.L BR_PomoPaikatX,X
     BNE .paikkaTaulukosta
     LDX.W DoorPointer
     LDA.L (DoorHeaders&$FF0000)+6,X               ; ruutu, johon ovi vie: x ja y
@@ -849,7 +886,12 @@ Dev_Ruutu:
     BNE .paluu
     JMP Dev_MenePomoon
   .taistelu:
-    LDA.L BR_Pomo
+    LDA.W RoomPointer
+    CMP.W #Huone_Varjo
+    BNE +
+    LDA.L VS_Voitettu
+    BNE .voitettu
++   LDA.L BR_Pomo
     CMP.L Dev_Pomo
     BNE .voitettu
     LDA.L Dev_Raivo
@@ -878,6 +920,19 @@ Dev_Ruutu:
 
 ; Pomon kunto pidetään raivovaiheen rajan alla.
 Dev_Raivoon:
+    LDA.W RoomPointer
+    CMP.W #Huone_Varjo
+    BNE .pomo
+    LDA.L V2_Vaihe
+    CMP.W #$0001                                ; taistelu on alkanut
+    BNE .paluu
+    LDA.L BR_Vaikea
+    BEQ +
+    LDA.W #!VS_RaivoRaja-1
+    BRA .rajaan
++   LDA.W #!VS_Kunto_N/4                        ; NORMALissa ei ole raivoa
+    BRA .rajaan
+  .pomo:
     JSL BR_OnkoPomoKesken                       ; X = BR_Pomo * 2
     BCC .paluu
     LDA.L Dev_RaivoTehty
@@ -893,6 +948,7 @@ Dev_Raivoon:
     JSR Dev_RaivoRaja
     CMP.W #$0000
     BEQ .paluu
+  .rajaan:
     CMP.W Enemy_health
     BCS .paluu
     STA.W Enemy_health
@@ -980,7 +1036,12 @@ Dev_HUD:
 
 ; Crocomirella ei ole kuntoa ennen luurankoa: sen tilalla on matka sillalle pikseleinä.
 Dev_PomonKunto:
-    JSL BR_OnkoPomoKesken
+    LDA.W RoomPointer
+    CMP.W #Huone_Varjo
+    BNE +
+    LDA.W Enemy_health
+    RTS
++   JSL BR_OnkoPomoKesken
     BCC .nolla
     LDA.W RoomPointer
     CMP.W #RoomHeader_Crocomire

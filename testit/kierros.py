@@ -14,7 +14,8 @@ POMOT = (("BombTorizo", 0x1004, 0x0000),        # Morph, Bombs
          ("GoldenTorizo", 0x7327, 0x100B),      # + Space Jump, Spring Ball; Plasma Spazerin tilalle
          ("Ridley", 0x732F, 0x100B),            # + Screw Attack
          ("MotherBrain", 0xF32F, 0x100F))       # + X-Ray, Spazer takaisin
-SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 1, 2, 3, 6, 7, 9
+VOITTOLIPUT = ((0, 4), (1, 2), (1, 1), (2, 2), (3, 1), (4, 2), (4, 1), (2, 4), (2, 1), (5, 2))   # tavu ja bitti: SRAMMirror_Boss
+BOMB_TORIZO, SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 0, 1, 2, 3, 6, 7, 9
 TILA = ("Energy", "MaxEnergy", "ReserveEnergy", "MaxReserveEnergy", "Missiles", "MaxMissiles",
         "SuperMissiles", "MaxSuperMissiles", "PowerBombs", "MaxPowerBombs")
 ASEITA = 50                             # superohjusten ja power bombien täysi määrä
@@ -27,7 +28,8 @@ HI_JUMP, SPAZER, VARIA, SPEED, ICE, WAVE, GRAPPLE, SPACE_JUMP, SPRING_BALL, PLAS
 # Mistä kyvyistä arvotaan yksi puuttuva, kun pomo tulee vuoroon.
 ARVONNAT = {KRAID: (HI_JUMP, SPAZER), CROCOMIRE: (VARIA, SPEED, ICE, WAVE, GRAPPLE),
             GOLDEN_TORIZO: (SPACE_JUMP, SPRING_BALL, PLASMA, SCREW)}
-VALINNAT = (2, 4, 6, 8)                 # BR_Pomo halleissa, joissa on valinta
+VALIHUONEET = tuple(f"Huone_Vali_{n}" for n in range(1, 10))
+VALINNAT = (2, 4, 6, 8)                 # BR_Pomo välihuoneissa, joissa on valinta
 VALINNAT_HARD = (1, 2, 4, 5, 6, 7, 8, 9)
 ENERGIA, AMMUKSET, UUSI_KYKY = 1, 2, 3    # BR_Valittu
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
@@ -129,7 +131,7 @@ def merkitse_puuttuviksi(peli, *kyvyt):
 
 
 def valitse(peli, mita):
-    """Tekee hallin valinnan ilman jalustaa ja sulkee kykyviestin."""
+    """Tekee välihuoneen valinnan ilman jalustaa ja sulkee kykyviestin."""
     assert peli.lue("BR_Valinta") == 1
     peli.kirjoita("BR_Valittu", mita)
     peli.aja(1)
@@ -138,6 +140,14 @@ def valitse(peli, mita):
         peli.aja(60)
         peli.paina("a")
         peli.aja(60)
+
+
+def voitettu(peli, numero):
+    """Onko pomo voitettu. Tavallisessa pelissä sen kertoo pelin oma voittolippu, boss rushissa kierroksen eteneminen."""
+    if peli.lue("BR_Tila") == 1:
+        return peli.lue("BR_Pomo") > numero
+    alue, bitti = VOITTOLIPUT[numero]
+    return bool(peli.lue(peli.osoite("SRAMMirror_Boss") + alue, 1) & bitti)
 
 
 def pomon_huone(peli, numero):
@@ -230,15 +240,49 @@ def muuttuneet_laatat(peli, ennen):
     return muutokset
 
 
+def aukon_yli(peli):
+    """Välihuoneen 3 romahtanut silta: aukon keskellä olevalle tasolle ja siltä toiselle puolelle. Onnistuu ilman Hi-Jumpia."""
+    def maahan(*napit):
+        peli.aja(4, *napit)
+        for _ in range(90):
+            if peli.lue("SamusYDirection") == 0:
+                break
+            peli.aja(1, *(napit if peli.lue("SamusXPosition") < 264 else ()))
+        peli.aja(10)
+
+    peli.aja(5, "oikea", "a")
+    maahan("oikea")
+    for _ in range(60):
+        if peli.lue("SamusXPosition") >= 272:
+            break
+        peli.aja(1, "oikea")
+    peli.aja(10)
+    for _ in range(60):                                             # ylös reunan viereen ja vasta sitten sen päälle
+        if peli.lue("SamusYPosition") < 138:
+            break
+        peli.aja(1, "a", *(("oikea",) if peli.lue("SamusXPosition") < 308 else ()))
+    peli.aja(20, "oikea", "a")
+
+
 def kulje(peli, suunta, enintaan=900, hyppien=False):
     """Kävelee ja ampuu, kunnes ovi vie seuraavaan huoneeseen. Palauttaa False, jos ovi ei aukea."""
     lahto = peli.lue("RoomPointer")
     # Uusissa huoneissa ja usean pomon luona ovelle noustaan portaita.
-    hyppien = hyppien or lahto in [peli.symbolit.get(nimi, 0) & 0xFFFF for nimi in ("Huone_Aloitus", "Huone_Halli")]
+    valit = [peli.symbolit.get(nimi, 0) & 0xFFFF for nimi in ("Huone_Aloitus", *VALIHUONEET)]
+    hyppien = hyppien or lahto in valit
+    silta = peli.symbolit.get("Huone_Vali_3", 0) & 0xFFFF
+    ennen, paikallaan = None, 0
     for ruutu in range(enintaan):
         if peli.lue("GameState") != 8:
             break
-        peli.aja(1, suunta, *(("x",) if ruutu % 8 < 4 else ()), *(("a",) if hyppien and ruutu % 80 < 40 else ()))
+        nyt = peli.lue("SamusXPosition")
+        ennen, paikallaan = nyt, paikallaan + 1 if nyt == ennen else 0
+        if lahto in valit and paikallaan == 100:            # syvennys tai hylly: takaisin ja alas
+            peli.aja(40, "vasen" if suunta == "oikea" else "oikea")
+        sillalla = lahto == silta and peli.lue("SamusYPosition") < 150
+        if sillalla and suunta == "oikea" and 176 <= nyt < 192:
+            aukon_yli(peli)
+        peli.aja(1, suunta, *(("x",) if ruutu % 8 < 4 else ()), *(("a",) if hyppien and not sillalla and ruutu % 80 < 40 else ()))
     else:
         return False
     peli.aja_pelitilaan(8)
@@ -277,7 +321,7 @@ def kaada(peli, numero):
         if numero == GOLDEN_TORIZO and peli.lue("BR_Vaikea"):       # samassa huoneessa on myös Bomb Torizo, vihollinen 1
             bombin_kunto = peli.osoite("Enemy_health") + 0x40
             ammu_kunnes(peli, lambda: peli.lue(bombin_kunto) == 0, vihollinen=1)
-        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > numero, ohjuksilla=ohjuksilla)
+        ammu_kunnes(peli, lambda: voitettu(peli, numero), ohjuksilla=ohjuksilla)
 
 
 def kaada_kraid(peli):
@@ -287,7 +331,7 @@ def kaada_kraid(peli):
     odota_funktiota(peli, "Kraid_function", "Function_Kraid_MainLoop_Thinking")
     peli.kirjoita("Enemy_health", 0)
     aseta_funktio(peli, "Kraid_function", "KraidDeath_Initialize")
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > KRAID)
+    peli.aja_kunnes(lambda: voitettu(peli, KRAID))
 
 
 def kaada_crocomire(peli):
@@ -299,7 +343,7 @@ def kaada_crocomire(peli):
         peli.aja(1)
     peli.aja_kunnes(lambda: vaihe() == 0x3E)
     siirra(peli, 0x260, 0x9B)
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > CROCOMIRE)
+    peli.aja_kunnes(lambda: voitettu(peli, CROCOMIRE))
 
 
 def mother_brainin_toiseen_vaiheeseen(peli):
@@ -351,7 +395,7 @@ def viimeistele_mother_brain(peli):
     assert peli.lue("HyperBeam")
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1, ohjuksilla=False)
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > MOTHER_BRAIN)
+    peli.aja_kunnes(lambda: voitettu(peli, MOTHER_BRAIN))
 
 
 def siirra(peli, x, y, askel=4, enintaan=600):

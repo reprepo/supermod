@@ -4,7 +4,7 @@ import unittest
 from ajuri import Peli
 from kierros import aloita_kierros
 from test_valikko import asetusvalikko
-from tgapu import (ASETUKSET, HIDASTUS, LISTA, NAPIT, RIVI_TG, aja_malli, harjoitus, huoneeseen, lista, listalle, odota_huone,
+from tgapu import (ASETUKSET, HIDASTUS, LISTA, NAPIT, RIVI_TG, SEKOITUS, aja_malli, harjoitus, huoneeseen, lista, listalle, odota_huone,
                    odota_lista)
 import tg
 
@@ -67,10 +67,10 @@ class Lista(unittest.TestCase):
         for sivu in sivut():
             with self.subTest(sivu):
                 tekniikat = [(tg.TEKNIIKAT.index(t), 7 + k, t not in tg.LOPUT) for k, t in enumerate(sivu)]
-                self.assertEqual(self.rivit(peli), tekniikat + [(HIDASTUS + k, 20 + k, False) for k in range(3)])
+                self.assertEqual(self.rivit(peli), tekniikat + [(HIDASTUS + k, 19 + k, False) for k in range(5)])
                 peli.paina("ylos")
-                self.assertEqual(peli.lue("TG_Kohta"), HIDASTUS + 2)
-                for _ in range(3):
+                self.assertEqual(peli.lue("TG_Kohta"), SEKOITUS)
+                for _ in range(5):
                     peli.paina("ylos")
                 self.assertEqual(peli.lue("TG_Kohta"), tekniikat[-1][0])
                 peli.kirjoita("TG_Kohta", tekniikat[0][0])

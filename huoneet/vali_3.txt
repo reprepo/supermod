@@ -1,0 +1,111 @@
+# Välihuone 3, ennen Crocomirea: romahtanut silta, ja sen alla ritilän takana hehkuu happo.
+koko 2 2
+laatasto 9
+varjo 26 10
+ovi vasen 6 0
+ovi oikea 6 1
+viesti 3
+musiikki 15 5
+fx Happo
+# Helppo: ammuttava lohko vasemmassa seinässä sillan alla
+vihje 1 1 25
+# Perustekniikka: power bomb -lohko oikeassa seinässä sillan alla
+vihje 2 30 25
+# Vaikea: hyppy ja ilmassa palloksi korkealla olevaan rakoon
+vihje 3 26 19
+
+[merkit]
+. FF
+# Tausta
+a 3C0|3C1
+b 3C2|3C3
+c 3E0|3E1
+d 3E2|3E3
+p 2C0
+q 2C1
+A 10D kiintea
+B 100 kiintea
+C 102 kiintea
+D 101 kiintea
+E 114 kiintea
+F 146 kiintea
+G 147 kiintea
+H 113 kiintea
+I 105 kiintea
+J 105h kiintea
+K 114h kiintea
+L 107h kiintea
+M 107 kiintea
+N 104 kiintea
+P 11C kiintea
+Q 11D kiintea
+R 14C ammuttava 04
+S 144 ammuttava 09
+
+[kartta]
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAABCCDDBAAAAAAAAABBAAAAAA
+AAAAADDBC......BDDCDBCBB..DEAAAA
+AAABC......................DDAAA
+BCB..........................DDB
+................................
+................................
+................................
+................................
+FGGGGGGFGFGG........GGGFFGGGGGGG
+HHHHI...............JHHHHHHHHHHH
+AAAKD...............LEAAAAAAAAAA
+AAKI................JEAAAAAAAAAA
+AAKM..........GFGG..LEAAAAAAAAAA
+AAKD................JEAAAAAAAAAA
+AKI.................LEAAAAAAAAAA
+AKM.................JEAAAAAAAAAA
+AKI.....GFGG........BBDBDBCAAAAA
+AKM........................JEAAA
+AKI.................NPPQQPPAAAAA
+AKM.................BBCBCDDDBAAA
+AKI...........GFGG...........LEA
+AKM..........................JEA
+ADI..........................LDA
+I.R..........................S.L
+FGGGGGGFGFGGFGGFGGGGGGGFFGGGGGGG
+................................
+................................
+................................
+................................
+................................
+
+[tausta]
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa
+cdcdcdqdcdcdcdcdcqcdcdcdcqcdcdcd
+bababapabababababpbabababpbababa

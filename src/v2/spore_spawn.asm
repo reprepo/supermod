@@ -36,6 +36,7 @@ V2_SS_Kohta     = !V2_PomonMuisti+$1A   ; rivin etäisyys keskipisteestä, 65536
 V2_SS_Askel     = !V2_PomonMuisti+$1C
 V2_SS_Alas      = !V2_PomonMuisti+$1E   ; rivien paikat taulukossa
 V2_SS_Ylos      = !V2_PomonMuisti+$20
+V2_SS_PowerBomb = !V2_PomonMuisti+$5E   ; ruutuja power bombin laskemisesta, 0 = ei power bombia
 
 ; === Kytkennät ===============================================================
 org EnemyHeaders_SporeSpawn+$12         ; initAI
@@ -101,10 +102,7 @@ V2_SS_Alusta:
     LDA.W #!V2_SS_Valo
     LDY.W #!V2_SS_RaivoValo
     JSL V2_ValoAlusta
-    %SS_Olio(0, $01, $26, V2_SS_RamLista)       ; ikkunan 1 reunat: ympyrä
-    %SS_Olio(1, $02, $32, V2_SS_RomLista)       ; lisättävä väri: punainen ja vihreä
-    %SS_Olio(2, $00, $24, V2_SS_RomLista)       ; ikkuna koskee taustan itiöitä ...
-    %SS_Olio(3, $00, $2F, V2_SS_RomLista)       ; ... ja peittää ne, jolloin väri näkyy niiden tilalla
+    JSR V2_SS_LuoOliot
     LDX.W #$0000                        ; taulukoiden rivimäärät eivät muutu
     JSR .rivit
     LDX.W #!SS_PuskuriKoko
@@ -130,6 +128,13 @@ V2_SS_Alusta:
     LDA.W #$0000
     STA.L !SS_Taulu+3,X
     STA.L !SS_TyhjaTaulu
+    RTS
+
+V2_SS_LuoOliot:
+    %SS_Olio(0, $01, $26, V2_SS_RamLista)       ; ikkunan 1 reunat: ympyrä
+    %SS_Olio(1, $02, $32, V2_SS_RomLista)       ; lisättävä väri: punainen ja vihreä
+    %SS_Olio(2, $00, $24, V2_SS_RomLista)       ; ikkuna koskee taustan itiöitä ...
+    %SS_Olio(3, $00, $2F, V2_SS_RomLista)       ; ... ja peittää ne, jolloin väri näkyy niiden tilalla
     RTS
 
 V2_SS_RamLista:
@@ -228,6 +233,16 @@ V2_SS_Ruutu:
 
 ; Pilvi leviää, kun kuori on auki, ja haihtuu muulloin.
 V2_SS_Myrkky:
+    LDA.W SamusProjectile_PowerBombFlag
+    BEQ +
+    JMP V2_SS_PowerBombi
++
+    LDA.L V2_SS_PowerBomb
+    BEQ .tavallinen
+    LDA.W #$0000                        ; räjähdys on ohi: pilvi voi taas näkyä
+    STA.L V2_SS_PowerBomb
+    JSR V2_SS_LuoOliot
+  .tavallinen:
     LDX.W EnemyIndex
     LDA.L V2_Vaihe
     DEC
@@ -282,6 +297,41 @@ V2_SS_Myrkky:
     LDA.W PeriodicDamage
     ADC.W #$0000
     STA.W PeriodicDamage
+  .paluu:
+    RTS
+
+; Power bomb hajottaa pilven. Räjähdys tarvitsee saman ikkunan ja lisäksi HDMA-kanavia, ja pilvi varaa niitä neljä: ilman tätä
+; räjähdys ei näkyisi ja HUD katoaisi sen ajaksi. Pilvi imeytyy pois ennen räjähdystä, joka tulee 60 ruudun päästä.
+!SS_PommiVapauta = 50
+V2_SS_PowerBombi:
+    LDA.L V2_SS_PowerBomb
+    CMP.W #!SS_PommiVapauta
+    BCS .paluu                          ; kanavat on jo vapautettu
+    INC
+    STA.L V2_SS_PowerBomb
+    CMP.W #!SS_PommiVapauta
+    BEQ .vapauta
+    LDA.L V2_SS_Pilvi
+    BEQ .paluu
+    LSR #3
+    EOR.W #$FFFF
+    SEC
+    ADC.L V2_SS_Pilvi
+    CMP.W #$0400
+    BCC .tyhja
+    JMP V2_SS_Myrkky_aseta
+  .tyhja:
+    JMP V2_SS_Myrkky_loppui
+  .vapauta:
+    JSR V2_SS_Myrkky_loppui
+    LDX.W #$0006
+-   LDA.L V2_SS_Oliot,X
+    TAY
+    LDA.W #$0000
+    STA.W HDMAObject_ChannelBitflags,Y
+    DEX
+    DEX
+    BPL -
   .paluu:
     RTS
 

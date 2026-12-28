@@ -128,8 +128,13 @@ class KytkinPoisPaalta(unittest.TestCase):
         for ruutu in range(1500):
             peli.kirjoita("Energy", 99)
             peli.kirjoita("Missiles", 10 if ruutu < 700 else 3)
+            lahella = sum(ammus(peli, n, "ID") != 0 and ammus(peli, n, "Properties") & 0xFFF == 8 and
+                          abs(ammus(peli, n, "XPositions") - peli.lue("SamusXPosition")) < 40 and
+                          abs(ammus(peli, n, "YPositions") - peli.lue("SamusYPosition")) < 48 for n in range(18))
             peli.aja(1, *(("oikea",) if ruutu % 200 < 60 else ("vasen",) if ruutu % 200 > 150 else ()))
-            self.assertIn(peli.lue("Energy"), (89, 91, 99), "alkuperäinen vahinko on 8 tai 10")
+            vahinko = 99 - peli.lue("Energy")                       # peli vähentää jokaisen samalla ruudulla osuvan pallon
+            muut = {vahinko - 8 * n for n in range(lahella + 1)}
+            self.assertTrue({0, 8, 10, 18} & muut, f"{vahinko}: kosketus vie 8, aalto 10 ja pallo 8, palloja lähellä {lahella}")
             self.assertFalse(katossa(peli))
             for nimi in ("V2_Ammus_Pommi", "V2_Ammus_Poly"):
                 self.assertFalse(ammukset(peli, nimi))

@@ -1,4 +1,4 @@
-; tila 896
+; tila 960
 ; Corner jump: Samus juoksee matalasta käytävästä reunan yli ja kääntyy juuri ennen putoamista. Kääntyminen ($0E) on maassa tehtävä liike,
 ; joka jatkuu tyhjän päällä, joten siitä voi hypätä vielä ilmassa. Tavallinen hyppy osuisi käytävän kattoon.
 ;
@@ -47,7 +47,16 @@ KJ_Ruutu:
     JSR .liike
     LDA.W MovementType
     AND.W #$00FF
-    STA.L KJ_EdLiike
+    CMP.W #$000E                                ; vain oikealta vasemmalle kääntyminen on corner jump -käännös
+    BNE +
+    LDA.W PoseXDirection
+    AND.W #$00FF
+    CMP.W #$0004
+    BEQ ++
+    LDA.W #$0000
+    BRA +
+++  LDA.W #$000E
++   STA.L KJ_EdLiike
     RTL
 
   .liike:
@@ -60,7 +69,7 @@ KJ_Ruutu:
     CMP.W #$000E
     BEQ .kaantyi
     CPY.W #$0018                                ; kääntyi vasta pudotessaan
-    BNE .kaukana
+    BNE .paluu
     LDA.W #KJ_T_Ennen
     BRA .neuvo
   .kaukana:                                     ; kuopan pohjalla: mitä jäi tekemättä?
@@ -73,13 +82,15 @@ KJ_Ruutu:
     SEC
     SBC.W #9
     CMP.W $0002,X
-    BCC .paluu
+    BCC .poistui
     LDA.W #KJ_T_Kaanny
     JSR .neuvo
     LDA.W #$0000
+    STA.L KJ_Tehty
+  .poistui:
+    LDA.W #$0000
     STA.L KJ_Reuna
     STA.L KJ_Kerrottu
-    STA.L KJ_Tehty
   .paluu:
     RTS
 
@@ -117,6 +128,8 @@ KJ_Ruutu:
     RTS
 
   .ilmassa:                                     ; laskeutuiko seuraavalle tasanteelle?
+    CPY.W #$0014                                ; seinähyppy kuopasta ei ole corner jump
+    BEQ .hyppyOhi
     LDA.W SamusYDirection
     BNE .paluu
     CPY.W #$0003
@@ -136,6 +149,9 @@ KJ_Ruutu:
     CMP.W $0006,X
     BCS .ohi
     JMP KJ_Onnistui
+  .hyppyOhi:
+    LDA.W #$0000
+    STA.L KJ_Hyppy
   .ohi:
     LDA.W #KJ_T_Takaisin
     BRA .neuvo
@@ -183,6 +199,15 @@ KJ_EtsiReuna:
     TXA
     CMP.L KJ_Reuna
     BEQ +
+    LDA.W SamusYDirection                       ; uusi reuna otetaan vain radalta maasta oikealle katsottaessa
+    BNE .ei
+    LDA.W PoseXDirection
+    AND.W #$00FF
+    CMP.W #$0008
+    BNE .ei
+    JSR KJ_Ulkona
+    BCS .ei
+    TXA
     STA.L KJ_Reuna
     LDA.W #$0000
     STA.L KJ_Kerrottu

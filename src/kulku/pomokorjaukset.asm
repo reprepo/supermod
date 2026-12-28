@@ -113,7 +113,8 @@ BR_DraygoninY:
 +   BPL .jaa
     PHA
     LDA.L BR_Tila
-    CMP.W #$0001                ; C = boss rush
+    ORA.L BR_Vaikea
+    CMP.W #$0001                ; C = boss rush tai HARD
     PLA
     BCC .jaa
     LDA.W #$0000
@@ -181,6 +182,7 @@ BR_MBJaristys:
 !BR_OhjuksiaVahan = 20
 BR_RinkaPudotus:
     LDA.L BR_Tila
+    ORA.L BR_Vaikea                         ; myös tavallisen pelin HARD-pomoilla
     BEQ .poly
     LDA.L MotherBrainBody_form
     BNE .poly
@@ -206,6 +208,7 @@ BR_RinkaPudotus:
 ; energian. Automaattiset varatankit saavat silti laueta kuten alkuperäisessä. Palauttaa A = energia säteen jälkeen, C = 0.
 BR_SateenLoppu:
     LDA.L BR_Tila
+    ORA.L BR_Vaikea         ; myös tavallisen pelin HARD-pomoilla
     BEQ .nolla
     LDA.W ReserveTankMode
     BIT.W #$0001
