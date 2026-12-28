@@ -14,6 +14,7 @@ BS_Heitto  = !TG_TekniikanMuisti+2       ; 1 = heitto on käynnissä
 BS_Tehty   = !TG_TekniikanMuisti+4       ; 1 = heitto on osunut kaikkiin
 BS_Pito    = !TG_TekniikanMuisti+6       ; heiton pidon ruudut
 BS_Pommi   = !TG_TekniikanMuisti+8       ; 1 = huoneessa on tavallinen pommi
+BS_EdLiike = !TG_TekniikanMuisti+10      ; MovementType edellisellä ruudulla
 
 TG_bombspread:
     %TG_Tekniikka(!Morph|!Bombs, !Charge, 0, 0, 0, BS_Ruutu, BS_Yritys)
@@ -55,6 +56,7 @@ BS_AloitaVaihe:
     RTL
 
 BS_Ruutu:
+    JSR BS_VajaaLataus
     LDA.L BS_Vaihe
     BEQ .paluu
     LDA.W SamusProjectile_BombSpreadChargeTimeoutCounter
@@ -158,6 +160,30 @@ BS_Ruutu:
     LDX.W #BS_Vaiheet1
 +   TXA
     JMP BS_AloitaVaihe
+
+; Neuvo heti, kun Samus menee palloksi vajaalla latauksella. Peli nollaa latauksen vasta pallon ensimmäisen ruudun jälkeen.
+BS_VajaaLataus:
+    LDA.L BS_EdLiike
+    TAY
+    LDA.W MovementType
+    AND.W #$00FF
+    STA.L BS_EdLiike
+    CPY.W #$000F                                ; muodonmuutos
+    BNE .paluu
+    CMP.W #$0004                                ; pallo maassa
+    BEQ +
+    CMP.W #$0008                                ; pallo ilmassa
+    BNE .paluu
++   LDA.L BS_Vaihe
+    BEQ .paluu
+    LDA.W SamusProjectile_FlareCounter
+    BEQ .paluu
+    CMP.W #!BS_Taysi
+    BCS .paluu
+    LDA.W #BS_T_Lataa
+    JSL TG_VirheTeksti
+  .paluu:
+    RTS
 
 ; X = räjähtävä pommi. Merkitsee näkyvät taulut, joihin se osuu.
 BS_Osumat:
