@@ -436,7 +436,7 @@ Varjo_SiirraLaatat:
     JSR .maaritys
     CLC
     ADC.W SamusTopHalfTilesAnimation_TilesDefinitionPointers,X
-    LDX.W #!Varjo_Laatat
+    JSR .vram
     JSR Varjo_Siirto
     PLX
     INX
@@ -448,9 +448,25 @@ Varjo_SiirraLaatat:
     JSR .maaritys
     CLC
     ADC.W SamusBottomHalfTilesAnimation_TilesDefinitionPointers,X
-    LDX.W #!Varjo_Laatat+$80
+    JSR .vram
+    PHA
+    TXA
+    CLC
+    ADC.W #$0080
+    TAX
+    PLA
     JSR Varjo_Siirto
   .valmis:
+    RTS
+  .vram:                                ; X = kohde videomuistissa Varjo_Maareet-laatan mukaan ($0100 -> $7000, $01C0 -> $7C00)
+    PHA
+    LDA.L Varjo_Maareet
+    AND.W #$01FF
+    ASL #4
+    CLC
+    ADC.W #$6000
+    TAX
+    PLA
     RTS
   .maaritys:                            ; X = kuvan määritys: taulu ja kohta. Palauttaa X = taulu * 2, A = kohta * 7
     LDA.W $0000,X

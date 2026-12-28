@@ -210,17 +210,34 @@ class Toisto(unittest.TestCase):
         self.assertEqual((peli.lue("Haamu_Kay"), peli.lue("Haamu_X")), (1, pura(mallin_haamu("walljump_3"))[0][0]))
 
     def test_haamu_nakyy_samuksen_takana_omalla_paletillaan(self):
-        for huone, paletti in ((WJ3, 1), (RIPPER, 2)):
+        for huone, paletti, perus in ((WJ3, 1, 0x100), (RIPPER, 2, 0x1C0)):
             with self.subTest(huone=huone):
                 peli = huoneeseen(huone, MALLI)
                 viivalle(peli)
                 peli.aja(20)
                 oam = peli.lue_tavut("OAMLow", 0x200)
                 spritet = [(oam[k + 2] | (oam[k + 3] & 1) << 8, oam[k + 3] >> 1 & 7) for k in range(0, 0x200, 4) if oam[k + 1] < 0xE0]
-                haamu = [k for k, (laatta, p) in enumerate(spritet) if p == paletti and laatta & 0x1E0 in (0x100, 0x110)]
+                haamu = [k for k, (laatta, p) in enumerate(spritet) if p == paletti and laatta & 0x1E0 == perus]
                 samus = [k for k, (laatta, p) in enumerate(spritet) if p == 4 and laatta < 0x20]
                 self.assertTrue(haamu and samus)
                 self.assertGreater(min(haamu), max(samus))
+
+    def test_haamu_ei_ylikirjoita_vihollisten_laattoja(self):
+        """Vihollishuoneessa haamu käyttää VRAM-aluetta $7C00-$7DFF eikä koske vihollisen laattoihin $7000-$71FF."""
+        from ajuri import MUISTI_VRAM
+        for nimi in ("xplasma_2", "kago_1"):
+            with self.subTest(huone=nimi):
+                huone = tg.huoneen_numero(nimi)
+                p0 = huoneeseen(huone, POIS)
+                viivalle(p0)
+                p0.aja(30, "oikea")
+                v0 = bytes(p0._muistit[MUISTI_VRAM][0xE000:0xE400])
+                p1 = huoneeseen(huone, MALLI)
+                viivalle(p1)
+                p1.aja(30, "oikea")
+                v1 = bytes(p1._muistit[MUISTI_VRAM][0xE000:0xE400])
+                self.assertEqual(v1, v0)
+                self.assertTrue(any(p1._muistit[MUISTI_VRAM][0xF800:0xFC00]))
 
     def test_ei_haamua_pomohuoneessa_mallissa_eika_kytkimen_ollessa_pois(self):
         for nimi, kytkin in (("kraidquick_2", MALLI), ("walljump_3", POIS), ("walljump_3", PARAS)):

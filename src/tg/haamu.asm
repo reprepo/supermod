@@ -23,6 +23,7 @@
 !Haamu_Tilaa    = !Haamu_SRAM_Loppu+1-!Haamu_SRAM_Alku-8      ; määrite korvataan tekstinä, joten tässä ei voi vähentää !Haamu_Dataa
 !Haamu_Enintaan = !Haamu_Tilaa-4        ; yhden haamun tavut
 !Haamu_Pankki   = !Haamu_SRAM_Alku>>16
+!Haamu_VihLaatta = $01C0        ; vihollishuoneessa laattapaikka 3 (VRAM $7C00-$7DFF), jottei vihollisen $7000 ylikirjoitu
 
 TG_Haamu      = !Haamu_RAM_Alku+$00     ; kytkin: 0 = pois, 1 = oma paras, 2 = malli
 Haamu_Ehja    = !Haamu_RAM_Alku+$02     ; 1 = tallennuslohko on kunnossa. Muuten se on tyhjä, ja ensimmäinen tallennus tekee uuden
@@ -134,7 +135,7 @@ Haamu_AlustaHuone:
     LDX.W #Palettes_SpriteP1
     CMP.W #!EiVihollisia
     BEQ +
-    LDY.W #!Varjo_Laatta|$0400                  ; huoneen vihollisella on paletti 1, joten haamulla 2
+    LDY.W #!Haamu_VihLaatta|$0400               ; huoneen vihollisella on laatat $7000 ja paletti 1, haamulla $7C00 ja paletti 2
     LDX.W #Palettes_SpriteP1+$20
 +   TYA
     STA.L Varjo_Maareet
