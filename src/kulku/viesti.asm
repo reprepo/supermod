@@ -1,9 +1,7 @@
-; Hallin ja aloituskammion viesti uusista kyvyistä: yksi viestiruutu, jossa on kaikki seuraavan pomon uudet kyvyt ja aseet.
+; Välihuoneiden ja aloituskammion viesti uusista kyvyistä: yksi viestiruutu, jossa on kaikki seuraavan pomon uudet kyvyt ja aseet.
 ; Ruutu on pelin oma viestiruutu (pankki $85). Nimet luetaan pelin omista viesteistä. Tavarafanfaaria ei soiteta.
 
 !Viesti_KammioX = $00A0     ; viesti tulee, kun Samus on kulkenut tähän asti
-!Viesti_HalliX  = $0100     ; hallin puoliväli
-!Viesti_ValintaX = $00A0    ; ennen jalustoja, kun hallissa on valinta
 !Viesti_ViidenPaikka = $0180  ; viiden nimen ruutu alkaa BG3-kartan riviltä 12
 !Viesti_SpazerTaas = 19     ; Mother Brainin Spazer. Kerrotaan vain, jos Samuksella ei ollut sitä juuri ennen
 !Viesti_Viive   = 30        ; ruutuja ennen kuin nappi kelpaa, ettei juokseva pelaaja sulje viestiä vahingossa
@@ -30,13 +28,9 @@ BR_KykyViesti:
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
     BEQ .huone
-    LDY.W #!Viesti_HalliX
-    CMP.W #Huone_Halli
-    BNE .paluu
-    LDA.L BR_Valinta
-    CMP.W #$0001
-    BNE .huone
-    LDY.W #!Viesti_ValintaX
+    JSL Vali_ViestinPaikka  ; ennen jalustoja, asetus viesti huoneen kartassa
+    BCC .paluu
+    TAY
   .huone:
     CPY.W SamusXPosition
     BCS .paluu
@@ -163,6 +157,25 @@ BR_NaytaViesti:
     PLB
     PLP
     RTL
+
+; Vihje on kerätty: kertoo, monesko kolmesta se on. Kolmannen jälkeen toinen rivi kertoo, että reitti on auki.
+Vihje_NaytaViesti:
+    LDA.L BR_Vihjeita
+    ASL
+    TAX
+    LDA.L .rivit-2,X
+    STA.L BR_ViestiLista
+    LDA.W #$0000
+    STA.L BR_ViestiLista+2
+    STA.L BR_ViestiLista+4
+    LDA.L BR_Reitti
+    BEQ +
+    LDA.W #Viesti_ReittiAuki
+    STA.L BR_ViestiLista+2
++   JMP.W BR_NaytaViesti
+
+  .rivit:
+    dw Viesti_Kaiku1, Viesti_Kaiku2, Viesti_Kaiku3
 
 ; Kirjoittaa ruudun laatat ja palauttaa koon $09:ssä ja paikan BG3-kartalla $34:ssä.
 BR_KirjoitaViesti:
@@ -334,4 +347,37 @@ BR_OdotaNappia:
     PLX
     RTS
 
+; Rivit ovat samaa muotoa kuin pelin omat nimet: 32 laattaa, teksti sarakkeissa 6-24.
+' ' = $284E
+'A' = $28E0
+'C' = $28E2
+'D' = $28E3
+'E' = $28E4
+'F' = $28E5
+'H' = $28E7
+'I' = $28E8
+'N' = $28ED
+'O' = $28EE
+'P' = $28EF
+'R' = $28F1
+'S' = $28F2
+'T' = $28F3
+'W' = $28F6
+Viesti_Kaiku1:
+    dw $000E,$000E,$000E,$000E,$000E,$000E
+    dw " ECHO ONE OF THREE "
+    dw $000E,$000E,$000E,$000E,$000E,$000E,$000E
+Viesti_Kaiku2:
+    dw $000E,$000E,$000E,$000E,$000E,$000E
+    dw " ECHO TWO OF THREE "
+    dw $000E,$000E,$000E,$000E,$000E,$000E,$000E
+Viesti_Kaiku3:
+    dw $000E,$000E,$000E,$000E,$000E,$000E
+    dw "ECHO THREE OF THREE"
+    dw $000E,$000E,$000E,$000E,$000E,$000E,$000E
+Viesti_ReittiAuki:
+    dw $000E,$000E,$000E,$000E,$000E,$000E
+    dw "A HIDDEN DOOR OPENS"
+    dw $000E,$000E,$000E,$000E,$000E,$000E,$000E
+cleartable
 warnpc !ROM_Kulku_85_Loppu+1

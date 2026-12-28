@@ -1,11 +1,11 @@
-; Kyvyt ja hallin valinta. Kyvyt tulevat pomoittain, mutta osa arvotaan puuttuviksi. Osassa halleista on (BR_Valintahallit)
+; Kyvyt ja välihuoneen valinta. Kyvyt tulevat pomoittain, mutta osa arvotaan puuttuviksi. Osassa välihuoneista on (BR_Valintahuoneet)
 ; kolme jalustaa: energiaa, ammuksia tai yksi puuttuva kyky. Täydennyksen ottaja jää ilman kykyä, ja se voi tulla tarjolle
 ; myöhemmin uudestaan. Kaikki arvottavat pomot ja uloskäynnit onnistuvat ilman näitä kykyjä.
 
 !Valinta_Energiaa      = 1500    ; täyttää tavalliset tankit aina: maksimi on 1499. Varatankit eivät täyty
 !Valinta_Ohjuksia      = 100
-!Valinta_OhjuksiaAlussa = 100    ; ensimmäinen halli, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
-!Valinta_EkaHalli      = 2      ; BR_Pomo ensimmäisessä valintahallissa. HARDissa valinta on jo hallissa 1, ja siihen pätee sama
+!Valinta_OhjuksiaAlussa = 100    ; ensimmäinen valinta, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
+!Valinta_EkaHuone      = 2      ; BR_Pomo ensimmäisessä valintahuoneessa. HARDissa valinta on jo huoneessa 1, ja siihen pätee sama
 !Valinta_Superohjuksia = 50      ; sama kuin maksimi
 
 org BR_PomokorjauksetLoppu
@@ -27,7 +27,7 @@ BR_Arvonta2: dw 6, 7, 8, 9, 10, 0   ; pomot 4-5: Varia, Speed Booster, Ice, Wave
 BR_Arvonta4: dw 12, 13, 14, 15, 0   ; pomot 8-9: Space Jump, Spring Ball, Plasma, Screw Attack
 
 
-; Kerran jokaista pomoa kohti, kun matka halliin alkaa: arpoo puuttuvan kyvyn, antaa muut ja valmistelee hallin valinnan.
+; Kerran jokaista pomoa kohti, kun matka välihuoneeseen alkaa: arpoo puuttuvan kyvyn, antaa muut ja valmistelee huoneen valinnan.
 BR_AnnaKyvyt:
     LDA.L BR_Pomo
     INC
@@ -160,8 +160,8 @@ BR_AnnaAseet:
     RTS
 
 
-; Missä halleissa on valinta, voitettujen pomojen mukaan 0-10: 0 = ei, 1 = aina, 2 = vain vaikeutetuilla pomoilla (HARD).
-BR_Valintahallit:
+; Missä välihuoneissa on valinta, voitettujen pomojen mukaan 0-10: 0 = ei, 1 = aina, 2 = vain vaikeutetuilla pomoilla (HARD).
+BR_Valintahuoneet:
     db 0, 2,1,0,1,2, 1,2,1,2,0
 
 ; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi kyky etuajassa: Bomb Torizon jälkeen Hi-Jump tai
@@ -169,7 +169,7 @@ BR_Valintahallit:
 BR_TarjoaKyky:
     LDA.L BR_Pomo
     TAX
-    LDA.L BR_Valintahallit,X
+    LDA.L BR_Valintahuoneet,X
     AND.W #$00FF
     BEQ .paluu
     DEC
@@ -342,7 +342,7 @@ BR_Valitse:
     RTL
 
 
-; HARDissa halleja on enemmän, joten niillä on omat määränsä. Ensimmäinen halli on sama kuin NORMALissa.
+; HARDissa valintoja on enemmän, joten niillä on omat määränsä. Ensimmäinen valinta on sama kuin NORMALissa.
 !Valinta_HardEnergiaa      = 750
 !Valinta_HardOhjuksia      = 50
 !Valinta_HardSuperohjuksia = 25
@@ -408,7 +408,7 @@ BR_TeeValinta:
     LDX.W #!Valinta_HardOhjuksia
     LDY.W #!Valinta_HardSuperohjuksia
 +   LDA.L BR_Pomo
-    CMP.W #!Valinta_EkaHalli+1
+    CMP.W #!Valinta_EkaHuone+1
     BCS +
     LDX.W #!Valinta_OhjuksiaAlussa
 +   TXA

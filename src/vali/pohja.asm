@@ -1,0 +1,197 @@
+; Välihuoneen tiedot ja alustus. Koodi on pankissa $9B ja kutsutaan JSL:llä.
+
+; Taulukon Vali_Tiedot_<n> kentät tavuina. Järjestys on tyokalut/huoneet.py:n vali_asm.
+!VT_Valo      = 0               ; kirkkaus 0-16, kun huone latautuu
+!VT_Viesti    = 2               ; laattasarake, jonka jälkeen uudet kyvyt kerrotaan
+!VT_Ovirivi   = 4               ; vasemman oven ylin rivi
+!VT_JalustaY  = 6               ; jalustojen esineiden rivi. Kansi on sen alla, ja lattia neljä riviä kannen alla
+!VT_JalustaX  = 8               ; kolme saraketta: energia, ammukset, kyky
+!VT_Pylvas    = 14              ; jalustan pylvään kolme laattaa ylhäältä alas
+!VT_Vihjeet   = 20              ; kolme paikkaa: x ja y laattoina. Helppo, perustekniikka, vaikea
+!VT_Tehoste   = 32              ; tehosteen kaksi rutiinia: alustus ja joka ruutu
+
+!Vali_Otsikko = 13              ; huoneen otsikon koko pankissa $8F
+!Vali_Huoneita = 9
+
+; Huoneen aikainen muisti, !Vali_RAM_Alku. Nollautuu latauksessa.
+Vali_Tieto    = !Vali_RAM_Alku+$00      ; huoneen taulukko Vali_Tiedot_<n>, 0 = ei välihuoneessa
+Vali_Vihje    = !Vali_RAM_Alku+$02      ; huoneen vihjeen järjestysnumero 0-2
+Vali_Ruudut   = !Vali_RAM_Alku+$04      ; ruutuja huoneen alusta
+!Vali_TehosteMuisti = !Vali_RAM_Alku+$40
+
+Vali_Taulukko:
+    dw Vali_Tiedot_1, Vali_Tiedot_2, Vali_Tiedot_3, Vali_Tiedot_4, Vali_Tiedot_5
+    dw Vali_Tiedot_6, Vali_Tiedot_7, Vali_Tiedot_8, Vali_Tiedot_9
+incsrc "vali_tiedot.asm"
+
+; Palauttaa C = 1 ja A = välihuoneen numero 1-9, kun RoomPointer on välihuone. Muuten C = 0. X ja Y säilyvät.
+Vali_Numero:
+    LDA.W RoomPointer
+    SEC
+    SBC.W #Huone_Vali_1
+    CMP.W #!Vali_Otsikko*!Vali_Huoneita
+    BCS .ei
+    PHX
+    LDX.W #$0000
+  .jako:
+    INX
+    SEC
+    SBC.W #!Vali_Otsikko
+    BPL .jako
+    TXA
+    PLX
+    SEC
+    RTL
+  .ei:
+    CLC
+    RTL
+
+; Huoneen setup-ASM: kenttä ja laattataulu ovat valmiina, mutta huonetta ei ole vielä piirretty.
+Vali_Alusta:
+    PHB
+    PHK
+    PLB
+    LDX.W #!Vali_RAM_Koko-2
+    LDA.W #$0000
+  .nollaa:
+    STA.L !Vali_RAM_Alku,X
+    DEX
+    DEX
+    BPL .nollaa
+    STA.L BR_VarjoVilahti
+    JSL Vali_Numero
+    STA.L BR_Valihuone
+    ASL
+    TAX
+    LDA.W Vali_Taulukko-2,X
+    STA.L Vali_Tieto
+    TAX
+    LDA.W #$9000                ; vasen ovi sulkeutuu harmaaksi eikä aukea koskaan
+    STA.B DP_Temp16
+    LDA.W !VT_Ovirivi,X
+    XBA
+    ORA.W #$0001
+    LDY.W #PLMEntries_greyDoorFacingRight
+    JSR Vali_LuoPLM
+    LDA.L BR_Valinta
+    CMP.W #$0001
+    BNE .eiValintaa
+    LDY.W #PLM_Valinta_Energia
+    LDA.W #1
+    JSR .jalusta
+    LDY.W #PLM_Valinta_Ammukset
+    LDA.W #2
+    JSR .jalusta
+    LDA.L BR_ValintaKyky
+    BEQ .eiValintaa             ; ei tarjottavaa kykyä: kolmatta jalustaa ei ole
+    LDY.W #PLM_Valinta_Kyky
+    LDA.W #3
+    JSR .jalusta
+  .eiValintaa:
+    JSR Vihje_Alusta
+    LDX.W RoomStatePointer
+    LDA.L $8F0000+RoomStates_musicData,X
+    AND.W #$00FF
+    BNE +
+    JSL QueueMusicDataOrTrack_8FrameDelay       ; A = 0: huone ilman musiikkia on hiljainen
++   LDA.L Vali_Tieto
+    TAX
+    LDA.W !VT_Valo,X
+    JSL Huone_AlustaValo
+    LDA.L Vali_Tieto
+    TAX
+    LDY.W !VT_Tehoste,X
+    LDA.W $0000,Y
+    BEQ .valmis
+    TYX
+    JSR.W ($0000,X)
+  .valmis:
+    PLB
+    RTL
+
+; Y = PLM, A = valinnan numero 1-3.
+  .jalusta:
+    STA.B DP_Temp16
+    LDA.L Vali_Tieto
+    TAX
+    PHX
+    LDA.W !VT_JalustaY,X
+    XBA
+    STA.B DP_Temp12
+    TXA
+    CLC
+    ADC.B DP_Temp16
+    ADC.B DP_Temp16
+    TAX
+    LDA.W !VT_JalustaX-2,X
+    ORA.B DP_Temp12
+    PLX
+
+; Luo huoneen PLM:n. Y = PLM, A = x ja y tavuina, DP_Temp16 = argumentti. Luettelo tehdään työmuistiin, joka näkyy myös
+; pankissa $8F, joten ROMissa ei tarvita omaa listaa joka huoneelle. X säilyy.
+Vali_LuoPLM:
+    STA.B DP_Temp14
+    STY.B DP_Temp12
+    PHX
+    LDX.W #DP_Temp12
+    JSL Spawn_Room_PLM
+    PLX
+    RTS
+
+; Huoneen main-ASM, joka ruudulla spritejen piirron jälkeen.
+Vali_Ruutu:
+    PHB
+    PHK
+    PLB
+    LDA.L Vali_Ruudut
+    INC
+    STA.L Vali_Ruudut
+    JSR Vali_ValintaNimet
+    LDA.L Vali_Tieto
+    TAX
+    LDY.W !VT_Tehoste,X
+    LDA.W $0002,Y
+    BEQ .valmis
+    TYX
+    JSR.W ($0002,X)
+  .valmis:
+    PLB
+    RTL
+
+; Ovi pomon huoneesta välihuoneeseen BR_Pomo. Palauttaa A = oven otsikko. Jos pomon huoneesta poistuttiin muualle kuin oikealle
+; (BR_PaikkaX), asettaa myös Samuksen korkeuden: ovet ovat eri riveillä.
+Vali_Tulo:
+    PHB
+    PHK
+    PLB
+    LDA.L BR_Pomo
+    ASL
+    TAX
+    LDA.L BR_PaikkaX
+    BEQ +
+    LDY.W Vali_Taulukko-2,X
+    LDA.W !VT_Ovirivi,Y
+    ASL #4
+    CLC
+    ADC.W #!Huone_OviY-(6*16)
+    STA.L BR_PaikkaY
++   LDA.W .ovet-2,X
+    PLB
+    RTL
+
+  .ovet:
+    dw Ovi_Vali_1, Ovi_Vali_2, Ovi_Vali_3, Ovi_Vali_4, Ovi_Vali_5, Ovi_Vali_6, Ovi_Vali_7, Ovi_Vali_8, Ovi_Vali_9
+
+; Palauttaa C = 1 ja A = Samuksen x, jonka jälkeen seuraavan pomon kyvyt kerrotaan. C = 0: huone ei ole välihuone.
+Vali_ViestinPaikka:
+    JSL Vali_Numero
+    BCC .paluu
+    PHX
+    LDA.L Vali_Tieto
+    TAX
+    LDA.L $9B0000+!VT_Viesti,X
+    ASL #4
+    PLX
+    SEC
+  .paluu:
+    RTL

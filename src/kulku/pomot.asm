@@ -1,7 +1,7 @@
 ; Pomojen järjestys. Uusi pomo: yksi rivi jokaiseen taulukkoon ja oven otsikko.
 ; Taulukoiden indeksi on BR_Pomo * 2.
 
-; Kulku: Huone_Aloitus -> 1. pomo -> Huone_Halli -> 2. pomo -> ... -> Huone_Halli -> Huone_Kaytava -> viimeinen pomo -> Huone_Tulos.
+; Kulku: Huone_Aloitus -> 1. pomo -> Huone_Vali_1 -> 2. pomo -> ... -> Huone_Vali_9 -> viimeinen pomo -> Huone_Tulos.
 
 ; Esineiden bitit (CollectedItems)
 !Varia      = $0001
@@ -54,7 +54,7 @@ BR_PomoAlueet:      ; SRAMMirror_Bossin tavu
     dw 0, 1, 1, 2, 3, 4, 4, 2, 2, 5
 BR_PomoBitit:       ; voittolippu tavussa
     dw 4, 2, 1, 2, 1, 2, 1, 4, 1, 2
-BR_PomoOvet:        ; ovi hallista pomon huoneeseen
+BR_PomoOvet:        ; ovi välihuoneesta pomon huoneeseen
     dw Ovi_BombTorizo, Ovi_SporeSpawn, Ovi_Kraid, Ovi_Crocomire, Ovi_Phantoon
     dw Ovi_Botwoon, Ovi_Draygon, Ovi_GoldenTorizo, Ovi_Ridley, Ovi_MotherBrain
 BR_PomoPaikatX:     ; Samuksen paikka huoneessa, 0 = peli laskee sen ovesta
@@ -72,7 +72,7 @@ org !ROM_Kulku_83_Alku
 
 ; Ovien otsikot. $40 = alue vaihtuu, joten kartta tallennetaan ja ladataan.
 ; Suunta: 0 = oikealle, 4 = oikealle ja ovi sulkeutuu perässä, 5 = vasemmalle ja ovi sulkeutuu.
-; Spore Spawnin ja Crocomiren oikea sisäänkäynti on pystysuora. Hallista tullaan sivulta, joten paikka on taulukossa.
+; Spore Spawnin ja Crocomiren oikea sisäänkäynti on pystysuora. Välihuoneesta tullaan sivulta, joten paikka on taulukossa.
 macro BR_Ovi(huone, suunta, ovix, oviy, ruutux, ruutuy, koodi)
     dw <huone>
     db $40, <suunta>, <ovix>, <oviy>, <ruutux>, <ruutuy>
