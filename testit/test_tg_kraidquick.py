@@ -193,6 +193,77 @@ class Voitto(unittest.TestCase):
         self.assertEqual((peli.lue("SRAMMirror_Boss") & 1, peli.lue("Enemy_health")), (0, 1000))
 
 
+class UusiYritys(unittest.TestCase):
+    """Pomoa ei voi palauttaa alkuun, joten uusi yritys lataa huoneen."""
+
+    def odota(self, peli, enintaan):
+        kului = Pelaaja(peli).kunnes(lambda: peli.lue("TG_Siirto"), enintaan=enintaan)
+        tgapu.odota_huone(peli)
+        return kului
+
+    def test_vapaan_tason_putki_jatkuu_kaadosta_seuraavaan(self):
+        peli = taistelu(1)
+        for monesko in (1, 2):
+            malli.avaa_suu(Pelaaja(peli), 2, 2)
+            for _ in range(2):
+                malli.hyppy(Pelaaja(peli), 12, 33)
+            peli.aja_kunnes(lambda: peli.lue("Enemy_health") == 0, 60)
+            peli.aja_kunnes(lambda: tgapu.palaute(peli) == "GO LEFT TO TRY AGAIN", 600)
+            Pelaaja(peli).kunnes(lambda: peli.lue("TG_Siirto"), "vasen", enintaan=200)
+            tgapu.odota_huone(peli)
+            self.assertEqual((peli.lue("TG_Huone"), peli.lue("Enemy_health"), peli.lue("TG_Putki")), (K1, 1000, monesko))
+            malli.taisteluun(Pelaaja(peli))
+        tgapu.vaihda_huone(peli, K1 + 1)
+        self.assertEqual(peli.lue("TG_Putki"), 0, "putki ei saa siirtyä toiseen huoneeseen")
+
+    def test_myohastynyt_osuma_nollaa_putken(self):
+        peli = taistelu(1)
+        peli.kirjoita("TG_Putki", 3)
+        peli.kirjoita("Enemy_health", 800)
+        peli.aja_kunnes(lambda: tgapu.palaute(peli) == "GO LEFT TO TRY AGAIN", 400)
+        Pelaaja(peli).kunnes(lambda: peli.lue("TG_Siirto"), "vasen", enintaan=200)
+        tgapu.odota_huone(peli)
+        self.assertEqual(peli.lue("TG_Putki"), 0)
+
+    def test_ammusten_loppuminen_aloittaa_alusta(self):
+        for taso in range(2, 6):
+            with self.subTest(taso):
+                peli = taistelu(taso)
+                peli.kirjoita("Missiles", 0)
+                peli.aja(120)
+                self.assertEqual(peli.lue("TG_Siirto"), 0, "supereita on vielä")
+                peli.kirjoita("SuperMissiles", 0)
+                peli.aja(40)
+                self.assertEqual(tgapu.palaute(peli), "OUT OF AMMO")
+                self.assertIn(self.odota(peli, 80), range(40, 60))
+                self.assertEqual((peli.lue("TG_Huone"), peli.lue("Enemy_health"), peli.lue("TG_Kesken")), (K1 + taso - 1, 1000, 0))
+                peli.aja(2)
+                self.assertEqual((peli.lue("Missiles"), peli.lue("SuperMissiles")), AMMUKSIA[taso])
+
+    def test_viimeisen_superin_osuma_ehtii_voittaa(self):
+        """Taso 4: neljäs superi kaataa Kraidin, kun ammuksia ei enää ole."""
+        peli = taistelu(4)
+        malli.avaa_suu(Pelaaja(peli), 2, 2)
+        for _ in range(2):
+            malli.hyppy(Pelaaja(peli), 12, 33)
+        self.assertEqual(peli.lue("SuperMissiles"), 0)
+        peli.aja(200)
+        self.assertGreater(peli.lue("TG_Maalissa"), 0)
+        self.assertEqual(peli.lue("TG_Siirto"), 0)
+
+    def test_viivalta_uuteen_taisteluun_kun_kraid_on_kuollut(self):
+        peli = tgapu.harjoitus(K1 + 2)
+        tgapu.vaihda_huone(peli, K1 + 1 | 0x100)
+        peli.aja(60)
+        for nimi, arvo in (("SamusXPosition", 40), ("SamusPreviousXPosition", 40), ("SamusYPosition", 395), ("SamusPreviousYPosition", 395)):
+            peli.kirjoita(nimi, arvo)
+        peli.aja(10)
+        self.assertEqual(peli.lue("TG_Siirto"), 0)
+        Pelaaja(peli).kunnes(lambda: peli.lue("TG_Siirto"), "oikea", enintaan=60)
+        tgapu.odota_huone(peli)
+        self.assertEqual((peli.lue("TG_Huone"), peli.lue("Enemy_health"), peli.lue("TG_Paluulla")), (K1 + 1, 1000, 0))
+
+
 class MuutTilat(unittest.TestCase):
     def test_kuolinbitti_ei_nay_tavallisessa_pelissa_eika_tallennuksissa(self):
         peli = tgapu.lista()

@@ -24,6 +24,8 @@ MB_Kadotti   = !TG_TekniikanMuisti+18   ; 1 = vauhti katosi jo ilmassa painallus
 MB_EdJalat   = !TG_TekniikanMuisti+4
 MB_EdVauhti  = !TG_TekniikanMuisti+20   ; lisävauhti edellisellä ruudulla * 256
 MB_Lahtovauhti = !TG_TekniikanMuisti+22 ; ja silloin, kun Samus alkoi muuttua palloksi
+MB_EdPorras  = !TG_TekniikanMuisti+24   ; vauhtiporras (SamusBoostCounter) samoin
+MB_Lahtoporras = !TG_TekniikanMuisti+26
 
 TG_mockball:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, MB_Ruutu, 0)
@@ -36,6 +38,34 @@ MB_PidaEteen: db "HOLD FORWARD WHEN YOU LAND",0
 MB_Juokse:    db "HOLD ",!N_Juoksu," TO RUN FASTER",0
 
 MB_Ruutu:
+    JSL MB_Seuraa
+    BEQ .paluu
+    DEC
+    BNE .katosi
+    LDA.L MB_Kohta
+    LDX.W #!MB_Leveys
+    JSL TG_Onnistui
+  .paluu:
+    RTL
+  .katosi:
+    LDA.L MB_EdVauhti
+    BNE .hidas
+    LDA.L MB_Kadotti
+    BEQ +
+    LDA.W #MB_PidaHyppy
+    BRA ++
++   LDA.L MB_Lahtovauhti                        ; Samus ei juossut tai pysähtyi jo ennen painallusta
+    BEQ .hidas
+    LDA.W #MB_PidaEteen
+    BRA ++
+  .hidas:
+    LDA.W #MB_Juokse                            ; vauhtia oli liian vähän
+++  JSL TG_VirheTeksti
+    RTL
+
+; Seuraa muuttumista palloksi ja kertoo itse, jos painallus oli aikaisin tai myöhässä. Myös speedball.asm käyttää tätä.
+; Palauttaa A ja Z: 0 = ei uutta, 1 = pallo kulkee kovaa (MB_Kohta = painalluksen kohta), 2 = vauhti katosi, vaikka ajoitus oli oikea.
+MB_Seuraa:
     LDA.W MovementType
     AND.W #$00FF
     STA.B DP_Temp1C
@@ -80,12 +110,21 @@ MB_Ruutu:
     STA.L MB_Maassa
     STA.L MB_Laskuri
   .lopuksi:
+    JSR .muistiin
+    LDA.W #$0000
+    RTL
+
+  .muistiin:
     LDA.B DP_Temp1C
     STA.L MB_EdLiike
     LDA.W Pose
     STA.L MB_EdPose
     JSR .lisavauhti
     STA.L MB_EdVauhti
+    LDA.W SamusBoostTimer
+    XBA
+    AND.W #$00FF
+    STA.L MB_EdPorras
     LDA.W SamusYPosition
     CLC
     ADC.W SamusYRadius
@@ -97,7 +136,7 @@ MB_Ruutu:
     BEQ +
     INC
     STA.L MB_Muuttuu
-+   RTL
++   RTS
 
   .ilmassa:
     LDA.W #$0000
@@ -136,6 +175,8 @@ MB_Ruutu:
     STA.L MB_Y
     LDA.L MB_EdVauhti
     STA.L MB_Lahtovauhti
+    LDA.L MB_EdPorras
+    STA.L MB_Lahtoporras
     LDA.W SamusYSpeedCombined                   ; nopeus * 256
     STA.L MB_YNopeus
     JMP .lopuksi
@@ -217,34 +258,20 @@ MB_Ruutu:
     CLC
     ADC.B DP_Temp12
     CMP.W #!MB_Vauhti
-    BCS .mockball
+    LDA.W #$0001
+    BCS .tulos
     LDA.L MB_Laskuri
     CMP.W #!MB_Odotus
     BCS +
     JMP .lopuksi
-+   LDA.W #$0000
-    STA.L MB_Laskuri
-    JSR .lisavauhti
-    BEQ +
-  .hidas:
-    LDA.W #MB_Juokse                            ; vauhtia oli liian vähän
-    BRA ++
-+   LDA.L MB_Kadotti
-    BEQ +
-    LDA.W #MB_PidaHyppy
-    BRA ++
-+   LDA.L MB_Lahtovauhti                        ; Samus ei juossut tai pysähtyi jo ennen painallusta
-    BEQ .hidas
-    LDA.W #MB_PidaEteen
-++  JSL TG_VirheTeksti
-    JMP .lopuksi
-  .mockball:
++   LDA.W #$0002
+  .tulos:
+    PHA
     LDA.W #$0000
     STA.L MB_Laskuri
-    LDA.L MB_Kohta
-    LDX.W #!MB_Leveys
-    JSL TG_Onnistui
-    JMP .lopuksi
+    JSR .muistiin
+    PLA
+    RTL
 
   .lisavauhti:
     LDA.W SamusXExtraRunSubSpeed+1

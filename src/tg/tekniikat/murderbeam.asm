@@ -16,33 +16,44 @@
 !MU_Nakyy    = 45               ; ruutuja, jotka säde näkyy osuman tai hudin jälkeen
 
 MU_Vaihe   = !TG_TekniikanMuisti+0       ; vaiheen osoite taulukossa, 0 = lähtöviivaa ei ole ylitetty
-MU_Aika    = !TG_TekniikanMuisti+2       ; ruutuja, jotka säde vielä näkyy
+MU_Aika    = !TG_TekniikanMuisti+2       ; ruutuja, jotka säde vielä näkyy. Taso 4: huoneessa olevien säteiden määrä
 MU_Lataus  = !TG_TekniikanMuisti+4       ; latauslaskuri edellisellä ruudulla
 MU_Annettu = !TG_TekniikanMuisti+6       ; 1 = tason säteet on annettu latauksen jälkeen
 MU_Vari    = !TG_TekniikanMuisti+8       ; lainatun paletin toinen väri, 0 = ei vielä lainattu
+MU_Pomo    = !TG_TekniikanMuisti+10      ; taso 4: 0 = ensimmäinen ruutu, 1 = odottaa viivaa, 2 = taistelu, 3 = voitto
+MU_Kunto   = !TG_TekniikanMuisti+12      ; pään kunto edellisellä ruudulla
+MU_Loppu   = !TG_TekniikanMuisti+14      ; ruutuja voitosta listaan
 
 TG_murderbeam:
     %TG_Tekniikka(!HiJump, !MU_Kaikki, 0, 0, 0, MU_Ruutu, MU_Yritys)
-    dw .o1, .o2, .o3
+    dw .o1, .o2, .o3, .o4
   .o1: db "FACE LEFT AND HOLD ",!N_Ammu,!N_Rivi,"LET GO WHEN FULLY CHARGED",!N_Rivi,"IT HITS ALL AROUND YOU",0
   .o2: db "CROSS THE LINE AND PAUSE",!N_Rivi,"AT BOOTS PRESS ",!N_Vasen,"A TOGETHER",!N_Rivi,"TO USE SPAZER AND PLASMA",0
   .o3: db "ONE BEAM, BOTH ORBS",!N_Rivi,"SHOOT HALFWAY BETWEEN THEM",0
+  .o4: db "PAUSE. AT BOOTS PRESS",!N_Rivi,!N_Vasen,"A TOGETHER, THEN FIGHT",!N_Rivi,"SHOOT LEFT UNDER HER HEAD",0
 
 ; Vaiheiden taulujen bitit. 0 = kaikki tehty.
-MU_Tasot: dw MU_Vaiheet1, MU_Vaiheet2, MU_Vaiheet3
+MU_Tasot: dw MU_Vaiheet1, MU_Vaiheet2, MU_Vaiheet3, 0, 0, MU_Vaiheet3     ; viimeisenä lopputaso
 MU_Vaiheet1: dw $003F, 0
 MU_Vaiheet2: dw $000F, 0
 MU_Vaiheet3: dw $0003, $000C, $0030, 0
 
 MU_Yritys:
-    JSR MU_PoistaSateet
+    JSL TG_PoistaSateet
     LDA.W #$0000
     STA.L TGP_Auki
     STA.L MU_Aika
     STA.L MU_Lataus
     STA.W SamusProjectile_FlareCounter          ; ennen viivaa ladattu säästäisi latauksen ajan
-    JSR MU_AnnaSateet
     JSL TG_TasoX
+    CPX.W #3*2
+    BNE +
+    LDA.W #$0002                                ; Mother Brain alkaa nousta
+    STA.L MU_Pomo
+    JML TG_MBNouse
++   PHX
+    JSR MU_AnnaSateet
+    PLX
     LDA.W MU_Tasot,X
 
 ; A = vaiheen osoite
@@ -55,12 +66,11 @@ MU_AloitaVaihe:
     STA.L TGP_Taulut
     RTL
 
-; Tasolla 2 Plasma on kerätty mutta pois päältä.
+; Tasoilla 2 ja 4 ja lopputasolla Plasma on kerätty mutta pois päältä.
 MU_AnnaSateet:
     JSL TG_OmatKaytossa
     BNE .paluu
-    JSL TG_TasoX
-    CPX.W #1*2
+    JSR MU_OnkoTauko
     BNE .paluu
     LDA.W #!MU_Kaikki-!Plasma
     STA.W EquippedBeams
@@ -68,27 +78,15 @@ MU_AnnaSateet:
   .paluu:
     RTS
 
-; Pelin tauko lataa väärät värit takaisin, joten paletti tarkistetaan joka ruudulla.
-MU_LainaaKuvat:
-    LDA.W EquippedBeams
-    AND.W #!MU_Kaikki
-    CMP.W #!MU_Kaikki
-    BNE .paluu
-    LDA.L MU_Vari
+; Z = 1, jos tasolla kytketään säteet itse tauolla. A ja X muuttuvat.
+MU_OnkoTauko:
+    JSL TG_TasoX
+    CPX.W #1*2
     BEQ +
-    CMP.L Palettes_SpriteP6+2
-    BEQ .paluu
-+   LDA.W EquippedBeams
-    PHA
-    AND.W #$FFFF-!Spazer
-    STA.W EquippedBeams
-    JSL Update_Beam_Tiles_and_Palette
-    PLA
-    STA.W EquippedBeams
-    LDA.L Palettes_SpriteP6+2
-    STA.L MU_Vari
-  .paluu:
-    RTS
+    CPX.W #5*2
+    BEQ +
+    CPX.W #3*2
++   RTS
 
 MU_Ruutu:
     LDA.L MU_Annettu
@@ -96,21 +94,19 @@ MU_Ruutu:
     INC
     STA.L MU_Annettu
     JSR MU_AnnaSateet
-+   JSR MU_LainaaKuvat
-    LDA.L MU_Vaihe
++   JSL TG_LainaaKuvat
+    JSL TG_TasoX
+    CPX.W #3*2
+    BNE +
+    JMP MU_Taistelu
++   LDA.L MU_Vaihe
     BEQ .paluu
     LDA.L MU_Aika
     BNE .nakyy
     LDA.L TGP_Auki
     BNE .paluu
-    LDX.W #$0008
--   LDA.W SamusProjectile_Types,X
-    AND.W #$101F
-    CMP.W #$101F
+    JSL TG_EtsiMurderBeam
     BEQ .laukaus
-    DEX
-    DEX
-    BPL -
     JSR MU_Neuvo
   .paluu:
     RTL
@@ -140,7 +136,7 @@ MU_Ruutu:
     DEC
     STA.L MU_Aika
     BNE .paluu
-    JSR MU_PoistaSateet
+    JSL TG_PoistaSateet
     LDA.L TGP_Taulut                            ; huti: sama vaihe alusta
     CMP.L TGP_Esilla
     BNE .sama
@@ -165,16 +161,6 @@ MU_Seuraava:
     LDX.W #MU_Vaiheet1
     LDA.W #$0000
   .paluu:
-    RTS
-
-MU_PoistaSateet:
-    LDX.W #$0008
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
     RTS
 
 ; X = säteen indeksi. Merkitsee osutut taulut. Z = 1, jos kaikkiin osui.
@@ -261,14 +247,63 @@ MU_Neuvo:
   .sateet:
     JSL TG_OmatKaytossa
     BNE .viesti
-    JSL TG_TasoX
-    CPX.W #1*2
+    JSR MU_OnkoTauko
     BNE .viesti
     LDY.W #MU_T_Kytke
     BRA .viesti
+
+; === Taso 4: seisova Mother Brain ===========================================
+
+!MU_CLEAR = 150                 ; ruutuja voitosta listaan. Sateenkaarisäteen lataus alkaisi aikaisintaan 256 ruudun kuluttua
+
+; Peli rikkoo ensin lasin ja putket. Tässä alku ohitetaan: hän on jo lattian alla ja nousee, kun viiva ylittyy.
+MU_Taistelu:
+    LDA.L MU_Pomo
+    BNE +
+    INC
+    STA.L MU_Pomo
+    JML TG_MBAlusta
++   DEC
+    BNE +
+    JML TG_MBOdota
++   DEC
+    BNE .voitto
+    LDA.L MotherBrainBody_form                  ; ennen vaihetta 2 osumat eivät tehoa
+    CMP.W #$0002
+    BCC .muista
+    JSL TG_EtsiMurderBeam                             ; vain murder beam vie kuntoa: muuten tason voisi läpäistä tavallisella latauksella
+    BEQ .sade
+    LDA.L MU_Kunto
+    STA.W Enemy_health+$40
+    JSR MU_Neuvo
+    RTL
+  .sade:
+    LDA.W #MU_T_Paa
+    JSL TG_MBNeuvo
+    LDA.W #$0000
+    STA.L MU_Lataus
+    LDA.W Enemy_health+$40
+    BNE .muista
+    LDA.W #$0003
+    STA.L MU_Pomo
+    LDA.W #!MU_CLEAR
+    STA.L MU_Loppu
+    JSL TG_MaaliSaavutettu
+    RTL
+  .muista:
+    LDA.W Enemy_health+$40
+    STA.L MU_Kunto
+    RTL
+
+  .voitto:
+    LDA.L MU_Loppu
+    DEC
+    STA.L MU_Loppu
+    JML TG_MBVoitto
 
 MU_T_Huti:       db "NOT ALL ORBS WERE HIT",0
 MU_T_Lataa:      db "CHARGE LONGER",0
 MU_T_Sateet:     db "ALL FIVE BEAMS ARE NEEDED",0
 MU_T_Kytke:      db "PAUSE, BOOTS, ",!N_Vasen,"A TOGETHER",0
+MU_T_Paa:        db "SHOOT UNDER HER HEAD",0
 MU_T_Vasemmalle: db "SHOOT STRAIGHT LEFT",0

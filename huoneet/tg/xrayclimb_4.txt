@@ -9,20 +9,21 @@ maali 13 12 14 15
 plm TG_PLM_XrayOvi 9 40 0
 ovi vasen 40 1
 paluu 6 44 7 44 F
+plm TG_PLM_Este 9 12 0
 
 [kartta]
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
-BCCCCCCCCCCCCCCB
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
-B..............B
+BCCCCCCCCCBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VBBBBBB
+B........VCCCCCB
 B..............B
 B..............B
 B..............B

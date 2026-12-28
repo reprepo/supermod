@@ -132,7 +132,7 @@ def main():
     if sys.argv[1:2] == ["--yksi"]:
         print(hae(sys.argv[2]))
         return
-    nimet = sys.argv[1:] or [f"{t}_{n}" for t in tg.TEKNIIKAT for n in range(1, tg.TASOJA + 1) if (tg.KARTAT / f"{t}_{n}.txt").is_file()]
+    nimet = sys.argv[1:] or [f"{t}_{n}" for t in tg.TEKNIIKAT if t not in tg.LOPUT for n in range(1, tg.TASOJA + 1) if (tg.KARTAT / f"{t}_{n}.txt").is_file()]
     reitit = json.loads(REITIT.read_text(encoding="utf-8")) if REITIT.is_file() else {}
 
     def yksi(nimi):

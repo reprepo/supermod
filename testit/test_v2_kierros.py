@@ -43,6 +43,7 @@ class Pomot(unittest.TestCase):
             self.assertTrue(kulje(peli, "oikea", 1500), peli.tilanne())
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero + 1))
         self.assertEqual(peli.lue("BR_Vaikea"), 1)
+        self.assertLess(peli.lue("V2_Vaihe"), 2, "edellisen pomon kuolema tai raivo jäi voimaan")
 
 
 for _numero, (_nimi, *_) in enumerate(POMOT):
