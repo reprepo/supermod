@@ -5,12 +5,13 @@ from PIL import ImageChops
 
 from kierros import huone, kaada, poistu, siirra
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, taustan_kirkkaus
 
 PHANTOON = 4
 OSUMA = 35                              # haamun kosketus Varialla: 20 x kerroin 7/4
 KUNTO, TAVALLINEN_KUNTO = 3400, 2500
 RAIVORAJA = 1400
+SPIRAALI, RAIVON_AANI = 0x28, 0x29      # ääniefektien kirjasto 3
 VASEN, ALHAALLA, OIKEA = range(3)        # haamujen numerot: kaksi yläviistosta ja yksi lattian läpi
 KURKISTUS = 245                         # alhaalta tulevan korkeus: päälaki näkyy, mutta seisovaan Samukseen (raja 241) se ei ulotu
 VALMISTELU, ILMESTYY, KULKEE, KATOAA = range(2, 10, 2)      # V2_PH_Haamut
@@ -142,6 +143,43 @@ class Haamut(unittest.TestCase):
         odota(peli, "Figure8_Moving", 60)
         self.assertEqual(peli.lue("V2_Pimea"), 0)
         odota(peli, "Figure8_VulnerableWindow")
+
+    def aanet_kunnes(self, peli, ehto, enintaan):
+        kuultu = set()
+        def ruutu():
+            peli.kirjoita("Energy", 1499)
+            peli.aja(1)
+        for _ in range(enintaan):
+            kuultu |= kuuntele(peli, 3, 1, ruutu)
+            if ehto():
+                return kuultu
+        self.fail("ehto ei täyttynyt: " + peli.tilanne())
+
+    def test_haamujen_tulosta_kuuluu_aani(self):
+        peli = taistelussa(1)
+        tyhjenna(peli)
+        peli.kirjoita("Phantoon_fadeCompleteFlag", 0)
+        peli.kirjoita("Phantoon_function", toiminto(peli, "Swooping_FadeOut"))
+        for tila in (VALMISTELU, ILMESTYY):
+            self.assertIn(SPIRAALI, self.aanet_kunnes(peli, lambda: peli.lue("V2_PH_Haamut") == tila, 300))
+
+    def test_haamut_ovat_pomon_varisia_ja_valo_palaa_kun_ne_lahtevat(self):
+        def paletti(peli, numero):
+            return peli.lue_tavut(peli.osoite("Palettes") + 32 * numero, 32)
+
+        varit = []
+        for kunto in (KUNTO, RAIVORAJA + 100):
+            peli = taistelussa(1)
+            taistelun_valo = taustan_kirkkaus(peli)
+            peli.kirjoita("Enemy_health", kunto)
+            katoa(peli, "HidingBeforeFigure8_Hiding")
+            odota_tilaa(peli, KULKEE)
+            peli.aja(4)
+            varit.append(paletti(peli, 7))
+            self.assertGreater(sum(map(bool, varit[-1])), 16, "haamu ei ole musta")
+            self.assertEqual((paletti(peli, 9), paletti(peli, 10)), (varit[-1],) * 2, "sprite-haamut ovat samanvärisiä")
+            self.assertGreater(taustan_kirkkaus(peli), taistelun_valo / 2)
+        self.assertNotEqual(*varit, "väri kertoo kunnon")
 
     def test_taustan_ja_spritejen_haamut_ovat_pikselilleen_samat(self):
         """Myös osittain kuvan ulkopuolella, HUDin alla ja lattian päällä. Koko kuva: haamu ei saa kiertyä vastakkaiseen reunaan."""
@@ -480,7 +518,8 @@ class Haamut(unittest.TestCase):
         peli.kirjoita("V2_Vaihe", 1)
         katoa(peli, "HidingBeforeFigure8_Hiding")
         tilanne = peli.tallenna()
-        for x, tausta in ((0x28, OIKEA), (0x28, VASEN), (0x60, OIKEA), (0x80, VASEN), (0xD8, VASEN)):      # reunan yli menevä on raskain
+        for x, tausta, raja in ((0x28, OIKEA, 3), (0x28, VASEN, 3), (0x60, OIKEA, 3), (0x80, VASEN, 3),
+                                (0xD8, VASEN, 40), (0xD8, OIKEA, 51)):              # reunan yli menevä on raskain
             with self.subTest(x=x, tausta=tausta):
                 peli.lataa(tilanne)
                 siirra(peli, x, 0xBB)
@@ -497,7 +536,7 @@ class Haamut(unittest.TestCase):
                     nyt = peli.lue("NMI_FrameCounter")
                     hitaita += nyt == ennen
                     ennen = nyt
-                self.assertLessEqual(hitaita, 40 if x == 0xD8 else 3)       # ennen kolmiota vasemmassa reunassa 61
+                self.assertLessEqual(hitaita, raja)          # mitattu 0, 35 ja 46. Ennen kolmiota vasemmassa reunassa 61
 
 
 def taustakuva(peli):
@@ -678,6 +717,23 @@ class Taistelu(unittest.TestCase):
             ennen = nyt
         self.assertGreaterEqual(aaltoja, 6)
 
+    def test_raivon_aallosta_kuuluu_aani(self):
+        peli = taistelussa(1)
+        peli.kirjoita("V2_Vaihe", 2)
+        peli.kirjoita("V2_PH_Aalto", 2)
+        self.assertIn(RAIVON_AANI, kuuntele(peli, 3, 6, lambda: peli.aja(1)))
+
+    def test_huone_on_taistelussa_himmeampi_ja_pimea_liekkisateen_jalkeen(self):
+        tavallinen, vaikea = (taustan_kirkkaus(taistelussa(n)) for n in (0, 1))
+        self.assertIn(vaikea, range(100, tavallinen))
+        peli = taistelussa(1)
+        katoa(peli, "FlameRain_SubsequentFlameRain")
+        peli.aja(4)
+        self.assertGreater(peli.lue("V2_Pimea"), 0)
+        self.assertLess(taustan_kirkkaus(peli), vaikea / 2)
+        odota(peli, "FlameRain_ShowPhantoon")
+        peli.aja(4)
+        self.assertGreater(taustan_kirkkaus(peli), vaikea / 2)
 
     def test_raivossa_viisi_aaltoa(self):
         peli = taistelussa(1)

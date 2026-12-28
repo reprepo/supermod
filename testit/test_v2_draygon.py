@@ -1,17 +1,20 @@
 """Vaikeutettu Draygon: sähköjohto, pimeä alkutanssi ja raivon neljä pientä Draygonia."""
+import math
 import random
 import unittest
 
 from ajuri import rakenna
 from kierros import aloita_kierros, kulje, DRAYGON, ammu_kunnes, poistu, siirra
 from test_v2_golden_torizo import HarvinaisetTilanteet, Ruutuvertailu
-from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import Pomotesti, ammukset, ammus, etumerkilla, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
 
 VASEN_TYKKI = 0x8804                    # rikkoutumislippu
 LATTIA = 0x1D0
 PALOJA = 36
 GRAPPLE = 4
 SAMUKSEN_PALETTI = 4
+PIENEN_SYOKSY, PIENEN_LAUKAUS = 0x66, 0x5E          # ääniefektien kirjasto 2
+KARJUNTA = 0x73                         # ääniefektien kirjasto 2
 TUMMA = 501                               # johdon tummien värien summa
 
 
@@ -273,7 +276,7 @@ class Johto(Taistelu):
 
     def test_vasemman_reunan_takaa_ei_vilahda_palaa_oikeaan_reunaan(self):
         peli = self.peli
-        reunassa = 0
+        reunassa, leikattuja = 0, []
         for n in range(900):                                    # johto heiluu nopeasti vasemman reunan molemmin puolin
             vaihe = n % 60
             peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") - 0x40 + 2 * min(vaihe, 60 - vaihe) & 0xFFFF)
@@ -281,8 +284,12 @@ class Johto(Taistelu):
             self.ruutu()
             x = [x for x, _ in johdon_spritet(peli)]
             reunassa += any(-16 < a < 0 for a in x)
+            riippuvat = [[peli.lue(peli.osoite("V2_DR_Sprite" + k) + 2 * i) - 0x100 - peli.lue(f"Layer1{k}Position") for k in "XY"]
+                         for i in range(peli.lue("V2_DR_Riippuvia") // 2)]
+            leikattuja += [(n, a, b) for a, b in riippuvat if -14 < a < -2 and 32 <= b < 0xE0 and not any(abs(a - c) <= 2 for c in x)]
             self.assertFalse([a for a in x if a >= 224], n)
         self.assertGreater(reunassa, 100)
+        self.assertEqual(leikattuja, [], "reunan yli menevä pala näkyy osittain")
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):
         peli = self.peli
@@ -827,6 +834,15 @@ class PienenLaatat(RaivonApu):
         paikka = self.peli.osoite("V2_DR_Koottu")
         return [self.peli.lue_tavut(paikka + asento, 512) for asento in (0, 512)]
 
+    def test_kootuissa_laatoissa_on_evirin_varit(self):
+        def varit(laatat):
+            return {sum((laatat[alku + rivi * 2 + taso // 2 * 16 + taso % 2] >> bitti & 1) << taso for taso in range(4))
+                    for alku in range(0, len(laatat), 32) for rivi in range(8) for bitti in range(8)}
+        evir = varit(self.alaosa())
+        self.assertGreater(len(evir), 8)
+        for asento in self.koottu():
+            self.assertLessEqual(len(varit(asento) ^ evir), 1, "yksi väri jää muiden palojen alle")
+
     def test_pyrsto_huiskii_ja_laatat_palaavat(self):
         peli = self.peli
         evir = self.alaosa()
@@ -896,6 +912,58 @@ class Voitto(Alku):
 
     def test_voittaa_pelkalla_charge_sateella(self):
         self.voita_sateella(0x1000)
+
+
+class Karjunta(RaivonApu):
+    def test_taistelu_ja_raivo_alkavat_karjunnalla(self):
+        self.peli = peli = pomohuoneeseen(DRAYGON, 1)
+        self.kunnes_funktio("Function_DraygonBody_FightIntro_Dance", 400)
+        peli.kirjoita("DraygonBody_functionTimer", 0x4CE)
+        self.assertIn(KARJUNTA, self.aanet(2, 10))
+        self.assertEqual(peli.lue("V2_Vaihe"), 1)
+        peli.kirjoita("Enemy_health", 2999)
+        self.assertIn(KARJUNTA, self.aanet(2, 5))
+        self.assertEqual(peli.lue("V2_Vaihe"), 2)
+
+    def test_pienet_rajahtavat_kun_draygon_kuolee(self):
+        peli = self.peli
+        self.raivoon()
+        for _ in range(60):
+            self.ruutu()
+        peli.kirjoita("Enemy_health", 0)
+        paikat = [(pienen(peli, n, "XPosition"), pienen(peli, n, "YPosition")) for n in pienet(peli)]
+        self.assertEqual(len(paikat), 4)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 3, 5)
+        for x, y in paikat:
+            self.assertTrue([a for a, b in spriteoliot(peli) if abs(etumerkilla(a) - etumerkilla(x)) < 12 and abs(b - y) < 12])
+
+
+class PienenHyokkays(RaivonApu):
+    def test_syoksy_on_nopea_loppuu_ja_aanet_kertovat_hyokkayksesta(self):
+        peli = self.peli
+        self.raivoon()
+        kesto, kestot, nopeudet, syoksyssa, laukauksessa = {}, [], set(), [], []
+        for _ in range(900):
+            ennen = {n: pienen(peli, n, "var0") for n in pienet(peli)}
+            ammuksia = len(ammukset(peli, "V2_DR_PienenAmmus"))
+            kuultu = self.aanet(2, 1)
+            if len(ammukset(peli, "V2_DR_PienenAmmus")) > ammuksia:
+                laukauksessa.append(PIENEN_LAUKAUS in kuultu)
+            for n in ennen:
+                tila = pienen(peli, n, "var0")
+                if tila == 4 and ennen[n] == 2:
+                    kesto[n] = 0
+                    syoksyssa.append(PIENEN_SYOKSY in kuultu)
+                    nopeudet.add(round(math.hypot(*(etumerkilla(pienen(peli, n, v)) for v in ("var2", "var3"))) / 256, 1))
+                if tila == 4:
+                    kesto[n] += 1
+                elif ennen[n] == 4:
+                    kestot.append(kesto.pop(n))
+        self.assertGreaterEqual(len(syoksyssa), 2)
+        self.assertTrue(all(syoksyssa) and all(laukauksessa) and laukauksessa, (syoksyssa, laukauksessa))
+        self.assertTrue(all(3.3 <= v <= 3.7 for v in nopeudet), nopeudet)
+        self.assertGreaterEqual(len(kestot), 2)
+        self.assertLessEqual(max(kestot), 60, "syöksy loppuu")
 
 
 if __name__ == "__main__":

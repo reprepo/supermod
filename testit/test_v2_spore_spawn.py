@@ -9,6 +9,8 @@ PILVEN_LAATAT = (0x2F70, 0x2F72, 0x2F74, 0x6F72)
 TAYNNA = 255                            # suurin säde: koko huone
 KUNTO, RAIVORAJA = 1200, 500
 LATTIA = 0x2CB
+KARJUNTA = 0x2C                         # ääniefektien kirjasto 2
+ITION_NOPEUS = 0x140                    # raivossa enintään
 
 
 def liikkuu(peli):
@@ -353,6 +355,36 @@ class Taistelu(Pomotesti):
             viimeksi = etaisyys()
             self.ruutu()
         self.assertLess(viimeksi, alussa / 2)
+
+    def test_raivossa_itio_kiihtyy_samusta_kohti_huippunopeuteen(self):
+        peli = self.peli
+        self.taisteluun()
+        peli.kirjoita("Enemy_health", RAIVORAJA - 10)
+        self.kunnes(lambda: peli.lue("V2_Vaihe") == 2, 5)
+        siirra(peli, 0x80, LATTIA)
+        self.kunnes(lambda: ammukset(peli, "EnemyProjectile_SporeSpawnSpores"), 600)
+        itio, alussa = ammukset(peli, "EnemyProjectile_SporeSpawnSpores")[0], peli.tallenna()
+        for x in (0x20, 0xE0):
+            with self.subTest(x=x):
+                peli.lataa(alussa)
+                for _ in range(80):                             # kaukana sivulla ja alhaalla: nopeus ehtii kattoon
+                    peli.kirjoita(peli.osoite("EnemyProjectile_XPositions") + 2 * itio, 0x80)
+                    peli.kirjoita(peli.osoite("EnemyProjectile_YPositions") + 2 * itio, 0x240)
+                    siirra(peli, x, LATTIA)
+                    self.ruutu()
+                self.assertEqual(etumerkilla(ammus(peli, itio, "XVelocity")), ITION_NOPEUS if x > 0x80 else -ITION_NOPEUS)
+                self.assertEqual(etumerkilla(ammus(peli, itio, "YVelocity")), ITION_NOPEUS)
+
+    def test_taistelu_ja_raivo_alkavat_karjunnalla(self):
+        peli = self.peli
+        kuultu = set()
+        while peli.lue("V2_Vaihe") == 0:
+            kuultu = self.aanet(2, 1)
+        self.assertIn(KARJUNTA, kuultu)
+        self.aanet(2, 30)
+        peli.kirjoita("Enemy_health", RAIVORAJA - 10)
+        self.assertIn(KARJUNTA, self.aanet(2, 5))
+        self.assertEqual(peli.lue("V2_Vaihe"), 2)
 
     def voita(self):
         peli = self.peli
