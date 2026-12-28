@@ -80,6 +80,54 @@ class Superjump(unittest.TestCase):
         self.assertEqual(n.lue("TG_Putki"), 1)
         self.assertEqual(self.neuvo(), "SUPERJUMP")
 
+    def test_paluuaukko_ja_ylakerros_eivat_kelpaa_eika_ylakatto_vuoda(self):
+        """Paluuaukosta (x>=60*16) tai yläkerroksesta tehty spark ei kelpaa superjumpiksi, eikä yläkattoon jäädä jumiin / OOB."""
+        n = Nauhoitin(tgapu.lista(), VAPAA)
+        n.kunnes(lambda: n.x >= 60 * 16 + 16, "oikea", "b", enintaan=300)
+        n.aja(2, "alas")
+        n.aja(4)
+        xmode.pommi_xmode(n)
+        n.aja(2, "b", "a")
+        n.aja(36, "b")
+        n.aja(30)
+        self.assertEqual(n.lue("TG_Putki"), 0, "paluuaukosta tehty spark ei saa kasvattaa putkea")
+        self.assertTrue(48 <= n.y < 30 * 16, f"yläkattoon ei saa jäädä jumiin eikä mennä OOB (y={n.y})")
+        # Varmista että Samus ei ole jumissa yläkatossa vaan laskeutuu alas / liikkuu
+        n.aja(30, "vasen")
+        self.assertGreater(n.y, 69)
+
+        # Paluuaukosta X-Mode-pito=38 ei karkaa OOB:hen (Y wraparound 65xxx)
+        n2 = Nauhoitin(tgapu.lista(), VAPAA)
+        n2.kunnes(lambda: n2.x >= 60 * 16 + 16, "oikea", "b", enintaan=300)
+        n2.aja(2, "alas")
+        n2.aja(4)
+        xmode.pommi_xmode(n2)
+        n2.aja(2, "b", "a")
+        n2.aja(38, "b")
+        n2.aja(10)
+        self.assertTrue(48 <= n2.y < 32 * 16, f"pito=38 meni OOB (y={n2.y})")
+
+    def test_vapaalla_tasolla_putki_kasvaa_kahdesta_perakkaisesta(self):
+        """Toinen peräkkäinen superjump kasvattaa TG_Putken arvoon 2."""
+        n = self.alku(VAPAA)
+        n.aja(33, "b")
+        n.aja(25)
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        # Pudottaudu paluuaukosta alas (x >= 60*16), poista X-Ray valinnasta, lataa uudestaan ja tee toinen superjump
+        n.kunnes(lambda: n.x >= 61 * 16, "oikea", enintaan=300)
+        n.kunnes(lambda: n.y >= 26 * 16 and n.liike in (0, 1), enintaan=150)
+        n.kunnes(lambda: n.x <= 12 * 16, "vasen", enintaan=400)
+        n.aja(2, "select")
+        n.aja(4)
+        n.aja(120, "oikea", "b")
+        n.aja(2, "alas")
+        n.aja(4)
+        xmode.pommi_xmode(n)
+        n.aja(2, "b", "a")
+        n.aja(33, "b")
+        n.aja(25)
+        self.assertEqual(n.lue("TG_Putki"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

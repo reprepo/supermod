@@ -64,6 +64,45 @@ class XMode(unittest.TestCase):
         self.assertEqual([t[0] for t in tulokset], [False, False, True, False, False])
         self.assertEqual([t[1] for t in tulokset], [0, 0, 1, 0, 0])
         self.assertEqual([t[2] for t in tulokset], [0, 0, 1, 2, 2])
+        # 1 ruudun myöhäinen yritys (odotus == 23) näyttää TG_PalkkiArvo == +1 eikä +3
+        n = self.alku(VAPAA)
+        self.yrita(23)
+        self.assertEqual((n.lue("TG_PalkkiTulos"), n.lue("TG_PalkkiArvo")), (2, 1))
+
+    def test_putki_kasvaa_perakkaisissa_xmodeissa(self):
+        """Toinen peräkkäinen pommi-X-Mode kasvattaa TG_Putken arvoon 2 (ei nollaa ensin LATE:lla)."""
+        n = Nauhoitin(tgapu.lista(), VAPAA)
+        n.kunnes(lambda: n.x >= 13 * 16, "oikea")
+        n.aja(6)
+        xmode.pommi_xmode(n)
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        n.aja(15)
+        n.kunnes(lambda: n.x >= 16 * 16, "oikea")
+        n.aja(6)
+        xmode.pommi_xmode(n)
+        self.assertEqual(n.lue("TG_Putki"), 2)
+
+    def test_taso3_xm_spark_nollautuu_ja_vauhtilohkoseina_muistuttaa(self):
+        """XM_Spark nollautuu X-Modesta poistuttaessa, ja vauhtilohkoseinään kävely näyttää muistutuksen."""
+        n = self.alku(SININEN, ladattu=True)
+        self.yrita(22)
+        n.aja(2, "b", "a")
+        n.aja(50, "b")
+        n.aja(10)
+        self.assertEqual(self.neuvo(), "LET GO BEFORE CRASHING")
+        # Toinen tavallinen X-Mode ilman sparkia ei saa toistaa LET GO BEFORE CRASHING -virhettä
+        n.aja(6, "oikea")
+        n.aja(10)
+        xmode.pommi_xmode(n)
+        n.aja(10, "b")
+        n.aja(10)
+        self.assertEqual(n.lue("XM_Spark"), 0)
+        self.assertNotEqual(self.neuvo(), "LET GO BEFORE CRASHING")
+
+        # Vauhtilohkoseinään (sarake 56) kävely näyttää GET BLUE SUIT IN X-MODE
+        peli = tgapu.harjoitus(SININEN)
+        peli.aja(400, "oikea")
+        self.assertEqual(tgapu.palaute(peli), "GET BLUE SUIT IN X MODE")
 
     def test_este_aukeaa_vain_xmodella_lahtoviivan_jalkeen(self):
         n = self.alku(ESTE)

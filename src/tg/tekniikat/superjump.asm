@@ -1,4 +1,4 @@
-; tila 768
+; tila 960
 ; Superjump: X-Modessa laukaistu pystysuora shinespark kiihtyy 7 pikseliä ruudussa (ys = 7, 14, 21, 29, 36, 44...).
 ; Kun juoksunappi (X-Ray) irrotetaan lennon aikana ennen törmäystä, Samus lentää yhdellä ruudulla yli kiinteän katon
 ; läpi ylempään kerrokseen ja saa blue suitin.
@@ -10,6 +10,9 @@
 !SJ_Aikaisin = 20               ; aikainen X-Ray-avaus pommiin nähden
 !SJ_Myohaan  = 12               ; myöhäinen X-Ray-avaus räjähdyksen jälkeen
 !SJ_KattoY   = 18*16            ; katon yläreuna pikseleinä: tämän yläpuolelle pääsy = läpäisy
+!SJ_KattoX   = 60*16            ; tason 1 paluuaukko alkaa sarakkeesta 60: vain kiinteän katon alta tehty kelpaa
+!SJ_YlaRaja  = 3*16             ; yläkaton alapinta: tämän yläpuolella Samus on jo katon sisällä tai OOB
+!SJ_YlaPalautus = 4*16          ; turvallinen korkeus yläkaton alla
 !SJ_Lento    = 22               ; ruutuja irrotuksesta, joina tarkistetaan katon läpäisy
 
 SJ_Tilassa  = !TG_TekniikanMuisti+0     ; 1 = Samus on X-Modessa
@@ -35,7 +38,18 @@ SJ_Yritys:
     RTL
 
 SJ_Ruutu:
-    JSR SJ_PieninPommi
+    ; Estä X-Mode-pystysparkin karkaaminen yläkaton sisään (y=11 softlock) tai huoneen yläreunan yli (OOB wrap)
+    LDA.W SamusYPosition
+    BMI .rajaaYla
+    CMP.W #!SJ_YlaRaja
+    BCS +
+  .rajaaYla:
+    LDA.W #!SJ_YlaPalautus
+    STA.W SamusYPosition
+    STA.W SamusPreviousYPosition
+    STZ.W SamusYSpeed
+    STZ.W SamusYSubSpeed
++   JSR SJ_PieninPommi
     STA.B DP_Temp12
     LDA.W TimeIsFrozenFlag
     BEQ .eiJaassa
@@ -59,14 +73,24 @@ SJ_Jaassa:
     CMP.W #SamusPoseInputHandler_Normal
     BEQ .xmode
     LDA.L SJ_EdXray
-    BNE .paluu
+    BNE .toinenRuutu
     LDA.L SJ_Myohaan
     BEQ +
+    CMP.W #$0001                                ; oikea ikkunaruutu: PoseInputHandler palautuu vasta seuraavalla ruudulla
+    BEQ .paluu
+    DEC
     LDX.W #$0001
     JSL TG_Ohi
     LDA.W #$0000
     STA.L SJ_Myohaan
     RTS
+  .toinenRuutu:
+    LDA.L SJ_Myohaan
+    CMP.W #$0001
+    BNE .paluu
+    LDA.W #$0000
+    STA.L SJ_Myohaan
+    BRA .paikallaan
 +   LDA.B DP_Temp12
     BEQ .paluu
     CMP.W #!SJ_Pommi
@@ -102,8 +126,21 @@ SJ_Jaassa:
     AND.W #$00FF
     CMP.W #$001B
     BNE .paluu
-    LDA.W #$0001
+    LDA.L SJ_Spark
+    BNE .seuraaNopeus
+    ; Hyväksy vain kiinteän katon alta alkanut superjump (ei paluuaukosta eikä yläkerroksesta)
+    LDA.W SamusYPosition
+    CMP.W #!SJ_KattoY
+    BCC .paluu
+    JSL TG_TasoX
+    CPX.W #$0000
+    BNE +
+    LDA.W SamusXPosition
+    CMP.W #!SJ_KattoX
+    BCS .paluu
++   LDA.W #$0001
     STA.L SJ_Spark
+  .seuraaNopeus:
     LDA.W SamusYSpeed
     CMP.L SJ_MaxYSpd
     BCC .paluu
@@ -173,8 +210,9 @@ SJ_TarkistaMyohaan:
     LDA.B DP_Temp12
     CMP.W #!SJ_Pommi
     BNE +
-    LDA.W #$0001
+    LDA.W #$0001                                ; seuraava ruutu on oikea 1 ruudun X-Mode-ikkuna
     STA.L SJ_Myohaan
+    RTS
 +   LDA.L SJ_Myohaan
     BEQ .paluu
     LDA.B DP_Controller1New
@@ -182,7 +220,7 @@ SJ_TarkistaMyohaan:
     BNE .painoi
     LDA.L SJ_Myohaan
     INC
-    CMP.W #!SJ_Myohaan+1
+    CMP.W #!SJ_Myohaan+2
     BCC +
     LDA.W #$0000
 +   STA.L SJ_Myohaan
@@ -193,6 +231,8 @@ SJ_TarkistaMyohaan:
     CMP.W #!SJ_Valittu
     BNE .valitse
     LDA.L SJ_Myohaan
+    DEC
+    BEQ .nollaa
     LDX.W #$0001
     JSL TG_Ohi
     BRA .nollaa

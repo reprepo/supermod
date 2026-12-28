@@ -1,4 +1,4 @@
-; tila 832
+; tila 960
 ; X-Mode: X-Ray avataan juoksunappi pohjassa sillä ruudulla, jolla pakotettu liike (pommihyppy tai knockback)
 ; laukeaa juostessa. TimeIsFrozenFlag jää arvoon 1, mutta PoseInputHandler palautuu normaaliksi ($E913).
 ;
@@ -27,7 +27,7 @@ TG_xmode:
   .o2: db "ENTER X-MODE PAST THE LINE",!N_Rivi,"BOMB, UNMORPH, WALK IN",!N_Rivi,"HOLD ",!N_Juoksu," WITH X-RAY",0
   .o3: db "CHARGE, THEN BOMB X-MODE",!N_Rivi,"SPARK AND LET GO EARLY",!N_Rivi,"WALK THROUGH WITH BLUE",0
 
-XM_EsteX: dw 0, 24*16-24, 58*16-24
+XM_EsteX: dw 0, 24*16-24, 56*16-24
 
 XM_Yritys:
     LDA.W #$0000
@@ -63,14 +63,24 @@ XM_Jaassa:
     CMP.W #SamusPoseInputHandler_Normal
     BEQ .xmode
     LDA.L XM_EdXray
-    BNE .paluu
+    BNE .toinenRuutu
     LDA.L XM_Myohaan
     BEQ +
+    CMP.W #$0001                                ; oikea ikkunaruutu: PoseInputHandler palautuu vasta seuraavalla ruudulla
+    BEQ .paluu
+    DEC                                         ; 2 -> +1 ruutua myöhässä, 3 -> +2 jne.
     LDX.W #$0001
     JSL TG_Ohi
     LDA.W #$0000
     STA.L XM_Myohaan
     RTS
+  .toinenRuutu:
+    LDA.L XM_Myohaan
+    CMP.W #$0001                                ; avattiin oikealla ruudulla, mutta X-Mode ei käynnistynyt -> ei kävelty räjähdykseen
+    BNE .paluu
+    LDA.W #$0000
+    STA.L XM_Myohaan
+    BRA .paikallaan
 +   LDA.B DP_Temp12
     BEQ .paluu
     CMP.W #!XM_Pommi
@@ -97,6 +107,7 @@ XM_Jaassa:
     INC
     STA.L XM_Tilassa
     LDA.W #$0000
+    STA.L XM_Spark
     LDX.W #$0001
     JSL TG_Onnistui
     LDA.L TG_Kesken
@@ -124,10 +135,12 @@ XM_EiJaassa:
     STA.L XM_Tilassa
     JSL TG_TasoX
     CPX.W #2*2
-    BNE .paluu
+    BNE .nollaaSpark
     LDA.L XM_Sain
     AND.L XM_Spark
-    BEQ .paluu
+    BEQ .nollaaSpark
+    LDA.W #$0000
+    STA.L XM_Spark
     LDA.W SamusBoostCounter
     AND.W #$00FF
     CMP.W #$0004
@@ -138,6 +151,10 @@ XM_EiJaassa:
     LDA.W #XM_T_Sininen
     JSL TG_Palaute
   .paluu:
+    RTS
+  .nollaaSpark:
+    LDA.W #$0000
+    STA.L XM_Spark
     RTS
   .tormasi:
     LDA.W #XM_T_Aikaisemmin
@@ -151,8 +168,9 @@ XM_TarkistaMyohaan:
     LDA.B DP_Temp12
     CMP.W #!XM_Pommi
     BNE +
-    LDA.W #$0001
+    LDA.W #$0001                                ; seuraava ruutu on oikea 1 ruudun X-Mode-ikkuna (älä kasvata vielä tällä ruudulla)
     STA.L XM_Myohaan
+    RTS
 +   LDA.L XM_Myohaan
     BEQ .paluu
     LDA.B DP_Controller1New
@@ -160,7 +178,7 @@ XM_TarkistaMyohaan:
     BNE .painoi
     LDA.L XM_Myohaan
     INC
-    CMP.W #!XM_Myohaan+1
+    CMP.W #!XM_Myohaan+2
     BCC +
     LDA.W #$0000
 +   STA.L XM_Myohaan
@@ -171,6 +189,8 @@ XM_TarkistaMyohaan:
     CMP.W #!XM_Valittu
     BNE .valitse
     LDA.L XM_Myohaan
+    DEC
+    BEQ .nollaa                                 ; 1 = varsinainen ikkunaruutu (ei myöhässä)
     LDX.W #$0001
     JSL TG_Ohi
     BRA .nollaa
