@@ -541,9 +541,14 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
+Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin kaikki kolme osaa ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+
+SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi
+hyllylle. Kyykylle on kaksi kuuden ruudun ikkunaa. Osassa 3 spike suitin talteen jättämä spark kelpaa crystal sparkiin, kun kaikki
+hypyt ennen räjähdyksen loppua lähtevät vauhdista: paikaltaan hypätty hyppy käyttää sparkin, ja osa alkaa alusta. Pylväs aukeaa vasta
+blue suitista, ja tavallisella latauksella tehty crystal spark ei kelpaa.
 
 Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
 (käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
