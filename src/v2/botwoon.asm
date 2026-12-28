@@ -13,6 +13,7 @@
 !BO_PalloSade   = 3
 !BO_Matala      = $0098                 ; tätä alempaa noustaan jyrkästi
 !BO_Lattia      = $00CC                 ; tätä alempana oleva osa on lattian sisässä
+!BO_Askel        = 4                    ; pään suurin askel akselia kohti, kun se siirtyy renkaaseen
 !BO_Lahella     = $0040                 ; renkaaseen käännytään tällä etäisyydellä keskipisteestä
 
 ; Tilat
@@ -512,6 +513,26 @@ V2_BO_KuvanSuunta:
     TAY
     RTS
 
+; A = uusi paikka, Y = nykyinen. Palauttaa uuden paikan enintään !BO_Askel pikselin päästä nykyisestä. X säilyy.
+; Renkaan säde on alussa arvio, joten pää hyppäisi renkaaseen siirtyessään.
+V2_BO_Tasaa:
+    STY.B DP_Temp12
+    SEC
+    SBC.B DP_Temp12
+    BMI .taakse
+    CMP.W #!BO_Askel+1
+    BCC .valmis
+    LDA.W #!BO_Askel
+    BRA .valmis
+  .taakse:
+    CMP.W #-!BO_Askel
+    BCS .valmis
+    LDA.W #-!BO_Askel
+  .valmis:
+    CLC
+    ADC.B DP_Temp12
+    RTS
+
 ; --- Rengas ----------------------------------------------------------------------
 ; Kuplat näyttävät renkaan. Kun varoitusaika on kulunut, pää ui kohti renkaan reunaa.
 V2_BO_T_Lahestyy:
@@ -615,11 +636,15 @@ V2_BO_T_Rengas:
     JSR .kertaaSade
     CLC
     ADC.L V2_BO_KeskiX
+    LDY.W Enemy_XPosition
+    JSR V2_BO_Tasaa
     STA.W Enemy_XPosition
     LDA.L SineCosineTables_NegativeCosine_SignExtended,X
     JSR .kertaaSade
     CLC
     ADC.L V2_BO_KeskiY
+    LDY.W Enemy_YPosition
+    JSR V2_BO_Tasaa
     STA.W Enemy_YPosition
 
     LDA.W #$0002                        ; pään kuva
