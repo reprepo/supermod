@@ -27,7 +27,7 @@ TG_hypojump:
 
 HY_MinViive: dw 4, 5, 6                 ; pienin hyväksytty viive (0-7) tasoittain
 HY_IkLeveys: dw 4, 3, 2                 ; hyväksytyn ikkunan leveys (8 - HY_MinViive)
-HY_Vaadittu: dw 0, 1, 2                 ; montako viivästettyä seinähyppyä pylväs vaatii
+HY_Vaadittu: dw 0, 1, 3                 ; vaadittujen seinien bittimaski (1 = 1. seinä, 2 = 2. seinä)
 HY_Viereen:  dw $FFFF, 39*16, 39*16     ; kiinni olevan pylvään edessä
 
 HY_Yritys:
@@ -78,11 +78,25 @@ HY_Ruutu:
     PLA
     JSL TG_Onnistui
     JSL TG_TasoX
-    LDA.L HY_Tehty
-    INC
-    STA.L HY_Tehty
-    CMP.W HY_Vaadittu,X
+    CPX.W #$0000
+    BEQ .nollaa
+    LDA.W #$0001                                ; 1. ulkoneman seinä (sarake 20)
+    LDY.W SamusXPosition
+    CPY.W #16*16
     BCC .nollaa
+    CPY.W #21*16
+    BCC .merkkaa
+    LDA.W #$0002                                ; 2. ulkoneman seinä (sarake 27)
+    CPY.W #23*16
+    BCC .nollaa
+    CPY.W #28*16
+    BCS .nollaa
+  .merkkaa:
+    ORA.L HY_Tehty
+    STA.L HY_Tehty
+    AND.W HY_Vaadittu,X
+    CMP.W HY_Vaadittu,X
+    BNE .nollaa
     LDA.W #$0001
     STA.L TGP_Auki
     BRA .nollaa
@@ -120,7 +134,7 @@ HY_Ruutu:
     BNE .myohassa
     LDA.W #HY_T_Poispain
     JSL TG_VirheTeksti
-    JMP .nollaa
+    RTL                                         ; älä nollaa HY_IkkunaAlku:a kesken saman $0B-ikkunan
 
   .avautuu:
     LDA.L TG_Ruudut
@@ -163,6 +177,11 @@ HY_Ruutu:
     JSR .kulunut
     CMP.W #!HY_Leveys+!HY_Myohaan
     BCS .paluu
+    CMP.W #!HY_Leveys                           ; $0B katkesi ennenaikaisesti seinään päin kääntymiseen
+    BCS .myohassa
+    LDA.W #HY_T_Poispain
+    JSL TG_VirheTeksti
+    JMP .nollaa
   .myohassa:
     JSR .kulunut
     CMP.W #!HY_Leveys

@@ -13,9 +13,9 @@ plm TG_PLM_Este 41 6 0
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
-B..............................................B
-B..............................................B
-B..............................................B
+B........................................VBBBBBB
+B........................................VBBBBBB
+B........................................VCCCCCB
 B..............................................B
 B..............................................B
 B..............................................B
