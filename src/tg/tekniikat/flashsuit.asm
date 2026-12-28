@@ -47,6 +47,10 @@ FS_Yritys:
     LDA.W #$0000
     STA.L FS_Puku
     STA.L FS_Kerrottu
+    STA.L FS_Alas
+    STA.L FS_Loppui
+    STA.L FS_Alhaalla
+    STA.L FS_Uusi
     STA.L TGP_Auki
     RTL
 

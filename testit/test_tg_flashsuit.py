@@ -153,6 +153,33 @@ class Hissi(unittest.TestCase):
         self.assertEqual((n.lue("TG_Huone"), n.lue("ElevatorStatus"), n.lue("SpecialPaletteTimer")), (HISSI, 0, 0))
         self.assertLess(n.x, 64)
 
+    def test_paluu_lahtoviivalle_hissimatkan_jalkeen_nollaa_hissin(self):
+        """Läpäisyn jälkeen paluureitiltä lähtöviivalle palattaessa hissi ja ammukset nollautuvat uuteen yritykseen."""
+        n = self.kokeile(HISSI, 0)
+        flashsuit.alas(n)
+        flashsuit.kavele(n, 44 * 16)
+        flashsuit.laukaise(n)
+        n.kunnes(lambda: n.maalissa, "oikea", enintaan=400)
+        self.assertEqual(n.lue("FS_Alhaalla"), 1)
+        n.kunnes(lambda: n.x <= 264 and n.y >= 290, "vasen", enintaan=600)
+        n.aja(4)
+        n.aja(24, "a")
+        n.aja(12, "vasen", "a")
+        n.kunnes(lambda: n.liike in (0, 1), enintaan=100)
+        n.aja(4)
+        n.kunnes(lambda: n.y <= 185, "a", enintaan=60)
+        n.aja(20, "vasen", "a")
+        n.kunnes(lambda: n.liike in (0, 1), "vasen", enintaan=100)
+        n.kunnes(lambda: n.x <= 60, "vasen", enintaan=300)
+        n.kunnes(lambda: n.x >= 100, "oikea", enintaan=200)
+        n.aja(4)
+        self.assertEqual((n.lue("FS_Alhaalla"), n.lue("FS_Uusi"), n.lue("PowerBombs"), n.lue("Energy")), (0, 0, 11, 50))
+        self.assertEqual(n.lue("Enemy_YPosition"), flashsuit.YLA + 2)
+        flashsuit.hissille(n)
+        flashsuit.hissin_lahto(n, 0)
+        n.aja(3)
+        self.assertEqual((varastossa(n), n.lue("ElevatorStatus")), (True, 1))
+
     def test_spark_ei_seuraa_listaan(self):
         n = self.kokeile(HISSI, 0)
         flashsuit.alas(n)
