@@ -12,8 +12,10 @@ SK_Tila      = !TG_TekniikanMuisti+4      ; 0 = odottaa osumaa, 1 = osui pallona
 SK_Ruutuja   = !TG_TekniikanMuisti+6      ; ruutuja osumasta
 SK_Kerrottu  = !TG_TekniikanMuisti+8      ; 1 = kiinni olevasta pylväästä on jo kerrottu
 SK_Painettu  = !TG_TekniikanMuisti+10     ; 1 = avausta painettiin osuman ruudulla
+SK_Neuvottu  = !TG_TekniikanMuisti+12     ; ruutuja, joiden ajan edellisen osuman neuvo pysyy
 
 !SK_Vara = 3
+!SK_NeuvonKesto = 120                       ; piikkeihin jäänyt Samus saa uuden osuman noin 60 ruudun välein
 
 TG_speedkeep:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SK_Ruutu, SK_Yritys)
@@ -39,6 +41,7 @@ SK_Yritys:
     STA.L SK_Tila
     STA.L SK_Avaus
     STA.L SK_EdAjastin
+    STA.L SK_Neuvottu
     RTL
 
 SK_Ruutu:
@@ -65,7 +68,11 @@ SK_Ruutu:
 ++  STX.B DP_Temp14
     TYA
     STA.L SK_Avaus
-
+    LDA.L SK_Neuvottu
+    BEQ +
+    DEC
+    STA.L SK_Neuvottu
++
     LDA.L SK_EdAjastin
     TAY
     LDA.W SamusKnockbackTimer
@@ -92,14 +99,22 @@ SK_Ruutu:
     JSR SK_Pylvaalla
     RTL
 
-; Osuman ruutu
+; Osuman ruutu. Vauhtinsa menettänyt Samus osuu samoihin piikkeihin uudestaan: silloin ensimmäisen osuman neuvo on se oikea.
 SK_Osui:
     LDA.W #$0000
     STA.L SK_Tila
     STA.L SK_Ruutuja
+    LDA.L SK_Neuvottu
+    TAY
+    LDA.W #!SK_NeuvonKesto
+    STA.L SK_Neuvottu
     LDA.W #SK_T_Sininen
     LDX.B DP_Temp12
+    BNE +
+    CPY.W #$0000
     BEQ .teksti
+    RTS
++
     LDX.B DP_Temp14
     BNE .aikaisin
     LDA.W MovementType

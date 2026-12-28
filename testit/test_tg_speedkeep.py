@@ -115,6 +115,20 @@ class Neuvot(unittest.TestCase):
         self.assertEqual(tgapu.palaute(n.peli), "BE BLUE WHEN YOU HIT")
 
 
+    def test_toinen_osuma_samoihin_piikkeihin_ei_vaihda_neuvoa(self):
+        for huone, reuna, lento, siirto, neuvo in ((PYLVAS, 530, 12, 2, "A BIT LATE BUT IT COUNTS"), (PYLVAS, 530, 12, 6, "LATE"),
+                                                   (KAYTAVA, 550, 0, 2, "LATE")):
+            with self.subTest(huone=huone, siirto=siirto):
+                n, tila, ruutuja = pallona(huone, reuna, lento)
+                n.lataa(tila)
+                n.aja(ruutuja + siirto, *OIKEALLE)
+                n.aja(2, *OIKEALLE, "ylos")
+                n.kunnes(lambda: not osui(n), *OIKEALLE)
+                n.kunnes(lambda: osui(n), *OIKEALLE, enintaan=90)
+                n.aja(5, *OIKEALLE)
+                self.assertEqual(tgapu.palaute(n.peli), neuvo)
+
+
 class Ohitus(unittest.TestCase):
     """Pylvään läpi ei pääse muulla kuin tekniikalla."""
 

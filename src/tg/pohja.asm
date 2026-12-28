@@ -33,7 +33,7 @@
 !TGT_Kentta  = 37             ; 3 tavua ja laatasto
 !TGT_Viholliset = 41          ; pankissa $A1
 !TGT_Joukko  = 43             ; pankissa $B4
-!TGT_Plmt    = 45             ; pankissa $8F
+!TGT_Plmt    = 45             ; pankissa !TG_TiedotPankki
 !TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
 !TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
 !TGT_Edellinen = 51           ; ja toisesta ovesta
