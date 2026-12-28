@@ -461,7 +461,7 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 | C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
 
 - Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jää pois.
-- Tasoja on viisi, paitsi murder beamissa ja crystal sparkissa kolme ja spike suitissa neljä.
+- Tasoja on viisi, paitsi crystal sparkissa kolme ja murder beamissa ja spike suitissa neljä.
 - **Lista** on jaettu aiheittain neljälle sivulle: JUMPS, BALL, SPEED ja TRICKS. L ja R vaihtavat sivua. X-Ray climbin rivillä lukee, että
   tasoja on lisää. Kun kohdistin on tasolla 6 tai yli, numerorivi alkaa kuudesta ja muiden rivien tankit ovat piilossa.
 - **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja uudet ovat omassaan ($70:1480). Tilaa on
@@ -477,7 +477,11 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   korkeudella. Tason 4 rakojen edessä on laavakuoppa, ja tasolla 5 ensimmäiseen rakoon noustaan wall jump -kuilua.
 - **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
-  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä.
+  sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä. Taso 4 (käyttäjän pyyntö
+  28.12.2026): oikea taistelu seisovaa Mother Brainia vastaan, NORMAL-kunto ja -vahinko, energiaa 499. Kello alkaa, kun hän alkaa
+  nousta, ja pysähtyy, kun hänet on lannistettu ennen sateenkaarisädettä. Voitosta palataan listaan. Vain murder beam vie kuntoa.
+  Tässä huoneessa säde osuu vain kapeana pystysuorana kaistana, kuten boss rushissa: laukaus on ammuttava pään alta. Osuma vie 200
+  noin 17 ruudun välein niin kauan kuin pää on kohdalla, joten 18000 vaatii 90 osumaa. Mallisuoritus kestää 38 sekuntia.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin

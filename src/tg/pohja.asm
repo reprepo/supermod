@@ -613,8 +613,10 @@ TG_Lahtoviiva:
 +   STA.L TG_EiEnnatysta
     JSR TG_PoistaVauhti
     JSR TG_PalautaViholliset
+    JSR TG_OnkoMB                               ; siellä viivaa ei näy, ja säteet saa valita jo ennen sitä: kello ei käy tauolla
+    BEQ +
     JSR TG_AnnaVarusteet
-    LDY.W #!TGK_Yritys
++   LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
   .paluu:

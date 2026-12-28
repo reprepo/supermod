@@ -5,8 +5,17 @@ TG_MBAlusta:
     LDA.W #$0001
     STA.L MotherBrainBody_deleteTurretsRinkasFlag
     STA.L MotherBrainBody_form
+    DEC                                         ; vartalon alustus haki huoneen hapon, jota tässä ei ole: sen paikalta tuli roskaa
+    STA.W FX_YSubVelocity
+    STA.W FX_LiquidOptions
+    STA.L Palettes_BG3P6FXBackground            ; tekstien tausta
+    STA.L TargetPalettes_BGP1+$16
     DEC
-    JSL Load_FX_Entry                           ; vartalon alustus nosti huoneen hapon, jota tässä ei ole
+    STA.W FX_BaseYPosition
+    STA.W FX_TargetYPosition
+    LDA.W #$0002                                ; sama kuin huoneissa, joissa ei ole efektiä
+    STA.W LayerBlending_DefaultConfig
+    STA.W LayerBlending_Layer3Config
     LDA.W #$003B
     STA.W Enemy_XPosition
     LDA.W #$0117

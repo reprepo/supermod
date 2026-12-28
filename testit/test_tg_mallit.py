@@ -18,7 +18,8 @@ class Mallit(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 600)     # huone alkaa alusta pelaajalle
         tgapu.odota_huone(peli)
         self.assertEqual(peli.lue("TG_Huone"), huone)
-        self.assertLess(peli.lue("SamusXPosition"), 128)
+        nimi = f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{taso}"
+        self.assertLess(abs(peli.lue("SamusXPosition") - 16 * tg.Taso(tg.KARTAT / f"{nimi}.txt").alku[0] - 8), 32)
 
 
 def _lisaa():

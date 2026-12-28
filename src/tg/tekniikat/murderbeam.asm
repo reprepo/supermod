@@ -45,14 +45,16 @@ MU_Yritys:
     STA.L MU_Aika
     STA.L MU_Lataus
     STA.W SamusProjectile_FlareCounter          ; ennen viivaa ladattu säästäisi latauksen ajan
-    JSR MU_AnnaSateet
     JSL TG_TasoX
     CPX.W #3*2
     BNE +
     LDA.W #$0002                                ; Mother Brain alkaa nousta
     STA.L MU_Pomo
     RTL
-+   LDA.W MU_Tasot,X
++   PHX
+    JSR MU_AnnaSateet
+    PLX
+    LDA.W MU_Tasot,X
 
 ; A = vaiheen osoite
 MU_AloitaVaihe:

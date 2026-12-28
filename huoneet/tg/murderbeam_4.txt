@@ -3,9 +3,9 @@ merkisto _motherbrain.txt
 koko 1 1
 laatasto E
 pomo motherbrain
-alku 12 13
-lahto 10
-energia 1499
+alku 13 13
+lahto 12
+energia 499
 esineet morph varia gravity hijump space
 
 [kartta]
