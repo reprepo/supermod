@@ -3,9 +3,10 @@ import unittest
 from collections import Counter
 
 from huoneapu import PELAAMINEN, HuonePeli, vali_ovi_y, vali_tiedot
-from kierros import aloita_kierros, mene_ovesta, siirra
+from kierros import MOTHER_BRAIN, aloita_kierros, huone, mene_ovesta, siirra
 from valiapu import PAIKKOJA, VIHJEHUONEET, Ohjain
 from valireitit import REITIT
+from varjoapu import PEILI, VALMIS, Varjotaistelu
 
 
 class Paikat(unittest.TestCase):
@@ -159,8 +160,13 @@ class SalainenReitti(unittest.TestCase):
         s.asetu(85 * 16 + 8)
         s.hyppaa("oikea", 10, 86 * 16)
 
-    def test_salaisesta_ovesta_paasee_eteenpain(self):
-        peli = self.kaytavaan(1)
+    def test_salainen_ovi_vie_varjon_kautta_mother_brainiin(self):
+        peli = aloita_kierros(MOTHER_BRAIN)
+        peli.kirjoita("BR_Reitti", 1)
+        mene_ovesta(peli, "Ovi_Vali_9")
+        peli.kirjoita("SamusXPosition", 0x30)
+        peli.kirjoita("SamusYPosition", vali_ovi_y(9))
+        peli.aja(30)
         siirra(peli, 80 * 16, vali_ovi_y(9), askel=8)
         peli.aja(60)
         siirra(peli, 90 * 16, 22 * 16 + 40, askel=8)
@@ -169,7 +175,17 @@ class SalainenReitti(unittest.TestCase):
         peli.aja(30)
         peli.aja_kunnes(lambda: peli.lue("GameState") != PELAAMINEN, 200, "oikea")
         peli.aja_pelitilaan(PELAAMINEN, enintaan=600)
-        self.assertFalse(peli.on_huoneessa("Huone_Vali_9"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Varjo"))
+        self.assertEqual((peli.lue("SamusXPosition"), peli.lue("SamusYPosition"), peli.lue("BR_KelloKay")), (0x30, 0xAB, 0))
+        taistelu = Varjotaistelu(peli=peli)
+        taistelu.odota(PEILI)
+        taistelu.kunto = 0
+        taistelu.odota(VALMIS)
+        for n in range(900):
+            if peli.lue("RoomPointer") == huone(peli, "RoomHeader_MotherBrain") and peli.lue("GameState") == PELAAMINEN:
+                break
+            peli.aja(1, "oikea", *(("x",) if n % 30 < 6 else ()))
+        self.assertEqual((peli.lue("RoomPointer"), peli.lue("BR_Pomo"), peli.lue("BR_KelloKay")), (huone(peli, "RoomHeader_MotherBrain"), 9, 1))
 
 
 class Valot(unittest.TestCase):

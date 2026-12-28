@@ -194,7 +194,7 @@ class Kartat(unittest.TestCase):
 
     def test_repon_kartat_kaantyvat(self):
         nimet = [k.nimi for k in huoneet.kartat(huoneet.KARTAT)]
-        self.assertEqual(nimet, ["aloitus", "tulos", *(f"vali_{n}" for n in range(1, 10))])
+        self.assertEqual(nimet, ["aloitus", "tulos", *(f"vali_{n}" for n in range(1, 10)), "varjo"])
 
     def test_tasojen_paalla_mahtuu_seisomaan(self):
         """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois.

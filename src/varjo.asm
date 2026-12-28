@@ -15,10 +15,14 @@ Varjo_Y          = $7FFA06
 Varjo_Asento     = $7FFA08
 Varjo_Ruutu      = $7FFA0A      ; asennon kuva, sama kuin SamusAnimationFrame
 Varjo_Peili      = $7FFA0C      ; 1 = Samuksen peilikuva: asento ja kuva tulevat Samukselta. Ei tarvitse omia laattoja
+                                ; 2 = oma asento peilattuna, esimerkiksi kuva, joka laahaa Samuksen perässä
 Varjo_Ajastin    = $7FFA0E      ; ruutuja seuraavaan kuvaan
 Varjo_KuvaAsento = $7FFA10      ; videomuistissa oleva kuva
 Varjo_KuvaRuutu  = $7FFA12
-!Varjo_PiirtoKoko = $12
+Varjo_Vilkku     = $7FFA14      ; 1 = valkoinen: osuma tai varoitus
+Varjo_Laskuri    = $7FFA16      ; NMI_FrameCounter edellisessä piirrossa. Tauko kirjoittaa laattojen päälle
+!Varjo_AmmusPaletti = $0A00
+!Varjo_PiirtoKoko = $16
 
 !Varjo_Laatat    = $7000        ; VRAM
 !Varjo_Laatta    = $0100        ; sama spriten numerona
@@ -128,7 +132,8 @@ Varjo_Piirra:
     PLB
     LDA.L Varjo_Peili
     STA.B DP_Temp1C
-    BEQ .oma
+    CMP.W #$0001
+    BNE .oma
     LDA.W Pose
     STA.L Varjo_Asento
     LDA.W SamusAnimationFrame
@@ -138,6 +143,19 @@ Varjo_Piirra:
   .oma:
     LDA.W #!Varjo_Paletti|!Varjo_Laatta
 +   STA.B DP_Temp1E
+    LDA.L Varjo_Vilkku
+    BEQ +
+    LDA.B DP_Temp1E
+    EOR.W #!Varjo_Paletti               ; paletti 0
+    STA.B DP_Temp1E
++   LDA.L Varjo_Laskuri
+    INC
+    CMP.W NMI_FrameCounter
+    BEQ +
+    LDA.W #$FFFF                        ; piirto oli välillä poissa: laatat siirretään uudestaan
+    STA.L Varjo_KuvaAsento
++   LDA.W NMI_FrameCounter
+    STA.L Varjo_Laskuri
     LDA.L Varjo_X
     SEC
     SBC.W Layer1XPosition
@@ -174,8 +192,9 @@ Varjo_Piirra:
     CLC
     ADC.L Varjo_Ruutu
     JSR Varjo_Sprite
-+   LDA.B DP_Temp1C
-    BNE .ulkona                         ; peilikuvan laatat ovat Samuksen
++   LDA.L Varjo_Peili
+    CMP.W #$0001
+    BEQ .ulkona                         ; peilikuvan laatat ovat Samuksen
     JSR Varjo_SiirraLaatat
   .ulkona:
     PLB
@@ -184,7 +203,8 @@ Varjo_Piirra:
 ; Palauttaa A = spritekuvan siirto pystysuunnassa asennon paikasta. Samat säännöt kuin pelissä: Calculate_SamusSpritemapPosition.
 Varjo_KuvanKorkeus:
     LDA.L Varjo_Peili
-    BEQ .oma
+    CMP.W #$0001
+    BNE .oma
     LDA.W SamusSpritemapYPosition       ; peilikuva seuraa Samuksen kuvaa kaikissa asennoissa
     CLC
     ADC.W Layer1YPosition
@@ -290,11 +310,27 @@ Varjo_OnkoAlaosaa:
     dw $00FF,$00FF,$00FF,$000B,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF
     dw $00FF,$0000,$00FF,$00FF,$00FF,$00FF,$000D,$00FF,$00FF,$00FF,$00FF,$0009,$00FF,$00FF
 
+; Varjon ammus. Y = spritekuva pankissa $93, DP_Temp12 = ruudun y, DP_Temp14 = ruudun x. X säilyy.
+Varjo_PiirraAmmus:
+    PHB
+    PHX
+    PEA.W $9393
+    PLB
+    PLB
+    STZ.B DP_Temp1C
+    LDA.W #!Varjo_AmmusPaletti
+    STA.B DP_Temp1E
+    JSR Varjo_Sprite_osoite
+    PLX
+    PLB
+    RTL
+
 ; A = spritekuvan numero. Ruudun ylä- tai alapuolelle jäävät spritet jätetään pois.
 Varjo_Sprite:
     ASL
     TAX
     LDY.W SamusSpritemapTable,X
+  .osoite:
     LDA.W $0000,Y
     BNE +
     RTS
@@ -476,5 +512,10 @@ Varjo_Siirto:
     ADC.W #7
     STA.W VRAMWriteStack
     RTS
+Varjo_81Loppu:                          ; tästä jatkaa varjo/puku.asm
 
-warnpc !ROM_Varjo_81_Loppu+1
+incsrc "varjo/asetukset.asm"
+incsrc "varjo/vahinko.asm"
+incsrc "varjo/laukaukset.asm"           ; jatkaa pankkia $A2
+incsrc "varjo/taistelu.asm"
+incsrc "varjo/puku.asm"

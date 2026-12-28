@@ -77,6 +77,7 @@ BR_AlustaKierros:
     DEX
     BPL .vihjeet
     JSL Vihje_Arvo
+    JSL Varjo_NollaaVahingot
     STZ.W IGTFrames
     STZ.W IGTSeconds
     STZ.W IGTMinutes

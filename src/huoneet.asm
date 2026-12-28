@@ -114,6 +114,11 @@ Huone_Tulos:
     dw Use_StatePointer_inX
     %HuoneenTila(tulos, !Tulos_Musiikki, 0, FX_EiMitaan, MainASM_Tulos, PLM_VasenOviKiinni, SetupASM_Tulos)
 
+Huone_Varjo:
+    %HuoneenOtsikko(varjo, varjo, $F4, $0E, Ovet_Tulos)
+    dw Use_StatePointer_inX
+    %HuoneenTila(varjo, !VS_Musiikki, 0, FX_EiMitaan, MainASM_Varjo, PLM_VarjonOvet, SetupASM_Varjo)
+
 ; Ovilistat: järjestys on kartan ovi-rivien ovinumero. Boss rushissa kulku/ovet.asm valitsee kohteen itse, ja listasta
 ; käytetään vain suuntaa.
 Ovet_Aloitus:
@@ -148,6 +153,10 @@ TilanValinta_Vali:
     TAX
     JMP.W Use_StatePointer_inX
 
+PLM_VarjonOvet:                         ; oikea ovi aukeaa, kun varjo on voitettu: $80 = odottaa alueen pomon voittolippua
+    dw PLMEntries_greyDoorFacingRight : db $01, $08 : dw $9000
+    dw PLMEntries_greyDoorFacingLeft : db $0E, $08 : dw $8000
+    dw $0000
 PLM_VasenOviKiinni:
     dw PLMEntries_greyDoorFacingRight : db $01, $06 : dw $9000   ; $90: ei aukea koskaan
 PLM_EiMitaan:
@@ -176,6 +185,13 @@ HiljennaMusiikki:
 
 MainASM_Vali:
     JSL Vali_Ruutu
+    RTS
+
+SetupASM_Varjo:
+    JSL VS_HuoneAlku
+    RTS
+MainASM_Varjo:
+    JSL VS_HuoneRuutu
     RTS
 
 MainASM_Tulos:
