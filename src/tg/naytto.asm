@@ -149,11 +149,16 @@ TG_NaytaOhje:
     STA.B DP_Temp12
     LDX.W #TG_Paikka(10,3)
     JSR TG_PiirraTeksti
-+   LDA.L TG_LoppuOsa
++   JSR TG_NaytaHaamu
+    LDA.L TG_LoppuOsa
     BEQ +
     LDX.W #TG_Paikka(8,17)
     LDA.W #TG_Tekstit_osa
     JMP TG_OmaTeksti
++   LDA.L SK_Kaynnissa
+    BEQ +
+    LDX.W #TG_Paikka(8,17)
+    JMP SK_HuoneTeksti
 +   JSR TG_HuoneenEnnatys
     BEQ .paluu
     LDX.W #TG_Paikka(8,17)
@@ -169,6 +174,38 @@ TG_NaytaOhje:
 +   PLA
     LDX.W #TG_Paikka(8,22)
     JMP TG_PiirraLuku
+  .paluu:
+    RTS
+
+; Ohjeen ja tason nimen väliin: mikä haamu juoksee vieressä.
+TG_NaytaHaamu:
+    LDA.L TG_Haamu
+    BEQ .paluu
+    DEC
+    BNE +
+    JSR TG_OnkoVapaa                            ; omaa haamua ei tule vapaalta tasolta eikä lopputasosta
+    BEQ .eiTaalla
+    JSR TG_TasonNumero
+    TXA
+    JSR TG_OnkoLoppu
+    BCS .eiTaalla
++   LDA.L Haamu_Piirtyy
+    BEQ .eiTaalla
+    JSL Haamu_Onko
+    LDY.W #TG_Tekstit_haamuPuuttuu
+    BCC .teksti
+    LDY.W #TG_Tekstit_omaHaamu
+    LDA.L TG_Haamu
+    DEC
+    BEQ .teksti
+    LDY.W #TG_Tekstit_malliHaamu
+    BRA .teksti
+  .eiTaalla:
+    LDY.W #TG_Tekstit_eiHaamua
+  .teksti:
+    LDX.W #TG_Paikka(9,3)
+    TYA
+    JMP TG_OmaTeksti
   .paluu:
     RTS
 
@@ -264,7 +301,11 @@ TG_MaaliNaytto:
     LDA.L TG_Aika
     LDX.W #TG_Paikka(10,15)
     JSR TG_PiirraAika
-    LDA.L TG_Maalissa
+    LDA.L SK_Kaynnissa
+    BEQ +
+    JSR SK_MaaliTeksti
+    BRA .paluu
++   LDA.L TG_Maalissa
     CMP.W #$0002
     BEQ .paluu
     LDA.L TG_EiEnnatysta
@@ -528,6 +569,10 @@ TG_Tekstit:
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0
+  .haamuPuuttuu: db "GHOST NONE YET",0
+  .eiHaamua: db "NO GHOST IN THIS ROOM",0
+  .omaHaamu: db "GHOST BEST",0
+  .malliHaamu: db "GHOST DEMO",0
   .early:    db "EARLY",0
   .good:     db "GOOD",0
   .late:     db "LATE",0
@@ -768,7 +813,10 @@ TG_PutkiKasvaa:
     STA.L TG_Putki
 +   JSR TG_OnkoVapaa
     BNE .paluu
-    JSR TG_OnkoApuja
+    LDA.L SK_Kaynnissa
+    BEQ +
+    JMP SK_VapaaOnnistui
++   JSR TG_OnkoApuja
     BNE .paluu
     LDA.L TG_Putki
     JSL TG_TarkistaPutki
@@ -951,8 +999,8 @@ TG_Tauko:
 TG_OnkoMalli:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Nauha,X
-    ORA.L $B80000+!TGT_Nauha+1,X
+    LDA.L !TG_TiedotPankki+!TGT_Nauha,X
+    ORA.L !TG_TiedotPankki+!TGT_Nauha+1,X
     RTS
 
 ; Pelin EXIT- ja START-painikkeiden tilalla kerrotaan kaikki kolme nappia. BR_LataaTauko piirtää ne ennen kuin kuva kirkastuu, ja

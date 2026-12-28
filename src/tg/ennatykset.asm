@@ -1,12 +1,15 @@
 ; Ennätysten tallennus. Lohkot ovat tallennuspaikkojen jälkeen vapaassa muistissa, eikä pelin tallennuksiin kosketa.
 ; Rikkinäinen tai puuttuva lohko tarkoittaa, ettei sen ennätyksiä ole.
 ;
-; Lohko 1 on sama kuin versiossa, jossa oli 12 tekniikkaa, joten sen ennätykset säilyvät. Uudemmat tekniikat ovat lohkossa 2.
+; Lohko 1 on sama kuin versiossa, jossa oli 12 tekniikkaa, ja lohko 2 kuin versiossa, jossa oli tilaa 36:lle. Siksi vanhojen versioiden
+; ennätykset säilyvät. Uudemmat tekniikat ovat lohkossa 3.
 ; Lohkon alussa on "TG", muodon versio, summa ja tyhjä sana.
 
 !TGE_Lohko1 = $701400           ; tekniikat 0-11: 60 sanaa
 !TGE_Lohko2 = $701480           ; tekniikat 12-35: 120 sanaa
+!TGE_Lohko3 = $701580           ; tekniikat 36-111: 380 sanaa, loppuu $70187F
 !TGE_Raja   = 60                ; lohkon 2 ensimmäinen huone
+!TGE_Raja3  = 180               ; ja lohkon 3
 
 org TG_NaytonLoppu
 
@@ -67,11 +70,13 @@ TGE_Summa<nro>:
 endmacro
 
 %TGE_Lohko(1, !TGE_Lohko1, 1, 0, !TGE_Raja)
-%TGE_Lohko(2, !TGE_Lohko2, 2, !TGE_Raja, !TG_Huoneita-!TGE_Raja)
+%TGE_Lohko(2, !TGE_Lohko2, 2, !TGE_Raja, !TGE_Raja3-!TGE_Raja)
+%TGE_Lohko(3, !TGE_Lohko3, 3, !TGE_Raja3, !TG_Huoneita-!TGE_Raja3)
 
 TG_LueEnnatykset:
     JSR TGE_Lue1
     JSR TGE_Lue2
+    JSR TGE_Lue3
     RTL
 
 ; Vain lohko, jossa huoneen ennätys on.
@@ -80,7 +85,10 @@ TG_TallennaEnnatykset:
     CMP.W #!TGE_Raja
     BCS +
     JMP TGE_Tallenna1
-+   JMP TGE_Tallenna2
++   CMP.W #!TGE_Raja3
+    BCS +
+    JMP TGE_Tallenna2
++   JMP TGE_Tallenna3
 
 ; Palauttaa Z = 0, kun käytössä on jotain, minkä kanssa ennätystä ei saa.
 TG_OnkoApuja:
@@ -107,6 +115,7 @@ TG_TarkistaAika:
     PLA
     STA.L TG_Ennatykset,X
     JSR TG_TallennaEnnatykset
+    JSL Haamu_Tallenna
     SEC
     RTL
   .ei:

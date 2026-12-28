@@ -7,7 +7,7 @@ import luuranko as piirros
 from kierros import CROCOMIRE, POMOT, aloita_kierros, aseta_kyvyt, kaada, kulje, siirra
 from test_pudotukset import pudotukset, vajaaksi
 from rakenna import ALKUP_ROM
-from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus, varatankki_tayttyy
 
 HI_JUMP = 0x0100                        # esinebitti, ei kyvyn numero kuten kierros.HI_JUMP
 LATTIA = 0x9B                           # Samuksen korkeus lattialla
@@ -18,7 +18,7 @@ OHJUS, SUPER, SADE = 0x8100, 0x8200, 0x8010
 ETEEN, SYLKEE = 6, 8
 TAHTAYS_LUKKO = 22
 KUOLO, MURINA, HUUTO, LUUT, OSUMA, LATAUS, LASER = 0x25, 0x2B, 0x74, 0x75, 0x54, 0x20, 0x67     # ääniefektien kirjasto 2
-TAHTAYSPISTE = 0x23E2                    # laatta ja ominaisuudet
+TAHTAYSPISTE, LASERPALA = 0x23E2, 0x23E0  # laatta ja ominaisuudet
 
 
 def huoneeseen(peli, vaikea):
@@ -796,6 +796,30 @@ class Paa(unittest.TestCase):
                 self.assertGreater(self.paan_spriteja(), 8)
         self.assertEqual(asennot, {0, 1, 2, 3})
         self.assertGreater(len(paikat), 20)
+
+    def test_paa_tahtays_ja_laser_nakyvat_kun_varatankki_tayttyy(self):
+        """Aika seisoo täytön ajan: kaikki näkyy eikä liiku."""
+        peli = self.peli
+        self.tahtaykseen()
+        peli.aja_kunnes(lambda: kestaa(peli) and 10 < peli.lue("V2_CR_Ajastin") < TAHTAYS_LUKKO, 200)
+        tahtaa = peli.tallenna()
+        for hetki, laatta, vahintaan in (("tähtäys", TAHTAYSPISTE, 3), ("laser", LASERPALA, 3)):
+            with self.subTest(hetki=hetki):
+                peli.lataa(tahtaa)
+                if hetki == "laser":
+                    self.laukaukseen_nyt()
+                varatankki_tayttyy(peli)
+                paikka = peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition"), peli.lue("V2_CR_LaserX")
+                for _ in range(40):
+                    peli.aja(1)
+                    self.assertEqual(peli.lue("GameState"), 0x1B)
+                    self.assertGreater(self.paan_spriteja(), 8)
+                    self.assertGreaterEqual(spriteja(peli, laatta), vahintaan)
+                self.assertEqual((peli.lue("Enemy_XPosition"), peli.lue("Enemy_YPosition"), peli.lue("V2_CR_LaserX")), paikka)
+
+    def laukaukseen_nyt(self):
+        peli = self.peli
+        peli.aja_kunnes(lambda: kestaa(peli) and peli.lue("V2_CR_LaserPituus") >= 6, 60)
 
     def test_laukauksesta_kuuluu_lataus_ja_laser(self):
         self.tahtaykseen()

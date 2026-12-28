@@ -1,4 +1,5 @@
 """BALL-sivun lopputason mallisuoritukset osittain. Käyttö: testit/mallitekija.py"""
+from cwbj import tasanteelle
 from bombjump import palloksi as pallo, pommita
 from doublebomb import hyllylle
 from midairmorph import seisomaan, yli
@@ -40,4 +41,12 @@ def taso_3(n):
     n.aja(6, "ylos")
     n.aja(8)
     hyllylle(n, 31 * 16 + 114, 21)
+    n.kunnes(lambda: n.maalissa, "oikea")
+
+
+def taso_4(n):
+    tasanteelle(n, 170, 2)
+    n.aja(10)
+    n.kunnes(lambda: n.x >= 437, "oikea")
+    tasanteelle(n, 437, 4)
     n.kunnes(lambda: n.maalissa, "oikea")

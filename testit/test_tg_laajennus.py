@@ -5,6 +5,7 @@ import unittest
 
 import tgapu
 import tg
+from ajuri import MUISTI_SRAM
 from test_tg_ovet import alkupaikka, ovesta, ovipaikka, paikka
 
 TASOT = {p.stem: tg.Taso(p) for p in sorted(tg.KARTAT.glob("[a-z]*.txt"))}
@@ -95,8 +96,7 @@ class Ennatykset(unittest.TestCase):
         sram = peli.sram()
         vanha = bytes(sram[0x1400:0x1480])
         peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 200, "oikea")
-        tiedot = 0xB80000 + peli.lue("TG_HuoneTiedot")
-        rom = peli._rom[0x38 * 0x8000 + (tiedot & 0x7FFF) + 12:][:4]
+        rom = peli._rom[tgapu.rom_kohta(tg.lue_lohkot()["ROM_TG_Tiedot"][0] & 0xFF0000 | peli.lue("TG_HuoneTiedot")) + 12:][:4]
         for nimi, k in (("X", 0), ("Y", 2)):
             peli.kirjoita(f"Samus{nimi}Position", int.from_bytes(rom[k:k + 2], "little") + 8)
         peli.aja_kunnes(lambda: peli.lue("TG_Maalissa"), 20)
@@ -106,6 +106,41 @@ class Ennatykset(unittest.TestCase):
         self.assertEqual(bytes(sram[0x1400:0x1480]), vanha)
         self.assertEqual(bytes(sram[0x1480:0x1482]), b"TG")
         self.assertEqual(int.from_bytes(sram[0x1488 + 2 * (huone - 60):][:2], "little"), aika)
+
+    def test_lohkot_ovat_erilliset_ja_rikkinainen_ei_vie_muita(self):
+        """36 paikan versiossa oli lohkot 1 ja 2, ja niiden muoto ei muutu. Uudet paikat ovat lohkossa 3."""
+        peli = tgapu.lista()
+        muisti = peli._muistit[MUISTI_SRAM]
+        alku, lohkot = bytes(muisti), {1: (0x1400, 0, 60), 2: (0x1480, 60, 120), 3: (0x1580, 180, 380)}
+        self.assertEqual(sum(n for *_, n in lohkot.values()), tg.PAIKKOJA * tg.TASOJA)
+        for nro, (kohta, eka, maara) in lohkot.items():
+            arvot = [(7 * k + nro) % 30000 for k in range(maara)]
+            muisti[kohta:kohta + 8 + 2 * maara] = lohko(nro, arvot)
+        self.assertEqual((alku[:0x1400], alku[0x1880:]), (bytes(muisti[:0x1400]), bytes(muisti[0x1880:])))
+        for rikki in (None, 1, 2, 3):
+            with self.subTest(rikki=rikki):
+                if rikki:
+                    muisti[lohkot[rikki][0] + 9] ^= 0x40
+                peli.paina("b")
+                peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == tgapu.ASETUKSET, 300)
+                while peli.lue("MenuOptionIndex") != tgapu.RIVI_TG:
+                    peli.paina("alas")
+                peli.paina("a")
+                tgapu.odota_lista(peli)
+                luettu = peli.lue_tavut("TG_Ennatykset", 2 * tg.PAIKKOJA * tg.TASOJA)
+                for nro, (kohta, eka, maara) in lohkot.items():
+                    oikea = bytes(2 * maara) if nro == rikki else bytes(muisti[kohta + 8:kohta + 8 + 2 * maara])
+                    self.assertEqual(luettu[2 * eka:2 * (eka + maara)], oikea, nro)
+                if rikki:
+                    muisti[lohkot[rikki][0] + 9] ^= 0x40
+
+
+def lohko(versio, arvot):
+    """Ennätyslohko tallennusmuistissa: "TG", versio, summa, 0 ja ennätykset (src/tg/ennatykset.asm)."""
+    summa = 0x5A17
+    for arvo in reversed(arvot):
+        summa = (summa << 1 | summa >> 15) & 0xFFFF ^ arvo
+    return b"".join(n.to_bytes(2, "little") for n in (0x4754, versio, summa, 0, *arvot))
 
 
 if __name__ == "__main__":

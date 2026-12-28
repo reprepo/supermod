@@ -37,12 +37,13 @@ CJ_EteenHeti: db "FORWARD RIGHT AFTER ",!N_Alas,0
 ; Reunojen lattiat tasoittain alhaalta ylös. Maalin edessä oleva pylväs aukeaa, kun kaikille on noustu crouch jumpilla: muuten
 ; reunat voisi nousta helposti yhden seinän hypyllä. Sama kuin kartoissa: testit/test_tg_crouchjump.py tarkistaa.
 CJ_Lattiat:
-    dw .t1, .t2, .t3, .t4, .t5
+    dw .t1, .t2, .t3, .t4, .t5, .loppu
   .t1: dw 0
   .t2: dw 21*16, 0
   .t3: dw 35*16, 27*16, 19*16, 0
   .t4: dw 35*16, 27*16, 19*16, 0
   .t5: dw 19*16, 11*16, 0
+  .loppu: dw 20*16, 12*16, 0                    ; loppujumps, osa 1
 
 CJ_Aloita:
     LDA.W #$0000

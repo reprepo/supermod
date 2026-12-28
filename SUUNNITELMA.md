@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 25 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.3.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 27 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.4.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -498,6 +498,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   pikseliä: pommi siirtyy oikeaan kohtaan, ja peli kertoo sen. Huoneella tarkkaa korkeutta ei saa: lohkon päältä pommi jää 23 pikseliin.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
+- **Bomb spread** (4 tasoa): ampumisnappi pohjassa ja alas pallona heittää viisi pommia. Pito valitsee korkeuden: tasolla 2 taulut ovat
+  lattialla, tasolla 3 korkealla (täysi pito noin 3 sekuntia), ja tasolla 4 on kolmen heiton sarja.
+- **Hero shot** (4 tasoa): ammus katoaa yli 64 pikselin päässä kuvasta, joten Samus juoksee sen perässä. Paikaltaan se kantaa noin 240
+  pikseliä, juosten 430 ja Speed Boosterilla yli 560. Tasolla 4 ammutaan alas kuilussa. Viides taso olisi vain pidempi rata.
+- **Pseudo screw attack** (4 tasoa): täyteen ladattu säde voltissa vie viholliselta 200 eikä satuta Samusta, ja osuma kuluttaa latauksen.
+  Pelin Ripper ei välitä siitä, joten huoneissa on Ripperin oma versio (`EnemyHeaders_LatausRipper`), johon laukaukset eivät tehoa.
+- **Mid-air spark** (4 tasoa): ladattu Samus hyppää juoksusta ja painaa ilmassa ylös. Paikaltaan hyppynappi laukaisee sparkin jo maassa.
+  Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
@@ -510,11 +518,19 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   Hyppyä on painettava ennen nousun loppua: hypyn jälkeen aikaa on 27 ruutua, Hi-Jumpilla 37, ja heiton jälkeen 4–40 ruutua sen mukaan,
   lähteekö heitto 2 vai 6 pikselin vauhdilla. Yksi hyppy nostaa 72–112 pikseliä. Maalin pylväs aukeaa vasta, kun tason hypyt on tehty
   ilmassa, joten heilautuksella tai seinähypyillä kielekkeelle päässyt ei pääse maaliin. Uusi heilautus nollaa hypyt paitsi tasolla 5.
+- **Jatkuva vino bomb jump** (mitattu pelissä): rytmi toistuu kahden työnnön välein. Työnnön hetkellä lasketaan pommi, pallo ohjataan
+  takaisin sen viereen, ja nousun huipulla lasketaan toinen pommi. Ensimmäinen pommi antaa heikon työnnön, joka vie pallon toisen luo,
+  ja se nostaa kunnolla. Kaksi työntöä vie noin 42 pikseliä ylös ja eteen; kahdeksan työntöä on kokeiltu. Toisen pommin ikkuna on 8 ruutua
+  (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
-  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
-  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
-  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+  painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
+  kävellään: vakiovauhti tulee heti, joten vauhdinoton pituudella ei ole väliä. Pilarin takareunan portaat antavat hyppyyn varaa: kolmella
+  sarakkeella noin 7 ruutua, kahdella 3 ja pelkällä pilarilla 2. Potkuun jää 1–6 ruutua. Juosten onnistuu enintään 2 ruutua, ja raon voi
+  silloin ylittää ilman potkua, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+- Taso 5 on **The Moat** oikeilla mitoilla. Vertailu alkuperäisessä pelissä: edellisestä huoneesta ovesta juosten ja Speed Boosterilla
+  hyppy 21 pikseliä ennen reunaa ja potku 75 ruudun päästä vie yli. Samat napit tasolla 5 antavat saman lentoradan enintään 2 pikselin
+  erolla. Portaat pilarin alla lisäävät toisen kelpaavan hypyn ruudun. Oikean huoneen vasemmalta tasanteelta ilman vauhtia raon yli ei pääse.
 
 ### Lopputasot
 
@@ -533,9 +549,10 @@ Käyttäjän päätökset:
 | Lopputaso | Osat |
 |---|---|
 | JUMPS | 1. Wall jump → jatkuva wall jump → crouch jump. 2. Yhden seinän wall jump → damage boost. 3. Gravity jump → Spring Ball -hyppy. 4. Grapple jump |
-| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Ceiling bomb jump → jatkuva vino bomb jump |
+| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Jatkuva vino bomb jump kahdesti (ceiling bomb jump tulee mukaan, jos sille löytyy rytmi, joka ei ole ruudun tarkka) |
 | SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
 | TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
+| Suuri finaali | 1. Mockball → wall jump. 2. Short charge → shinespark laavan yli. 3. Gate glitch → damage boost → bomb jump. 4. Murder beam: taistelu Mother Brainia vastaan |
 
 Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 
@@ -547,9 +564,23 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
-kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
-`tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+Kaikki neljä lopputasoa ja suuri finaali ovat valmiina. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa `tyokalut/tg.py`), ja
+finaali näkyy vasta, kun muut neljä näkyvät. BALLin osan 4 kumpikin tasanne on noustava ketjulla: kaksi työntöä ilmassa ja sitten neljä.
+
+Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut.
+Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi,
+mutta sen ajaksi jää katto.
+
+JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
+onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
+potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Raon hyppy lähtee kävelystä tasanteen reunalta,
+ja pilari on kolmen sarakkeen porras: mitä lähempää reunaa hyppää, sitä alemmasta portaasta potku tulee. Osassa 3 varusteet vaihtuvat samalla:
+alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
+
+SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi
+hyllylle. Kyykylle on kaksi kuuden ruudun ikkunaa. Osassa 3 spike suitin talteen jättämä spark kelpaa crystal sparkiin, kun kaikki
+hypyt ennen räjähdyksen loppua lähtevät vauhdista: paikaltaan hypätty hyppy käyttää sparkin, ja osa alkaa alusta. Pylväs aukeaa vasta
+blue suitista, ja tavallisella latauksella tehty crystal spark ei kelpaa.
 
 Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
 (käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
@@ -641,12 +672,17 @@ Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut te
 - **ROM kasvaa 4 megatavuun** (johtajan päätös 28.12.2026). Tarve on noin 130 kt: arviolta 181 tasoa, joiden kentät ja mallit vievät keskimäärin
   435 tavua, sekä koodi, noin 640 tavua tekniikkaa kohti. Nykyiseen mahtuisi noin 86 kt, siitä yli puolet pieninä palasina. Uusi osa on
   pankeissa $E0-$FF. BPS-patch ei juuri kasva. Kaikki vanhat flash-kortit eivät ehkä tue näin suurta LoROMia.
+  Rakennus pysähtyy, jos ROMin koko, otsikon kokotavu tai tarkistussumma on väärin. Laajennettu ROM on kokeiltu snes9x-ytimellä ja
+  Mesenillä. Mesenissä ajettiin valikosta Training Groundsiin ja kolme mallisuoritusta maaliin.
 - **Paikat:** 112 tekniikkaa ja lopputasoa (oli 36), siis 560 huonetta. Vanhat numerot 0-179 eivät muutu.
 - **Ennätykset:** lohkot 1 ($70:1400) ja 2 ($70:1480) säilyvät tavulleen samoina. Uudet ennätykset ovat lohkossa 3 ($70:1580-187F), jolla on oma
-  tunniste ja summa. RAMissa taulukko siirtyy paikkaan $7F:E800, koska se vie 1120 tavua.
+  tunniste ja summa. RAMissa taulukko on paikassa $7F:E800, koska se vie 1120 tavua.
 - **Huonenumerot** eivät mahdu enää tavuun: maaliovelle tulo merkitään bitillä $4000, ja lopputasojen vaatimukset ovat sanoja.
 - **Sivut:** JUMPS, BALL, SPEED ja TRICKS lukituksineen eivät muutu. Uudet ovat MOVES, ROUTES, SHOTS, CLIPS, SPARKS, BOSSES, TOURIAN ja
-  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on.
+  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on. Tyhjä sivu ei näy.
+- **Koodi:** vain pankeissa $80-$BF, koska muualla työmuisti ei näy osoitteissa $0000-$1FFF. Kentät ja nauhat siirtyivät laajennettuun osaan, ja
+  pankeista vapautuneet noin 50 kt ovat paikkojen 36-111 koodille. Jokainen tekniikka saa pyytämänsä tilan (`; tila 768`). Vanhoilla on
+  edelleen 1024 tavua kullakin.
 
 ### Tekninen toteutus
 
@@ -733,6 +769,13 @@ Käyttäjän päätökset 28.12.2026:
   tallentuu.
 - **Haamu:** listan kytkimessä on kolme asentoa: pois, oma paras suoritus ja mallisuoritus. Viimeisimpien ennätysten haamut
   tallentuvat niin kauan kuin tilaa riittää, ja vanhimmat poistuvat. Ennätykset ja tavalliset tallennukset eivät saa muuttua.
+  - Tekniikka (`src/tg/haamu.asm`): paikka ja asento joka neljännellä ruudulla lähtöviivasta, toisto tasoittaa välit. Näyte on
+    vauhdin muutos, yleensä yksi tavu. Neljä ruutua oli malleilla mitattuna tihein väli, jolla tilaa kuluu vähän: noin 20 tavua sekunnissa.
+  - Tallennusmuistissa on 1752 tavua omalla summalla ($701900-): noin 90 sekuntia yhteensä. Sitä pidempi suoritus jää ilman haamua.
+    Haamu tulee vain uudesta ennätyksestä, ei vapaalta tasolta, lopputasoista eikä pomohuoneista.
+  - Kuva tulee Varjo-Samuksen piirrosta sinertävällä paletilla. Kraidin ja Mother Brainin huoneissa haamua ei ole: pomo tarvitsee
+    samat laatat ja paletit. Ohjeruutu kertoo, mikä haamu huoneessa on.
+  - Mallien haamut (`mallit/haamut/`) tekee `testit/haamutekija.py`, ja `test_tg_mallit` huomaa, jos malli muuttuu mutta haamu ei.
 - **Sekoituksen vaikeus:** pelaaja valitsee helpot (tasot 1–2), keskitason (1–4) tai kaikki tasot. Sama koodi ja vaikeus antavat
   kaikille samat huoneet.
 
@@ -825,6 +868,19 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   valikon rivit ryhmittyvät tiiviimmin, jotta kaikki kahdeksan mahtuvat tasavälein. Valinta on osoitteessa `$70133C`, tallennuspaikkojen ulkopuolella. Pelin omaa palettia ei muuteta: NMI kirjoittaa sen päälle tumman kopion.
 - Testit: `testit/test_varjotaistelu.py`, `testit/test_puku.py` ja `testit/test_varjo.py` (piirto).
 
+### Sekoitus
+
+- Listan alin rivi ROOM MIX avaa oman sivun: aloitus, vaikeus, nelinumeroinen koodi, uusi koodi ja paras aika. Koodi `src/tg/sekoitus.asm`.
+- Koodi ja vaikeus määräävät huoneet: kymmenen eri tekniikkaa ja kustakin yksi taso. Lopputasot ja piilotetut tekniikat eivät ole mukana,
+  X-Ray Climbin jatkotasot vain vaikeudella ALL. Kun huoneita lisätään uudessa versiossa, sama koodi antaa eri sarjan, ja vanhat
+  sekoitusten ajat poistuvat.
+- Kello käy huoneesta toiseen kuten lopputasossa. Ovi vie eteenpäin vasta läpäistystä huoneesta eikä koskaan taaksepäin. Vapaalla
+  tasolla 1 riittää yksi onnistuminen. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa
+  alusta.
+- Huoneiden omat ennätykset eivät muutu. Sekoituksen 28 viimeisintä parasta aikaa ovat osoitteessa `$701880`. Hidastus ja omat varusteet
+  estävät ennätyksen.
+- Testit: `testit/test_tg_sekoitus.py`. Arvonta on myös Pythonilla (`arvo_sekoitus` tiedostossa `tyokalut/tg.py`).
+
 ### Varjon piirtokoe
 
 Toinen, itsenäisesti liikkuva Samus piirrettiin 600 ruudun ajan (28.12.2026, haara `feat/v4-varjokoe`, ei yhdistetä). Se vie 1 kt
@@ -869,8 +925,6 @@ Vaikeutetuista pomoista tutkimatta tai ilman testiä:
 
   Häviöt koskevat tätä pelaajaa, joka ei väistä kaikkea, eivätkä todista taistelua mahdottomaksi. Niissä kyky puuttuu ja kaikki ammukset
   ovat loppu yhtä aikaa. Tasapainoa ei ole muutettu.
-- **NORMAL samassa ROMissa:** testit eivät huomaa, jos Golden Torizo ei enää pysähdy osumasta ilmassa tai jättää pallon sylkemättä,
-  kun ammuksia on paljon. Nyt molemmat toimivat oikein.
 - **Testien kattavuus:** HARD-pomojen koodia rikottiin tahallaan poistamalla aliohjelmakutsuja yksi kerrallaan, ja huomaamatta
   jääneille näkyville ja kuuluville vaikutuksille on lisätty testit. Haarojen ja muistiin tallennusten rikkomisia ei ole käyty läpi
   järjestelmällisesti.

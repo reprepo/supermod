@@ -1,12 +1,6 @@
 # Tehty: testit/mallitekija.py
-14 oikea
-15
-24 vasen
-10
-1 oikea
-10
-5 oikea
-69 oikea a
+39 oikea
+74 oikea a
 2 oikea
-68 oikea a
-22 oikea
+91 oikea a
+23 oikea

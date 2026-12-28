@@ -116,15 +116,16 @@ V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella
 ; Training Grounds (tg.asm). Tämä lohko nollautuu käynnistyksessä: $7FFBC0-FBDF
 TG_Tila          = $7FFBC0  ; 1 = Training Groundsin huone on kesken. BR_Tila on silloin 2
 TG_Valikossa     = $7FFBC2  ; 1 = listaruutu on Training Groundsin eikä devmoden
-TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-35, sen jälkeen kytkimet
+TG_Kohta         = $7FFBC4  ; listan kohdistin: tekniikka 0-111, sen jälkeen kytkimet
 TG_Taso          = $7FFBC6  ; listan kohdistin: taso 0-4
 ; Listan avaaminen alustaa nämä. Alueella on suurten huoneiden tausta, mutta Training Groundsin huoneet ovat niin pieniä
 ; (enintään 40 ruutua, tarkistaa tyokalut/tg.py), etteivät ne yllä tähän: $7FF000-F9FF
+; ja TG_Ennatykset $7FE800-EC5F: 40 ruudun tausta loppuu $7FE601
 !TG_RAM_Alku     = $7FF000
 !TG_RAM_Loppu    = $7FF9FF
-TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-179
+TG_Huone         = $7FF000  ; huoneen numero: tekniikka * 5 + taso, 0-559
 TG_Siirto        = $7FF002  ; 0 = ei siirtymää, 1 = kuva pimenee ja sitten huoneeseen TG_Kohde
-TG_Kohde         = $7FF004  ; huone 0-179, $FFFF = listaan
+TG_Kohde         = $7FF004  ; huone 0-559 ja $4000, kun tullaan maaliovesta. $FFFF = listaan
 TG_Uusi          = $7FF006  ; 1 = huone on juuri ladattu eikä Samusta ole vielä alustettu
 TG_Kesken        = $7FF008  ; 1 = lähtöviiva on ylitetty ja kello käy
 TG_Aika          = $7FF00A  ; yrityksen ruudut
@@ -176,17 +177,32 @@ TG_PidaPutki     = $7FF0BE  ; 1 = sama pomohuone latautuu uutta yritystä varten
 TG_Saannot       = $7FF0C0  ; tason numero 0-4, jonka säännöillä tekniikan rutiinit toimivat (TG_TasoX). Lopputason osa valitsee sen itse, 5 = oma rivi
 TG_LoppuOsa      = $7FF0C2  ; 1 = listalta valittiin lopputason yksi osa: harjoittelua ilman ennätystä, ja osan ovi vie listaan
 TG_MalliArpa     = $7FF0C4  ; satunnaisluku ennen mallia, 0 = ei tallessa: malli lukitsee satunnaisluvun, pelaaja saa sen takaisin
+; Seuraava vapaa sana on $7FF0C6
 TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
 ; Paluu harjoittelusta OPTION MODE -ruutuun (paluu.asm). Säilyy uudelleenkäynnistyksen yli, koska se nollaa vain pankin $7E ja
 ; alueen $7FFB00-FFFF. Muulloin sisältö on satunnainen, ja siksi tunnisteessa on kaksi sanaa.
-TG_Ennatykset    = $7FF800  ; 180 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
+TG_Ennatykset    = $7FE800  ; 560 sanaa: aika ruutuina tai tasolla 1 putki, 0 = ei ennätystä
 TG_PaluuTunniste = $7FF7C0
 TG_PaluuVaihe    = $7FF7C4
 TG_PaluuAsetukset = $7FF7C6 ; UpBinding-AimUpBinding, 11 sanaa
 TG_PaluuTekstit  = $7FF7DC  ; AltText ja Moonwalk
 TG_PaluuPeruutus = $7FF7E0  ; IconCancel
+
+; Haamu ja sekoitus: Training Groundsin huoneessa vapaata, koska huoneen kenttä, lohkojen lisätiedot ja tausta loppuvat ennen näitä
+; (enintään 40 ruutua). $7FE800-EC5F on ennätysten.
+!Haamu_Puskuri       = $7F5002  ; nauhoitus, $7F5002-63FF. Huoneen lataus kirjoittaa päälle
+!Haamu_Puskuri_Loppu = $7F63FF
+!Haamu_RAM_Alku      = $7FEC60
+!Haamu_RAM_Loppu     = $7FECFF
+!Seka_RAM_Alku       = $7FED00
+!Seka_RAM_Loppu      = $7FEDFF
+; Tallennusmuisti: TG:n ennätykset loppuvat osoitteeseen $70187F, ja $701FE0-1FFF on pelin oma
+!Seka_SRAM_Alku      = $701880
+!Seka_SRAM_Loppu     = $7018FF
+!Haamu_SRAM_Alku     = $701900
+!Haamu_SRAM_Loppu    = $701FDF
 
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
@@ -272,12 +288,12 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
 !ROM_TG_B8_Loppu      = $B8DFFF
-!ROM_TG_B8_2_Alku     = $B8E800  ; tässä ja lohkoissa 3 ja 4 ovat huoneiden tiedot
+!ROM_TG_B8_2_Alku     = $B8E800  ; listan taulukot (tyokalut/tg.py). Pankin lohkot 11 ja 12 ovat tekniikoille
 !ROM_TG_B8_2_Loppu    = $B8FFFF
-!ROM_TG_B8_3_Alku     = $B89A00
-!ROM_TG_B8_3_Loppu    = $B89FFF
-!ROM_TG_B8_4_Alku     = $B8AB00
-!ROM_TG_B8_4_Loppu    = $B8AFFF
+!ROM_TG_UudetTekniikat11_Alku   = $B89A00
+!ROM_TG_UudetTekniikat11_Loppu  = $B89FFF
+!ROM_TG_UudetTekniikat12_Alku   = $B8AB00
+!ROM_TG_UudetTekniikat12_Loppu  = $B8AFFF
 !ROM_TG_82_Alku       = $82FC80  ; valikon tilat
 !ROM_TG_82_Loppu      = $82FDFF
 !ROM_TG_84_Alku       = $84F400  ; erän 3 omat PLM:t
@@ -292,46 +308,83 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_8F_Loppu      = $8FF7FF
 !ROM_TG_8F_2_Alku     = $8FF900
 !ROM_TG_8F_2_Loppu    = $8FFFFF
-; Jokaisella tekniikalla on 1 kt samassa järjestyksessä kuin TEKNIIKAT tiedostossa tyokalut/tg.py
+; Tekniikoilla 0-35 on 1 kt kullakin samassa järjestyksessä kuin TEKNIIKAT tiedostossa tyokalut/tg.py
 !ROM_TG_Tekniikat_Alku  = $80CE00
 !ROM_TG_Tekniikat_Loppu = $80FDFF
-; Pakatut kentät ja mallisuoritukset: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Tekniikat2_Alku  = $83E400
 !ROM_TG_Tekniikat2_Loppu = $83FFFF
 !ROM_TG_Tekniikat3_Alku  = $87CC00
 !ROM_TG_Tekniikat3_Loppu = $87FFFF
 !ROM_TG_Tekniikat4_Alku  = $88F000
 !ROM_TG_Tekniikat4_Loppu = $88FFFF
+!ROM_TG_A0_Alku       = $A0FB80  ; omat vihollisotsikot (pseudoscrew.asm)
+!ROM_TG_A0_Loppu      = $A0FBFF
 !ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
 !ROM_TG_A1_Loppu      = $A1FFFF
 !ROM_TG_B4_Alku       = $B4FE00  ; ja niiden kuvat ja paletit
 !ROM_TG_B4_Loppu      = $B4FFE7
+; Pakatut kentät ja mallisuoritukset, myös lohkot 14-: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF
 !ROM_TG_Data2_Alku    = $DED1C0
 !ROM_TG_Data2_Loppu   = $DEFFFF
 !ROM_TG_Data3_Alku    = $DFD4DF
 !ROM_TG_Data3_Loppu   = $DFFFFF
-!ROM_TG_Data4_Alku    = $89EC00
-!ROM_TG_Data4_Loppu   = $89FFFF
-!ROM_TG_Data5_Alku    = $8EE600
-!ROM_TG_Data5_Loppu   = $8EFFFF
-!ROM_TG_Data6_Alku    = $8AE980
-!ROM_TG_Data6_Loppu   = $8AFFFF
-!ROM_TG_Data7_Alku    = $AFEC00
-!ROM_TG_Data7_Loppu   = $AFFFFF
-!ROM_TG_Data8_Alku    = $ACEE00
-!ROM_TG_Data8_Loppu   = $ACFFFF
-!ROM_TG_Data9_Alku    = $B0EE00
-!ROM_TG_Data9_Loppu   = $B0FFFF
-!ROM_TG_Data10_Alku   = $92EE00
-!ROM_TG_Data10_Loppu  = $92FFFF
-!ROM_TG_Data11_Alku   = $99EE80
-!ROM_TG_Data11_Loppu  = $99FFFF
-!ROM_TG_Data12_Alku   = $B5F000
-!ROM_TG_Data12_Loppu  = $B5FFFF
-!ROM_TG_Data13_Alku   = $B6F200
-!ROM_TG_Data13_Loppu  = $B6FFFF
+; Tekniikat 36-111 (tyokalut/tg.py). Vain pankit $80-$BF kelpaavat, koska koodi lukee työmuistia osoitteista $0000-$1FFF
+!ROM_TG_UudetTekniikat1_Alku    = $89EC00
+!ROM_TG_UudetTekniikat1_Loppu   = $89FFFF
+!ROM_TG_UudetTekniikat2_Alku    = $8EE600
+!ROM_TG_UudetTekniikat2_Loppu   = $8EFFFF
+!ROM_TG_UudetTekniikat3_Alku    = $8AE980
+!ROM_TG_UudetTekniikat3_Loppu   = $8AFFFF
+!ROM_TG_UudetTekniikat4_Alku    = $AFEC00
+!ROM_TG_UudetTekniikat4_Loppu   = $AFFFFF
+!ROM_TG_UudetTekniikat5_Alku    = $ACEE00
+!ROM_TG_UudetTekniikat5_Loppu   = $ACFFFF
+!ROM_TG_UudetTekniikat6_Alku    = $B0EE00
+!ROM_TG_UudetTekniikat6_Loppu   = $B0FFFF
+!ROM_TG_UudetTekniikat7_Alku    = $92EE00
+!ROM_TG_UudetTekniikat7_Loppu   = $92FFFF
+!ROM_TG_UudetTekniikat8_Alku    = $99EE80
+!ROM_TG_UudetTekniikat8_Loppu   = $99FFFF
+!ROM_TG_UudetTekniikat9_Alku    = $B5F000
+!ROM_TG_UudetTekniikat9_Loppu   = $B5FFFF
+!ROM_TG_UudetTekniikat10_Alku   = $B6F200
+!ROM_TG_UudetTekniikat10_Loppu  = $B6FFFF
+; ROMin laajennettu osa $E0-$FF (tyokalut/rakenna.py: ROM_KOKO). Alkuperäisessä ROMissa sitä ei ole.
+!ROM_TG_Data14_Alku   = $E08000
+!ROM_TG_Data14_Loppu  = $E0FFFF
+!ROM_TG_Data15_Alku   = $E18000
+!ROM_TG_Data15_Loppu  = $E1FFFF
+!ROM_TG_Data16_Alku   = $E28000
+!ROM_TG_Data16_Loppu  = $E2FFFF
+!ROM_TG_Data17_Alku   = $E38000
+!ROM_TG_Data17_Loppu  = $E3FFFF
+!ROM_TG_Data18_Alku   = $E58000
+!ROM_TG_Data18_Loppu  = $E5FFFF
+!ROM_TG_Data19_Alku   = $E68000
+!ROM_TG_Data19_Loppu  = $E6FFFF
+!ROM_TG_Data20_Alku   = $E78000
+!ROM_TG_Data20_Loppu  = $E7FFFF
+!ROM_TG_Data21_Alku   = $E88000
+!ROM_TG_Data21_Loppu  = $E8FFFF
+!ROM_TG_Data22_Alku   = $E98000
+!ROM_TG_Data22_Loppu  = $E9FFFF
+; Koodi pankeissa $C0-FF toimii, kun DB on pankki $80-BF: osoitteet $0000-1FFF luetaan DB:n kautta. Omat taulukot luetaan pitkällä
+; osoitteella.
+!ROM_Haamu_Alku       = $EA8000  ; haamun koodi
+!ROM_Haamu_Loppu      = $EAFFFF
+!ROM_Haamu_Data1_Alku  = $EB8000 ; mallisuoritusten haamut
+!ROM_Haamu_Data1_Loppu = $EBFFFF
+!ROM_Haamu_Data2_Alku  = $EC8000
+!ROM_Haamu_Data2_Loppu = $ECFFFF
+!ROM_Haamu_Data3_Alku  = $ED8000
+!ROM_Haamu_Data3_Loppu = $EDFFFF
+!ROM_Seka_Alku        = $EE8000  ; sekoitus
+!ROM_Seka_Loppu       = $EEFFFF
+!ROM_TG_Tiedot_Alku   = $E48000  ; huoneiden tiedot ja lopputasojen vaatimukset: yksi pankki, koska osoitteet ovat sanoja
+!ROM_TG_Tiedot_Loppu  = $E4FFFF
+!TG_TiedotPankki      = $E40000
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin

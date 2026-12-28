@@ -161,6 +161,38 @@ class SalainenReitti(unittest.TestCase):
         s.asetu(85 * 16 + 8)
         s.hyppaa("oikea", 10, 86 * 16)
 
+    def juokse(self, peli, alku, *napit, hyppy=None):
+        """Samus lähtee paikaltaan ja juoksee, kunnes on pudonnut tai aukon toisella puolella. Palauttaa suurimman vauhdin."""
+        peli.mene_valiin(9)
+        for nimi in ("CollectedItems", "EquippedItems"):
+            peli.kirjoita(nimi, 0xF32F if "b" in napit else 0x1004)
+        siirra(peli, alku, vali_ovi_y(9), askel=8)
+        peli.aja(10)
+        nopein = 0
+        for _ in range(900):
+            x, y = peli.lue("SamusXPosition"), peli.lue("SamusYPosition")
+            if x > 88 * 16 or y > 12 * 16:
+                return nopein
+            nopein = max(nopein, peli.lue("TotalSamusXSpeed"))
+            peli.aja(1, "oikea", *napit, *(("a",) if hyppy and x >= hyppy else ()))
+        self.fail(f"alku {alku}: {peli.tilanne()}, x {peli.lue('SamusXPosition')}")
+
+    def test_juoksija_putoaa_aukkoon_taydellakin_vauhdilla(self):
+        """Lattian on oltava poissa ennen kuin Speed Boosterilla juokseva Samus on sen kohdalla."""
+        peli, nopeimmat = self.kaytavaan(1), []
+        for napit in ((), ("b",)):
+            for alku in (450, 520, 600, 700, 800, 900, 1000, 1100, 1200, 1250, 1290):
+                with self.subTest(napit=napit, alku=alku):
+                    nopeimmat.append(self.juokse(peli, alku, *napit))
+                    self.assertGreater(peli.lue("SamusYPosition"), 12 * 16, "juoksi aukon yli")
+        self.assertEqual(max(nopeimmat), 9, "täysi vauhti")
+
+    def test_aukon_yli_paasee_hyppaamalla(self):
+        peli = self.kaytavaan(1)
+        self.juokse(peli, 1000, "b", hyppy=81 * 16)
+        self.assertGreater(peli.lue("SamusXPosition"), 86 * 16)
+        self.assertLessEqual(peli.lue("SamusYPosition"), vali_ovi_y(9))
+
     def test_salainen_ovi_vie_varjon_kautta_mother_brainiin(self):
         peli = aloita_kierros(MOTHER_BRAIN)
         peli.kirjoita("BR_Reitti", 1)

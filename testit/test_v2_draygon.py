@@ -723,7 +723,7 @@ class KevytRuutu(KevytApu):
     def test_kuva_ei_tyhjene_kun_spritepaikat_loppuvat(self):
         """Etualalle lisätään ammuksia sprite kerrallaan, kunnes Draygonin osat eivät enää mahdu. Täysi taulukko ei saa alkaa alusta,
         koska silloin melkein koko kuva katoaisi ruuduksi. Superohjuksen osuma tärisyttää osia, ja silloinkin ne on tutkittava.
-        Hetki kelpaa vain, jos jokin osa todella jää pois: se riippuu asennosta, ja taistelu kulkee joka ROMissa eri tavalla."""
+        Lopuksi edes Samus ei mahdu, ja pelin oma rutiini kirjoittaa hänet alkuun."""
         self.raivoon()
         peli = self.peli
         kentat = [peli.osoite("EnemyProjectile_" + nimi) for nimi in (
@@ -735,11 +735,12 @@ class KevytRuutu(KevytApu):
         def draygon_kuvassa():
             return all(24 < peli.lue(f"Enemy_{a}Position") - peli.lue(f"Layer1{a}Position") < 200 for a in "XY")
 
-        def piirra(alku, malli, lisaa, tarina):
+        def piirra(alku, malli, lisaa, tarina, kerros):
             """Kuva, jossa on lisaa spriteä ylimääräisiä: (näkyvät spritet, Draygonin spritet)."""
             peli.lataa(alku)
             isoja, pienia = divmod(lisaa, 8)
             arvot = [peli.lue(kentta + 2 * malli) for kentta in kentat]
+            arvot[1] = arvot[1] & ~0x0E00 | 0x0A00              # paletti 5: liman oma on 7 kuten Draygonilla, ja osat lasketaan siitä
             for jarjestys, n in enumerate(n for n in range(18) if n != malli):
                 if jarjestys >= isoja + pienia:
                     peli.kirjoita(kentat[0] + 2 * n, 0)
@@ -752,6 +753,8 @@ class KevytRuutu(KevytApu):
                     peli.kirjoita(kentat[9] + 2 * n, iso_kuva)
             for n in range(4):
                 peli.kirjoita(peli.osoite("Enemy_shakeTimer") + 0x40 * n, tarina)
+            for n in (2, 3):                                    # häntä ja kädet
+                peli.kirjoita(peli.osoite("Enemy_layer") + 0x40 * n, kerros)
             for n in pienet(peli):                              # piirretään viimeisinä ja tutkitaan erikseen, joten ne peittäisivät vian
                 peli.kirjoita(peli.osoite("Enemy_YPosition") + 0x40 * n, 0x1000)
             peli.aja(2)
@@ -760,18 +763,20 @@ class KevytRuutu(KevytApu):
         for siemen in range(40):
             self.ammu(siemen, 40, 2900, kestava=True, pienten_kunto=300)
             malli = next((n for n in range(18) if peli.lue(kentat[0] + 2 * n) in lajit), None)
-            if malli is None or not draygon_kuvassa() or not peli.lue("NMI_Request", 1):
-                continue
-            alku = peli.tallenna()
-            if piirra(alku, malli, 87, 0)[1] < piirra(alku, malli, 0, 0)[1]:
+            if malli is not None and draygon_kuvassa() and peli.lue("NMI_Request", 1):
                 break
-            peli.lataa(alku)
         else:
             self.fail("sopivaa hetkeä ei tullut")
-        for tarina in (0, 8):
-            maarat = [piirra(alku, malli, lisaa, tarina)[0] for lisaa in range(88)]     # 87 = 10 isoa ja 7 pientä, enempää ei mahdu
-            self.assertGreater(max(maarat), 110, f"taulukko täyttyi, tärinä {tarina}: {maarat}")
-            self.assertGreaterEqual(min(maarat), maarat[0], f"tärinä {tarina}: {maarat}")
+        alku = peli.tallenna()
+        lisaykset = [n for n in range(121) if sum(divmod(n, 8)) <= 17]      # huoneeseen mahtuu mallin lisäksi 17 ammusta
+        for kerros in (2, 5):                                   # osat piirretään ennen Samusta tai hänen jälkeensä
+            for tarina in (0, 8):
+                with self.subTest(kerros=kerros, tarina=tarina):
+                    kuvat = [piirra(alku, malli, n, tarina, kerros) for n in lisaykset]
+                    maarat = [kuva[0] for kuva in kuvat]
+                    self.assertGreater(max(maarat), 110, f"taulukko täyttyi: {maarat}")
+                    self.assertLess(min(kuva[1] for kuva in kuvat), kuvat[0][1], "jokin osa jäi pois")
+                    self.assertGreaterEqual(min(maarat), maarat[0], maarat)
 
     def test_raivossa_ei_hidasta(self):
         """Hitaita ruutuja on keskimäärin 14 %. Ennen kevennystä niitä oli 31 %, ja tavallisessa taistelussa niitä on 10 %. Yhden

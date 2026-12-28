@@ -1,13 +1,16 @@
 """Lopputasot: lukitus listalla, kello osasta toiseen ja kuoleman yli, ja ennätys koko tason ajasta."""
 import unittest
+from unittest import mock
 
 import tgapu
 import tg
 from mallitekija import Nauhoitin  # mallit-kansio tulee polkuun tästä
 import charge
 import crystalflash
+import cwbj
 import gateglitch
 import lopputricks as tricks
+import test_tg_murderbeam as mb
 from test_tg_kraidquick import Pelaaja, malli
 from test_tg_ovet import alkupaikka, ovesta, paikka, puoli
 from test_tg_runko import kartan_rivi
@@ -304,6 +307,108 @@ class Ball3(unittest.TestCase):
         peli.kirjoita("TG_Putki", 4)
         peli.aja(5)
         self.assertEqual(peli.lue("TG_Putki"), 4)
+
+
+class Ball4(unittest.TestCase):
+    """Kaksi ketjua: pylväs aukeaa vasta, kun kumpikin tasanne on noustu ketjulla. Läpäisyn todistaa malli (test_tg_mallit)."""
+
+    def osa(self):
+        return Nauhoitin(tgapu.lista(), tg.huoneen_numero("loppuball_4"))
+
+    def siirra(self, n, sarake, rivi):
+        for nimi, arvo in (("X", sarake * 16 + 8), ("Y", rivi * 16 - tg.LATTIASTA)):
+            n.peli.kirjoita(f"Samus{nimi}Position", arvo)
+            n.peli.kirjoita(f"SamusPrevious{nimi}Position", arvo)
+        n.aja(60)
+
+    def tila(self, n):
+        return n.lue("LB_Toinen"), n.lue("TGP_Auki")
+
+    def test_kumpikin_ketju_tarvitaan(self):
+        n = self.osa()
+        cwbj.tasanteelle(n, 170, 2)
+        n.aja(3)
+        self.assertEqual(self.tila(n), (1, 0))
+        alku = n.tallenna()
+        cwbj.tasanteelle(n, 437, 4)
+        n.aja(3)
+        self.assertEqual(self.tila(n), (1, 1))
+        n.lataa(alku)
+        n.peli.kirjoita("LB_Toinen", 0)                         # sama ketju, kun alemmalle tasanteelle on vain hypätty
+        n.peli.kirjoita("CB_Vaadittu", 2)
+        n.peli.kirjoita("CB_Pohja", 0)
+        cwbj.tasanteelle(n, 437, 4)
+        n.aja(3)
+        self.assertEqual(self.tila(n), (0, 0))
+        self.assertEqual(tgapu.palaute(n.peli), "FIRST TWO PUSHES IN THE AIR")
+
+    def test_lahtolattia_aloittaa_alusta(self):
+        n = self.osa()
+        cwbj.tasanteelle(n, 170, 2)
+        n.aja(3)
+        self.siirra(n, 24, 23)
+        self.assertEqual(self.tila(n), (1, 0))
+        self.siirra(n, 6, 27)
+        self.assertEqual((*self.tila(n), n.lue("CB_Vaadittu"), n.lue("CB_Pohja")), (0, 0, 2, 0))
+
+    def test_tasanteille_hyppaaminen_ei_avaa(self):
+        n = self.osa()
+        n.kunnes(lambda: n.lue("TG_Kesken"), "oikea", enintaan=120)
+        self.siirra(n, 24, 23)
+        self.siirra(n, 38, 17)
+        n.aja(60, "oikea")
+        self.assertEqual((*self.tila(n), n.maalissa), (0, 0, False))
+
+    def test_mitat_ovat_samat_kuin_kartassa(self):
+        peli = tgapu.lista()
+        etuala = tg.Taso(tg.KARTAT / "loppuball_4.txt").kartta.etuala
+        ylempi, alempi = (peli.osoite(nimi) & 0xFFFF for nimi in ("LB_Ylempi", "LB_Alempi"))
+        def huippu(x):
+            return next(y for y in range(13, 32) if etuala[y][x][0] >> 12 == 8) * 16
+        self.assertEqual({huippu(x) for x in range(17, 30)}, {alempi})
+        self.assertEqual((huippu(ylempi // 16), huippu(1)), (17 * 16, alempi + 4 * 16))
+        self.assertNotEqual(huippu(ylempi // 16 - 1), 17 * 16)
+
+
+class Finaali(unittest.TestCase):
+    def test_nakyy_vasta_kun_kaikki_lopputasot_ovat_valmiit(self):
+        kaikki = {f"{loppu}_{osa}" for loppu in tg.LOPUT for osa in range(1, tg.OSIA[loppu] + 1)}
+        with mock.patch.object(tg, "PIILOSSA", ()):
+            self.assertTrue(tg.listalla(tg.FINAALI, kaikki | {f"{loppu}_{tg.OSIA[loppu]}" for loppu in tg.LOPUT}))
+            for loppu in tg.LOPUT:
+                self.assertFalse(tg.listalla(tg.FINAALI, kaikki - {f"{loppu}_{tg.OSIA[loppu]}"}), loppu)
+
+    def test_mother_brainin_kaato_on_koko_finaalin_ennatys_ja_vie_listaan(self):
+        eka = tg.huoneen_numero("finaali_1")
+        peli = tgapu.harjoitus(eka)
+        for osa in range(3):
+            peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 200, "oikea")
+            x0, _, x1, y = tg.Taso(tg.KARTAT / f"finaali_{osa + 1}.txt").maali
+            oikealle = puoli(eka + osa, tg.SEURAAVA) == "oikea"
+            x, y = (x0 if oikealle else x1) * tg.RUUTU + 8, (y + 1) * tg.RUUTU - tg.LATTIASTA
+            taso = tg.Taso(tg.KARTAT / f"finaali_{osa + 1}.txt")
+            for nimi, arvo in (("SamusXPosition", x), ("SamusYPosition", y), ("Layer1XPosition", x // 256 * 256),
+                               ("Layer1YPosition", max(0, min(y - 128, taso.kartta.korkeus * 256 - 256)))):
+                peli.kirjoita(nimi, arvo)
+            peli.aja_kunnes(lambda: peli.lue("TG_Maalissa"), 20)
+            self.assertEqual(ovesta(peli, tg.SEURAAVA), eka + osa + 1)
+        ennen = peli.lue("TG_Aika")
+        self.assertGreater(ennen, 0)
+        kuole(peli)
+        self.assertEqual(peli.lue("TG_Huone"), eka + 3)
+        self.assertGreaterEqual(peli.lue("TG_Aika"), ennen, "kello käy kuoleman yli")
+        taistelu = mb.MotherBrain()
+        taistelu.peli, taistelu.n = peli, Pelaaja(peli)
+        taistelu.kunto = (peli.osoite("Enemy_health") & 0xFFFF) + mb.murderbeam.PAA
+        peli.kirjoita("EquippedBeams", mb.KAIKKI)
+        peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
+        taistelu.n.aja(6, "oikea")
+        taistelu.n.kunnes(lambda: mb.rutiini(peli, "MotherBrainBody_Phase2_Thinking"), enintaan=900)
+        taistelu.voita()
+        self.assertEqual(peli.lue("TG_Maalissa"), 2)
+        self.assertEqual(ennatys(peli, eka + 3), peli.lue("TG_Aika"))
+        self.assertGreater(ennatys(peli, eka + 3), ennen)
+        tgapu.odota_lista(peli)
 
 
 if __name__ == "__main__":

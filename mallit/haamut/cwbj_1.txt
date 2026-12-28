@@ -1,0 +1,7 @@
+# Tehty: testit/haamutekija.py
+51 00 9b 01 09 c1 03 05 27 c0 00 00 c1 00 09 37 c0 00 00 64 1d 81 2c 1c 2c 81 1c 2c 81 1c 2c 81
+1c 2c 81 1c 2c 81 2c 14 8a c0 01 f9 3a 3d 3f 5e 1f 14 c0 00 00 c1 fb 00 32 1e 2e 1d 2e 1e c0 04
+f8 c0 09 f7 36 2d 4f 31 c0 f9 fe c0 ff ff c0 01 f8 3b c0 08 f9 35 5f 32 15 c0 ff ff 06 25 1f 2c
+1f 2d c0 04 f9 c0 08 f7 3d 2f 4e 31 c0 f9 fd c0 ff 00 c0 02 f8 33 3d 3f 5e 32 14 c0 00 00 c0 fa
+00 2f 1d 2e 1d 2f c0 04 f8 c0 08 f7 3e 2d 4f 31 c0 f9 fe c0 00 ff c0 01 f8 3b 3e 3d 36 26 26 c0
+06 01 1d 2e 1e 2e 1d 2e 1e 2e 1d 2e 1e 2c 1c c0 06 fe 1c 2d 1f 2c 1b 43 1d 1c 85 ff
