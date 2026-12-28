@@ -52,6 +52,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
   huonetta ei ladata uudestaan ja viivan voi ylittää takaisin kesken taistelun. Tällaiset pomot luettelee `TG_OmaPomo` (`src/tg/pohja.asm`).
   Tekniikka pitää pomon piilossa, kunnes yritys alkaa, tyhjentää taustakerroksen rutiinilla `TG_PomonTausta` eikä anna pomon kuolla: silloin
   voittolippu ei tule eikä alueen tila muutu.
+- `pomo crocomire`: pelin oma Crocomire (merkistö `_crocomire.txt`, lattia rivillä 11, ei `maali`-riviä). Tekniikka valitsee hänen paikkansa,
+  avaa kameran rajat eikä päästä häntä pelin sillalle (x 1600), joten kuolinnäytös ja voittolippu eivät tule.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).

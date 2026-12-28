@@ -224,7 +224,7 @@ TG_OnkoMB:
     CMP.W #TG_Viholliset_motherbrain
     RTS
 
-; Pomot, joiden tekniikka aloittaa taistelun itse alusta, joten huonetta ei ladata uudestaan. C = 1 ja A = pelin oma tila
+; Pomot, joiden taistelua tekniikka ohjaa itse: se aloittaa uuden yrityksen tai lataa huoneen (TG_UusiYritys). C = 1 ja A = pelin oma tila
 ; pankissa $8F, jos huoneessa on sellainen. A ja X muuttuvat.
 TG_OmaPomo:
     LDA.L TG_HuoneTiedot
@@ -233,6 +233,11 @@ TG_OmaPomo:
     CMP.W #EnemyPopulations_Phantoon_0
     BNE +
     LDA.W #RoomState_Phantoon_0
+    SEC
+    RTS
++   CMP.W #EnemyPopulations_Crocomire
+    BNE +
+    LDA.W #RoomState_Crocomire_0
     SEC
     RTS
 +   CLC
