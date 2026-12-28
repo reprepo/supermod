@@ -359,7 +359,7 @@ class Ball4(unittest.TestCase):
         cwbj.tasanteelle(n, 437, 4)
         n.aja(3)
         self.assertEqual(self.tila(n), (0, 0))
-        self.assertEqual(tgapu.palaute(n.peli), "FIRST TWO PUSHES IN THE AIR")
+        self.assertEqual(tgapu.palaute(n.peli), "START AGAIN FROM THE LEFT")
 
     def test_lahtolattia_aloittaa_alusta(self):
         n = self.osa()
