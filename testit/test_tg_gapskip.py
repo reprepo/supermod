@@ -61,6 +61,30 @@ class GapSkip(unittest.TestCase):
         self.assertGreater(n.x, 900)
         self.assertEqual((n.lue("TGP_Auki"), n.lue("TG_Putki")), (0, 0))
 
+    def test_ohitettu_rako_kerrotaan(self):
+        """Ensimmäiseen rakoon pudonnut jatkaa eteenpäin: toinen rako ei avaa mitään, ja syy kerrotaan."""
+        n, tila = viivalla(SARJA)
+        n.lataa(tila)
+        n.kunnes(lambda: n.y > 12 * 16, "oikea", enintaan=500)
+        for _ in range(3):
+            n.aja(20, "oikea", "a")
+            n.aja(16, "oikea")
+        n.kunnes(lambda: n.x <= 470, "vasen", enintaan=300)
+        gapskip.yli(n, 624, 688)
+        n.aja(2)
+        self.assertEqual((n.lue("GS_Tehty"), n.lue("TGP_Auki"), tgapu.palaute(n.peli)), (0, 0, "START AGAIN AT THE FIRST GAP"))
+
+    def test_saman_raon_toistaminen_ei_ole_virhe(self):
+        n, tila = viivalla(SARJA)
+        n.lataa(tila)
+        gapskip.yli(n, 416, 448, pito=10)
+        n.kunnes(lambda: n.x <= 455, "vasen", enintaan=300)
+        n.aja(12, "vasen", "a")
+        n.kunnes(lambda: n.x <= 200, "vasen", enintaan=400)
+        gapskip.yli(n, 416, 448, pito=10)
+        n.aja(2)
+        self.assertEqual((n.lue("GS_Tehty"), n.lue("TG_Putki"), tgapu.palaute(n.peli)), (6, 1, ""))
+
 
 if __name__ == "__main__":
     unittest.main()
