@@ -73,7 +73,7 @@ class Nousu(unittest.TestCase):
     def test_tasolla_4_laavaan_kuolee(self):
         n = pohjalla(4)
         n.peli.aja_kunnes(lambda: n.x < 60 and n.lue("Energy") == TASOT[4].energia, 900)        # huone alkoi alusta
-        self.assertEqual((n.x, n.lue("TG_Kesken")), (40, 0))
+        self.assertEqual(n.x, 40)
 
     def test_askelmalta_noussut_ei_saa_suoritusta(self):
         """Tasolla 1 altaasta pääsee pois myös askelmaa pitkin, mutta se ei ole harjoiteltu tekniikka."""

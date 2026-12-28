@@ -1,0 +1,90 @@
+# Wrap-around shot, normaali: kolme lohkoa eri korkeuksilla ja lyhyt aika.
+merkisto _koulu.txt
+koko 1 2
+laatasto A
+alku 2 12
+lahto 4
+ovi vasen 25 0
+maali 1 25 3 28
+ovi vasen 8 1
+plm TG_PLM_Este 5 25 0
+plm TG_PLM_Taulu 1 24 1
+plm TG_PLM_Taulu 1 21 2
+plm TG_PLM_Taulu 1 20 4
+
+[merkit]
+# Pelin oma ampumislohko: palautuu itsestään noin 7 sekunnissa
+R 52 ammuttava 00
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFF......B
+BBBBBBCCC......B
+BBBBBV.........B
+BBBBBV.........B
+BBBBBV......FFFB
+BBBBBV.........B
+BBBBBV.........B
+BBBBBV.........B
+RBBBBV...FF....B
+RBBBBV.........B
+BBBBBV.........B
+BBBBBV.........B
+RCCCCC......FFFB
+B..............B
+B..............B
+B..............B
+B..............B
+BllLFFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 8 viiva
+tausta 3 25 viiva
+0 3 taso3

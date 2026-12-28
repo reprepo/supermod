@@ -84,6 +84,41 @@ class Portti(unittest.TestCase):
         n.aja(2)
         self.assertEqual((n.lue("HBJ_Kuopassa"), n.lue("CB_Vaadittu")), (0, 2))
 
+    def test_maalitasanteella_alkanut_ketju_ei_kelpaa(self):
+        """Raon yli voi hypätä juosten. Sen jälkeen tehty ketju ei avaa porttia ennen paluuta lähtötasanteelle."""
+        n = huone(3)
+        n.kunnes(lambda: n.x >= 170, "oikea", "b")
+        n.aja(12, "oikea", "b", "a")
+        n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea", "b", "a")
+        self.assertGreaterEqual(n.x, maalin_reuna(3))
+        vinobomb.palloksi(n)
+        tila, tyontoja = n.tallenna(), 0
+        for alku in range(maalin_reuna(3) + 4, maalin_reuna(3) + 44, 4):
+            for toinen, takaisin in ((53, 12), (53, 14), (54, 14)):
+                n.lataa(tila)
+                tyontoja = max(tyontoja, self.ketju_paikalla(n, alku, toinen, takaisin))
+                self.assertEqual(n.lue("TGP_Auki"), 0, (alku, toinen, takaisin))
+        self.assertGreaterEqual(tyontoja, 2)    # ketju itse onnistuu: vain sen alkupaikka ei kelpaa
+
+    def ketju_paikalla(self, n, alku, toinen, takaisin):
+        """Palauttaa työnnöt, jotka tulivat ilmassa."""
+        n.kunnes(lambda: abs(n.x - alku) < 4, "oikea" if n.x < alku else "vasen", enintaan=60)
+        n.aja(8)
+        tyontoja, tyonto, ennen, ilmassa = 0, 0, 0, 0
+        for ruutu in range(300):
+            suunta = vinobomb.suunta_annettu(n)
+            if suunta and not ennen:
+                tyontoja, tyonto = tyontoja + 1, ruutu
+            ennen, kulunut = suunta, ruutu - tyonto
+            ilmassa = max(ilmassa, n.lue("CB_Tyontoja"))
+            if tyontoja and kulunut > 8 and n.lue("SamusYDirection") == 0:
+                break
+            pommi = ruutu in (0, 1, toinen, toinen + 1) or tyontoja == 1 and kulunut in (28, 29)
+            oikea = 2 <= ruutu < 5 if tyontoja == 0 else tyontoja > 1 and kulunut >= 8
+            n.aja(1, *(("x",) if pommi else ()), *(("oikea",) if oikea else ("vasen",) if tyontoja == 1 and kulunut >= takaisin else ()))
+        n.aja(3)
+        return ilmassa
+
     def test_mitat_ovat_samat_kuin_kartoissa(self):
         peli = tgapu.lista()
         mitat = tgapu.rom_kohta(peli.osoite("HBJ_Mitat"))

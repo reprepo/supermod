@@ -460,7 +460,7 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 | B | Jatkuva wall jump, jatkuva vino bomb jump, ceiling bomb jump, moonfall, grapple jump, Kraid quick kill |
 | C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
 
-- Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jää pois.
+- Listalla on 28 riviä. Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja siitä eteenpäin. Kago jäi tästä pois ja tehtiin myöhemmin.
 - Tasoja on viisi, paitsi crystal sparkissa kolme ja murder beamissa ja spike suitissa neljä.
 - **Lista** on jaettu aiheittain neljälle sivulle: JUMPS, BALL, SPEED ja TRICKS. L ja R vaihtavat sivua. X-Ray climbin rivillä lukee, että
   tasoja on lisää. Kun kohdistin on tasolla 6 tai yli, numerorivi alkaa kuudesta ja muiden rivien tankit ovat piilossa.
@@ -540,6 +540,22 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   2 rako on 2 laattaa, tasolla 3 niitä on kaksi seitsemän laatan välein, tasolla 4 rakoja on kolme, ja keskimmäinen on 4 laattaa
   leveä ja toinen puoli laatan alempana. Kapealla raolla alas on painettava 0-4 ruudun päästä reunasta. Tasainen 3 laatan rako
   onnistuisi vain osalla askelista. Downback jäi pois: se ei pidennä ylitystä juostessa eikä vie läpi 2 laatan aukosta.
+- **Hitboxing** (4 tasoa): Plasman osuma tekee vihollisesta 16 ruuduksi koskemattoman, eikä peli silloin tutki myöskään sen
+  kosketusta Samukseen. Muilla säteillä sama ei toimi edes ladattuna. Laukaisun ikkuna on juosten 19–20 ruutua ja kävellen noin 8.
+  Kahden peräkkäisen vihollisen läpi mennään yhdellä laukauksella, ja niiden väli määrää vaikeuden: 40, 52 ja 64 pikseliä ovat 10–12,
+  8–9 ja 5–7 ruutua (taso 4). Hakkaaminen veisi läpi lähes aina, joten ohitus kelpaa vain, jos laukausta ennen on 40 ruudun tauko.
+  Tasolla 4 osuma vie myös jo tehdyt ohitukset. Maaliovelta tultaessa viholliset ovat poissa, koska matalassa käytävässä niitä ei voi väistää.
+- **Wrap-around shot** (3 tasoa): peli hakee säteen lohkot laskulla rivi × leveys + sarake ja tarkistaa vain säteen keskikohdan. Kun
+  Wave-säteen reuna on oikean seinän ulkopuolella, se osuu seuraavan rivin alkuun eli vasempaan seinään laattaa alempana. Näin käy
+  vain pystysuunnassa liikkuvalle säteelle, joten vaakaan ammuttu ei tule takaisin. Rivin valitsee etäisyys seinästä: laatan verran
+  kauempaa säde osuu laattaa ylemmäs, ja käytettyihin riveihin osuu seisten 24-28 pikselin alueelta. Huone on ruudun levyinen, jotta
+  osuma näkyy. Wave osuisi lohkoihin myös suoraan seinän läpi, joten peli hyväksyy vain reunan yli tulleen osuman. Tasolla 3 on
+  kolme lohkoa ja 6 sekuntia, ja malli käyttää niihin 4.
+- **Kago** (3 tasoa): osuma ei tönäise, jos käännös tai muodonmuutos on kesken koko viiden ruudun ajan, jolloin peli yrittää aloittaa
+  tönäisyn. Liike kestää kuusi ruutua, joten painalluksen ikkuna on kaksi ruutua kaikista lähdöistä, maassa ja ilmassa. Pallo pudotessa
+  antaa 3–5 ruutua, koska Samuksen osuma-alue kutistuu ja osuma viivästyy itsestään. Kyykistyminen kestää kolme ruutua eikä riitä.
+  Vihollinen on pelin oma Kago-pesä, johon laukaukset eivät tehoa. Tasolla 2 ajoitus saa mennä kolme ruutua ohi, ja tasolla 3 on kaksi
+  pesää tarkalla ajoituksella: toisen päälle pudotaan korokkeelta. Neljäs taso olisi vain lisää samoja pesiä.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
@@ -641,7 +657,7 @@ Käyttäjän päätökset 28.12.2026:
 - Jos tekniikka ei anna viittä aidosti erilaista tasoa, johtaja päättää määrän. Tasoja on vähintään kaksi.
 - Jumittavat ja rikkovat glitchit (erät 7 ja 8) saa tehdä viimeisenä. Peli saa jumittua, mutta tallennusten ja ennätysten on kokeissa
   säilyttävä. Muuten tekniikka jää pois.
-- Kago yritetään uudestaan. Jos se ei toimi, se jää pois.
+- Kago yritetään uudestaan. Jos se ei toimi, se jää pois. (Toimii: tehty versioon 3.7.0.)
 - Uusien sivujen lopputasoista päätetään myöhemmin. Suuri finaali vaatii vain nykyiset neljä.
 
 Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia on 56. Kun tekniikka valmistuu, päivitä sen tila ja tasomäärä:
@@ -660,9 +676,9 @@ Tehty tai työn alla ovat myös kaikki edellisten osioiden 29 tekniikkaa. Uusia 
 | 2 | **Whomple jump** | Hypätään heti huoneen alussa edellisestä huoneesta tuodulla juoksuvauhdilla ja jatketaan Space Jumpilla koko huoneen yli koskematta pylväisiin. | [wiki: Colosseum](https://wiki.supermetroid.run/Colosseum); Any% KPDR ja 100% | MOVES | 3 | tekemättä |
 | 2 | **Horizontal bomb jump** (HBJ) | Pommit ajoitetaan niin, että pallo lentää sivulle eikä ylös. Ylitetään vesi tai kuilu ilman Speediä tai Gravitya. | [wiki: Bomb Jump](https://wiki.supermetroid.run/Bomb_Jump); Phantoon-ensin-reitit ja Low%: [Any%-ajajan maininta](https://www.speedrun.com/supermetroid/runs/zpqdokvy) | ROUTES | 5 | tehty: 5 tasoa |
 | 2 | **Lava dive** | Noustaan laavan läpi seinähypyillä ilman Gravitya, ennen kuin energia loppuu. | [wiki: Lava Dive Room](https://wiki.supermetroid.run/Lava_Dive_Room); GT Classic, Any% GT, RBO: [ajajan maininta, GT Code](https://www.speedrun.com/supermetroid/runs/yve3lvom) | ROUTES | 5 | tehty: 5 tasoa |
-| 2 | **Wrap-around shot** | Pitkä Wave-säde jatkuu huoneen muistin reunan yli ja ilmestyy toiselle puolelle. Sillä avataan ovi, johon ei muuten osu. | [wiki: Wrap-around Shot](https://wiki.supermetroid.run/Wrap-around_Shot); [100%, Crocomiren huone](https://www.youtube.com/watch?v=t6Tmu8w9yIQ) | SHOTS | 3 | tekemättä |
-| 2 | **Hitboxing** (passing through enemies) | Vihollista ammutaan Plasmalla tai ladatulla säteellä juuri ennen kosketusta. Osuman jälkeen sen läpi voi juosta vahingoittumatta. | [wiki: Red Kihunter Shaft](https://wiki.supermetroid.run/Red_Kihunter_Shaft), [wiki: KPDR Room Strategies](https://wiki.supermetroid.run/KPDR_Room_Strategies); Any% KPDR | SHOTS | 4 | tekemättä |
-| 2 | **Kago** (kagoing, kagoball) | Keskeytymätön liike, kuten morph tai kääntyminen, aloitetaan juuri osuman hetkellä. Samus kulkee vihollisen läpi ilman iskua taaksepäin. | [wiki: Kagoing](https://wiki.supermetroid.run/Kagoing); [Kago the Kagos RTA](https://www.youtube.com/watch?v=wwhAvjtkfKg), Any% KPDR (Attic) | SHOTS | 3 | yritetään uudestaan |
+| 2 | **Wrap-around shot** | Pitkä Wave-säde jatkuu huoneen muistin reunan yli ja ilmestyy toiselle puolelle. Sillä avataan ovi, johon ei muuten osu. | [wiki: Wrap-around Shot](https://wiki.supermetroid.run/Wrap-around_Shot); [100%, Crocomiren huone](https://www.youtube.com/watch?v=t6Tmu8w9yIQ) | SHOTS | 3 | tehty: 3 tasoa. Etäisyys reunasta valitsee rivin |
+| 2 | **Hitboxing** (passing through enemies) | Vihollista ammutaan Plasmalla tai ladatulla säteellä juuri ennen kosketusta. Osuman jälkeen sen läpi voi juosta vahingoittumatta. | [wiki: Red Kihunter Shaft](https://wiki.supermetroid.run/Red_Kihunter_Shaft), [wiki: KPDR Room Strategies](https://wiki.supermetroid.run/KPDR_Room_Strategies); Any% KPDR | SHOTS | 4 | tehty: 4 tasoa. Vain Plasma toimii, ladattuna tai ilman |
+| 2 | **Kago** (kagoing, kagoball) | Keskeytymätön liike, kuten morph tai kääntyminen, aloitetaan juuri osuman hetkellä. Samus kulkee vihollisen läpi ilman iskua taaksepäin. | [wiki: Kagoing](https://wiki.supermetroid.run/Kagoing); [Kago the Kagos RTA](https://www.youtube.com/watch?v=wwhAvjtkfKg), Any% KPDR (Attic) | SHOTS | 3 | tehty: 3 tasoa. Käännöksen ikkuna on kaksi ruutua |
 | 2 | **Shinechargen kuljetus: halfie, Ocean Fly ja Behemoth spark** | Lataus kuljetetaan kohti seuraavaa huonetta tai estettä ennen kuin se sammuu, ja spark laukaistaan kesken hypyn. | [wiki: West Ocean](https://wiki.supermetroid.run/West_Ocean), [wiki: Climb](https://wiki.supermetroid.run/Climb); [Any%, full halfie](https://www.speedrun.com/supermetroid/runs/yojvev0m), [100%, Ocean Fly](https://www.speedrun.com/supermetroid/runs/zn59vj8z) | SPARKS | 5 | tehty: 5 tasoa. Latausta jää 73, 39, 32 ja 12 ruutua |
 | 2 | **Speedkeep** | Pallo avataan juuri piikkiin osuessa, jolloin juoksunopeus säilyy osuman yli. | [wiki: Speedkeep](https://wiki.supermetroid.run/Speedkeep); [100%, Attic](https://www.speedrun.com/supermetroid/runs/yd5g97wm) | SPARKS | 3 | tehty: 3 tasoa. Ikkuna on yksi ruutu osuman jälkeen |
 | 2 | **Chain temporary blue** | Temporary bluen tilaa jatketaan hypyillä, jotta samalla latauksella rikotaan monta speed-lohkojen riviä. | [wiki: Blue Suit Glitch#Temporary](https://wiki.supermetroid.run/Blue_Suit_Glitch#Temporary), [wiki: Aqueduct](https://wiki.supermetroid.run/Aqueduct); 100%, Any% KPDR (Attic) | SPARKS | 4 | tehty: 4 tasoa. Alkaa speedballista ja vie 2-3 lohkorivin läpi |
