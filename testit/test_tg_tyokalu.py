@@ -22,6 +22,11 @@ class Ketjut(unittest.TestCase):
                                                "loppuspeed", "lopputricks", "finaali"))
         self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
 
+    def test_huoneen_tiedot_luetaan_oikeasta_pankista(self):
+        """Tiedot olivat ennen pankissa $B8. Muista haaroista tuleva koodi voi vielä lukea niitä sieltä."""
+        for polku in (tg.REPO / "src/tg").rglob("*.asm"):
+            self.assertNotIn("$B80000+!TGT", polku.read_text(encoding="utf-8"), f"{polku.name}: käytä !TG_TiedotPankki+!TGT_...")
+
     def test_koodi_menee_vain_pankkeihin_joissa_tyomuisti_nakyy(self):
         lohkot = {"ROM_TG_Tekniikat": (0x808000, 0x810FFF), "ROM_TG_UudetTekniikat1": (0x89F800, 0x89FFFF),
                   "ROM_TG_UudetTekniikat2": (0x8EF000, 0x8EFFFF)}
