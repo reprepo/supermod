@@ -327,7 +327,7 @@ class Kytkin(unittest.TestCase):
             self.assertEqual((peli.lue("TG_Haamu"), self.teksti(peli, 23, 22, 5), self.teksti(peli, 18, 3, 28)), (tila, arvo, selite))
         self.assertEqual(peli.lue("TG_OmatVarusteet"), 0)
         peli.paina("alas")
-        self.assertEqual(peli.lue("TG_Kohta"), 0)
+        self.assertEqual(peli.lue("TG_Kohta"), tgapu.SEKOITUS)
         peli.paina("ylos")
         self.assertEqual(peli.lue("TG_Kohta"), KYTKIN)
 
