@@ -14,7 +14,7 @@ TG_loppujumps:
     %TG_Osa(0, 0, 0, 0, 0, LJ_Ruutu2, LJ_Yritys, 1, .o2)
     %TG_Osa(!Morph|!Gravity|!SpringBall, 0, 0, 0, 0, LJ_Ruutu3, LJ_Yritys, 6, .o3)
     %TG_Osa(!Morph|!Grapple, 0, 0, 0, 0, LJ_Ruutu4, LJ_Yritys4, 6, .o4)
-  .o1: db "WALK AND JUMP AT THE EDGE",!N_Rivi,"PRESS ",!N_Hyppy," PAST THE PILLAR",!N_Rivi,"THEN CROUCH JUMP TWICE",0
+  .o1: db "WALL JUMP UP THE SHAFT",!N_Rivi,"CONT. WALL JUMP: WALK ONLY",!N_Rivi,"THEN CROUCH JUMP TWICE",0
   .o2: db "ONE-WALL JUMP TO THE TOP",!N_Rivi,"THEN DAMAGE BOOST",!N_Rivi,"OFF THE RIPPER",0
   .o3: db "GRAVITY JUMP UP",!N_Rivi,"THEN SPRING BALL JUMP",!N_Rivi,"INTO THE SMALL GAP",0
   .o4: db "GRAPPLE JUMP UP THE SHAFT",!N_Rivi,"FOUR JUMPS IN A ROW",0

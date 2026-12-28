@@ -48,7 +48,7 @@ class Lahto(unittest.TestCase):
 
     def test_hypyn_kohta_on_sama_kuin_taulukossa(self):
         """Taulukon rajojen ulkopuolelta ei voi potkaista, ja sisällä onnistuu yli 70 % kohdista."""
-        for taso, alue in ((1, range(172, 193)), (3, range(172, 183))):
+        for taso, alue in ((1, range(173, 192)), (3, range(173, 182))):
             n, _ = huone(taso)
             lahto(n, 60)
             alku, tulos = n.tallenna(), {}
@@ -89,13 +89,20 @@ class Ajoitus(unittest.TestCase):
 
 class Neuvot(unittest.TestCase):
     def neuvo(self, taso, kohta, *napit):
-        n, _ = huone(taso)
+        return self.neuvo_hypysta(huone(taso)[0], kohta, *napit)
+
+    def neuvo_hypysta(self, n, kohta, *napit):
         malli.hyppy(n, kohta, *napit)
         for _ in range(150):
             if tgapu.palaute(n.peli):
                 break
             n.aja(1, "oikea", "a", *napit)
         return tgapu.palaute(n.peli)
+
+    def test_alussa_ei_neuvota(self):
+        for taso in range(1, 6):
+            with self.subTest(taso=taso):
+                self.assertEqual(tgapu.palaute(tgapu.harjoitus(tg.huoneen_numero(f"cwj_{taso}"))), "")
 
     def test_juoksusta(self):
         self.assertIn("LESS SPEED", self.neuvo(2, 160, "b"))
@@ -104,7 +111,18 @@ class Neuvot(unittest.TestCase):
         self.assertEqual(self.neuvo(2, 160), "JUMP CLOSER TO THE EDGE")
 
     def test_liian_myohaisesta_hypysta(self):
-        self.assertEqual(self.neuvo(3, 186), "JUMP A LITTLE EARLIER")
+        """Myös tason 4 ensimmäisessä raossa, jonka laava on toisen raon laavaa ylempänä, ja heti alueen jälkeen reunalla."""
+        for taso, kohta in ((3, 186), (4, 183), (4, 189), (2, 191)):
+            with self.subTest(taso=taso, kohta=kohta):
+                self.assertEqual(self.neuvo(taso, kohta), "JUMP A LITTLE EARLIER")
+
+    def test_tason_4_toisesta_raosta(self):
+        for kohta, neuvo in ((620, "JUMP CLOSER TO THE EDGE"), (642, "JUMP A LITTLE EARLIER")):
+            with self.subTest(kohta=kohta):
+                n, _ = huone(4)
+                malli.rako(n, 173, PILARI)
+                n.aja(130)                              # edellinen palaute pois
+                self.assertEqual(self.neuvo_hypysta(n, kohta), neuvo)
 
     def test_kavelysta_moatissa(self):
         self.assertIn("MORE SPEED", self.neuvo(5, 208))

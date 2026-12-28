@@ -6,7 +6,7 @@ from ajuri import rakenna, symbolit
 from kierros import kaada, poistu, siirra
 from huoneet_kuva import tiedostokohta
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
-from v2apu import kuuntele, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus
+from v2apu import kuuntele, osoite, pomohuoneeseen, spriteja, taustan_kirkkaus, varatankki_tayttyy
 
 BOTWOON = 5
 KUNTO, TAVALLINEN_KUNTO, RAIVORAJA = 3700, 3000, 1600
@@ -346,6 +346,28 @@ class Raivo(unittest.TestCase):
             peli.kirjoita("Energy", 1000)
             peli.aja(2)
             self.assertEqual(1000 - peli.lue("Energy"), vahinko)
+
+    def test_kuplat_ja_pallot_nakyvat_kun_varatankki_tayttyy(self):
+        """Aika seisoo täytön ajan: pallot eivät liiku eivätkä satuta."""
+        peli = raivossa()
+        self.rengas(peli, "keskelle")
+        siirra(peli, 0x30, LATTIA)
+        elossa(peli, 5)
+        self.assertEqual(tila(peli), LAHESTYY)
+        kuplia = peli.tallenna()
+        for hetki, laatat, vahintaan in (("kuplat", KUPLAT, 4), ("pallot", range(0x3FC8, 0x3FCC), 6)):
+            with self.subTest(hetki=hetki):
+                peli.lataa(kuplia)
+                if hetki == "pallot":
+                    odota(peli, lambda: tila(peli) == RENGAS and len(pallot(peli)) == 8)
+                    elossa(peli, 14)
+                varatankki_tayttyy(peli)
+                ennen = pallot(peli)
+                for _ in range(40):
+                    peli.aja(1)
+                    self.assertEqual(peli.lue("GameState"), 0x1B)
+                    self.assertGreaterEqual(spriteja_laatoilla(peli, laatat), vahintaan)
+                self.assertEqual(pallot(peli), ennen)
 
     def test_raivo_ei_hidastu(self):
         peli = raivossa()
