@@ -163,7 +163,7 @@ PALUUJAKSO = 4                  # paluureitin laattoja yhdessä PLM:ssä: lyhyet
 ESINEET = {"varia": 0x0001, "springball": 0x0002, "morph": 0x0004, "screw": 0x0008, "gravity": 0x0020, "hijump": 0x0100,
            "space": 0x0200, "bombs": 0x1000, "speed": 0x2000, "grapple": 0x4000, "xray": 0x8000}
 TEKNIIKAN_ESINEET = 0xFFFF
-VIHOLLISPALETIT = 1, 2, 3, 7    # huoneessa voi olla neljää eri vihollista
+VIHOLLISPALETIT = 1, 3, 7, 2    # huoneessa voi olla neljää eri vihollista; paletti 2 jää haamulle 1-3 lajin huoneissa
 VIHOLLISEN_OLETUKSET = "0", "2000", "0", "0", "0"
 # Pelin oletusnapit: sama järjestys kuin ohjaimen biteissä.
 NAPIT = {"b": 0x8000, "y": 0x4000, "select": 0x2000, "start": 0x1000, "ylos": 0x0800, "alas": 0x0400, "vasen": 0x0200,
