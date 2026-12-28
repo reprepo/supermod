@@ -542,12 +542,12 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
 - **Ceiling bomb jump** (mitattu pelissä): kun pommi lasketaan 17–18 ruudun välein eli noin kolme kertaa sekunnissa, ilmassa on kolme
   pommia ja pallo putoaa työntöjen välissä vain 8–9 pikseliä katosta, joten jokainen pommi osuu. Yksittäinen väli saa olla 16–20 ruutua.
-  Alle 16 ruudun jälkeen painettua pommia peli ei laske lainkaan (jäähy), ja tasainen 19 putoaa usein. Pallo etenee noin 6 pikseliä
-  sekunnissa, kun oikealle naputetaan silloin, kun se ei ole seuraavaksi räjähtävän pommin oikealla puolella. Rytmi etsitään laatan
-  korkuisessa tunnelissa, jonka lattia loppuu. Simuloitu pelaaja, jonka jokainen pommi heittää satunnaisesti ruudun suuntaansa ja joka
-  reagoi 6 ruudun viiveellä, pääsi viiden ja kymmenen laatan raon yli joka kerta (14/14), kun keskiväli oli 17 tai 18. Kahden ruudun
-  heitolla onnistui 3/14. Naputuksen kesto saa olla 2–6 ruutua (28/28), mutta 10 ruudun naputuksella pallo putoaa (0/7). Kolme tasoa: leijunta, viisi ja kymmenen laattaa. Portti
-  vaatii 8 ja 16 työntöä raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
+  Alle 16 ruudun jälkeen painettua pommia peli ei laske lainkaan (jäähy), ja tasainen 19 putoaa usein, joten palkin ikkuna on 17–18. Pallo
+  etenee noin 6 pikseliä sekunnissa, kun oikealle naputetaan silloin, kun se ei ole seuraavaksi räjähtävän pommin oikealla puolella. Rytmi
+  etsitään laatan korkuisessa tunnelissa, jonka lattia loppuu. Simuloitu pelaaja, jonka jokainen pommi heittää satunnaisesti ruudun
+  suuntaansa ja joka reagoi 6 ruudun viiveellä, pääsi viiden ja kymmenen laatan raon yli joka kerta (14/14), kun keskiväli oli 17 tai 18.
+  Kahden ruudun heitolla onnistui 3/14. Naputuksen kesto saa olla 2–6 ruutua (28/28), mutta 10 ruudun naputuksella pallo putoaa (0/7).
+  Kolme tasoa: leijunta, viisi ja kymmenen laattaa. Portti vaatii 8 ja 16 työntöä raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
   painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4

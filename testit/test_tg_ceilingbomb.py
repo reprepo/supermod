@@ -7,7 +7,7 @@ import tg
 from mallitekija import Nauhoitin
 from mallit import ceilingbomb as malli, mockball
 
-IKKUNA = range(17, 20)          # ruutua edellisestä pommista
+IKKUNA = range(17, 19)          # ruutua edellisestä pommista
 RAOT = {2: 19 * 16, 3: 24 * 16}         # raon toinen reuna
 
 
@@ -84,13 +84,12 @@ class Rytmi(unittest.TestCase):
         self.assertIn("TOO EARLY", self.putoa())
 
     def test_tasaisesti_liian_hidas_tahti_on_syy(self):
-        """Palkki näyttää GOOD, mutta 19 ruudun väli toistuvasti jää jälkeen."""
         self.leijunta()
-        for _ in range(6):
+        for k in range(6):
             self.n.aja(1, "x")
-            self.assertEqual(self.n.lue("TG_PalkkiTulos"), 1)
+            self.assertEqual(self.n.lue("TG_PalkkiTulos"), 2 if k else 1)
             self.n.aja(18)
-        self.assertIn("TOO SLOW  BOMB SOONER", self.putoa())
+        self.assertIn("BOMB TOO LATE", self.putoa())
 
     def test_liian_pitka_naputus_on_syy(self):
         self.leijunta()
