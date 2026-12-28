@@ -137,6 +137,39 @@ class Nousu(unittest.TestCase):
         self.assertEqual(n.lue("TGP_Auki"), 1)
         self.assertIn("OUT OF THE LAVA", tgapu.palaute(n.peli))
 
+    def test_alaulkonema_ei_anna_pohjavirhetta(self):
+        """Tason 5 alaulkonemalle pysähtyminen ei anna pohjalle putoamisen virheneuvoa."""
+        n = pohjalla(5, malli.KUILU + 60)
+        n.aja(8, "vasen")
+        n.aja(1, "vasen", "a")
+        n.aja(8, "vasen", "a")
+        ed, paik = n.x, 0
+        while paik < 2 and n.lue("SamusYDirection"):
+            n.aja(1, "vasen", "a")
+            paik, ed = paik + 1 if n.x == ed else 0, n.x
+        n.aja(4, "oikea")
+        n.aja(2, "oikea", "a")
+        n.kunnes(lambda: n.y < 425, "oikea", "a", enintaan=120)
+        n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea", enintaan=120)
+        n.aja(3)
+        self.assertEqual(n.y, 443)
+        self.assertEqual(tgapu.palaute(n.peli), "")
+        malli.nouse(n, "vasen", samaan=999)
+        n.kunnes(lambda: n.maalissa, "oikea", enintaan=200)
+        self.assertTrue(n.maalissa)
+
+    def test_vapaan_tason_putki_jatkuu_yli_kolmen_sukelluksen(self):
+        """Vapaalla tasolla energia täyttyy tasanteella, jotta peräkkäiset sukellukset kasvattavat putkea."""
+        n = pohjalla(1)
+        for putki in range(1, 5):
+            malli.nouse(n, "oikea", samaan=999)
+            n.aja(3)
+            self.assertEqual(n.lue("TG_Putki"), putki)
+            self.assertEqual(n.lue("Energy"), TASOT[1].energia)
+            if putki < 4:
+                n.kunnes(lambda: n.x < 14 * 16, "vasen", enintaan=100)
+                n.kunnes(lambda: n.y > 200 and n.lue("SamusYDirection") == 0, enintaan=600)
+
 
 if __name__ == "__main__":
     unittest.main()

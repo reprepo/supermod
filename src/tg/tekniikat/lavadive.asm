@@ -26,6 +26,7 @@ LD_Loppu:  db "TOO SLOW: OUT OF ENERGY",0
 LD_Yksi:   db "WALL JUMP TO GET HIGHER",0
 LD_Lisaa:  db "KEEP WALL JUMPING",0
 LD_Ylos:   db "OUT OF THE LAVA",0
+LD_Pohjat: dw 24*16, 27*16, 42*16, 42*16, 42*16 ; pohjan y-raja tasoittain: ulkonemat ja paluuaskelmat jäävät ylemmäs
 
 LD_Yritys:
     LDA.W #$0000
@@ -39,6 +40,7 @@ LD_Yritys:
 
 LD_Ruutu:
     LDA.L LD_Energia
+    BEQ +
     CMP.W Energy
     BCS +
     LDA.W #$0001                                ; energia nousi: se oli loppunut
@@ -65,10 +67,14 @@ LD_Ruutu:
     BCC .matalalla
     LDA.W #$0001
     STA.L LD_Kavi
+    JSL TG_TasoX
+    LDA.W SamusYPosition
+    CMP.W LD_Pohjat,X                           ; ulkonemat ja paluuaskelmat eivät ole pohja
+    BCC .matalalla
     LDA.W SamusYDirection
-    BNE .paluu
+    BNE .pohjaPaluu
     LDA.L LD_Hypyt                              ; putosi takaisin pohjalle
-    BEQ .paluu
+    BEQ .pohjaPaluu
     LDY.W #LD_Yksi
     CMP.W #$0002
     BCC +
@@ -76,6 +82,8 @@ LD_Ruutu:
 +   TYA
     JSL TG_VirheTeksti
     BRA .hypytNollaan
+  .pohjaPaluu:
+    RTL
 
   .matalalla:
     LDY.W SamusYDirection
@@ -97,6 +105,9 @@ LD_Ruutu:
     BNE .alkuun
     LDA.W #$0000
     STA.L LD_Loppui
+    LDA.W MaxEnergy                             ; vapaalla tasolla seuraava sukellus alkaa täydellä energialla
+    STA.W Energy
+    STA.L LD_Energia
     BRA .alkuun
   .vasen:
     CPY.W #!LD_Alku                             ; lähtötasanteella (ei askelmalla): uusi yritys alkaa ilman loppumislippua
@@ -110,6 +121,7 @@ LD_Ruutu:
     JSL TG_Suoritus
     LDA.W #LD_Ylos
     JSL TG_Palaute
+    BRA .vapaaNollaus
   .alkuun:
     LDA.W #$0000
     STA.L LD_Kavi
