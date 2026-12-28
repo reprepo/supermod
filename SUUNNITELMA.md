@@ -514,6 +514,9 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   korkeuksilta, mutta kahden lohkon rajalla se kapenee yhteen ruutuun. Siksi kuilu on laatan levyinen. Voltista ei voi kääntyä.
 - **Bounce ball** (4 tasoa): pallo säilyttää juoksuvauhdin, kun hyppynappi pysyy pohjassa muodonmuutoksen yli, ja pomppaa vedessä noin 14
   laattaa. Jalat vedessä vievät vauhdin heti. Tasolla 3 pompataan piikkien yli, ja tasolla 4 altaita on kaksi.
+- **Gap skip** (4 tasoa): reunan yli juossut Samus painaa ilmassa alas, jolloin osuma-alue lyhenee ja jalat nousevat 11 pikseliä. Tasolla
+  2 rako on 2 laattaa, tasolla 3 leveys on 4 ja toinen puoli laatan alempana, tasolla 4 rakoja on kolme. Tasainen 3 laatan rako
+  onnistuisi vain osalla askelista. Downback jäi pois: se ei pidennä ylitystä juostessa eikä vie läpi 2 laatan aukosta.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.

@@ -40,8 +40,9 @@ class GapSkip(unittest.TestCase):
 
     def test_ilman_alasta_putoaa(self):
         for huone in (KAPEA, LEVEA):
-            with self.subTest(huone=huone):
-                self.assertEqual(self.rako(huone, None, 0), (0, "HOLD AFTER THE EDGE"))
+            for juoksu in range(80, 101, 4):                                # leveän yli pääsee joskus, mutta se ei kelpaa
+                with self.subTest(huone=huone, juoksu=juoksu):
+                    self.assertEqual(self.rako(huone, None, 0, juoksu), (0, "HOLD AFTER THE EDGE"))
 
     def test_neuvot(self):
         self.assertEqual(self.rako(KAPEA, 0, 3), (0, "HOLD LONGER"))
@@ -53,7 +54,11 @@ class GapSkip(unittest.TestCase):
         gapskip.yli(n, 416, 448, pito=10)
         gapskip.yli(n, 624, 688)
         self.assertEqual((n.lue("TGP_Auki"), n.lue("TG_Putki")), (0, 2))
-        n.kunnes(lambda: n.x >= 940, "oikea", "b", "a", enintaan=400)       # viimeiseen rakoon ja kuopasta ylös
+        n.kunnes(lambda: n.y > 13 * 16 - 10, "oikea", enintaan=200)         # viimeiseen rakoon
+        for _ in range(4):
+            n.aja(20, "oikea", "a")                                         # ja kuopasta ylös
+            n.aja(20, "oikea")
+        self.assertGreater(n.x, 900)
         self.assertEqual((n.lue("TGP_Auki"), n.lue("TG_Putki")), (0, 0))
 
 

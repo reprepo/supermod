@@ -1,7 +1,7 @@
 ; tila 768
 ; Gap skip: Samus juoksee reunan yli ja painaa ilmassa alas. Alas tähdätessä osuma-alue lyhenee puoleen ja jalat nousevat, joten hän
-; ylittää raon hyppäämättä. Mitattu juosten: 2 laatan rako ylittyy vain näin, samoin 4 laatan rako, kun toinen puoli on
-; laatan alempana. 3 laatan rako onnistuisi vain osalla askelista.
+; ylittää raon hyppäämättä. Mitattu juosten: 2 laatan rako ylittyy vain näin, 4 laatan rako taas joka askeleelta, kun
+; toinen puoli on laatan alempana. 3 laatan rako onnistuisi vain osalla askelista.
 ;
 ; Käytävä on kolmen laatan korkuinen. Kuopista pääsee pois hyppäämällä, joten pylväs aukeaa vasta, kun kaikki raot on ylitetty oikein.
 
@@ -102,9 +102,15 @@ GS_Ruutu:
     CMP.W $0002,X
     BCC .muista
     LDA.L GS_Alas
-    BEQ .muista
+    BEQ .ilman
     JSR GS_Ylitti
     BRA .muista
+  .ilman:                                       ; pelkkä juoksu voi kantaa leveän raon yli, kun askel osuu aivan reunalle
+    LDA.W #$0000
+    STA.L GS_Tehty
+    LDA.W #GS_T_Paina
+    JSL TG_VirheTeksti
+    JMP .muista
 
   .kuopassa:                                    ; uusi yritys, kun Samus on noussut kuopasta
     LDA.W SamusYDirection
