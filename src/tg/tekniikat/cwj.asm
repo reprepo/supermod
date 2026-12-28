@@ -14,10 +14,12 @@
 ; Raon voi ylittää juosten ilman potkua, joten maalin edessä on pylväs. Se aukeaa, kun jokaisesta pilarista on potkaistu hypyllä, joka
 ; alkoi pilaria edeltävältä tasanteelta ja jolla ei ole potkaistu mistään muusta.
 
+!CWJ_Syva = 96                           ; alin porras on 4 laattaa lähtötasanteen alapuolella, laava 7
 CWJ_EdLiike  = !TG_TekniikanMuisti+6     ; MovementType edellisellä ruudulla. Sitä ennen on walljump.asm:n muisti
 CWJ_Potkut   = !TG_TekniikanMuisti+8     ; bitti jokaisesta pilarista, josta on potkaistu
 CWJ_Lahto    = !TG_TekniikanMuisti+10    ; Samuksen x hypyn alussa, $7FFF = hyppyä ei lasketa
 CWJ_Kerrottu = !TG_TekniikanMuisti+12    ; 1 = kiinni olevasta pylväästä on jo kerrottu
+CWJ_LahtoY   = !TG_TekniikanMuisti+16    ; Samuksen y hypyn alussa
 CWJ_Juoksi   = !TG_TekniikanMuisti+14    ; muu kuin 0 = hypyssä oli juoksunapin lisävauhtia
 
 TG_cwj:
@@ -26,7 +28,7 @@ TG_cwj:
   .o1: db "WALK AND JUMP AT THE EDGE",!N_Rivi,"HOLD ",!N_Oikea," AND HIT THE CEILING",!N_Rivi,"PRESS ",!N_Hyppy," PAST THE PILLAR",0
   .o3: db "WALK, DO NOT RUN",!N_Rivi,"JUMP AS YOU REACH",!N_Rivi,"THE LAST BLOCK",0
   .o4: db "TWICE IN A ROW",!N_Rivi,"THE SECOND JUMP IS",!N_Rivi,"FROM THE VERY EDGE",0
-  .o5: db "THE MOAT: STAND BELOW",!N_Rivi,"THE STEP, RUN WITH ",!N_Juoksu,!N_Rivi,"AND JUMP AT LAST BLOCK",0
+  .o5: db "THE MOAT: DROP DOWN AND",!N_Rivi,"BACK AGAINST THE STEP",!N_Rivi,"HOLD ",!N_Juoksu,", JUMP AT LAST BLOCK",0
 CWJ_Katto:   db "HIT THE CEILING OR RETAP ",!N_Oikea,0
 CWJ_Pilari:  db "KICK OFF EVERY PILLAR",0
 CWJ_Kavele:  db "LESS SPEED: DO NOT HOLD ",!N_Juoksu,0
@@ -39,12 +41,12 @@ CWJ_Myohaan: db "JUMP A LITTLE EARLIER",0
 ; testit/test_tg_cwj.py tarkistaa.
 CWJ_Mitat:
     dw .t1, .t2, .t3, .t4, .t5, .loppu
-  .t1: dw 15*16, $7FFF, 0, 17*16, 52, 172, 192, 0
-  .t2: dw 15*16, 26*16, 0, 17*16, 52, 172, 192, 0
-  .t3: dw 15*16, 26*16, 0, 17*16, 36, 172, 182, 0
-  .t4: dw 17*16, 55*16, 0, 17*16, 36, 172, 182, 46*16, 20, 635, 642, 0
-  .t5: dw 13*16, 38*16, 1, 25*16, 52, 203, 212, 0
-  .loppu: dw 28*16, $7FFF, 0, 31*16, 52, 396, 416, 0  ; loppujumps, osa 1. Pylväästä kertoo sen oma rutiini
+  .t1: dw 15*16, $7FFF, 0, 17*16, 52, 173, 191, 0
+  .t2: dw 15*16, 26*16, 0, 17*16, 52, 173, 191, 0
+  .t3: dw 15*16, 26*16, 0, 17*16, 36, 173, 181, 0
+  .t4: dw 17*16, 55*16, 0, 17*16, 36, 173, 181, 46*16, 20, 636, 641, 0
+  .t5: dw 13*16, 38*16, 1, 25*16, 52, 203, 211, 0
+  .loppu: dw 28*16, $7FFF, 0, 31*16, 52, 397, 415, 0  ; loppujumps, osa 1. Pylväästä kertoo sen oma rutiini
 
 CWJ_Aloita:
     LDA.W #$0000
@@ -61,8 +63,8 @@ CWJ_Ruutu:
     SEC
     SBC.W $0000,Y
     STA.B DP_Temp18                             ; Samus alimman tasanteen lattiaan verrattuna: seisoessa -21
-    CMP.W #64                                   ; tämän alapuolelta ei enää potkaista
-    BMI +
+    JSR CWJ_Syvalla
+    BCC +
     JSR CWJ_Neuvo
 +   LDA.L CWJ_EdLiike
     TAX
@@ -116,6 +118,8 @@ CWJ_Ruutu:
     JSR CWJ_Neuvo                               ; laskeutui pilarin päälle tai kuoppaan
     LDA.W SamusXPosition
     STA.L CWJ_Lahto
+    LDA.W SamusYPosition
+    STA.L CWJ_LahtoY
     LDA.W #$0000
     STA.L CWJ_Juoksi
     LDA.L TG_Paluulla
@@ -142,13 +146,24 @@ CWJ_Ruutu:
   .loppu:
     RTL
 
+; C = Samus on pudonnut niin syvälle hypyn alusta, että pilarista ei enää potkaista
+CWJ_Syvalla:
+    LDA.W SamusYPosition
+    SEC
+    SBC.L CWJ_LahtoY
+    BCC .paluu
+    CMP.W #!CWJ_Syva
+  .paluu:
+    RTS
+
 ; Potkutta jäänyt hyppy: neuvo vauhdista tai hypyn kohdasta, jos ne eivät käyneet. Y = tason mitat, säilyy kuten X
 CWJ_Neuvo:
     PHX
     PHY
-    LDA.L CWJ_Lahto
-    CMP.W #$7FFF
-    BNE +
+    LDA.L CWJ_Lahto                             ; 0 = Samus ei ole vielä seissyt
+    DEC
+    CMP.W #$7FFE
+    BCC +
     PLY
     PLX
     RTS
@@ -167,9 +182,8 @@ CWJ_Neuvo:
     ADC.W #8
     TAX
     BRA .seuraava
-+   LDA.B DP_Temp18
-    CMP.W #64
-    BPL +
++   JSR CWJ_Syvalla
+    BCS +
     LDA.W $0006,X                               ; laskeutui samalle tasanteelle tai seuraavalle: pilari ei ole kohdalla
     SEC
     SBC.W #32

@@ -740,12 +740,12 @@ class KevytRuutu(KevytApu):
             peli.lataa(alku)
             isoja, pienia = divmod(lisaa, 8)
             arvot = [peli.lue(kentta + 2 * malli) for kentta in kentat]
+            arvot[1] = arvot[1] & ~0x0E00 | 0x0A00              # paletti 5: liman oma on 7 kuten Draygonilla, ja osat lasketaan siitä
             for jarjestys, n in enumerate(n for n in range(18) if n != malli):
                 if jarjestys >= isoja + pienia:
                     peli.kirjoita(kentat[0] + 2 * n, 0)
                     continue
                 arvot[6] |= 0x1000                              # etuala
-                arvot[1] = arvot[1] & ~0x0E00 | 0x0200          # paletti 1: Draygonin osat tunnistetaan paletista 7
                 arvot[10:] = 0x60, peli.lue("Layer1XPosition") + 40 + 10 * n, peli.lue("Layer1YPosition") + 100
                 for kentta, arvo in zip(kentat, arvot):
                     peli.kirjoita(kentta + 2 * n, arvo)
