@@ -514,7 +514,6 @@ Varjo_Siirto:
     RTS
 Varjo_81Loppu:                          ; tästä jatkaa varjo/puku.asm
 
-incsrc "varjo/asetukset.asm"
 incsrc "varjo/vahinko.asm"
 incsrc "varjo/laukaukset.asm"           ; jatkaa pankkia $A2
 incsrc "varjo/taistelu.asm"

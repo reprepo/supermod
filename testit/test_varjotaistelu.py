@@ -1,7 +1,7 @@
 """Varjo-Samuksen taistelu (src/varjo/): voitto, kuolema, hyökkäykset, aseen valinta ja vahingot NORMALissa ja HARDissa."""
 import unittest
 
-from kierros import huone
+from kierros import huone, odota_ohjaus
 from varjoapu import (ALKU, ENERGIA, HYPPY, JUOKSU, KUOLEMA, OHJUS, PALLO, PALUU, PEILI, POMMI, RAIVOON, SADE, SARJA, SUPER, SYOKSY,
                       VALMIS, VAROITUS, Varjotaistelu)
 
@@ -85,6 +85,37 @@ class Kuolema(unittest.TestCase):
         peli.aja_pelitilaan(8, enintaan=3000, hakkaa=("a",))
         self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Aloitus"))
         self.assertEqual((peli.lue("BR_Pomo"), peli.lue("BR_Tila"), peli.lue("BR_Vaikea"), peli.lue("VS_Voitettu")), (0, 1, vaikea, 0))
+
+    def test_yhtaaikainen_kuolema_ei_ole_voitto(self):
+        for vaikea in (0, 1):
+            taistelu = Varjotaistelu(vaikea)
+            peli = taistelu.peli
+            taistelu.odota(PEILI)
+            peli.kirjoita("ReserveEnergy", 0)
+            peli.kirjoita("Energy", 0)
+            taistelu.kunto = 0
+            peli.aja_pelitilaan(0x1A)
+            self.assertEqual(peli.lue("VS_Voitettu"), 0)
+            self.assertNotEqual(peli.lue(0x70133C) ^ 0xFFFF, peli.lue(0x70133E), "pukua ei saa")
+
+    def test_voiton_jalkeen_uudella_kierroksella_ovi_on_kiinni(self):
+        taistelu = Varjotaistelu(0)
+        peli = taistelu.peli
+        taistelu.odota(PEILI)
+        taistelu.kunto = 0
+        taistelu.odota(VALMIS)
+        peli.kirjoita("ReserveEnergy", 0)
+        peli.kirjoita("Energy", 0)
+        peli.aja_pelitilaan(0x1A)
+        peli.aja_pelitilaan(8, enintaan=3000, hakkaa=("a",))
+        odota_ohjaus(peli)
+        peli.kirjoita("BR_Pomo", 9)
+        taistelu.tule_huoneeseen()
+        taistelu.odota(PEILI)
+        for n in range(400):
+            peli.kirjoita("SamusInvincibilityTimer", 1000)
+            peli.aja(1, "oikea", *(("x",) if n % 30 < 6 else ()))
+        self.assertEqual((peli.lue("RoomPointer"), peli.lue("GameState")), (huone(peli, "Huone_Varjo"), 8))
 
     def test_normal(self):
         self.kuole(0)

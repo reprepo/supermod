@@ -8,6 +8,7 @@ math pri on
 incsrc "alkup.asm"    ; disassemblyn nimet, generoitu rakennuskansioon
 incsrc "muisti.asm"   ; modin RAM-muuttujat ja vapaan ROM-tilan jako
 
+incsrc "varjo/asetukset.asm" ; Varjo-Samuksen säädöt, joita myös devmode lukee
 incsrc "perusta.asm"  ; RAM-lohkon nollaus käynnistyksessä
 incsrc "kulku.asm"    ; kierroksen kulku: pomot, ovet, kyvyt, kuolema
 incsrc "valikko.asm"  ; valikko, kello, tulosten näyttö

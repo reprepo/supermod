@@ -22,12 +22,15 @@ class Varjotaistelu:
         if roskaa:
             peli.kirjoita_tavut(peli.osoite("Varjo_Nakyy"), b"\xA5" * 0x20)
             peli.kirjoita_tavut(peli.osoite("VS_Tila"), b"\xA5" * 0x3C0)
-        for nimi, arvo in (("BR_PaikkaX", 0x30), ("BR_PaikkaY", 0xAB)):         # muuten ne asettaa BR_OviKohde
-            peli.kirjoita(nimi, arvo)
-        mene_ovesta(peli, "Ovi_Varjo")
-        peli.aja(5)
+        self.tule_huoneeseen()
         peli.kirjoita("Energy", ENERGIA)
         peli.kirjoita("MaxEnergy", ENERGIA)
+
+    def tule_huoneeseen(self):
+        for nimi, arvo in (("BR_PaikkaX", 0x30), ("BR_PaikkaY", 0xAB)):         # muuten ne asettaa BR_OviKohde
+            self.peli.kirjoita(nimi, arvo)
+        mene_ovesta(self.peli, "Ovi_Varjo")
+        self.peli.aja(5)
 
     def muuttuja(self, nimi, siirto=0):
         return self.peli.osoite(nimi) + siirto

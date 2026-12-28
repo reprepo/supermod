@@ -65,8 +65,8 @@ BR_VihjeLukko     = $7FFB78 ; testejä varten: paikka 1-3, johon jokaisen huonee
 
 ; Devmode: $7FFBA0-FBFF
 Dev_Tila       = $7FFBA0 ; 1 = listalta aloitettu taistelu on kesken. BR_Tila on silloin myös 1
-Dev_Kohta      = $7FFBA2 ; listan kohdistin, 0-14. Säilyy taistelun yli
-Dev_Pomo       = $7FFBA4 ; kokeiltava pomo, 0-9
+Dev_Kohta      = $7FFBA2 ; listan kohdistin, 0-15. Säilyy taistelun yli
+Dev_Pomo       = $7FFBA4 ; kokeiltava pomo, 0-9. Varjo-Samuksella 9
 Dev_Pelattu    = $7FFBA6 ; 1 = listalta on aloitettu jokin taistelu käynnistyksen jälkeen
 Dev_Loppu      = $7FFBA8 ; ruutuja voitosta, 0 = taistelu on kesken
 Dev_RaivoTehty = $7FFBAA ; 1 = Dev_RaivoAlku on jo kutsuttu tässä taistelussa
