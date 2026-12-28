@@ -5,7 +5,6 @@ import tgapu                    # lisää tyokalut-kansion polkuun
 import tg
 from mallitekija import Nauhoitin  # mallit-kansio tulee polkuun tästä
 import crouchjump
-import cwj
 import damageboost
 import grapplejump
 import gravityjump
@@ -73,10 +72,10 @@ class Pilari(unittest.TestCase):
     def setUp(self):
         self.n = osa(1)
         siirra(self.n, 25, 28)
-        cwj.seinaan(self.n)
+        malli.seinaan(self.n)
 
     def potkaise(self):
-        cwj.hyppy(self.n, ASKELMA, [(PILARI, 2)])
+        malli.pilarihyppy(self.n, ASKELMA, PILARI)
 
     def reunoille(self, n, xt):
         for x in xt:
@@ -223,7 +222,7 @@ class Kartat(unittest.TestCase):
             self.assertTrue(etuala[rivi][reuna // 16][0] >> 12 == 8 and reuna // 16 < x)
         self.assertEqual(rom("GP_Lattiat", 5), pylvas(4)[1] * 16)
         self.assertEqual([rom("CJ_Lattiat_loppu", k) for k in range(3)], [20 * 16, pylvas(1)[1] * 16, 0])
-        self.assertEqual([rom("CWJ_Mitat_loppu", k) for k in range(4)], [28 * 16, 0x7FFF, PILARI, 0])
+        self.assertEqual([rom("CWJ_Mitat_loppu", k) for k in range(4)], [28 * 16, 0x7FFF, 0, PILARI])
         kiinteaa = [s >> 12 == 8 for s, _ in taso(1).kartta.etuala[27][24:43]]
         self.assertEqual([x + 24 for x, on in enumerate(kiinteaa) if on], [ASKELMA // 16 - 1, PILARI // 16 - 1])
 
