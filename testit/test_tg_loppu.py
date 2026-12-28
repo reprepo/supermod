@@ -51,13 +51,13 @@ def kuole(peli):
     tgapu.odota_huone(peli)
 
 
-def rivilla(peli):
+def rivilla(peli, kohta=K):
     """Listan kohdistin lopputason riville napeilla."""
-    sivu = next(k for k, s in enumerate(tg.SIVUT.values()) if LOPPU in s)
+    sivu = next(k for k, s in enumerate(tg.SIVUT.values()) if tg.TEKNIIKAT[kohta] in s)
     for _ in range(sivu):
         peli.paina("r")
     for _ in range(12):
-        if peli.lue("TG_Kohta") == K:
+        if peli.lue("TG_Kohta") == kohta:
             return
         peli.paina("alas")
     raise AssertionError("lopputason riviä ei löytynyt")
@@ -140,6 +140,24 @@ class Piilossa(unittest.TestCase):
             self.assertIn(tekniikka, tg.TEKNIIKAT)
             for loppu in tg.LOPUT[:-1]:
                 self.assertNotIn(tekniikka, {nimi[:-2] for ryhma in tg.vaatimukset(loppu, tasot) for nimi in ryhma})
+
+
+class EiVaadita(unittest.TestCase):
+    def test_uusi_tekniikka_ei_lukitse_avattua_lopputasoa(self):
+        """Ennätykset, joilla BALL FINAL aukesi versiossa 3.4.0, riittävät yhä: ceiling bomb jumpista ei ole yhtään."""
+        tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")}
+        self.assertIn("ceilingbomb_1", tasot)
+        self.assertTrue(tg.listalla("ceilingbomb", tasot))
+        peli = tgapu.lista()
+        for tekniikka in ("mockball", "midairmorph", "bombjump", "doublebomb", "vinobomb", "cwbj", "speedball", "springball"):
+            for taso in (4, 5):
+                if tekniikka in tg.SIVUT["BALL"] and f"{tekniikka}_{taso}" in tasot:
+                    ennatys(peli, tg.huoneen_numero(f"{tekniikka}_{taso}"), 500)
+        rivilla(peli, tg.TEKNIIKAT.index("loppuball"))
+        self.assertEqual(peli.lue("TG_LoppuTehty"), peli.lue("TG_LoppuTarve"))
+        peli.paina("a")
+        peli.aja(120)
+        self.assertNotEqual(peli.lue("GameState"), 2)
 
 
 class Kello(unittest.TestCase):

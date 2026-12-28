@@ -72,6 +72,7 @@ Palaute, kaikki `JSL`:
 |---|---|
 | `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. GOOD, putki kasvaa |
 | `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
+| `TG_Ajoitus` | Kuten `TG_Onnistui`, mutta putki ei kasva: oikea ajoitus, joka ei vielä ole suoritus |
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
 | `TG_Palaute` | A = teksti omassa pankissa, enintään 28 merkkiä, palkin paikalle. Esimerkiksi mikä meni vikaan |
 | `TG_VirheTeksti` | `TG_Virhe` ja `TG_Palaute` samalla kutsulla: putki nollautuu, ja teksti A kertoo syyn |

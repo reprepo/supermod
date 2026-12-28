@@ -1,0 +1,47 @@
+# Ceiling bomb jump, vapaa: leijunta katon alla. Putoaminen kuoppaan aloittaa alusta.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 12
+lahto 5
+ovi vasen 8 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........BnnnnnnnnnnnBBBBBBBBBB
+B.........KKKKKKKKKKKKKBBBBBBBBB
+B......................BBBBBBBBB
+BFFFFLFFFFFFFK.........BBBBBBBBB
+BBBBBBBBBBBBBB.........BBBBBBBBB
+BBBBBBBBBBBBBB.........BBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pqb,,,,,pq,,,
+,,,pq,,,bbbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,bbbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 8 viiva
+0 3 taso1

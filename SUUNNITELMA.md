@@ -530,6 +530,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   takaisin sen viereen, ja nousun huipulla lasketaan toinen pommi. Ensimmäinen pommi antaa heikon työnnön, joka vie pallon toisen luo,
   ja se nostaa kunnolla. Kaksi työntöä vie noin 42 pikseliä ylös ja eteen; kahdeksan työntöä on kokeiltu. Toisen pommin ikkuna on 8 ruutua
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
+- **Ceiling bomb jump** (mitattu pelissä): kun pommi lasketaan 17–18 ruudun välein eli noin kolme kertaa sekunnissa, ilmassa on kolme
+  pommia ja pallo putoaa työntöjen välissä vain 8–9 pikseliä katosta, joten jokainen pommi osuu. Yksittäinen väli saa olla 16–20 ruutua.
+  Alle 16 ruudun jälkeen painettua pommia peli ei laske lainkaan (jäähy), ja tasainen 19 putoaa usein. Pallo etenee noin 6 pikseliä
+  sekunnissa, kun oikealle naputetaan silloin, kun se ei ole seuraavaksi räjähtävän pommin oikealla puolella. Rytmi etsitään laatan
+  korkuisessa tunnelissa, jonka lattia loppuu. Simuloitu pelaaja, jonka jokainen pommi heittää satunnaisesti ruudun suuntaansa ja joka
+  reagoi 6 ruudun viiveellä, pääsi viiden ja kymmenen laatan raon yli joka kerta (14/14), kun keskiväli oli 17 tai 18 ja naputus 2–6
+  ruutua; kahden ruudun heitolla 3/14 ja 10 ruudun naputuksella ei kertaakaan. Kolme tasoa: leijunta, viisi ja kymmenen laattaa. Portti
+  vaatii 8 ja 16 työntöä raon kohdalla, ja kuopasta alkaa uusi yritys itsestään.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
   painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
@@ -551,13 +559,15 @@ Käyttäjän päätökset:
 - Suuri finaali tehdään viimeisenä: noin kahdeksan tärkeintä tekniikkaa, kaksi joka sivulta, ketjutettuna. Osaavalla pari minuuttia.
 - Taso koostuu osista, joiden välissä on ovi. Kuolema aloittaa osan alusta, mutta kello käy koko ajan. Ennätys on koko tason aika.
 - Lopputaso aukeaa, kun sivun jokaisesta tekniikasta on läpäisty vähintään taso 4. Suuri finaali aukeaa, kun neljä lopputasoa on läpäisty.
+  Poikkeus (johtajan päätös 28.12.2026): ceiling bomb jumpia ei vaadita eikä se ole BALLin osissa. Se on muita selvästi vaikeampi ja tuli
+  vasta lopputason julkaisun jälkeen, joten vaatimus lukitsisi jo avatun lopputason (`EI_VAADITA`, `tyokalut/tg.py`).
 
 - Osat järjestyksessä. Nuoli tarkoittaa, että tekniikasta jatketaan suoraan seuraavaan. Jos ketju ei toimi pelissä, se jaetaan kahteen osaan:
 
 | Lopputaso | Osat |
 |---|---|
 | JUMPS | 1. Wall jump → jatkuva wall jump → crouch jump. 2. Yhden seinän wall jump → damage boost. 3. Gravity jump → Spring Ball -hyppy. 4. Grapple jump |
-| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Jatkuva vino bomb jump kahdesti (ceiling bomb jump tulee mukaan, jos sille löytyy rytmi, joka ei ole ruudun tarkka) |
+| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Jatkuva vino bomb jump kahdesti |
 | SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
 | TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
 | Suuri finaali | 1. Mockball → wall jump. 2. Short charge → shinespark laavan yli. 3. Gate glitch → damage boost → bomb jump. 4. Murder beam: taistelu Mother Brainia vastaan |
