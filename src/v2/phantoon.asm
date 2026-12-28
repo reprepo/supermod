@@ -954,6 +954,7 @@ V2_PH_Piirra:
     ADC.W #$0028+!PH_KuvaAlempana
     STA.B DP_BG2YScroll
 
+V2_PH_PiirraSpritet:
     LDA.W #1<<9                         ; ensimmäinen sprite-haamu paletilla 1, toinen paletilla 2
     STA.B DP_Temp1A
     LDX.W #$0004
@@ -991,13 +992,10 @@ V2_PH_Piirra:
     BPL .haamu
     RTS
 
-; Varatankki täyttyy: pomon oma rutiini ei kulje, mutta haamujen spritet on piirrettävä joka ruudulla. X-Ray käyttää taustakerrosta
-; itse, joten silloin siihen ei kosketa.
+; Varatankki täyttyy, crystal flash on kesken tai X-Ray on käytössä: pomon oma rutiini ei kulje, mutta haamujen spritet on piirrettävä
+; joka ruudulla. Taustahaamu pysyy paikallaan itsestään, eikä taustakerrokseen kosketa: X-Ray käyttää sitä itse.
 V2_PH_AikaSeis:
     LDA.L BR_Vaikea
-    BEQ .paluu
-    LDA.W GameState
-    CMP.W #$0008
     BEQ .paluu
     LDA.L V2_PH_Haamut
     CMP.W #!PH_Ilmestyy
@@ -1012,7 +1010,7 @@ V2_PH_AikaSeis:
     PHB
     PHK
     PLB
-    JSR V2_PH_Piirra
+    JSR V2_PH_PiirraSpritet
     PLB
   .paluu:
     RTL

@@ -520,6 +520,31 @@ class Haamut(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("GameState") == 8, 60)
         self.assertNotEqual(peli.lue("V2_PH_Haamut"), 0, "taistelu jatkuu samasta kohdasta")
 
+    def test_haamut_nakyvat_kun_aika_seisoo_pelin_aikana(self):
+        """X-Ray ja crystal flash pysäyttävät ajan, mutta pelitila on sama kuin taistelussa."""
+        def spriteja():
+            oam = peli.lue_tavut(peli.osoite("OAMLow"), 0x200)
+            return sum(oam[i + 1] < 0xE0 and (oam[i + 2] | (oam[i + 3] & 1) << 8) >= 0x160 for i in range(0, 0x200, 4))
+        peli = haamuissa()
+        siirra(peli, 0x80, 0xBB)
+        peli.aja(25)
+        ennen, haamut = spriteja(), paikat(peli)
+        self.assertGreater(ennen, 30)
+        alku = peli.tallenna()
+        for syy in ("aika", "X-Ray"):
+            with self.subTest(syy=syy):
+                peli.lataa(alku)
+                if syy == "aika":
+                    peli.kirjoita("TimeIsFrozenFlag", 1)
+                else:
+                    peli.kirjoita("EquippedItems", peli.lue("EquippedItems") | 0x8000)
+                    peli.kirjoita("SelectedHUDItem", 5)
+                    peli.aja_kunnes(lambda: peli.lue("TimeIsFrozenFlag"), 10, "b")
+                    haamut = paikat(peli)
+                for _ in range(40):
+                    peli.aja(1, "b")
+                    self.assertEqual((peli.lue("GameState"), spriteja(), paikat(peli)), (8, ennen, haamut))
+
     def test_kuolema_kesken_haamujen(self):
         peli = haamuissa()
         vajaaksi(peli)
