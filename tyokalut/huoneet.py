@@ -325,7 +325,8 @@ def kaanna(kansio, tulos):
     kentat_asm([k for k in kaikki if k not in valit], tulos, "huoneet_kentat.asm")
     kentat_asm(valit, tulos, "vali_kentat.asm")
     (tulos / "vali_tiedot.asm").write_text(vali_asm(valit), encoding="utf-8")
-    (tulos / "vihje.bin").write_bytes(lue_kuva(Path(kansio) / "_vihje.txt"))
+    for kuva in ("vihje", "kynnet"):
+        (tulos / f"{kuva}.bin").write_bytes(lue_kuva(Path(kansio) / f"_{kuva}.txt"))
     for alikansio in alikansiot(kansio):
         (tulos / f"{alikansio.name}_tyyli.asm").write_text(tyyli_asm(kartat(alikansio)), encoding="utf-8")
 

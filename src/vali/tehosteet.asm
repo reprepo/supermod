@@ -127,18 +127,65 @@ Tehoste_hiekka:
   .varit:
     dw $0000,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7,$2AF7
 
+; Kynnenjäljet: oma kuva laatan 13E paikalle, koska pelin laatassa on tumma pohja. Muu laatasto ei käytä samoja pikkulaattoja.
+; Tauko lataa pelin laatat takaisin. Silloin ruutulaskuri etenee ilman huoneen koodia, ja kuva ladataan uudestaan.
+!Kynnet_Laatta = $013E
+Kynnet_Ero = !Vali_TehosteMuisti+0      ; NMI_FrameCounter - Vali_Ruudut
 Tehoste_kipinat:
     dw .alusta, .ruutu
   .alusta:
+    LDX.W #$0006                        ; jälkien laatat Samuksen taakse: pelin omassa laatassa ne ovat hänen edessään
+-   LDA.W .kynnenLaatta,X
+    STA.L TileTable+(!Kynnet_Laatta*8),X
+    DEX
+    DEX
+    BPL -
+    LDA.W NMI_FrameCounter              ; jokin muu kuin oikea ero: kuva ladataan ensimmäisellä ruudulla
+    EOR.W #$8000
+    STA.L Kynnet_Ero
     LDX.W #.varit
     JMP.W Vali_SpritePaletti
+  .kynnenLaatta:
+    dw $1190,$1191,$11A0,$11A1
+
   .ruutu:
+    JSR Kynnet_Lataa
     LDX.W #.hiukkaset
     JMP.W Vali_Hiukkaset
   .hiukkaset:                           ; nousevat
     dw 10, $205B|!Hiukkaset_Paletti, $FF40, $FF90, $FFFF
   .varit:
     dw $0000,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F,$021F
+
+; Ks. Tehoste_kipinat.
+Kynnet_Lataa:
+    LDA.W NMI_FrameCounter
+    SEC
+    SBC.L Vali_Ruudut
+    CMP.L Kynnet_Ero
+    BEQ .paluu
+    STA.L Kynnet_Ero
+    LDX.W VRAMWriteStack
+    LDA.W #$0040                        ; 16x16-laatan ylä- ja alapuolisko ovat videomuistissa eri riveillä
+    STA.B VRAMWrite_size,X
+    STA.B VRAMWrite_size+7,X
+    LDA.W #Kynnet_Kuva
+    STA.B VRAMWrite_src,X
+    LDA.W #Kynnet_Kuva+$40
+    STA.B VRAMWrite_src+7,X
+    LDA.W #Kynnet_Kuva>>16
+    STA.B VRAMWrite_src+2,X
+    STA.B VRAMWrite_src+9,X
+    LDA.W #$1900
+    STA.B VRAMWrite_dest,X
+    LDA.W #$1A00
+    STA.B VRAMWrite_dest+7,X
+    TXA
+    CLC
+    ADC.W #$000E
+    STA.W VRAMWriteStack
+  .paluu:
+    RTS
 
 ; X = 16 väriä spritejen palettiin 3. Asetetaan sekä palettiin että häivytyksen kohteeseen.
 Vali_SpritePaletti:
@@ -273,7 +320,7 @@ Vali_Hiukkaset:
 !Uija_Vali = 13                         ; pikseliä palojen välissä
 !Uija_Vasen = 8*16+4                    ; lasin reunat
 !Uija_Oikea = 23*16-4
-!Uija_Korkeus = 25*16-4
+!Uija_Korkeus = 20*16+6                 ; ylemmän lasikaistaleen takana: heijastukset piirtyvät uijan eteen
 Uija_X = !Vali_TehosteMuisti+0          ; pään paikka huoneessa
 Uija_Lataus = !Vali_TehosteMuisti+2
 Tehoste_uija:

@@ -52,9 +52,9 @@ BR_VihjePaikka    = $7FFB6E ; tämän huoneen vihjeen paikka 0-2, $FFFF = huonee
 BR_VarjoVilahti   = $7FFB70 ; huoneen varjo: 0 = seisoo paikallaan, 1 = pakenee, 2 = on kadonnut
 BR_VihjePaikat    = $7FFB72 ; kolme sanaa: monennessako paikassa (0-2) kunkin huoneen vihje on
 BR_VihjeLukko     = $7FFB78 ; testejä varten: paikka 1-3, johon jokaisen huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
-!BR_V4Muisti      = $7FFB60
+!BR_V4Muisti_Alku = $7FFB60
 !BR_V4MuistiKoko  = $18     ; BR_VihjeLukko jää yli
-; $7FFA02-FA7F on Varjo-Samuksen (lisays-5) ja säilyy huoneesta toiseen. perusta.asm ei nollaa sitä.
+; $7FFA02-FA7F on Varjo-Samuksen (lisays-5) ja säilyy huoneesta toiseen. perusta.asm nollaa siitä vain vahinkolaskurit.
 
 ; V4: huoneen aikainen muisti. Sama alue on harjoitushuoneissa Training Groundsin (alla), mutta ne eivät ole koskaan yhtä aikaa päällä.
 ; Ennätykset ($7FF800-) ja paluun tunniste ($7FF7C0-) eivät saa muuttua.

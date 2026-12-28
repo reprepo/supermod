@@ -72,7 +72,7 @@ BR_AlustaKierros:
     BPL .valinta
     LDX.W #!BR_V4MuistiKoko-2
   .vihjeet:                 ; vihjeet häviävät kuolemassa
-    STA.L !BR_V4Muisti,X
+    STA.L !BR_V4Muisti_Alku,X
     DEX
     DEX
     BPL .vihjeet

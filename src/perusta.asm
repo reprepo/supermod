@@ -14,6 +14,7 @@ BR_NollaaRAM:
     DEX
     DEX
     BPL .silmukka
+    JSL Varjo_NollaaVahingot            ; varjon muistista vain laskurit: muut alustaa Varjo_Alusta
     PEA.W $8080                         ; korvatut käskyt: DB = $80, A/X/Y 8-bittiset
     PLB
     PLB

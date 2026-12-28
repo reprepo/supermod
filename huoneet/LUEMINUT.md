@@ -63,7 +63,7 @@ ovet ja valo kirjoitetaan tiedostoon `src/huoneet.asm`.
 ## Välihuoneet `vali_<n>.txt`
 
 Huone n on n:nnen voitetun pomon jälkeen. Nämä rivit tulevat ennen osiota `[kartta]`. Kääntäjä tekee niistä taulukon
-`Vali_Tiedot_<n>`, jonka lukee `src/vali/pohja.asm`.
+`Vali_Tiedot_<n>`, jonka lukee `src/vali/pohja.asm`. Tiedostot `_vihje.txt` ja `_kynnet.txt` ovat 16×16-kuvia, eivät karttoja.
 
 | Rivi | Merkitys |
 |---|---|

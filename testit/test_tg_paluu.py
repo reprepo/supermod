@@ -18,7 +18,8 @@ SAA_EROTA = (
     (0x7E1E8D, 0x50), (0x7E1F53, 2), (0x7E1F5B, 0xA5),          # sammutetut palettiobjektit, esittelyn ajastin ja pino
     (0x7ECA0C, 4), (0x7ECA4C, 4),
     (0x7F6502, 0x100), (0x7F9702, 0x300),                       # aloitushuonetta suuremman huoneen kenttä: ei tässä huoneessa
-    (0x7FF000, 0xA00))                                          # harjoittelun oma muisti, jota muu peli ei käytä
+    (0x7FF000, 0xA00),                                          # harjoittelun oma muisti, jota muu peli ei käytä
+    (0x7FFB66, 6), (0x7FFB72, 6))                               # vihjeiden huoneet ja paikat arvotaan joka kierroksella
 NIMET = ("GameState", "MusicDataIndex", "MusicTrackIndex", "CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams",
          "Energy", "MaxEnergy", "Missiles", "SuperMissiles", "PowerBombs", "ReserveEnergy", "BR_Tila", "BR_Vaikea", "TG_Tila",
          "Dev_Tila", "Dev_Pelattu", "ShotBinding", "DP_Brightness", "DP_MainScreenLayers", "DP_SubScreenLayers")

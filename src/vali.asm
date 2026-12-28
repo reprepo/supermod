@@ -12,4 +12,6 @@ warnpc !ROM_Vali_9B_Loppu+1
 org !ROM_Vali_8C_Alku
 Vihje_Kuva:
     incbin "vihje.bin"
+Kynnet_Kuva:
+    incbin "kynnet.bin"
 warnpc !ROM_Vali_8C_Loppu+1
