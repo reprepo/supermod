@@ -21,6 +21,7 @@ Varjo_KuvaAsento = $7FFA10      ; videomuistissa oleva kuva
 Varjo_KuvaRuutu  = $7FFA12
 Varjo_Vilkku     = $7FFA14      ; 1 = valkoinen: osuma tai varoitus
 Varjo_Laskuri    = $7FFA16      ; NMI_FrameCounter edellisessä piirrossa. Tauko kirjoittaa laattojen päälle
+Varjo_Maareet    = $7FFA18      ; laatat ja paletti spriten määreinä. Training Groundsin haamulla on oma paletti (tg/haamu.asm)
 !Varjo_AmmusPaletti = $0A00
 !Varjo_PiirtoKoko = $16
 
@@ -39,6 +40,8 @@ Varjo_Alusta:
     BPL -
     DEC
     STA.L Varjo_KuvaAsento
+    LDA.W #!Varjo_Paletti|!Varjo_Laatta
+    STA.L Varjo_Maareet
     LDX.W #$001E
 -   LDA.L .varit,X
     STA.L Palettes_SpriteP1,X
@@ -141,7 +144,7 @@ Varjo_Piirra:
     LDA.W #!Varjo_Paletti
     BRA +
   .oma:
-    LDA.W #!Varjo_Paletti|!Varjo_Laatta
+    LDA.L Varjo_Maareet
 +   STA.B DP_Temp1E
     LDA.L Varjo_Vilkku
     BEQ +

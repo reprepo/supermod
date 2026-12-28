@@ -14,7 +14,10 @@ class Mallit(unittest.TestCase):
             self.assertGreater(putki, 0)
         else:
             self.assertEqual(maalissa, 1, peli.tilanne())   # 1 = ei uusi ennätys
-        self.assertEqual(peli.lue_tavut("TG_Ennatykset", 360), bytes(360))
+        self.assertEqual(peli.lue_tavut("TG_Ennatykset", 10 * tg.PAIKKOJA), bytes(10 * tg.PAIKKOJA))
+        if tiedot.pomo is None:
+            self.assertEqual(tgapu.nauhoitettu_haamu(peli), tg.lue_haamu(tg.HAAMUT / f"{tiedot.nimi}.txt"),
+                             "malli tai huone on muuttunut: aja testit/haamutekija.py")
         tgapu.odota_huone(peli)
         peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 600)     # huone alkaa alusta pelaajalle
         tgapu.odota_huone(peli)

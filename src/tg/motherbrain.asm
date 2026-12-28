@@ -76,8 +76,16 @@ TG_MBVoitto:
     BNE .paluu
     TXA
     BNE .paluu
+    LDA.L SK_Kaynnissa
+    BEQ .listaan
+    LDA.L TG_Siirto
+    BNE .paluu
+    JSR SK_Seuraava
+    LDX.W #$0000
+    BRA +
+  .listaan:
     LDA.W #!TG_Listaan
-    JML TG_Siirry                               ; X = 0
++   JML TG_Siirry                               ; X = 0
   .paluu:
     RTL
 

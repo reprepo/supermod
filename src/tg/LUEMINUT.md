@@ -5,13 +5,17 @@ tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
 
 | Tiedosto | Sisältö |
 |---|---|
-| `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua |
+| `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua. Uusi tekniikka voi pyytää muuta rivillä `; tila 1536` |
 | `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5. Tasoja saa olla vähemmän, mutta ei aukkoja välissä |
 | `testit/mallit/<nimi>.py` | Funktiot `taso_<N>(n)`, jotka pelaavat mallisuorituksen |
 | `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
 
-Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `TEKNIIKAT`. Paikka luettelossa on ennätysten paikka, joten järjestystä ei muuteta.
-Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Esimerkki kaikesta: `walljump`.
+Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `NIMET`: nimi koodissa ja nimi listassa, enintään 18 merkkiä. Paikka luettelossa on
+ennätysten paikka, joten järjestystä ei muuteta. Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden
+nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
+tekniikoiden koodille on yhteensä noin 50 kt eli 640 tavua tekniikkaa kohti: pyydä vain sen verran kuin tarvitset, mieluiten 512 tai 768.
+Isot taulukot ja data eivät kuulu tänne vaan huoneisiin. Esimerkki kaikesta:
+`walljump`.
 
 Ice Clip on X-Ray Climbin jatko (`JATKOT`): sillä on omat tiedostot, mutta pelaajalle `iceclip_1` on X-Ray Climbin taso 6. Se tulee
 ovesta `xrayclimb_5`, joten senkin huoneessa on maali ja molemmat ovet. Jatkotasoilla voi kuolla jo ensimmäisestä alkaen.
@@ -124,9 +128,10 @@ Sivun lopputaso ja suuri finaali (`LOPUT` tiedostossa `tyokalut/tg.py`) ovat lis
 ```
 PY=/home/reino/dev/supermod/tools/venv/bin/python
 $PY testit/mallitekija.py walljump 2 --kuvat <väliaikaiskansio>     # tekee nauhan ja kuvan 30 ruudun välein
-$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin
+$PY testit/haamutekija.py walljump_2                                # tekee mallista haamun (mallit/haamut/), ei pomohuoneisiin
+$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin, ja haamu on sama kuin malli
 ```
 
-Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
+Kun huone, varusteet tai nauha muuttuu, tee nauha ja haamu uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
 `$PY testit/paluureitti.py walljump_2`. Jos reittiä ei löydy, avaa sitä asetuksella `paluu`. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
 loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py`.

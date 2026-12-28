@@ -2,7 +2,10 @@
 ; Listan avaaminen, häivytys ja sulkeminen ovat devmoden listan kanssa yhteisiä (devmode.asm): TG_Valikossa kertoo, kumpi on auki.
 
 !TG_Sivulla    = 9              ; rivejä sivulla. Sivut ja niiden järjestys: SIVUT tiedostossa tyokalut/tg.py
-!TG_Kytkimia   = 3              ; hidastus, napit ja omat varusteet. Samassa järjestyksessä kuin TG_Hidastus ja sitä seuraavat muuttujat
+!TG_Kytkimia   = 4              ; hidastus, napit ja omat varusteet samassa järjestyksessä kuin muuttujat alkaen TG_Hidastus, ja haamu
+!TG_KytkinVarusteet = 2
+!TG_KytkinHaamu = 3
+!SK_Rivi       = !TG_Tekniikoita+!TG_Kytkimia ; TG_Kohta: alin rivi, josta sekoituksen sivu aukeaa
 !TG_RiviSivu   = 4              ; sivujen nimet
 !TG_RiviNumerot = 6             ; tasojen numerot
 !TG_RiviEka    = 7              ; ensimmäinen tekniikka
@@ -68,9 +71,12 @@ org TG_EnnatystenLoppu
 ; Osoittimen paikka. X = objekti, DB on pelin.
 TG_ListanOsoitin:
     LDA.L TG_Sivu
-    BEQ +
-    JMP TG_VarusteenPaikka
-+   LDA.L TG_Kohta
+    BEQ ++
+    CMP.W #$0002
+    BNE +
+    JMP SK_Osoitin
++   JMP TG_VarusteenPaikka
+++   LDA.L TG_Kohta
     JSR TG_KohdanRivi
     ASL #3
     ADC.W #$0004
@@ -148,10 +154,16 @@ TG_AlustaLista:
     LDA.W #!TG_KaikkiSateet
     STA.L TG_OmatSateet
     JSL TG_LueEnnatykset
+    JSR SK_Alusta
+    JSL Haamu_Alusta
     RTL
 
 ; Kuva on pimeä.
 TG_ListastaHuoneeseen:
+    LDA.L TG_Sivu
+    BEQ +
+    JMP SK_Aloita
++
     LDA.L TG_Kohta
     JSR TG_OnkoLoppu
     LDA.W #$0000
@@ -164,7 +176,7 @@ TG_ListastaHuoneeseen:
     LDX.W #$0000
     JML TG_AloitaListalta
 
-; Palauttaa A = valittu huone 0-179. Lopputason TG_Taso: 0 = koko taso, joka alkaa osasta 1, ja 1-5 = yksi osa.
+; Palauttaa A = valittu huone 0-559. Lopputason TG_Taso: 0 = koko taso, joka alkaa osasta 1, ja 1-5 = yksi osa.
 TG_ValittuHuone:
     LDA.L TG_Kohta
     JSR TG_OnkoLoppu
@@ -227,6 +239,11 @@ TG_PiirraLista:
     PHB
     PHK
     PLB
+    JSR SK_PalaaSivulle
+    BCC +
+    PLB
+    RTL
++
     LDA.L TG_Kohta                              ; tekniikan kohdalla sivu on aina se, jolla tekniikka on
     CMP.W #!TG_Tekniikoita
     BCS .sivu
@@ -284,11 +301,20 @@ TG_PiirraLista:
     LDA.W #TG_Kytkinnimet_napit
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,!TG_NimiX)
     JSR TG_ValikkoTeksti
+    LDA.W #TG_Kytkinnimet_haamu
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+!TG_KytkinHaamu,!TG_NimiX)
+    JSR TG_ValikkoTeksti
+    LDA.W #SK_Tekstit_rivi
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+!TG_Kytkimia,!TG_NimiX)
+    JSR TG_ValikkoTeksti
+    LDA.W #SK_Tekstit_riviArvo
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+!TG_Kytkimia,22)
+    JSR TG_ValikkoTeksti
     JSR TG_PiirraValinta
     PLB
     RTL
 
-; L JUMPS BALL SPEED TRICKS R: avoin sivu on valkoinen, muut himmeitä.
+; L JUMPS BALL SPEED TRICKS R: avoin sivu on valkoinen, muut himmeitä. Vain saman ryhmän sivut mahtuvat näkyviin (TG_SivunRyhma).
 TG_PiirraSivu:
     LDA.W #TG_Sivuja
     CMP.W #$0002
@@ -297,8 +323,14 @@ TG_PiirraSivu:
     LDX.W #TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX)
     LDA.W #TG_SivunTekstit_L
     JSR TG_ValikkoTeksti
+    LDA.L TG_ListaSivu
+    ASL
+    ASL
+    TAX
+    LDY.W TG_SivunRyhma,X
+    LDA.W TG_SivunRyhma+2,X
+    STA.B DP_Temp14
     LDX.W #TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX+2)
-    LDY.W #$0000
   .nimi:
     PHY
     LDA.W #!TG_VPois
@@ -315,7 +347,7 @@ TG_PiirraSivu:
     PLY
     INY
     INY
-    CPY.W #TG_Sivuja*2
+    CPY.B DP_Temp14
     BNE .nimi
     STZ.B DP_Temp16
     LDA.W #TG_SivunTekstit_R
@@ -584,6 +616,7 @@ TG_PiirraValinta:
     JSR .arvo
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin+2,22)
     JSR TG_PiirraVarustekytkin
+    JSR TG_PiirraHaamukytkin
     LDX.W #$003E
     LDA.W #!TG_VTyhja
 -   STA.L !TG_Kartta+(!TG_RiviSelite*$40),X
@@ -595,7 +628,16 @@ TG_PiirraValinta:
     CMP.W #!TG_Tekniikoita
     BCC .taso
     SBC.W #!TG_Tekniikoita
-    CMP.W #!TG_Kytkimia-1
+    CMP.W #!TG_Kytkimia
+    BNE ++
+    LDA.W #SK_Selitteet_aloita
+    BRA .selite
+++  CMP.W #!TG_KytkinHaamu
+    BNE ++
+    ADC.L TG_Haamu                              ; C = 1
+    INC
+    BRA +
+++  CMP.W #!TG_KytkinVarusteet
     BNE +
     ADC.L TG_OmatVarusteet                      ; oletus tai omat. C = 1
 +   ASL
@@ -638,7 +680,8 @@ TG_PiirraValinta:
     LDA.L TG_Ennatykset,X
     BEQ .eiEnnatysta
     PHA
-    LDA.W !TGT_MaaliX0,Y                        ; vapaalla tasolla ei ole maalia
+    TYX
+    LDA.L !TG_TiedotPankki+!TGT_MaaliX0,X       ; vapaalla tasolla ei ole maalia
     CMP.W #$FFFF
     BEQ .putki
     LDA.W #TG_Tekstit_paras
@@ -670,6 +713,24 @@ TG_PiirraValinta:
     BRA ++
 +   LDA.W #TG_Kytkinnimet_paalla
 ++  JMP TG_ValikkoTeksti
+
+TG_PiirraHaamukytkin:
+    STZ.B DP_Temp16
+    LDA.L TG_Haamu
+    BNE +
+    LDA.W #!TG_VPois
+    STA.B DP_Temp16
+    LDA.W #$0000
++   ASL
+    TAX
+    LDA.W .arvot,X
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+3,22)
+    JMP TG_ValikkoTeksti
+  .arvot:
+    dw .pois, .paras, .malli
+  .pois:  db "OFF ",0
+  .paras: db "BEST",0
+  .malli: db "DEMO",0
 
 ; A = tekniikka. Palauttaa C = 1, kun sen saa aloittaa: lopputaso on lukossa, kunnes vaatimukset täyttyvät. Vaatimus on ryhmä
 ; huoneita, joista yhden ennätys riittää (TG_Vaatimukset, tyokalut/tg.py). Kerran auki ollut pysyy auki, vaikka sivulle tulisi uusia
@@ -705,18 +766,17 @@ TG_LaskeLoppu:
     LDA.L TG_Vaatimukset,X
     TAX
   .ryhma:
-    LDA.L $B80000,X
-    AND.W #$00FF
-    CMP.W #$00FE
+    LDA.L !TG_TiedotPankki,X
+    CMP.W #$FFFE
     BEQ .valmis
     LDA.L TG_LoppuTarve
     INC
     STA.L TG_LoppuTarve
   .huone:
-    LDA.L $B80000,X
+    LDA.L !TG_TiedotPankki,X
     INX
-    AND.W #$00FF
-    CMP.W #$00FF
+    INX
+    CMP.W #$FFFF
     BEQ .ryhma
     PHX
     ASL
@@ -728,10 +788,10 @@ TG_LaskeLoppu:
     LDA.L TG_LoppuTehty
     INC
     STA.L TG_LoppuTehty
--   LDA.L $B80000,X
+-   LDA.L !TG_TiedotPankki,X
     INX
-    AND.W #$00FF
-    CMP.W #$00FF
+    INX
+    CMP.W #$FFFF
     BNE -
     BRA .ryhma
   .valmis:
@@ -791,7 +851,7 @@ TG_EnnatyksenHuone:                             ; Y muuttuu
     TAX
     LDA.L TG_Tasot,X
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
     CMP.W #!TG_Listaan
     BNE -
     TYA
@@ -865,9 +925,12 @@ TG_Lista:
     PHK
     PLB
     LDA.L TG_Sivu
-    BEQ +
-    JMP TG_Varusteet
-+
+    BEQ ++
+    CMP.W #$0002
+    BNE +
+    JMP SK_Sivu
++   JMP TG_Varusteet
+++
     LDA.B DP_Controller1New
     BIT.W #$8000
     BEQ +
@@ -966,7 +1029,7 @@ TG_Lista:
     TAX
     CPX.B DP_Temp1A
     BNE .edellinenRivi
-    LDA.W #!TG_Tekniikoita+!TG_Kytkimia         ; ylimmän rivin yläpuolella on viimeinen kytkin
+    LDA.W #!SK_Rivi+1                           ; ylimmän rivin yläpuolella on alin rivi
 +   DEC
     CMP.W #!TG_Tekniikoita
     BCS .kohta
@@ -983,7 +1046,7 @@ TG_Lista:
     CMP.W #!TG_Tekniikoita
     BCC +
     INC
-    CMP.W #!TG_Tekniikoita+!TG_Kytkimia
+    CMP.W #!SK_Rivi+1
     BCC .kohta
     LDX.B DP_Temp1A
     LDA.W TG_ListanRivit,X
@@ -1027,7 +1090,17 @@ TG_Lista:
     SBC.W #!TG_Tekniikoita
     ASL
     TAX
-    CPX.W #(!TG_Kytkimia-1)*2
+    CPX.W #!TG_Kytkimia*2
+    BNE ++
+    LDA.B DP_Controller1New
+    BIT.W #$1080
+    BEQ .paluuB
+    JMP SK_Avaa
+  .paluuB:
+    JMP .paluu
+++  CPX.W #!TG_KytkinHaamu*2
+    BEQ .haamu
+    CPX.W #!TG_KytkinVarusteet*2
     BNE +
     LDA.B DP_Controller1New
     BIT.W #$1080
@@ -1036,7 +1109,23 @@ TG_Lista:
 +   LDA.L TG_Hidastus,X
     EOR.W #$0001
     STA.L TG_Hidastus,X
-    BRA .siirtyi
+-   BRA .siirtyi
+  .haamu:                                       ; pois, oma paras, malli. Vasen kiertää toisinpäin
+    LDA.B DP_Controller1New
+    BIT.W #$0200
+    BNE +
+    LDA.L TG_Haamu
+    INC
+    CMP.W #$0003
+    BCC ++
+    LDA.W #$0000
+    BRA ++
++   LDA.L TG_Haamu
+    DEC
+    BPL ++
+    LDA.W #$0002
+++  STA.L TG_Haamu
+    BRA -
   .poistu:
     LDX.W #!Dev_TilaPoistu
   .tilaan:
@@ -1045,7 +1134,7 @@ TG_Lista:
     STZ.W ScreenFadeCounter
     LDA.W #$0038
     JSL QueueSound_Lib1_Max6
-    BRA .paluu
+    JMP .paluu
 
   .sivulle:
     LDY.W #TG_Sivuja
@@ -1135,58 +1224,22 @@ TG_KohdanSivulle:
 +   STA.L TG_Kohta
     RTS
 
-TG_Nimet:                                       ; samassa järjestyksessä kuin TEKNIIKAT (tyokalut/tg.py)
-    dw .n0,.n1,.n2,.n3,.n4,.n5
-    dw .n6,.n7,.n8,.n9,.n10,.n11
-    dw .n12,.n13,.n14,.n15,.n16,.n17
-    dw .n18,.n19,.n20,.n21,.n22,.n23
-    dw .n24,.n25,.n26,.n9,.n28                  ; Ice Clip on X-Ray Climbin jatko
-    dw .l0,.l1,.l2,.l3,.l4
-  .n0: db "WALL JUMP",0
-  .n1: db "BOMB JUMP",0
-  .n2: db "MOCKBALL",0
-  .n3: db "SHINESPARK",0
-  .n4: db "SHORT CHARGE",0
-  .n5: db "ONE-WALL JUMP",0
-  .n6: db "DIAGONAL BOMB JUMP",0
-  .n7: db "SPRING BALL JUMP",0
-  .n8: db "GATE GLITCH",0
-  .n9: db "X-RAY CLIMB",0
-  .n10: db "CRYSTAL FLASH",0
-  .n11: db "CHARGE COMBOS",0
-  .n12: db "CROUCH JUMP",0
-  .n13: db "MID-AIR MORPH",0
-  .n14: db "DAMAGE BOOST",0
-  .n15: db "GRAVITY JUMP",0
-  .n16: db "DOUBLE BOMB JUMP",0
-  .n17: db "SPEEDBALL",0
-  .n18: db "CONT. WALL JUMP",0
-  .n19: db "CHAINED BOMB JUMP",0
-  .n20: db "CEILING BOMB JUMP",0
-  .n21: db "MOONFALL",0
-  .n22: db "GRAPPLE JUMP",0
-  .n23: db "KRAID QUICK KILL",0
-  .n24: db "TEMPORARY BLUE",0
-  .n25: db "SPIKE SUIT",0
-  .n26: db "CRYSTAL SPARK",0
-  .n28: db "MURDER BEAM",0
-  .l0: db "JUMPS FINAL",0
-  .l1: db "BALL FINAL",0
-  .l2: db "SPEED FINAL",0
-  .l3: db "TRICKS FINAL",0
-  .l4: db "GRAND FINAL",0
 TG_Kytkinnimet:
   .hidastus: db "SLOW MOTION",0
   .napit:    db "SHOW BUTTONS",0
   .varusteet: db "EQUIPMENT",0
+  .haamu:    db "GHOST",0
   .paalla:   db "ON ",0
   .pois:     db "OFF",0
 TG_Selitteet:                                   ; samassa järjestyksessä kuin kytkimet
-    dw .hidastus, .napit, 0, .vakio, .omat
+    dw .hidastus, .napit, 0, .vakio, .omat, .eiHaamua, .omaHaamu, .malliHaamu
   .hidastus: db "HALF SPEED. NO RECORDS.",0
   .napit:    db "SHOWS WHAT YOU PRESS.",0
   .vakio:    db "DEFAULT ITEMS FOR EACH ROOM.",0
   .omat:     db "CUSTOM ITEMS. NO RECORDS.",0
+  .eiHaamua: db "YOU RUN ALONE.",0
+  .omaHaamu: db "RACE YOUR LATEST RECORDS.",0
+  .malliHaamu: db "RACE THE DEMO RUN.",0
   .tyhja:    db "NO RECORD YET",0
   .putki:    db "BEST     IN A ROW",0
   .lukossa:  db "CLEAR 4 OR THE LAST OF EACH",0

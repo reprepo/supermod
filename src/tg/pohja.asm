@@ -3,14 +3,14 @@
 ; Jokainen huone, myös kuoleman jälkeen, ladataan samalla tavalla kuin pelin alku (GameState 6). Siksi alkutila on aina
 ; täsmälleen sama, ja mallisuoritus toistuu samanlaisena.
 
-!TG_Tekniikoita = 36            ; paikkoja listassa ja tallennuksessa: kolme sivua
+!TG_Tekniikoita = 112           ; paikkoja listassa ja tallennuksessa (PAIKKOJA tiedostossa tyokalut/tg.py)
 !TG_Huoneita   = !TG_Tekniikoita*5
 !TG_Tasoja     = 5
 !TG_LoppuEka   = 29             ; lopputasot ovat listassa tekniikoita, joiden tasot ovat osia (LOPUT tiedostossa tyokalut/tg.py)
 !TG_Loppuja    = 5
 !TG_OsanKoko   = 18             ; %TG_Osa
 !TG_Listaan    = $FFFF          ; TG_Kohde
-!TG_Maaliovelle = $0100         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
+!TG_Maaliovelle = $4000         ; TG_Kohteen lisättynä: Samus tulee huoneen maaliovesta eikä alkuun
 !TG_KelloKatto = 35999          ; 9:59.98
 !TG_Haivytys   = 2              ; kirkkausaskelia ruudussa
 
@@ -116,7 +116,7 @@ TG_OvenHuone:
 +   PHX
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Otsikko,X
+    LDA.L !TG_TiedotPankki+!TGT_Otsikko,X
     PLX
     RTL
 
@@ -124,24 +124,24 @@ TG_OvenHuone:
 TG_TeeTila:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Kentta,X
+    LDA.L !TG_TiedotPankki+!TGT_Kentta,X
     STA.W TG_HuoneenTila
-    LDA.L $B80000+!TGT_Kentta+2,X               ; pankki ja laatasto
+    LDA.L !TG_TiedotPankki+!TGT_Kentta+2,X               ; pankki ja laatasto
     STA.W TG_HuoneenTila+$02
     LDA.W #$0300                                ; esinehuoneen hiljainen ääni on kaikissa musiikeissa
     STA.W TG_HuoneenTila+$04
     LDA.W #FX_EiMitaan
     STA.W TG_HuoneenTila+$06
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     STA.W TG_HuoneenTila+$08
-    LDA.L $B80000+!TGT_Joukko,X
+    LDA.L !TG_TiedotPankki+!TGT_Joukko,X
     STA.W TG_HuoneenTila+$0A
     STZ.W TG_HuoneenTila+$0C                    ; tausta kulkee kentän tahdissa
     LDA.W #$0001                                ; koko huone näkyy
     STA.W TG_HuoneenTila+$0E
     STZ.W TG_HuoneenTila+$10
     STZ.W TG_HuoneenTila+$12
-    LDA.L $B80000+!TGT_Plmt,X
+    LDA.L !TG_TiedotPankki+!TGT_Plmt,X
     STA.W TG_HuoneenTila+$14
     STZ.W TG_HuoneenTila+$16
     LDA.W #TG_SetupASM
@@ -172,7 +172,7 @@ TG_TeeTila:
 TG_OnkoPomo:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #EnemyPopulations_Kraid
     RTS
 
@@ -180,7 +180,7 @@ TG_OnkoPomo:
 TG_OnkoMB:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #TG_Viholliset_motherbrain
     RTS
 
@@ -226,7 +226,7 @@ TG_UusiYritys:
 ; Sama huone alusta. X = TG_Malli (0 tai 1).
 TG_Uudestaan:
     LDA.L TG_Huone
-; A = huone 0-179, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
+; A = huone 0-559, myös + !TG_Maaliovelle, X = TG_Malli (0 tai 1). Kuva pimenee ensin. Kesken olevaa siirtymää ei vaihdeta.
 TG_Siirry:
     PHA
     LDA.L TG_Siirto
@@ -267,11 +267,13 @@ TG_AloitaListalta:
 ; Kuva on pimeä: TG_Kohde latautuu.
 TG_Lataa:
     LDA.L TG_Kohde
-    AND.W #$00FF
+    AND.W #!TG_Maaliovelle-1
     STA.L TG_Huone
     LDA.L TG_Kohde
-    AND.W #!TG_Maaliovelle
-    XBA
+    ASL
+    ASL                                         ; !TG_Maaliovelle C-lippuun
+    LDA.W #$0000
+    ROL
     STA.L TG_Paluulla
     JSR TG_HaeTiedot
     JSR TG_TasonNumero                          ; ovi vie seuraavalle tasolle: listan kohdistin seuraa
@@ -358,7 +360,13 @@ TG_OnkoLoppu:
 TG_JatkuukoLoppu:
     LDA.L TG_LoppuKello
     CMP.W #$0001
+    BNE .ei
+    LDA.L SK_Kaynnissa
     BEQ TG_OnkoOsa
+    LDA.L SK_Vuoro                              ; sekoituksessa sama kuin lopputasossa: ensimmäinen huone aloittaa kellon alusta
+    CMP.W #$0001
+    RTS
+  .ei:
     CLC
     RTS
 
@@ -377,7 +385,7 @@ TG_TasonNumero:
 TG_OnkoVapaa:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_MaaliX0,X
+    LDA.L !TG_TiedotPankki+!TGT_MaaliX0,X
     CMP.W #$FFFF
     RTS
 
@@ -410,7 +418,7 @@ TG_AnnaVarusteet:
     JSR TG_TekniikkaDP
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Esineet,X
+    LDA.L !TG_TiedotPankki+!TGT_Esineet,X
     CMP.W #$FFFF
     BNE +
     LDY.W #!TGK_Esineet
@@ -443,7 +451,7 @@ TG_AnnaVarusteet:
     STA.W MaxPowerBombs
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Energia,X
+    LDA.L !TG_TiedotPankki+!TGT_Energia,X
     STA.W Energy
     CMP.W #99
     BCS +
@@ -458,7 +466,7 @@ TG_LataaAloituspaikka:
     STA.W SaveStationLockoutFlag
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Otsikko,X
+    LDA.L !TG_TiedotPankki+!TGT_Otsikko,X
     STA.W RoomPointer
     LDA.W #TG_Ovi
     STA.W DoorPointer
@@ -470,19 +478,19 @@ TG_LataaAloituspaikka:
     ADC.W #!TGT_OviX-!TGT_AlkuX
     TAX
 +
-    LDA.L $B80000+!TGT_KameraX,X
+    LDA.L !TG_TiedotPankki+!TGT_KameraX,X
     STA.W Layer1XPosition
     STA.W Layer2ScrollY+1
     STZ.W BG1XOffset
-    LDA.L $B80000+!TGT_KameraY,X
+    LDA.L !TG_TiedotPankki+!TGT_KameraY,X
     STA.W Layer1YPosition
     STA.W BG1YOffset
     STZ.B DP_BG1XScroll
     STZ.B DP_BG1YScroll
-    LDA.L $B80000+!TGT_AlkuX,X
+    LDA.L !TG_TiedotPankki+!TGT_AlkuX,X
     STA.W SamusXPosition
     STA.W SamusPreviousXPosition
-    LDA.L $B80000+!TGT_AlkuY,X
+    LDA.L !TG_TiedotPankki+!TGT_AlkuY,X
     STA.W SamusYPosition
     STA.W SamusPreviousYPosition
     STZ.W AreaIndex
@@ -535,7 +543,7 @@ TG_AlustaHuone:
     STZ.W NMI_FrameCounter
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_OviAsento,X
+    LDA.L !TG_TiedotPankki+!TGT_OviAsento,X
     TAY
     LDA.L TG_Paluulla
     BNE +
@@ -548,6 +556,7 @@ TG_AlustaHuone:
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
     JSL TG_AlustaVesi
+    JSL Haamu_AlustaHuone
     JSL TG_AlustaNaytto
     JSL TG_AlustaMalli
     RTS
@@ -600,6 +609,7 @@ TG_Ruutu:
     JSR TG_OhjeAlussa
     JSR TG_Lahtoviiva
     JSR TG_Kello
+    JSL Haamu_Ruutu
     LDY.W #!TGK_Ruutu
     JSR TG_KutsuTekniikkaa
     JSR TG_Maali
@@ -640,7 +650,7 @@ TG_OhjeAlussa:
     LDA.L TG_HuoneTiedot
     TAX
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
@@ -652,7 +662,7 @@ TG_OhjeAlussa:
 TG_AlunKorkeudella:
     LDA.W SamusYPosition
     SEC
-    SBC.L $B80000+!TGT_AlkuY,X
+    SBC.L !TG_TiedotPankki+!TGT_AlkuY,X
     BPL +
     EOR.W #$FFFF
     INC
@@ -667,18 +677,18 @@ TG_Lahtoviiva:
     LDA.L TG_Maalissa                           ; voitosta palataan listaan. Säde osuu itsekseen, joten Samus voi olla viivan takana
     BNE .paluu
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     LDA.L TG_EdellinenX
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .kerran
     RTS
   .oikealle:
     LDA.L TG_EdellinenX
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_Lahto,X
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCC .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
@@ -709,6 +719,7 @@ TG_Lahtoviiva:
 +   LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
+    JSL Haamu_Alku
   .paluu:
     RTS
 
@@ -724,7 +735,14 @@ TG_KelloAlkuun:
     BEQ +
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
-    JSR TG_TasonNumero
+    LDA.L SK_Kaynnissa                          ; sekoitus ei muuta huoneiden ennätyksiä
+    BEQ +
+    LDA.W #$0001
+    STA.L TG_EiEnnatysta
+    LDA.L SK_Vuoro                              ; viimeisen huoneen jälkeen kello ei enää ole sekoituksen
+    BEQ .osa1
+    BRA .vauhti
++   JSR TG_TasonNumero
     TAY
     TXA
     JSR TG_OnkoLoppu
@@ -749,7 +767,7 @@ TG_KelloAlkuun:
 TG_PalautaViholliset:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Viholliset,X
+    LDA.L !TG_TiedotPankki+!TGT_Viholliset,X
     CMP.W #!EiVihollisia
     BEQ .paluu
     CMP.W #EnemyPopulations_Kraid
@@ -834,15 +852,15 @@ TG_Maali:
     LDA.L TG_HuoneTiedot
     TAX
     LDA.W SamusXPosition
-    CMP.L $B80000+!TGT_MaaliX0,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliX0,X
     BCC .paluu
-    CMP.L $B80000+!TGT_MaaliX1,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliX1,X
     BEQ +
     BCS .paluu
 +   LDA.W SamusYPosition
-    CMP.L $B80000+!TGT_MaaliY0,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliY0,X
     BCC .paluu
-    CMP.L $B80000+!TGT_MaaliY1,X
+    CMP.L !TG_TiedotPankki+!TGT_MaaliY1,X
     BEQ +
     BCS .paluu
 +   JSL TG_MaaliSaavutettu
@@ -863,16 +881,21 @@ TG_MaaliSaavutettu:
     BCC +
     LDA.W #$0002
     STA.L TG_Maalissa
++   LDA.L SK_Kaynnissa
+    BEQ +
+    JSR SK_Maali
+    BRA ++
 +   LDA.L TG_HuoneTiedot                        ; lopputason viimeinen osa: kello pysähtyy. Malli ei lopeta pelaajan suoritusta
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
     CMP.W #!TG_Listaan
     BNE +
     LDA.L TG_Malli
     BNE +
     LDA.W #$0002
     STA.L TG_LoppuKello
-+   JSL TG_MaaliNaytto
++
+++  JSL TG_MaaliNaytto
   .paluu:
     RTL
 
@@ -884,6 +907,8 @@ TG_Energia:
   .loppui:
     LDA.W #$0001
     STA.W Energy
+    LDA.L SK_Kaynnissa
+    BNE .alusta
     JSR TG_TasonNumero
     CMP.W #$0003
     BCS .alusta
@@ -905,13 +930,18 @@ TG_Energia:
 TG_OviOsuma:
     LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
     BNE .paluu
-    LDX.W CurrentBlockIndex
+    LDA.L SK_Kaynnissa
+    BEQ +
+    JSR SK_Ovi
+    BCS .mene
+    BRA .paluu
++   LDX.W CurrentBlockIndex
     LDA.L BTS,X
     AND.W #$007F
     BEQ .eteen
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Edellinen,X
+    LDA.L !TG_TiedotPankki+!TGT_Edellinen,X
     BRA .mene
   .eteen:
     LDA.L TG_LoppuOsa
@@ -920,7 +950,7 @@ TG_OviOsuma:
     BRA .mene
 +   LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
   .mene:
     LDX.W #$0000
     JSL TG_Siirry

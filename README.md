@@ -45,6 +45,9 @@ Modi jaetaan BPS-patchina. Se sisältää vain muutokset, ja ohjelma tekee niist
    `flips --apply supermod.bps oma.sfc supermod.sfc`.
 5. Tallenna tulos uudella nimellä, jotta alkuperäinen ROM säilyy, ja avaa se emulaattorissa. Modia on testattu Snes9x:llä.
 
+Modattu ROM on 4 megatavua (4 194 304 tavua) eli megatavun suurempi kuin alkuperäinen. Kaikki vanhat flash-kortit eivät ehkä tue
+näin suurta ROMia.
+
 Jos Flips ilmoittaa, ettei patch ole tarkoitettu tälle ROMille, versio on väärä tai tiedostossa on lisäotsikko. Näin käy myös, jos
 ROM on jo patchattu: aja uusikin versio aina alkuperäiseen ROMiin.
 

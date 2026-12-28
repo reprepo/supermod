@@ -45,7 +45,7 @@ def numero(nimi):
 
 def maaliovelle(peli, huone):
     """Samaan tilaan kuin seuraavan tason ovesta tai maaliin päästyä."""
-    peli.kirjoita("TG_Kohde", huone | 0x100)
+    peli.kirjoita("TG_Kohde", huone | tg.MAALIOVELLE)
     peli.kirjoita("TG_Siirto", 1)
     tgapu.odota_huone(peli)
     peli.aja(60)                # esteet ehtivät aueta
