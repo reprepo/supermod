@@ -514,9 +514,13 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja kokeiluna ovat BALLin osat 1 ja 2. Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan
-ennätys on koko tason aika eikä tallennusmuoto muuttunut. Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy.
-Suoritus alkaa aina osasta 1. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+Runko on tehty, ja valmiina ovat BALLin osat 1 ja 2, SPEEDin osa 1 ja TRICKSin kaikki viisi osaa. Osan ennätykseksi tallentuu
+kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Listalla täysi tankki osan
+kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+
+Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
+(käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
+kuin lopputaso.
 
 ### Tekninen toteutus
 

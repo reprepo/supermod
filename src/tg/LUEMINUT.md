@@ -98,8 +98,14 @@ Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` 
 Sivun lopputaso ja suuri finaali (`LOPUT` tiedostossa `tyokalut/tg.py`) ovat listassa tekniikoita, joiden tasot ovat osia. Esimerkki:
 `loppuball`. Uusi osa on huone `huoneet/tg/loppuball_<osa>.txt`, malli ja rivi `%TG_Osa` tiedostossa `src/tg/tekniikat/loppuball.asm`.
 
-- Jokaisella osalla on omat varusteet ja yksi ohje: `%TG_Osa(esineet, säteet, ohjukset, superit, power bombit, Ruutu, Yritys, ohje)`.
-  Rivit ovat peräkkäin osien järjestyksessä. Rutiinit ovat samanlaiset kuin tekniikalla, ja 0 = ei rutiinia.
+- Jokaisella osalla on omat varusteet ja yksi ohje:
+  `%TG_Osa(esineet, säteet, ohjukset, superit, power bombit, Ruutu, Yritys, taso, ohje)`. Rivit ovat peräkkäin osien järjestyksessä.
+  Rutiinit ovat samanlaiset kuin tekniikalla, ja 0 = ei rutiinia.
+- Osa voi käyttää tekniikan omia rutiineja: `%TG_Kutsu(CH_Ruutu)` (esimerkki: `lopputricks.asm`). `taso` kertoo, minkä tason säännöt
+  `TG_TasoX` antaa niille: 1-5, tai 6 = tekniikan taulukoiden kuudes rivi, joka on lopputasoa varten. Jos samassa osassa on kaksi
+  tekniikkaa, niiden muuttujat eivät saa olla samoissa paikoissa.
+- Listalta voi valita koko tason (oletus) tai harjoitella yhtä osaa (`TG_LoppuOsa`). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja
+  osan ovi vie listaan.
 - Osassa on aina maali ja vain ovi 0: taaksepäin ei pääse, eikä paluureittiä tarvita. Kuolema aloittaa osan alusta.
 - Kello käynnistyy osan 1 lähtöviivasta ja käy seuraavien osien läpi, myös kuoleman ja mallin aikana. Latauksia ei lasketa. Osan ennätys on
   paras aika tason alusta sen maaliin, joten viimeisen osan ennätys on koko tason aika. Osien määrää ei muuteta julkaisun jälkeen.

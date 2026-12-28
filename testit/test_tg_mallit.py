@@ -9,7 +9,8 @@ class Mallit(unittest.TestCase):
     def tarkista(self, huone, taso):
         peli = tgapu.harjoitus(huone)
         maalissa, aika, putki = tgapu.aja_malli(peli)
-        if tg.Taso(tg.KARTAT / f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{taso}.txt").maali is None and taso == 1:
+        tiedot = tg.Taso(tg.KARTAT / f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{taso}.txt")
+        if tiedot.maali is None and taso == 1:
             self.assertGreater(putki, 0)
         else:
             self.assertEqual(maalissa, 1, peli.tilanne())   # 1 = ei uusi ennätys
@@ -18,7 +19,7 @@ class Mallit(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 600)     # huone alkaa alusta pelaajalle
         tgapu.odota_huone(peli)
         self.assertEqual(peli.lue("TG_Huone"), huone)
-        self.assertLess(peli.lue("SamusXPosition"), 128)
+        self.assertLess(peli.lue("SamusXPosition"), tg.RUUTU * tiedot.alku[0] + 88)
 
 
 def _lisaa():

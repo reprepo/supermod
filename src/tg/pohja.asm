@@ -264,8 +264,11 @@ TG_Lataa:
     STA.L TG_Kohta
     JSR TG_OnkoLoppu
     BCC +
-    LDA.W #$0000                                ; listalla lopputaso on yksi rivi, joka alkaa aina osasta 1
-    STA.L TG_Taso
+    LDA.L TG_LoppuOsa                           ; listalla lopputason arvo 0 on koko taso ja 1-5 yksi osa
+    BEQ ++
+    LDA.L TG_Taso
+    INC
+++  STA.L TG_Taso
 +
     JSR TG_AnnaVarusteet
     LDA.W #$0000
@@ -673,7 +676,7 @@ TG_Lahtoviiva:
     RTS
 
 ; Uusi yritys alkaa: kello nollaan. Kesken olevassa lopputasossa kello käy osasta toiseen, joten siellä mikään ei muutu.
-; Lopputason kello käynnistyy vain osasta 1. Muualta aloitettu suoritus on harjoittelua ilman ennätystä.
+; Lopputason kello käynnistyy vain osasta 1. Yksi osa kerrallaan on harjoittelua ilman ennätystä.
 TG_KelloAlkuun:
     JSR TG_JatkuukoLoppu
     BCS .paluu
@@ -690,6 +693,7 @@ TG_KelloAlkuun:
     JSR TG_OnkoLoppu
     BCC .vauhti
     TYA
+    ORA.L TG_LoppuOsa
     BEQ .osa1
     LDA.W #$0001
     STA.L TG_EiEnnatysta
@@ -871,7 +875,11 @@ TG_OviOsuma:
     LDA.L $B80000+!TGT_Edellinen,X
     BRA .mene
   .eteen:
-    LDA.L TG_HuoneTiedot
+    LDA.L TG_LoppuOsa
+    BEQ +
+    LDA.W #!TG_Listaan
+    BRA .mene
++   LDA.L TG_HuoneTiedot
     TAX
     LDA.L $B80000+!TGT_Seuraava,X
   .mene:

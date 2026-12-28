@@ -25,14 +25,14 @@ def puoli(huone, numero):
     return next(p for p, _, n in taso(huone).kartta.ovien_paikat if n == numero)
 
 
-def ovesta(peli, numero):
+def ovesta(peli, numero, odota=tgapu.odota_huone):
     """Kävelee lähellä olevalle ovelle, ampuu sen auki ja menee läpi. Palauttaa huoneen, johon tuli."""
     suunta = puoli(peli.lue("TG_Huone"), numero)
     peli.aja(60, suunta)
     peli.aja(10)
     peli.paina("x", jalkeen=25)
     peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 300, suunta)
-    tgapu.odota_huone(peli)
+    odota(peli)
     return peli.lue("TG_Huone")
 
 

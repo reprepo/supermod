@@ -4,6 +4,7 @@ import unittest
 import tgapu
 import tg
 from test_tg_ovet import alkupaikka, ovesta, ovipaikka, paikka
+from test_tg_runko import kartan_rivi
 
 LOPPU = "loppuball"
 K = tg.TEKNIIKAT.index(LOPPU)
@@ -72,13 +73,34 @@ class Lista(unittest.TestCase):
         tgapu.odota_huone(peli)
         self.assertEqual(peli.lue("TG_Huone"), OSA1)
 
-    def test_osia_ei_voi_valita(self):
+    def test_koko_taso_on_oletus_ja_osat_valitaan_sen_jalkeen(self):
+        peli = tgapu.lista()
+        peli.kirjoita("TG_Taso", 3)
+        rivilla(peli)
+        for suunta in ("oikea", "vasen"):                       # lukossa ei ole valittavaa
+            peli.paina(suunta)
+            self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_Taso")), (K, 0))
+        tgapu.avaa_loppu(peli, LOPPU)
+        for suunta, valinnat in (("oikea", [*range(1, OSIA + 1), 0]), ("vasen", [*range(OSIA, 0, -1), 0])):
+            for valinta in valinnat:
+                peli.paina(suunta)
+                self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_Taso")), (K, valinta))
+        peli.paina("vasen")
+        peli.paina("ylos")
+        self.assertLess(peli.lue("TG_Taso"), tg.TASOJA)
+        peli.paina("alas")
+        self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_Taso")), (K, 0))
+
+    def test_sulut_ovat_koko_tason_tai_yhden_osan_ymparilla(self):
         peli = tgapu.lista()
         tgapu.avaa_loppu(peli, LOPPU)
         rivilla(peli)
-        for suunta in ("oikea", "vasen"):
-            peli.paina(suunta)
-            self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_Taso")), (K, 0))
+        rivi = (peli.lue(peli.osoite("GameOptionsMenuObject_YPositions") + 2 * 7) - 4) // 8
+        for valinta in range(OSIA + 1):
+            laatat = kartan_rivi(peli, rivi)
+            odotus = (21, 21 + 2 * OSIA) if valinta == 0 else (19 + 2 * valinta, 21 + 2 * valinta)
+            self.assertEqual((laatat.index(0x8A), laatat.index(0x8B)), odotus, valinta)
+            peli.paina("oikea")
 
     def test_vaatimuksissa_ovat_kaikki_sivun_tekniikat(self):
         tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")}
@@ -86,7 +108,7 @@ class Lista(unittest.TestCase):
         vaikein = max(t for t in tasot if t.startswith("murderbeam_"))      # taso 4, tai vaikein, jos sitä ei ole
         self.assertIn([vaikein], ryhmat)
         self.assertIn(["xrayclimb_4", "xrayclimb_5", "iceclip_1", "iceclip_2"], ryhmat)
-        self.assertEqual(tg.vaatimukset(tg.FINAALI, tasot), [[f"{LOPPU}_{OSIA}"]])
+        self.assertIn([f"{LOPPU}_{OSIA}"], tg.vaatimukset(tg.FINAALI, tasot))
 
 
 class Kello(unittest.TestCase):
@@ -128,6 +150,36 @@ class Kello(unittest.TestCase):
         peli.aja(100)
         kuole(peli)
         self.assertEqual((peli.lue("TG_Huone"), peli.lue("TG_Aika"), peli.lue("TG_LoppuKello")), (OSA1, 0, 0))
+
+    def test_yksi_osa_on_harjoittelua_ja_sen_ovi_vie_listaan(self):
+        for osa in range(1, OSIA + 1):
+            with self.subTest(osa=osa):
+                peli = tgapu.lista()
+                tgapu.avaa_loppu(peli, LOPPU)
+                rivilla(peli)
+                for _ in range(osa):
+                    peli.paina("oikea")
+                peli.paina("a")
+                peli.aja_kunnes(lambda: peli.lue("GameState") != 2, 300)
+                tgapu.odota_huone(peli)
+                self.assertEqual(peli.lue("TG_Huone"), OSA1 + osa - 1)
+                viivan_yli(peli)
+                kuole(peli)
+                self.assertEqual((peli.lue("TG_Huone"), peli.lue("TG_Aika")), (OSA1 + osa - 1, 0))
+                viivan_yli(peli)
+                maaliin(peli)
+                self.assertEqual((peli.lue("TG_Maalissa"), peli.lue("TG_LoppuKello") & 1), (1, 0))
+                ovesta(peli, tg.SEURAAVA, odota=tgapu.odota_lista)
+                self.assertEqual([ennatys(peli, OSA1 + k) for k in range(OSIA)], [0] * OSIA)
+                self.assertEqual((peli.lue("TG_Kohta"), peli.lue("TG_Taso")), (K, osa))
+                peli.paina("vasen")                             # koko taso on taas tavallinen suoritus
+                while peli.lue("TG_Taso"):
+                    peli.paina("vasen")
+                peli.paina("a")
+                peli.aja_kunnes(lambda: peli.lue("GameState") != 2, 300)
+                tgapu.odota_huone(peli)
+                viivan_yli(peli)
+                self.assertEqual((peli.lue("TG_Huone"), peli.lue("TG_LoppuKello")), (OSA1, 1))
 
     def test_kesken_aloitetusta_ei_saa_ennatysta(self):
         peli = tgapu.harjoitus(VIKA)

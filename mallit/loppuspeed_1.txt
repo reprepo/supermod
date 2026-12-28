@@ -16,4 +16,4 @@
 6 a
 30 ylos a
 75
-41 oikea
+35 oikea

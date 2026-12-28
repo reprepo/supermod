@@ -152,17 +152,36 @@ TG_AlustaLista:
 
 ; Kuva on pimeä.
 TG_ListastaHuoneeseen:
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    LDA.W #$0000
+    BCC +
+    LDA.L TG_Taso
+    BEQ +
+    LDA.W #$0001
++   STA.L TG_LoppuOsa
     JSR TG_ValittuHuone
     LDX.W #$0000
     JML TG_AloitaListalta
 
-; Palauttaa A = valittu huone 0-179.
+; Palauttaa A = valittu huone 0-179. Lopputason TG_Taso: 0 = koko taso, joka alkaa osasta 1, ja 1-5 = yksi osa.
 TG_ValittuHuone:
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC +
+    LDA.L TG_Taso
+    BEQ +
+    LDA.W #$FFFF
+    BRA ++
++   LDA.W #$0000
+++  STA.B DP_Temp12
     LDA.L TG_Kohta
     ASL
     ASL
     ADC.L TG_Kohta
     ADC.L TG_Taso
+    CLC
+    ADC.B DP_Temp12
     RTS
 
 !TG_Kartta = GameOptionsMenuTilemap
@@ -454,19 +473,71 @@ TG_PiirraTasot:
     BCS .paluu
     JSR TG_LaskeLoppu
     BCC .paluu                                  ; lukitulla rivillä ei ole valittavaa tasoa
+    JSR TG_ValittuHuone                         ; sulut valitun tason ympärille
+-   SEC
+    SBC.W #!TG_Tasoja
+    BCS -
+    ADC.W #!TG_Tasoja
+    STA.B DP_Temp14
     LDA.L TG_Kohta
-    JSR TG_KohdanRivi                           ; sulut valitun tason ympärille
+    JSR TG_KohdanRivi
     ASL #5
-    ADC.L TG_Taso
-    ADC.L TG_Taso
+    ADC.B DP_Temp14
+    ADC.B DP_Temp14
     ADC.W #!TG_TasoX-1
     ASL
     TAX
     LDA.W #$008A
     STA.L !TG_Kartta,X
+    JSR TG_OnkoKokoTaso
+    BNE .loppusulku
+    PHX                                         ; koko lopputaso: sulut kaikkien osien ympärillä
+    JSR TG_OsienMaara
+    DEC
+    ASL #2
+    ADC 1,S
+    PLX
+    TAX
+  .loppusulku:
     LDA.W #$008B
     STA.L !TG_Kartta+4,X
   .paluu:
+    RTS
+
+; Palauttaa Z = 1, kun kohdistin on lopputasolla ja valittuna on koko taso. A muuttuu, X säilyy.
+TG_OnkoKokoTaso:
+    LDA.L TG_Kohta
+    JSR TG_OnkoLoppu
+    BCC .ei
+    LDA.L TG_Taso
+    RTS
+  .ei:
+    LDA.W #$0001
+    RTS
+
+; Palauttaa A = lopputason osien määrä kohdistimen rivillä ja C = 0. X säilyy.
+TG_OsienMaara:
+    PHX
+    LDA.L TG_Kohta
+    ASL
+    ASL
+    ADC.L TG_Kohta
+    ASL
+    TAX
+    LDA.W #$0000
+-   PHA
+    LDA.L TG_Tasot,X
+    BEQ +
+    INX
+    INX
+    PLA
+    INC
+    CMP.W #!TG_Tasoja
+    BCC -
+    PHA
++   PLA
+    PLX
+    CLC
     RTS
 
 ; A = tekniikka tai muu kohta. Palauttaa C = 1, kun se on toisen tekniikan jatko, ja silloin A = tekniikka, jota se jatkaa.
@@ -543,8 +614,21 @@ TG_PiirraValinta:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
+    JSR TG_OnkoLoppu
+    BCC +
     JSR TG_LaskeLoppu
     BCC .paluu                                  ; lukossa: rivillä lukee jo, montako puuttuu
+    LDA.L TG_Taso
+    BEQ +
+    ASL                                         ; yksi osa: sen nimi selitteen perään
+    TAY
+    LDA.W TG_Osanimet-2,Y
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_NimiX+9)
+    JSR TG_ValikkoTeksti
+    LDA.W #TG_Selitteet_harjoitus
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-9)
+    JMP TG_ValikkoTeksti
++
     JSR TG_EnnatyksenHuone
     ASL
     TAX
@@ -668,7 +752,13 @@ TG_LoppuSelite:
     LDA.W #TG_Selitteet_finaali
     RTS
   .auki:
-    LDA.W #TG_Selitteet_auki
+    LDA.L TG_Taso
+    BEQ +
+    LDA.W #TG_Selitteet_osa
+    SEC
+    RTS
++   LDA.W #TG_Selitteet_auki
+    SEC
   .paluu:
     RTS
 
@@ -783,7 +873,9 @@ TG_Lista:
     CMP.W #!TG_Tekniikoita
     BCC +
     JMP .vaihda
-+   LDA.B DP_Controller1New
++   JSR TG_OnkoLoppu
+    BCS .osa
+    LDA.B DP_Controller1New
     BIT.W #$0200
     BNE .vasen
     LDA.L TG_Taso
@@ -805,6 +897,30 @@ TG_Lista:
     BMI ++
 +   STA.L TG_Kohta
 ++  JMP .siirtyi
+  .osa:                                         ; lopputaso: koko taso ja sen jälkeen osat yksitellen
+    JSR TG_LaskeLoppu
+    BCS +
+    JMP .paluu
++   JSR TG_OsienMaara
+    STA.B DP_Temp14
+    LDA.B DP_Controller1New
+    BIT.W #$0200
+    BNE .edellinenOsa
+    LDA.B DP_Temp14
+    CMP.L TG_Taso
+    BEQ +
+    LDA.L TG_Taso
+    INC
+    BRA ++
++   LDA.W #$0000
+    BRA ++
+  .edellinenOsa:
+    LDA.L TG_Taso
+    DEC
+    BPL ++
+    LDA.B DP_Temp14
+++  STA.L TG_Taso
+    JMP .siirtyi
   .vasen:
     LDA.L TG_Taso
     DEC
@@ -949,7 +1065,7 @@ TG_OnkoTaso:
     LDA.L TG_Kohta
     JSR TG_OnkoLoppu
     BCC +
-    LDA.L TG_Taso                               ; lopputason voi aloittaa vain osasta 1
+    LDA.L TG_Taso                               ; riville tultaessa on valittuna aina koko taso
     BEQ +
     LDA.W #$0000
     RTS
@@ -964,13 +1080,19 @@ TG_RajaaTaso:
     LDA.L TG_Kohta
     CMP.W #!TG_Tekniikoita
     BCS .paluu
--   JSR TG_OnkoTaso
+    LDA.L TG_Taso
+    CMP.W #!TG_Tasoja                           ; lopputason viimeinen osa on 5
+    BCC .taso
+    LDA.W #!TG_Tasoja-1
+    STA.L TG_Taso
+  .taso:
+    JSR TG_OnkoTaso
     BNE .paluu
     LDA.L TG_Taso
     BEQ .paluu
     DEC
     STA.L TG_Taso
-    BRA -
+    BRA .taso
   .paluu:
     RTS
 
@@ -1052,6 +1174,8 @@ TG_Selitteet:                                   ; samassa järjestyksessä kuin 
   .lukossa:  db "CLEAR LEVEL 4 OF EACH",0
   .finaali:  db "CLEAR THE FOUR FINALS",0
   .auki:     db "ALL PARTS",0
+  .osa:      db "PRACTICE",0
+  .harjoitus: db "NO RECORD",0
   .osuus:    db " OF ",0
 TG_Tasonimet:
     dw .t1,.t2,.t3,.t4,.t5

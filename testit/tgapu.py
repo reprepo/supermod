@@ -43,7 +43,8 @@ def huoneeseen(peli, huone):
     loppu = TEKNIIKAT[huone // TASOJA]
     avatut = [h for h in avaa_loppu(peli, loppu) if h != huone] if loppu in LOPUT else []
     peli.kirjoita("TG_Kohta", huone // TASOJA)
-    peli.kirjoita("TG_Taso", huone % TASOJA)
+    osa = huone % TASOJA
+    peli.kirjoita("TG_Taso", osa + 1 if loppu in LOPUT and osa else osa)       # lopputasolla 0 = koko taso, 1- = yksi osa
     peli.paina("a")
     peli.aja_kunnes(lambda: peli.lue("GameState") != 2, 300)
     for avattu in avatut:

@@ -149,6 +149,11 @@ TG_NaytaOhje:
     STA.B DP_Temp12
     LDX.W #TG_Paikka(10,3)
     JSR TG_PiirraTeksti
++   LDA.L TG_LoppuOsa
+    BEQ +
+    LDX.W #TG_Paikka(8,17)
+    LDA.W #TG_Tekstit_osa
+    JMP TG_OmaTeksti
 +   JSR TG_HuoneenEnnatys
     BEQ .paluu
     LDX.W #TG_Paikka(8,17)
@@ -274,12 +279,10 @@ TG_MaaliNaytto:
     JSR TG_OmaTeksti
     BRA .paluu
   .osa:
-    LDA.L TG_OmatVarusteet
-    BNE .omat
-    JSR TG_OnkoOsa
-    BCC .omat
-    LDA.W #TG_Tekstit_osa1
-    LDX.W #TG_Paikka(13,9)
+    LDA.L TG_LoppuOsa
+    BEQ .omat
+    LDA.W #TG_Tekstit_osa
+    LDX.W #TG_Paikka(13,12)
     JSR TG_OmaTeksti
     BRA .paluu
   .omat:
@@ -521,7 +524,7 @@ TG_Tekstit:
   .eiEnnatysta: db "NO RECORD",0
   .hidastus: db "SLOW MOTION",0
   .omat:     db "CUSTOM ITEMS",0
-  .osa1:     db "RUN ALL PARTS",0
+  .osa:      db "PRACTICE",0
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0
