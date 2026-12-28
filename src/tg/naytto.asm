@@ -149,7 +149,8 @@ TG_NaytaOhje:
     STA.B DP_Temp12
     LDX.W #TG_Paikka(10,3)
     JSR TG_PiirraTeksti
-+   LDA.L TG_LoppuOsa
++   JSR TG_NaytaHaamu
+    LDA.L TG_LoppuOsa
     BEQ +
     LDX.W #TG_Paikka(8,17)
     LDA.W #TG_Tekstit_osa
@@ -169,6 +170,38 @@ TG_NaytaOhje:
 +   PLA
     LDX.W #TG_Paikka(8,22)
     JMP TG_PiirraLuku
+  .paluu:
+    RTS
+
+; Ohjeen ja tason nimen väliin: mikä haamu juoksee vieressä.
+TG_NaytaHaamu:
+    LDA.L TG_Haamu
+    BEQ .paluu
+    DEC
+    BNE +
+    JSR TG_OnkoVapaa                            ; omaa haamua ei tule vapaalta tasolta eikä lopputasosta
+    BEQ .eiTaalla
+    JSR TG_TasonNumero
+    TXA
+    JSR TG_OnkoLoppu
+    BCS .eiTaalla
++   LDA.L Haamu_Piirtyy
+    BEQ .eiTaalla
+    JSL Haamu_Onko
+    LDY.W #TG_Tekstit_haamuPuuttuu
+    BCC .teksti
+    LDY.W #TG_Tekstit_omaHaamu
+    LDA.L TG_Haamu
+    DEC
+    BEQ .teksti
+    LDY.W #TG_Tekstit_malliHaamu
+    BRA .teksti
+  .eiTaalla:
+    LDY.W #TG_Tekstit_eiHaamua
+  .teksti:
+    LDX.W #TG_Paikka(9,3)
+    TYA
+    JMP TG_OmaTeksti
   .paluu:
     RTS
 
@@ -528,6 +561,10 @@ TG_Tekstit:
   .aika:     db "TIME",0
   .putki:    db "IN A ROW",0
   .paras:    db "BEST",0
+  .haamuPuuttuu: db "GHOST NONE YET",0
+  .eiHaamua: db "NO GHOST IN THIS ROOM",0
+  .omaHaamu: db "GHOST BEST",0
+  .malliHaamu: db "GHOST DEMO",0
   .early:    db "EARLY",0
   .good:     db "GOOD",0
   .late:     db "LATE",0

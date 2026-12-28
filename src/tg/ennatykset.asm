@@ -115,6 +115,7 @@ TG_TarkistaAika:
     PLA
     STA.L TG_Ennatykset,X
     JSR TG_TallennaEnnatykset
+    JSL Haamu_Tallenna
     SEC
     RTL
   .ei:

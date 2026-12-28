@@ -4,6 +4,7 @@ from tg import KARTAT, LOPUT, PAIKKOJA, TASOJA, TEKNIIKAT, huoneen_numero, vaati
 
 LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
 HIDASTUS, NAPIT = PAIKKOJA, PAIKKOJA + 1                                # TG_Kohta
+HAAMUN_PUSKURI = 0x7F5002                               # !Haamu_Puskuri
 PALAUTERIVI = 20                                        # !TGR_Palkki
 
 
@@ -87,6 +88,12 @@ def aja_malli(peli, enintaan=6000):
         return peli.lue("TG_Malli") == 3
     peli.aja_kunnes(loppui, enintaan)
     return tuple(tulos)
+
+
+def nauhoitettu_haamu(peli):
+    """Viimeisimmän yrityksen haamu nauhoituspuskurista loppumerkin kanssa, tai None, jos sitä ei ole (src/tg/haamu.asm)."""
+    koko = peli.lue("Haamu_Koko")
+    return None if koko in (0, 0xFFFF) else bytes(peli.lue_tavut(HAAMUN_PUSKURI, koko + 1))
 
 
 def nouse_askelmat(n, ylarivi, raja=48):

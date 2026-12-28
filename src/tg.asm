@@ -2,6 +2,7 @@
 ; TG_Tila on 1 vain huoneen aikana, ja jokainen koukku tarkistaa sen. Tavallinen peli ja boss rush eivät muutu.
 
 incsrc "tg/pohja.asm"         ; huoneen lataus, lähtöviiva, maali, kuolema ja ovi
+incsrc "tg/haamu.asm"         ; aiempi suoritus juoksee vieressä
 incsrc "tg/malli.asm"         ; napit, hidastus ja mallisuoritus
 incsrc "tg/naytto.asm"        ; HUDin napit, tekstit, kello ja ajoituspalkki
 incsrc "tg/ennatykset.asm"    ; tallennus

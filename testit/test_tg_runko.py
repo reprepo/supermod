@@ -67,10 +67,10 @@ class Lista(unittest.TestCase):
         for sivu in sivut():
             with self.subTest(sivu):
                 tekniikat = [(tg.TEKNIIKAT.index(t), 7 + k, t not in tg.LOPUT) for k, t in enumerate(sivu)]
-                self.assertEqual(self.rivit(peli), tekniikat + [(HIDASTUS + k, 20 + k, False) for k in range(3)])
+                self.assertEqual(self.rivit(peli), tekniikat + [(HIDASTUS + k, 20 + k, False) for k in range(4)])
                 peli.paina("ylos")
-                self.assertEqual(peli.lue("TG_Kohta"), HIDASTUS + 2)
-                for _ in range(3):
+                self.assertEqual(peli.lue("TG_Kohta"), HIDASTUS + 3)
+                for _ in range(4):
                     peli.paina("ylos")
                 self.assertEqual(peli.lue("TG_Kohta"), tekniikat[-1][0])
                 peli.kirjoita("TG_Kohta", tekniikat[0][0])
