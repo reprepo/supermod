@@ -1,0 +1,53 @@
+# Horizontal bomb jump, hyvin vaikea: kymmenen laattaa laavan yli.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 11
+lahto 5
+ovi oikea 7 0
+ovi vasen 7 1
+maali 28 7 30 10
+plm TG_PLM_Este 26 7 0
+energia 60
+paluu 12 12 21 12 kivi
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.........................B....B
+B.........................B....B
+B.........................B....B
+B.........................B....B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFFLFFFFFK..........KFFFFFlllB
+BBBBBBBBBBBB~~~~~~~~~~BBBBBBBBBB
+BBBBBBBBBBBB~~~~~~~~~~BBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,bbpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,bbbpq,,,bbbpq,,,
+,,,pq,,,,,,pq,,,bbbpq,,,bbbpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 7 viiva
+0 2 taso5
+tausta 28 7 viiva

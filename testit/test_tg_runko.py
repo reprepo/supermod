@@ -86,7 +86,7 @@ class Lista(unittest.TestCase):
             teksti = f"PAGE {k + 1} OF {len(sivut())}"
             peli.aja(2)
             self.assertEqual(peli.lue("TG_ListaSivu"), k)
-            self.assertEqual(list(kartan_rivi(peli, 6)[3:3 + len(teksti)]), [peli._rom[kohta + ord(m) - 0x20] for m in teksti])
+            self.assertEqual(list(kartan_rivi(peli, 5)[3:3 + len(teksti)]), [peli._rom[kohta + ord(m) - 0x20] for m in teksti])
             peli.paina("r")
 
     def test_sivu_vaihtuu_samalle_riville_tai_viimeiselle(self):

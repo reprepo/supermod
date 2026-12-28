@@ -82,6 +82,8 @@ TG_EtsiMurderBeam:
 
 TG_PoistaSateet:
     LDX.W #$0008
+; X = viimeisen poistettavan ammuksen indeksi: $08 = kaikki laukaukset, $12 = myös pommit
+TG_PoistaAmmukset:
 -   LDA.W SamusProjectile_Types,X
     BEQ +
     JSL Clear_Projectile
@@ -89,6 +91,56 @@ TG_PoistaSateet:
     DEX
     BPL -
     RTL
+
+; X = ammus, A = suurin etäisyys pikseleinä kumpaankin suuntaan. Palauttaa A = niiden taulujen (TG_PLM_Taulu) bitit, joihin ammus
+; osuu, ja C = 1, jos niitä on. DP_Temp12 säilyy.
+TG_OsututTaulut:
+    STA.B DP_Temp18
+    ASL
+    INC
+    STA.B DP_Temp1C
+    LDA.W SamusProjectile_XPositions,X
+    STA.B DP_Temp14
+    LDA.W SamusProjectile_YPositions,X
+    STA.B DP_Temp16
+    STZ.B DP_Temp1A
+    LDX.W #$004E
+  .taulu:
+    LDA.W PLM_IDs,X
+    CMP.W #TG_PLM_Taulu
+    BNE .ohi
+    JSL Calculate_PLM_Block_Coordinates
+    LDA.W PLM_XBlock
+    LDY.B DP_Temp14
+    JSR .osuuko
+    BCS .ohi
+    LDA.W PLM_YBlock
+    LDY.B DP_Temp16
+    JSR .osuuko
+    BCS .ohi
+    LDA.W PLM_RoomArgs,X
+    TSB.B DP_Temp1A
+  .ohi:
+    DEX
+    DEX
+    BPL .taulu
+    LDA.B DP_Temp1A
+    CMP.W #$0001
+    RTL
+
+; A = taulun sarake tai rivi, Y = ammuksen paikka. C = 0, jos ne ovat tarpeeksi lähellä.
+  .osuuko:
+    ASL #4
+    CLC
+    ADC.W #8
+    ADC.B DP_Temp18
+    STA.B DP_Temp1E
+    TYA
+    EOR.W #$FFFF
+    SEC
+    ADC.B DP_Temp1E                             ; taulu + raja - ammus
+    CMP.B DP_Temp1C
+    RTS
 
 ; Pelillä ei ole kaikkien viiden säteen yhdistelmälle kuvia eikä värejä: ne lainataan Plasman, Icen ja Waven yhdistelmältä.
 ; Pelin tauko lataa väärät värit takaisin, joten paletti tarkistetaan joka ruudulla.

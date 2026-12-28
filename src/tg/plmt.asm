@@ -323,8 +323,9 @@ TGP_Esi_Taulu:
     RTS
 
 ; === Paluureitti: laatat, jotka ovat toisin maalin jälkeen ======
-; PLM:n arvo on kaksi peräkkäistä piirtolistaa (tyokalut/tg.py, asetus "paluu"): laatat TG_Paluulla-arvolla 1 ja 0. Lähtöviiva nollaa
-; muuttujan, ja kartan omat laatat palaavat, myös särkyneet (TG_PaluuKierros). BTS ei muutu, joten kartan lohkot toimivat sen jälkeen ennallaan.
+; PLM:n arvo on kaksi peräkkäistä luetteloa pankissa !TG_TiedotPankki (tyokalut/tg.py, asetus "paluu"): laatat
+; TG_Paluulla-arvolla 1 ja 0. Lähtöviiva nollaa muuttujan, ja kartan omat laatat palaavat, myös särkyneet (TG_PaluuKierros).
+; BTS ei muutu, joten kartan lohkot toimivat sen jälkeen ennallaan.
 TG_PLM_Paluu:
     dw TGP_Alusta_Paluu, TGP_Lista_Paluu
 
@@ -348,32 +349,64 @@ TGP_Esi_Paluu:
     CMP.W PLM_Vars,X
     BEQ .paluu
     STA.W PLM_Vars,X
-    JSR .vapauta
-    LDY.W PLM_RoomArgs,X
-    LDA.W PLM_Vars,X
+    LDA.W PLM_RoomArgs,X                        ; lista on huoneen tietojen pankissa: määrä, laatat ja sama kartan omista laatoista
+    TAX
+    LDA.L !TG_TiedotPankki,X
+    ASL
+    STA.B DP_Temp12                             ; laattojen tavut
+    TXA
+    CLC
+    ADC.B DP_Temp12
+    TAX                                         ; viimeinen laatta. Pinossa lista kasvaa alaspäin
+    LDA.L TG_PaluuKierros
+    ORA.L TG_Paluulla
     LSR
     BCS +
-    LDA.W $0000,Y                               ; toinen lista: määrä, laatat ja nolla ohi
+    TXA
+    ADC.B DP_Temp12
     INC
     INC
-    ASL
-    ADC.W PLM_RoomArgs,X
+    TAX
++   PEA.W $0000                                 ; pino näkyy pankissa $84, joten piirto lukee listan sieltä
+    LDA.B DP_Temp12
+    LSR
     TAY
-+   TYA
+-   LDA.L !TG_TiedotPankki,X
+    PHA
+    DEX
+    DEX
+    DEY
+    BNE -
+    LDA.L !TG_TiedotPankki,X
+    PHA
+    LDX.W PLM_Index
+    TSC
+    INC
     STA.L PLMExtra_DrawInstructionPointers,X
+    JSR .vapauta
     JSR Process_PLM_Draw_Instruction
     LDX.W PLM_Index
     JSL Calculate_PLM_Block_Coordinates
     JSR DrawPLM_HardCoded
+    LDX.W PLM_Index
+    LDA.W #InstList_PLM_DefaultPLMDrawInstruction
+    STA.L PLMExtra_DrawInstructionPointers,X
+    PLA                                         ; laattoja, sitten laatat ja nolla
+    INC
+    ASL
+    STA.B DP_Temp12
+    TSC
+    CLC
+    ADC.B DP_Temp12
+    TCS
   .paluu:
     RTS
 
 ; Murenevat lohkot, jotka särkyivät juuri ennen maalia, palautuisivat hetken päästä paluureitin päälle. Siksi näiden laattojen
-; muut PLM:t poistetaan. X säilyy.
+; muut PLM:t poistetaan. X säilyy. DP_Temp12 = laattojen tavut
   .vapauta:
-    LDY.W PLM_RoomArgs,X
-    LDA.W $0000,Y                               ; laattoja
-    ASL
+    LDA.B DP_Temp12
+    CLC
     ADC.W PLM_BlockIndices,X
     STA.B DP_Temp12
     LDY.W #$004E

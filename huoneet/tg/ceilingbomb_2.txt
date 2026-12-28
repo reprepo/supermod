@@ -1,0 +1,52 @@
+# Ceiling bomb jump, helppo: viiden laatan rako.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 12
+lahto 5
+ovi oikea 8 0
+ovi vasen 8 1
+maali 24 8 30 11
+plm TG_PLM_Este 22 8 0
+paluu 14 12 20 12 F
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.........BnnnnnnnBBBBBBBBBBBBBB
+B.........BnnnnnnnBBBBBBBBBBBBBB
+B.........BnnnnnnnB...B........B
+B.........BnnnnnnnB...B........B
+B.........BnnnnnnnB...B........B
+B.........BnnnnnnnB............B
+B.........BnnnnnnnB............B
+B.........KKKKKKKKK............B
+B..............................B
+BFFFFLFFFFFFFK.......FFFlllllllB
+BBBBBBBBBBBBBB.....FFBBBBBBBBBBB
+BBBBBBBBBBBBBB.....BBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,bbb,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,bbb,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pqb,,,,,pq,,,,,,pq,,,
+,,bpq,,,,,,pqb,,,,,pq,,,,,,pq,,,
+,,bpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 8 viiva
+0 3 taso2
+tausta 24 8 viiva

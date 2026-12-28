@@ -1,0 +1,51 @@
+# Horizontal bomb jump, helppo: kahdeksan laatan rako.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 11
+lahto 5
+ovi oikea 7 0
+ovi vasen 7 1
+maali 26 7 30 10
+plm TG_PLM_Este 24 7 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B.......................B......B
+B.......................B......B
+B.......................B......B
+B.......................B......B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFFLFFFFFK........KFFFFFlllllB
+BBBBBBBBBBBB........BBBBBBBBBBBB
+BBBBBBBBBBBBFFFFFFFFBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pqbbb,,bpq,,,,,,pq,,,
+,,,pq,,,,,,pqbbb,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 7 viiva
+0 2 taso2
+tausta 26 7 viiva

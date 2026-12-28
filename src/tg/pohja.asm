@@ -33,7 +33,7 @@
 !TGT_Kentta  = 37             ; 3 tavua ja laatasto
 !TGT_Viholliset = 41          ; pankissa $A1
 !TGT_Joukko  = 43             ; pankissa $B4
-!TGT_Plmt    = 45             ; pankissa $8F
+!TGT_Plmt    = 45             ; pankissa !TG_TiedotPankki
 !TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
 !TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
 !TGT_Edellinen = 51           ; ja toisesta ovesta
@@ -92,6 +92,8 @@ TG_Ovet:
     dw TG_Ovi
 TG_SetupASM:
     JSL TG_KoulunTyyli
+TG_SetupPomo:
+    JSL TG_LuoPLMt
     RTS
 TG_TilaRAMista:
     JSL TG_TeeTila
@@ -141,8 +143,7 @@ TG_TeeTila:
     STA.W TG_HuoneenTila+$0E
     STZ.W TG_HuoneenTila+$10
     STZ.W TG_HuoneenTila+$12
-    LDA.L !TG_TiedotPankki+!TGT_Plmt,X
-    STA.W TG_HuoneenTila+$14
+    STZ.W TG_HuoneenTila+$14                    ; ei luetteloa: TG_LuoPLMt
     STZ.W TG_HuoneenTila+$16
     LDA.W #TG_SetupASM
     STA.W TG_HuoneenTila+$18
@@ -164,9 +165,34 @@ TG_TeeTila:
     LDA.L RoomState_MotherBrain_1+$16
     STA.W TG_HuoneenTila+$16
   .omaLaatasto:
-    LDA.W #RTS_8F91D6                           ; koulun värejä ja laattoja ei ole tässä laatastossa
+    LDA.W #TG_SetupPomo                         ; koulun värejä ja laattoja ei ole tässä laatastossa
     STA.W TG_HuoneenTila+$18
 +   RTL
+
+; Huoneen PLM:t. Kutsu: huoneen setup latauksessa. Pelin luontirutiini lukee rivin pankista $8F, joten rivit käyvät yksitellen
+; työmuistissa, joka näkyy siellä: pelin oma piirtopuskuri on täsmälleen rivin kokoinen.
+TG_LuoPLMt:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L !TG_TiedotPankki+!TGT_Plmt,X
+  .seuraava:
+    TAX
+    LDA.L !TG_TiedotPankki,X
+    BEQ .valmis
+    STA.W CustomDrawInst_NumberOfBlocks
+    LDA.L !TG_TiedotPankki+2,X
+    STA.W CustomDrawInst_PLMBlock
+    LDA.L !TG_TiedotPankki+4,X
+    STA.W CustomDrawInst_Terminator
+    PHX
+    LDX.W #CustomDrawInst_NumberOfBlocks
+    JSL Spawn_Room_PLM
+    PLA
+    CLC
+    ADC.W #$0006
+    BRA .seuraava
+  .valmis:
+    RTL
 
 ; Pomohuone (asetus pomo). Palauttaa Z = 1, jos huoneessa on Kraid. A ja X muuttuvat.
 TG_OnkoPomo:
@@ -610,9 +636,12 @@ TG_Ruutu:
     JSR TG_Lahtoviiva
     JSR TG_Kello
     JSL Haamu_Ruutu
+    LDA.L TG_Malli
+    CMP.W #$0003                                ; nauha loppui: napit irtoavat, eikä siitä saa tulla virheneuvoa
+    BEQ +
     LDY.W #!TGK_Ruutu
     JSR TG_KutsuTekniikkaa
-    JSR TG_Maali
++   JSR TG_Maali
     JSL TG_MalliRuutu
     LDA.W SamusXPosition
     STA.L TG_EdellinenX

@@ -492,7 +492,7 @@ TG_PiirraTeksti:
     BCC .suunta
     PHX
     TAX
-    CMP.W #'9'+1                                ; numeroilla on oma väritys
+    CMP.W #':'+1                                ; numeroilla ja kaksoispisteellä on oma väritys
     BCS +
     CMP.W #'0'
     BCC +
@@ -717,6 +717,18 @@ TG_Onnistui:
     STA.L TG_PalkkiTulos
     JSR TG_PiirraPalkki
     JSR TG_PutkiKasvaa
+    PLB
+    RTL
+
+; Oikea ajoitus, joka ei vielä ole suoritus: GOOD ja palkki kuten edellä, mutta putki ei kasva.
+TG_Ajoitus:
+    PHB
+    PHK
+    PLB
+    JSR TG_AsetaPalkki
+    LDA.W #$0001
+    STA.L TG_PalkkiTulos
+    JSR TG_PiirraPalkki
     PLB
     RTL
 

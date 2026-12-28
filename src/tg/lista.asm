@@ -352,13 +352,11 @@ TG_PiirraSivu:
     STZ.B DP_Temp16
     LDA.W #TG_SivunTekstit_R
     JSR TG_ValikkoTeksti
-    LDA.W #!TG_VPois                            ; himmeä: ei näytä listan riviltä
-    STA.B DP_Temp16
     LDA.L TG_ListaSivu
     ASL
     TAY
     LDA.W TG_SivunNumerot,Y                     ; toisten ryhmien sivut eivät näy nimirivillä
-    LDX.W #TG_ListanPaikka(!TG_RiviNumerot,!TG_NimiX)
+    LDX.W #TG_ListanPaikka(!TG_RiviSivu+1,!TG_NimiX)    ; planeetan yläpuolella ja irti listasta
     JMP TG_ValikkoTeksti
   .paluu:
     RTS
