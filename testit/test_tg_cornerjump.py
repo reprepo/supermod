@@ -80,6 +80,32 @@ class CornerJump(unittest.TestCase):
         n.aja(2)
         self.assertEqual(self.tulos(), (0, "START AGAIN AT EDGE 1"))
 
+    def test_maalin_puolella_tehty_hyppy_ei_kelpaa(self):
+        """Tasanteelle voi päästä seinähypyillä. Sen reunalta tehty corner jump ei avaa pylvästä, lähtöpuolelta tehty avaa."""
+        n = self.aloita(YKSI)
+        n.peli.kirjoita("SamusXPosition", 620)
+        n.peli.kirjoita("SamusYPosition", 107)
+        n.aja(10)
+        tasanteella, hyppyja = n.tallenna(), 0
+        for juoksu in ((), ("b",)):
+            for kaannos in range(556, 568):
+                n.lataa(tasanteella)
+                n.kunnes(lambda: n.x <= kaannos, "vasen", *juoksu, enintaan=100)
+                n.aja(4, "oikea")
+                kaantyy = n.liike == 0x0E
+                n.aja(40, "oikea", "a")
+                hyppyja += kaantyy and n.y < 100
+                n.aja(40, "oikea")
+                self.assertEqual(n.lue("TGP_Auki"), 0)
+        self.assertGreater(hyppyja, 3)
+        n.kunnes(lambda: n.x <= 300 or n.lue("SamusYDirection") == 0, "vasen", enintaan=200)
+        n.peli.kirjoita("SamusXPosition", 300)
+        n.peli.kirjoita("SamusYPosition", 171)
+        n.aja(20)
+        cornerjump.hyppy(n, 496)
+        n.aja(2)
+        self.assertEqual(n.lue("TGP_Auki"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

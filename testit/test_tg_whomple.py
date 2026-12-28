@@ -96,6 +96,33 @@ class Whomple(unittest.TestCase):
         n.aja(30)
         self.assertEqual((n.lue("WH_Tila"), n.lue("WH_Voltti")), (0, 0))
 
+    def test_maalin_puolella_tehty_lento_ei_kelpaa(self):
+        """Kuopasta pääsee kiipeämällä maalin puolelle. Siellä pylväs ei aukea, mutta radalta tehty lento kelpaa sen jälkeen."""
+        self.test_juosten_reunan_yli()
+        n = self.n
+        n.peli.kirjoita("SamusXPosition", 1440)
+        n.peli.kirjoita("SamusYPosition", 171)
+        n.aja(10)
+        tasanteella = n.tallenna()
+        for vauhti in (30, 60, 100):
+            for suunta in ("oikea", "vasen"):
+                with self.subTest(vauhti=vauhti, suunta=suunta):
+                    n.lataa(tasanteella)
+                    if suunta == "vasen":
+                        n.aja(80, "oikea", "b")
+                    n.aja(vauhti, suunta, "b")
+                    for _ in range(4):
+                        n.aja(20, suunta, "b", "a")
+                        n.aja(20, suunta, "b")
+                    self.assertEqual(n.lue("TGP_Auki"), 0)
+        n.lataa(tasanteella)
+        n.peli.kirjoita("SamusXPosition", 60)
+        n.aja(20)
+        whomple.lahto(n, 9)
+        whomple.portille(n, 1430, 0x290, 9)
+        n.aja(3, "oikea", "b")
+        self.assertEqual(self.tulos(), (1, ""))
+
 
 if __name__ == "__main__":
     unittest.main()
