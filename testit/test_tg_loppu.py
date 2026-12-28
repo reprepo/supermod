@@ -1,5 +1,6 @@
 """Lopputasot: lukitus listalla, kello osasta toiseen ja kuoleman yli, ja ennätys koko tason ajasta."""
 import unittest
+from unittest import mock
 
 import tgapu
 import tg
@@ -8,6 +9,7 @@ import charge
 import crystalflash
 import gateglitch
 import lopputricks as tricks
+import test_tg_murderbeam as mb
 from test_tg_kraidquick import Pelaaja, malli
 from test_tg_ovet import alkupaikka, ovesta, paikka, puoli
 from test_tg_runko import kartan_rivi
@@ -304,6 +306,47 @@ class Ball3(unittest.TestCase):
         peli.kirjoita("TG_Putki", 4)
         peli.aja(5)
         self.assertEqual(peli.lue("TG_Putki"), 4)
+
+
+class Finaali(unittest.TestCase):
+    def test_nakyy_vasta_kun_kaikki_lopputasot_ovat_valmiit(self):
+        kaikki = {f"{loppu}_{osa}" for loppu in tg.LOPUT for osa in range(1, tg.OSIA[loppu] + 1)}
+        with mock.patch.object(tg, "PIILOSSA", ()):
+            self.assertTrue(tg.listalla(tg.FINAALI, kaikki | {f"{loppu}_{tg.OSIA[loppu]}" for loppu in tg.LOPUT}))
+            for loppu in tg.LOPUT:
+                self.assertFalse(tg.listalla(tg.FINAALI, kaikki - {f"{loppu}_{tg.OSIA[loppu]}"}), loppu)
+
+    def test_mother_brainin_kaato_on_koko_finaalin_ennatys_ja_vie_listaan(self):
+        eka = tg.huoneen_numero("finaali_1")
+        peli = tgapu.harjoitus(eka)
+        for osa in range(3):
+            peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 200, "oikea")
+            x0, _, x1, y = tg.Taso(tg.KARTAT / f"finaali_{osa + 1}.txt").maali
+            oikealle = puoli(eka + osa, tg.SEURAAVA) == "oikea"
+            x, y = (x0 if oikealle else x1) * tg.RUUTU + 8, (y + 1) * tg.RUUTU - tg.LATTIASTA
+            taso = tg.Taso(tg.KARTAT / f"finaali_{osa + 1}.txt")
+            for nimi, arvo in (("SamusXPosition", x), ("SamusYPosition", y), ("Layer1XPosition", x // 256 * 256),
+                               ("Layer1YPosition", max(0, min(y - 128, taso.kartta.korkeus * 256 - 256)))):
+                peli.kirjoita(nimi, arvo)
+            peli.aja_kunnes(lambda: peli.lue("TG_Maalissa"), 20)
+            self.assertEqual(ovesta(peli, tg.SEURAAVA), eka + osa + 1)
+        ennen = peli.lue("TG_Aika")
+        self.assertGreater(ennen, 0)
+        kuole(peli)
+        self.assertEqual(peli.lue("TG_Huone"), eka + 3)
+        self.assertGreaterEqual(peli.lue("TG_Aika"), ennen, "kello käy kuoleman yli")
+        taistelu = mb.MotherBrain()
+        taistelu.peli, taistelu.n = peli, Pelaaja(peli)
+        taistelu.kunto = (peli.osoite("Enemy_health") & 0xFFFF) + mb.murderbeam.PAA
+        peli.kirjoita("EquippedBeams", mb.KAIKKI)
+        peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 60, "vasen")
+        taistelu.n.aja(6, "oikea")
+        taistelu.n.kunnes(lambda: mb.rutiini(peli, "MotherBrainBody_Phase2_Thinking"), enintaan=900)
+        taistelu.voita()
+        self.assertEqual(peli.lue("TG_Maalissa"), 2)
+        self.assertEqual(ennatys(peli, eka + 3), peli.lue("TG_Aika"))
+        self.assertGreater(ennatys(peli, eka + 3), ennen)
+        tgapu.odota_lista(peli)
 
 
 if __name__ == "__main__":
