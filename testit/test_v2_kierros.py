@@ -1,7 +1,7 @@
 """HARD-kierros pomosta toiseen: jokaisen vaikeutetun pomon voi voittaa, ja kierros etenee tuloksiin asti."""
 import unittest
 
-from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulje, pomon_huone, poistu, valitse
+from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulje, pomon_huone, poistu, valitse, voitettu
 from test_v2_crocomire import OHJUS, hajota_luuranko, kestaa, luuranko_esiin, osu, sulata
 from v2apu import pomohuoneeseen
 
@@ -14,7 +14,7 @@ def kaada_vaikea_crocomire(peli):
     luuranko_esiin(peli)
     hajota_luuranko(peli)
     osu(peli, OHJUS, vahinko=9999)
-    peli.aja_kunnes(lambda: kestaa(peli) and peli.lue("BR_Pomo") > CROCOMIRE, 400)
+    peli.aja_kunnes(lambda: kestaa(peli) and voitettu(peli, CROCOMIRE), 400)
 
 
 class Pomot(unittest.TestCase):

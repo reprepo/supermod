@@ -1,6 +1,7 @@
 # Välihuone 1, ennen Spore Spawnia: umpeen kasvanut Chozo-kasvihuone.
 koko 2 2
 laatasto 6
+varjo 28 26
 ovi vasen 22 0
 ovi oikea 22 1
 jalustat 23 14 18 22

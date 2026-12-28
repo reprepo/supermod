@@ -1,6 +1,7 @@
 # Välihuone 7, ennen Golden Torizoa: patsassali. Yksi patsas puuttuu jalustaltaan.
 koko 2 2
 laatasto 9
+varjo 12 26
 ovi vasen 22 0
 ovi oikea 22 1
 jalustat 23 16 20 24

@@ -1,6 +1,7 @@
 # Välihuone 3, ennen Crocomirea: romahtanut silta, ja sen alla ritilän takana hehkuu happo.
 koko 2 2
 laatasto 9
+varjo 26 10
 ovi vasen 6 0
 ovi oikea 6 1
 viesti 3

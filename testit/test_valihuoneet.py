@@ -192,5 +192,76 @@ class Valot(unittest.TestCase):
         self.assertTrue(all(b - a >= 4 for a, b in zip(muutokset, muutokset[1:])), muutokset)
 
 
+
+class Vilahdukset(unittest.TestCase):
+    """Varjo seisoo huoneessa ja pakenee, kun Samus tulee lähelle. Joka huoneessa se päästää lähemmäs."""
+
+    def lahesty(self, peli, n):
+        """Samus kulkee varjoa kohti. Palauttaa etäisyyden, jolla varjo lähti pakoon."""
+        peli.mene_valiin(n)
+        self.assertEqual((peli.lue("Varjo_Nakyy"), peli.lue("BR_VarjoVilahti")), (1, 0), "varjo on huoneessa heti")
+        x, y = peli.lue("Varjo_X"), peli.lue("Varjo_Y")
+        siirra(peli, x - 140, y, askel=8)
+        peli.aja(5)
+        self.assertEqual((peli.lue("Varjo_X"), peli.lue("Varjo_Asento"), peli.lue("BR_VarjoVilahti")), (x, 2, 0), "katsoo Samukseen")
+        for etaisyys in range(139, 0, -1):
+            peli.kirjoita("SamusXPosition", x - etaisyys)
+            peli.kirjoita("SamusYPosition", y)
+            peli.aja(1)
+            if peli.lue("BR_VarjoVilahti"):
+                return x - peli.lue("SamusXPosition")
+        self.fail("varjo ei lähtenyt")
+
+    def test_varjo_paastaa_joka_huoneessa_lahemmas_ja_katoaa(self):
+        peli, etaisyydet = HuonePeli(), []
+        for n in range(1, 10):
+            with self.subTest(huone=n):
+                etaisyydet.append(self.lahesty(peli, n))
+                x = peli.lue("Varjo_X")
+                peli.aja(10)
+                self.assertEqual(peli.lue("Varjo_Asento"), 9, "juoksee poispäin")
+                self.assertGreater(peli.lue("Varjo_X"), x + 20)
+                peli.aja(30)
+                self.assertEqual((peli.lue("Varjo_Nakyy"), peli.lue("BR_VarjoVilahti")), (0, 2))
+        self.assertEqual(etaisyydet, sorted(set(etaisyydet), reverse=True), "yhä lähempänä")
+        self.assertLess(etaisyydet[-1], 40)
+
+    def test_varjo_ei_koske_samukseen(self):
+        peli = HuonePeli()
+        peli.mene_valiin(9)
+        energia = peli.lue("Energy")
+        siirra(peli, peli.lue("Varjo_X") - 60, peli.lue("Varjo_Y"), askel=8)
+        for _ in range(120):
+            peli.aja(1, "oikea", "x")
+        self.assertEqual((peli.lue("Energy"), peli.lue("BR_VarjoVilahti")), (energia, 2))
+
+    def test_kuva_sailyy_tauon_yli(self):
+        """Taukovalikko käyttää samaa videomuistia, joten laatat ja värit on saatava takaisin."""
+        peli = HuonePeli()
+        peli.mene_valiin(1)
+        siirra(peli, peli.lue("Varjo_X") - 140, peli.lue("Varjo_Y"), askel=8)
+        peli.aja(10)
+
+        def kuvat(ruutuja):
+            """Animaation kuva -> laatat ja värit. Laatat siirtyvät videomuistiin ruudun lopussa."""
+            nahdyt = {}
+            for _ in range(ruutuja):
+                kuva = peli.lue("Varjo_KuvaRuutu")
+                peli.aja(1)
+                if peli.lue("Varjo_KuvaRuutu") == kuva:
+                    nahdyt.setdefault(kuva, set()).add((peli.vram()[2 * 0x7000:2 * 0x7100], peli.lue_tavut("Palettes_SpriteP1", 32)))
+            return nahdyt
+
+        ennen = kuvat(90)
+        self.assertGreater(len(ennen), 1)
+        peli.paina("start")
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(8)
+        jalkeen = kuvat(90)
+        self.assertEqual(jalkeen, ennen)
+
+
 if __name__ == "__main__":
     unittest.main()

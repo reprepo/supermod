@@ -617,8 +617,8 @@ ruutua 1 500 ruudussa, muut 0). Testi ei kata pomojen kuolemia, loppuvaiheita ei
 | **Sekoitus** (Training Grounds) | Kymmenen arvottua huonetta peräkkäin yhdellä kellolla. Kuolema aloittaa huoneen alusta, kello käy | Lopputasojen osien ketju, kello ja ennätys käyvät pohjaksi |
 | **Haamu** (Training Grounds) | Paras suoritus juoksee vieressä läpikuultavana. Kytkin listalla. Vaihtoehtona mallisuorituksen haamu | Nauhoitetaan paikka ja asento. Tallennustiedostossa on tilaa vain noin yhdelle minuutille, joten vain viimeisimmät haamut säilyvät |
 | **Välihuoneet** | Yhdeksän väliä, jokaisella oma huone ja tunnelma, joka enteilee seuraavaa pomoa | Hallin ovi, valinta, jalustat ja valo siirtyvät uusiin huoneisiin ja toimivat huoneen numeron mukaan. Pankissa $8F on vähän tilaa: otsikko tehdään RAMiin kuten Training Groundsissa |
-| **HARD-pomot tavalliseen peliin** | Valinta uuden pelin alussa. Se tallentuu tallennuspaikkaan kuuluvana eikä vaihdu kesken pelin | Pomot lukevat jo kytkintä `BR_Vaikea`, mutta vahingon kerroin lukee boss rushin pomon numeroa `BR_Pomo`. Numero on pääteltävä huoneesta. Merkintä tallennuspaikkojen ulkopuolelle, jotta tavalliset tallennukset eivät muutu |
-| **Varjo-Samus** | Salainen 11. pomo viimeisessä käytävässä ennen Mother Brainia. Matkii ensin peilikuvana ja irtoaa ragessa. Käyttää pelaajan aseita ja suosii eniten käytettyä |  Samuksen kuva vie videomuistia 1 kt ja vaihtuu asennon mukana. Peilikuva käyttää samaa kuvaa. Itsenäinen varjo vaatii toisen 1 kt:n alueen ja oman siirron joka ruudulla: kokeillaan ensin |
+| **HARD-pomot tavalliseen peliin** | Valinta uuden pelin alussa. Se tallentuu tallennuspaikkaan kuuluvana eikä vaihdu kesken pelin | Tehty, ks. "HARD-pomot tavallisessa pelissä" alla |
+| **Varjo-Samus** | Salainen 11. pomo viimeisessä käytävässä ennen Mother Brainia. Matkii ensin peilikuvana ja irtoaa ragessa. Käyttää pelaajan aseita ja suosii eniten käytettyä | Itsenäinen varjo onnistuu, ks. "Varjon piirtokoe" alla. Peilikuva jää taistelun alkuun ja NORMALiin |
 
 ### Välihuoneet
 
@@ -649,10 +649,37 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   Sieltä pääsee tasoja pitkin takaisin, joten reitti ei pakota taisteluun.
 - Hylyn valot vain himmenevät, porras kerrallaan. Nopeaa välkyntää ei ole missään huoneessa, koska se on vaarallista valoherkille.
 
+### HARD-pomot tavallisessa pelissä
+
+- Uuden pelin vaikeus valitaan asetusvalikossa rivillä START GAME vasemmalla ja oikealla. Tallennetun pelin vaikeutta ei voi vaihtaa:
+  rivillä lukee HARD, jos peli on aloitettu sillä, ja muuten ei mitään.
+- `V2_PeliValinta` on koko pelin vaikeus. `BR_Vaikea` on 1 vain elossa olevan pomon huoneessa. Muualla, Ceresissä ja voitetun pomon
+  huoneessa peli on alkuperäinen.
+- Merkintä on osoitteessa `$701330`, 4 tavua tallennuspaikkaa kohti, paikkojen ulkopuolella. Se on sidottu paikan tarkistussummaan,
+  joten se lakkaa olemasta voimassa, jos muu ROM tallentaa samaan paikkaan. NORMAL-peli ei kirjoita tallennusmuistiin mitään uutta.
+- Vahingon kerroin ja yhden osuman raja päätellään huoneesta (`V2_HuoneenPomo`). Muissa huoneissa vahinko on tavallinen.
+- Power bomb hajottaa HARD-Spore Spawnin myrkkypilven. Räjähdys ja pilvi tarvitsevat samat HDMA-kanavat, ja ilman tätä räjähdys ei
+  näkynyt ja energialukema katosi. Boss rushissa power bombeja ei vielä ole Spore Spawnin aikaan.
+- Testit: `testit/test_hardpeli.py`. Kokonaista peliä ei ole pelattu HARDina alusta loppuun.
+
+### Varjon piirtokoe
+
+Toinen, itsenäisesti liikkuva Samus piirrettiin 600 ruudun ajan (28.12.2026, haara `feat/v4-varjokoe`, ei yhdistetä). Se vie 1 kt
+videomuistia ja siirron joka ruudulla.
+
+| Huone | Hidastuneita ruutuja ilman varjoa | Varjon kanssa |
+|---|---|---|
+| Viimeinen käytävä | 0 | 0 |
+| Bomb Torizo | 1 | 5 |
+| Ridley, HARD | 40 | 119 |
+
+Käytävässä laskenta kasvoi keskimäärin 99 juovasta 112:een ja siirrot päättyivät juovalla 249, kun raja on 261. **Rajaus:** varjo ei
+kuulu pomojen huoneisiin. Mother Brainin huoneesta ei ole kelvollista mittausta.
+
 ### Järjestys ja työnjako
 
 - **lisays-4:** välihuoneet, jalustat, vihjeet ja varjon vilahdukset. Omistaa haaran `feat/v4`.
-- **lisays-5:** ensin koe kahden Samuksen piirtämisestä, sitten HARD-pomot tavalliseen peliin ja lopuksi Varjo-Samus.
+- **lisays-5:** piirtokoe ja HARD-pomot tavalliseen peliin on tehty. Seuraavaksi varjon piirto (`src/varjo.asm`) ja Varjo-Samus.
 - **lisays-1:** haamu ja sekoitus V3:n lopputasojen ja suuren finaalin jälkeen, ennen uusia speedrun-temppuja.
 
 ## Avoimet kysymykset

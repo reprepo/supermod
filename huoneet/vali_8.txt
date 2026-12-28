@@ -1,6 +1,7 @@
 # Välihuone 8, ennen Ridleytä: hissikuilu Norfairin syvyyksiin. Seinissä on kynnenjälkiä.
 koko 3 2
 laatasto A
+varjo 43 26
 ovi vasen 6 0
 ovi oikea 22 1
 jalustat 23 29 33 37

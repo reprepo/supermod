@@ -9,6 +9,7 @@
 !VT_Pylvas    = 14              ; jalustan pylvään kolme laattaa ylhäältä alas
 !VT_Vihjeet   = 20              ; kolme paikkaa: x ja y laattoina. Helppo, perustekniikka, vaikea
 !VT_Tehoste   = 32              ; tehosteen kaksi rutiinia: alustus ja joka ruutu
+!VT_Varjo     = 34              ; varjon vilahduksen x ja y pikseleinä, 0 = ei varjoa
 
 !Vali_Otsikko = 13              ; huoneen otsikon koko pankissa $8F
 !Vali_Huoneita = 9
@@ -95,6 +96,7 @@ Vali_Alusta:
   .eiValintaa:
     JSR Vihje_Alusta
     JSR Vali_Reitti
+    JSR Vilahdus_Alusta
     LDX.W RoomStatePointer
     LDA.L RoomStates_musicData,X
     AND.W #$00FF
@@ -203,6 +205,7 @@ Vali_Ruutu:
     INC
     STA.L Vali_Ruudut
     JSR Vali_ValintaNimet
+    JSR Vilahdus_Ruutu
     LDA.L Vali_Tieto
     TAX
     LDY.W !VT_Tehoste,X

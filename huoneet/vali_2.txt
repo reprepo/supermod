@@ -1,6 +1,7 @@
 # Välihuone 2, ennen Kraidia: sininen luola, jonka lattia tärisee Samuksen askelista.
 koko 2 2
 laatasto 7
+varjo 27 26
 ovi vasen 22 0
 ovi oikea 22 1
 jalustat 23 11 15 19

@@ -215,6 +215,7 @@ BR_CRE:
   .paluu:
     RTL
   .tavallinen:
+    JSL V2_HuoneVaihtuu     ; HARD-pomot tavallisessa pelissä
     LDA.W $0008,X
     AND.W #$00FF
     RTL

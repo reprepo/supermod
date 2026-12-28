@@ -14,7 +14,8 @@ POMOT = (("BombTorizo", 0x1004, 0x0000),        # Morph, Bombs
          ("GoldenTorizo", 0x7327, 0x100B),      # + Space Jump, Spring Ball; Plasma Spazerin tilalle
          ("Ridley", 0x732F, 0x100B),            # + Screw Attack
          ("MotherBrain", 0xF32F, 0x100F))       # + X-Ray, Spazer takaisin
-SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 1, 2, 3, 6, 7, 9
+VOITTOLIPUT = ((0, 4), (1, 2), (1, 1), (2, 2), (3, 1), (4, 2), (4, 1), (2, 4), (2, 1), (5, 2))   # tavu ja bitti: SRAMMirror_Boss
+BOMB_TORIZO, SPORE_SPAWN, KRAID, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, MOTHER_BRAIN = 0, 1, 2, 3, 6, 7, 9
 TILA = ("Energy", "MaxEnergy", "ReserveEnergy", "MaxReserveEnergy", "Missiles", "MaxMissiles",
         "SuperMissiles", "MaxSuperMissiles", "PowerBombs", "MaxPowerBombs")
 ASEITA = 50                             # superohjusten ja power bombien täysi määrä
@@ -139,6 +140,14 @@ def valitse(peli, mita):
         peli.aja(60)
         peli.paina("a")
         peli.aja(60)
+
+
+def voitettu(peli, numero):
+    """Onko pomo voitettu. Tavallisessa pelissä sen kertoo pelin oma voittolippu, boss rushissa kierroksen eteneminen."""
+    if peli.lue("BR_Tila") == 1:
+        return peli.lue("BR_Pomo") > numero
+    alue, bitti = VOITTOLIPUT[numero]
+    return bool(peli.lue(peli.osoite("SRAMMirror_Boss") + alue, 1) & bitti)
 
 
 def pomon_huone(peli, numero):
@@ -312,7 +321,7 @@ def kaada(peli, numero):
         if numero == GOLDEN_TORIZO and peli.lue("BR_Vaikea"):       # samassa huoneessa on myös Bomb Torizo, vihollinen 1
             bombin_kunto = peli.osoite("Enemy_health") + 0x40
             ammu_kunnes(peli, lambda: peli.lue(bombin_kunto) == 0, vihollinen=1)
-        ammu_kunnes(peli, lambda: peli.lue("BR_Pomo") > numero, ohjuksilla=ohjuksilla)
+        ammu_kunnes(peli, lambda: voitettu(peli, numero), ohjuksilla=ohjuksilla)
 
 
 def kaada_kraid(peli):
@@ -322,7 +331,7 @@ def kaada_kraid(peli):
     odota_funktiota(peli, "Kraid_function", "Function_Kraid_MainLoop_Thinking")
     peli.kirjoita("Enemy_health", 0)
     aseta_funktio(peli, "Kraid_function", "KraidDeath_Initialize")
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > KRAID)
+    peli.aja_kunnes(lambda: voitettu(peli, KRAID))
 
 
 def kaada_crocomire(peli):
@@ -334,7 +343,7 @@ def kaada_crocomire(peli):
         peli.aja(1)
     peli.aja_kunnes(lambda: vaihe() == 0x3E)
     siirra(peli, 0x260, 0x9B)
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > CROCOMIRE)
+    peli.aja_kunnes(lambda: voitettu(peli, CROCOMIRE))
 
 
 def mother_brainin_toiseen_vaiheeseen(peli):
@@ -386,7 +395,7 @@ def viimeistele_mother_brain(peli):
     assert peli.lue("HyperBeam")
     peli.kirjoita(paan_kunto, 1)
     ammu_kunnes(peli, lambda: peli.lue(paan_kunto) == 0, vihollinen=1, ohjuksilla=False)
-    peli.aja_kunnes(lambda: peli.lue("BR_Pomo") > MOTHER_BRAIN)
+    peli.aja_kunnes(lambda: voitettu(peli, MOTHER_BRAIN))
 
 
 def siirra(peli, x, y, askel=4, enintaan=600):

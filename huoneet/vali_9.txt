@@ -8,6 +8,7 @@ valo 12
 jalustat 7 14 18 22
 pylvas 30F 30F 30F
 tehoste kaytava
+varjo 84 10
 ovi vasen 6 0
 ovi oikea 6 1
 ovi oikea 22 2

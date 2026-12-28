@@ -1,7 +1,8 @@
 """Tavallinen peli on sama kuin alkuperäisessä ROMissa: samat napit molempiin, ja työmuistia verrataan ruutu ruudulta.
 
 Modin koukut vievät hieman laskenta-aikaa, joten raskaassa huoneessa modi voi hidastua eri ruudulla kuin alkuperäinen. Siksi
-napit ja vertailu seuraavat pelin valmiiksi laskemia ruutuja eivätkä kelloa. Kelloeroa rajoittaa HIDASTUS."""
+napit ja vertailu seuraavat pelin omaa laskuria (NMI_FrameCounter) eivätkä kelloa. Jos ruutu valmistuu aivan kuvan vaihtuessa, se
+jää näkemättä ja vertailusta pois. Kelloeroa rajoittaa HIDASTUS ja näkemättömiä ruutuja OHI."""
 import ctypes as C
 import random
 import unittest
@@ -12,6 +13,7 @@ from kierros import POMOT, aseta_kyvyt, pomon_aseet, samus_ohjattavissa
 
 RUUTUJA = 1100
 HIDASTUS = 15                               # ruutua enemmän kuin alkuperäisessä. Mitattu 28.12.2026: enintään 4 / 1500
+OHI = 10                                    # vertailusta puuttuvia ruutuja enintään, molemmat ajot yhteensä
 # Alkuperäisen pelin ovi pomon huoneeseen ja Samuksen paikka huoneessa.
 OVET = {"BombTorizo": ("Door_Flyway_1", 0x30, 0x8B), "SporeSpawn": ("Door_SporeSpawnKihunters_1", 0x40, 0x2CB),
         "Kraid": ("Door_KraidEyeDoor_1", 0x30, 0x18B), "Crocomire": ("Door_CrocomireSpeedway_4", 0x378, 0x9B),
@@ -28,11 +30,11 @@ SALLITUT = {*range(0x05B8, 0x05BC),         # NMI_Counter ja NMI_LagCounter lask
 
 class Peruspeli(unittest.TestCase):
     def kulku(self, rom, nimi, vaikea=0):
-        """Pomon huoneeseen ja RUUTUJA ruutua satunnaisia nappeja. Palauttaa muistin jokaiselta ruudulta ja kuluneen ajan."""
+        """Pomon huoneeseen ja RUUTUJA ruutua satunnaisia nappeja. Palauttaa muistin ruuduittain ja kuluneen ajan."""
         peli = Peli(rom)
         peli.alkuun(samus_ohjattavissa)
         if vaikea:
-            peli.kirjoita("BR_Vaikea", 1)
+            peli.kirjoita("V2_PeliValinta", 1)
         numero = [pomo for pomo, *_ in POMOT].index(nimi)
         aseta_kyvyt(peli, *POMOT[numero][1:])
         for muuttuja, arvo in {**pomon_aseet(numero), "MaxEnergy": 1499, "Missiles": 230, "MaxMissiles": 230}.items():
@@ -47,22 +49,26 @@ class Peruspeli(unittest.TestCase):
         peli.kirjoita("SamusXPosition", x)
         peli.kirjoita("SamusYPosition", y)
         muisti = C.addressof(peli._muistit[MUISTI_WRAM])
-        arpa, jalki, alku, napit = random.Random(numero), [], peli.ruutu, ()
-        while len(jalki) < RUUTUJA:
-            if len(jalki) % 12 == 0:
-                napit = [n for n, osuus in (("vasen", .4), ("oikea", .4), ("ylos", .3), ("a", .5), ("x", .5)) if arpa.random() < osuus]
-            peli.kirjoita("Energy", 1499)
-            valmis = len(jalki)
-            while len(jalki) == valmis:
-                peli.aja(1, *napit)
-                if peli.lue("NMI_Request", 1):              # peli on laskenut ruudun valmiiksi ja odottaa seuraavaa
-                    jalki.append((C.string_at(muisti + ALA[0], ALA[1] - ALA[0]),
-                                  zlib.crc32(C.string_at(muisti + YLA[0], YLA[1] - YLA[0]))))
+        arpa, jalki, alku = random.Random(numero), {}, peli.ruutu
+        napit = [[n for n, osuus in (("vasen", .4), ("oikea", .4), ("ylos", .3), ("a", .5), ("x", .5)) if arpa.random() < osuus]
+                 for _ in range(RUUTUJA // 12 + 1)]
+        laskuri = lambda: peli.lue("NMI_FrameCounter")
+        alkulaskuri = laskuri()
+        peli.kirjoita("Energy", 1499)
+        while (ruutu := laskuri() - alkulaskuri) < RUUTUJA:
+            peli.aja(1, *napit[ruutu // 12])                # napit lukee se keskeytys, joka kasvattaa laskuria
+            if peli.lue("NMI_Request", 1):                  # peli on laskenut ruudun valmiiksi ja odottaa seuraavaa
+                jalki[laskuri()] = (C.string_at(muisti + ALA[0], ALA[1] - ALA[0]),
+                                    zlib.crc32(C.string_at(muisti + YLA[0], YLA[1] - YLA[0])))
+                peli.kirjoita("Energy", 1499)
         return jalki, peli.ruutu - alku
 
     def erot(self, a, b):
         """Ensimmäinen eroava ruutu ja sen osoitteet, None = ei eroja."""
-        for ruutu, ((ala1, yla1), (ala2, yla2)) in enumerate(zip(a, b)):
+        yhteiset = sorted(a.keys() & b.keys())
+        self.assertGreaterEqual(len(yhteiset), RUUTUJA - OHI)
+        for ruutu in yhteiset:
+            (ala1, yla1), (ala2, yla2) = a[ruutu], b[ruutu]
             if ala1 != ala2 or yla1 != yla2:
                 osoitteet = [ALA[0] + n for n in range(len(ala1)) if ala1[n] != ala2[n] and ALA[0] + n not in SALLITUT]
                 if osoitteet or yla1 != yla2:

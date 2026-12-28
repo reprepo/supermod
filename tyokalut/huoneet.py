@@ -21,7 +21,7 @@ RUUTU = 16                  # ruudun sivu laattoina
 ENIMMAISLAATAT = 0x6400 // 2  # pelin varaama tila kenttädatalle ($7F:0002-6401), 50 ruutua
 LAATASTOJA = 0x1D           # pelin laatastot 00-1C
 OVIA = 0x80                 # peli lukee oven numerosta seitsemän bittiä
-VALI_ASETUKSET = ("jalustat", "pylvas", "vihje", "viesti", "valo", "musiikki", "tehoste", "fx")     # välihuoneiden asetukset: vali_asm
+VALI_ASETUKSET = ("jalustat", "pylvas", "vihje", "viesti", "valo", "musiikki", "tehoste", "fx", "varjo")     # välihuoneiden asetukset: vali_asm
 VIHJEPAIKKOJA = 3           # helppo, perustekniikka ja vaikea
 LISAT = VALI_ASETUKSET + ("alku", "lahto", "maali", "plm", "energia", "esineet", "paluu", "vesi", "vihollinen", "pomo")   # Training Groundsin asetukset, jotka tulkitsee tg.py
 OSIOT = ("merkit", "leimat", "kartta", "tausta", "leimaukset", "paletti", "kopiot")
@@ -358,6 +358,19 @@ def vali_tiedot(kartta):
     return tiedot, vihjeet
 
 
+def varjon_paikka(kartta, paikka):
+    """Varjon seisomapaikka pikseleinä. paikka = sarake ja rivi, jonka päällä se seisoo."""
+    x, y = paikka
+    if (x, y) == (0, 0):
+        return "0, 0"
+    leveys, korkeus = kartta.laattoja
+    if not (0 < x < leveys - 1 and 3 <= y < korkeus):
+        raise Karttavirhe(f"{kartta.nimi}.txt: varjo ei ole kartalla")
+    if kartta.etuala[y][x][0] >> 12 != TYYPIT["kiintea"] or any(kartta.etuala[y - k][x][0] >> 12 for k in (1, 2, 3)):
+        raise Karttavirhe(f"{kartta.nimi}.txt: varjon alla pitää olla lattia ja yllä kolme laattaa tilaa")
+    return f"{x * 16 + 8}, {y * 16 - 21}"
+
+
 def vali_asm(kartat_):
     """Taulukko Vali_Tiedot_<n> jokaisesta välihuoneesta vali_<n>.txt. Kentät: src/vali/pohja.asm, !VT_*."""
     asm = ["; Tehty työkalulla tyokalut/huoneet.py. Älä muokkaa."]
@@ -378,7 +391,7 @@ def vali_asm(kartat_):
         musiikki, kappale = luvut("musiikki", 2, (0, 0), _luku)
         asm += [f"!Musiikki_{kartta.nimi} = ${musiikki:02X}", f"!Kappale_{kartta.nimi} = {kappale}",
                 f"!Ovirivi_{kartta.nimi} = {ovi}", f"!Fx_{kartta.nimi} = FX_{tiedot.get('fx', ['EiMitaan'])[0]}", f"Vali_Tiedot_{n}:", "    dw " + ", ".join(map(str, sanat)),
-                f"    dw Tehoste_{tiedot.get('tehoste', ['ei'])[0]}"]
+                f"    dw Tehoste_{tiedot.get('tehoste', ['ei'])[0]}, {varjon_paikka(kartta, luvut('varjo', 2, (0, 0)))}"]
     return "\n".join(asm) + "\n"
 
 
