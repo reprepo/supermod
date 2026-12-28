@@ -14,6 +14,8 @@
 !CB_Alku    = 23                         ; toisen pommin ikkuna ruutuina työnnöstä
 !CB_Leveys  = 8
 !CB_Toiseksi = 10                        ; tätä myöhemmin laskettu pommi on kierroksen toinen
+!CB_Ensimmaiseen = 5                     ; ensimmäinen pommi näin monen ruudun sisällä työnnöstä: muuten pallo ehtii maahan ennen räjähdystä
+!CB_Etuajassa = 20                       ; enintään näin paljon ennen työntöä laskettu pommi oli tarkoitettu ensimmäiseksi
 
 CB_Tyontoja = !TG_TekniikanMuisti+0      ; vinoja työntöjä tämän lennon aikana
 CB_EdSuunta = !TG_TekniikanMuisti+2      ; BombJumpDirection edellisellä ruudulla
@@ -21,16 +23,20 @@ CB_Ilmassa  = !TG_TekniikanMuisti+4      ; 1 = pallo oli ilmassa edellisellä ru
 CB_Kierros  = !TG_TekniikanMuisti+6      ; TG_Ruudut kierroksen aloittaneella työnnöllä, 0 = ketjua ei ole
 CB_Toinen   = !TG_TekniikanMuisti+8      ; toisen pommin ruutu siitä, 0 = ei vielä
 CB_EdAjat   = !TG_TekniikanMuisti+10     ; pommien laskurit edellisellä ruudulla, 5 pommia
+CB_Eka      = !TG_TekniikanMuisti+20     ; TG_Ruudut viimeisimmällä pommilla, joka ei ole kierroksen toinen
 
 TG_cwbj:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, CB_Ruutu, CB_Yritys)
     dw .o1, .o1, .o3, .o4, .o5
-  .o1: db "1ST PUSH: BOMB, HOLD ",!N_Vasen,!N_Rivi,"BOMB AGAIN AT THE PEAK",!N_Rivi,"2ND PUSH: ",!N_Oikea," UNTIL THE 3RD",0
+  .o1: db "BOMB RIGHT AFTER 1ST PUSH",!N_Rivi,"HOLD ",!N_Vasen,", BOMB AT THE PEAK",!N_Rivi,"2ND PUSH: ",!N_Oikea," UNTIL THE 3RD",0
   .o3: db "FOUR PUSHES IN THE AIR",!N_Rivi,"AFTER THE FIRST ONE",!N_Rivi,"OPEN THE GATE",0
   .o4: db "FOUR PUSHES IN THE AIR",!N_Rivi,"THE LAVA IS DEADLY",0
   .o5: db "SIX PUSHES IN THE AIR",!N_Rivi,"THEN ROLL THROUGH THE GAP",0
 CB_Lisaa:  db "MORE PUSHES IN THE AIR",0
 CB_Huippu: db "ANOTHER BOMB AT THE PEAK",0
+CB_Aikaisin: db "1ST BOMB TOO EARLY",0
+CB_Myohaan: db "1ST BOMB TOO LATE",0
+CB_Puuttuu: db "BOMB RIGHT AFTER THE PUSH",0
 CB_Ohjaus: db "STEER BACK, THEN FORWARD",0
 
 ; Työntöjä ilmassa ennen kuin portti aukeaa, tasoittain. 0 = ei porttia
@@ -42,6 +48,7 @@ CB_Yritys:
     STA.L CB_EdSuunta
     STA.L CB_Ilmassa
     STA.L CB_Kierros
+    STA.L CB_Eka
     STA.L TGP_Auki
     RTL
 
@@ -133,10 +140,37 @@ CB_Ruutu:
   .paluu:
     RTL
 
-; Pallo putosi maahan, ja ketju katkesi. Syy näkyy kierroksen toisesta pommista: puuttui, väärään aikaan tai ohjaus vei ohi
+; Pallo putosi maahan, ja ketju katkesi. Syy näkyy kierroksen pommeista: jompikumpi puuttui tai oli väärään aikaan tai ohjaus vei ohi
 CB_Neuvo:
     LDA.L CB_Kierros
     BEQ .paluu
+    LDA.L CB_Tyontoja
+    AND.W #$0001
+    BNE .toinen                                 ; heikko työntö tuli, joten ensimmäinen pommi oli hyvä
+    LDA.L CB_Eka
+    SEC
+    SBC.L CB_Kierros
+    CMP.W #!CB_Ensimmaiseen
+    BCC .toinen
+    TAX
+    LDA.W #CB_Myohaan
+    CPX.W #$8000
+    BCC +
+    LDA.W #CB_Aikaisin
+    CPX.W #-!CB_Etuajassa
+    BCS +
+    LDA.L CB_Toinen
+    CMP.W #$0001
+    LDA.W #CB_Myohaan                           ; niin myöhään, että pommi laskettiin toiseksi
+    BCS +
+    LDA.L CB_Tyontoja                           ; työnnön jälkeen ei tullut pommia lainkaan
+    BNE .lopetti
+    LDA.W #CB_Puuttuu
+    BRA +
+  .lopetti:                                     ; ketju onnistui jo ja päättyi siihen: ei neuvoa
+    JSL TG_Virhe
+    RTS
+  .toinen:
     LDA.L CB_Toinen
     BEQ .puuttui
     SEC
@@ -155,7 +189,7 @@ CB_Neuvo:
 +   JSL TG_VirheTeksti
     RTS
 
-; Kierroksen toisen pommin ruutu talteen
+; Kierroksen pommien ruudut talteen
 CB_Pommit:
     LDX.W #$0008
   .seuraava:
@@ -167,16 +201,26 @@ CB_Pommit:
     CPY.W #$0000
     BNE +
     LDA.L CB_Kierros
-    BEQ +
+    BEQ .eka
     LDA.L CB_Tyontoja
     AND.W #$0001
-    BNE +
+    BNE .eka
     LDA.L TG_Ruudut
     SEC
     SBC.L CB_Kierros
     CMP.W #!CB_Toiseksi
-    BCC +
+    BCC .kierroksella
     STA.L CB_Toinen
+    BRA +
+  .kierroksella:
+    LDA.L CB_Eka                                ; hyvään aikaan laskettu jää voimaan, vaikka perään tulee toinen
+    SEC
+    SBC.L CB_Kierros
+    CMP.W #!CB_Ensimmaiseen
+    BCC +
+  .eka:
+    LDA.L TG_Ruudut
+    STA.L CB_Eka
 +   DEX
     DEX
     BPL .seuraava

@@ -497,6 +497,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   pikseliä: pommi siirtyy oikeaan kohtaan, ja peli kertoo sen. Huoneella tarkkaa korkeutta ei saa: lohkon päältä pommi jää 23 pikseliin.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
+- **Bomb spread** (4 tasoa): ampumisnappi pohjassa ja alas pallona heittää viisi pommia. Pito valitsee korkeuden: tasolla 2 taulut ovat
+  lattialla, tasolla 3 korkealla (täysi pito noin 3 sekuntia), ja tasolla 4 on kolmen heiton sarja.
+- **Hero shot** (4 tasoa): ammus katoaa yli 64 pikselin päässä kuvasta, joten Samus juoksee sen perässä. Paikaltaan se kantaa noin 240
+  pikseliä, juosten 430 ja Speed Boosterilla yli 560. Tasolla 4 ammutaan alas kuilussa. Viides taso olisi vain pidempi rata.
+- **Pseudo screw attack** (4 tasoa): täyteen ladattu säde voltissa vie viholliselta 200 eikä satuta Samusta, ja osuma kuluttaa latauksen.
+  Pelin Ripper ei välitä siitä, joten huoneissa on Ripperin oma versio (`EnemyHeaders_LatausRipper`), johon laukaukset eivät tehoa.
+- **Mid-air spark** (4 tasoa): ladattu Samus hyppää juoksusta ja painaa ilmassa ylös. Paikaltaan hyppynappi laukaisee sparkin jo maassa.
+  Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
@@ -515,9 +523,13 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
-  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
-  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
-  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+  painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
+  kävellään: vakiovauhti tulee heti, joten vauhdinoton pituudella ei ole väliä. Pilarin takareunan portaat antavat hyppyyn varaa: kolmella
+  sarakkeella noin 7 ruutua, kahdella 3 ja pelkällä pilarilla 2. Potkuun jää 1–6 ruutua. Juosten onnistuu enintään 2 ruutua, ja raon voi
+  silloin ylittää ilman potkua, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+- Taso 5 on **The Moat** oikeilla mitoilla. Vertailu alkuperäisessä pelissä: edellisestä huoneesta ovesta juosten ja Speed Boosterilla
+  hyppy 21 pikseliä ennen reunaa ja potku 75 ruudun päästä vie yli. Samat napit tasolla 5 antavat saman lentoradan enintään 2 pikselin
+  erolla. Portaat pilarin alla lisäävät toisen kelpaavan hypyn ruudun. Oikean huoneen vasemmalta tasanteelta ilman vauhtia raon yli ei pääse.
 
 ### Lopputasot
 
@@ -551,15 +563,17 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. JUMPSin lopputaso ja continuous wall jump ovat
-piilossa (`PIILOSSA` tiedostossa `tyokalut/tg.py`), kunnes jälkimmäisen huoneet on korjattu. Finaali tulee listalle vasta, kun muut
-neljä lopputasoa näkyvät. Osan ennätykseksi tallentuu
-kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
-`tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. Siksi BALLin lopputaso ja suuri finaali
+eivät ole vielä listalla (`OSIA` tiedostossa `tyokalut/tg.py`): finaali tulee, kun muut neljä lopputasoa näkyvät.
+
+Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut.
+Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi,
+mutta sen ajaksi jää katto.
 
 JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
 onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
-potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Osassa 3 varusteet vaihtuvat samalla:
+potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Raon hyppy lähtee kävelystä tasanteen reunalta,
+ja pilari on kolmen sarakkeen porras: mitä lähempää reunaa hyppää, sitä alemmasta portaasta potku tulee. Osassa 3 varusteet vaihtuvat samalla:
 alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
 
 SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi
