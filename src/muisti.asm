@@ -14,7 +14,7 @@ BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
 BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
 
-; Kulku: $7FFB10-FB9F
+; Kulku: $7FFB10-FB5F
 BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli laskee sen itse
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
@@ -38,6 +38,29 @@ BR_ValintaMuistiLoppu = $7FFB2E ; uusi kierros nollaa tähän asti
 BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonnan aina, kun se on ehdolla. 0 = satunnainen
 BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
 BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0
+
+; V4: vihjeet ja reitti Varjo-Samukseen, $7FFB60-FB7F. Kirjoittaa kulku/vihjeet.asm. BR_AlustaKierros nollaa alueen, joten kuolema ja
+; uusi kierros arpovat vihjeet uudestaan. Välihuoneet on numeroitu voitettujen pomojen mukaan: huone 1 on ennen Spore Spawnia,
+; huone 9 on viimeinen käytävä ennen Mother Brainia.
+!BR_Vihjeita_Kaikki = 3
+BR_Valihuone      = $7FFB60 ; välihuone, jossa Samus on: 1-9. 0 = muu huone
+BR_Vihjeita       = $7FFB62 ; löydettyjä vihjeitä 0-3
+BR_Reitti         = $7FFB64 ; 1 = kaikki kolme on löydetty: käytävän salainen ovi on auki. Tämän lukee Varjo-Samus
+BR_VihjeHuoneet   = $7FFB66 ; kolme sanaa: välihuoneet 1-8, joissa vihjeet ovat tällä kierroksella
+BR_VihjeLoydetyt  = $7FFB6C ; bitit 0-2: mitkä edellisistä on löydetty
+BR_VihjePaikka    = $7FFB6E ; tämän huoneen vihjeen paikka 0-2, $FFFF = huoneessa ei ole vihjettä tai se on löydetty
+BR_VarjoVilahti   = $7FFB70 ; 0 = varjo ei ole vielä näkynyt tässä huoneessa, 1 = näkyy, 2 = on kadonnut
+BR_VihjeLukko     = $7FFB72 ; testejä varten: paikka 1-3, johon tämän huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
+!BR_V4Muisti      = $7FFB60
+!BR_V4MuistiKoko  = $12     ; BR_VihjeLukko jää yli
+Varjo_Muisti      = $7FFB80 ; 32 tavua Varjo-Samuksen omia muuttujia, jotka säilyvät huoneesta toiseen (lisays-5)
+
+; V4: huoneen aikainen muisti. Sama alue on harjoitushuoneissa Training Groundsin (alla), mutta ne eivät ole koskaan yhtä aikaa päällä.
+; Ennätykset ($7FF800-) ja paluun tunniste ($7FF7C0-) eivät saa muuttua.
+!Vali_RAM_Alku    = $7FF000 ; välihuoneet, 1 kt. Nollautuu, kun välihuone latautuu
+!Vali_RAM_Koko    = $0400
+!Varjo_RAM_Alku   = $7FF400 ; Varjo-Samus, 960 tavua
+!Varjo_RAM_Koko   = $03C0
 
 ; Devmode: $7FFBA0-FBFF
 Dev_Tila       = $7FFBA0 ; 1 = listalta aloitettu taistelu on kesken. BR_Tila on silloin myös 1
@@ -211,6 +234,18 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Huoneet_8F_Loppu = $8FEBFF
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
 !ROM_Huoneet_CE_Loppu = $CEBBFF
+
+; V4. Lohkot ovat eri pankeissa kuin Training Groundsin, jotta V3:n uudet erät eivät osu niihin
+!ROM_Vali_9B_Alku     = $9BCBFB  ; välihuoneet: JSL:llä kutsuttava koodi ja taulukot
+!ROM_Vali_9B_Loppu    = $9BDFFF
+!ROM_Vali_8C_Alku     = $8CF3E9  ; ja data
+!ROM_Vali_8C_Loppu    = $8CFFFF
+!ROM_Varjo_81_Alku    = $81EF1A  ; Varjo-Samus (lisays-5)
+!ROM_Varjo_81_Loppu   = $81FEFF
+!ROM_Varjo_A3_Alku    = $A3F311  ; vihollispankki
+!ROM_Varjo_A3_Loppu   = $A3FFFF
+!ROM_Varjo_93_Alku    = $93F61D  ; ammusten pankki
+!ROM_Varjo_93_Loppu   = $93FFFF
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
