@@ -16,7 +16,7 @@
 !MU_Nakyy    = 45               ; ruutuja, jotka säde näkyy osuman tai hudin jälkeen
 
 MU_Vaihe   = !TG_TekniikanMuisti+0       ; vaiheen osoite taulukossa, 0 = lähtöviivaa ei ole ylitetty
-MU_Aika    = !TG_TekniikanMuisti+2       ; ruutuja, jotka säde vielä näkyy
+MU_Aika    = !TG_TekniikanMuisti+2       ; ruutuja, jotka säde vielä näkyy. Taso 4: huoneessa olevien säteiden määrä
 MU_Lataus  = !TG_TekniikanMuisti+4       ; latauslaskuri edellisellä ruudulla
 MU_Annettu = !TG_TekniikanMuisti+6       ; 1 = tason säteet on annettu latauksen jälkeen
 MU_Vari    = !TG_TekniikanMuisti+8       ; lainatun paletin toinen väri, 0 = ei vielä lainattu
@@ -30,7 +30,7 @@ TG_murderbeam:
   .o1: db "FACE LEFT AND HOLD ",!N_Ammu,!N_Rivi,"LET GO WHEN FULLY CHARGED",!N_Rivi,"IT HITS ALL AROUND YOU",0
   .o2: db "CROSS THE LINE AND PAUSE",!N_Rivi,"AT BOOTS PRESS ",!N_Vasen,"A TOGETHER",!N_Rivi,"TO USE SPAZER AND PLASMA",0
   .o3: db "ONE BEAM, BOTH ORBS",!N_Rivi,"SHOOT HALFWAY BETWEEN THEM",0
-  .o4: db "PAUSE AT BOOTS AND PRESS",!N_Rivi,!N_Vasen,"A TOGETHER, THEN FIGHT",!N_Rivi,"ONLY MURDER BEAM HURTS",0
+  .o4: db "PAUSE. AT BOOTS PRESS",!N_Rivi,!N_Vasen,"A TOGETHER, THEN FIGHT",!N_Rivi,"SHOOT LEFT UNDER HER HEAD",0
 
 ; Vaiheiden taulujen bitit. 0 = kaikki tehty.
 MU_Tasot: dw MU_Vaiheet1, MU_Vaiheet2, MU_Vaiheet3, 0, 0, MU_Vaiheet3     ; viimeisenä lopputaso
@@ -39,7 +39,7 @@ MU_Vaiheet2: dw $000F, 0
 MU_Vaiheet3: dw $0003, $000C, $0030, 0
 
 MU_Yritys:
-    JSR MU_PoistaSateet
+    JSL TG_PoistaSateet
     LDA.W #$0000
     STA.L TGP_Auki
     STA.L MU_Aika
@@ -50,7 +50,7 @@ MU_Yritys:
     BNE +
     LDA.W #$0002                                ; Mother Brain alkaa nousta
     STA.L MU_Pomo
-    RTL
+    JML TG_MBNouse
 +   PHX
     JSR MU_AnnaSateet
     PLX
@@ -105,7 +105,7 @@ MU_Ruutu:
     BNE .nakyy
     LDA.L TGP_Auki
     BNE .paluu
-    JSR MU_EtsiSade
+    JSL TG_EtsiMurderBeam
     BEQ .laukaus
     JSR MU_Neuvo
   .paluu:
@@ -136,7 +136,7 @@ MU_Ruutu:
     DEC
     STA.L MU_Aika
     BNE .paluu
-    JSR MU_PoistaSateet
+    JSL TG_PoistaSateet
     LDA.L TGP_Taulut                            ; huti: sama vaihe alusta
     CMP.L TGP_Esilla
     BNE .sama
@@ -161,28 +161,6 @@ MU_Seuraava:
     LDX.W #MU_Vaiheet1
     LDA.W #$0000
   .paluu:
-    RTS
-
-; Z = 1 ja X = indeksi, jos murder beam on huoneessa.
-MU_EtsiSade:
-    LDX.W #$0008
--   LDA.W SamusProjectile_Types,X
-    AND.W #$101F
-    CMP.W #$101F
-    BEQ +
-    DEX
-    DEX
-    BPL -
-+   RTS
-
-MU_PoistaSateet:
-    LDX.W #$0008
--   LDA.W SamusProjectile_Types,X
-    BEQ +
-    JSL Clear_Projectile
-+   DEX
-    DEX
-    BPL -
     RTS
 
 ; X = säteen indeksi. Merkitsee osutut taulut. Z = 1, jos kaikkiin osui.
@@ -293,13 +271,15 @@ MU_Taistelu:
     LDA.L MotherBrainBody_form                  ; ennen vaihetta 2 osumat eivät tehoa
     CMP.W #$0002
     BCC .muista
-    JSR MU_EtsiSade                             ; vain murder beam vie kuntoa: muuten tason voisi läpäistä tavallisella latauksella
+    JSL TG_EtsiMurderBeam                             ; vain murder beam vie kuntoa: muuten tason voisi läpäistä tavallisella latauksella
     BEQ .sade
     LDA.L MU_Kunto
     STA.W Enemy_health+$40
     JSR MU_Neuvo
     RTL
   .sade:
+    LDA.W #MU_T_Paa
+    JSL TG_MBNeuvo
     LDA.W #$0000
     STA.L MU_Lataus
     LDA.W Enemy_health+$40
@@ -325,4 +305,5 @@ MU_T_Huti:       db "NOT ALL ORBS WERE HIT",0
 MU_T_Lataa:      db "CHARGE LONGER",0
 MU_T_Sateet:     db "ALL FIVE BEAMS ARE NEEDED",0
 MU_T_Kytke:      db "PAUSE, BOOTS, ",!N_Vasen,"A TOGETHER",0
+MU_T_Paa:        db "SHOOT UNDER HER HEAD",0
 MU_T_Vasemmalle: db "SHOOT STRAIGHT LEFT",0
