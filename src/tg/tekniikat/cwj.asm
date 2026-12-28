@@ -46,7 +46,7 @@ CWJ_Mitat:
   .t3: dw 15*16, 26*16, 0, 17*16, 36, 173, 181, 0
   .t4: dw 17*16, 55*16, 0, 17*16, 36, 173, 181, 46*16, 20, 636, 641, 0
   .t5: dw 13*16, 38*16, 1, 25*16, 52, 203, 211, 0
-  .loppu: dw 28*16, $7FFF, 0, 30*16, 20, 0, $7FFF, 0  ; loppujumps, osa 1. Pylväästä kertoo sen oma rutiini
+  .loppu: dw 28*16, $7FFF, 0, 31*16, 52, 397, 415, 0  ; loppujumps, osa 1. Pylväästä kertoo sen oma rutiini
 
 CWJ_Aloita:
     LDA.W #$0000

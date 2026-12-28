@@ -7,23 +7,12 @@ import gravityjump
 import springball
 import yksiseina
 
+REUNA, PILARI = 26 * 16, 31 * 16        # osa 1: lähtötasanteen ja pilarin ylimmän portaan oikea reuna
 KYYKYT = 44 * 16, 49 * 16 + 4           # osa 1: mistä crouch jumpit lähtevät
 
 
-def seinaan(n):
-    """Kiinni vasemmalla olevaan seinään tai askelmaan ja kasvot oikealle."""
-    n.aja(24, "vasen")
-    n.aja(10)
-    n.kunnes(lambda: n.lue("PoseXDirection") & 0xFF == 8, "oikea")
-    n.aja(10)
-
-
-def pilarihyppy(n, askelma, pilari):
-    """Osa 1: askelman vierestä vauhtia muutama pikseli, hyppy ja potku pilarin takareunasta."""
-    n.kunnes(lambda: n.x >= askelma + 10, "oikea")
-    n.aja(4, "oikea", "a")
-    cwj.potku(n, pilari, myohassa=2)
-    n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea", "a")
+def raon_yli(n):
+    cwj.rako(n, REUNA - 12, PILARI)
 
 
 def taso_1(n):
@@ -32,12 +21,7 @@ def taso_1(n):
     n.seinahyppy("oikea")
     n.seinahyppy("vasen")
     n.kunnes(lambda: damageboost.maassa(n), "oikea", "a")
-    n.kunnes(lambda: n.x >= 19 * 16, "oikea")
-    n.aja(24, "oikea", "a")                                 # askelman yli
-    n.kunnes(lambda: n.x >= 25 * 16 + 8, "oikea")
-    n.kunnes(lambda: damageboost.maassa(n))
-    seinaan(n)
-    pilarihyppy(n, 25 * 16, 30 * 16)
+    raon_yli(n)
     for x in KYYKYT:
         n.kunnes(lambda: n.x >= x, "oikea", enintaan=500)
         crouchjump.nousu(n)

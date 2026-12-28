@@ -22,6 +22,11 @@ def ketju(n, tyontoja):
     n.aja(1, "x")
     n.aja(2, "oikea")
     n.kunnes(lambda: suunta_annettu(n) == OIKEALLE)
+    ketju_jatkuu(n, tyontoja)
+
+
+def ketju_jatkuu(n, tyontoja):
+    """Työnnöt ilmassa ensimmäisen jälkeen."""
     for i in range(tyontoja):
         if i % 2 == 0:
             tyontoon(n, (0, 1, "x"), (12, 99, "vasen"), (28, 29, "x"))
