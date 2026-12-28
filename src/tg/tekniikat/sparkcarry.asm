@@ -15,7 +15,7 @@ KUL_Kerrottu = !TG_TekniikanMuisti+4     ; 1 = kiinni olevasta pylväästä on j
 TG_sparkcarry:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, KUL_Ruutu, KUL_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
-  .o1: db "RUN, THEN CROUCH WHEN BLUE",!N_Rivi,"KEEP MOVING. A STANDING",!N_Rivi,"JUMP USES THE CHARGE UP",0
+  .o1: db "CROUCH WHEN BLUE AND KEEP",!N_Rivi,"MOVING. THEN SPARK UP",!N_Rivi,"FROM THE PALE FLOOR",0
   .o2: db "CROUCH NEAR THE BLOCKS",!N_Rivi,"SPIN JUMP OVER THEM AND",!N_Rivi,"SPARK UP ON THE PALE FLOOR",0
   .o3: db "ROLL THROUGH THE TUNNEL",!N_Rivi,"THE CHARGE STAYS ON",!N_Rivi,"SPARK UP ON THE PALE FLOOR",0
   .o4: db "CARRY THE CHARGE ACROSS",!N_Rivi,"JUMP AT THE LAVA, PRESS ",!N_Ylos,!N_Rivi,"THEN HOLD ",!N_Hyppy," AND ",!N_Oikea,0
