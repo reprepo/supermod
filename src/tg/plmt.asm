@@ -152,19 +152,64 @@ TG_PLM_Este:
 
 TGP_Lista_EsteKiinni:
     dw Instruction_PLM_PreInstruction_inY, TGP_Esi_Este
-    dw $0001, TGP_Kuva_Este4
+    dw TGP_Palat, TGP_Kuva_Este4
+    dw $0001, TGP_Kuva_Kivi
     dw Instruction_PLM_Sleep
 
 TGP_Lista_EsteAukeaa:
     dw Instruction_PLM_ClearPreInstruction
     dw Instruction_PLM_QueueSound_Y_Lib3_Max6 : db $0E
-    dw $0006, TGP_Kuva_Este3
-    dw $0006, TGP_Kuva_Este2
-    dw $0006, TGP_Kuva_Este1
+    dw TGP_Palat, TGP_Kuva_Este3
+    dw $0006, TGP_Kuva_Kivi
+    dw TGP_Palat, TGP_Kuva_Este2
+    dw $0006, TGP_Kuva_Kivi
+    dw TGP_Palat, TGP_Kuva_Este1
+    dw $0006, TGP_Kuva_Kivi
     dw Instruction_PLM_PreInstruction_inY, TGP_Esi_Auki
-    dw $0001, TGP_Kuva_Tyhja
+    dw TGP_Palat, TGP_Kuva_Tyhja
+    dw $0001, TGP_Kuva_TauluPiilossa            ; ylin laatta tyhjänä
     dw Instruction_PLM_Sleep
 
+; Pelin oma piirto ei siirry taustakartan alkuun kesken pystypylvään, vaan jatkaa sen yli, jos pylväs ylittää 16 rivin rajan:
+; alaosa jäisi näkyviin ja kello saisi roskaa. Siksi laatat piirretään yksitellen. Listan seuraava kuva on vain ylin laatta.
+; X = PLM, Y = osoitin kuvaan ($8004, neljä laattaa).
+TGP_Palat:
+    LDA.W $0000,Y
+    INY
+    INY
+    PHY
+    STA.L PLMExtra_DrawInstructionPointers,X
+    PHA
+    JSR Process_PLM_Draw_Instruction            ; kentän lohkot
+    LDX.W PLM_Index
+    JSL Calculate_PLM_Block_Coordinates
+    LDA.W #CustomDrawInst_NumberOfBlocks
+    STA.L PLMExtra_DrawInstructionPointers,X
+    LDA.W #$0001
+    STA.W CustomDrawInst_NumberOfBlocks
+    STZ.W CustomDrawInst_Terminator
+    PLY
+    LDA.W #$0004
+  .laatta:
+    PHA
+    INY
+    INY
+    PHY
+    LDA.W $0000,Y
+    STA.W CustomDrawInst_PLMBlock
+    LDX.W PLM_Index
+    JSR DrawPLM_HardCoded
+    INC.W PLM_YBlock
+    PLY
+    PLA
+    DEC
+    BNE .laatta
+    LDX.W PLM_Index
+    PLY
+    RTS
+
+TGP_Kuva_Kivi:
+    dw $0001, !TG_EsteLaatta, $0000
 TGP_Kuva_Este4:
     dw $8004, !TG_EsteLaatta, !TG_EsteLaatta, !TG_EsteLaatta, !TG_EsteLaatta, $0000
 TGP_Kuva_Este3:

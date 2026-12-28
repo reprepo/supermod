@@ -53,6 +53,18 @@ class Rytmi(unittest.TestCase):
         self.assertEqual(self.kierros(200), 0)
         self.assertIn("ANOTHER BOMB AT THE PEAK", tgapu.palaute(self.n.peli))
 
+    def test_ensimmainen_pommi_vaaraan_aikaan(self):
+        n = self.n
+        for ruutu, teksti in ((6, "1ST BOMB TOO LATE"), (12, "1ST BOMB TOO LATE")):
+            with self.subTest(ruutu=ruutu):
+                n.lataa(self.tila)
+                for k in range(80):
+                    n.aja(1, *(["x"] if k in (ruutu, 28) else []), *(["vasen"] if k >= 12 else []))
+                    if k > 20 and n.lue("SamusYDirection") == 0:
+                        break
+                n.aja(2)
+                self.assertIn(teksti, tgapu.palaute(n.peli))
+
     def test_ohjaus_puuttuu(self):
         self.assertEqual(self.kierros(28, takaisin="oikea"), 0)
         self.assertIn("STEER BACK  THEN FORWARD", tgapu.palaute(self.n.peli))
