@@ -148,8 +148,7 @@ KS_KorkeusTeksti:
     LDY.W #KS_T_Ylhaalla
     BCC +
     LDY.W #KS_T_Alhaalla
-+   TYA
-    REP #$02
++   TYA                                         ; Z = 0
     RTS
   .valmis:
     TYA
@@ -223,8 +222,7 @@ KS_Loppu:
     LDA.W #$0000
     STA.L KS_Puku
   .alusta:
-    JSR KS_Alusta
-    RTS
+    JMP KS_Alusta
 
 ; Puvun voi menettää juoksemalla. Uusi yritys on heti mahdollinen.
 KS_Menetys:
