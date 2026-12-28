@@ -7,7 +7,7 @@ from mallitekija import Nauhoitin
 import gapskip                  # mallitekija lisää kansion testit/mallit polkuun
 import tg
 
-VAPAA, KAPEA, LEVEA, SARJA = (tg.TEKNIIKAT.index("gapskip") * tg.TASOJA + k for k in range(4))
+VAPAA, KAPEA, KAKSI, SARJA = (tg.TEKNIIKAT.index("gapskip") * tg.TASOJA + k for k in range(4))
 
 
 @functools.cache
@@ -33,20 +33,45 @@ class GapSkip(unittest.TestCase):
         return n.lue("TGP_Auki"), " ".join(tgapu.palaute(n.peli).split())
 
     def test_onnistuu_joka_askeleesta(self):
-        for huone, viive in ((KAPEA, 3), (LEVEA, 3), (LEVEA, 10)):
+        for viive in (0, 4):
             for juoksu in range(80, 101, 4):
-                with self.subTest(huone=huone, viive=viive, juoksu=juoksu):
-                    self.assertEqual(self.rako(huone, viive, 16, juoksu), (1, ""))
+                with self.subTest(viive=viive, juoksu=juoksu):
+                    self.assertEqual(self.rako(KAPEA, viive, 16, juoksu), (1, ""))
+
+    def test_kaksi_rakoa_joka_askeleesta(self):
+        n = Nauhoitin(tgapu.lista(), KAKSI)                                 # lähtöviiva on kaukana: juoksu alkaa jo ennen sitä
+        tila = n.tallenna()
+        for viive in (0, 4):
+            for juoksu in range(44, 101, 4):
+                with self.subTest(viive=viive, juoksu=juoksu):
+                    n.lataa(tila)
+                    n.kunnes(lambda: n.x >= juoksu, "oikea", enintaan=400)
+                    gapskip.yli(n, 416, 448, viive=viive, pito=8)
+                    self.assertEqual(n.lue("TGP_Auki"), 0)
+                    gapskip.yli(n, 560, 592, viive=viive, pito=10)
+                    n.aja(2)
+                    self.assertEqual(n.lue("TGP_Auki"), 1)
 
     def test_ilman_alasta_putoaa(self):
-        for huone in (KAPEA, LEVEA):
-            for juoksu in range(80, 101, 4):                                # leveän yli pääsee joskus, mutta se ei kelpaa
+        for huone in (KAPEA, KAKSI):
+            for juoksu in range(80, 101, 4):
                 with self.subTest(huone=huone, juoksu=juoksu):
                     self.assertEqual(self.rako(huone, None, 0, juoksu), (0, "HOLD AFTER THE EDGE"))
 
     def test_neuvot(self):
         self.assertEqual(self.rako(KAPEA, 0, 3), (0, "HOLD LONGER"))
-        self.assertEqual(self.rako(LEVEA, 3, 16, juoksu=380), (0, "RUN LONGER BEFORE THE EDGE"))
+        self.assertEqual(self.rako(KAPEA, 3, 16, juoksu=416), (0, "RUN LONGER BEFORE THE EDGE"))
+        for juoksu in (0, 350):                                             # lyhyt juoksu ei ole vika, myöhästyminen on
+            self.assertEqual(self.rako(KAPEA, 7, 16, juoksu), (0, "PRESS EARLIER"))
+
+    def test_alas_ja_oikea_yhdessa(self):
+        """Yhdessä ne tähtäävät vinoon, eikä Samus lyhene."""
+        n, tila = viivalla(KAPEA)
+        n.lataa(tila)
+        n.kunnes(lambda: n.x >= 396, "oikea", "b", enintaan=400)
+        n.kunnes(lambda: n.liike == 6, "oikea", "b", enintaan=30)
+        n.aja(50, "alas", "oikea", "b")
+        self.assertEqual((n.lue("TGP_Auki"), " ".join(tgapu.palaute(n.peli).split())), (0, "LET GO OF AS YOU PRESS"))
 
     def test_sarjassa_putoaminen_aloittaa_alusta(self):
         n, tila = viivalla(SARJA)

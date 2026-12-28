@@ -1,4 +1,4 @@
-; tila 768
+; tila 896
 ; Gap skip: Samus juoksee reunan yli ja painaa ilmassa alas. Alas tähdätessä osuma-alue lyhenee puoleen ja jalat nousevat, joten hän
 ; ylittää raon hyppäämättä. Mitattu juosten: 2 laatan rako ylittyy vain näin, 4 laatan rako taas joka askeleelta, kun
 ; toinen puoli on laatan alempana. 3 laatan rako onnistuisi vain osalla askelista.
@@ -6,6 +6,8 @@
 ; Käytävä on kolmen laatan korkuinen. Kuopista pääsee pois hyppäämällä, joten pylväs aukeaa vasta, kun kaikki raot on ylitetty oikein.
 
 !GS_Lyhyt  = 10                 ; SamusYRadius alas tähdätessä
+!GS_Myoha  = 5                  ; näin monennesta ruudusta alkaen alas on myöhässä 2 laatan raolla
+!GS_Myoha4 = 14                 ; ja 4 laatan raolla
 
 GS_Kaynnissa = !TG_TekniikanMuisti+0     ; 1 = lähtöviiva on ylitetty
 GS_Lennossa  = !TG_TekniikanMuisti+2     ; 1 = reunan yli juostu, 2 = palaute on annettu
@@ -13,6 +15,9 @@ GS_EdLiike   = !TG_TekniikanMuisti+4
 GS_Rako      = !TG_TekniikanMuisti+6     ; ylitettävän raon paikka luettelossa
 GS_Vauhti    = !TG_TekniikanMuisti+8     ; juoksunapin lisävauhti reunalla
 GS_Alas      = !TG_TekniikanMuisti+10    ; 0 = alasta ei ole painettu, 1 = pohjassa, 2 = irti
+GS_Yhdessa   = !TG_TekniikanMuisti+14    ; 1 = alas ja eteen olivat pohjassa yhtä aikaa
+GS_Ruudut    = !TG_TekniikanMuisti+16    ; ruutuja reunalta
+GS_Painettu  = !TG_TekniikanMuisti+18    ; GS_Ruudut, kun Samus lyheni
 GS_Tehty     = !TG_TekniikanMuisti+12    ; seuraava rako, joka pitää ylittää
 
 TG_gapskip:
@@ -20,14 +25,14 @@ TG_gapskip:
     dw .o1, .o2, .o3, .o4
   .o1: db "RUN ",!N_Juoksu," OFF THE EDGE",!N_Rivi,"HOLD ",!N_Alas," IN THE AIR",!N_Rivi,"THEN HOLD ",!N_Oikea," AGAIN",0
   .o2: db "SKIP THE GAP WITH ",!N_Alas,!N_Rivi,"YOU CANNOT JUMP HERE",0
-  .o3: db "A WIDER GAP",!N_Rivi,"THE FAR SIDE IS LOWER",0
+  .o3: db "TWO GAPS CLOSE TOGETHER",!N_Rivi,"LET GO OF ",!N_Alas," IN BETWEEN",0
   .o4: db "THREE GAPS IN A ROW",!N_Rivi,"DO NOT FALL INTO ANY",0
 
 ; Rakojen reunat pikseleinä: vasen, oikea ja oikean puolen lattia
 GS_Raot: dw .t1, .t2, .t3, .t4
   .t1: dw 416, 448, 192, 592, 624, 192, 0
   .t2: dw 416, 448, 192, 0
-  .t3: dw 416, 480, 208, 0
+  .t3: dw 416, 448, 192, 560, 592, 192, 0
   .t4: dw 416, 448, 192, 624, 688, 208, 864, 896, 208, 0
 
 GS_Yritys:
@@ -61,6 +66,8 @@ GS_Ruutu:
     STA.L GS_Vauhti
     LDA.W #$0000
     STA.L GS_Alas
+    STA.L GS_Yhdessa
+    STA.L GS_Ruudut
   .muista:
     LDA.W MovementType
     AND.W #$00FF
@@ -71,6 +78,7 @@ GS_Ruutu:
   .ilmassa:
     CMP.W #$0002
     BEQ .kuopassa
+    JSR GS_Napit
     LDA.L GS_Alas
     TAX
     LDA.W SamusYRadius
@@ -134,7 +142,25 @@ GS_Ruutu:
     STA.L GS_Tehty
     LDX.W #GS_T_Paina
     LDA.L GS_Alas
+    BNE .painoi
+    LDA.L GS_Yhdessa
     BEQ +
+    LDX.W #GS_T_Irti                            ; alas ja eteen yhdessä tähtää vinoon, eikä Samus lyhene
+    BRA +
+  .painoi:
+    LDA.L GS_Rako                               ; ensin myöhästyminen: ajoissa painettu alas vie kapean raon yli hitaastikin
+    TAX
+    LDA.W $0002,X
+    SEC
+    SBC.W $0000,X
+    CMP.W #33
+    LDA.W #!GS_Myoha
+    BCC ++
+    LDA.W #!GS_Myoha4
+++  LDX.W #GS_T_Aiemmin
+    DEC
+    CMP.L GS_Painettu
+    BCC +
     LDX.W #GS_T_Juokse
     LDA.L GS_Vauhti
     CMP.W #$0002
@@ -144,6 +170,23 @@ GS_Ruutu:
     JSL TG_VirheTeksti
   .ulos:
     JMP .muista
+
+; Laskee ruudut reunalta ja muistaa, miten alas painettiin
+GS_Napit:
+    LDA.L GS_Alas
+    BNE +
+    LDA.L GS_Ruudut
+    STA.L GS_Painettu
++   LDA.L GS_Ruudut
+    INC
+    STA.L GS_Ruudut
+    LDA.B DP_Controller1Input
+    AND.W #$0500                                ; alas ja oikea
+    CMP.W #$0500
+    BNE +
+    LDA.W #$0001
+    STA.L GS_Yhdessa
++   RTS
 
 ; C = 1 ja GS_Rako, kun Samus on juuri jonkin raon vasemman reunan yllä
 GS_EtsiRako:
@@ -204,5 +247,7 @@ GS_Ylitti:
 
 GS_T_Juokse: db "RUN LONGER BEFORE THE EDGE",0
 GS_T_Paina:  db "HOLD ",!N_Alas," AFTER THE EDGE",0
+GS_T_Aiemmin: db "PRESS ",!N_Alas," EARLIER",0
+GS_T_Irti:   db "LET GO OF ",!N_Oikea," AS YOU PRESS ",!N_Alas,0
 GS_T_Pida:   db "HOLD ",!N_Alas," LONGER",0
 GS_T_Alusta: db "START AGAIN AT THE FIRST GAP",0
