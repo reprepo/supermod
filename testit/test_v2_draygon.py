@@ -745,6 +745,7 @@ class KevytRuutu(KevytApu):
                     peli.kirjoita(kentat[0] + 2 * n, 0)
                     continue
                 arvot[6] |= 0x1000                              # etuala
+                arvot[1] = arvot[1] & ~0x0E00 | 0x0200          # paletti 1: Draygonin osat tunnistetaan paletista 7
                 arvot[10:] = 0x60, peli.lue("Layer1XPosition") + 40 + 10 * n, peli.lue("Layer1YPosition") + 100
                 for kentta, arvo in zip(kentat, arvot):
                     peli.kirjoita(kentta + 2 * n, arvo)
