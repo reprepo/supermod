@@ -35,6 +35,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `pomo kraid`: pelin oma pomo ja tausta. Huoneen on oltava pelin pomohuoneen muotoinen (merkistö `_kraid.txt`), eikä siinä ole
   `maali`-riviä: tekniikka kutsuu rutiinia `TG_MaaliSaavutettu`, kun pomo kuolee. Pomoa ei voi palauttaa alkuun, joten lähtöviiva
   toimii kerran latausta kohti ja uusi yritys lataa huoneen (`TG_Uudestaan`). Maaliovesta tultaessa pomo on kuollut.
+- `pomo motherbrain`: seisova Mother Brain ilman lasia ja putkia (merkistö `_motherbrain.txt`, yksi ruutu, ei ovia). `alku` on lähtöviivan
+  oikealla puolella, ja viiva ylitetään vasemmalle. Tekniikan rutiini nostaa hänet (`MU_Taistelu`).
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).

@@ -135,6 +135,14 @@ TG_TeeTila:
     TAX
     LDA.L $8F0016,X                             ; taustan lataus siirtää myös HUDin merkit pois Kraidin kuvan alta
     STA.W TG_HuoneenTila+$16
+    BRA .omaLaatasto
++   JSR TG_OnkoMB
+    BNE +
+    LDA.W #$C1C1                                ; samat kuin pelin omassa huoneessa. Vihollisten rutiinit piirtävät taustan
+    STA.W TG_HuoneenTila+$0C
+    LDA.L RoomState_MotherBrain_1+$16
+    STA.W TG_HuoneenTila+$16
+  .omaLaatasto:
     LDA.W #RTS_8F91D6                           ; koulun värejä ja laattoja ei ole tässä laatastossa
     STA.W TG_HuoneenTila+$18
 +   RTL
@@ -145,6 +153,14 @@ TG_OnkoPomo:
     TAX
     LDA.L $B80000+!TGT_Viholliset,X
     CMP.W #EnemyPopulations_Kraid
+    RTS
+
+; Sama Mother Brainille (seisova vaihe). Kumpaakaan ei voi palauttaa alkuun, mutta muut poikkeukset ovat eri.
+TG_OnkoMB:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Viholliset,X
+    CMP.W #TG_Viholliset_motherbrain
     RTS
 
 ; A = pelin oma tila pankissa $8F: Kraid elossa tai kuollut.
@@ -410,6 +426,11 @@ TG_AlustaHuone:
     STA.L TG_OhjeNakyy
     JSR TG_OnkoPomo                             ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
     BEQ +                                       ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten muistakin kuin pomohuoneista
+    JSR TG_OnkoMB
+    BNE .koulu
+    LDA.W #RoomState_MotherBrain_1
+    BRA ++
+  .koulu:
     LDA.W #Tila_Aloitus
     BRA ++
 +   JSR TG_PomonTila
@@ -428,7 +449,10 @@ TG_AlustaHuone:
     TAY
     LDA.L TG_Paluulla
     BNE +
-    LDY.W #$0001                                ; alussa oikealle
+    LDY.W #$0001                                ; alussa oikealle, mutta Mother Brainia kohti
+    JSR TG_OnkoMB
+    BNE +
+    INY
 +   TYA
     JSR BR_AsetaAsento
     LDA.W SamusXPosition
@@ -546,10 +570,18 @@ TG_AlunKorkeudella:
     RTS
 
 ; Viivan ylitys oikealle aloittaa yrityksen, myös kesken edellisen. Viiva on vain alun korkeudella: sama sarake voi olla myös
-; kuilun yläpäässä tai paluukäytävässä.
+; kuilun yläpäässä tai paluukäytävässä. Mother Brain on vasemmalla, joten siellä viiva ylitetään vasemmalle.
 TG_Lahtoviiva:
-    LDA.L TG_HuoneTiedot
-    TAX
+    JSR TG_OnkoMB
+    BNE .oikealle
+    LDA.W SamusXPosition
+    CMP.L $B80000+!TGT_Lahto,X
+    BCS .paluu
+    LDA.L TG_EdellinenX
+    CMP.L $B80000+!TGT_Lahto,X
+    BCS .kerran
+    RTS
+  .oikealle:
     LDA.L TG_EdellinenX
     CMP.L $B80000+!TGT_Lahto,X
     BCS .paluu
@@ -560,6 +592,7 @@ TG_Lahtoviiva:
     BCS .paluu
     JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
     BNE +
+  .kerran:
     LDA.L TG_Kesken
     ORA.L TG_Maalissa
     ORA.L TG_Paluulla
@@ -595,6 +628,8 @@ TG_PalautaViholliset:
     CMP.W #!EiVihollisia
     BEQ .paluu
     CMP.W #EnemyPopulations_Kraid
+    BEQ .paluu
+    CMP.W #TG_Viholliset_motherbrain
     BEQ .paluu
     LDA.W EnemyIndex
     PHA
