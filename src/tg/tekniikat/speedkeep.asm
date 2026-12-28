@@ -15,9 +15,9 @@ SK_Painettu  = !TG_TekniikanMuisti+10     ; 1 = avausta painettiin osuman ruudul
 TG_speedkeep:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, SK_Ruutu, SK_Yritys)
     dw .o1, .o2, .o3
-  .o1: db "HIT THE SPIKES AS A BLUE",!N_Rivi,"BALL. HOLD ",!N_Oikea," AND UNMORPH",!N_Rivi,"RIGHT AFTER THE HIT",0
+  .o1: db "HIT THE SPIKES AS A BLUE",!N_Rivi,"BALL. HOLD ",!N_Oikea," AND PRESS ",!N_Ylos,!N_Rivi,"RIGHT AFTER THE HIT",0
   .o2: db "KEEP YOUR SPEED THROUGH",!N_Rivi,"THE HIT TO OPEN THE PILLAR",0
-  .o3: db "IN THE TUNNEL YOU KEEP",!N_Rivi,"RUNNING. HOLD ",!N_Oikea," AND",!N_Rivi,"BREAK THE BLOCKS",0
+  .o3: db "BLUE BALL INTO THE TUNNEL",!N_Rivi,"UNMORPH AFTER THE HIT",!N_Rivi,"HOLD ",!N_Oikea," THROUGH THE BLOCKS",0
 SK_T_Eteen:  db "HOLD FORWARD WHEN YOU STAND",0
 SK_T_Avaa:   db "UNMORPH RIGHT AFTER THE HIT",0
 SK_T_Sininen: db "BE BLUE WHEN YOU HIT",0
