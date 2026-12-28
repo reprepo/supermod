@@ -660,19 +660,32 @@ TG_PiirraValinta:
     PLA
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-7)
     JMP TG_ValikkoAika
-  .putki:
-    LDA.W #TG_Selitteet_putki
-    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-17)
-    JSR TG_ValikkoTeksti
-    PLA
-    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
-    JMP TG_ValikkoLuku
   .eiEnnatysta:
     LDA.W #TG_Selitteet_tyhja
     LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-13)
     JMP TG_ValikkoTeksti
   .paluu:
     RTS
+  .putki:
+    LDA.W #TG_Tekstit_putki
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-8)
+    JSR TG_ValikkoTeksti
+    PLA
+    PHA
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-12)
+    JSR TG_ValikkoLuku
+    PLA
+    LDX.W #TG_ListanPaikka(!TG_RiviSelite,!TG_ReunaX-17)
+    CMP.W #100
+    BCS +
+    INX
+    INX
+    CMP.W #10
+    BCS +
+    INX
+    INX
++   LDA.W #TG_Tekstit_paras
+    JMP TG_ValikkoTeksti
   .arvo:
     STZ.B DP_Temp16
     CMP.W #$0000
@@ -1160,7 +1173,6 @@ TG_Selitteet:                                   ; samassa järjestyksessä kuin 
   .vakio:    db "DEFAULT ITEMS FOR EACH ROOM.",0
   .omat:     db "CUSTOM ITEMS. NO RECORDS.",0
   .tyhja:    db "NO RECORD YET",0
-  .putki:    db "BEST     IN A ROW",0
   .lukossa:  db "CLEAR 4 OR THE LAST OF EACH",0
   .finaali:  db "CLEAR THE FOUR FINALS",0
   .auki:     db "ALL PARTS",0

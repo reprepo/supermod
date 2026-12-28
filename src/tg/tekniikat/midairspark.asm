@@ -18,7 +18,7 @@ TG_midairspark:
     dw .o1, .o2, .o3, .o4
   .o1: db "CHARGE A SPARK, THEN RUN",!N_Rivi,"AND SPIN JUMP ",!N_Hyppy,!N_Rivi,"PRESS ",!N_Ylos," IN THE AIR",0
   .o2: db "SPARK IN THE AIR",!N_Rivi,"TO OPEN THE PILLAR",0
-  .o3: db "PRESS ",!N_Ylos," AT THE RIGHT HEIGHT",!N_Rivi,"THEN HOLD ",!N_Hyppy," AND ",!N_Oikea,!N_Rivi,"TO FLY INTO THE GAP",0
+  .o3: db "TAP ",!N_Ylos," AT THE RIGHT HEIGHT",!N_Rivi,"THEN HOLD ",!N_Hyppy," AND ",!N_Oikea,!N_Rivi,"TO FLY INTO THE GAP",0
   .o4: db "CHARGE NEAR THE LAVA",!N_Rivi,"PRESS ",!N_Ylos," UNDER THE SHAFT",!N_Rivi,"AND HOLD ",!N_Hyppy," TO GO UP",0
 
 MS_Yritys:

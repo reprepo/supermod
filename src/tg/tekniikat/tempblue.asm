@@ -32,7 +32,7 @@ TB_Kerrottu  = !TG_TekniikanMuisti+18    ; 1 = kiinni olevasta pylväästä on j
 TG_tempblue:
     %TG_Tekniikka(!Morph|!Speed, 0, 0, 0, 0, TB_Ruutu, TB_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
-  .o1: db "RUN BLUE, HOLD ",!N_TahtaaYlos," AND CROUCH",!N_Rivi,"KEEP HOLDING IT. JUMP ONCE",!N_Rivi,"THE FLASHING ENDS",0
+  .o1: db "RUN BLUE, HOLD ",!N_TahtaaYlos,", CROUCH",!N_Rivi,"KEEP HOLDING IT. JUMP ONCE",!N_Rivi,"THE FLASHING ENDS",0
   .o2: db "RUN UNTIL YOU TURN BLUE",!N_Rivi,"HOLD ",!N_TahtaaYlos,", CROUCH ON THE MARK",!N_Rivi,"KEEP ",!N_TahtaaYlos,", JUMP AFTER FLASH",0
   .o3: db "JUMP, LET GO OF ",!N_TahtaaYlos,", MORPH",!N_Rivi,"HOLD ",!N_Oikea," THEN UNMORPH LOW",!N_Rivi,"WITH ",!N_TahtaaYlos," TO LAND BLUE",0
   .o4: db "STAY BLUE FOR THREE JUMPS",!N_Rivi,"OVER THE SPIKES",0
