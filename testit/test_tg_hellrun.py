@@ -87,6 +87,39 @@ class Kiire(unittest.TestCase):
         n.peli.aja_kunnes(lambda: n.x < 60 and n.lue("Energy") == TASOT[4].energia, 1200)
         self.assertEqual(n.x, 40)
 
+    def test_vapaa_taso_lapaisee_sekoituksessa(self):
+        """Sekoituksessa hellrun_1 läpäisee perillä (TG_Maalissa=1), kuumuus pysähtyy ja oikea ovi vie eteenpäin."""
+        import test_tg_sekoitus as sk
+        from test_tg_kraidquick import Pelaaja
+        peli = sk.aloita(sk.sivu(koodi=1), ("hellrun_1", "walljump_2"))
+        n = Pelaaja(peli)
+        n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
+        malli.taso_1(n)
+        n.aja(2)
+        self.assertEqual((peli.lue("TG_Maalissa"), peli.lue("TG_Kesken")), (1, 0))
+        jaljella = peli.lue("Energy")
+        peli.aja(90)
+        self.assertEqual(peli.lue("Energy"), jaljella)
+        sk.ovesta(peli, tg.SEURAAVA)
+        self.assertEqual(sk.huone(peli), "walljump_2")
+
+    def test_energian_loppuminen_portin_ja_maalin_valissa_hylataan(self):
+        """Tasolla 2 portin edessä loppunut energia sulkee portin eikä anna maalia; tasolla 4 ei kehuta ennen maalia."""
+        n = huone(2)
+        n.peli.kirjoita("SamusXPosition", 69 * 16 + 4)
+        n.peli.kirjoita("Energy", 2)
+        n.peli.kirjoita("HE_Energia", 2)
+        n.aja(20)
+        self.assertEqual((n.lue("HE_Loppui"), n.lue("TGP_Auki"), n.lue("TG_Kesken")), (1, 0, 0))
+        self.assertIn("TOO SLOW", tgapu.palaute(n.peli))
+
+        n = huone(4)
+        n.peli.kirjoita("SamusXPosition", 136 * 16 + 4)
+        n.peli.kirjoita("Energy", 2)
+        n.peli.kirjoita("HE_Energia", 2)
+        n.aja(3)
+        self.assertNotIn("YOU MADE IT", tgapu.palaute(n.peli))
+
 
 if __name__ == "__main__":
     unittest.main()
