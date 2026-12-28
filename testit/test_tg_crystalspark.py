@@ -94,6 +94,15 @@ class Puku(unittest.TestCase):
         self.assertNotEqual(n.lue("SamusBoostTimer"), TAYSI)
         self.assertEqual(n.lue("KS_Puku"), 0)
 
+    def test_puku_ei_kulje_ovesta(self):
+        n = self.n
+        self.assertEqual(n.lue("SamusBoostTimer"), TAYSI)
+        for nimi in ("TG_Malli", "TG_MalliOhjaus"):
+            n.peli.kirjoita(nimi, 0)
+        for huone in (OMA, tg.TEKNIIKAT.index("walljump") * tg.TASOJA):
+            tgapu.vaihda_huone(n.peli, huone)
+            self.assertEqual((n.lue("TG_Huone"), n.lue("SamusBoostTimer") & 0xFF00), (huone, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

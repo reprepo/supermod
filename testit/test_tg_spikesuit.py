@@ -99,6 +99,16 @@ class SpikeSuit(unittest.TestCase):
         n.kunnes(lambda: n.x >= 110, "oikea")
         self.assertEqual((n.lue("SpecialPaletteTimer"), n.lue("TGP_Auki")), (0, 0))
 
+    def test_talteen_saatu_spark_ei_kulje_ovesta(self):
+        n = self.alku(PITKA)
+        self.yrita(1, 8)
+        n.kunnes(lambda: n.liike in (0, 1), enintaan=200)
+        self.assertEqual(n.lue("SpecialPaletteTimer"), 1)
+        for nimi in ("TG_Malli", "TG_MalliOhjaus"):
+            n.peli.kirjoita(nimi, 0)
+        tgapu.vaihda_huone(n.peli, LYHYT)
+        self.assertEqual((n.lue("TG_Huone"), n.lue("SpecialPaletteTimer"), n.lue("SpecialSamusPaletteType")), (LYHYT, 0, 0))
+
 
 if __name__ == "__main__":
     unittest.main()
