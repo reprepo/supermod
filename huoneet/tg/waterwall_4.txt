@@ -27,10 +27,10 @@ BFFFFLFF...BB.............KFLllB
 BBBBBBBB...BB.............VWBBBB
 BBBBBBBB...CC.............VWBBBB
 BBBBBBBB..................VWBBBB
+BBBBBBBB..................VWBBBB
 BBBBBBBBFF................VWBBBB
 BBBBBBBB..................VWBBBB
 BBBBBBBB..................VWBBBB
-BBBBBBBB.FF...............VWBBBB
 BBBBBBBB..................VWBBBB
 BBBBBBBB..................VWBBBB
 BBBBBBBBFFFFFFFF..........VWBBBB
