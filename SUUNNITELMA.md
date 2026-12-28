@@ -627,6 +627,8 @@ Käyttäjän päätökset:
 - Suuri finaali tehdään viimeisenä: noin kahdeksan tärkeintä tekniikkaa, kaksi joka sivulta, ketjutettuna. Osaavalla pari minuuttia.
 - Taso koostuu osista, joiden välissä on ovi. Kuolema aloittaa osan alusta, mutta kello käy koko ajan. Ennätys on koko tason aika.
 - Lopputaso aukeaa, kun sivun jokaisesta tekniikasta on läpäisty vähintään taso 4. Suuri finaali aukeaa, kun neljä lopputasoa on läpäisty.
+  Ceiling bomb jump tuli listalle ja BALLin lopputason vaatimuksiin versiossa 4.1.0 (käyttäjän päätös 28.12.2026). Lopputaso pysyy auki
+  niillä, joilla on siitä ennätys. Muiden on läpäistävä ceiling bomb jump 3, vaikka lopputaso olisi ollut heille jo auki.
 - Osat järjestyksessä. Nuoli tarkoittaa, että tekniikasta jatketaan suoraan seuraavaan. Jos ketju ei toimi pelissä, se jaetaan kahteen osaan:
 
 | Lopputaso | Osat |
