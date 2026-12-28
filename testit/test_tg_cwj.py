@@ -1,4 +1,4 @@
-"""Continuous wall jump: palkin ikkuna, asennon vaihto katosta tai nuolesta ja pylväs, jonka vain potku pilarista avaa."""
+"""Continuous wall jump: palkin ikkuna, hypyn kohta ja vauhti, asennon vaihto ja pylväs, jonka vain potku pilarista avaa."""
 import re
 import unittest
 from pathlib import Path
@@ -7,66 +7,138 @@ import tgapu                    # lisää tyokalut-kansion polkuun
 import huoneet
 import tg
 from mallitekija import Nauhoitin
-from mallit import cwj as malli, yksiseina
+from mallit import cwj as malli
 
-IKKUNAT = {2: range(69, 75), 4: range(69, 74), 6: range(69, 71)}    # juoksun ruudut: hypyn ruudut, joilla potku onnistuu
+PILARI = 17 * 16                # ylimmän portaan oikea reuna tasoilla 1-3
+IKKUNAT = {173: range(76, 81), 181: range(82, 87), 187: range(89, 92)}      # hypyn x: hypyn ruudut, joilla potku onnistuu
 
 
 def huone(taso):
-    """Samus seisoo askelman vieressä hyppyvalmiina."""
     n = Nauhoitin(tgapu.lista(), tg.huoneen_numero(f"cwj_{taso}"))
-    malli.alkuun(n)
     return n, n.tallenna()
 
 
-def maahan(n, *napit):
-    n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea", *napit)
+def lahto(n, x):
+    """Samus paikallaan kasvot oikealle kohdassa x."""
+    n.peli.kirjoita("SamusXPosition", x)
+    n.aja(20)
+
+
+def potkaisee(n, *napit):
+    """Lentää hyppynappi pohjassa ja potkaisee heti, kun voi. False, jos lento päättyy sitä ennen."""
+    while n.lue("SamusYDirection") and n.liike == 3 and n.y < 330:
+        if n.x >= PILARI - 4 and malli.vapaa(n):
+            return True
+        n.aja(1, "oikea", "a", *napit)
+    return False
+
+
+class Lahto(unittest.TestCase):
+    def test_vauhdinoton_pituudella_ei_ole_valia(self):
+        n, _ = huone(1)
+        lahto(n, 60)
+        alku = n.tallenna()
+        vauhdit = set()
+        for matka in range(24, 105, 8):
+            n.lataa(alku)
+            lahto(n, 178 - matka)
+            n.kunnes(lambda: n.x >= 176, "oikea")
+            vauhdit.add((n.lue("SamusXBaseSpeed"), n.lue("SamusXBaseSubSpeed")))
+        self.assertEqual(len(vauhdit), 1)
+
+    def test_hypyn_kohta_on_sama_kuin_taulukossa(self):
+        """Taulukon rajojen ulkopuolelta ei voi potkaista, ja sisällä onnistuu yli 70 % kohdista."""
+        for taso, alue in ((1, range(172, 193)), (3, range(172, 183))):
+            n, _ = huone(taso)
+            lahto(n, 60)
+            alku, tulos = n.tallenna(), {}
+            for siirto in (0, 1, 2):
+                for kohta in range(162, 198, 3):
+                    n.lataa(alku)
+                    lahto(n, 60 + siirto)
+                    n.kunnes(lambda: n.x >= kohta, "oikea")
+                    if n.lue("SamusYDirection"):
+                        continue
+                    x = n.x
+                    n.aja(4, "oikea", "a")
+                    tulos[x] = potkaisee(n)
+            with self.subTest(taso=taso):
+                self.assertEqual([x for x, onnistui in tulos.items() if onnistui and x not in alue], [])
+                sisalla = [onnistui for x, onnistui in tulos.items() if x in alue]
+                self.assertGreater(sum(sisalla) / len(sisalla), 0.7, tulos)
 
 
 class Ajoitus(unittest.TestCase):
     def test_ikkuna_on_sama_kuin_pelissa(self):
-        n, alku = huone(1)
-        for juoksu, ikkuna in IKKUNAT.items():
-            for ruutu in range(ikkuna[0] - 3, ikkuna[-1] + 4):
-                with self.subTest(juoksu=juoksu, ruutu=ruutu):
-                    n.lataa(alku)
-                    n.aja(juoksu, "oikea")
+        n, _ = huone(1)
+        lahto(n, 60)
+        alku = n.tallenna()
+        for kohta, ikkuna in IKKUNAT.items():
+            n.lataa(alku)
+            n.kunnes(lambda: n.x >= kohta, "oikea")
+            hyppy = n.tallenna()
+            for ruutu in range(ikkuna[0] - 3, ikkuna[-1] + 3):
+                with self.subTest(kohta=kohta, ruutu=ruutu):
+                    n.lataa(hyppy)
                     n.aja(ruutu - 2, "oikea", "a")
                     n.aja(2, "oikea")
                     n.aja(2, "oikea", "a")
                     self.assertEqual(n.liike == 0x14, ruutu in ikkuna)
-                    n.aja(2, "oikea", "a")
-                    kohta = ruutu - ikkuna[0]
-                    tulos = 1 if ruutu in ikkuna else 0 if kohta < 0 else 2
-                    self.assertEqual((n.lue("TG_PalkkiTulos"), n.lue("TG_Putki")), (tulos, tulos == 1))
-                    if tulos < 2:
-                        self.assertEqual(n.lue("TG_PalkkiArvo"), kohta & 0xFFFF)
+                    self.assertEqual(n.lue("TG_Putki"), int(ruutu in ikkuna))
+
+
+class Neuvot(unittest.TestCase):
+    def neuvo(self, taso, kohta, *napit):
+        n, _ = huone(taso)
+        malli.hyppy(n, kohta, *napit)
+        for _ in range(150):
+            if tgapu.palaute(n.peli):
+                break
+            n.aja(1, "oikea", "a", *napit)
+        return tgapu.palaute(n.peli)
+
+    def test_juoksusta(self):
+        self.assertIn("LESS SPEED", self.neuvo(2, 160, "b"))
+
+    def test_liian_aikaisesta_hypysta(self):
+        self.assertEqual(self.neuvo(2, 160), "JUMP CLOSER TO THE EDGE")
+
+    def test_liian_myohaisesta_hypysta(self):
+        self.assertEqual(self.neuvo(3, 186), "JUMP A LITTLE EARLIER")
+
+    def test_kavelysta_moatissa(self):
+        self.assertIn("MORE SPEED", self.neuvo(5, 208))
+
+    def test_onnistuneesta_ei_neuvota(self):
+        n, _ = huone(2)
+        malli.rako(n, 176, PILARI)
+        n.aja(4)
+        self.assertEqual((tgapu.palaute(n.peli), n.lue("TGP_Auki")), ("GOOD", 1))
+
+    def test_potku_ilman_suuntaa_saa_wall_jumpin_neuvon(self):
+        """Neuvo on tiedostossa walljump.asm, joka on eri pankissa kuin tämä tekniikka."""
+        n, _ = huone(1)
+        malli.hyppy(n, 173)
+        self.assertTrue(potkaisee(n))
+        n.aja(2, "oikea")
+        n.aja(4, "a")
+        self.assertEqual((n.liike, tgapu.palaute(n.peli)), (3, "HOLD AWAY FROM THE WALL"))
 
 
 class Asento(unittest.TestCase):
-    """Hyppy, joka ei osu kattoon: potkua ei saa, ellei eteen-nuolta päästetä ja paineta uudestaan."""
+    """Lyhyt hyppy, joka ei osu kattoon: potkua ei saa, ellei eteen-nuolta päästetä ja paineta uudestaan."""
 
     def setUp(self):
         self.n, _ = huone(1)
-        self.n.aja(8, "oikea")
-        self.n.aja(28, "oikea", "a")
-        self.n.kunnes(lambda: self.n.x >= 256 + 5, "oikea")
+        lahto(self.n, 60)
+        malli.hyppy(self.n, 187)
+        self.n.aja(18, "oikea", "a")
+        self.n.kunnes(lambda: self.n.x >= PILARI + 4, "oikea")
 
     def test_ilman_vaihtoa_tulee_neuvo(self):
         self.n.aja(2, "oikea", "a")
         self.assertNotEqual(self.n.liike, 0x14)
         self.assertIn("HIT THE CEILING OR RETAP", tgapu.palaute(self.n.peli))
-
-    def test_potku_ilman_suuntaa_saa_wall_jumpin_neuvon(self):
-        """Neuvo on tiedostossa walljump.asm, joka on eri pankissa kuin tämä tekniikka."""
-        n, _ = huone(1)
-        n.kunnes(lambda: n.x >= 170, "oikea")
-        n.aja(4, "oikea", "a")
-        n.kunnes(lambda: n.x >= 252, "oikea", "a")
-        n.kunnes(lambda: malli.vapaa(n), "oikea", "a")
-        n.aja(2, "oikea")
-        n.aja(4, "a")
-        self.assertEqual((n.liike, tgapu.palaute(n.peli)), (3, "HOLD AWAY FROM THE WALL"))
 
     def test_nuolen_uusi_painallus_riittaa(self):
         self.n.aja(1)
@@ -76,14 +148,15 @@ class Asento(unittest.TestCase):
 
 
 class Portti(unittest.TestCase):
-    def juoksuhyppy(self, n):
+    def juoksuhyppy(self, n, kohta):
         """Raon yli juosten ja ilman potkua."""
-        n.aja(14, "oikea", "b")
-        n.aja(50, "oikea", "b", "a")
-        maahan(n, "b")
+        malli.hyppy(n, kohta, "b")
+        n.aja(40, "oikea", "b", "a")
+        malli.maahan(n, "b")
 
     def tarkista_kiinni(self, n):
-        n.aja(90, "oikea")
+        n.aja(60, "oikea")
+        n.kunnes(lambda: "KICK" in tgapu.palaute(n.peli), "oikea")
         self.assertIn("KICK OFF EVERY PILLAR", tgapu.palaute(n.peli))
         self.assertEqual((n.lue("TGP_Auki"), n.maalissa), (0, False))
 
@@ -91,52 +164,51 @@ class Portti(unittest.TestCase):
         for taso in (2, 3):
             with self.subTest(taso=taso):
                 n, _ = huone(taso)
-                self.juoksuhyppy(n)
+                lahto(n, 40)
+                self.juoksuhyppy(n, 184)
                 self.tarkista_kiinni(n)
 
     def test_yksi_potku_kahdesta_ei_riita(self):
-        for taso, seina, pilari in ((4, 448, 528), (5, 416, 512)):
-            with self.subTest(taso=taso):
-                n, _ = huone(taso)
-                self.juoksuhyppy(n)
-                malli.tunneliin(n, seina)
-                malli.hyppy(n, seina, [(pilari, 1)])
-                self.assertEqual(n.lue("CWJ_Potkut"), 0b10)
-                self.tarkista_kiinni(n)
+        n, _ = huone(4)
+        lahto(n, 40)
+        self.juoksuhyppy(n, 184)
+        n.aja(20)
+        malli.rako(n, 636, 46 * 16)
+        self.assertEqual(n.lue("CWJ_Potkut"), 0b10)
+        self.tarkista_kiinni(n)
 
     def test_pilarin_paalta_ei_lasketa(self):
-        """Pilarille nousu, hyppy sen päältä ja potku samasta pilarista ilmassa käännyttyä."""
+        """Pilarille laskeutuminen, askel alas ja potku samasta pilarista ilmassa käännyttyä."""
         n, _ = huone(2)
-        n.aja(40, "oikea", "a")
-        n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea")
-        self.assertLess(n.y, 187 - 16)
-        n.kunnes(lambda: n.x >= 254, "oikea")
+        malli.hyppy(n, 162)
+        malli.maahan(n, "a")
+        self.assertEqual(n.y, 187)
+        n.kunnes(lambda: n.x >= PILARI - 4, "oikea")
         n.aja(4, "oikea", "a")
-        n.kunnes(lambda: n.x >= 276, "oikea")
-        n.kunnes(lambda: n.x <= 264, "vasen")   # takaisin aivan pilarin viereen
+        n.kunnes(lambda: n.x >= PILARI + 16, "oikea")
+        n.kunnes(lambda: n.x <= PILARI + 8, "vasen")
         n.aja(2, "oikea")
         n.aja(2, "oikea", "a")
-        self.assertEqual((n.liike, n.lue("CWJ_Potkut"), n.lue("TGP_Auki")), (0x14, 0, 0))
+        self.assertEqual((n.lue("CWJ_Potkut"), n.lue("TGP_Auki")), (0, 0))
 
     def test_seinahyppy_kuopasta_ei_avaa(self):
-        """Takaseinästä vasemmalle ja siitä pilariin: tavallinen wall jump kuopan pohjalta."""
+        """Kuopan pohjalta pilaria kohti ja tavallinen wall jump sen takareunasta."""
         n, _ = huone(2)
         n.kunnes(lambda: n.y > 300, "oikea")
-        n.kunnes(lambda: n.x >= 290, "oikea")
-        yksiseina.kiipea(n, 1)
-        n.aja(18, "vasen", "a")
-        n.kunnes(lambda: n.x <= 262, "vasen")
-        n.aja(4, "oikea")
+        n.kunnes(lambda: n.x >= 340, "oikea")
+        n.aja(4, "vasen")
+        n.kunnes(lambda: malli.vapaa(n), "vasen", "a")
+        n.aja(2, "oikea")
         n.aja(2, "oikea", "a")
         self.assertEqual((n.liike, n.lue("CWJ_Potkut"), n.lue("TGP_Auki")), (0x14, 0, 0))
 
     def test_kuoppaan_putoaminen_sulkee_pylvaan(self):
         n, _ = huone(2)
-        n.aja(4, "oikea")
-        n.aja(4, "oikea", "a")
-        malli.potku(n, 256)
+        malli.hyppy(n, 176)
+        malli.potku(n, PILARI)
         self.assertEqual(n.lue("TGP_Auki"), 1)
-        n.kunnes(lambda: n.y > 300 and n.lue("SamusYDirection") == 0, "vasen")
+        n.aja(90, "vasen")                      # portaille ja niiltä kuoppaan
+        n.kunnes(lambda: n.y > 300 and n.lue("SamusYDirection") == 0, "oikea")
         self.assertEqual((n.lue("TGP_Auki"), n.lue("CWJ_Potkut")), (0, 0))
 
     def test_taulukko_on_sama_kuin_kartoissa(self):
@@ -144,14 +216,21 @@ class Portti(unittest.TestCase):
         taulukot = dict(re.findall(r"^  \.t(\d): dw (.*)$", koodi, re.M))
         self.assertEqual(sorted(taulukot), list("12345"))
         for taso, rivi in taulukot.items():
-            lattia, este, *pilarit = [osa.removesuffix("*16") for osa in rivi.split(", ")[:-1]]
-            lattia = int(lattia)
+            lattia, este, juosten, *pilarit = [osa.removesuffix("*16") for osa in rivi.split(", ")[:-1]]
             kartta = next(k for k in huoneet.kartat(huoneet.KARTAT / "tg") if k.nimi == f"cwj_{taso}")
             esteet = [sanat[2] for _, sanat in kartta.lisat if sanat[:2] == ["plm", "TG_PLM_Este"]]
             self.assertEqual(esteet or ["$7FFF"], [este], kartta.nimi)
-            kiinteaa = [s >> 12 == huoneet.TYYPIT["kiintea"] for s, _ in kartta.etuala[lattia - 1]]
-            self.assertEqual([x + 1 for x in range(10, len(kiinteaa) - 1)
-                              if kiinteaa[x] and not kiinteaa[x - 1] and not kiinteaa[x + 1]], [int(p) for p in pilarit], kartta.nimi)
+            self.assertEqual(juosten, str(int(taso == "5")))
+            kiinteaa = [[s >> 12 == huoneet.TYYPIT["kiintea"] for s, _ in rivi] for rivi in kartta.etuala]
+            self.assertTrue(kiinteaa[int(lattia)][-3] and not kiinteaa[int(lattia) - 1][-3], kartta.nimi)
+            for reuna, alue, ensimmainen, viimeinen in zip(*[iter(map(int, pilarit))] * 4):
+                huippu = next(y for y in range(8, 24) if kiinteaa[y][reuna - 1])
+                self.assertFalse(kiinteaa[huippu][reuna - 2] or kiinteaa[huippu - 1][reuna - 1], kartta.nimi)
+                portaita = next(k for k in range(5) if not kiinteaa[huippu + 4][reuna + k])
+                self.assertEqual(alue, 20 + 16 * portaita, kartta.nimi)
+                reunat = [x for x in range(8, reuna) if kiinteaa[huippu][x] and not kiinteaa[huippu][x + 1]]
+                self.assertLess(ensimmainen, viimeinen)
+                self.assertTrue(0 <= 16 * (reunat[-2] + 1) - viimeinen + 2 <= 24, kartta.nimi)
 
 
 if __name__ == "__main__":
