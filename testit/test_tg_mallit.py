@@ -12,6 +12,9 @@ class Mallit(unittest.TestCase):
         tiedot = tg.Taso(tg.KARTAT / f"{tg.TEKNIIKAT[huone // tg.TASOJA]}_{taso}.txt")
         if tiedot.maali is None and taso == 1:
             self.assertGreater(putki, 0)
+            lopussa = peli.lue("TG_Putki")
+            peli.aja(60)                    # nauhan jälkeen napit irtoavat: malli ei saa näyttää epäonnistuneelta
+            self.assertEqual((peli.lue("TG_Malli"), peli.lue("TG_Putki")), (3, lopussa))
         else:
             self.assertEqual(maalissa, 1, peli.tilanne())   # 1 = ei uusi ennätys
         self.assertEqual(peli.lue_tavut("TG_Ennatykset", 10 * tg.PAIKKOJA), bytes(10 * tg.PAIKKOJA))

@@ -628,9 +628,12 @@ TG_Ruutu:
     JSR TG_OhjeAlussa
     JSR TG_Lahtoviiva
     JSR TG_Kello
+    LDA.L TG_Malli
+    CMP.W #$0003                                ; nauha loppui: napit irtoavat, eikä siitä saa tulla virheneuvoa
+    BEQ +
     LDY.W #!TGK_Ruutu
     JSR TG_KutsuTekniikkaa
-    JSR TG_Maali
++   JSR TG_Maali
     JSL TG_MalliRuutu
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
