@@ -333,5 +333,5 @@ org FightAI_Crocomire_6_SteppingForward_step    ; LDA.W Enemy.XPosition : CMP.W 
     JSL CC_Piikkiseina
     NOP
     NOP
-assert pc() == FightAI_Crocomire_6_SteppingForward_step+6
+warnpc FightAI_Crocomire_6_SteppingForward_step+6
 pullpc

@@ -36,10 +36,14 @@ def perantyy(n):
     return n.lue("CC_Taakse") != 0
 
 
-def seuraa(n, *muut, ero=ETAISYYS):
-    """Yksi ruutu: Samus pitää etäisyyden ja tähtää vinosti ylös."""
+def seuraa(n, *muut, ero=ETAISYYS, paikallaan=False):
+    """Yksi ruutu: Samus pitää etäisyyden ja tähtää vinosti ylös. Perääntyessä hän katsoo poispäin, joten sen jälkeen hän kääntyy takaisin."""
     d = etaisyys(n)
-    suunta = ("oikea",) if d > ero else ("vasen",) if d < ero - 14 else ()
+    selin = n.lue("PoseXDirection") & 0xFF == 4
+    if d < ero - (0 if selin else 6) and not paikallaan:
+        suunta = ("vasen",)
+    else:
+        suunta = ("oikea",) if selin or d > ero + (8 if paikallaan else 0) else ()
     n.aja(1, "r", *suunta, *muut)
 
 
@@ -66,7 +70,7 @@ def sarja(n, laukauksia=2, super_viive=0, reaktio=REAKTIO, vali=VALI, ero=ETAISY
     for _ in range(900):
         if vaihe(n) != 2 or kiinni and suu_auki(n):
             break
-        kiinni = not suu_auki(n) and not perantyy(n) and etaisyys(n) <= ero
+        kiinni = not suu_auki(n) and not perantyy(n) and ero - 12 <= etaisyys(n) <= ero + 5
         seuraa(n, ero=ero)
     if n.lue("Crocomire_fightFunctionIndex") == SYLKEE:
         pallo = n.lue("Crocomire_projectileCounter")      # tulipallo pysäyttää ohjuksen: ammutaan heti edellisen pallon perään
@@ -79,7 +83,7 @@ def sarja(n, laukauksia=2, super_viive=0, reaktio=REAKTIO, vali=VALI, ero=ETAISY
     for ruutu in range(-reaktio, laukaukset[-1] + 25):
         napit = ["x"] * any(k <= ruutu < k + 3 for k in laukaukset)
         napit += ["select"] * (super_viive > 0 and ruutu in (4, 5))
-        seuraa(n, *napit, ero=ero)
+        seuraa(n, *napit, ero=ero, paikallaan=ruutu <= laukaukset[-1] + 3)
     if super_viive and vaihe(n) == 2 and n.lue("Missiles"):
         valitse(n, OHJUS, ero)
 
