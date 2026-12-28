@@ -897,11 +897,22 @@ Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muut
 
 Vaikeutetuista pomoista tutkimatta tai ilman testiä:
 
-- **Ilman ohjuksia:** HARD-Draygonia ei voi enää voittaa Grapplella. Testi todistaa, että pelkkä ladattu säde ilman Spazeria tehoaa ja
-  kirjaa voiton, mutta kokonaista taistelua ei ole pelattu niin.
-  Mother Brainin toista vaihetta ei ole pelattu kokonaan ilman ammuksia pelkillä napeilla.
-- **NORMAL samassa ROMissa:** testit eivät huomaa, jos Golden Torizo ei enää pysähdy osumasta ilmassa tai jättää pallon sylkemättä,
-  kun ammuksia on paljon. Nyt molemmat toimivat oikein.
+- **Ilman ammuksia:** HARD-Draygonia ei voi enää voittaa Grapplella, mutta ladattu säde riittää. Automaattinen pelaaja
+  (`testit/pelaajat.py`) voittaa HARD-Draygonin alusta loppuun ja HARD-Mother Brainin toisen vaiheen pelkillä napeilla, ja testit
+  (`testit/test_ilman_ammuksia.py`) todistavat sen. Mitattu 28.12.2026 niin, että energia (1499) ja varatankit (400) ovat taistelun
+  alussa täynnä:
+
+  | Taistelu | Säteet | Vahinko laukauksesta | Voitot | Kesto | Energiaa jäljellä |
+  |---|---|---|---|---|---|
+  | Draygon | Kaikki | 300 | 16/16 | 107-159 s | 510-1135 |
+  | Draygon | Spazer puuttuu | 180 | 6/6 | 165-233 s | 27-758 |
+  | Draygon | Spazer ja Ice puuttuvat | 150 | 5/6 | 194-265 s | 112-330 |
+  | Draygon | Spazer ja Wave puuttuvat | 90 | 0/6 | energia loppuu 252-300 s kohdalla, noin puolet kunnosta jäljellä | 0 |
+  | Mother Brain, 2. vaihe | Plasma | 900 | 24/24 | 43-94 s | 107-1351 |
+  | Mother Brain, 2. vaihe | Plasma puuttuu, Spazer | 300 | 0/4 | energia loppuu 98-122 s kohdalla, 4400-10100 kunnosta 20000:sta jäljellä | 0 |
+
+  Häviöt koskevat tätä pelaajaa, joka ei väistä kaikkea, eivätkä todista taistelua mahdottomaksi. Niissä kyky puuttuu ja kaikki ammukset
+  ovat loppu yhtä aikaa. Tasapainoa ei ole muutettu.
 - **Testien kattavuus:** HARD-pomojen koodia rikottiin tahallaan poistamalla aliohjelmakutsuja yksi kerrallaan, ja huomaamatta
   jääneille näkyville ja kuuluville vaikutuksille on lisätty testit. Haarojen ja muistiin tallennusten rikkomisia ei ole käyty läpi
   järjestelmällisesti.
