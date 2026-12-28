@@ -17,14 +17,14 @@ MF_Yritti = !TG_TekniikanMuisti+4       ; Samuksen x, kun hyppyä painettiin moo
 TG_moonfall:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, MF_Ruutu, MF_Yritys)
     dw .o1, .o2, .o3, .o4, .o5
-  .o1: db "FACE LEFT  HOLD ",!N_Ammu," AND ",!N_TahtaaYlos,!N_Rivi,"BACK UP WITH ",!N_Oikea,!N_Rivi,!N_Hyppy," AT THE EDGE  HOLD ALL",0
+  .o1: db "FACE LEFT, HOLD ",!N_Ammu," AND ",!N_TahtaaYlos,!N_Rivi,"BACK UP ",!N_Oikea," TO THE EDGE",!N_Rivi,"JUMP ",!N_Hyppy," WHILE HOLDING ALL",0
   .o2: db "FALL FASTER THAN NORMAL",!N_Rivi,"BEFORE THE GATE CLOSES",0
   .o3: db "A FASTER GATE",!N_Rivi,"HOLD ",!N_Vasen," WHILE YOU FALL",0
   .o4: db "STEER BETWEEN THE SPIKES",!N_Rivi,"WHILE YOU FALL",0
   .o5: db "MORPH WHILE YOU FALL",!N_Rivi,"AND ROLL THROUGH THE GAP",0
 MF_Aikaisin:  db "JUMP CLOSER TO THE EDGE",0
 MF_Irti:      db "KEEP HOLDING ALL BUTTONS",0
-MF_Tavallinen: db "NORMAL FALL",0
+MF_Tavallinen: db "JUMP WHILE BACKING UP",0
 MF_Hidas:     db "THE GATE CLOSED",0
 
 ; Ruutuja reunan ohituksesta portin sulkeutumiseen, tasoittain. 0 = ei porttia. Moonfall on portilla 96-102 ruudussa, nopein
