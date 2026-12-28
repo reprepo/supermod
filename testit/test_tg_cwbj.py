@@ -23,6 +23,7 @@ class Rytmi(unittest.TestCase):
         cls.n = huone(1)
         cls.n.kunnes(lambda: cls.n.x >= 100, "oikea")
         vinobomb.palloksi(cls.n)
+        cls.maassa = cls.n.tallenna()
         malli.ketju(cls.n, 0)                   # ensimmäinen työntö maasta
         cls.tila = cls.n.tallenna()
 
@@ -64,6 +65,31 @@ class Rytmi(unittest.TestCase):
                         break
                 n.aja(2)
                 self.assertIn(teksti, tgapu.palaute(n.peli))
+
+    def test_ensimmainen_pommi_liian_aikaisin(self):
+        n = self.n
+        n.lataa(self.maassa)
+        n.aja(1, "x")
+        for k in range(75):
+            n.aja(1, *(["x"] if k == 44 else []), *(["oikea"] if k < 2 else []))
+        laskeudu(n)
+        n.aja(2)
+        self.assertIn("1ST BOMB TOO EARLY", tgapu.palaute(n.peli))
+
+    def test_pommia_ei_tullut(self):
+        self.n.aja(20)
+        laskeudu(self.n)
+        self.n.aja(2)
+        self.assertIn("BOMB RIGHT AFTER THE PUSH", tgapu.palaute(self.n.peli))
+
+    def test_onnistunut_ketju_loppuu_ilman_virhetekstia(self):
+        malli.ketju_jatkuu(self.n, 2)
+        self.assertEqual(self.n.lue("TG_Putki"), 2)
+        self.n.aja(20, "oikea")
+        laskeudu(self.n, "oikea")
+        self.n.aja(2)
+        self.assertEqual(self.n.lue("TG_Putki"), 0)
+        self.assertNotIn("BOMB", tgapu.palaute(self.n.peli))
 
     def test_ohjaus_puuttuu(self):
         self.assertEqual(self.kierros(28, takaisin="oikea"), 0)

@@ -36,6 +36,7 @@ CB_Lisaa:  db "MORE PUSHES IN THE AIR",0
 CB_Huippu: db "ANOTHER BOMB AT THE PEAK",0
 CB_Aikaisin: db "1ST BOMB TOO EARLY",0
 CB_Myohaan: db "1ST BOMB TOO LATE",0
+CB_Puuttuu: db "BOMB RIGHT AFTER THE PUSH",0
 CB_Ohjaus: db "STEER BACK, THEN FORWARD",0
 
 ; Työntöjä ilmassa ennen kuin portti aukeaa, tasoittain. 0 = ei porttia
@@ -151,11 +152,24 @@ CB_Neuvo:
     SBC.L CB_Kierros
     CMP.W #!CB_Ensimmaiseen
     BCC .toinen
-    CMP.W #-!CB_Etuajassa
-    LDA.W #CB_Aikaisin
-    BCS +
+    TAX
     LDA.W #CB_Myohaan
+    CPX.W #$8000
+    BCC +
+    LDA.W #CB_Aikaisin
+    CPX.W #-!CB_Etuajassa
+    BCS +
+    LDA.L CB_Toinen
+    CMP.W #$0001
+    LDA.W #CB_Myohaan                           ; niin myöhään, että pommi laskettiin toiseksi
+    BCS +
+    LDA.L CB_Tyontoja                           ; työnnön jälkeen ei tullut pommia lainkaan
+    BNE .lopetti
+    LDA.W #CB_Puuttuu
     BRA +
+  .lopetti:                                     ; ketju onnistui jo ja päättyi siihen: ei neuvoa
+    JSL TG_Virhe
+    RTS
   .toinen:
     LDA.L CB_Toinen
     BEQ .puuttui
