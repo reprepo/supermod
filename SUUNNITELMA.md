@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 27 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.4.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 35 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.5.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -498,6 +498,22 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   pikseliä: pommi siirtyy oikeaan kohtaan, ja peli kertoo sen. Huoneella tarkkaa korkeutta ei saa: lohkon päältä pommi jää 23 pikseliin.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
+- **Bomb spread** (4 tasoa): ampumisnappi pohjassa ja alas pallona heittää viisi pommia. Pito valitsee korkeuden: tasolla 2 taulut ovat
+  lattialla, tasolla 3 korkealla (täysi pito noin 3 sekuntia), ja tasolla 4 on kolmen heiton sarja.
+- **Hero shot** (4 tasoa): ammus katoaa yli 64 pikselin päässä kuvasta, joten Samus juoksee sen perässä. Paikaltaan se kantaa noin 240
+  pikseliä, juosten 430 ja Speed Boosterilla yli 560. Tasolla 4 ammutaan alas kuilussa. Viides taso olisi vain pidempi rata.
+- **Pseudo screw attack** (4 tasoa): täyteen ladattu säde voltissa vie viholliselta 200 eikä satuta Samusta, ja osuma kuluttaa latauksen.
+  Pelin Ripper ei välitä siitä, joten huoneissa on Ripperin oma versio (`EnemyHeaders_LatausRipper`), johon laukaukset eivät tehoa.
+- **Mid-air spark** (4 tasoa): ladattu Samus hyppää juoksusta ja painaa ilmassa ylös. Paikaltaan hyppynappi laukaisee sparkin jo maassa.
+  Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
+- **Arm pumping** (3 tasoa, sillä taito on pelkkä rytmi): jokainen kulmanapin painallus ja irrotus juostessa siirtää Samusta pikselin.
+  Kello käy kahden vaalean merkin väliä, joten lähtöpaikka ei vaikuta. Pelkkä juoksu vie 156 ja 213 ruutua, rajat ovat 152 ja 203.
+- **Stop on a dime** (3 tasoa, sillä ajoituksia on yksi): kulmanappi suunnan irrotuksen aikana lyhentää liu'un 59 pikselistä 11:een.
+  Liuku saa olla enintään 14 pikseliä. Tasolla 3 pysähdytään kolmelle merkille järjestyksessä.
+- **Quick drop** (3 tasoa): käännös ilmassa 1–3 ruutua ennen murenevaa lohkoa säilyttää putoamisen vauhdin. Ikkuna on sama kaikilta
+  korkeuksilta, mutta kahden lohkon rajalla se kapenee yhteen ruutuun. Siksi kuilu on laatan levyinen. Voltista ei voi kääntyä.
+- **Bounce ball** (4 tasoa): pallo säilyttää juoksuvauhdin, kun hyppynappi pysyy pohjassa muodonmuutoksen yli, ja pomppaa vedessä noin 14
+  laattaa. Jalat vedessä vievät vauhdin heti. Tasolla 3 pompataan piikkien yli, ja tasolla 4 altaita on kaksi.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
@@ -664,12 +680,17 @@ Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut te
 - **ROM kasvaa 4 megatavuun** (johtajan päätös 28.12.2026). Tarve on noin 130 kt: arviolta 181 tasoa, joiden kentät ja mallit vievät keskimäärin
   435 tavua, sekä koodi, noin 640 tavua tekniikkaa kohti. Nykyiseen mahtuisi noin 86 kt, siitä yli puolet pieninä palasina. Uusi osa on
   pankeissa $E0-$FF. BPS-patch ei juuri kasva. Kaikki vanhat flash-kortit eivät ehkä tue näin suurta LoROMia.
+  Rakennus pysähtyy, jos ROMin koko, otsikon kokotavu tai tarkistussumma on väärin. Laajennettu ROM on kokeiltu snes9x-ytimellä ja
+  Mesenillä. Mesenissä ajettiin valikosta Training Groundsiin ja kolme mallisuoritusta maaliin.
 - **Paikat:** 112 tekniikkaa ja lopputasoa (oli 36), siis 560 huonetta. Vanhat numerot 0-179 eivät muutu.
 - **Ennätykset:** lohkot 1 ($70:1400) ja 2 ($70:1480) säilyvät tavulleen samoina. Uudet ennätykset ovat lohkossa 3 ($70:1580-187F), jolla on oma
-  tunniste ja summa. RAMissa taulukko siirtyy paikkaan $7F:E800, koska se vie 1120 tavua.
+  tunniste ja summa. RAMissa taulukko on paikassa $7F:E800, koska se vie 1120 tavua.
 - **Huonenumerot** eivät mahdu enää tavuun: maaliovelle tulo merkitään bitillä $4000, ja lopputasojen vaatimukset ovat sanoja.
 - **Sivut:** JUMPS, BALL, SPEED ja TRICKS lukituksineen eivät muutu. Uudet ovat MOVES, ROUTES, SHOTS, CLIPS, SPARKS, BOSSES, TOURIAN ja
-  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on.
+  GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on. Tyhjä sivu ei näy.
+- **Koodi:** vain pankeissa $80-$BF, koska muualla työmuisti ei näy osoitteissa $0000-$1FFF. Kentät ja nauhat siirtyivät laajennettuun osaan, ja
+  pankeista vapautuneet noin 50 kt ovat paikkojen 36-111 koodille. Jokainen tekniikka saa pyytämänsä tilan (`; tila 768`). Vanhoilla on
+  edelleen 1024 tavua kullakin.
 
 ### Tekninen toteutus
 

@@ -4,6 +4,7 @@ Vertailu: sama aloitus harjoituksen jälkeen ja ilman sitä. Koko työmuisti saa
 import unittest
 
 import tgapu
+import tg
 from ajuri import Peli
 
 HUONEET = (3, 46, 53, 58)                                       # wall jump, X-Ray climb, Crystal Flash ja charge-hyökkäys
@@ -18,7 +19,8 @@ SAA_EROTA = (
     (0x7E1E8D, 0x50), (0x7E1F53, 2), (0x7E1F5B, 0xA5),          # sammutetut palettiobjektit, esittelyn ajastin ja pino
     (0x7ECA0C, 4), (0x7ECA4C, 4),
     (0x7F6502, 0x100), (0x7F9702, 0x300),                       # aloitushuonetta suuremman huoneen kenttä: ei tässä huoneessa
-    (0x7FF000, 0xA00))                                          # harjoittelun oma muisti, jota muu peli ei käytä
+    (0x7FE800, 2 * tg.PAIKKOJA * tg.TASOJA),                    # ennätykset ja muu harjoittelun oma muisti, jota muu peli ei käytä
+    (0x7FF000, 0xA00))
 NIMET = ("GameState", "MusicDataIndex", "MusicTrackIndex", "CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams",
          "Energy", "MaxEnergy", "Missiles", "SuperMissiles", "PowerBombs", "ReserveEnergy", "BR_Tila", "BR_Vaikea", "TG_Tila",
          "Dev_Tila", "Dev_Pelattu", "ShotBinding", "DP_Brightness", "DP_MainScreenLayers", "DP_SubScreenLayers")

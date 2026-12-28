@@ -1,0 +1,9 @@
+# Tehty: testit/mallitekija.py
+96 b oikea
+20 b oikea a
+3 b alas a
+3 b a
+3 b alas a
+74 b oikea a
+70 b oikea
+40

@@ -951,8 +951,8 @@ TG_Tauko:
 TG_OnkoMalli:
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Nauha,X
-    ORA.L $B80000+!TGT_Nauha+1,X
+    LDA.L !TG_TiedotPankki+!TGT_Nauha,X
+    ORA.L !TG_TiedotPankki+!TGT_Nauha+1,X
     RTS
 
 ; Pelin EXIT- ja START-painikkeiden tilalla kerrotaan kaikki kolme nappia. BR_LataaTauko piirtää ne ennen kuin kuva kirkastuu, ja

@@ -164,7 +164,7 @@ TG_ListastaHuoneeseen:
     LDX.W #$0000
     JML TG_AloitaListalta
 
-; Palauttaa A = valittu huone 0-179. Lopputason TG_Taso: 0 = koko taso, joka alkaa osasta 1, ja 1-5 = yksi osa.
+; Palauttaa A = valittu huone 0-559. Lopputason TG_Taso: 0 = koko taso, joka alkaa osasta 1, ja 1-5 = yksi osa.
 TG_ValittuHuone:
     LDA.L TG_Kohta
     JSR TG_OnkoLoppu
@@ -288,7 +288,7 @@ TG_PiirraLista:
     PLB
     RTL
 
-; L JUMPS BALL SPEED TRICKS R: avoin sivu on valkoinen, muut himmeitä.
+; L JUMPS BALL SPEED TRICKS R: avoin sivu on valkoinen, muut himmeitä. Vain saman ryhmän sivut mahtuvat näkyviin (TG_SivunRyhma).
 TG_PiirraSivu:
     LDA.W #TG_Sivuja
     CMP.W #$0002
@@ -297,8 +297,14 @@ TG_PiirraSivu:
     LDX.W #TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX)
     LDA.W #TG_SivunTekstit_L
     JSR TG_ValikkoTeksti
+    LDA.L TG_ListaSivu
+    ASL
+    ASL
+    TAX
+    LDY.W TG_SivunRyhma,X
+    LDA.W TG_SivunRyhma+2,X
+    STA.B DP_Temp14
     LDX.W #TG_ListanPaikka(!TG_RiviSivu,!TG_NimiX+2)
-    LDY.W #$0000
   .nimi:
     PHY
     LDA.W #!TG_VPois
@@ -315,10 +321,18 @@ TG_PiirraSivu:
     PLY
     INY
     INY
-    CPY.W #TG_Sivuja*2
+    CPY.B DP_Temp14
     BNE .nimi
     STZ.B DP_Temp16
     LDA.W #TG_SivunTekstit_R
+    JSR TG_ValikkoTeksti
+    LDA.W #!TG_VPois                            ; himmeä: ei näytä listan riviltä
+    STA.B DP_Temp16
+    LDA.L TG_ListaSivu
+    ASL
+    TAY
+    LDA.W TG_SivunNumerot,Y                     ; toisten ryhmien sivut eivät näy nimirivillä
+    LDX.W #TG_ListanPaikka(!TG_RiviNumerot,!TG_NimiX)
     JMP TG_ValikkoTeksti
   .paluu:
     RTS
@@ -638,7 +652,8 @@ TG_PiirraValinta:
     LDA.L TG_Ennatykset,X
     BEQ .eiEnnatysta
     PHA
-    LDA.W !TGT_MaaliX0,Y                        ; vapaalla tasolla ei ole maalia
+    TYX
+    LDA.L !TG_TiedotPankki+!TGT_MaaliX0,X       ; vapaalla tasolla ei ole maalia
     CMP.W #$FFFF
     BEQ .putki
     LDA.W #TG_Tekstit_paras
@@ -705,18 +720,17 @@ TG_LaskeLoppu:
     LDA.L TG_Vaatimukset,X
     TAX
   .ryhma:
-    LDA.L $B80000,X
-    AND.W #$00FF
-    CMP.W #$00FE
+    LDA.L !TG_TiedotPankki,X
+    CMP.W #$FFFE
     BEQ .valmis
     LDA.L TG_LoppuTarve
     INC
     STA.L TG_LoppuTarve
   .huone:
-    LDA.L $B80000,X
+    LDA.L !TG_TiedotPankki,X
     INX
-    AND.W #$00FF
-    CMP.W #$00FF
+    INX
+    CMP.W #$FFFF
     BEQ .ryhma
     PHX
     ASL
@@ -728,10 +742,10 @@ TG_LaskeLoppu:
     LDA.L TG_LoppuTehty
     INC
     STA.L TG_LoppuTehty
--   LDA.L $B80000,X
+-   LDA.L !TG_TiedotPankki,X
     INX
-    AND.W #$00FF
-    CMP.W #$00FF
+    INX
+    CMP.W #$FFFF
     BNE -
     BRA .ryhma
   .valmis:
@@ -791,7 +805,7 @@ TG_EnnatyksenHuone:                             ; Y muuttuu
     TAX
     LDA.L TG_Tasot,X
     TAX
-    LDA.L $B80000+!TGT_Seuraava,X
+    LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
     CMP.W #!TG_Listaan
     BNE -
     TYA
@@ -1135,46 +1149,6 @@ TG_KohdanSivulle:
 +   STA.L TG_Kohta
     RTS
 
-TG_Nimet:                                       ; samassa järjestyksessä kuin TEKNIIKAT (tyokalut/tg.py)
-    dw .n0,.n1,.n2,.n3,.n4,.n5
-    dw .n6,.n7,.n8,.n9,.n10,.n11
-    dw .n12,.n13,.n14,.n15,.n16,.n17
-    dw .n18,.n19,.n20,.n21,.n22,.n23
-    dw .n24,.n25,.n26,.n9,.n28                  ; Ice Clip on X-Ray Climbin jatko
-    dw .l0,.l1,.l2,.l3,.l4
-  .n0: db "WALL JUMP",0
-  .n1: db "BOMB JUMP",0
-  .n2: db "MOCKBALL",0
-  .n3: db "SHINESPARK",0
-  .n4: db "SHORT CHARGE",0
-  .n5: db "ONE-WALL JUMP",0
-  .n6: db "DIAGONAL BOMB JUMP",0
-  .n7: db "SPRING BALL JUMP",0
-  .n8: db "GATE GLITCH",0
-  .n9: db "X-RAY CLIMB",0
-  .n10: db "CRYSTAL FLASH",0
-  .n11: db "CHARGE COMBOS",0
-  .n12: db "CROUCH JUMP",0
-  .n13: db "MID-AIR MORPH",0
-  .n14: db "DAMAGE BOOST",0
-  .n15: db "GRAVITY JUMP",0
-  .n16: db "DOUBLE BOMB JUMP",0
-  .n17: db "SPEEDBALL",0
-  .n18: db "CONT. WALL JUMP",0
-  .n19: db "CHAINED BOMB JUMP",0
-  .n20: db "CEILING BOMB JUMP",0
-  .n21: db "MOONFALL",0
-  .n22: db "GRAPPLE JUMP",0
-  .n23: db "KRAID QUICK KILL",0
-  .n24: db "TEMPORARY BLUE",0
-  .n25: db "SPIKE SUIT",0
-  .n26: db "CRYSTAL SPARK",0
-  .n28: db "MURDER BEAM",0
-  .l0: db "JUMPS FINAL",0
-  .l1: db "BALL FINAL",0
-  .l2: db "SPEED FINAL",0
-  .l3: db "TRICKS FINAL",0
-  .l4: db "GRAND FINAL",0
 TG_Kytkinnimet:
   .hidastus: db "SLOW MOTION",0
   .napit:    db "SHOW BUTTONS",0

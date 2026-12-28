@@ -5,13 +5,18 @@ tekniikka ja taso tulevat listaan itsestään, kun tiedostot ovat olemassa.
 
 | Tiedosto | Sisältö |
 |---|---|
-| `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua |
+| `src/tg/tekniikat/<nimi>.asm` | Varusteet, ohjeet ja rutiini, joka tunnistaa yritykset. Enintään 1024 tavua. Uusi tekniikka voi pyytää muuta rivillä `; tila 1536` |
 | `huoneet/tg/<nimi>_<taso>.txt` | Huone, tasot 1–5. Tasoja saa olla vähemmän, mutta ei aukkoja välissä |
 | `testit/mallit/<nimi>.py` | Funktiot `taso_<N>(n)`, jotka pelaavat mallisuorituksen |
 | `mallit/<nimi>_<taso>.txt` | Mallin nauha. Tehdään työkalulla, ei käsin |
 
-Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `TEKNIIKAT`. Paikka luettelossa on ennätysten paikka, joten järjestystä ei muuteta.
-Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Esimerkki kaikesta: `walljump`.
+Nimet ovat tiedoston `tyokalut/tg.py` luettelossa `NIMET`: nimi koodissa ja nimi listassa, enintään 18 merkkiä. Paikka luettelossa on
+ennätysten paikka, joten järjestystä ei muuteta. Ennen jokaista julkaisua lisää sen uudet tekniikat paikkoineen testiin
+`test_tg_tyokalu.Ketjut.test_vanhojen_tekniikoiden_paikat_eivat_muutu`: sen jälkeen paikan siirtyminen kaataa testin.
+Listan sivut ja niiden järjestys: `SIVUT` samassa tiedostossa. Speedrunien tekniikoiden nimet ja sivut ovat luetteloissa valmiina, ja tekniikka tulee näkyviin, kun sen koodi ja huoneet ovat olemassa. Uusien
+tekniikoiden koodille on yhteensä noin 50 kt eli 640 tavua tekniikkaa kohti: pyydä vain sen verran kuin tarvitset, mieluiten 512 tai 768.
+Isot taulukot ja data eivät kuulu tänne vaan huoneisiin. Esimerkki kaikesta:
+`walljump`.
 
 Ice Clip on X-Ray Climbin jatko (`JATKOT`): sillä on omat tiedostot, mutta pelaajalle `iceclip_1` on X-Ray Climbin taso 6. Se tulee
 ovesta `xrayclimb_5`, joten senkin huoneessa on maali ja molemmat ovet. Jatkotasoilla voi kuolla jo ensimmäisestä alkaen.

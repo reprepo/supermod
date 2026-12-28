@@ -113,9 +113,9 @@ TG_AlustaMalli:
     STA.W RandomNumberSeed
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_Nauha,X
+    LDA.L !TG_TiedotPankki+!TGT_Nauha,X
     STA.L TG_MalliOsoite
-    LDA.L $B80000+!TGT_Nauha+1,X
+    LDA.L !TG_TiedotPankki+!TGT_Nauha+1,X
     STA.L TG_MalliOsoite+1
     LDA.W #$0000
     STA.L TG_MalliKesto

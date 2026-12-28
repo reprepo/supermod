@@ -113,7 +113,7 @@ CB_Ruutu:
     BEQ .poikki
     LDA.L TG_HuoneTiedot
     TAX
-    LDA.L $B80000+!TGT_AlkuY,X
+    LDA.L !TG_TiedotPankki+!TGT_AlkuY,X
     SEC
     SBC.W SamusYPosition
     SEC
