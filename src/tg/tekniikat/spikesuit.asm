@@ -301,6 +301,6 @@ SU_T_Lataa:    db "CHARGE BEFORE THE SPIKES",0
 SU_T_Avaa:     db "STAND UP AS YOU GET HIT",0
 SU_T_Hyppaa:   db "THEN JUMP AS YOU STOP",0
 SU_T_Aikaisin: db "WAIT BEFORE YOU FLY",0
-SU_T_Nyt:      db "NOW HOLD JUMP AND A WAY",0
+SU_T_Nyt:      db "NOW HOLD ",!N_Hyppy," AND A DIRECTION",0
 SU_T_Tallessa: db "SPARK STORED",0
 SU_T_Hukassa:  db "THE STORED SPARK IS GONE",0
