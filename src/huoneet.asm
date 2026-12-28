@@ -150,11 +150,12 @@ TilanValinta_Vali:
     TAX
     JMP.W Use_StatePointer_inX
 
-PLM_VasenOviKiinni:
-    dw PLMEntries_greyDoorFacingRight : db $01, $06 : dw $9000   ; $90: ei aukea koskaan
 PLM_VarjonOvet:                         ; oikea ovi aukeaa, kun varjo on voitettu: $80 = odottaa alueen pomon voittolippua
     dw PLMEntries_greyDoorFacingRight : db $01, $08 : dw $9000
     dw PLMEntries_greyDoorFacingLeft : db $0E, $08 : dw $8000
+    dw $0000
+PLM_VasenOviKiinni:
+    dw PLMEntries_greyDoorFacingRight : db $01, $06 : dw $9000   ; $90: ei aukea koskaan
 PLM_EiMitaan:
     dw $0000
 

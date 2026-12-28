@@ -11,7 +11,10 @@ ENERGIA = 1499
 class Varjotaistelu:
     """Kierros, jossa yhdeksän pomoa on voitettu ja Samus on juuri tullut Varjo-Samuksen huoneeseen."""
 
-    def __init__(self, vaikea=0, vahingot=None, roskaa=False):
+    def __init__(self, vaikea=0, vahingot=None, roskaa=False, peli=None):
+        self.peli = peli
+        if peli:                                            # taistelu on jo alkanut oikeaa reittiä pitkin
+            return
         self.peli = peli = aloita_kierros(MOTHER_BRAIN)
         peli.kirjoita("BR_Vaikea", vaikea)
         for ase, maara in (vahingot or {}).items():

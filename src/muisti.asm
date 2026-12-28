@@ -187,6 +187,10 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !Huone_AlkuSamusY = $00BB
 !Huone_AlkuSamusX = $0010       ; ruudun keskeltä
 
+; Samuksen paikka Varjo-Samuksen huoneen vasemmalla ovella.
+!Varjo_SamusX = $0030
+!Varjo_SamusY = $00AB
+
 ; --- Vapaa ROM-tila --------------------------------------------------------
 ; Käyttö: org !ROM_x_Alku ... koodi ... warnpc !ROM_x_Loppu+1
 ; Pankissa $B8 (kokonaan tyhjä) on JSL:llä kutsuttava koodi. Muut lohkot ovat dataa tai JSR-koodia, jonka on oltava pelin pankissa.
@@ -250,12 +254,10 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Varjo_A2_Loppu   = $A2FFFF
 !ROM_Varjo_85_Alku    = $85FE00  ; HARD-merkintä tallennuspaikoille (v2/tallennus.asm)
 !ROM_Varjo_85_Loppu   = $85FFFF
-!Varjo_SamusX          = $0030    ; Samuksen paikka Varjo-Samuksen huoneen vasemmalla ovella
-!Varjo_SamusY          = $00AB
 !ROM_Varjo_A0_Alku    = $A0FF00  ; vihollisotsikko
+!ROM_Varjo_A0_Loppu   = $A0FFFF
 !ROM_Varjo_B4_Alku    = $B4FFE8  ; haavoittuvuudet
 !ROM_Varjo_B4_Loppu   = $B4FFFF
-!ROM_Varjo_A0_Loppu   = $A0FFFF
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
