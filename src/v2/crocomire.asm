@@ -88,6 +88,8 @@ org EnemyHeaders_Crocomire+$12          ; initAI
     dw V2_CR_InitHyppy
 org EnemyHeaders_Crocomire+$18          ; mainAI
     dw V2_CR_MainHyppy
+org EnemyHeaders_Crocomire+$20          ; aika on pysähdyksissä. Alkuperäisellä pomolla ei ole tätä
+    dw V2_CR_AikaSeisHyppy
 
 org CrocomireHurtFlashHandling_palette  ; LDX.W #$000E
     JMP.W V2_CR_Palautus
@@ -686,10 +688,10 @@ V2_CR_PiirraSilma:
   .laatta:
     dw $2200|(!CR_LaattaOmat+1), $6200|(!CR_LaattaOmat+1), $A200|(!CR_LaattaOmat+1), $E200|(!CR_LaattaOmat+1)
 
-; Laser etenee kaksi askelta ruudussa ja venyy täyteen pituuteensa. Piirretään kärjestä taaksepäin.
+; Laser etenee kaksi askelta ruudussa ja venyy täyteen pituuteensa.
 V2_CR_Laser:
     LDA.L V2_CR_LaserPituus
-    BEQ .paluu
+    BEQ V2_CR_PiirraLaser_paluu
     LDY.W #!V2_CR_LaserAskelia
   .askel:
     LDA.L V2_CR_LaserX
@@ -707,6 +709,10 @@ V2_CR_Laser:
     STA.L V2_CR_LaserPituus
 +   DEY
     BNE .askel
+; Piirretään kärjestä taaksepäin.
+V2_CR_PiirraLaser:
+    LDA.L V2_CR_LaserPituus
+    BEQ .paluu
     LDA.L V2_CR_LaserX
     STA.B DP_Temp20
     LDA.L V2_CR_LaserY
@@ -741,6 +747,7 @@ V2_CR_Laser:
 ; Osuuko laserin pala ($20, $22) Samukseen?
 V2_CR_LaserOsuuko:
     LDA.W SamusInvincibilityTimer
+    ORA.W TimeIsFrozenFlag
     BNE .paluu
     LDA.B DP_Temp20
     LSR #4
@@ -770,6 +777,36 @@ V2_CR_LaserOsuuko:
     PLY
   .paluu:
     RTS
+
+; Varatankki täyttyy tai X-Ray on käytössä: pomon oma rutiini ei kulje, mutta itse piirretty pää, tähtäys ja laser näkyvät.
+V2_CR_AikaSeis:
+    LDA.L BR_Vaikea
+    BEQ .paluu
+    LDA.L V2_CR_Tila
+    CMP.W #!CR_Makaa
+    BCC .paluu
+    LDA.W Crocomire_deathSequenceIndex
+    CMP.W #$0048
+    BNE .paluu
+    PHB
+    PHK
+    PLB
+    LDA.L V2_CR_Tila
+    CMP.W #!CR_Tahtaa
+    BNE +
+    LDA.L V2_CR_Ajastin
+    CMP.W #!V2_CR_TahtaysLukko
+    BCC .viiva
+    BIT.W #$0004
+    BEQ +
+  .viiva:
+    JSR V2_CR_PiirraSilma
+    JSR V2_CR_PiirraTahtays
++   JSR V2_CR_PiirraLaser
+    JSR V2_CR_PiirraPaa
+    PLB
+  .paluu:
+    RTL
 
 ; --- Pään toiminta ---------------------------------------------------------------
 ; Kutsutaan joka ruudulla, kun tila on vähintään !CR_Hajoaa. Ajastin on jo vähennetty.
@@ -1786,6 +1823,8 @@ org !ROM_V2_CR_Oma_Alku
 
 V2_CR_InitHyppy:
     JML V2_CR_Init
+V2_CR_AikaSeisHyppy:
+    JML V2_CR_AikaSeis
 V2_CR_MainHyppy:
     JML V2_CR_Main
 
