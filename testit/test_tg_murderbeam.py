@@ -193,6 +193,21 @@ class MotherBrain(unittest.TestCase):
                 self.assertEqual(len(murderbeam.sateet(self.n)), 1)
                 self.assertEqual(tgapu.palaute(self.peli) == "SHOOT UNDER HER HEAD", neuvotaan)
 
+    def test_osuma_paan_reunaan_ei_saa_neuvoa(self):
+        """Säde osuu välillä kauempaakin kuin 14 pikselin päästä: se riippuu pään asennosta."""
+        reunaan = []
+        for siirto in range(-26, 27, 2):
+            self.setUp()
+            self.ammu(siirto=siirto)
+            if self.n.lue(self.kunto) == 18000:
+                continue
+            sade, = murderbeam.sateet(self.n)
+            if abs(sade - murderbeam.paa(self.n, "XPosition")) > 14:
+                reunaan.append(siirto)
+            self.n.aja(4)
+            self.assertNotEqual(tgapu.palaute(self.peli), "SHOOT UNDER HER HEAD", siirto)
+        self.assertTrue(reunaan)
+
     def test_tavallinen_lataus_ei_vie_kuntoa(self):
         """Ilman Plasmaa ladattu säde osuisi 300:lla: taso olisi läpäistävissä ilman murder beamia."""
         self.ammu(KAIKKI & ~PLASMA, 8)                       # vasemmalle ylös, päätä kohti
