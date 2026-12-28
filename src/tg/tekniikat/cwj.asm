@@ -120,7 +120,8 @@ CWJ_Ruutu:
     STA.L CWJ_Lahto
     LDA.W SamusYPosition
     STA.L CWJ_LahtoY
-    LDA.W #$0000
+    LDA.W SamusXExtraRunSpeed                   ; jo maassa: reunan yli voi juosta hyppäämättä
+    ORA.W SamusXExtraRunSubSpeed
     STA.L CWJ_Juoksi
     LDA.L TG_Paluulla
     BNE .loppu
