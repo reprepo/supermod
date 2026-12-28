@@ -59,6 +59,8 @@ org EnemyHeaders_PhantoonBody+$18       ; mainAI
     dw V2_PH_MainHyppy
 org EnemyHeaders_PhantoonBody+$1C       ; hurtAI
     dw V2_PH_HurtHyppy
+org EnemyHeaders_PhantoonBody+$20       ; aika on pysähdyksissä. Alkuperäisellä pomolla ei ole tätä
+    dw V2_PH_AikaSeisHyppy
 org EnemyShot_Phantoon                  ; PHB : LDA.W Phantoon_function
     JML V2_PH_Ammuttiin
 org AdvancePhantoonFadeOut_DenominatorInA       ; PHX : STA.B DP_Temp12
@@ -75,6 +77,8 @@ V2_PH_MainHyppy:
     JML V2_PH_Main
 V2_PH_HurtHyppy:
     JML V2_PH_Hurt
+V2_PH_AikaSeisHyppy:
+    JML V2_PH_AikaSeis
 V2_PH_HimmeneHyppy:
     PHX
     STA.B DP_Temp12
@@ -950,6 +954,7 @@ V2_PH_Piirra:
     ADC.W #$0028+!PH_KuvaAlempana
     STA.B DP_BG2YScroll
 
+V2_PH_PiirraSpritet:
     LDA.W #1<<9                         ; ensimmäinen sprite-haamu paletilla 1, toinen paletilla 2
     STA.B DP_Temp1A
     LDX.W #$0004
@@ -986,6 +991,29 @@ V2_PH_Piirra:
     DEX
     BPL .haamu
     RTS
+
+; Varatankki täyttyy, crystal flash on kesken tai X-Ray on käytössä: pomon oma rutiini ei kulje, mutta haamujen spritet on piirrettävä
+; joka ruudulla. Taustahaamu pysyy paikallaan itsestään, eikä taustakerrokseen kosketa: X-Ray käyttää sitä itse.
+V2_PH_AikaSeis:
+    LDA.L BR_Vaikea
+    BEQ .paluu
+    LDA.L V2_PH_Haamut
+    CMP.W #!PH_Ilmestyy
+    BCC .paluu
+    CMP.W #!PH_Katoaa
+    BCC .piirra
+    BNE .paluu
+    LDA.L V2_PH_Ajastin
+    CMP.W #!V2_PH_HaamuKatoaa-!V2_PH_HaamuValahdys+1
+    BCC .paluu
+  .piirra:
+    PHB
+    PHK
+    PLB
+    JSR V2_PH_PiirraSpritet
+    PLB
+  .paluu:
+    RTL
 
 ; Oikea haamu välähtää valkoisena, kun siihen osui.
 V2_PH_Valayta:

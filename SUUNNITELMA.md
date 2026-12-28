@@ -1,7 +1,7 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 25 tekniikkaa (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.3.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat ja lopputasot.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 27 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
+versiona 3.4.0 GitHub Releases -sivulla. Seuraavaksi tulevat laajennuksen loput tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -524,9 +524,13 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
-  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
-  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
-  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+  painetaan uudestaan. Vauhtia ei voi hidastaa ilmassa, ja potkuun kelpaa vain 8 pikselin alue, joten hypyn kohta ratkaisee. Tasoilla 1–4
+  kävellään: vakiovauhti tulee heti, joten vauhdinoton pituudella ei ole väliä. Pilarin takareunan portaat antavat hyppyyn varaa: kolmella
+  sarakkeella noin 7 ruutua, kahdella 3 ja pelkällä pilarilla 2. Potkuun jää 1–6 ruutua. Juosten onnistuu enintään 2 ruutua, ja raon voi
+  silloin ylittää ilman potkua, joten maalin pylvään avaa vain potku jokaisesta pilarista.
+- Taso 5 on **The Moat** oikeilla mitoilla. Vertailu alkuperäisessä pelissä: edellisestä huoneesta ovesta juosten ja Speed Boosterilla
+  hyppy 21 pikseliä ennen reunaa ja potku 75 ruudun päästä vie yli. Samat napit tasolla 5 antavat saman lentoradan enintään 2 pikselin
+  erolla. Portaat pilarin alla lisäävät toisen kelpaavan hypyn ruudun. Oikean huoneen vasemmalta tasanteelta ilman vauhtia raon yli ei pääse.
 
 ### Lopputasot
 
@@ -545,7 +549,7 @@ Käyttäjän päätökset:
 | Lopputaso | Osat |
 |---|---|
 | JUMPS | 1. Wall jump → jatkuva wall jump → crouch jump. 2. Yhden seinän wall jump → damage boost. 3. Gravity jump → Spring Ball -hyppy. 4. Grapple jump |
-| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Ceiling bomb jump → jatkuva vino bomb jump |
+| BALL | 1. Mockball → mid-air morph. 2. Speedball → bomb jump. 3. Vino bomb jump → double bomb jump. 4. Jatkuva vino bomb jump kahdesti (ceiling bomb jump tulee mukaan, jos sille löytyy rytmi, joka ei ole ruudun tarkka) |
 | SPEED | 1. Short charge → shinespark. 2. Temporary blue. 3. Spike suit → crystal spark |
 | TRICKS | 1. Gate glitch → moonfall. 2. X-Ray climb (ei ice clipiä). 3. Charge-hyökkäykset → Crystal Flash. 4. Murder beam. 5. Kraid quick kill |
 | Suuri finaali | 1. Mockball → wall jump. 2. Short charge → shinespark laavan yli. 3. Gate glitch → damage boost → bomb jump. 4. Murder beam: taistelu Mother Brainia vastaan |
@@ -560,15 +564,17 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. JUMPSin lopputaso ja continuous wall jump ovat
-piilossa (`PIILOSSA` tiedostossa `tyokalut/tg.py`), kunnes jälkimmäisen huoneet on korjattu. Finaali tulee listalle vasta, kun muut
-neljä lopputasoa näkyvät. Osan ennätykseksi tallentuu
-kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
-`tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+Kaikki neljä lopputasoa ja suuri finaali ovat valmiina. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa `tyokalut/tg.py`), ja
+finaali näkyy vasta, kun muut neljä näkyvät. BALLin osan 4 kumpikin tasanne on noustava ketjulla: kaksi työntöä ilmassa ja sitten neljä.
+
+Osan ennätykseksi tallentuu kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut.
+Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi,
+mutta sen ajaksi jää katto.
 
 JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
 onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
-potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Osassa 3 varusteet vaihtuvat samalla:
+potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Raon hyppy lähtee kävelystä tasanteen reunalta,
+ja pilari on kolmen sarakkeen porras: mitä lähempää reunaa hyppää, sitä alemmasta portaasta potku tulee. Osassa 3 varusteet vaihtuvat samalla:
 alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
 
 SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi

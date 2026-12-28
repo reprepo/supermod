@@ -227,8 +227,9 @@ class Ohje(unittest.TestCase):
             tiedot = int.from_bytes(rom(peli.osoite("TG_Tekniikat") + 3 * i, 3), "little")
             if not tiedot:
                 continue
-            osia = sum((tg.KARTAT / f"{tg.TEKNIIKAT[i]}_{n}.txt").is_file() for n in range(1, 6)) if tg.TEKNIIKAT[i] in tg.LOPUT else 0
-            for taso in range(osia or 5):
+            tasoja = sum((tg.KARTAT / f"{tg.TEKNIIKAT[i]}_{n}.txt").is_file() for n in range(1, 6))
+            osia = tasoja if tg.TEKNIIKAT[i] in tg.LOPUT else 0
+            for taso in range(tasoja):
                 siirto = 18 * taso if osia else 2 * taso                # lopputason jokaisella osalla on oma taulukko: %TG_Osa
                 ohje = int.from_bytes(rom(tiedot + 14 + siirto, 2), "little")           # !TGK_Ohjeet
                 if osia:
@@ -383,11 +384,12 @@ class MalliTauolta(unittest.TestCase):
     def test_nappi_lopettaa_mallin_myos_tauolla(self):
         peli = harjoitus(SB2)
         peli.kirjoita("TG_MalliPyynto", 1)
-        for tila in (0xC, 0xF, 0x12):
+        for tila in (0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x12):
             peli.aja_kunnes(lambda: peli.lue("GameState") == tila and peli.lue("TG_Malli") == 2, 1200)
             ennen = peli.tallenna()
             with self.subTest(tila=tila):
-                peli.aja(3)
+                if tila in (0xC, 0xF, 0x12):                    # muut kestävät vain muutaman ruudun
+                    peli.aja(3)
                 peli.paina("b")
                 peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 0, 300)
                 odota_huone(peli)
