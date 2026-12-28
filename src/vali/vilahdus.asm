@@ -6,9 +6,10 @@
 !Vilahdus_Porras = 5            ; ruutuja himmennysten välissä
 !Vilahdus_Portaita = 5          ; niin monta kertaa varjon värit puolitetaan
 !Vilahdus_Korkeusero = $00B0    ; pikseliä: toisessa kerroksessa oleva Samus ei säikäytä varjoa
+!Vilahdus_PutoamisAlku = 20     ; ruutuja putoamisen alusta ennen himmennystä (aukko loppuu y = 224)
 
 Vilahdus_Laskuri = !Vali_RAM_Alku+$06   ; ruutuja pakenemisen alusta
-Vilahdus_Suunta  = !Vali_RAM_Alku+$08   ; 0 = pakenee oikealle, 1 = vasemmalle
+Vilahdus_Suunta  = !Vali_RAM_Alku+$08   ; 0 = pakenee oikealle, 1 = vasemmalle, 2 = putoaa aukkoon
 
 ; Huoneen setup-ASM. DB = $9B.
 Vilahdus_Alusta:
@@ -28,18 +29,41 @@ Vilahdus_Alusta:
 ; Joka ruudulla. DB = $9B.
 Vilahdus_Ruutu:
     LDA.L Varjo_Nakyy
-    BEQ .paluu
-    LDA.L BR_VarjoVilahti
+    BNE +
+    RTS
++   LDA.L BR_VarjoVilahti
     CMP.W #$0002
-    BEQ .paluu                  ; vilahdus on ohi: varjo on muun koodin käytössä
-    CMP.W #$0001
-    BEQ .pakenee
-    LDA.W SamusXPosition        ; varjo katsoo Samukseen: 1 = oikealle, 2 = vasemmalle
+    BNE +
+    RTS                         ; vilahdus on ohi: varjo on muun koodin käytössä
++   CMP.W #$0001
+    BNE +
+    JMP .pakenee
++   LDA.W SamusXPosition        ; varjo katsoo Samukseen: 1 = oikealle, 2 = vasemmalle
     CMP.L Varjo_X
     LDA.W #$0001
     BCS +
     INC
 +   JSL Varjo_AsetaAsento
+    LDA.L BR_Valihuone          ; viimeinen käytävä ja salainen reitti: varjo putoaa aukkoon, kun lattia pettää alta
+    CMP.W #!Vali_Huoneita
+    BNE .normaali
+    LDA.L BR_Reitti
+    BEQ .normaali
+    LDA.L LevelData+(2*(!Reitti_Rivi*96+!Reitti_Sarake+1))
+    AND.W #$F000
+    BNE .piirra
+    LDA.W #$0001
+    STA.L BR_VarjoVilahti
+    LDA.W #$0002
+    STA.L Vilahdus_Suunta
+    LDA.W SamusXPosition        ; putoaminen: $29 = oikealle, $2A = vasemmalle
+    CMP.L Varjo_X
+    LDA.W #$0029
+    BCS +
+    INC
++   JSL Varjo_AsetaAsento
+    BRA .piirra
+  .normaali:
     LDA.L Varjo_Y
     SEC
     SBC.W SamusYPosition
@@ -79,6 +103,8 @@ Vilahdus_Ruutu:
 
   .pakenee:
     LDA.L Vilahdus_Suunta
+    CMP.W #$0002
+    BEQ .putoaa
     LSR
     LDA.L Varjo_X
     BCS .vasemmalle
@@ -98,6 +124,26 @@ Vilahdus_Ruutu:
     BEQ .himmenna
     BPL .jako
     BRA .piirra
+  .putoaa:
+    LDA.L Vilahdus_Laskuri
+    LSR #2
+    INC
+    CMP.W #$0007
+    BCC +
+    LDA.W #$0006
++   CLC
+    ADC.L Varjo_Y
+    STA.L Varjo_Y
+    LDA.L Vilahdus_Laskuri
+    INC
+    STA.L Vilahdus_Laskuri
+    SEC
+    SBC.W #!Vilahdus_PutoamisAlku
+    BCC .piirra
+    BEQ .piirra
+    CMP.W #!Vilahdus_Porras*!Vilahdus_Portaita
+    BCC .jako
+    BRA .kadonnut
   .himmenna:
     LDX.W #$001E
   .vari:
@@ -108,7 +154,7 @@ Vilahdus_Ruutu:
     DEX
     DEX
     BPL .vari
-    BRA .piirra
+    JMP .piirra
   .kadonnut:
     LDA.W #$0002
     STA.L BR_VarjoVilahti

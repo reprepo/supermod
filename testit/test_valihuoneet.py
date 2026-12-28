@@ -220,6 +220,25 @@ class SalainenReitti(unittest.TestCase):
             peli.aja(1, "oikea", *(("x",) if n % 30 < 6 else ()))
         self.assertEqual((peli.lue("RoomPointer"), peli.lue("BR_Pomo"), peli.lue("BR_KelloKay")), (huone(peli, "RoomHeader_MotherBrain"), 9, 1))
 
+    def test_varjo_putoaa_aukkoon_kun_reitti_aukeaa(self):
+        peli = self.kaytavaan(1)
+        x0, y0 = peli.lue("Varjo_X"), peli.lue("Varjo_Y")
+        siirra(peli, 77 * 16, vali_ovi_y(9), askel=8)
+        peli.aja(8)
+        self.assertEqual((peli.lue("Varjo_X"), peli.lue("Varjo_Y"), peli.lue("BR_VarjoVilahti")), (x0, y0, 0))
+        siirra(peli, 80 * 16, vali_ovi_y(9), askel=8)
+        peli.aja_kunnes(lambda: peli.lue("BR_VarjoVilahti") == 1, 60)
+        self.assertEqual((peli.lue("Varjo_X"), peli.lue("Varjo_Asento")), (x0, 0x2A))
+        korkein_y = y0
+        for _ in range(80):
+            peli.aja(1)
+            self.assertEqual(peli.lue("Varjo_X"), x0, "varjo putoaa suoraan aukkoon eikä juokse sivulle")
+            korkein_y = max(korkein_y, peli.lue("Varjo_Y"))
+            if peli.lue("BR_VarjoVilahti") == 2:
+                break
+        self.assertGreater(korkein_y, 240)
+        self.assertEqual((peli.lue("BR_VarjoVilahti"), peli.lue("Varjo_Nakyy")), (2, 0))
+
 
 class Valot(unittest.TestCase):
     def test_hylyn_valot_sammuvat_yksi_kerrallaan_eivatka_valky(self):
