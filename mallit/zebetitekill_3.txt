@@ -1,0 +1,212 @@
+# Tehty: testit/mallitekija.py
+74 b oikea
+18 b oikea a
+30 b oikea
+1 select
+5
+59 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+25
+2 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+24
+1 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+25
+2 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+24
+1 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+25
+2 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+24
+1 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+25
+2 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+24
+1 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+25
+2 oikea
+12 b vasen
+126
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+6
+1 oikea
+10
+1 x
+24
+9 oikea
+64 b oikea

@@ -267,6 +267,8 @@ class Taso:
         if not self.viholliset:
             return None
         lajit = list(dict.fromkeys(v[0] for v in self.viholliset))
+        if "Zebetite" in lajit:
+            lajit = ["MotherBrainHead", "Rinka", *(l for l in lajit if l not in ("Zebetite", "MotherBrainHead", "Rinka"))]
         rivit = [f"    dw EnemyHeaders_{nimi}, {x}, {y}, " + ", ".join(f"${int(a, 16):04X}" for a in arvot)
                  for nimi, x, y, arvot in self.viholliset]
         joukko = [f"    dw EnemyHeaders_{nimi}, {paletti}" for nimi, paletti in zip(lajit, VIHOLLISPALETIT)]
