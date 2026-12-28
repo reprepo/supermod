@@ -4,6 +4,7 @@ import unittest
 import tgapu
 from ajuri import MUISTI_SRAM
 import tg
+from test_tg_kraidquick import Pelaaja, malli as kraidquick
 
 KYTKIN = tg.PAIKKOJA + 3                                # TG_Kohta
 POIS, PARAS, MALLI = range(3)                           # TG_Haamu
@@ -295,6 +296,17 @@ class Tallennus(unittest.TestCase):
         jalkeen = peli.sram()
         self.assertEqual(jalkeen[:0x1400] + jalkeen[0x1480:LOHKO] + jalkeen[LOPPU:], ennen[:0x1400] + ennen[0x1480:LOHKO] + ennen[LOPPU:])
         self.assertEqual(int.from_bytes(jalkeen[0x1408 + 2 * WJ2:][:2], "little"), peli.lue("TG_Aika"))
+
+    def test_pomohuoneen_ennatys_ei_vie_tilaa_muilta_haamuilta(self):
+        """Pomohuoneessa haamua ei voi piirtää, joten sitä ei tallenneta."""
+        taytto = [(100 + k, bytes([k]) * 430) for k in range(4)]                 # täynnä: uusi haamu poistaisi vanhimman
+        huone = tg.huoneen_numero("kraidquick_2")
+        peli = huoneeseen(huone, tallennetut=lohko(taytto))
+        kraidquick.nelja_superia(Pelaaja(peli))
+        peli.aja_kunnes(lambda: peli.lue("TG_Maalissa"), 900)
+        peli.aja(5)
+        self.assertGreater(peli.lue(peli.osoite("TG_Ennatykset") + 2 * huone), 0)
+        self.assertEqual(haamut(peli), taytto)
 
     def test_malli_ei_tallenna_haamua(self):
         peli = huoneeseen(WJ2)

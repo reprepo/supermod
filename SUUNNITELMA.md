@@ -772,7 +772,7 @@ Käyttäjän päätökset 28.12.2026:
   - Tekniikka (`src/tg/haamu.asm`): paikka ja asento joka neljännellä ruudulla lähtöviivasta, toisto tasoittaa välit. Näyte on
     vauhdin muutos, yleensä yksi tavu. Neljä ruutua oli malleilla mitattuna tihein väli, jolla tilaa kuluu vähän: noin 20 tavua sekunnissa.
   - Tallennusmuistissa on 1752 tavua omalla summalla ($701900-): noin 90 sekuntia yhteensä. Sitä pidempi suoritus jää ilman haamua.
-    Haamu tulee vain uudesta ennätyksestä, ei vapaalta tasolta eikä lopputasoista.
+    Haamu tulee vain uudesta ennätyksestä, ei vapaalta tasolta, lopputasoista eikä pomohuoneista.
   - Kuva tulee Varjo-Samuksen piirrosta sinertävällä paletilla. Kraidin ja Mother Brainin huoneissa haamua ei ole: pomo tarvitsee
     samat laatat ja paletit. Ohjeruutu kertoo, mikä haamu huoneessa on.
   - Mallien haamut (`mallit/haamut/`) tekee `testit/haamutekija.py`, ja `test_tg_mallit` huomaa, jos malli muuttuu mutta haamu ei.

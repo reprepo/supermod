@@ -535,11 +535,15 @@ Haamu_LueNayte:
 
 ; --- Tallennus ----------------------------------------------------------------
 
-; Huoneeseen TG_Huone tuli uusi ennätys. Lopputasoista haamua ei tallenneta: suoritus kulkee monen huoneen läpi. Jos nauhoitus ei
-; mahtunut, vanhakin haamu poistuu, koska se ei ole enää paras. A, X ja Y muuttuvat.
+; Huoneeseen TG_Huone tuli uusi ennätys. Lopputasoista haamua ei tallenneta: suoritus kulkee monen huoneen läpi. Ei myöskään
+; pomohuoneista, koska siellä sitä ei voi piirtää, ja se veisi tilaa muilta. Jos nauhoitus ei mahtunut, vanhakin haamu poistuu, koska
+; se ei ole enää paras. A, X ja Y muuttuvat.
 Haamu_Tallenna:
     LDA.L TG_LoppuKello
-    BEQ +
+    BNE .ei
+    LDA.L Haamu_Piirtyy
+    BNE +
+  .ei:
     RTL
 +   PHB
     LDA.L Haamu_Ehja
