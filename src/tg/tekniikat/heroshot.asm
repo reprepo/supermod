@@ -18,7 +18,7 @@ TG_heroshot:
   .o1: db "SHOOT AS YOU RUN",!N_Rivi,"KEEP RUNNING ",!N_Juoksu," AFTER IT",!N_Rivi,"SO THE SHOT STAYS IN VIEW",0
   .o2: db "SHOOT AT FULL SPEED",!N_Rivi,"AND RUN AFTER THE SHOT",0
   .o3: db "USE THE SPEED BOOSTER",!N_Rivi,"SHOOT WITHOUT STOPPING",0
-  .o4: db "JUMP DOWN THE SHAFT",!N_Rivi,"SHOOT ",!N_Alas," AS YOU FALL",0
+  .o4: db "JUMP DOWN THE SHAFT",!N_Rivi,"SHOOT ",!N_Alas," HALFWAY DOWN",0
 
 ; Vähimmäismatka tasoittain
 HS_Matkat:   dw 300, 330, 450, 300

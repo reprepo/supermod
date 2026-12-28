@@ -30,12 +30,8 @@ PS_Yritys:
     STA.W SamusProjectile_FlareCounter          ; ennen viivaa ladattu säästäisi latauksen ajan
     INC
     STA.L PS_Kaynnissa
-    JSL TG_TasoX
-    CPX.W #0*2
-    BNE +
-    LDA.W #!PS_Kestava
-    STA.W Enemy_health
-+   LDX.W #(!PS_Enintaan-1)*2                   ; runko palautti viholliset juuri
+    JSR PS_Kesto
+    LDX.W #(!PS_Enintaan-1)*2                   ; runko palautti viholliset juuri
 -   JSR PS_Vihollinen
     LDA.W Enemy_health,Y
     STA.L PS_Kunnot,X
@@ -43,6 +39,15 @@ PS_Yritys:
     DEX
     BPL -
     RTL
+
+; Vapaan tason vihollinen kestää osumat, myös ennen lähtöviivaa
+PS_Kesto:
+    JSL TG_TasoX
+    CPX.W #0*2
+    BNE +
+    LDA.W #!PS_Kestava
+    STA.W Enemy_health
++   RTS
 
 ; X = 0, 2, 4, 6 -> Y = vihollisen paikka taulukossa
 PS_Vihollinen:
@@ -54,6 +59,7 @@ PS_Vihollinen:
 PS_Ruutu:
     LDA.L PS_Kaynnissa
     BNE +
+    JSR PS_Kesto
     JMP .muista
 +   LDA.L PS_Odota
     BEQ +
