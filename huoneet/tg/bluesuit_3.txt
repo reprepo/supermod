@@ -10,8 +10,8 @@ ovi vasen 23 1
 plm TG_PLM_Este 57 10 0
 paluu 15 23 16 26 .
 paluu 34 17 45 17 .
-vihollinen Ripper 22 25
-vihollinen Ripper 29 25
+vihollinen Zoomer 22 26
+vihollinen Zoomer 29 26
 
 [kartta]
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

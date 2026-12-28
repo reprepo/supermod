@@ -14,7 +14,6 @@
 ; Paikat 16-27 ovat crystalspark.asm:n.
 BL_Puku     = !TG_TekniikanMuisti+32     ; 0 ei pukua, 1 puku on päällä, 2 puvusta lähtenyt lento on kesken
 BL_Seinat   = !TG_TekniikanMuisti+34     ; montako kohtaa puku on kantanut, kertaa kaksi
-BL_Annettu  = !TG_TekniikanMuisti+36     ; 1 = tason 4 ammukset on annettu latauksen jälkeen
 BL_Kerrottu = !TG_TekniikanMuisti+38     ; 1 = samasta asiasta on jo kerrottu
 
 TG_bluesuit:
@@ -79,12 +78,10 @@ BL_Ruutu:
   .valmis:
     RTL
 
-; Tason 4 ammukset. Muilla tasoilla niitä ei ole, joten ne lisätään myös HUDiin.
+; Tason 4 ammukset. Muilla tasoilla niitä ei ole, joten ne lisätään myös HUDiin (ja palautetaan lähtöviivalla).
 BL_Ammukset:
-    LDA.L BL_Annettu
+    LDA.W MaxPowerBombs
     BNE .paluu
-    INC
-    STA.L BL_Annettu
     JSL BL_AnnaAmmukset
   .paluu:
     RTS

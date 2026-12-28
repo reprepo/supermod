@@ -25,7 +25,7 @@ class Ketjut(unittest.TestCase):
                              "pseudoscrew": 49, "heroshot": 50, "bombspread": 51, "midairspark": 61,
                              "gapskip": 37, "cornerjump": 38, "whomple": 40, "sidebomb": 43, "lavadive": 44, "sparkcarry": 62, "speedkeep": 63,
                              "chainblue": 64, "wraparound": 52, "hitboxing": 53, "kago": 54, "xplasma": 55, "phantoon": 69,
-                             "bluesuit": 65}.items():
+                             "bluesuit": 65, "flashsuit": 66, "slopespark": 67}.items():
             self.assertEqual(tg.TEKNIIKAT.index(nimi), paikka, f"{nimi}: paikka on ennätysten paikka")
         self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
 

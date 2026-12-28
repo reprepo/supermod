@@ -28,7 +28,6 @@ FS_Kerrottu = !TG_TekniikanMuisti+2      ; 1 = samasta asiasta on jo kerrottu
 FS_Rajahti  = !TG_TekniikanMuisti+4      ; PowerBombExplosionStatus edellisellä ruudulla
 FS_Alas     = !TG_TekniikanMuisti+6      ; ruutuja alas-painalluksesta + 1, 0 = ei painettu
 FS_Loppui   = !TG_TekniikanMuisti+8      ; ruutuja räjähdyksen lopusta + 1, 0 = ei odoteta painallusta
-FS_Annettu  = !TG_TekniikanMuisti+10     ; 1 = ammukset on annettu latauksen jälkeen
 FS_Alhaalla = !TG_TekniikanMuisti+12     ; 1 = Samus on hississä tai sen alapäässä
 FS_Pommi    = !TG_TekniikanMuisti+14     ; SamusProjectile_PowerBombFlag edellisellä ruudulla
 FS_Uusi     = !TG_TekniikanMuisti+16     ; ruutuja huoneen alkuun, kun puku meni hukkaan alhaalla
@@ -74,12 +73,10 @@ FS_Ruutu:
     STA.L FS_Pommi
     RTL
 
-; Tasojen 3 ja 4 ammukset. Muilla tasoilla niitä ei ole, joten ne lisätään myös HUDiin. Uusi yritys on aina mahdollinen.
+; Tasojen 3 ja 4 ammukset. Muilla tasoilla niitä ei ole, joten ne lisätään myös HUDiin (ja palautetaan lähtöviivalla).
 FS_Ammukset:
-    LDA.L FS_Annettu
+    LDA.W MaxPowerBombs
     BNE +
-    INC
-    STA.L FS_Annettu
     JSL BL_AnnaAmmukset
 +   LDA.L FS_Alhaalla
     ORA.W SamusProjectile_PowerBombFlag

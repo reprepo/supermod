@@ -1,0 +1,90 @@
+# Slope spark, normaali: lataus annetaan mäellä. Vilkkumisen loppuun asti pidetty slope spark laukaistaan ylös kuilusta.
+merkisto _koulu.txt
+koko 3 2
+laatasto A
+ovi oikea 10 0
+alku 2 27
+lahto 5
+maali 44 10 46 13
+ovi vasen 23 1
+plm TG_PLM_Este 41 10 0
+vihollinen Ripper 312px 408px
+
+[merkit]
+/ 1A8 rinne 12
+\ 1A8h rinne 52
+r 1EF rinne 13
+z 332 rinne 13
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBB
+BBBBBBBBBBBBBBBB.........................BBBBBBB
+BBBBBBBBBBBBBBBB.........................BBBBBBB
+BBBBBBBBBBBBBBBB.........................BBBBBBB
+BBBBBBBBBBBBBBBB.........................BBBBBBB
+BBBBBBBBBBBBBBBB.........................BBBBBBB
+BBBBBBBBBBBBBBBB.........................BBBBBBB
+BBBBBBBBBBBBBBBB.........................CCCCCCB
+BBBBBBBBBBBBBBBB...............................B
+BBBBBBBBBBBBBBBB...............................B
+BBBBBBBBBBBBBBBB...............................B
+BBBBBBBBBBBBBBBB...............................B
+BBBBBBBBBBBBBBBB.....KKFFFFFFFFFFFFFFFFFFFFFLllB
+BBBBBBBBBBBBBBBB.....BBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB.....BBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCC.....BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....................BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....................BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....................BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....................BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....................BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....................BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B............/zz\....BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.........../rBBr\...BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B........../rBBBBr\..BBBBBBBBBBBBBBBBBBBBBBBBBBB
+BFFFFLFFFFFBBBBBBBB==BBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 23 viiva
+tausta 44 10 viiva
+0 18 taso2

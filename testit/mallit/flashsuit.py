@@ -26,7 +26,7 @@ def hissille(n):
     valitse(n, POMMIT)
     n.kunnes(lambda: n.x >= HISSI - 6, "oikea")
     n.aja(12)
-    laske_pommi(n, YLA + 1, hypyt=range(3, 12), odotukset=range(3, 16))      # yhtä pikseliä alempana kuin crystal sparkissa
+    laske_pommi(n, YLA + 1, hypyt=(11, 10, 9), odotukset=range(3, 10))      # yhtä pikseliä alempana kuin crystal sparkissa
     n.kunnes(lambda: n.liike == 4, enintaan=60)
     n.aja(2, "ylos")
     n.aja(6)
@@ -46,7 +46,7 @@ def hissin_lahto(n, ero=0):
     kesto = rajahdyksen_kesto(n)
     n.aja(kesto - 1 + min(ero, 0) - ALKUUN)
     n.aja(ALKUUN + max(ero, 0), *VALMIINA)
-    n.aja(2, *KAIKKI)
+    n.aja(2 - min(ero, 0), *KAIKKI)
 
 
 def alas(n):
@@ -85,10 +85,17 @@ def taso_4(n):
     hissille(n)
     hissin_lahto(n)
     alas(n)
-    for reuna, taakse in ((24, 28), (34, 37), (43, 49)):
-        kavele(n, reuna * 16 - 12)
-        n.kunnes(lambda: n.x >= taakse * 16, "oikea", "a", enintaan=200)
-        n.kunnes(lambda: n.liike in (0, 1), "oikea", enintaan=100)
+    # 1. laava (sar. 24-27), 2. seinä (sar. 34-35), 3. laava (sar. 43-47)
+    n.kunnes(lambda: n.x >= 23 * 16 - 8, "oikea", "b", enintaan=200)
+    n.aja(16, "oikea", "b", "a")
+    n.kunnes(lambda: n.liike in (0, 1), enintaan=100)
+    n.kunnes(lambda: n.x <= 504, "vasen", enintaan=100)
+    n.kunnes(lambda: n.x >= 32 * 16, "oikea", enintaan=200)
+    n.aja(22, "oikea", "a")
+    n.kunnes(lambda: n.liike in (0, 1), "oikea", enintaan=100)
+    n.kunnes(lambda: n.x >= 42 * 16 - 4, "oikea", "b", enintaan=200)
+    n.aja(20, "oikea", "b", "a")
+    n.kunnes(lambda: n.liike in (0, 1), "oikea", enintaan=100)
     kavele(n, 62 * 16)
     laukaise(n)
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=400)

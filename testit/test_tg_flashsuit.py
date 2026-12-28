@@ -80,7 +80,7 @@ class Varasto(unittest.TestCase):
         n.lataa(alku)
         flashsuit.laukaise(n)
         self.assertEqual((n.lue("TGP_Auki"), tgapu.palaute(n.peli)), (0, "THAT JUMP FIRED IT TOO SOON"))
-        n.kunnes(lambda: n.liike in (0, 1), enintaan=200)
+        n.kunnes(lambda: n.y == 27 * 16 - 21 and n.liike in (0, 1), enintaan=200)
         n.aja(4)
         self.assertTrue(varastossa(n), "lattia antaa uuden")
 
@@ -120,7 +120,7 @@ class Hissi(unittest.TestCase):
     def test_neuvo_kertoo_puuttuvan_ehdon(self):
         n, alku = rajahtaa(HISSI)
         for neuvo, ennen, napit in (("PRESS DOWN AS IT ENDS", (), flashsuit.VALMIINA), ("HOLD ONLY THE FOUR BUTTONS", (), ("l", "alas", "x")),
-                                    ("STAND WHERE THE BOMB WAS", ((3, "oikea"), (10,)), flashsuit.KAIKKI)):
+                                    ("STAND WHERE THE BOMB WAS", ((15, "vasen"), (10,)), flashsuit.KAIKKI)):
             with self.subTest(neuvo):
                 n.lataa(alku)
                 kesto = flashsuit.rajahdyksen_kesto(n)
@@ -145,9 +145,9 @@ class Hissi(unittest.TestCase):
         n = self.kokeile(HISSI, 0)
         flashsuit.alas(n)
         n.kunnes(lambda: n.x >= 20 * 16, "oikea")
+        flashsuit.laukaise(n)
         for nimi in ("TG_Malli", "TG_MalliOhjaus"):
             n.peli.kirjoita(nimi, 0)
-        flashsuit.laukaise(n)
         n.peli.aja_kunnes(lambda: n.lue("TG_Siirto"), 300)
         tgapu.odota_huone(n.peli)
         self.assertEqual((n.lue("TG_Huone"), n.lue("ElevatorStatus"), n.lue("SpecialPaletteTimer")), (HISSI, 0, 0))
