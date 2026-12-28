@@ -320,7 +320,7 @@ Vali_Hiukkaset:
 !Uija_Vali = 13                         ; pikseliä palojen välissä
 !Uija_Vasen = 8*16+4                    ; lasin reunat
 !Uija_Oikea = 23*16-4
-!Uija_Korkeus = 20*16+6                 ; ylemmän lasikaistaleen takana: heijastukset piirtyvät uijan eteen
+!Uija_Korkeus = 20*16+7                 ; ylemmän lasikaistaleen takana: heijastukset piirtyvät uijan eteen
 Uija_X = !Vali_TehosteMuisti+0          ; pään paikka huoneessa
 Uija_Lataus = !Vali_TehosteMuisti+2
 Tehoste_uija:
@@ -448,4 +448,4 @@ Tehoste_uija:
     dw !Uija_Laatta+$40, !Uija_Laatta+$42, !Uija_Laatta+$44, !Uija_Laatta+$46
     dw !Uija_Laatta+$40, !Uija_Laatta+$42, !Uija_Laatta+$44, !Uija_Laatta+$A0
   .aalto:
-    dw 0,2,4,6,7,9,10,11, 12,12,12,11,10,9,7,6, 4,2,0,-2,-4,-5,-6,-7, -8,-8,-8,-7,-6,-4,-3,-1
+    dw 0,2,3,5,5,7,8,8, 9,9,9,8,8,7,5,5, 3,2,0,-2,-3,-4,-5,-5, -6,-6,-6,-5,-5,-3,-2,-1  ; -6...9: mahtuu kahden laatan lasiin
