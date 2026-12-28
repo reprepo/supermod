@@ -229,6 +229,55 @@ class Jaljet(unittest.TestCase):
             self.assertEqual(peli.lue("TG_Siirto"), 0)
         self.assertEqual(peli.lue("Energy"), 40)
 
+    def test_omat_varusteet_eivat_tapa_eika_sateita_lasketa_ohjuksiksi(self):
+        """Omien varusteiden vahvat säteet eivät tapa Phantoonia, eivät avaa ovea eivätkä aseta voittolippua."""
+        for sateet in (0x100B, 0x1008):
+            with self.subTest(sateet=hex(sateet)):
+                peli = tgapu.lista()
+                peli.kirjoita("TG_OmatVarusteet", 1)
+                peli.kirjoita("TG_OmatEsineet", 0x8004)
+                peli.kirjoita("TG_OmatSateet", sateet)
+                tgapu.huoneeseen(peli, P1 + 1)
+                n = Pelaaja(peli)
+                n.kunnes(lambda: n.lue("TG_Kesken"), "oikea", enintaan=60)
+                malli.vasemmalle(n)
+                peli.kirjoita("SelectedHUDItem", 5)
+                n.kunnes(lambda: malli.vaihe(n) == 2, enintaan=300)
+                n.kunnes(lambda: n.lue("PH_Aika") >= 150, enintaan=300)
+                for _ in range(95):
+                    n.aja(1, "x")
+                    if peli.lue("Enemy_XPosition") < 160 and peli.lue("PH_Aika") > 200:
+                        break
+                n.aja(2)
+                for _ in range(10):
+                    n.aja(5, "b")
+                    n.aja(5)
+                n.aja(60)
+                self.assertEqual(peli.lue("Enemy_health"), KUNTO)
+                self.assertEqual(peli.lue("PH_Osumat"), 0)
+                self.assertEqual(peli.lue("TG_Maalissa"), 0)
+                self.assertEqual(peli.lue("TGP_Auki"), 0)
+                self.assertEqual(peli.lue_tavut("SRAMMirror_Boss", 8), bytes(8))
+
+    def test_xray_lennon_alussa_ei_katkaise_yritysta(self):
+        """X-Rayn käyttö lennon aloitusruudulla ei päätä yritystä HITS 0 -virheeseen."""
+        peli = tgapu.lista()
+        peli.kirjoita("TG_OmatVarusteet", 1)
+        peli.kirjoita("TG_OmatEsineet", 0x8004)
+        peli.kirjoita("TG_OmatSateet", 0)
+        tgapu.huoneeseen(peli, P1 + 1)
+        n = Pelaaja(peli)
+        n.kunnes(lambda: n.lue("TG_Kesken"), "oikea", enintaan=60)
+        malli.vasemmalle(n)
+        peli.kirjoita("SelectedHUDItem", 5)
+        n.kunnes(lambda: malli.vaihe(n) == 2, enintaan=300)
+        n.aja(6, "b")
+        self.assertEqual(malli.vaihe(n), 2)
+        self.assertEqual(tgapu.palaute(peli), "")
+        n.aja(20)
+        self.assertEqual(malli.vaihe(n), 2)
+        self.assertTrue(malli.toiminto(n, "Swooping_Opaque"))
+
 
 class Satunnaiset(unittest.TestCase):
     def test_satunnaiset_napit_eivat_vie_maaliin(self):
