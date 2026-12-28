@@ -13,10 +13,10 @@ TG_lopputricks:
     %TG_Osa(!HiJump, $100F, 0, 0, 0, LT_Ruutu4, LT_Yritys4, 6, .o4)
     %TG_Osa(!Morph, !Charge, 0, 4, 0, LT_Ruutu5, LT_Yritys5, 4, .o5)
   .o1: db "OPEN THE GREEN GATE",!N_Rivi,"JUMP OVER THE SHAFT",!N_Rivi,"THEN MOONFALL DOWN",0
-  .o2: db "CLIMB THE WALL",!N_Rivi,"THEN WALL JUMP OUT",0
-  .o3: db "TWO ATTACKS, NO MISSES",!N_Rivi,"TAKE A HIT AND CRYSTAL",!N_Rivi,"FLASH WITH WHAT IS LEFT",0
-  .o4: db "PAUSE TO ADD PLASMA",!N_Rivi,"HIT TWO ORBS AT A TIME",0
-  .o5: db "KRAID. FOUR SUPERS.",!N_Rivi,"MAKE THEM COUNT.",0
+  .o2: db "X-RAY CLIMB THE WALL",!N_Rivi,"THEN WALL JUMP OUT",0
+  .o3: db "TWO CHARGE COMBOS, NO MISS",!N_Rivi,"TAKE A HIT FROM THE SPIKES",!N_Rivi,"THEN CRYSTAL FLASH",0
+  .o4: db "CROSS THE LINE AND PAUSE",!N_Rivi,"ADD PLASMA AT THE BOOTS",!N_Rivi,"HIT TWO ORBS AT A TIME",0
+  .o5: db "KRAID WITH FOUR SUPERS",!N_Rivi,"EVERY ONE MUST HIT",0
 
 ; Osa 1. Kuilun pohjalta ei pääse takaisin, joten osa alkaa alusta, kun portti ehtii kiinni.
 LT_Ruutu1:
