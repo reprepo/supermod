@@ -154,6 +154,10 @@ TG_NaytaOhje:
     LDX.W #TG_Paikka(8,17)
     LDA.W #TG_Tekstit_osa
     JMP TG_OmaTeksti
++   LDA.L SK_Kaynnissa
+    BEQ +
+    LDX.W #TG_Paikka(8,17)
+    JMP SK_HuoneTeksti
 +   JSR TG_HuoneenEnnatys
     BEQ .paluu
     LDX.W #TG_Paikka(8,17)
@@ -264,7 +268,11 @@ TG_MaaliNaytto:
     LDA.L TG_Aika
     LDX.W #TG_Paikka(10,15)
     JSR TG_PiirraAika
-    LDA.L TG_Maalissa
+    LDA.L SK_Kaynnissa
+    BEQ +
+    JSR SK_MaaliTeksti
+    BRA .paluu
++   LDA.L TG_Maalissa
     CMP.W #$0002
     BEQ .paluu
     LDA.L TG_EiEnnatysta
@@ -768,7 +776,10 @@ TG_PutkiKasvaa:
     STA.L TG_Putki
 +   JSR TG_OnkoVapaa
     BNE .paluu
-    JSR TG_OnkoApuja
+    LDA.L SK_Kaynnissa
+    BEQ +
+    JMP SK_VapaaOnnistui
++   JSR TG_OnkoApuja
     BNE .paluu
     LDA.L TG_Putki
     JSL TG_TarkistaPutki

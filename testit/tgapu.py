@@ -4,6 +4,7 @@ from tg import KARTAT, LOPUT, PAIKKOJA, TASOJA, TEKNIIKAT, huoneen_numero, vaati
 
 LISTA, ASETUKSET, RIVI_TG = 0x10, 3, 6                  # GameOptionsMenuIndex ja valikkorivin numero
 HIDASTUS, NAPIT = PAIKKOJA, PAIKKOJA + 1                                # TG_Kohta
+SEKOITUS = PAIKKOJA + 3                                 # listan alin rivi
 PALAUTERIVI = 20                                        # !TGR_Palkki
 
 

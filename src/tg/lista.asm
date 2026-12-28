@@ -3,6 +3,7 @@
 
 !TG_Sivulla    = 9              ; rivejä sivulla. Sivut ja niiden järjestys: SIVUT tiedostossa tyokalut/tg.py
 !TG_Kytkimia   = 3              ; hidastus, napit ja omat varusteet. Samassa järjestyksessä kuin TG_Hidastus ja sitä seuraavat muuttujat
+!SK_Rivi       = !TG_Tekniikoita+!TG_Kytkimia ; TG_Kohta: alin rivi, josta sekoituksen sivu aukeaa
 !TG_RiviSivu   = 4              ; sivujen nimet
 !TG_RiviNumerot = 6             ; tasojen numerot
 !TG_RiviEka    = 7              ; ensimmäinen tekniikka
@@ -68,9 +69,12 @@ org TG_EnnatystenLoppu
 ; Osoittimen paikka. X = objekti, DB on pelin.
 TG_ListanOsoitin:
     LDA.L TG_Sivu
-    BEQ +
-    JMP TG_VarusteenPaikka
-+   LDA.L TG_Kohta
+    BEQ ++
+    CMP.W #$0002
+    BNE +
+    JMP SK_Osoitin
++   JMP TG_VarusteenPaikka
+++   LDA.L TG_Kohta
     JSR TG_KohdanRivi
     ASL #3
     ADC.W #$0004
@@ -148,10 +152,15 @@ TG_AlustaLista:
     LDA.W #!TG_KaikkiSateet
     STA.L TG_OmatSateet
     JSL TG_LueEnnatykset
+    JSR SK_Alusta
     RTL
 
 ; Kuva on pimeä.
 TG_ListastaHuoneeseen:
+    LDA.L TG_Sivu
+    BEQ +
+    JMP SK_Aloita
++
     LDA.L TG_Kohta
     JSR TG_OnkoLoppu
     LDA.W #$0000
@@ -227,6 +236,11 @@ TG_PiirraLista:
     PHB
     PHK
     PLB
+    JSR SK_PalaaSivulle
+    BCC +
+    PLB
+    RTL
++
     LDA.L TG_Kohta                              ; tekniikan kohdalla sivu on aina se, jolla tekniikka on
     CMP.W #!TG_Tekniikoita
     BCS .sivu
@@ -283,6 +297,12 @@ TG_PiirraLista:
     JSR TG_ValikkoTeksti
     LDA.W #TG_Kytkinnimet_napit
     LDX.W #TG_ListanPaikka(!TG_RiviKytkin+1,!TG_NimiX)
+    JSR TG_ValikkoTeksti
+    LDA.W #SK_Tekstit_rivi
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+!TG_Kytkimia,!TG_NimiX)
+    JSR TG_ValikkoTeksti
+    LDA.W #SK_Tekstit_riviArvo
+    LDX.W #TG_ListanPaikka(!TG_RiviKytkin+!TG_Kytkimia,22)
     JSR TG_ValikkoTeksti
     JSR TG_PiirraValinta
     PLB
@@ -601,7 +621,11 @@ TG_PiirraValinta:
     CMP.W #!TG_Tekniikoita
     BCC .taso
     SBC.W #!TG_Tekniikoita
-    CMP.W #!TG_Kytkimia-1
+    CMP.W #!TG_Kytkimia
+    BNE ++
+    LDA.W #SK_Selitteet_aloita
+    BRA .selite
+++  CMP.W #!TG_Kytkimia-1
     BNE +
     ADC.L TG_OmatVarusteet                      ; oletus tai omat. C = 1
 +   ASL
@@ -871,9 +895,12 @@ TG_Lista:
     PHK
     PLB
     LDA.L TG_Sivu
-    BEQ +
-    JMP TG_Varusteet
-+
+    BEQ ++
+    CMP.W #$0002
+    BNE +
+    JMP SK_Sivu
++   JMP TG_Varusteet
+++
     LDA.B DP_Controller1New
     BIT.W #$8000
     BEQ +
@@ -972,7 +999,7 @@ TG_Lista:
     TAX
     CPX.B DP_Temp1A
     BNE .edellinenRivi
-    LDA.W #!TG_Tekniikoita+!TG_Kytkimia         ; ylimmän rivin yläpuolella on viimeinen kytkin
+    LDA.W #!SK_Rivi+1                           ; ylimmän rivin yläpuolella on alin rivi
 +   DEC
     CMP.W #!TG_Tekniikoita
     BCS .kohta
@@ -989,7 +1016,7 @@ TG_Lista:
     CMP.W #!TG_Tekniikoita
     BCC +
     INC
-    CMP.W #!TG_Tekniikoita+!TG_Kytkimia
+    CMP.W #!SK_Rivi+1
     BCC .kohta
     LDX.B DP_Temp1A
     LDA.W TG_ListanRivit,X
@@ -1033,7 +1060,15 @@ TG_Lista:
     SBC.W #!TG_Tekniikoita
     ASL
     TAX
-    CPX.W #(!TG_Kytkimia-1)*2
+    CPX.W #!TG_Kytkimia*2
+    BNE ++
+    LDA.B DP_Controller1New
+    BIT.W #$1080
+    BEQ .paluuB
+    JMP SK_Avaa
+  .paluuB:
+    JMP .paluu
+++  CPX.W #(!TG_Kytkimia-1)*2
     BNE +
     LDA.B DP_Controller1New
     BIT.W #$1080

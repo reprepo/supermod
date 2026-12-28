@@ -8,6 +8,7 @@ Muodot on kuvattu tiedostossa src/tg/LUEMINUT.md.
 import argparse
 import re
 import sys
+import zlib
 from pathlib import Path
 
 import huoneet
@@ -89,6 +90,7 @@ SIVUT = {
     "TOURIAN": ("zebetiteskip", "zebetitekill", "babyskip", "standup"),
     "GLITCHES": ("xmode", "superjump", "rmode", "gmode", "grappleteleport", "gtcode", "doorskip", "spacetime", "chainsaw"),
 }
+SEKOITUS = 2, 4, 5              # sekoituksen vaikeudet: vaikein mukana oleva taso
 SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
@@ -428,6 +430,54 @@ def listan_taulukot(olemassa, tasot):
             f'  .numerot: db "{numerot:10}",0']
 
 
+def sekoituksen_luettelot(tasot):
+    """Sekoituksen huoneet vaikeuksittain: [[(ensimmäinen huone, tasoja), ...], ...] tekniikoittain. Lopputasot eivät ole mukana."""
+    luettelot = []
+    for katto in SEKOITUS:
+        luettelo = []
+        for tekniikka in TEKNIIKAT:
+            maara = sum(f"{tekniikka}_{k}" in tasot for k in range(1, katto + 1))
+            jatko = tekniikka in JATKOT.values()            # tasot 6- ovat mukana vain, kun kaikki ovat
+            if maara and tekniikka not in (*LOPUT, *PIILOSSA) and not (jatko and katto < TASOJA):
+                luettelo.append((huoneen_numero(f"{tekniikka}_1"), maara))
+        luettelot.append(luettelo)
+    return luettelot
+
+
+def sekoituksen_taulukot(tasot):
+    """SK_Listat (src/tg/sekoitus.asm): rivin koko on 4 tavua, ja ensimmäistä edeltää määrä. Tunniste muuttuu huoneiden mukana."""
+    luettelot = sekoituksen_luettelot(tasot)
+    if min(map(len, luettelot)) < 10 or max(map(len, luettelot)) > 255:
+        raise Karttavirhe("sekoitukseen tarvitaan 10-255 tekniikkaa")
+    asm = ["; Tehty työkalulla tyokalut/tg.py. Älä muokkaa.",
+           f"!SK_TaulukkoTunniste = ${zlib.crc32(repr(luettelot).encode()) & 0xFFFF:04X}",
+           "SK_Listat: dw " + ", ".join(f".v{k}" for k in range(len(luettelot)))]
+    for k, luettelo in enumerate(luettelot):
+        asm += [f"  .v{k}: dw {len(luettelo)}", *(f"    dw {huone}, {maara}" for huone, maara in luettelo)]
+    return asm
+
+
+def arvo_sekoitus(luettelot, koodi, vaikeus):
+    """Sama arvonta kuin pelissä (SK_ArvoHuoneet): kymmenen huoneen numerot."""
+    luku = vaikeus * 10000 + koodi + 1
+
+    def arvo():
+        nonlocal luku
+        luku ^= luku << 7 & 0xFFFF
+        luku ^= luku >> 9
+        luku ^= luku << 8 & 0xFFFF
+        return luku
+    for _ in range(4):
+        arvo()
+    luettelo, arvotut, huoneet_ = luettelot[vaikeus], [], []
+    while len(huoneet_) < 10:
+        if (rivi := arvo() % len(luettelo)) not in arvotut:
+            arvotut.append(rivi)
+            eka, maara = luettelo[rivi]
+            huoneet_.append(eka + arvo() % maara)
+    return huoneet_
+
+
 def kaanna(tulos):
     tulos = Path(tulos)
     tulos.mkdir(parents=True, exist_ok=True)
@@ -504,6 +554,7 @@ def kaanna(tulos):
     asm += listan_taulukot(olemassa, tasot) + ["warnpc !ROM_TG_B8_2_Loppu+1"]
     for tekniikka, (paikka, koko) in koodin_paikat({t: tila(KOODI / f"{t}.asm") for t in olemassa}, lohkot).items():
         asm += [f"!TG_Alku = ${paikka:06X}", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"', f"warnpc ${paikka + koko:06X} ; {koko} tavua"]
+    (tulos / "tg_sekoitus.asm").write_text("\n".join(sekoituksen_taulukot(tasot)) + "\n", encoding="utf-8")
     (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 
 

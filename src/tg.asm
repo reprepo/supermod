@@ -12,6 +12,7 @@ incsrc "tg/vesi.asm"          ; vesi huoneissa, joissa on asetus vesi
 incsrc "tg/tyyli.asm"         ; koulun värit ja laatat
 incsrc "tg/sateet.asm"        ; suojat Spazerin ja Plasman yhtäaikaiselle käytölle
 incsrc "tg/motherbrain.asm"   ; seisova Mother Brain omassa huoneessaan
+incsrc "tg/sekoitus.asm"      ; kymmenen arvottua huonetta yhdellä kellolla
 incsrc "tg/plmt.asm"          ; ovi ja este, joita tekniikat ohjaavat
 TG_KoodiLoppu:
 warnpc !ROM_TG_B8_Loppu+1
