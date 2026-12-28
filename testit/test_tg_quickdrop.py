@@ -3,6 +3,7 @@ import functools
 import unittest
 
 import tgapu
+from kierros import siirra
 from mallitekija import Nauhoitin
 import quickdrop                # mallitekija lisää kansion testit/mallit polkuun
 import tg
@@ -81,6 +82,19 @@ class QuickDrop(unittest.TestCase):
         quickdrop.kaanny(n)
         n.aja(12)
         self.assertEqual(self.tulos(), (0, 1, "GOOD"))
+
+    def test_lohkot_eri_pudotuksissa_eivat_riita(self):
+        """Ensin vain toinen lohko, sitten portaita ylös ja vain ensimmäinen."""
+        n = self.alku(KAKSI)
+        n.kunnes(lambda: n.y > 17 * 16, enintaan=120)
+        quickdrop.kaanny(n)
+        quickdrop.pohjalle(n, 36)
+        siirra(n.peli, 190, 12 * 16 - 21, askel=8)
+        n.aja(20)
+        quickdrop.kuiluun(n)
+        quickdrop.kaanny(n)
+        n.aja(12)
+        self.assertEqual(self.tulos(), (0, 2, "GOOD"))
 
 
 if __name__ == "__main__":

@@ -77,10 +77,14 @@ QD_Ruutu:
     LDA.L QD_Tila
     BNE +
     CPX.W #$0002                                ; 0 ja 1 = seisoo tai juoksee
-    BCC +
+    BCC .seisoo
     TXA
     STA.L QD_IlmaLiike
 +   RTL
+  .seisoo:                                      ; pudotus päättyi: seuraavassa lohkot lasketaan alusta
+    LDA.W #$0000
+    STA.L QD_Tehty
+    RTL
 
   .tilat: dw .ilmassa, .lohkolla, .laskeutui, .valmis
 
