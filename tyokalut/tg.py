@@ -288,7 +288,7 @@ class Taso:
                 self.paluut.append((x, y, tuple(uusi(s, y) for s in sarakkeet), tuple(kartta.etuala[y][s][0] for s in sarakkeet)))
 
     def plm_luettelo(self, paluulistat):
-        """paluulistat: (uudet, omat laatat) -> piirtolistan nimi. Täydentyy."""
+        """paluulistat: (uudet, omat laatat) -> luettelon nimi. Täydentyy."""
         paluut = [("TG_PLM_Paluu", x, y, paluulistat.setdefault((uudet, omat), f"TGP_Paluu_{len(paluulistat)}"))
                   for x, y, uudet, omat in self.paluut]
         plmt = [f"    dw {nimi} : db {x}, {y} : dw {arvo}" for nimi, x, y, arvo in self.plmt + paluut]
@@ -475,7 +475,7 @@ def kaanna(tulos):
             tavut = nauha_tavuiksi(lue_nauha(nauha))
             (tulos / f"tg_nauha_{nimi}.bin").write_bytes(tavut)
             data.append(([f"TG_Nauha_{nimi}:", f'incbin "tg_nauha_{nimi}.bin" ; {len(tavut)} tavua'], len(tavut)))
-        otsikot.append(taso.plm_luettelo(paluulistat))
+        tiedot.append(taso.plm_luettelo(paluulistat))
         tiedot.append(taso.tiedot(malli, seuraavat.get(nimi, LISTAAN), edelliset.get(nimi, LISTAAN)))
         if kappaleet := taso.viholliskappaleet():
             viholliset.append(kappaleet[0])
@@ -490,12 +490,10 @@ def kaanna(tulos):
     for loppu, ryhmat in vaaditut.items():
         sanat = [n for ryhma in ryhmat for n in (*map(huoneen_numero, ryhma), 0xFFFF)] + [0xFFFE]
         tiedot.append(([f"TG_Vaaditut_{loppu}:", "    dw " + ", ".join(map(str, sanat))], 2 * len(sanat)))
+    # Paluureittien laatat: ensin maaliovesta tultaessa, sitten kartan omat laatat (TGP_Esi_Paluu)
+    tiedot += [([f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) for laatat in pari)],
+                sum(2 * len(laatat) + 2 for laatat in pari)) for pari, nimi in paluulistat.items()]
     asm += sijoita(tiedot, [(n, a) for n, a in lohkot.items() if n == "ROM_TG_Tiedot"], "huoneiden tiedot")
-
-    asm += ["; Paluureittien piirtolistat: ensin maaliovesta tultaessa, sitten kartan omat laatat"]
-    listat = [([f"{nimi}:", *(f"    dw {len(laatat)}, " + ", ".join(f"${s:04X}" for s in laatat) + ", 0" for laatat in pari)],
-               sum(2 * len(laatat) + 4 for laatat in pari)) for pari, nimi in paluulistat.items()]
-    asm += sijoita(listat, [(n, a) for n, a in lohkot.items() if n.startswith("ROM_TG_84_")], "paluureittien piirtolistat")
 
     asm += ["org !ROM_TG_B8_2_Alku", "TG_Tasot:          ; huoneen tiedot, 0 = tasoa ei vielä ole"]
     for tekniikka in TEKNIIKAT:

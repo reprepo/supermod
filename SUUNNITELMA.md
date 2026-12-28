@@ -467,7 +467,9 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
 - **Ennätykset:** vanhat 12 tekniikkaa pysyvät samassa lohkossa ja muodossa ($70:1400), ja uudet ovat omassaan ($70:1480). Tilaa on
   yhteensä 36 tekniikalle.
 - **Huoneen tila** tehdään latauksessa RAMiin ($7E:1ADD), ja otsikko on yhteinen samankokoisille huoneille: pankissa $8F ei ole tilaa
-  yli sadan huoneen omille tiloille.
+  yli sadan huoneen omille tiloille. Huoneen PLM:t ja paluureitin laatat ovat laajennetussa osassa (`ROM_TG_Tiedot`): huoneen setup
+  luo PLM:t rivi kerrallaan pelin oman piirtopuskurin kautta, ja paluureitin laatat ovat piirron ajan pinossa. Uusi huone vie pankista
+  $8F tilaa vain, jos sen koko on uusi (13 tavua).
 - **Vesi:** pelin omaa vettä ei voi piirtää, koska harjoitusten tekstit ovat samalla kerroksella. Vedestä on fysiikka ja sininen sävy.
 - **Crouch jump:** jokainen reuna on 8 laattaa korkea, joten tavallinen hyppy tai pelkkä kyykkyhyppy ei riitä. Tasoilla 2–5 maalin edessä
   on pylväs, joka aukeaa vasta, kun kaikille reunoille on noustu crouch jumpilla: muuten yksi seinähyppy riittäisi.
