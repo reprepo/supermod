@@ -793,7 +793,8 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - Vahingon kerroin ja yhden osuman raja päätellään huoneesta (`V2_HuoneenPomo`). Muissa huoneissa vahinko on tavallinen.
 - Power bomb hajottaa HARD-Spore Spawnin myrkkypilven. Räjähdys ja pilvi tarvitsevat samat HDMA-kanavat, ja ilman tätä räjähdys ei
   näkynyt ja energialukema katosi. Boss rushissa power bombeja ei vielä ole Spore Spawnin aikaan.
-- Testit: `testit/test_hardpeli.py`. Kokonaista peliä ei ole pelattu HARDina alusta loppuun.
+- Testit: `testit/test_hardpeli.py` (pomot) ja `testit/test_hardpeli_kulku.py` (tallennus aluksella pomojen välissä, pomohuoneiden
+  toiset ovet, pako ja lopputekstit). Kokonaista peliä ei ole pelattu HARDina alusta loppuun.
 
 ### Varjo-Samuksen taistelu
 
@@ -802,6 +803,7 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - Varjo on pelin tavallinen vihollinen, joten kaikki ammukset osuvat siihen tavalliseen tapaan. Kuvan piirtää huoneen koodi.
 - **Kulku:** peilikuva pimeässä, sitten valot ja musiikki. Varjo peilaa Samuksen liikkeet ja vastaa tämän laukauksiin. Valkoinen
   välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa peilikuvaksi.
+  Jos Samus jää huoneen keskelle, peilikuva osuisi häneen. Varjo odottaa silloin hetken piilossa ja hyökkää seinän vierestä.
 - **NORMAL:** kunto 10 000, ja peilikuva laahaa 15 ruutua Samuksen perässä. **HARD:** kunto 16 000, tarkka peilikuva, nopeammat
   hyökkäykset ja kaksinkertainen vahinko. Kunnosta 7 000 alkaa raivo: valot sammuvat, varjo ei enää peilaa ja sillä on uusi syöksy.
 - **Ase:** säde, ohjus, superohjus tai pommit sen mukaan, millä pelaaja on tehnyt kierroksella eniten vahinkoa (`VS_AseVahinko`). Se
