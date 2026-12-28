@@ -3,7 +3,7 @@
 ; Mitattu pelissä:
 ; - Osuma kattoon katkaisee nousun, joten seuraava pommi voi työntää heti uudestaan.
 ; - Pommi räjähtää 52 ruutua laskemisesta ja osuu, kun pallo on korkeudeltaan alle 11 pikselin päässä siitä. Kun ilmassa on kolme
-;   pommia ja uusi lasketaan 17-19 ruudun välein, pallo putoaa työntöjen välissä vain 8-9 pikseliä ja jokainen osuu.
+;   pommia ja uusi lasketaan 17-18 ruudun välein, pallo putoaa työntöjen välissä vain 8-9 pikseliä ja jokainen osuu.
 ; - Pommin jäähy on 16 ruutua. Peli hylkää sen aikana painetun pommin, ja silloin väli venyy kaksinkertaiseksi: siksi EARLY.
 ; - Yksittäinen väli saa olla 16-20 ruutua, jos muut ovat tahdissa. Tasainen 19 putoaa usein: keskivälin on
 ;   oltava 17-18.
@@ -13,10 +13,8 @@
 ; ja saanut matkalla tarpeeksi työntöjä. Kuoppaan pudonnut aloittaa alusta.
 
 !CL_Alku    = 17                         ; ikkuna ruutuina edellisestä pommista
-!CL_Leveys  = 3
+!CL_Leveys  = 2                          ; tasainen 19 putoaa usein, joten se on jo myöhässä
 !CL_Tauko   = 45                         ; tätä pidempi väli aloittaa rytmin alusta
-!CL_Tahti   = 18
-!CL_Hidas   = 4                          ; näin paljon tahdista jäljessä hitaus on putoamisen syy
 !CL_Tuore   = 100                        ; näin vanha virhe on vielä putoamisen syy
 !CL_Reuna   = 14*16                      ; tunnelin lattia loppuu
 !CL_Katossa = 11*16+7                    ; pallon korkeus kattoa vasten
@@ -31,7 +29,6 @@ CL_Matkalla  = !TG_TekniikanMuisti+16    ; 1 = pallo lähti tunnelista ja on pys
 CL_Putoaa    = !TG_TekniikanMuisti+18    ; ruutuja uuteen yritykseen, 0 = ei pudonnut
 CL_Syy       = !TG_TekniikanMuisti+20    ; viimeisin rytmivirhe: teksti
 CL_SyyRuutu  = !TG_TekniikanMuisti+22    ; ja sen TG_Ruudut
-CL_Jaljessa  = !TG_TekniikanMuisti+24    ; ruutuja, jotka pommit ovat yhteensä jäljessä 18 ruudun tahdista
 
 TG_ceilingbomb:
     %TG_Tekniikka(!Morph|!Bombs, 0, 0, 0, 0, CL_Ruutu, CL_Yritys)
@@ -42,7 +39,6 @@ TG_ceilingbomb:
 CL_Aikaisin: db "TOO EARLY: NO BOMB CAME",0
 CL_Myohaan:  db "BOMB TOO LATE",0
 CL_Alussa:   db "BOMB 3 TIMES A SECOND",0
-CL_Hitaasti: db "TOO SLOW: BOMB SOONER",0
 CL_Kaukana:  db "STAY CLOSER TO THE BOMBS",0
 CL_Lisaa:    db "MORE BOMBS AT THE CEILING",0
 
@@ -150,12 +146,8 @@ CL_Miksi:
     LDA.L CL_Syy
     RTS
   .kaukana:
-    LDA.L CL_Jaljessa
-    CMP.W #!CL_Hidas
     LDA.W #CL_Kaukana
-    BCC +
-    LDA.W #CL_Hitaasti
-+   RTS
+    RTS
   .alussa:
     LDA.W #CL_Alussa
     RTS
@@ -205,8 +197,6 @@ CL_Pommit:
     BEQ .paluu
     LDA.L TG_Ruudut
     STA.L CL_Edellinen
-    LDA.W #$0000
-    STA.L CL_Jaljessa
   .paluu:
     RTS
 
@@ -215,13 +205,6 @@ CL_Pommit:
     CPY.W #$0000
     BEQ .hylatty
     PHA
-    CLC
-    ADC.W #!CL_Alku-!CL_Tahti
-    CLC
-    ADC.L CL_Jaljessa
-    BPL +
-    LDA.W #$0000                                ; etuajassa ei voi olla varastoon
-+   STA.L CL_Jaljessa
     LDA.L TG_Ruudut
     STA.L CL_Edellinen
     PLA
