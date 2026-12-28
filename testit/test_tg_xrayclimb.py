@@ -3,6 +3,7 @@ import functools
 import unittest
 
 import tgapu
+import tg
 from mallitekija import Nauhoitin
 from yksiseina import kiipea        # mallitekija lisää kansion testit/mallit polkuun
 
@@ -88,8 +89,8 @@ class XrayClimb(unittest.TestCase):
 class Ohitus(unittest.TestCase):
     """Seinän ohi pääsee yhden seinän wall jumpeilla sen yläpuolelle, mutta pylväs seinän päällä aukeaa vain X-Raylla."""
 
-    def tarkista(self, taso, hyppyja, ylareuna):
-        n = Nauhoitin(tgapu.lista(), HUONE + taso - 1)
+    def tarkista(self, huone, hyppyja, ylareuna):
+        n = Nauhoitin(tgapu.lista(), tg.huoneen_numero(huone))
         n.kunnes(lambda: n.x >= 78, "oikea")
         n.aja(20, "oikea", "a")
         n.kunnes(lambda: n.liike in (0, 1), "oikea")
@@ -109,13 +110,16 @@ class Ohitus(unittest.TestCase):
         self.assertLess(korkein, ylareuna * 16)
 
     def test_taso_3(self):
-        self.tarkista(3, 6, 14)
+        self.tarkista("xrayclimb_3", 6, 14)
 
     def test_taso_4(self):
-        self.tarkista(4, 9, 16)
+        self.tarkista("xrayclimb_4", 9, 16)
 
     def test_taso_5(self):
-        self.tarkista(5, 5, 18)
+        self.tarkista("xrayclimb_5", 5, 18)
+
+    def test_lopputason_osa_2(self):
+        self.tarkista("lopputricks_2", 7, 26)
 
 
 if __name__ == "__main__":
