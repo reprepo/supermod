@@ -2,6 +2,7 @@
 import re
 import unittest
 
+import tgapu
 from ajuri import Peli, rakenna
 from hardpeliapu import pelissa, pomon_luokse, siirry_ovesta
 from kierros import (BOMB_TORIZO, CROCOMIRE, MOTHER_BRAIN, POMOT, SPORE_SPAWN, ceresiin, huone, kaada, kulje,
@@ -184,23 +185,74 @@ class Tallennus(unittest.TestCase):
             muutos(kaanteinen, -1)
         self.assertEqual(kaytto(hard), [])
 
-    def test_kopio_on_samaa_vaikeutta_ja_poisto_vapauttaa_paikan(self):
+    def test_kopio_on_samaa_vaikeutta(self):
         peli = pelissa(1)
         tallenna(peli)
         peli = self.tallennuspaikkoihin(peli.sram())
-        valikko = lambda: peli.lue("PauseMenu_MenuIndex")
-        for _ in range(3):                                          # paikat B ja C ohi riville DATA COPY
-            peli.paina("alas", jalkeen=10)
-        peli.paina("a")
-        peli.aja_kunnes(lambda: valikko() == 8)
-        peli.paina("a", jalkeen=12)                                 # lähde A
-        peli.aja_kunnes(lambda: valikko() == 0xA)
-        peli.paina("a", jalkeen=12)                                 # kohde B
-        peli.aja_kunnes(lambda: valikko() == 0xC)
-        peli.paina("a", jalkeen=30)
+        self.tallennusvalikko(peli, 3, 8, 0xA, 0xC)                 # DATA COPY, lähde A, kohde B
         self.assertEqual(self.merkinta(peli, 1), self.merkinta(peli, 0))
         self.assertEqual(self.merkinta(peli, 2), b"\xff" * 4)
         self.assertEqual(bytes(peli.sram()[0x66C:0xCC8]), bytes(peli.sram()[0x10:0x66C]))
+
+    def test_normal_kopio_hard_paikan_paalle_on_normal(self):
+        """Paikka A on NORMAL ja B HARD. A kopioidaan B:n päälle."""
+        peli = pelissa(1)
+        tallenna(peli, 1)
+        hard = peli.sram()
+        peli = pelissa(0)
+        peli.kirjoita_tavut(0x700000, hard)
+        tallenna(peli, 0)
+        self.assertNotIn(self.merkinta(peli, 1), (bytes(4), b"\xff" * 4))
+        peli = self.tallennuspaikkoihin(peli.sram())
+        self.tallennusvalikko(peli, 3, 8, 0xA, 0xC)
+        self.assertEqual(bytes(peli.sram()[0x66C:0xCC8]), bytes(peli.sram()[0x10:0x66C]))
+        self.assertEqual(self.merkinta(peli, 1), bytes(4))
+
+    def test_poistetun_hard_pelin_paikkaan_voi_aloittaa_normalin(self):
+        peli = pelissa(1)
+        tallenna(peli)
+        peli = self.tallennuspaikkoihin(peli.sram())
+        self.tallennusvalikko(peli, 4, 0x16, 0x18, 0x1A)            # DATA CLEAR, paikka A
+        peli = valikkoon(peli.sram())
+        self.assertEqual((rivi(peli, START_GAME), peli.lue("V2_PeliValinta")), (NORMAL_VALITTU, 0))
+        valikosta_ceresiin(peli)
+        peli.aja(30)
+        self.assertEqual((peli.lue("BR_Vaikea"), peli.lue("V2_PeliValinta")), (0, 0))
+        self.assertEqual(rivi(valikkoon(peli.sram()), START_GAME), [], "uusi tallennus ei ole HARD")
+
+    def test_harjoittelussa_kaynti_ei_muuta_hard_pelia(self):
+        """HARD-paikasta Training Groundsin huoneeseen ja takaisin: huone on tavallinen, ja paikan peli jatkuu HARDina."""
+        peli = pelissa(1)
+        tallenna(peli)
+        sram = peli.sram()
+        peli = Peli()
+        peli.kirjoita_tavut(0x700000, sram)
+        tgapu.listalle(peli)
+        tgapu.huoneeseen(peli, 0)
+        self.assertEqual((peli.lue("BR_Tila"), peli.lue("BR_Vaikea")), (2, 0))
+        peli.aja_pelitilaan(0xF, hakkaa=("start",))
+        peli.aja(20)
+        peli.paina("select")
+        tgapu.odota_lista(peli)
+        peli.paina("b")
+        peli.aja_kunnes(lambda: (peli.lue("GameState"), peli.lue("GameOptionsMenuIndex")) == (2, tgapu.ASETUKSET), 900)
+        peli.aja(20)
+        self.assertEqual(rivi(peli, START_GAME), [("HARD", True)])
+        self.assertEqual(peli.lue_tavut(0x700000, 0x1340), sram[:0x1340])
+        while peli.lue("MenuOptionIndex"):
+            peli.paina("ylos")
+        peli.paina("start")
+        peli.aja_pelitilaan(0x1F, 6, 7, 8)
+        self.assertEqual((peli.lue("BR_Tila"), peli.lue("V2_PeliValinta")), (0, 1))
+
+    def tallennusvalikko(self, peli, rivi_, *tilat):
+        """Paikasta A alas riville rivi_ ja A-painallus siinä ja jokaisessa tilassa (PauseMenu_MenuIndex)."""
+        for _ in range(rivi_):
+            peli.paina("alas", jalkeen=10)
+        peli.paina("a", jalkeen=12)
+        for tila in tilat:
+            peli.aja_kunnes(lambda: peli.lue("PauseMenu_MenuIndex") == tila)
+            peli.paina("a", jalkeen=30 if tila == tilat[-1] else 12)
 
     def tallennuspaikkoihin(self, sram):
         peli = Peli()
