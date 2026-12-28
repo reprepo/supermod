@@ -7,9 +7,9 @@ alku 2 27
 lahto 5
 energia 299
 maali 92 18 94 21
-plm TG_PLM_Este 86 18 0
-paluu 60 27 78 27 F
-paluu 76 25 78 26 K
+plm TG_PLM_Este 87 18 0
+paluu 64 27 79 27 F
+paluu 77 25 79 26 K
 ovi vasen 23 1
 
 [kartta]
@@ -21,27 +21,27 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................................................=CCCCCCCCCCCCCCCB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................BBBBBBBBBBBBBBBB
+B...............................................................................=CCCCCCCCCCCCCCB
 B..............................................................................................B
 B..............................................................................................B
 B..............................................................................................B
 B..............................................................................................B
-B..............................................................................=FFFFFFFFFFFFLllB
-B..............................................................................BBBBBBBBBBBBBBBBB
-B..............................................FFFF.....KKKK...................BBBBBBBBBBBBBBBBB
-B..............................................BBBB.....BBBB...................BBBBBBBBBBBBBBBBB
-B..............................................BBBB.....BBBB...................BBBBBBBBBBBBBBBBB
-BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBBBBFFFFFBBBB...................BBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB~~~~~~~~~~~~~~~~~~~BBBBBBBBBBBBBBBBB
+B...............................................................................=FFFFFFFFFFFLllB
+B...............................................................................BBBBBBBBBBBBBBBB
+B..........................................................KKKKK................BBBBBBBBBBBBBBBB
+B..................................................FF......BBBBB................BBBBBBBBBBBBBBBB
+B..................................................BB......BBBBB................BBBBBBBBBBBBBBBB
+BFFFFLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBBFFFFFFBBBBB................BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB~~~~~~~~~~~~~~~~BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

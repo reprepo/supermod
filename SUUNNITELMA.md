@@ -508,7 +508,8 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
 - **Shinecharge carry** (5 tasoa): lataus viedään esteiden yli ja läpi paikkaan, josta spark lähtee. Lataus kestää 179 ruutua ja säilyy
   juostessa, volteissa ja pallona, mutta hyppynappi paikaltaan laukaisee sen. Kun pelaaja kyykistyy 14 ruutua sinisen jälkeen, latausta
-  jää 63, 35, 41 ja 14 ruutua (tasot 2-5). Taso 4 on kuin Ocean Fly: laavan yli ilmasta laukaistulla sparkilla. Taso 5 on kuin
+  jää 73, 39, 32 ja 12 ruutua (tasot 2-5). Kyykky saa myöhästyä tasolla 2 vähintään 35 ruutua ja muilla 25: ensimmäinen laatikko on
+  niin kaukana. Taso 4 on kuin Ocean Fly: laavan yli ilmasta laukaistulla sparkilla. Taso 5 on kuin
   Behemoth spark: vino spark kuopan pohjalta.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.

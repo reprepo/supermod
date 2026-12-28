@@ -23,8 +23,7 @@ def peruuta(n, x):
 def hyppy(n, x, ylos=14):
     """Juoksuvoltti kohdasta x. Hyppynappi on pohjassa ylos ruutua, ja juoksu jatkuu laskeutumiseen. Vähintään askel juoksua,
     koska hyppynappi paikaltaan laukaisee sparkin."""
-    n.kunnes(lambda: n.liike == 1, "oikea", "b")
-    n.kunnes(lambda: n.x >= x, "oikea", "b")
+    n.kunnes(lambda: n.liike == 1 and n.x >= x, "oikea", "b")
     n.aja(ylos, "oikea", "b", "a")
     n.kunnes(lambda: n.liike in (0, 1), "oikea", "b", enintaan=100)
 
@@ -54,8 +53,7 @@ def putki(n, x0, x1):
 
 def ilmasta(n, x, ruutuja, *suunta):
     """Juoksuvoltti kohdasta x ja ylös ruutuja myöhemmin. Lento suuntaan. Palauttaa latauksen jäljellä olevat ruudut."""
-    n.kunnes(lambda: n.liike == 1, "oikea", "b")
-    n.kunnes(lambda: n.x >= x, "oikea", "b")
+    n.kunnes(lambda: n.liike == 1 and n.x >= x, "oikea", "b")
     n.aja(ruutuja, "oikea", "b", "a")
     jaljella = aikaa(n)
     n.aja(2, "ylos")
@@ -68,9 +66,9 @@ def ilmasta(n, x, ruutuja, *suunta):
 def taso_1(n):
     lataa(n)
     n.aja(6)
-    hyppy(n, 722, 10)
-    putki(n, 820, 902)
-    ammu_ylos(n, 1010)
+    hyppy(n, 846, 10)
+    putki(n, 948, 998)
+    ammu_ylos(n, 1040)
     n.kunnes(lambda: n.liike in (0, 1), enintaan=200)
     n.aja(20)
 
@@ -78,9 +76,8 @@ def taso_1(n):
 def taso_2(n, reaktio=REAKTIO, tauko=6):
     lataa(n, reaktio)
     n.aja(tauko)
-    peruuta(n, 722)
-    hyppy(n, 718)
-    jaljella = ammu_ylos(n, 896)
+    hyppy(n, 866, 10)
+    jaljella = ammu_ylos(n, 992)
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=300)
     return jaljella
 
@@ -88,10 +85,9 @@ def taso_2(n, reaktio=REAKTIO, tauko=6):
 def taso_3(n, reaktio=REAKTIO, tauko=6):
     lataa(n, reaktio)
     n.aja(tauko)
-    peruuta(n, 706)
-    hyppy(n, 706, 10)
-    putki(n, 804, 886)
-    jaljella = ammu_ylos(n, 912)
+    hyppy(n, 766, 10)
+    putki(n, 868, 918)
+    jaljella = ammu_ylos(n, 944)
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=300)
     return jaljella
 
@@ -99,21 +95,19 @@ def taso_3(n, reaktio=REAKTIO, tauko=6):
 def taso_4(n, reaktio=REAKTIO, tauko=6):
     lataa(n, reaktio)
     n.aja(tauko)
-    peruuta(n, 722)
-    hyppy(n, 718)
-    hyppy(n, 804, 18)
-    jaljella = ilmasta(n, 940, 14, "oikea")
+    hyppy(n, 766, 10)
+    hyppy(n, 900)
+    jaljella = ilmasta(n, 1004, 14, "oikea")
     n.kunnes(lambda: n.maalissa, "oikea", enintaan=300)
     return jaljella
 
 
-def taso_5(n, reaktio=REAKTIO, tauko=6, paikka=924):
+def taso_5(n, reaktio=REAKTIO, tauko=6):
     lataa(n, reaktio)
     n.aja(tauko)
-    peruuta(n, 706)
-    hyppy(n, 706, 10)
-    putki(n, 804, 870)
-    n.kunnes(lambda: n.x >= paikka, "oikea", "b")
+    hyppy(n, 766, 10)
+    putki(n, 868, 918)
+    n.kunnes(lambda: n.x >= 956, "oikea", "b")
     n.kunnes(lambda: n.liike in (0, 1))
     n.aja(6)
     jaljella = aikaa(n)

@@ -2,11 +2,11 @@
 104 b oikea
 1 alas
 6
-20 b oikea
-14 b oikea a
-70 b oikea
+50 b oikea
+10 b oikea a
+34 b oikea
 6
 6 a
 30 ylos a
-65
-145 oikea
+66
+100 oikea

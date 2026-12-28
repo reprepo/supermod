@@ -22,10 +22,10 @@ TG_sparkcarry:
   .o5: db "SPARK FROM THE PALE FLOOR",!N_Rivi,"HOLD ",!N_Hyppy," AND ",!N_TahtaaYlos,!N_Rivi,"TO FLY UP THE SLANT",0
 
 ; Laukaisupaikka alkaa kohdasta Vasen ja pylvään puoli kohdasta Oikea. Lennon pitää päättyä: vähintään LoppuX, enintään LoppuY
-KUL_Vasen: dw 976, 880, 896, 896, 928
-KUL_Oikea: dw 1360, 960, 976, 1264, 1008
-KUL_LoppuX: dw 0, 0, 0, 1264, 0
-KUL_LoppuY: dw 9999, 200, 200, 9999, 186
+KUL_Vasen: dw 1008, 976, 928, 944, 944
+KUL_Oikea: dw 1360, 1056, 1008, 1280, 1040
+KUL_LoppuX: dw 0, 0, 0, 1280, 0
+KUL_LoppuY: dw 9999, 232, 232, 9999, 186
 KUL_Suunnat: dw KUL_T_Kuilu, KUL_T_Kuilu, KUL_T_Kuilu, KUL_T_Aukko, KUL_T_Vino
 
 KUL_Yritys:

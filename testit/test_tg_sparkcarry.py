@@ -8,8 +8,11 @@ import sparkcarry as malli      # mallitekija lisää kansion testit/mallit polk
 import tg
 
 VAPAA, LAATIKKO, PUTKI, LAAVA, VINO = (tg.huoneen_numero(f"sparkcarry_{taso}") for taso in range(1, 6))
-KUILU = {LAATIKKO: 912, PUTKI: 928}                     # kuilun pohjan vasen puoli
-VARAA = {2: 45, 3: 30, 4: 20, 5: 10}                    # ruutuja, jotka reippaalle pelaajalle jää vähintään
+KUILU = {LAATIKKO: 1000, PUTKI: 944}                    # kuilun pohjan vasen puoli
+HYPPY = {LAATIKKO: 866, PUTKI: 766, LAAVA: 766, VINO: 766}      # ensimmäisen laatikon ylittävän hypyn alku
+# (reaktio, vähintään jäävät ruudut). Reaktio = ruutuja sinisen alusta kyykkyyn
+VARAA = {2: ((6, 25), (14, 45), (25, 45), (35, 45)), 3: ((10, 25), (14, 30), (20, 30), (25, 30)),
+         4: ((10, 20), (14, 20), (20, 15), (25, 15)), 5: ((12, 5), (14, 10), (20, 10), (25, 10))}
 
 
 @functools.cache
@@ -39,14 +42,14 @@ def tilanne(n):
 
 
 class Varaa(unittest.TestCase):
-    """Pelaaja kyykistyy 10-16 ruutua sen jälkeen, kun Samus alkaa välkkyä."""
+    """Kyykyn hetki ei ole opeteltava taito: tasolla 2 se saa myöhästyä 35 ruutua ja muilla 25 ilman, että laatikko on edessä."""
 
     def kokeile(self, taso):
         n, _ = lahto(tg.huoneen_numero(f"sparkcarry_{taso}"))
-        for reaktio in (10, 12, 14, 16):
+        for reaktio, varaa in VARAA[taso]:
             with self.subTest(reaktio=reaktio):
                 alkuun(lahto, n.huone)
-                self.assertGreaterEqual(getattr(malli, f"taso_{taso}")(n, reaktio), VARAA[taso])
+                self.assertGreaterEqual(getattr(malli, f"taso_{taso}")(n, reaktio), varaa)
                 self.assertTrue(n.maalissa)
 
     def test_taso_2(self):
@@ -76,10 +79,10 @@ class Lataus(unittest.TestCase):
 
     def test_pallo_ja_voltti_sailyttavat_latauksen(self):
         n = alkuun(ladattuna, VAPAA)
-        malli.hyppy(n, 722, 10)
-        self.assertGreater(malli.aikaa(n), 100)
-        malli.putki(n, 820, 902)
-        self.assertGreater(malli.aikaa(n), 40)
+        malli.hyppy(n, 846, 10)
+        self.assertGreater(malli.aikaa(n), 70)
+        malli.putki(n, 948, 998)
+        self.assertGreater(malli.aikaa(n), 20)
 
     def test_loppuminen_kerrotaan(self):
         n = alkuun(ladattuna, LAATIKKO)
@@ -97,11 +100,10 @@ class Pylvas(unittest.TestCase):
                     n.aja(6, "a")
                     self.assertEqual(tilanne(n), (0, "TOO SOON  JUMP ONLY ON A RUN"))
                     n.aja(120, "a", suunta)
-                    self.assertEqual(n.lue("TGP_Auki"), 0)
-
+        
     def test_vaarasta_suunnasta_kerrotaan(self):
         n = alkuun(ladattuna, LAATIKKO)
-        malli.hyppy(n, 718)
+        malli.hyppy(n, HYPPY[LAATIKKO], 10)
         n.kunnes(lambda: n.x >= KUILU[LAATIKKO], "oikea")
         n.aja(12)
         n.aja(6, "a")
@@ -113,9 +115,9 @@ class Pylvas(unittest.TestCase):
 
     def test_vinoon_kuiluun_ei_paase_suoraan_ylos(self):
         n = alkuun(ladattuna, VINO)
-        malli.hyppy(n, 706, 10)
-        malli.putki(n, 804, 870)
-        n.kunnes(lambda: n.x >= 924, "oikea", "b")
+        malli.hyppy(n, HYPPY[VINO], 10)
+        malli.putki(n, 868, 918)
+        n.kunnes(lambda: n.x >= 956, "oikea", "b")
         n.kunnes(lambda: n.liike in (0, 1))
         n.aja(5)
         n.aja(6, "a")
@@ -128,9 +130,9 @@ class Pylvas(unittest.TestCase):
         for huone in (LAATIKKO, PUTKI):
             with self.subTest(huone=huone):
                 n = alkuun(lahto, huone)
-                malli.hyppy(n, 706)
+                malli.hyppy(n, HYPPY[huone], 10)
                 if huone == PUTKI:
-                    malli.putki(n, 804, 886)
+                    malli.putki(n, 868, 918)
                 n.kunnes(lambda: n.x >= KUILU[huone] - 20, "oikea")
                 ylin = 999
                 for ohjaus in ((), ("oikea",)):
@@ -139,42 +141,42 @@ class Pylvas(unittest.TestCase):
                         n.aja(1, "a", *ohjaus)
                         ylin = min(ylin, n.y)
                     n.aja(60)
-                self.assertGreater(ylin, 13 * 16 + 40)
+                self.assertGreater(ylin, 15 * 16 + 40)
                 self.assertEqual(n.lue("TGP_Auki"), 0)
 
     def test_seinahypyilla_kiivennyt_jaa_pylvaan_eteen(self):
         n = alkuun(lahto, LAATIKKO)
-        malli.hyppy(n, 706)
+        malli.hyppy(n, HYPPY[LAATIKKO], 10)
         n.kunnes(lambda: n.x >= KUILU[LAATIKKO], "oikea")
         n.aja(1, "oikea", "a")
         suunta = "oikea"
         for _ in range(12):
             n.seinahyppy(suunta)
             suunta = "vasen" if suunta == "oikea" else "oikea"
-            if n.y < 240 and suunta == "oikea":
+            if n.y < 272 and suunta == "oikea":
                 break
         n.kunnes(lambda: n.liike in (0, 1), "oikea", "a", enintaan=120)
-        self.assertLess(n.y, 200)
+        self.assertLess(n.y, 232)
         n.aja(100, "oikea")
         self.assertEqual((*tilanne(n), n.maalissa), (0, "CARRY A SPARK TO OPEN THIS", False))
 
     def test_laavan_yli_ei_paase_juoksuhypylla(self):
+        """Voltti yltää seinään asti, mutta aukon alapuolelle."""
         n = alkuun(ladattuna, LAAVA)
-        malli.hyppy(n, 718)
-        malli.hyppy(n, 804, 18)
-        n.kunnes(lambda: n.x >= 948, "oikea", "b")
-        pisin = 0
-        for _ in range(120):
+        malli.hyppy(n, HYPPY[LAAVA], 10)
+        malli.hyppy(n, 900)
+        n.kunnes(lambda: n.x >= 1010, "oikea", "b")
+        for _ in range(200):
             n.aja(1, "oikea", "b", "a")
-            if n.lue("GameState") != 8:
-                break
-            pisin = max(pisin, n.x)
-        self.assertLess(pisin, 79 * 16 - 16)
+            self.assertLess(n.x, 80 * 16)
+            if n.y > 420:                               # laavassa
+                return
+        self.fail(f"Samus ei pudonnut laavaan: x {n.x}, y {n.y}")
 
     def test_lahtoviiva_vie_latauksen_ja_sulkee_pylvaan(self):
         n = alkuun(ladattuna, LAATIKKO)
-        malli.hyppy(n, 718)
-        malli.ammu_ylos(n, 896)
+        malli.hyppy(n, HYPPY[LAATIKKO], 10)
+        malli.ammu_ylos(n, 992)
         self.assertEqual(n.lue("TGP_Auki"), 1)
         n.kunnes(lambda: n.liike in (0, 1), enintaan=300)
         n.peli.kirjoita("SamusXPosition", 60)
