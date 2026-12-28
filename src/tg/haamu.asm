@@ -135,6 +135,10 @@ Haamu_AlustaHuone:
     LDX.W #Palettes_SpriteP1
     CMP.W #!EiVihollisia
     BEQ +
+    TAX
+    LDA.L $A10000,X                             ; ensimmäisen vihollisen EnemyHeader (pankissa $A1)
+    CMP.W #EnemyHeaders_Zebetite                ; Zebetite/Rinka kovakoodaavat paletin 2 ja vievät Mother Brainin laattoja
+    BEQ .paluu
     LDY.W #!Haamu_VihLaatta|$0400               ; huoneen vihollisella on laatat $7000 ja paletti 1, haamulla $7C00 ja paletti 2
     LDX.W #Palettes_SpriteP1+$20
 +   TYA

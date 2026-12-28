@@ -42,18 +42,31 @@ class ZebetiteSkip(unittest.TestCase):
         self.assertEqual(n.lue("SRAMMirror_Event") & 0x0038, 0)
 
     def test_ilman_alas_pitoa_kertoo_syy_ja_palauttaa_alkuun(self):
-        """Jos pelaaja ei pidä alas pohjassa törmäyksen lopussa, hän ei jää jumiin seinään."""
-        n = Nauhoitin(tgapu.lista(), Z2)
-        malli.lataa_suoralla(n)
-        n.kunnes(lambda: n.x >= 811, "oikea", "b", enintaan=220)
-        n.aja(4, "oikea")
-        n.aja(6, "a")
-        n.aja(25, "a", "r")
-        n.kunnes(lambda: n.lue("Pose") != 0xCD, enintaan=90)
-        n.aja(40)
-        self.assertEqual(tgapu.palaute(n.peli), "HOLD DOWN AS SPARK ENDS")
-        n.peli.aja_kunnes(lambda: n.peli.lue("SamusXPosition") < 100, 120)
-        self.assertLess(n.peli.lue("SamusXPosition"), 100)
+        """Jos pelaaja ei pidä alas pohjassa törmäyksen lopussa tai hyppää ilman alas-nappia, hän ei jää jumiin seinään."""
+        for tap_a in (False, True):
+            with self.subTest(tap_a=tap_a):
+                n = Nauhoitin(tgapu.lista(), Z2)
+                malli.lataa_suoralla(n)
+                n.kunnes(lambda: n.x >= 811, "oikea", "b", enintaan=220)
+                n.aja(4, "oikea")
+                n.aja(6, "a")
+                n.aja(25, "a", "r")
+                if tap_a:
+                    n.kunnes(lambda: n.lue("Pose") != 0xCD, "alas", enintaan=90)
+                    n.aja(4, "alas")
+                    n.aja(3, "a")                       # hyppy ilman alas-nappia -> Pose=$27, Y=154
+                    n.aja(35)
+                else:
+                    n.kunnes(lambda: n.lue("Pose") != 0xCD, enintaan=90)
+                    n.aja(40)
+                self.assertEqual(tgapu.palaute(n.peli), "HOLD DOWN AS SPARK ENDS")
+                n.peli.aja_kunnes(lambda: n.peli.lue("SamusXPosition") < 100, 120)
+                self.assertLess(n.peli.lue("SamusXPosition"), 100)
+
+    def test_haamu_ohitetaan_ja_sekoitus_suodattaa_glitchin(self):
+        self.assertIn("zebetiteskip", tg.GLITCHIT)
+        p = tgapu.harjoitus(Z2)
+        self.assertEqual(p.lue("Haamu_Piirtyy"), 0)
 
     def test_ilman_shinesparkia_ei_paase_zebetiten_lapi(self):
         n = Nauhoitin(tgapu.lista(), Z2)

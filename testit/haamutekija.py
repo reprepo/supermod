@@ -12,8 +12,9 @@ import tg
 
 
 def pomohuone(nimi):
-    """Pomo käyttää haamun laattoja ja paletteja, joten sen huoneessa haamua ei voi piirtää."""
-    return tg.Taso(tg.KARTAT / f"{nimi}.txt").pomo is not None
+    """Pomo tai Zebetite käyttää haamun laattoja ja paletteja, joten sen huoneessa haamua ei voi piirtää."""
+    taso = tg.Taso(tg.KARTAT / f"{nimi}.txt")
+    return taso.pomo is not None or any(v[0] == "Zebetite" for v in taso.viholliset)
 
 
 def tee(nimi):

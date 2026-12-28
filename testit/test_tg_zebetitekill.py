@@ -45,6 +45,27 @@ class ZebetiteKill(unittest.TestCase):
         n.aja(2)
         self.assertEqual(n.lue("TG_Putki"), 0)
         self.assertIn("HEALED", tgapu.palaute(n.peli))
+        # Peruutetaan takaisin merkille: parantumisen jälkeinen ensimmäinen puhdas osuma lasketaan heti
+        n.kunnes(lambda: n.x <= 40 * 16 + 8, "vasen", enintaan=120)
+        n.aja(2, "oikea")
+        malli._laukaus(n)
+        self.assertEqual(n.lue("TG_Putki"), 1)
+        self.assertIn("CLEAN HIT", tgapu.palaute(n.peli))
+
+    def test_lahilaukaus_ei_kasvata_putkea_ja_ohjukset_tayttyvat(self):
+        n = huone(1)
+        n.kunnes(lambda: n.x >= 21 * 16, "oikea", "b")
+        n.aja(18, "oikea", "b", "a")
+        n.kunnes(lambda: n.lue("SamusYDirection") == 0, "oikea", "b")
+        n.aja(1, "select")
+        n.aja(5)
+        n.kunnes(lambda: n.x >= 49 * 16, "oikea")
+        n.aja(1, "x")
+        n.aja(20)
+        self.assertEqual(n.lue("TG_Putki"), 0)
+        self.assertIn("HEALED", tgapu.palaute(n.peli))
+        self.assertEqual(n.lue("Missiles"), n.lue("MaxMissiles"))
+        self.assertEqual(n.lue("Haamu_Piirtyy"), 0)
 
     def test_tapahtumabitit_sailyvat_nollina_tuhoamisen_jalkeen(self):
         n = huone(2)

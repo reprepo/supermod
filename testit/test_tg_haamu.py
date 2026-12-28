@@ -334,8 +334,11 @@ class Tallennus(unittest.TestCase):
 class Mallit(unittest.TestCase):
     def test_haamu_on_jokaisella_mallilla_paitsi_pomoilla(self):
         """Haamun sisällön vertaa malliin test_tg_mallit."""
+        def ei_haamua(polku):
+            taso = tg.Taso(tg.KARTAT / polku.name)
+            return taso.pomo is not None or any(v[0] == "Zebetite" for v in taso.viholliset)
         self.assertEqual({p.stem for p in tg.HAAMUT.glob("*.txt")},
-                         {p.stem for p in tg.MALLIT.glob("*.txt") if tg.Taso(tg.KARTAT / p.name).pomo is None})
+                         {p.stem for p in tg.MALLIT.glob("*.txt") if not ei_haamua(p)})
 
 
 class Kytkin(unittest.TestCase):

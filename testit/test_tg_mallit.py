@@ -19,7 +19,7 @@ class Mallit(unittest.TestCase):
         else:
             self.assertEqual(maalissa, 1, peli.tilanne())   # 1 = ei uusi ennätys
         self.assertEqual(peli.lue_tavut("TG_Ennatykset", 10 * tg.PAIKKOJA), bytes(10 * tg.PAIKKOJA))
-        if tiedot.pomo is None:
+        if tiedot.pomo is None and not any(v[0] == "Zebetite" for v in tiedot.viholliset):
             self.assertEqual(haamu, tg.lue_haamu(tg.HAAMUT / f"{tiedot.nimi}.txt"),
                              "malli tai huone on muuttunut: aja testit/haamutekija.py")
         tgapu.odota_huone(peli)

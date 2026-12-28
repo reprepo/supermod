@@ -5,6 +5,7 @@ laatasto A
 alku 2 13
 lahto 5
 ovi vasen 9 0
+paluu 51 9 51 12 .
 esineet morph speed hijump
 vihollinen Zebetite 51 6
 

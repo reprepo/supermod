@@ -46,7 +46,10 @@ ZS_Ruutu:
     LDA.L SRAMMirror_Event
     AND.W #$FFC7
     STA.L SRAMMirror_Event
-    LDA.L TG_Paluulla
+    LDA.W TimeIsFrozenFlag
+    BEQ +
+    RTL
++   LDA.L TG_Paluulla
     ORA.L TG_Maalissa
     BEQ .aktiivinen
     LDA.W Enemy_properties
@@ -101,16 +104,17 @@ ZS_Ruutu:
     RTL
 
   .crashOhi:
+    ; Ainoa läpäisevä kyykkyasento seinän sisällä on Pose=$0001, Y=156 (alas pidettynä törmäyksen lopusta).
+    ; Jos pelaaja hyppää ilman alas-nappia (Pose=$0027, Y=154) tai myöhästyy (Y=160), hän jää jumiin -> uusi yritys.
+    LDA.W SamusYPosition
+    CMP.W #156
+    BNE .jumi
+    LDA.W Pose
+    CMP.W #$0001
+    BNE .jumi
     LDA.L TG_Napit
     BIT.W #$0400                                ; alas pohjassa
-    BNE .kyykky
-    LDA.W Pose
-    CMP.W #$0027
-    BNE .jumi
-    LDA.W SamusYPosition
-    CMP.W #155
-    BCS .jumi
-  .kyykky:
+    BEQ .jumi
     LDA.W #$0000
     STA.L ZS_Jumi
     LDA.L ZS_Sisalla
@@ -123,9 +127,6 @@ ZS_Ruutu:
     RTL
 
   .jumi:
-    LDA.W SamusYPosition
-    CMP.W #156
-    BCC .paluu
     LDA.L ZS_Jumi
     INC
     STA.L ZS_Jumi
