@@ -511,7 +511,7 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   ilmassa, joten heilautuksella tai seinähypyillä kielekkeelle päässyt ei pääse maaliin. Uusi heilautus nollaa hypyt paitsi tasolla 5.
 - **Jatkuva vino bomb jump** (mitattu pelissä): rytmi toistuu kahden työnnön välein. Työnnön hetkellä lasketaan pommi, pallo ohjataan
   takaisin sen viereen, ja nousun huipulla lasketaan toinen pommi. Ensimmäinen pommi antaa heikon työnnön, joka vie pallon toisen luo,
-  ja se nostaa kunnolla. Kaksi työntöä vie noin 42 pikseliä ylös ja eteen, eikä ketjulla ole ylärajaa. Toisen pommin ikkuna on 8 ruutua
+  ja se nostaa kunnolla. Kaksi työntöä vie noin 42 pikseliä ylös ja eteen; kahdeksan työntöä on kokeiltu. Toisen pommin ikkuna on 8 ruutua
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
 - **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
   hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
