@@ -278,8 +278,8 @@ class Taistelu(unittest.TestCase):
         peli = self.peli
         valo = taustan_kirkkaus(peli)
         self.raivoon()
+        siirra(peli, 0x88, 0x10B, askel=16)                         # nopeammin kuin Samus putoaa: perillä ennen kuin valo palaa
         self.assertTrue(peli.lue("V2_Pimea"))
-        siirra(peli, 0x88, 0x10B)
         while peli.lue("V2_Pimea"):
             self.assertEqual(tasanne(peli), EHJA, "varoitus ei näkyisi pimeässä")
             self.assertFalse(ammukset(peli, KIVI))
@@ -389,25 +389,50 @@ class Taistelu(unittest.TestCase):
         peli = self.peli
         aseta_kyvyt(peli, 0x1004, 0x1000)
         with self.subTest("seinähypyllä vasemmalle tasanteelle"):
-            siirra(peli, 0x40, 0x18B)
-            for _ in range(20):
-                self.ruutu()
-            for napit, kesto in SEINAHYPPY:
-                for _ in range(kesto):
-                    self.ruutu(*napit)
-            self.kunnes(lambda: tasanne(peli)[0] == 0x8146, 30)
-        for x, sarake in ((0x9C, VASEN), (0xE8, OIKEA)):
+            self.assertTrue(any(self.nouseeko_seinahypylla(odotus) for odotus in range(0, 300, 60)))
+        peli.lataa(self.alku)                                       # Kraid kävelee edestakaisin. Kaukaa ohjus ehtii suuhun huonommin
+        ajattelee = lambda: peli.lue("Kraid_function") == osoite(peli, "Function_Kraid_MainLoop_Thinking")
+        hetket = []
+        for _ in range(6):
+            self.kunnes(lambda: ajattelee() and peli.lue("Kraid_thinkingTimer") > 30, 6000)
+            hetket.append((peli.lue("Enemy_XPosition"), peli.tallenna()))
+            self.kunnes(lambda: not ajattelee(), 600)
+        hetket.sort(key=lambda hetki: hetki[0])
+        for x in (0x9C, 0xE8):
             with self.subTest("ohjus suuhun ennen kuin tasanne hajoaa", x=x):
-                peli.lataa(self.alku)
-                aseta_kyvyt(peli, 0x1004, 0x1000)
-                siirra(peli, x, 0x10B)
-                peli.kirjoita("Kraid_thinkingTimer", 2)
-                peli.kirjoita("Missiles", 20)
-                peli.kirjoita("SelectedHUDItem", 1)
-                kunto = peli.lue("Enemy_health")
-                for ruutu in range(110):
-                    self.ruutu(*(("a",) if ruutu % 50 < 14 else ()), *(("x",) if ruutu % 10 < 2 else ()))
-                self.assertLessEqual(peli.lue("Enemy_health"), kunto - 100)
+                self.assertTrue(any(self.osuuko_suuhun(hetki, x, hyppy, laukaus)
+                                    for _, hetki in hetket for hyppy in range(0, 50, 7) for laukaus in (0, 3, 6)))
+
+    def nouseeko_seinahypylla(self, odotus):
+        """Kynsi tai kivi voi osua hyppyyn, joten pelaajakin valitsee hetken."""
+        peli = self.peli
+        peli.lataa(self.alku)
+        aseta_kyvyt(peli, 0x1004, 0x1000)
+        siirra(peli, 0x40, 0x18B)
+        for _ in range(20 + odotus):
+            self.ruutu()
+        for napit, kesto in SEINAHYPPY:
+            for _ in range(kesto):
+                self.ruutu(*napit)
+        for _ in range(30):
+            if tasanne(peli)[0] == TARINA | 0x8000:
+                return True
+            self.ruutu()
+        return False
+
+    def osuuko_suuhun(self, alku, x, hyppy, laukaus):
+        """Hyppii tasanteella ja ampuu, kun suu aukeaa. Osuma riippuu siitä, missä vaiheessa hyppy ja laukaus ovat silloin."""
+        peli = self.peli
+        peli.lataa(alku)
+        aseta_kyvyt(peli, 0x1004, 0x1000)
+        siirra(peli, x, 0x10B, askel=16)
+        peli.kirjoita("Kraid_thinkingTimer", 2)
+        peli.kirjoita("Missiles", 20)
+        peli.kirjoita("SelectedHUDItem", 1)
+        kunto = peli.lue("Enemy_health")
+        for ruutu in range(110):
+            self.ruutu(*(("a",) if (ruutu + hyppy) % 50 < 14 else ()), *(("x",) if (ruutu + laukaus) % 10 < 2 else ()))
+        return peli.lue("Enemy_health") <= kunto - 100
 
     def test_kivet_katoavat_kuollessa(self):
         peli = self.peli
