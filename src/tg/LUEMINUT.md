@@ -75,7 +75,7 @@ Palaute, kaikki `JSL`:
 
 | Rutiini | Käyttö |
 |---|---|
-| `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys. GOOD, putki kasvaa |
+| `TG_Onnistui` | A = monesko ruutu ikkunassa (0 = ensimmäinen), X = ikkunan leveys (rajataan ikkunan reunoihin). GOOD, putki kasvaa |
 | `TG_Ohi` | Samat. Negatiivinen A = EARLY, A ≥ leveys = LATE. Putki nollautuu |
 | `TG_Ajoitus` | Kuten `TG_Onnistui`, mutta putki ei kasva: oikea ajoitus, joka ei vielä ole suoritus |
 | `TG_Suoritus`, `TG_Virhe` | Putki kasvaa tai nollautuu ilman palkkia |
@@ -91,7 +91,7 @@ Muut apurutiinit, kaikki `JSL`:
 | `TG_UusiYritys` | Pomohuone alusta. Kuten `TG_Uudestaan`, mutta putki jatkuu |
 | `TG_Uudestaan` | Sama huone alusta. X = 0, tai 1, kun huoneen malli käynnistyy |
 | `TG_PoistaAmmukset` | X = viimeisen poistettavan ammuksen indeksi: $08 = laukaukset, $12 = myös pommit |
-| `TG_OsututTaulut` | X = ammus, A = suurin etäisyys pikseleinä. Palauttaa A = osuttujen maalitaulujen bitit ja C = 1, jos jokin osui. X, Y ja DP_Temp14–1E muuttuvat |
+| `TG_OsututTaulut`, `TG_OsututTaulutXY` | X = ammus, A = suurin etäisyys pikseleinä (`XY`: A = x- ja Y = y-etäisyys). Palauttaa A = osuttujen maalitaulujen bitit ja C = 1, jos jokin osui. X, Y ja DP_Temp14–1E muuttuvat |
 
 Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO`. Tekniikan rutiini ohjaa niitä muuttujilla:
 
@@ -146,4 +146,4 @@ $PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pä�
 
 Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
 `$PY testit/paluureitti.py walljump_2`. Jos reittiä ei löydy, avaa sitä asetuksella `paluu`. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
-loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py`.
+loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py` ja `mallitekija.viivalla(huone)`.
