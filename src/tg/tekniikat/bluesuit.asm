@@ -188,6 +188,7 @@ BL_Seuraa:
   .hiljaa:
     LDA.W #$0000
     STA.L BL_Puku
+    STA.L BL_Seinat
     STA.L BL_Kerrottu
     RTS
 
