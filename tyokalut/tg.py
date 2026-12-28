@@ -96,7 +96,9 @@ POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": 
 MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
                  "    dw $FFFF : db 0"], 35)
 PAIKKOJA = 112                  # tekniikoita enintään (!TG_Tekniikoita)
-TEKNIIKAN_TILA = 0x400, 0x800   # paikat 0-35 ja uudemmat
+TEKNIIKAN_TILA = 0x400          # tavua koodille. Paikoista 36- alkaen tiedosto voi pyytää muuta rivillä "; tila 1536"
+KIINTEITA = 36                  # näiden tekniikoiden koodilla on oma vakiopaikka
+KOODIPANKIT = range(0x80, 0xC0) # muissa pankeissa työmuisti ei näy osoitteissa $0000-$1FFF
 ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
@@ -355,6 +357,31 @@ def sijoita(kappaleet, lohkot, mita):
     return ulos
 
 
+def tila(polku):
+    """Montako tavua tekniikan koodi pyytää."""
+    pyynto = re.search(r"^; tila (\d+)$", polku.read_text(encoding="utf-8"), re.M)
+    return int(pyynto[1]) if pyynto else TEKNIIKAN_TILA
+
+
+def koodin_paikat(tilat, lohkot):
+    """{tekniikka: (osoite, tavuja)}. tilat = {tekniikka: tavuja} järjestyksessä TEKNIIKAT."""
+    def alueet(etu):
+        valitut = [alue for nimi, alue in lohkot.items() if nimi.startswith(etu)]
+        if any(alku >> 16 not in KOODIPANKIT for alku, _ in valitut):
+            raise Karttavirhe(f"{etu}: koodi toimii vain pankeissa $80-$BF (muisti.asm)")
+        return valitut
+    vakiot = [alku + k for alku, loppu in alueet("ROM_TG_Tekniikat") for k in range(0, loppu + 1 - alku, TEKNIIKAN_TILA)]
+    paikat = {t: (vakiot[TEKNIIKAT.index(t)], TEKNIIKAN_TILA) for t in tilat if t in TEKNIIKAT[:KIINTEITA]}
+    vapaat = [[alku, loppu + 1] for alku, loppu in alueet("ROM_TG_UudetTekniikat")]
+    for tekniikka in sorted(set(tilat) - set(paikat), key=lambda t: (-tilat[t], TEKNIIKAT.index(t))):
+        lohko = next((v for v in vapaat if v[1] - v[0] >= tilat[tekniikka]), None)
+        if lohko is None:
+            raise Karttavirhe(f"{tekniikka}: koodi ei mahdu varattuihin lohkoihin (muisti.asm)")
+        paikat[tekniikka] = (lohko[0], tilat[tekniikka])
+        lohko[0] += tilat[tekniikka]
+    return paikat
+
+
 def sivujen_ryhmat(nimet):
     """Kaikki sivujen nimet eivät mahdu riville. Palauttaa jokaiselle sivulle (alku, loppu) sanataulukon tavuina."""
     ryhmat = [[]]
@@ -469,13 +496,8 @@ def kaanna(tulos):
     olemassa = [t for t in TEKNIIKAT if (KOODI / f"{t}.asm").is_file()]
     asm += [f"    dl {'TG_' + t if t in olemassa else '0'}" for t in TEKNIIKAT] + ["    dl 0"] * (PAIKKOJA - len(TEKNIIKAT))
     asm += listan_taulukot(olemassa, tasot) + ["warnpc !ROM_TG_B8_2_Loppu+1"]
-    paikat = [(alku + k, koko) for koko, etu in zip(TEKNIIKAN_TILA, ("ROM_TG_Tekniikat", "ROM_TG_UudetTekniikat"))
-              for nimi, (alku, loppu) in lohkot.items() if nimi.startswith(etu) for k in range(0, loppu + 1 - alku, koko)]
-    if len(paikat) < PAIKKOJA:
-        raise Karttavirhe(f"koodille on vain {len(paikat)} paikkaa (muisti.asm)")
-    for tekniikka, (paikka, koko) in zip(TEKNIIKAT, paikat, strict=False):
-        if tekniikka in olemassa:
-            asm += [f"!TG_Alku = ${paikka:06X}", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"', f"warnpc ${paikka + koko:06X} ; {koko} tavua"]
+    for tekniikka, (paikka, koko) in koodin_paikat({t: tila(KOODI / f"{t}.asm") for t in olemassa}, lohkot).items():
+        asm += [f"!TG_Alku = ${paikka:06X}", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"', f"warnpc ${paikka + koko:06X} ; {koko} tavua"]
     (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 
 

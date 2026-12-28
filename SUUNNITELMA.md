@@ -634,7 +634,9 @@ Työ kootaan haaraan `feat/speedrun`, jonka pohja on `feat/v3-lisaa`. Sovitut te
 - **Huonenumerot** eivät mahdu enää tavuun: maaliovelle tulo merkitään bitillä $4000, ja lopputasojen vaatimukset ovat sanoja.
 - **Sivut:** JUMPS, BALL, SPEED ja TRICKS lukituksineen eivät muutu. Uudet ovat MOVES, ROUTES, SHOTS, CLIPS, SPARKS, BOSSES, TOURIAN ja
   GLITCHES. Kaikki nimet eivät mahdu riville, joten näkyvissä ovat ne, joiden joukossa avoin sivu on. Tyhjä sivu ei näy.
-- **Koodi:** paikoilla 36-111 on 2048 tavua kullekin (pankit $E5-$E9), vanhoilla edelleen 1024.
+- **Koodi:** vain pankeissa $80-$BF, koska muualla työmuisti ei näy osoitteissa $0000-$1FFF. Kentät ja nauhat siirtyivät laajennettuun osaan, ja
+  pankeista vapautuneet noin 50 kt ovat paikkojen 36-111 koodille. Jokainen tekniikka saa pyytämänsä tilan (`; tila 768`). Vanhoilla on
+  edelleen 1024 tavua kullakin.
 
 ### Tekninen toteutus
 

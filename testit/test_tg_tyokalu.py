@@ -22,6 +22,18 @@ class Ketjut(unittest.TestCase):
                                                "loppuspeed", "lopputricks", "finaali"))
         self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
 
+    def test_koodi_menee_vain_pankkeihin_joissa_tyomuisti_nakyy(self):
+        lohkot = {"ROM_TG_Tekniikat": (0x808000, 0x810FFF), "ROM_TG_UudetTekniikat1": (0x89F800, 0x89FFFF),
+                  "ROM_TG_UudetTekniikat2": (0x8EF000, 0x8EFFFF)}
+        vanhat, uudet = tg.TEKNIIKAT[:2], tg.TEKNIIKAT[tg.KIINTEITA:][:3]
+        paikat = tg.koodin_paikat(dict.fromkeys(vanhat, 1024) | dict(zip(uudet, (512, 2048, 1536))), lohkot)
+        self.assertEqual(paikat, {vanhat[0]: (0x808000, 1024), vanhat[1]: (0x808400, 1024),
+                                  uudet[1]: (0x89F800, 2048), uudet[2]: (0x8EF000, 1536), uudet[0]: (0x8EF600, 512)})
+        with self.assertRaisesRegex(tg.Karttavirhe, "ei mahdu"):
+            tg.koodin_paikat(dict.fromkeys(uudet, 2560), lohkot)
+        with self.assertRaisesRegex(tg.Karttavirhe, "pankeissa"):
+            tg.koodin_paikat({}, lohkot | {"ROM_TG_UudetTekniikat3": (0xE58000, 0xE5FFFF)})
+
     def test_jokainen_sivu_nakyy_omassa_ryhmassaan(self):
         ryhmat = tg.sivujen_ryhmat(list(tg.SIVUT))
         self.assertEqual(ryhmat[:4], [(0, 8)] * 4, "neljä ensimmäistä sivua näkyvät kuten ennen")
