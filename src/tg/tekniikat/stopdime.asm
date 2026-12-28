@@ -17,7 +17,7 @@ TG_stopdime:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, SD_Ruutu, SD_Yritys)
     dw .o1, .o2, .o3
   .o1: db "RUN ",!N_Juoksu,". FIRST HOLD ",!N_TahtaaYlos,!N_Rivi,"THEN LET GO OF ",!N_Oikea,!N_Rivi,"TO STOP WITHOUT SLIDING",0
-  .o2: db "RUN ",!N_Juoksu," AND STOP",!N_Rivi,"ON THE LIGHT STONES",0
+  .o2: db "RUN ",!N_Juoksu," AND STOP",!N_Rivi,"ON THE MARK",0
   .o3: db "STOP ON ALL THREE MARKS",!N_Rivi,"IN ORDER",0
 
 ; Merkit tasoittain: Samuksen x vähintään ja enintään

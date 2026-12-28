@@ -96,7 +96,8 @@ Valmiit PLM:t huoneisiin (`src/tg/plmt.asm`), kartan rivillä `plm NIMI X Y ARVO
 
 Mittaa ikkunan leveys pelistä, älä arvaa: aja sama tilanne eri viiveillä ja katso, mitkä onnistuvat.
 
-Huoneen läpi ei saa päästä ilman tekniikkaa. Kokeile pelissä ainakin tavallinen hyppy ja yhden seinän hyppy (`testit/mallit/yksiseina.py`).
+Huoneen läpi ei saa päästä ilman tekniikkaa. `test_tg_ohitus` kokeilee jokaisesta huoneesta pohjassa pidetyt napit ja pomppimisen. Kokeile
+itse pelissä ainakin tavallinen hyppy ja yhden seinän hyppy (`testit/mallit/yksiseina.py`).
 Jos huoneen muoto ei estä ohitusta, laita maalin eteen `TG_PLM_Este` ja sen yläpuolelle kiveä kattoon asti. Tekniikka avaa pylvään,
 kun kaikki kohdat on tehty oikein, nollaa `TGP_Auki`:n Yritys-rutiinissa ja kertoo syyn, jos pelaaja tulee kiinni olevan pylvään eteen.
 Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` (`src/tg/tekniikat/crouchjump.asm`).
