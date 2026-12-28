@@ -21,7 +21,7 @@ QD_Tehty     = !TG_TekniikanMuisti+14    ; onnistuneet lohkot samassa pudotukses
 TG_quickdrop:
     %TG_Tekniikka(!Morph, 0, 0, 0, 0, QD_Ruutu, QD_Yritys)
     dw .o1, .o2, .o3
-  .o1: db "WALK INTO THE SHAFT",!N_Rivi,"PRESS ",!N_Vasen," JUST BEFORE YOU HIT",!N_Rivi,"THE BLOCK TO KEEP FALLING",0
+  .o1: db "WALK INTO THE SHAFT",!N_Rivi,"TAP ",!N_Vasen," JUST BEFORE YOU HIT",!N_Rivi,"THE BLOCK TO KEEP FALLING",0
   .o2: db "FALL THROUGH THE BLOCK",!N_Rivi,"WITHOUT LANDING ON IT",0
   .o3: db "TWO BLOCKS IN ONE FALL",!N_Rivi,"PRESS ",!N_Vasen," AT THE FIRST ONE",!N_Rivi,"AND ",!N_Oikea," AT THE SECOND ONE",0
 
