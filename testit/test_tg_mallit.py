@@ -32,3 +32,66 @@ def _lisaa():
 
 
 _lisaa()
+
+
+# Ruutuja huoneen alusta taukoon. Kraid quick kill 5 epäonnistui odotuksilla 0, 176 ja 290, kun satunnaislukua ei lukittu.
+ODOTUKSET = (0, 23, 61, 100, 137, 176, 233, 290)
+HARVAT = ODOTUKSET[::7]
+ARPA = "RandomNumberSeed"
+
+
+def tauolta(peli, huone, odotus):
+    """Malli käyntiin kuten pelaaja: tauko ja X."""
+    tgapu.huoneeseen(peli, huone)
+    if odotus:
+        peli.aja(odotus)
+    peli.aja_pelitilaan(0xF, hakkaa=("start",))
+    peli.aja(40)
+    peli.paina("x")
+    peli.aja_kunnes(lambda: peli.lue("TG_Malli") == 2 and peli.lue("GameState") == 8, 900)
+
+
+class Satunnaisuus(unittest.TestCase):
+    """Nauha on sokea, joten pomon ja vihollisten on liikuttava aina samoin. Huoneet, joissa niitä on, testataan eri aluilla."""
+
+    def tarkista(self, nimi, odotukset):
+        tekniikka, taso = nimi.rsplit("_", 1)
+        for odotus in odotukset:
+            with self.subTest(odotus=odotus):
+                peli = tgapu.lista()
+                tauolta(peli, tg.TEKNIIKAT.index(tekniikka) * tg.TASOJA + int(taso) - 1, odotus)
+                tulos = [0, 0]
+
+                def loppui():
+                    tulos[:] = max(tulos[0], peli.lue("TG_Maalissa")), max(tulos[1], peli.lue("TG_Putki"))
+                    return peli.lue("TG_Malli") != 2
+                peli.aja_kunnes(loppui, 6000)
+                self.assertTrue(tulos[taso == "1"], peli.tilanne())     # vapaalla tasolla ei ole maalia
+
+    def test_vain_malli_lukitsee_satunnaisluvun(self):
+        mallissa, jalkeen = [], []
+        for odotus in ODOTUKSET[1:3]:
+            peli = tgapu.lista()
+            tauolta(peli, tg.TEKNIIKAT.index("murderbeam") * tg.TASOJA + 3, odotus)
+            peli.aja_kunnes(lambda: peli.lue("TG_MalliViive") == 0, 100)
+            mallissa.append(peli.lue(ARPA))
+            peli.paina("a")                                             # pelaaja lopettaa mallin
+            tgapu.odota_huone(peli)
+            self.assertEqual((peli.lue("TG_Malli"), peli.lue("TG_MalliArpa")), (0, 0))
+            jalkeen.append(peli.lue(ARPA))
+        self.assertEqual(*mallissa)
+        self.assertNotEqual(*jalkeen)
+
+
+def _lisaa_satunnaiset():
+    for polku in sorted(tg.KARTAT.glob("[a-z]*.txt")):
+        tiedot = tg.Taso(polku)
+        if not (tiedot.pomo or tiedot.viholliset) or not (tg.MALLIT / polku.name).exists():
+            continue
+        kaikki = ODOTUKSET if polku.stem in ("murderbeam_4", "kraidquick_5") else HARVAT
+        for k in range(0, len(kaikki), 2):
+            setattr(Satunnaisuus, f"test_{polku.stem}_{k // 2 + 1}",
+                    lambda self, n=polku.stem, o=kaikki[k:k + 2]: self.tarkista(n, o))
+
+
+_lisaa_satunnaiset()

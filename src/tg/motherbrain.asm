@@ -1,8 +1,14 @@
 ; Seisova Mother Brain ilman lasia ja putkia (asetus pomo motherbrain). Hän odottaa lattian alla, kunnes tekniikka antaa nousta:
-; TG_MBAlusta ensimmäisellä ruudulla ja sitten TG_MBOdota joka ruudulla ennen lähtöviivaa. Sen jälkeen pelin oma taistelu jatkuu itse.
+; TG_MBAlusta ensimmäisellä ruudulla, TG_MBOdota joka ruudulla ennen lähtöviivaa ja TG_MBNouse viivalla. Sen jälkeen pelin oma
+; taistelu jatkuu itse.
+;
+; Pelin nousun ajaksi käynnistämä HDMA ottaa BG3:n pois pääkuvasta riviltä 56 alaspäin, jolloin ohjeen musta tausta ei peitä huonetta.
+; Siksi se pysäytetään odotuksen ajaksi ja käynnistetään viivalla uudelleen.
 
 TG_MBAlusta:
-    LDA.W #$0001
+    LDA.W #$0000
+    STA.L MotherBrainBody_HDMAObjectIndex
+    INC
     STA.L MotherBrainBody_deleteTurretsRinkasFlag
     STA.L MotherBrainBody_form
     DEC                                         ; vartalon alustus haki huoneen hapon, jota tässä ei ole: sen paikalta tuli roskaa
@@ -42,8 +48,22 @@ TG_MBOdota:
     BEQ ++
     CMP.W #Function_MotherBrainBody_FakeDeath_Ascent_ContinuePausing
     BNE .paluu
-++  INX                                         ; ajastin ei lopu ennen viivaa
+++  LDA.L MotherBrainBody_HDMAObjectIndex
+    BMI +++                                     ; jo pysäytetty
+    TAX
+    STZ.W HDMAObject_ChannelBitflags,X
+    LDA.W #$FFFF
+    STA.L MotherBrainBody_HDMAObjectIndex
++++ LDX.W #$0001                                ; ajastin ei lopu ennen viivaa
 +   STX.W MotherBrainBody_functionTimer
+  .paluu:
+    RTL
+
+TG_MBNouse:
+    LDA.L MotherBrainBody_HDMAObjectIndex
+    BPL .paluu                                  ; viiva ylittyi ennen odotusta: peli käynnistää sen itse
+    JSL Spawn_MotherBrainRising_HDMAObject
+    STA.L MotherBrainBody_HDMAObjectIndex
   .paluu:
     RTL
 
@@ -59,4 +79,41 @@ TG_MBVoitto:
     LDA.W #!TG_Listaan
     JML TG_Siirry                               ; X = 0
   .paluu:
+    RTL
+
+!TG_MBOsuu = 14                 ; säde osuu, kun se on enintään näin kaukana pään keskeltä sivusuunnassa
+
+; A = teksti, joka näytetään, kun uusi säde jäi muualle kuin pään kohdalle eikä mikään vanhakaan osu.
+TG_MBNeuvo:
+    PHA
+    STZ.B DP_Temp12                             ; säteitä
+    STZ.B DP_Temp14                             ; niistä pään kohdalla
+    LDX.W #$0008
+-   LDA.W SamusProjectile_Types,X
+    AND.W #$101F
+    CMP.W #$101F
+    BNE +
+    INC.B DP_Temp12
+    LDA.W SamusProjectile_XPositions,X
+    CLC
+    ADC.W #!TG_MBOsuu
+    SEC
+    SBC.W Enemy_XPosition+$40
+    CMP.W #2*!TG_MBOsuu+1
+    BCS +
+    INC.B DP_Temp14
++   DEX
+    DEX
+    BPL -
+    LDA.L MU_Aika
+    CMP.B DP_Temp12
+    LDA.B DP_Temp12
+    STA.L MU_Aika
+    BCS .paluu
+    LDA.B DP_Temp14
+    BNE .paluu
+    PLA
+    JML TG_VirheTeksti
+  .paluu:
+    PLA
     RTL
