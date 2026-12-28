@@ -81,6 +81,19 @@ class XPlasma(unittest.TestCase):
                 self.assertTrue(self.kunnossa())
                 self.assertEqual(n.lue("TGP_Auki"), 0)
 
+    def test_seuraava_laukaus_edellisen_kadotessa_ei_kaada(self):
+        """Uusi laukaus lähtee täsmälleen sillä ruudulla, jolla edellinen katoaa: osumat eivät saa kertyä."""
+        n = self.alku(KOLME)
+        n.aja(2, "x")
+        jakso = 2 + n.kunnes(lambda: not xplasma.lentaa(n))
+        for vali in range(jakso - 2, jakso + 2):
+            with self.subTest(vali):
+                n = self.alku(KOLME)
+                for ruutu in range(4 * vali):
+                    n.aja(1, *(("x",) if ruutu % vali < 2 else ()))
+                    self.assertGreaterEqual(xplasma.vihollinen(n, 0, "health"), self.kunto - VAHINKO)
+                self.assertEqual(n.lue("TGP_Auki"), 0)
+
     def test_xray_pitaa_valita(self):
         n = self.alku(KOLME, valittu=False)
         n.aja(2, "x")
