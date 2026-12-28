@@ -25,7 +25,8 @@ TG_gravityjump:
 GJ_Paalla:  db "TAKE THE GRAVITY SUIT OFF",0
 GJ_Irti:    db "HOLD JUMP AS IT RETURNS",0
 ; Viimeiset ruudut ennen taukoa, joilla aloitettu hyppy yltää tason kielekkeelle (9, 10, 13, 18 ja 20 laattaa).
-GJ_Leveydet: dw 30, 28, 20, 10, 7
+; Kuudes on lopputason osa 3 (loppujumps).
+GJ_Leveydet: dw 30, 28, 20, 10, 7, 10
 
 ; Lähtöviiva antoi varusteet uudestaan. Jos puku on otettu pois kesken hypyn, se jää pois.
 GJ_Yritys:

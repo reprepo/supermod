@@ -552,10 +552,16 @@ Johtajan tulkinnat, jotka käyttäjä voi vielä muuttaa:
 Järjestys: ensin erä A, sitten runko (rivi sivun loppuun, lukitus, osien ketju, kello ja ennätys) ja kokeilu BALLin kahdella ensimmäisellä
 osalla. Muut osat tehdään, kun käyttäjä on hyväksynyt sivun tekniikat. Vanhojen ennätysten on säilyttävä.
 
-Runko on tehty, ja valmiina ovat BALLin osat 1-3, SPEEDin osa 1, TRICKSin kaikki viisi osaa ja suuren finaalin kaikki
-neljä osaa. Finaali tulee listalle vasta, kun muut neljä lopputasoa ovat valmiit. Osan ennätykseksi tallentuu
+Runko on tehty. Osat ovat valmiina, paitsi BALLin osa 4, joka odottaa ceiling bomb jumpia. JUMPSin lopputaso ja continuous wall jump ovat
+piilossa (`PIILOSSA` tiedostossa `tyokalut/tg.py`), kunnes jälkimmäisen huoneet on korjattu. Finaali tulee listalle vasta, kun muut
+neljä lopputasoa näkyvät. Osan ennätykseksi tallentuu
 kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika eikä tallennusmuoto muuttunut. Keskeneräinen lopputaso ei näy listalla (`OSIA` tiedostossa
 `tyokalut/tg.py`). Listalla täysi tankki osan kohdalla kertoo, että siihen asti on päästy. Kellon katto on 9:59.98: hitaampi suoritus kelpaa läpäisyksi, mutta sen ajaksi jää katto.
+
+JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
+onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
+potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Osassa 3 varusteet vaihtuvat samalla:
+alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
 
 Listalla on oletuksena valittuna koko taso, ja suoritus alkaa osasta 1. Oikealla ja vasemmalla voi valita yhden osan harjoiteltavaksi
 (käyttäjän päätös 28.12.2026). Harjoittelusta ei tule ennätystä eikä läpäisyä, ja osan ovi vie takaisin listaan. Osat aukeavat samalla
