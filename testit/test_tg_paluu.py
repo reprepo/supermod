@@ -20,10 +20,10 @@ SAA_EROTA = (
     (0x7ECA0C, 4), (0x7ECA4C, 4),
     (0x7F6502, 0x100), (0x7F9702, 0x300),                       # aloitushuonetta suuremman huoneen kenttä: ei tässä huoneessa
     (0x7FE800, 2 * tg.PAIKKOJA * tg.TASOJA),                    # ennätykset ja muu harjoittelun oma muisti, jota muu peli ei käytä
-    (0x7FED00, 0x100),                                          # sekoitus
+    (0x7FEC60, 0xA0), (0x7FED00, 0x100),                        # haamu nollaa omansa, kun lista avataan, ja sekoitus
     (0x7FF000, 0xA00),
-    (0x7FFA20, 8),                                              # Varjo-Samuksen asetilasto: vain boss rush lukee sen ja nollaa alussa
-    (0x7FFB66, 6), (0x7FFB72, 6))                               # vihjeiden huoneet ja paikat arvotaan joka kierroksella
+    (0x7FFA02, 0x18), (0x7FFA20, 8),                            # varjon piirto ja vahingot: Varjo_Alusta ja kierroksen alku nollaavat
+    (0x7FFB66, 6), (0x7FFB72, 6))                               # kierroksen vihjeet arvotaan
 NIMET = ("GameState", "MusicDataIndex", "MusicTrackIndex", "CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams",
          "Energy", "MaxEnergy", "Missiles", "SuperMissiles", "PowerBombs", "ReserveEnergy", "BR_Tila", "BR_Vaikea", "TG_Tila",
          "Dev_Tila", "Dev_Pelattu", "ShotBinding", "DP_Brightness", "DP_MainScreenLayers", "DP_SubScreenLayers")
@@ -44,6 +44,7 @@ def harjoiteltu(peli):
     tgapu.listalle(peli)
     peli.kirjoita("TG_Hidastus", 1)
     peli.kirjoita("TG_OmatVarusteet", 1)
+    peli.kirjoita("TG_Haamu", 2)
     for huone in (*HUONEET, MOTHER_BRAIN):
         tgapu.huoneeseen(peli, huone)
         if huone == MOTHER_BRAIN:

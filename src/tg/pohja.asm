@@ -556,6 +556,7 @@ TG_AlustaHuone:
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
     JSL TG_AlustaVesi
+    JSL Haamu_AlustaHuone
     JSL TG_AlustaNaytto
     JSL TG_AlustaMalli
     RTS
@@ -608,6 +609,7 @@ TG_Ruutu:
     JSR TG_OhjeAlussa
     JSR TG_Lahtoviiva
     JSR TG_Kello
+    JSL Haamu_Ruutu
     LDY.W #!TGK_Ruutu
     JSR TG_KutsuTekniikkaa
     JSR TG_Maali
@@ -717,6 +719,7 @@ TG_Lahtoviiva:
 +   LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
+    JSL Haamu_Alku
   .paluu:
     RTS
 

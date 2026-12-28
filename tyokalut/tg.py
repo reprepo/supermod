@@ -18,6 +18,7 @@ from huoneet_pakkaus import pakkaa
 REPO = Path(__file__).resolve().parent.parent
 KARTAT = REPO / "huoneet/tg"
 MALLIT = REPO / "mallit"
+HAAMUT = MALLIT / "haamut"             # mallien paikat ja asennot: testit/haamutekija.py
 KOODI = REPO / "src/tg/tekniikat"
 # Tekniikan nimi koodissa ja listassa (enintään 18 merkkiä). Järjestys on sama kuin tallennuksessa: sitä ei saa muuttaa julkaisun jälkeen.
 # Paikat 34- ovat luettelosta "Kaikki speedrunien tekniikat" (SUUNNITELMA.md). Tekniikka näkyy listassa vasta, kun sen koodi on olemassa.
@@ -314,10 +315,10 @@ class Taso:
                 f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.vesi or 0)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
 
 
-def lue_lohkot():
+def lue_lohkot(etuliite="ROM_TG_"):
     """Vapaan tilan jako tiedostosta src/muisti.asm: nimi -> (alku, loppu)."""
     luvut = {nimi: int(arvo, 16) for nimi, arvo in
-             re.findall(r"^!(ROM_TG_\w+)\s*=\s*\$([0-9A-F]{6})", (REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M)}
+             re.findall(rf"^!({etuliite}\w+)\s*=\s*\$([0-9A-F]{{6}})", (REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M)}
     return {nimi[:-5]: (arvo, luvut[nimi[:-5] + "_Loppu"]) for nimi, arvo in luvut.items() if nimi.endswith("_Alku")}
 
 
@@ -558,11 +559,34 @@ def kaanna(tulos):
     (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 
 
+def lue_haamu(polku):
+    """Mallin haamu heksoina (testit/haamutekija.py), muoto: src/tg/haamu.asm."""
+    return bytes.fromhex("".join(r.split("#")[0] for r in polku.read_text(encoding="utf-8").splitlines()))
+
+
+def kaanna_haamut(tulos):
+    """Mallien haamut lohkoihin ROM_Haamu_Data ja taulukko, jossa on jokaisen huoneen haamun osoite tai 0."""
+    kappaleet, huoneet_ = [], {}
+    for polku in sorted(HAAMUT.glob("*.txt")):
+        if (KARTAT / polku.name).is_file():
+            tavut = lue_haamu(polku)
+            (tulos / f"tg_haamu_{polku.stem}.bin").write_bytes(tavut)
+            kappaleet.append(([f"Haamu_{polku.stem}:", f'incbin "tg_haamu_{polku.stem}.bin" ; {len(tavut)} tavua'], len(tavut)))
+            huoneet_[huoneen_numero(polku.stem)] = f"Haamu_{polku.stem}"
+    asm = ["; Tehty työkalulla tyokalut/tg.py. Älä muokkaa.", f"!Haamu_Taulukko = !ROM_Haamu_Loppu+1-{3 * PAIKKOJA * TASOJA}",
+           "warnpc !Haamu_Taulukko", "org !Haamu_Taulukko", "Haamu_Mallit:"]
+    asm += [f"    dl {huoneet_.get(k, 0)}" for k in range(PAIKKOJA * TASOJA)] + ["warnpc !ROM_Haamu_Loppu+1"]
+    asm += sijoita(kappaleet, sorted(lue_lohkot("ROM_Haamu_Data").items()), "mallien haamut")
+    (tulos / "tg_haamut.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
+
+
 def main():
     parseri = argparse.ArgumentParser(description="Tekee Training Groundsin huoneet ja mallisuoritukset asm-muotoon.")
     parseri.add_argument("--ulos", required=True)
     try:
-        kaanna(parseri.parse_args().ulos)
+        ulos = Path(parseri.parse_args().ulos)
+        kaanna(ulos)
+        kaanna_haamut(ulos)
     except Karttavirhe as virhe:
         sys.exit(f"Virhe kartassa: {virhe}")
 

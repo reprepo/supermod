@@ -1,0 +1,4 @@
+# Tehty: testit/haamutekija.py
+51 00 9b 00 09 c0 0f 00 2c 80 34 2c 81 58 19 c0 0d fb c0 0e 02 1e c1 0c 0e 37 c0 08 03 69 1e c0
+10 00 c0 15 00 86 c1 10 00 1d c1 00 f7 3d c1 00 00 27 c1 00 fb 01 c1 02 00 09 c0 06 00 c0 0a 00
+c0 0e 00 34 80 34 50 19 0b c0 0d 02 26 c1 0c 0e 37 c0 07 03 71 1e c0 0f 00 c0 15 00 1c 80 ff
