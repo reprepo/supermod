@@ -58,7 +58,8 @@ class Muisti(unittest.TestCase):
         """Rinnakkain tehdyt haarat voivat ottaa saman vapaan paikan, eikä asar huomaa sitä."""
         paikat = {}
         for nimi, osoite in re.findall(r"^!?(\w+)\s*= \$(7[EF][0-9A-F]{4})", (tg.REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M):
-            if nimi != "Dev_Kytkimet" and not nimi.endswith(("_Alku", "_Loppu")):     # Dev_Kytkimet = kytkinten alku
+            # Rajat eivät ole muuttujia: Dev_Kytkimet = kytkinten alku, BR_ValintaMuistiLoppu = valinnan muuttujien loppu
+            if nimi not in ("Dev_Kytkimet", "BR_ValintaMuistiLoppu") and not nimi.endswith(("_Alku", "_Loppu")):
                 paikat.setdefault(osoite, []).append(nimi)
         self.assertGreater(len(paikat), 50)
         self.assertEqual([nimet for nimet in paikat.values() if len(nimet) > 1], [])
