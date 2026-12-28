@@ -40,7 +40,6 @@ CC_T_Tahtays: db "DO NOT AIM IN THE CROUCH",0
 CC_T_Pohjaan: db "HOLD JUMP LONGER",0
 CC_T_Seiso:   db "STAND UP WITH X-RAY FIRST",0
 CC_T_Kaanny:  db "TURN AS YOU LET GO",0
-CC_T_Valitse: db "SELECT X-RAY",0
 CC_T_Matala:  db "TOO LOW",0
 CC_T_Korkea:  db "TOO HIGH",0
 CC_T_Lapi:    db "THROUGH THE CEILING",0
@@ -198,13 +197,7 @@ CC_XrayNeuvo:
     LDA.W #CC_T_Seiso
     JSL TG_VirheTeksti
     RTS
-+   AND.W DashBinding
-    BEQ .rts
-    LDA.W SelectedHUDItem
-    CMP.W #!XR_Valittu
-    BEQ .rts
-    LDA.W #CC_T_Valitse
-    JSL TG_Palaute
++   JSL XR_Valitse
     RTS
   .unohda:
     LDA.W #$0000
