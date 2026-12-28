@@ -31,6 +31,8 @@ LOPUT = TEKNIIKAT[-5:]
 FINAALI = LOPUT[-1]
 OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 0}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
+# Huoneet ovat valmiina, mutta tekniikka ei ole listassa eikä lopputason vaatimuksissa. Ennätyspaikka säilyy.
+PIILOSSA = ("cwj",)
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
 JATKOT = {"xrayclimb": "iceclip"}
@@ -284,7 +286,7 @@ def ketjut(tasot):
 
 def listalla(tekniikka, tasot):
     """Lopputaso näkyy listassa vasta, kun sen kaikki osat on tehty."""
-    return tekniikka not in LOPUT or bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot
+    return tekniikka not in PIILOSSA and (tekniikka not in LOPUT or bool(OSIA[tekniikka]) and f"{tekniikka}_{OSIA[tekniikka]}" in tasot)
 
 
 def vaatimukset(loppu, tasot):
@@ -293,7 +295,8 @@ def vaatimukset(loppu, tasot):
         return [ketju[-1:] for ketju in ketjut(tasot) if ketju and ketju[0][:-2] in LOPUT[:-1]]
     sivu = next(sivu for sivu in SIVUT.values() if loppu in sivu)
     # Jos tasoa 4 ei ole, vaaditaan tekniikan vaikein taso.
-    return [ketju[VAADITTU_TASO - 1:] or ketju[-1:] for ketju in ketjut(tasot) if ketju and ketju[0][:-2] in sivu and ketju[0][:-2] not in LOPUT]
+    return [ketju[VAADITTU_TASO - 1:] or ketju[-1:] for ketju in ketjut(tasot)
+            if ketju and ketju[0][:-2] in sivu and ketju[0][:-2] not in (*LOPUT, *PIILOSSA)]
 
 
 def sijoita(kappaleet, lohkot, mita):

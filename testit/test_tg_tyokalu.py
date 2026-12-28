@@ -16,6 +16,10 @@ class Ketjut(unittest.TestCase):
                                              "springball", "gateglitch", "xrayclimb", "crystalflash", "charge"))
         self.assertLessEqual(len(tg.TEKNIIKAT), tg.PAIKKOJA)
         self.assertEqual(len(set(tg.TEKNIIKAT)), len(tg.TEKNIIKAT))
+        self.assertEqual(tg.TEKNIIKAT[12:], ("crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",
+                                             "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
+                                             "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
+                                             "loppuspeed", "lopputricks", "finaali"), "paikka on ennätysten paikka")
 
     def test_jatko_tulee_viidennen_tason_peraan(self):
         nimet = {f"xrayclimb_{k}" for k in range(1, 6)} | {"iceclip_1", "iceclip_2", "spikesuit_1", "spikesuit_2"}

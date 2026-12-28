@@ -490,11 +490,12 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   noin 17 ruudun välein niin kauan kuin pää on kohdalla, joten 18000 vaatii 90 osumaa. Mallisuoritus kestää 38 sekuntia.
 - **Spike suit** (mitattu oikealla piikillä): Samus osuu piikkiin pallona ja ladattuna. Pallo avataan osuman jälkeen ruudulla 2 tai 3,
   ja hyppynappi painetaan täsmälleen ruudulla 10, kun tönäisy loppuu. Samus jää sparkin lähtöasentoon. Kun latauksen väri on ehtinyt
-  sammua, lento lähtee mutta spark jää talteen, ja seuraava lähtee ilman latausta. Taso 1 opettaa pelkän avauksen, tasoilla 2 ja 3 spark
-  avaa maalin esteen, ja tasolla 4 talteen saatu spark on käytettävä kuilussa ylöspäin.
+  sammua, lento lähtee mutta spark jää talteen, ja seuraava lähtee ilman latausta. Tasolla 1 harjoitellaan ajoitus ilman latausta, tasoilla 2 ja 3 spark
+  avaa maalin esteen, ja tasolla 4 talteen saatu spark on käytettävä kuilussa ylöspäin (piikit estävät seinähypyt).
 - **Crystal spark** (mitattu pelissä): Crystal Flash alkaa sparkin lähtöasennosta, ja vauhti jää päälle (blue suit). Power bombin on oltava
   tarkalleen Samuksen kohdalla ja 22 pikseliä lattian yläpuolella, joten se lasketaan hypystä. Tasolla 1 lataus tulee itsestään,
-  tasolla 2 se tehdään itse, ja tasolla 3 puku viedään tasanteita pitkin lohkoseinien läpi kävellen, koska juoksu vie sen.
+  tasolla 2 se tehdään itse, ja tasolla 3 puku viedään tasanteita pitkin lohkoseinien läpi kävellen, koska juoksu vie sen. Tasoilla 1 ja 2 korkeus saa heittää kolme
+  pikseliä: pommi siirtyy oikeaan kohtaan, ja peli kertoo sen. Huoneella tarkkaa korkeutta ei saa: lohkon päältä pommi jää 23 pikseliin.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
