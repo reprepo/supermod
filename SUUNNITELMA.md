@@ -479,6 +479,8 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   välähdys on loppunut (noin 180 ruutua). Ketjuhypyssä pallo avataan tähtäysnapin kanssa 1–8 ruutua ennen lattiaa tai pompun aikana.
   Pylväs aukeaa vain sinisistä kyykkyhypyistä, koska muuten tavallinen juoksuhyppy rikkoisi lohkot. Tasot: vapaa, yksi hyppy, yksi
   ketjuhyppy, kolme ketjuhyppyä piikkien yli, ja lyhyt rata, jolla tarvitaan myös short charge ja wall jump.
+  Tasoilla 2 ja 3 vaalea lattia näyttää kyykyn paikan. Taso 2: 27 ruutua. Taso 3: 16 ruutua, joista viimeiset 9 yhdellä
+  ketjuhypyllä ja aiemmat kahdella. Niillä kerran avattu pylväs pysyy auki, joten rikotuista lohkoista voi nousta tavallisella hypyllä.
 - **Murder beam** tarvitsee Spazerin ja Plasman yhtä aikaa. Muualla harjoittelussa se on yhä estetty. Säde on pelissä näkymätön, joten osuman näkee
   maalitauluista. Taso 1: kaikki säteet valmiina ja kohteet ympärillä. Taso 2: Plasma kytketään itse tauolla (kohdistin saappaisiin,
   sitten vasen ja A samalla ruudulla). Taso 3: kolme kohdeparia, joihin osuu vain niiden puolivälistä. Taso 4 (käyttäjän pyyntö
