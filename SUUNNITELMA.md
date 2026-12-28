@@ -12,10 +12,10 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
 - Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain taistelun
-  aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja hallin valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
-- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 1500 energiaa, 100 ohjusta ja 50
+  aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja välihuoneiden valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
+- Pomojen 2, 4, 6 ja 8 jälkeen välihuoneessa on kolme jalustaa, joista saa valita yhden: 1500 energiaa, 100 ohjusta ja 50
   superohjusta tai yhden puuttuvan kyvyn. Energia ja superohjukset tulevat siis aina täyteen, mutta varatankit eivät täyty.
-  Ensimmäisessä hallissa ammuksista saa vain ohjukset, koska superohjukset tulevat Kraidiin joka tapauksessa täytenä.
+  Ensimmäisellä kerralla ammuksista saa vain ohjukset, koska superohjukset tulevat Kraidiin joka tapauksessa täytenä.
   Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
@@ -29,8 +29,8 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 
 1. Pelaaja valitsee valikosta boss rushin.
 2. Kierros alkaa uudesta aloituskammiosta. Kello käynnistyy ensimmäisestä ovesta.
-3. Pomo voitetaan, ja ovi vie välihalliin.
-4. Välihalli antaa seuraavan pomon kyvyt ja aseet, paitsi puuttuviksi arvottuja kykyjä. Joka toisessa hallissa on valinta. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
+3. Pomo voitetaan, ja ovi vie välihuoneeseen.
+4. Välihuone antaa seuraavan pomon kyvyt ja aseet, paitsi puuttuviksi arvottuja kykyjä. Joka toisessa välihuoneessa on valinta. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
 5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
 6. Kuolema: Game Over, ja kierros alkaa alusta. Kierrosta ei voi tallentaa eikä jatkaa.
 
@@ -647,6 +647,8 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - Jokaiseen paikkaan pääsee ja sieltä pääsee pois ilman mitään arvottavaa kykyä. Hi-Jumpia ei tarvita missään.
 - **Salainen reitti:** kun kolmas vihje on löydetty, huoneen 9 lattia murenee Samuksen edestä, ja alempana on toinen ovi (`Ovi_Varjo`).
   Sieltä pääsee tasoja pitkin takaisin, joten reitti ei pakota taisteluun.
+- **Varjon vilahdukset** (`vilahdus.asm`): varjo seisoo joka huoneessa ja pakenee, kun Samus tulee lähelle. Huoneessa 1 se lähtee
+  120 pikselin päästä ja huoneessa 9 vasta 36:n. Se ei koske Samukseen, eikä siihen voi osua.
 - Hylyn valot vain himmenevät, porras kerrallaan. Nopeaa välkyntää ei ole missään huoneessa, koska se on vaarallista valoherkille.
 
 ### HARD-pomot tavallisessa pelissä
