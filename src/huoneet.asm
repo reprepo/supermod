@@ -69,8 +69,9 @@ endmacro
 %ValihuoneenOvi(8)
 %ValihuoneenOvi(9)
 
-FX_EiMitaan:
-    dw $FFFF
+FX_EiMitaan:                            ; jälkimmäinen on kohta 1: Training Groundsin Mother Brain lukee sen, vaikka huoneessa ei ole tehosteita
+    dw $FFFF, 0, 0, 0, 0, 0, 0, 0
+    dw 0, $FFFF, $FFFF, 0 : db 0, 0, 2, 2, 0, 0, 0, 0
 FX_Happo:                               ; huone 3: pinta on ritilälattian alla, joten Samus ei koske siihen
     dw $0000, $01B9, $FFFF, $0000       ; ovi, pinnan korkeus pikseleinä, ei nouse
     db $00, $04, $02, $1E, $81, $00, $01, $02 ; happo samoin asetuksin kuin Crocomiren huoneessa (FXHeader_Crocomire_State0_1)
