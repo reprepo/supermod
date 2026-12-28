@@ -118,6 +118,15 @@ class Maaliovelta(unittest.TestCase):
         peli.aja(125)
         self.assertEqual(tgapu.palaute(peli), "")
 
+    def test_lattia_nakyy_heti(self):
+        """Kamera pysyy paikallaan, kunnes pelaaja hyppää, joten Samus ei saa seistä aivan kuvan alareunassa."""
+        for polku in sorted(tg.KARTAT.glob("*_[0-9].txt")):
+            with self.subTest(huone=polku.stem):
+                ovi = tg.Taso(polku).tiedot(False, 0, 0)[0][3]
+                _, samus_y, _, kamera_y, _ = map(int, ovi.split("dw")[1].split(","))
+                self.assertGreaterEqual(samus_y - kamera_y, 56, "HUDin alla")
+                self.assertLessEqual(samus_y + tg.LATTIASTA - kamera_y, 224 - tg.RUUTU, "lattian ylin rivi kuvassa")
+
     def test_portin_neuvo_nakyy_kunnes_portti_aukeaa(self):
         ensimmainen = tg.TEKNIIKAT.index("gateglitch") * tg.TASOJA
         for taso_, neuvo in ((2, "SHOOT THE BUTTON ABOVE"), (3, "HIT THE BUTTON WITH A SUPER"), (4, "HIT THE BUTTON WITH A SUPER")):
