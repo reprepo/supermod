@@ -52,8 +52,8 @@ Kivi kertoo pelaajalle, mistä on kyse, joten sääntö on sama joka huoneessa:
 - `[paletti]` ja `[kopiot]` saavat olla vain merkistössä. Edellinen vaihtaa laataston värejä (`paletti väri RRGGBB...`), jälkimmäinen tekee
   uuden laatan pelin laatasta (`uusi lähde paletti [takana|edessa]`, `-` = paletti ennallaan, `takana` = Samuksen takana). Rakennus tekee
   niistä taulukot tiedostoon `tg_tyyli.asm`, ja `src/tg/tyyli.asm` kirjoittaa ne RAMiin, kun huone latautuu.
-- Pomohuoneet käyttävät omia merkistöjään (`pomo kraid` → `tg/_kraid.txt`, `pomo motherbrain` → `tg/_motherbrain.txt`, `pomo phantoon` → `tg/_phantoon.txt`): koulun merkkejä, jadea ja tasomerkkejä ei ole.
-- Asetukset `alku`, `lahto`, `maali`, `paluu`, `pomo`, `plm`, `esineet`, `energia`, `vesi`, `laava` ja `vihollinen` tulkitsee `tyokalut/tg.py`.
+- Pomohuoneet käyttävät omia merkistöjään (`pomo kraid` → `tg/_kraid.txt`, `pomo motherbrain` → `tg/_motherbrain.txt`, `pomo phantoon` → `tg/_phantoon.txt`, `pomo crocomire` → `tg/_crocomire.txt`): koulun merkkejä, jadea ja tasomerkkejä ei ole.
+- Asetukset `alku`, `lahto`, `maali`, `paluu`, `pomo`, `plm`, `esineet`, `energia`, `vesi`, `laava`, `kuuma` ja `vihollinen` tulkitsee `tyokalut/tg.py`.
 
 ## Uuden kartan käyttöönotto
 
