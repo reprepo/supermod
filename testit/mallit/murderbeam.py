@@ -77,18 +77,28 @@ def taso_4(n):
     n.aja(6, "oikea")
     n.kunnes(lambda: n.lue("MotherBrainBody_form") == 2, enintaan=600)
     n.aja(200)
+    voita(n)
+
+
+def ammu(n, paikka):
+    """Yksi askel kohti laukausta, jonka säde jää paikan vasemmalle puolelle. Palauttaa True, kun laukaus lähti."""
+    if abs(n.x - paikka) > 6:
+        n.aja(1, "vasen" if n.x > paikka else "oikea", "x")
+        return False
+    n.aja(1, "x")
+    if n.lue("SamusProjectile_FlareCounter") < 60:
+        return False
+    n.aja(2, "vasen", "x")
+    n.aja(3)
+    return True
+
+
+def voita(n):
     while not n.maalissa:
         if len(n.ruudut) > 7200:
             raise TimeoutError("Mother Brain ei lannistunut")
         kohde = paa(n, "XPosition")
         if any(abs(x - kohde) <= OSUU for x in sateet(n)):
             n.aja(1)
-            continue
-        paikka = kohde + SATEEN_PAIKKA
-        if abs(n.x - paikka) > 6:
-            n.aja(1, "vasen" if n.x > paikka else "oikea", "x")
         else:
-            n.aja(1, "x")
-            if n.lue("SamusProjectile_FlareCounter") >= 60:
-                n.aja(2, "vasen", "x")
-                n.aja(3)
+            ammu(n, kohde + SATEEN_PAIKKA)

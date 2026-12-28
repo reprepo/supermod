@@ -15,7 +15,7 @@
 !MU_Lahella  = 20               ; tästä alkaen irrotus lasketaan yritykseksi
 !MU_Nakyy    = 45               ; ruutuja, jotka säde näkyy osuman tai hudin jälkeen
 
-MU_Vaihe   = !TG_TekniikanMuisti+0       ; vaiheen osoite taulukossa, 0 = lähtöviivaa ei ole ylitetty
+MU_Vaihe   = !TG_TekniikanMuisti+0       ; vaiheen osoite taulukossa, 0 = lähtöviivaa ei ole ylitetty. Taso 4: seuraavaksi poistettava säde
 MU_Aika    = !TG_TekniikanMuisti+2       ; ruutuja, jotka säde vielä näkyy. Taso 4: huoneessa olevien säteiden määrä
 MU_Lataus  = !TG_TekniikanMuisti+4       ; latauslaskuri edellisellä ruudulla
 MU_Annettu = !TG_TekniikanMuisti+6       ; 1 = tason säteet on annettu latauksen jälkeen
