@@ -7,6 +7,7 @@ from kierros import MOTHER_BRAIN, aloita_kierros, huone, mene_ovesta, siirra
 from valiapu import PAIKKOJA, VIHJEHUONEET, Ohjain
 from valireitit import REITIT
 from varjoapu import PEILI, VALMIS, Varjotaistelu
+import huoneet  # noqa: E402  (ajuri lisää tyokalut-kansion polkuun)
 
 
 class Paikat(unittest.TestCase):
@@ -278,6 +279,29 @@ class Vilahdukset(unittest.TestCase):
         jalkeen = kuvat(90)
         self.assertEqual(jalkeen, ennen)
 
+
+
+class Kynnenjaljet(unittest.TestCase):
+    def test_oma_kuva_on_samuksen_takana_ja_sailyy_tauon_yli(self):
+        """Pelin laatassa on tumma pohja, joka näkyi seinällä nelikulmiona. Tauko lataa sen takaisin."""
+        kuva = huoneet.lue_kuva(huoneet.KARTAT / "_kynnet.txt")
+        peli = HuonePeli()
+        peli.mene_valiin(8)
+        peli.aja(5)
+
+        def ladattu():
+            vram = peli.vram()
+            return vram[2 * 0x1900:2 * 0x1920] + vram[2 * 0x1A00:2 * 0x1A20] == kuva
+
+        self.assertTrue(ladattu())
+        self.assertEqual([peli.lue(peli.osoite("TileTable") + 8 * 0x13E + 2 * k) & 0x2000 for k in range(4)], [0] * 4)
+        peli.paina("start")
+        peli.aja_pelitilaan(0x0F)
+        peli.aja(30)
+        peli.aja(20, "start")
+        peli.aja_pelitilaan(8)
+        peli.aja(3)
+        self.assertTrue(ladattu())
 
 
 class Nopeus(unittest.TestCase):

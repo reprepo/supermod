@@ -42,7 +42,11 @@ L 113 kiintea
 
 [leimat]
 kynnet:
-13E 13E 13E
+. 13E 13E 13E
+13E 13E 13E .
+kynsi:
+. 13E 13E
+13E 13E .
 
 [kartta]
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -69,10 +73,10 @@ EJ......KK.GHJ......GJ...IJ...................IH
 EF.........IHF......IF...BC...................CB
 EJ.........GHJ......GJ..........................
 EF.........BBC......CC..........................
-AAKKK...........................................
+AIKKK...........................................
 EF..............................................
 EJ........................................KKKKKK
-EF........................................GLLLLL
+EF........................................KLLLLL
 AAKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKAAAAAA
 AALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -113,11 +117,7 @@ cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
 bababapapabababqbabqbabababqbabababqbababqbababa
 
 [leimaukset]
-4 13 kynnet
-3 14 kynnet
-6 21 kynnet
-5 22 kynnet
-16 10 kynnet
-15 11 kynnet
-39 21 kynnet
-38 22 kynnet
+2 13 kynnet
+16 10 kynsi
+22 13 kynsi
+42 20 kynnet
