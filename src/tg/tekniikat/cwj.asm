@@ -41,7 +41,7 @@ CWJ_Aloita:
     RTL
 
 CWJ_Ruutu:
-    JSL WJ_Ruutu
+    %TG_Kutsu(WJ_Ruutu)
     JSL TG_TasoX
     LDY.W CWJ_Mitat,X
     LDA.W SamusYPosition
