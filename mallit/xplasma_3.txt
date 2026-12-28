@@ -1,0 +1,67 @@
+# Tehty: testit/mallitekija.py
+26 oikea
+2 select
+2
+38 oikea
+12
+1 vasen
+6
+1 vasen
+6
+1 vasen
+6
+1 vasen
+6
+1 vasen
+6
+2 oikea
+8
+2 x
+3
+5 b
+5
+5 b
+5
+5 b
+5
+5 b
+5
+5 b
+5
+5 b
+5
+5 b
+5
+5 b
+5
+5 b
+25
+119 oikea
+12
+1 vasen
+6
+1 vasen
+6
+1 vasen
+6
+1 vasen
+6
+1 vasen
+6
+9 ylos
+2 ylos x
+9 ylos
+5 b ylos
+5 ylos
+5 b ylos
+5 ylos
+5 b ylos
+5 ylos
+5 b ylos
+5 ylos
+5 b ylos
+5 ylos
+5 b ylos
+5 ylos
+10
+83 oikea
