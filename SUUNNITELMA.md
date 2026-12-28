@@ -1,8 +1,8 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD), V3:n ensimmäiset 48 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) sekä
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD), V3:n ensimmäiset 57 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) sekä
 V4 (yhdeksän välihuonetta, HARD-pomot tavalliseen peliin, haamu, sekoitus ja Varjo-Samus) ovat valmiit ja julkaistu
-versiona 4.0.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
+versiona 4.1.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
@@ -462,8 +462,8 @@ Käyttäjän päätökset 27.12.2026. Toteutettu ja julkaistu versioissa 3.1.0�
 | B | Jatkuva wall jump, jatkuva vino bomb jump, ceiling bomb jump, moonfall, grapple jump, Kraid quick kill |
 | C | Temporary blue, spike suit, crystal spark, murder beam ja X-Ray climbin jatkoksi ice clip |
 
-- Alkuperäisillä neljällä sivulla oli 28 tekniikkariviä (ceiling bomb jump on piilossa listalta, ja myöhemmin lisättiin lopputasot ja
-  speedrunien sivut). Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja 7. Kago jäi tästä pois ja tehtiin myöhemmin.
+- Alkuperäisillä neljällä sivulla on 28 tekniikkariviä (ceiling bomb jump tuli listalle versiossa 4.1.0, ja lisäksi mukana ovat
+  lopputasot ja speedrunien sivut). Ice clip ei saa omaa riviä, vaan se on X-Ray climbin tasot 6 ja 7. Kago jäi tästä pois ja tehtiin myöhemmin.
 - Tasoja on viisi, paitsi crystal sparkissa ja ceiling bomb jumpissa kolme sekä murder beamissa ja spike suitissa neljä.
 - **Lista** on jaettu aiheittain sivuille: perussivut ovat JUMPS, BALL, SPEED ja TRICKS, ja speedrunien temput ovat omilla sivuillaan
   (alla, "Tila ja tallennus"). L ja R vaihtavat sivua, ja lista näyttää sivun numeron. X-Ray climbin rivillä lukee, että
@@ -1010,7 +1010,7 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   helpoimmasta vaikeudesta (`1-2 EASY`).
 - Etukirjain (`A`–`Z`) valitsee jäädytetyn huone-erän (`SEKOITUS_ERAT` tiedostossa `tyokalut/tg.py`), joten vanhat koodit antavat aina
   samat kymmenen huonetta ja niiden ajat säilyvät, vaikka myöhemmissä versioissa lisätään uusia tekniikoita (uudet saavat seuraavan
-  kirjaimen).
+  kirjaimen; versiossa 4.1.0 on käytössä erät `A` ja `B`).
 - Kello käy huoneesta toiseen kuten lopputasossa. Ovi vie eteenpäin vasta läpäistystä huoneesta eikä koskaan taaksepäin. Vapaalla
   tasolla 1 riittää yksi onnistuminen (paitsi `kraidquick_1`, joka vaatii Kraidin kaadon), ja CLEAR häviää siellä kahdessa sekunnissa,
   jotta se ei peitä matkaa ovelle. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa alusta.

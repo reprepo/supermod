@@ -90,15 +90,16 @@ NORMAL tilaan **HARD**.
 
 ## Harjoittelutila: Training Grounds
 
-Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shinespark. Valitse OPTION MODE -ruudussa
+Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball, ceiling bomb jump ja shinespark. Valitse OPTION MODE -ruudussa
 **TRAINING GROUNDS**, sitten listasta tekniikka ja taso. Tekniikoiden kaikki tasot ovat auki heti.
 
 - **Useimmissa viisi tasoa, osassa 3–4:** 1 on vapaata harjoittelua ilman maalia, ja seuraavat vaikeutuvat. Tasoilla 1–3 ei voi
   kuolla. Tasoilla 4 ja 5 on piikkejä ja laavaa, ja kuolemasta sama huone alkaa heti alusta.
 - **Speedrunien temput omilla sivuillaan:** arm pumping, stop on a dime, quick drop, gap skip, whomple jump ja corner jump (MOVES),
-  bounce ball, horizontal bomb jump, lava dive ja hell run (ROUTES), pseudo screw attack, hero shot, bomb spread, wrap-around shot,
-  hitboxing, Kago ja X-Plasma (SHOTS) sekä mid-air spark, shinechargen kuljetus, speedkeep ja chain temporary blue (SPARKS).
-  Pomoista mukana on Phantoon Doppler (BOSSES).
+  bounce ball, horizontal bomb jump, lava dive, hell run ja underwater wall jump (ROUTES), pseudo screw attack, hero shot, bomb
+  spread, wrap-around shot, hitboxing, Kago ja X-Plasma (SHOTS), mochtroid clip ja ceiling clip (CLIPS), mid-air spark,
+  shinechargen kuljetus, speedkeep, chain temporary blue, blue suit, flash suit ja slope spark (SPARKS) sekä pomoista Phantoon
+  Doppler ja Crocomire quick kill (BOSSES).
 - **Ovista pääsee tasolta toiselle.** Maalin ovi vie seuraavalle tasolle ja alun puolella oleva ovi edelliselle. Tasolta 1 pääsee
   eteenpäin milloin vain, ja viimeisen tason maaliovi vie listaan.
 - **Lopputasot:** sivuilla JUMPS, BALL, SPEED ja TRICKS on lopputaso (FINAL), jossa sivun tekniikoita käytetään peräkkäin yhdellä
