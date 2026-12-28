@@ -29,7 +29,7 @@ TG_mochtroidclip:
     %TG_Tekniikka(!Morph, !Ice, 0, 0, 0, MC_Ruutu, MC_Yritys)
     dw .o1, .o2, .o3
   .o1: db "CROUCH, HOLD ",!N_TahtaaYlos," AND FREEZE",!N_Rivi,"JUMP, THEN QUICKLY PRESS ",!N_Alas,!N_Rivi,"STAND UP AND JUMP",0
-  .o2: db "AIM IN CROUCH, FREEZE IT",!N_Rivi,"JUMP AND TAP ",!N_Alas," TO LAND ON",!N_Rivi,"STAND UP TO CLIP THROUGH",0
+  .o2: db "AIM IN CROUCH, FREEZE IT",!N_Rivi,"JUMP, TAP ",!N_Alas," TO LAND ON IT",!N_Rivi,"STAND UP AND JUMP THROUGH",0
   .o3: db "TWO CEILINGS IN A ROW",!N_Rivi,"FREEZE EACH MOCHTROID",!N_Rivi,"AND CLIP THROUGH BOTH",0
 
 MC_T_Tahtaa:  db "AIM WITH ",!N_TahtaaYlos," IN CROUCH",0

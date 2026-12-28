@@ -33,7 +33,7 @@ TG_ceilingclip:
     dw .o1, .o2, .o3
   .o1: db "SPIN JUMP ON THE RIPPER",!N_Rivi,"PRESS ",!N_Alas," TO CROUCH",!N_Rivi,"THEN HOLD JUMP ",!N_Hyppy,0
   .o2: db "FREEZE IT WHEN ITS TOP IS",!N_Rivi,"JUST OVER TWO BLOCKS",!N_Rivi,"BELOW THE CEILING",0
-  .o3: db "ROLL ON THE RIPPER, UNROLL",!N_Rivi,"HOLD X-RAY ",!N_Juoksu,!N_Rivi,"TURN AS YOU LET GO. JUMP",0
+  .o3: db "ROLL ON RIPPER, UNMORPH",!N_Rivi,"SELECT X-RAY, HOLD ",!N_Juoksu,!N_Rivi,"TURN AS YOU LET GO. JUMP",0
 CC_T_Suoraan: db "JUMP STRAIGHT UP",0
 CC_T_Kyykky:  db "CROUCH FIRST",0
 CC_T_Tahtays: db "DO NOT AIM IN THE CROUCH",0
