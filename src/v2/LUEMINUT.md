@@ -1,25 +1,26 @@
 # Vaikeutetut pomot: ohje tekijälle
 
-Haara `feat/v2-pomot` on yhteinen pohja. Tee pomo omaan haaraan `feat/v2-<pomo>` ja luovuta se pohjan omistajalle.
+Kaikkien kymmenen pomon HARD-versiot ovat päähaarassa kansiossa `src/v2/`.
 
-## Mitä kukin muokkaa
+## Mitä kukin tiedosto sisältää
 
 Jokaisella pomolla on kaksikirjaiminen tunnus: BT, SS, KR, CR, PH, BO, DR, GT, RI, MB.
 
 | Paikka | Sisältö |
 |---|---|
-| `src/v2/<pomo>.asm` | Pomon kaikki koodi ja data. Tiedosto on jo mukana `v2.asm`:ssä |
+| `src/v2/<pomo>.asm` | Pomon koodi ja data (`spore_spawn.asm` sisällyttää lisäksi tiedoston `myrkky.asm`). Mukana `v2.asm`:ssä |
 | `src/v2/asetukset.asm` | Oma lohko: kunto, kerroin `!V2_xx_Vahinko` (neljäsosina, 4 = tavallinen), nopeudet, valo |
 | `testit/test_v2_<pomo>.py` | Omat testit. Apufunktiot: `testit/v2apu.py` |
 
-Yhteisiä tiedostoja (`muisti.asm`, `pohja.asm`, `valo.asm`, `v2apu.py`, `v2.asm`) muuttaa vain pohjan omistaja. Pyydä muutos häneltä.
+Yhteisiä tiedostoja ovat `src/muisti.asm`, `src/v2.asm`, `src/v2/pohja.asm`, `src/v2/valo.asm`, `src/v2/ruutu.asm` sekä `testit/v2apu.py` ja `testit/v2ruutu.py`.
 
 Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `V2_RaivoRajat` kokoaa ne taulukoksi.
 
 ## Tila
 
 - ROM: `!ROM_V2_xx_85_Alku/Loppu` (2304 tavua, JSL-koodi ja data), `_84_` (152, PLM:t), `_86_` (288, ammukset) ja `_Oma_` (pomon pankin
-  loppu). Käytä muotoa `org` ... `warnpc !..._Loppu+1`. Jos tila loppuu, pyydä lisää: `$89:EC00-FFFF` on jakamatta.
+  loppu). Käytä muotoa `org` ... `warnpc !..._Loppu+1`. Jos tila loppuu, katso jakamattomat lohkot tiedoston `src/muisti.asm` lopusta
+  (`$89:EC00-FFFF` on varattu Training Groundsin tekniikoille).
 - Pankissa `$A7` vapaata on vain 62 tavua pomoa kohti. Laita sinne vain `JSL rutiini : RTS` -hypyt ja koodi pankkiin `$85`.
   Pankissa on myös käyttämätöntä alkuperäistä koodia (`UNUSED_`). Varmista ennen käyttöä, ettei siihen viitata.
 - RAM: `!V2_PomonMuisti`, 96 tavua, yhteinen kaikille pomoille, koska vain yksi on kerrallaan vuorossa. Anna nimet omassa
@@ -48,7 +49,7 @@ A, X ja Y ovat kaikissa rutiineissa 16-bittisiä.
 | `V2_SatutaSamusta` | Osuma, jonka oma koodi on todennut: vahinko A, suoja-aika ja heitto suuntaan Y (0 = vasemmalle, 1 = oikealle) |
 | `V2_AloitaRaivo` | Raivovaihe: pimeys ja hiljaisuus A ruutua, sitten himmeämpi valo ja kappale Y |
 
-Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` (omat grafiikat, väripilvi HDMA:lla).
+Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `spore_spawn.asm` + `myrkky.asm` (omat grafiikat, väripilvi HDMA:lla).
 
 ## Sudenkuopat
 
