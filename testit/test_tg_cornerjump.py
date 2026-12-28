@@ -1,20 +1,12 @@
 """Corner jump: käännöksen ja hypyn ikkunat, neuvot ja hyppyjen järjestys."""
-import functools
 import unittest
 
 import tgapu
-from mallitekija import Nauhoitin
+from mallitekija import viivalla
 import cornerjump               # mallitekija lisää kansion testit/mallit polkuun
 import tg
 
 VAPAA, YKSI, KAKSI, KOLME = (tg.TEKNIIKAT.index("cornerjump") * tg.TASOJA + k for k in range(4))
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 class CornerJump(unittest.TestCase):
