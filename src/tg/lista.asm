@@ -1161,7 +1161,7 @@ TG_Nimet:                                       ; samassa järjestyksessä kuin 
   .n16: db "DOUBLE BOMB JUMP",0
   .n17: db "SPEEDBALL",0
   .n18: db "CONT. WALL JUMP",0
-  .n19: db "CONT. DIAGONAL BJ",0
+  .n19: db "CHAINED BOMB JUMP",0
   .n20: db "CEILING BOMB JUMP",0
   .n21: db "MOONFALL",0
   .n22: db "GRAPPLE JUMP",0

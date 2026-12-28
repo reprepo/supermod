@@ -1,0 +1,151 @@
+# JUMPS-sivun lopputaso, osa 4: grapple jump laavan yltä piikkikuilua ylös, neljä hyppyä.
+merkisto _koulu.txt
+koko 2 4
+laatasto A
+alku 2 59
+lahto 5
+energia 60
+ovi oikea 28 0
+plm TG_PLM_Este 23 28 0
+maali 25 28 30 31
+
+[merkit]
+# Tartuntalohko: Grapple Beam tarttuu
+G 9B tartunta 00
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCB
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBBB............B.......B
+BBBBBBBBBB>............B.......B
+BBBBBBBBBB>............B.......B
+BBBBBBBBBB>............B.......B
+BBBBBBBBBB>............C.......B
+BBBBBBBBBB>....................B
+BBBBBBBBBB>....................B
+BBBBBBBBBB>....................B
+BBBBBBBBBB>....................B
+BBBBBBBBBBB......KKKKFFFFLllllll
+BBBBBBBBBBB......BBBBBBBBBBBBBBB
+BBBBBBBBBBB......BBBBBBBBBBBBBBB
+BBBBBBBBBBB......BBBBBBBBBBBBBBB
+BBBBBBBBBB>......BBBBBBBBBBBBBBB
+BBBBBBBBBB>......BBBBBBBBBBBBBBB
+BBBBBBBBBB>......BBBBBBBBBBBBBBB
+BBBBBBBBBB>......BBBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBB>......<BBBBBBBBBBBBBB
+BBBBBBBBBBB......<BBBBBBBBBBBBBB
+BBBBBBBBBBB......<BBBBBBBBBBBBBB
+BBBBBBBBBBB......<BBBBBBBBBBBBBB
+BBBBBBBBBBB......<BBBBBBBBBBBBBB
+BCCCCCCCCCC......CCCCCCCCCCCCCCB
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B...............G..............B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+FFFFFLFFFFFFFK~~~~~~~~~~~~~~~~~F
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqb,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,bb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,bb,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,bpq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,bb,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pqbbb
+,,,pq,,,,,,pq,bb,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,bbbpq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,bbb,,pq,,,,,,pq,bbb,,pq,,,
+
+[leimaukset]
+tausta 25 28 viiva
+tausta 5 55 viiva
+0 50 taso4

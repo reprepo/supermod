@@ -227,8 +227,12 @@ class Ohje(unittest.TestCase):
             tiedot = int.from_bytes(rom(peli.osoite("TG_Tekniikat") + 3 * i, 3), "little")
             if not tiedot:
                 continue
-            for taso in range(5):
-                ohje = int.from_bytes(rom(tiedot + 14 + 2 * taso, 2), "little")         # !TGK_Ohjeet
+            osia = sum((tg.KARTAT / f"{tg.TEKNIIKAT[i]}_{n}.txt").is_file() for n in range(1, 6)) if tg.TEKNIIKAT[i] in tg.LOPUT else 0
+            for taso in range(osia or 5):
+                siirto = 18 * taso if osia else 2 * taso                # lopputason jokaisella osalla on oma taulukko: %TG_Osa
+                ohje = int.from_bytes(rom(tiedot + 14 + siirto, 2), "little")           # !TGK_Ohjeet
+                if osia:
+                    self.assertGreaterEqual(ohje, 0x8000, (i, taso + 1))
                 if ohje:
                     teksti = rom(tiedot & 0xFF0000 | ohje, 120).split(b"\0")[0]
                     self.assertLessEqual(teksti.count(b"\n"), 2, (i, taso + 1, teksti))
