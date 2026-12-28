@@ -1,0 +1,119 @@
+# Lava dive, normaali: syvä kuilu.
+merkisto _koulu.txt
+koko 2 3
+laatasto A
+alku 2 11
+lahto 5
+laava 12
+energia 199
+ovi oikea 7 0
+ovi vasen 7 1
+maali 27 7 30 10
+paluu 8 11 19 11 F
+paluu 13 7 14 10 .
+plm TG_PLM_Este 25 7 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B............VW..........B.....B
+B............VW..........B.....B
+B............VW..........B.....B
+B............VW..........B.....B
+B............VW................B
+B............VW................B
+B............VW................B
+B............VW................B
+BFFFFLFK.....VW.....KFFFFFFllllB
+BBBBBBBBKK...VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBBKK...VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBBKK...VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBBKK...VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB.....VW.....VWBBBBBBBBBB
+BBBBBBBB............VWBBBBBBBBBB
+BBBBBBBB............VWBBBBBBBBBB
+BBBBBBBB............VWBBBBBBBBBB
+BBBBBBBB............VWBBBBBBBBBB
+BBBBBBBBFFFFFFFFFFFFBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,bpq,,,
+,,,pq,,,,,bpq,,,,,,pq,,,,,bpq,,,
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pqbbb,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,bbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,bbpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,bbpq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,bpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,bpq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,,,,pq,,,,,,pq,,,
+,,,pq,,,,,bpqbb,,,,pq,,,,,,pq,,,
+,,,pq,,,,,bpq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 7 viiva
+0 2 taso3
+tausta 27 7 viiva

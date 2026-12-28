@@ -34,7 +34,8 @@
 !TGT_Viholliset = 41          ; pankissa $A1
 !TGT_Joukko  = 43             ; pankissa $B4
 !TGT_Plmt    = 45             ; pankissa !TG_TiedotPankki
-!TGT_Vesi    = 47             ; vedenpinta pikseleinä, 0 = ei vettä
+!TGT_Vesi    = 47             ; veden tai laavan pinta pikseleinä, 0 = ei kumpaakaan
+!TGT_Laava   = $8000          ; tämä bitti pinnan lisäksi = laava
 !TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
 !TGT_Edellinen = 51           ; ja toisesta ovesta
 
