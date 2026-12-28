@@ -564,7 +564,8 @@ kokonaisaika sen maaliin asti, joten viimeisen osan ennätys on koko tason aika 
 
 JUMPSin kaikki neljä osaa ovat valmiina. Osissa 1-3 tekniikka vaihtuu sen mukaan, minkä tekniikan lattialla Samus seisoo, ja viimeisen
 onnistuminen avaa maalin pylvään. Ensimmäisen tekniikan pakottaa huoneen muoto. Osan 1 raon voi ylittää juosten, joten pylväs vaatii myös
-potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Osassa 3 varusteet vaihtuvat samalla:
+potkun pilarista (continuous wall jump), ja kuilun tai raon pohjalle putoaminen vie sen. Raon hyppy lähtee kävelystä tasanteen reunalta,
+ja pilari on kolmen sarakkeen porras: mitä lähempää reunaa hyppää, sitä alemmasta portaasta potku tulee. Osassa 3 varusteet vaihtuvat samalla:
 alhaalla vain Gravity, ylhäällä vain Morph ja Spring Ball.
 
 SPEEDin osat 2 ja 3 (mitattu pelissä): Osassa 2 noustaan sinisenä kaksi laavarakojen välistä porrasta, ja kolmas hyppy vie speed blockien läpi
