@@ -285,6 +285,23 @@ class Kulku(unittest.TestCase):
         peli.aja(300)
         self.assertEqual(tgapu.teksti(peli, CLEAR), "CLEAR")
 
+    def test_phantoonin_vapaa_taso_jaa_piiloon_lapaisyn_jalkeen(self):
+        """Sekoituksessa vapaan tason läpäisy päättää taistelun kuten muillakin tasoilla, ettei Phantoon palaa hyökkäämään."""
+        peli = aloita(sivu(koodi=1), ("phantoon_1", "walljump_2"))
+        for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "phantoon_1.txt"):
+            for _ in range(ruutuja):
+                peli.aja(1, *(n for n, bitti in tg.NAPIT.items() if bitit & bitti))
+                if peli.lue("TG_Maalissa"):
+                    break
+            if peli.lue("TG_Maalissa"):
+                break
+        self.assertEqual((peli.lue("TG_Maalissa"), peli.lue("TGP_Auki")), (1, 1))
+        energia = peli.lue("Energy")
+        peli.aja(300)
+        self.assertEqual(peli.lue("PH_Vaihe"), 4)
+        self.assertEqual(peli.lue("Phantoon_function"), peli.osoite("Function_Phantoon_HidingBeforeFigure8_Hiding") & 0xFFFF)
+        self.assertEqual(peli.lue("Energy"), energia)
+
     def test_ohjeessa_lukee_monesko_huone(self):
         peli = aloita(sivu(koodi=1), ("walljump_2", "walljump_3"))
         rivit = []
