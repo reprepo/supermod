@@ -500,6 +500,11 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   Hyppyä on painettava ennen nousun loppua: hypyn jälkeen aikaa on 27 ruutua, Hi-Jumpilla 37, ja heiton jälkeen 4–40 ruutua sen mukaan,
   lähteekö heitto 2 vai 6 pikselin vauhdilla. Yksi hyppy nostaa 72–112 pikseliä. Maalin pylväs aukeaa vasta, kun tason hypyt on tehty
   ilmassa, joten heilautuksella tai seinähypyillä kielekkeelle päässyt ei pääse maaliin. Uusi heilautus nollaa hypyt paitsi tasolla 5.
+- **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
+  hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
+  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
+  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
+  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
 
 ### Lopputasot
 
