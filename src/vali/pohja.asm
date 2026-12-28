@@ -10,6 +10,8 @@
 !VT_Vihjeet   = 20              ; kolme paikkaa: x ja y laattoina. Helppo, perustekniikka, vaikea
 !VT_Tehoste   = 32              ; tehosteen kaksi rutiinia: alustus ja joka ruutu
 !VT_Varjo     = 34              ; varjon vilahduksen x ja y pikseleinä, 0 = ei varjoa
+!VT_OikeaOvi  = 38              ; oikean oven ylin rivi
+!VT_OikeaOvi2 = 40              ; toisen oikean oven ylin rivi (huone 9), $FFFF = ei ole
 
 !Vali_Otsikko = 13              ; huoneen otsikon koko pankissa $8F
 !Vali_Huoneita = 9
@@ -89,10 +91,19 @@ Vali_Alusta:
     LDA.W #2
     JSR .jalusta
     LDA.L BR_ValintaKyky
-    BEQ .eiValintaa             ; ei tarjottavaa kykyä: kolmatta jalustaa ei ole
+    BEQ .oikeaOvi               ; ei tarjottavaa kykyä: kolmatta jalustaa ei ole
     LDY.W #PLM_Valinta_Kyky
     LDA.W #3
     JSR .jalusta
+  .oikeaOvi:                    ; oikea ovi on harmaa, kunnes jalustalta on valittu
+    STZ.B DP_Temp16
+    LDA.L Vali_Tieto
+    TAX
+    LDA.W !VT_OikeaOvi,X
+    JSR .harmaaOvi
+    LDA.W !VT_OikeaOvi2,X
+    BMI .eiValintaa
+    JSR .harmaaOvi
   .eiValintaa:
     JSR Vihje_Alusta
     JSR Vali_Reitti
@@ -134,6 +145,17 @@ Vali_Alusta:
     LDA.W !VT_JalustaX-2,X
     ORA.B DP_Temp12
     PLX
+    BRA Vali_LuoPLM
+
+; A = oikean oven ylin rivi. Luo harmaan oven luukulle (RoomWidthBlocks - 2). X säilyy.
+  .harmaaOvi:
+    XBA
+    STA.B DP_Temp12
+    LDA.W RoomWidthBlocks
+    DEC
+    DEC
+    ORA.B DP_Temp12
+    LDY.W #PLM_ValintaOvi
 
 ; Luo huoneen PLM:n. Y = PLM, A = x ja y tavuina, DP_Temp16 = argumentti. Luettelo tehdään työmuistiin, joka näkyy myös
 ; pankissa $8F, joten ROMissa ei tarvita omaa listaa joka huoneelle. X säilyy.

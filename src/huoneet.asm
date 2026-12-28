@@ -419,6 +419,23 @@ Ohje_Valinta_Valitse:
     JSL QueueSound_Lib2_Max1
   .paluu:
     RTS
+
+; Välihuoneen oikea ovi on harmaa, kunnes jalustalta on valittu; sitten siitä tulee tavallinen sininen ovi.
+PLM_ValintaOvi:
+    dw Setup_ColoredDoor, Lista_ValintaOvi
+
+Lista_ValintaOvi:
+    dw Instruction_PLM_PreInstruction_inY, EsiOhje_ValintaOvi
+    dw $0001, DrawInst_GreyDoorFacingLeft_0
+    dw Instruction_PLM_Sleep
+
+EsiOhje_ValintaOvi:
+    LDA.L BR_Valittu
+    BEQ .odota
+    LDA.W #InstList_PLM_ClosedBlueDoorFacingLeft_40
+    JMP.W EsiOhje_Valinta_listaan
+  .odota:
+    RTS
 warnpc !ROM_Huoneet_84_Loppu+1
 
 

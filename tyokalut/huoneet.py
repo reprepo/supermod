@@ -385,6 +385,8 @@ def vali_asm(kartat_):
                 raise Karttavirhe(f"{missa}: asetuksessa {nimi} pitää olla {maara} lukua")
             return [muunnin(str(s), missa) for s in sanat]
         ovi = next(rivi for puoli, rivi, _ in kartta.ovien_paikat if puoli == "vasen")
+        oikeat = [rivi for puoli, rivi, _ in kartta.ovien_paikat if puoli == "oikea"]
+        oikea1, oikea2 = oikeat[0], oikeat[1] if len(oikeat) > 1 else 0xFFFF
         y, *xt = luvut("jalustat", 4, (0, 0, 0, 0))
         sanat = [*luvut("valo", 1, (16,)), *luvut("viesti", 1, (10,)), ovi, y, *xt, *luvut("pylvas", 3, (0, 0, 0), _luku)]
         for paikka in range(1, VIHJEPAIKKOJA + 1):
@@ -392,7 +394,7 @@ def vali_asm(kartat_):
         musiikki, kappale = luvut("musiikki", 2, (0, 0), _luku)
         asm += [f"!Musiikki_{kartta.nimi} = ${musiikki:02X}", f"!Kappale_{kartta.nimi} = {kappale}",
                 f"!Ovirivi_{kartta.nimi} = {ovi}", f"!Fx_{kartta.nimi} = FX_{tiedot.get('fx', ['EiMitaan'])[0]}", f"Vali_Tiedot_{n}:", "    dw " + ", ".join(map(str, sanat)),
-                f"    dw Tehoste_{tiedot.get('tehoste', ['ei'])[0]}, {varjon_paikka(kartta, luvut('varjo', 2, (0, 0)))}"]
+                f"    dw Tehoste_{tiedot.get('tehoste', ['ei'])[0]}, {varjon_paikka(kartta, luvut('varjo', 2, (0, 0)))}, {oikea1}, ${oikea2:04X}"]
     return "\n".join(asm) + "\n"
 
 

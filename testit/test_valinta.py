@@ -493,6 +493,29 @@ class Valinta(unittest.TestCase):
             self.assertEqual(kulje(peli, "oikea", 400), tehty)
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 4))
 
+    def test_oikea_ovi_on_harmaa_kunnes_jalustalta_on_valittu(self):
+        ovella = Ovella()
+        for pomo, vaikea, rivit in ((2, 0, (22,)), (8, 0, (22,)), (9, 1, (6, 22))):
+            with self.subTest(pomo=pomo, vaikea=vaikea):
+                peli = ovella.halliin(pomo, BR_Vaikea=vaikea)
+                self.assertEqual(peli.lue("BR_Valinta"), 1)
+                leveys = peli.lue("RoomWidthBlocks")
+                for rivi in rivit:
+                    indeksi = rivi * leveys + leveys - 2
+                    self.assertEqual(peli.lue(peli.osoite("LevelData") + 2 * indeksi) & 0x0FFF, 0x0AE)
+                    self.assertEqual(peli.lue_tavut(peli.osoite("BTS") + indeksi, 1)[0], 0x44)
+                valitse(peli, ENERGIA)
+                peli.aja(4)
+                for rivi in rivit:
+                    indeksi = rivi * leveys + leveys - 2
+                    self.assertEqual(peli.lue(peli.osoite("LevelData") + 2 * indeksi) & 0x0FFF, 0x00C)
+                    self.assertEqual(peli.lue_tavut(peli.osoite("BTS") + indeksi, 1)[0], 0x40)
+        peli = ovella.halliin(3, BR_Vaikea=0)
+        leveys = peli.lue("RoomWidthBlocks")
+        indeksi = 6 * leveys + leveys - 2
+        self.assertEqual(peli.lue(peli.osoite("LevelData") + 2 * indeksi) & 0x0FFF, 0x00C)
+        self.assertEqual(peli.lue_tavut(peli.osoite("BTS") + indeksi, 1)[0], 0x40)
+
     def test_taydennyksen_jalkeen_kyky_on_tarjolla_uudestaan(self):
         ovella = Ovella()
         peli = ovella.halliin(4, (VARIA,), lukko=VARIA)
