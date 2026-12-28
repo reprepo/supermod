@@ -86,7 +86,7 @@ Training Groundsissa opetellaan tekniikoita, kuten wall jump, mockball ja shines
 - **Useimmissa viisi tasoa, uusimmissa 3–4:** 1 on vapaata harjoittelua ilman maalia, ja seuraavat vaikeutuvat. Tasoilla 1–3 ei voi
   kuolla. Tasoilla 4 ja 5 on piikkejä ja laavaa, ja kuolemasta sama huone alkaa heti alusta.
 - **Speedrunien temput omilla sivuillaan:** arm pumping, stop on a dime ja quick drop (MOVES), bounce ball (ROUTES), pseudo screw attack,
-  hero shot ja bomb spread (SHOTS) sekä mid-air spark (SPARKS).
+  hero shot ja bomb spread (SHOTS) sekä mid-air spark, shinechargen kuljetus, speedkeep ja chain temporary blue (SPARKS).
 - **Ovista pääsee tasolta toiselle.** Maalin ovi vie seuraavalle tasolle ja alun puolella oleva ovi edelliselle. Tasolta 1 pääsee
   eteenpäin milloin vain, ja viimeisen tason maaliovi vie listaan.
 - **Lopputasot:** sivuilla JUMPS, BALL, SPEED ja TRICKS on lopputaso (FINAL), jossa sivun tekniikoita käytetään peräkkäin yhdellä
