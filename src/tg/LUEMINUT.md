@@ -107,6 +107,9 @@ Huoneen läpi ei saa päästä ilman tekniikkaa. `test_tg_ohitus` kokeilee jokai
 itse pelissä ainakin tavallinen hyppy ja yhden seinän hyppy (`testit/mallit/yksiseina.py`).
 Jos huoneen muoto ei estä ohitusta, laita maalin eteen `TG_PLM_Este` ja sen yläpuolelle kiveä kattoon asti. Tekniikka avaa pylvään,
 kun kaikki kohdat on tehty oikein, nollaa `TGP_Auki`:n Yritys-rutiinissa ja kertoo syyn, jos pelaaja tulee kiinni olevan pylvään eteen.
+Jos maalin puolelle pääsee ilman tekniikkaa (esim. hyppäämällä raon yli), tee tekniikan testiin koe: mene sinne ilman tekniikkaa,
+tee tekniikka siellä monesta kohdasta ja tarkista, että pylväs pysyy kiinni ja että lähtöpuolelta tehty yritys kelpaa sen jälkeen.
+`test_tg_ohitus` ei löydä tätä. Malli: `test_tg_cwbj.Portti.test_tasanteelta_alkanut_ketju_ei_kelpaa`.
 Runko pitää pylvään auki, kun Samus tulee maaliovelta. Malli: `CJ_Reunalla` (`src/tg/tekniikat/crouchjump.asm`).
 
 ## Lopputaso

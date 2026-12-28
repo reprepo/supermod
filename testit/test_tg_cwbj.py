@@ -158,6 +158,15 @@ class Portti(unittest.TestCase):
             self.assertEqual(n.lue("TGP_Auki"), 0, alku)
             self.assertIn("START AGAIN FROM THE LEFT", tgapu.palaute(n.peli))
         self.assertGreaterEqual(tyontoja, 2)
+        n.lataa(tila)                           # lattialta tehty ketju kelpaa heti paluun jälkeen
+        n.kunnes(lambda: n.x < 150 and n.lue("SamusYDirection") == 0, "vasen")
+        n.kunnes(lambda: n.x >= 170, "oikea")
+        n.kunnes(lambda: n.x < 170, "vasen")
+        n.aja(20)
+        malli.ketju(n, 2)
+        laskeudu(n, "oikea")
+        n.aja(2)
+        self.assertEqual(n.lue("TGP_Auki"), 1)
 
     def test_pudotus_lattialle_sulkee_portin(self):
         n = huone(3)
