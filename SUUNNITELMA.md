@@ -498,6 +498,14 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   pikseliä: pommi siirtyy oikeaan kohtaan, ja peli kertoo sen. Huoneella tarkkaa korkeutta ei saa: lohkon päältä pommi jää 23 pikseliin.
 - **Ice clip** (X-Ray climbin tasot 6 ja 7): jäätynyt Ripper on seinän kolossa 1–3 pikseliä pinnan takana ja päästää Samuksen seinän
   sisään, ja siitä alkaa X-Ray climb. Tasolla 6 se on valmiiksi jäässä, tasolla 7 pelaaja jäädyttää sen liikkeestä.
+- **Bomb spread** (4 tasoa): ampumisnappi pohjassa ja alas pallona heittää viisi pommia. Pito valitsee korkeuden: tasolla 2 taulut ovat
+  lattialla, tasolla 3 korkealla (täysi pito noin 3 sekuntia), ja tasolla 4 on kolmen heiton sarja.
+- **Hero shot** (4 tasoa): ammus katoaa yli 64 pikselin päässä kuvasta, joten Samus juoksee sen perässä. Paikaltaan se kantaa noin 240
+  pikseliä, juosten 430 ja Speed Boosterilla yli 560. Tasolla 4 ammutaan alas kuilussa. Viides taso olisi vain pidempi rata.
+- **Pseudo screw attack** (4 tasoa): täyteen ladattu säde voltissa vie viholliselta 200 eikä satuta Samusta, ja osuma kuluttaa latauksen.
+  Pelin Ripper ei välitä siitä, joten huoneissa on Ripperin oma versio (`EnemyHeaders_LatausRipper`), johon laukaukset eivät tehoa.
+- **Mid-air spark** (4 tasoa): ladattu Samus hyppää juoksusta ja painaa ilmassa ylös. Paikaltaan hyppynappi laukaisee sparkin jo maassa.
+  Tasolla 3 spark lähtee vaakaan korkealla olevan aukon tasalta, tasolla 4 ylös laavan yllä olevan kuilun alta.
 - **Damage boost** (mitattu pelissä): osuman tönäisy kestää viisi ruutua, ja lento alkaa, kun hyppynappi ja suunta selän taakse ovat silloin
   pohjassa. Osuma tulee paikallaan leijuvasta Ripperistä pään yläpuolella, joten ajoitus on aina sama: hyppy ylös, ja osuessa suunta.
   Lento kulkee 5 pikseliä ruudussa. Lava on kolme laattaa ja katto kuusi laattaa sen yläpuolella, jotta juosten hypätty hyppy ei riitä.
