@@ -1,0 +1,121 @@
+# Double bomb jump, vaikea: pitkä kuilu piikkien välissä. Pylväs vaatii yhdeksän nopeaa nousua peräkkäin.
+merkisto _koulu.txt
+koko 1 3
+laatasto A
+ovi oikea 17 0
+energia 50
+alku 2 43
+lahto 4
+maali 13 17 14 20
+ovi vasen 39 1
+plm TG_PLM_Este 12 17 0
+paluu 5 23 5 25 .
+paluu 5 30 5 32 .
+paluu 5 36 5 37 .
+paluu 9 26 9 28 .
+paluu 9 33 9 35 .
+
+[kartta]
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BCCCCCCCCCCCBBBB
+B...........BBBB
+B...........BBBB
+B...........BBBB
+B...........BBBB
+B...........BBBB
+B...........BBBB
+B...........BBBB
+B...........BBBB
+B...........CCCB
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFK.....KKFLLB
+BBBBB.....BBBBBB
+BBBBB>....BBBBBB
+BBBBB>....BBBBBB
+BBBBB>....BBBBBB
+BBBBB....<BBBBBB
+BBBBB....<BBBBBB
+BBBBB....<BBBBBB
+BBBBB.....BBBBBB
+BBBBB>....BBBBBB
+BBBBB>....BBBBBB
+BBBBB>....BBBBBB
+BBBBB....<BBBBBB
+BBBBB....<BBBBBB
+BBBBB....<BBBBBB
+BBBBB>....BBBBBB
+BBBBB>....BBBBBB
+BCCCC.....CCCCCB
+B..............B
+B..............B
+B..............B
+B..............B
+BFFFLFFFFFFFFFFB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+[tausta]
+bbbpq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pqbb,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,b,,pq,,,
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,b
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,bb,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,bbpq,,,
+,,,pq,,,,bbpq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+bbbpq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+dddpqddddddpqddd
+bbbpqbbbbbbpqbbb
+,,,pq,,,,,,pqbb,
+,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+,,,pqb,,,,,pq,,,
+
+[leimaukset]
+tausta 4 39 viiva
+tausta 13 17 viiva
+0 34 taso4

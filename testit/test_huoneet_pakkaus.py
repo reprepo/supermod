@@ -9,6 +9,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tyokalut"))
 import huoneet  # noqa: E402
 import rakenna  # noqa: E402
+import tg  # noqa: E402
 from huoneet_kuva import Laatasto, lue, tiedostokohta  # noqa: E402
 from huoneet_pakkaus import pakkaa, pura  # noqa: E402
 
@@ -74,6 +75,11 @@ pari:
 / 10/kiintea
 . 11/rinne/05
 """
+
+
+def koulun_kartat():
+    """Training Groundsin huoneet ilman pomohuoneita: niillä on pelin oma laatasto eikä koulun merkkejä tai jadelattiaa."""
+    return [k for k in huoneet.kartat(huoneet.KARTAT / "tg") if not any(sanat[0] == "pomo" for _, sanat in k.lisat)]
 
 
 class Kartat(unittest.TestCase):
@@ -193,9 +199,10 @@ class Kartat(unittest.TestCase):
     def test_tasojen_paalla_mahtuu_seisomaan(self):
         """Kahden laatan korkuiseen koloon mahtuu vain kyykyssä, eikä Samus pääse sieltä kävellen pois.
 
-        Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä."""
+        Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä.
+        Mid-air morphin rakojen suut ovat matalia, jotta niihin pääsee vain pallona."""
         for kartta in KAIKKI_KARTAT:
-            if kartta.nimi.startswith("vinobomb_"):
+            if kartta.nimi.startswith(("vinobomb_", "midairmorph_")):
                 continue
             leveys, korkeus = kartta.laattoja
             ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]
@@ -205,7 +212,7 @@ class Kartat(unittest.TestCase):
 
     def test_tasomerkkien_takana_ei_ole_taustaa(self):
         """Merkin kulmat ovat läpinäkyviä, joten taustan pylväs näkyisi niistä."""
-        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+        for kartta in koulun_kartat():
             merkit = [(x, y) for y, rivi in enumerate(kartta.etuala) for x, (laatta, _) in enumerate(rivi)
                       if laatta & 0x3FF in (0x1AF, 0x315)]
             self.assertTrue(merkit, kartta.nimi)
@@ -214,16 +221,17 @@ class Kartat(unittest.TestCase):
 
     def test_tasomerkit_ovat_vasemmassa_seinassa_ohjeen_vieressa(self):
         """Muualla ne jäisivät ohjeen taakse tai kuvan ulkopuolelle, ja ilmassa ne olisivat näkymätön taso."""
-        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+        for kartta in koulun_kartat():
             alku = next(int(sanat[2]) for _, sanat in kartta.lisat if sanat[0] == "alku")
-            taso = int(kartta.nimi[-1])
+            tekniikka, _, numero = kartta.nimi.rpartition("_")
+            taso = tg.TASOJA if tekniikka in tg.JATKOT.values() else int(numero)     # tasot 6-7: kaikki merkit palavat
             merkit = [(x, y, laatta & 0x3FF) for y, rivi in enumerate(kartta.etuala) for x, (laatta, _) in enumerate(rivi)
                       if laatta & 0x3FF in (0x1AF, 0x315)]
             self.assertEqual(merkit, [(0, alku - 9 + i, 0x1AF if i < 5 - taso else 0x315) for i in range(5)], kartta.nimi)
 
     def test_lahtoviivan_ja_maalin_alla_on_jadelattia(self):
         """Merkit L ja l. Hyppyseinän (V ja W) päällä viiva voi olla vaalealla kivellä."""
-        for kartta in huoneet.kartat(huoneet.KARTAT / "tg"):
+        for kartta in koulun_kartat():
             jalat = [(x, y) for y, rivi in enumerate(kartta.tausta) for x, (laatta, _) in enumerate(rivi)
                      if laatta & 0x3FF == 0x312 and kartta.tausta[y + 1][x][0] & 0x3FF != 0x312]
             maali = next((list(map(int, sanat[1:])) for _, sanat in kartta.lisat if sanat[0] == "maali"), None)

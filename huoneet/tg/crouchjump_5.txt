@@ -8,6 +8,7 @@ energia 60
 ovi oikea 7 0
 maali 43 7 46 10
 ovi vasen 39 1
+plm TG_PLM_Este 42 7 0
 paluu 16 35 46 35 F
 paluu 18 31 19 31 F
 
@@ -18,7 +19,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
-B..............................................B
+B.........................................C....B
 B..............................................B
 B..............................................B
 B..............................................B

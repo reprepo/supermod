@@ -72,7 +72,7 @@
 
 !V2_KR_TasanneKestaa = 4        ; näin monta ruutua tasanteella seisominen aloittaa tärinän
 !V2_KR_TasanteenVaroitus = 10   ; tasanne tärisee 6 ruutua x tämä ennen hajoamista
-!V2_KR_TasannePoissa = 480      ; ja palaa näin monen ruudun päästä
+!V2_KR_TasannePoissa = 150      ; ja on taas kiinteä näin monen ruudun päästä katoamisesta (2,5 s)
 
 !V2_KR_KarjuntaVali = 180      ; täysikokoinen Kraid karjuu itse, kun sen edellisestä karjunnasta tai osumasta on näin kauan
 !V2_KR_RaivonHiljaisuus = 170
@@ -142,11 +142,15 @@
 !V2_PH_RaivoValo    = 5
 !V2_PH_PimeysAlku   = 30        ; ruutuja huoneeseen tulosta, kunnes huone sammuu esittelyn ajaksi
 
-!V2_PH_HaamuOdotus  = 60        ; ruutuja pimeässä ennen haamuja. Laattojen lataus vie 14
+!V2_PH_HaamuOdotus  = 60        ; ruutuja pimeässä ennen haamuja. Kuvan pienennys vie 40
 !V2_PH_HaamuKierroksia = 3      ; montako kertaa haamut ilmestyvät ennen kuin alkuperäinen taistelu jatkuu
-!V2_PH_HaamuNopeus  = 12        ; / 16. Kerrotaan matkalla (tulos: 256 = pikseli ruudussa)
-!V2_PH_HaamuPerusnopeus = $0010
-!V2_PH_HaamuAlin    = $88       ; haamu ei mene lattian läpi
+!V2_PH_HaamuNopeus  = 135       ; 256 = pikseli ruudussa. Enintään: lähempää aloittava kulkee hitaammin
+!V2_PH_HaamuAika    = 165       ; ruutuja, joissa haamu on suunnilleen perillä, jos Samus seisoo paikallaan. Enintään 255
+!V2_PH_KolmioSivulla = 96       ; haamut Samuksesta: kaksi yläviistossa
+!V2_PH_KolmioYlhaalla = 88
+!V2_PH_KolmioReuna  = 12        ; mutta vähintään näin kaukana kuvan reunasta, jotta seinän takaa tuleva näkyy heti
+!V2_PH_KolmioLattiassa = 245    ; ja yksi suoraan alla. Kurkistaa lattiasta, muttei koske seisovaan Samukseen (raja 241)
+!V2_PH_HaamuAlin    = $88       ; yläviistosta tuleva haamu ei mene lattiaan
 !V2_PH_HaamuKatoaa  = 34        ; ruutuja osumasta siihen, kun haamut alkavat taas näkyä
 !V2_PH_HaamuValahdys = 8        ; niistä näkyvissä. Oikea on silloin valkoinen
 

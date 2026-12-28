@@ -64,6 +64,7 @@ org !ROM_Huoneet_8F_Alku
 Huone_Aloitus:
     %HuoneenOtsikko(Aloitus, aloitus, $F0, $02, Ovet_Aloitus)
     dw Use_StatePointer_inX
+Tila_Aloitus:                           ; myös harjoitushuoneen tila latauksen jälkeen (tg/pohja.asm)
     %HuoneenTila(aloitus, $00, 0, $0000, PLM_EiMitaan, SetupASM_Aloitus)
 
 Huone_Halli:

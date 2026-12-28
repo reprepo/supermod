@@ -5,7 +5,7 @@ import unittest
 import tgapu
 from mallitekija import Nauhoitin
 
-VAPAA, HELPPO, NORMAALI = 55, 56, 57
+VAPAA, HELPPO, NORMAALI, VAIKEIN = 55, 56, 57, 59
 JAA, AALTO = 0x1002, 0x1001
 
 
@@ -96,6 +96,18 @@ class Charge(unittest.TestCase):
                     self.assertEqual(self.n.lue("TG_PalkkiAika"), 0, "ei KEEP HOLDING IT")
                 else:
                     self.loppuun()
+
+    def test_maaliin_paasee_avaamatta_ovea(self):
+        for huone, x, lattia in ((NORMAALI, 11, 12), (VAIKEIN, 13, 8)):
+            with self.subTest(huone=huone):
+                self.alku(huone, 100)
+                self.n.peli.kirjoita("TGP_Auki", 1)
+                self.n.aja(40)
+                self.n.peli.kirjoita("SamusXPosition", x * 16 + 8)
+                self.n.peli.kirjoita("SamusYPosition", lattia * 16 - 21)
+                self.n.aja(120, "oikea")
+                self.assertEqual((self.n.lue("GameState"), self.n.lue("TG_Siirto"), self.n.maalissa), (8, 0, True))
+                self.assertLess(self.n.x, 14 * 16)
 
     def test_pommien_loppuminen_aloittaa_huoneen_alusta(self):
         self.alku(NORMAALI, 100)

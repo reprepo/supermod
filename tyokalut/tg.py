@@ -36,6 +36,8 @@ SIVUT = {
 }
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
+# Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo (src/tg/pohja.asm).
+POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid")}
 PAIKKOJA = 36                   # tekniikoita enintään (!TG_Tekniikoita)
 TEKNIIKAN_TILA = 0x400
 ENITEN_RUUTUJA = 40
@@ -102,7 +104,7 @@ class Taso:
         self.kartta = kartta = huoneet.lue_kartta(polku)
         self.alku = self.lahto = self.maali = None
         self.energia, self.plmt, self.esineet = OLETUSENERGIA, [], TEKNIIKAN_ESINEET
-        self.vesi, self.viholliset = None, []
+        self.vesi, self.viholliset, self.pomo = None, [], None
         self.paluut = []                    # (x, y, laatat maaliovesta tultaessa, kartan laatat)
         leveys, korkeus = kartta.laattoja
         for missa, sanat in kartta.lisat:
@@ -110,6 +112,11 @@ class Taso:
                 if not set(sanat[1:]) <= set(ESINEET):
                     raise Karttavirhe(f"{missa}: esineet ovat {', '.join(ESINEET)}")
                 self.esineet = sum(ESINEET[s] for s in set(sanat[1:]))
+                continue
+            if sanat[0] == "pomo":
+                if sanat[1:] not in [[p] for p in POMOT]:
+                    raise Karttavirhe(f"{missa}: pomot ovat {', '.join(POMOT)}")
+                self.pomo = sanat[1]
                 continue
             if sanat[0] == "vihollinen":
                 self._lue_vihollinen(missa, sanat[1:])
@@ -133,7 +140,9 @@ class Taso:
         if self.alku is None or self.lahto is None:
             raise Karttavirhe(f"{polku.name}: alku tai lahto puuttuu")
         ensimmainen = self.nimi.endswith("_1") and self.nimi[:-2] not in JATKOT.values()
-        if self.maali is None and not ensimmainen:
+        if self.pomo and self.viholliset:
+            raise Karttavirhe(f"{polku.name}: pomohuoneessa ei voi olla muita vihollisia")
+        if self.maali is None and not ensimmainen and not self.pomo:
             raise Karttavirhe(f"{polku.name}: maali puuttuu")
         for nimi, x, y, _ in self.plmt:                     # paluureitti poistaa laattojensa muut PLM:t (TGP_Esi_Paluu)
             if any(rivi == y and x0 <= x < x0 + len(omat) for x0, rivi, _, omat in self.paluut):
@@ -141,12 +150,19 @@ class Taso:
         ovet = [SEURAAVA] if ensimmainen else [SEURAAVA, EDELLINEN]
         if sorted(numero for *_, numero in kartta.ovien_paikat) != ovet:
             raise Karttavirhe(f"{polku.name}: ovien numeroiden pitää olla {ovet}: 0 = seuraava taso, 1 = edellinen")
+        for puoli, ylin, _ in kartta.ovien_paikat:
+            luukku = leveys - 2 if puoli == "oikea" else 1
+            for nimi, x, y, _ in self.plmt:
+                if nimi == "TG_PLM_Este" and x == luukku and abs(y - ylin) < 4:
+                    raise Karttavirhe(f"{polku.name}: este on oven luukun päällä. Kun se aukeaa, ovi jäisi auki ampumatta")
         for puoli, ylin, numero in kartta.ovien_paikat:
             vieressa = leveys - 3 if puoli == "oikea" else 2     # luukku on reunan vieressä
             if ylin + 4 >= korkeus or kartta.etuala[ylin + 4][vieressa][0] >> 12 != TYYPIT["kiintea"]:
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä ei ole lattiaa")
             if numero == SEURAAVA:
                 self.ovi = vieressa, ylin + 4, 2 if puoli == "oikea" else 1
+                if self.maali and (self.maali[0] > vieressa if puoli == "oikea" else self.maali[2] < vieressa):
+                    raise Karttavirhe(f"{polku.name}: maali on vasta oven luukun kohdalla, joten kello kävisi, kunnes ovi aukeaa")
             if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
         if self.vesi is not None and not 1 <= self.vesi < korkeus:
@@ -215,7 +231,7 @@ class Taso:
     def tiedot(self, malli, seuraava, edellinen):
         x, y = self.alku
         maali = [RUUTU * self.maali[0], RUUTU * self.maali[1], RUUTU * self.maali[2] + 15, RUUTU * self.maali[3] + 15] \
-            if self.maali else [0xFFFF, 0xFFFF, 0, 0]
+            if self.maali else [0, 0, 0, 0] if self.pomo and not self.nimi.endswith("_1") else [0xFFFF, 0xFFFF, 0, 0]
         luvut = [RUUTU * x + 8, RUUTU * y - LATTIASTA, x // RUUTU * 256, (y - 1) // RUUTU * 256, RUUTU * self.lahto, *maali,
                  self.energia, self.esineet]
         ovi_x, ovi_y, asento = self.ovi
@@ -224,7 +240,7 @@ class Taso:
         if not KUVASSA[0] <= samus_y - kamera_y <= KUVASSA[1]:      # ovi on kahden ruudun rajalla
             kamera_y = min(max((samus_y - 128) // RUUTU * RUUTU, 0), (self.kartta.korkeus - 1) * 256)
         ovi = [RUUTU * ovi_x + 8, samus_y, ovi_x // RUUTU * 256, kamera_y, asento]
-        viholliset = (f"TG_Viholliset_{self.nimi}", f"TG_Joukko_{self.nimi}") if self.viholliset else ("!EiVihollisia", "!EiVihollisjoukkoa")
+        viholliset = (f"TG_Viholliset_{self.nimi}", f"TG_Joukko_{self.nimi}") if self.viholliset else POMOT.get(self.pomo, ("!EiVihollisia", "!EiVihollisjoukkoa"))
         return [f"TG_Tiedot_{self.nimi}:", f"    dw {self.otsikko()}, " + ", ".join(map(str, luvut)),
                 f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}", "    dw " + ", ".join(map(str, ovi)),
                 f"    dl Kentta_{self.nimi} : db ${self.kartta.laatasto:02X}",

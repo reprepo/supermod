@@ -63,6 +63,8 @@ GG_Ruutu:
     STA.W SuperMissiles
 +   JSR GG_KayPortit
     JSR GG_Seuraa
+    JSR GG_OnkoVihrea
+    JSL TG_NeuvoPortti
     LDA.L GG_Raja
     STA.L GG_EdRaja
     RTL

@@ -57,7 +57,9 @@ macro TG_HuoneenOtsikko(leveys, korkeus)
     dw TG_TilaRAMista
 endmacro
 
-TG_HuoneenTila = $7E1ADD        ; 26 tavua. Peli kirjoittaa näihin vain asetusvalikossa eikä lue niitä koskaan
+; 26 tavua, voimassa vain latauksen ajan: pelin aikana samassa kohdassa ovat vihollisten ammusten pystynopeudet
+; (EnemyProjectile_YVelocity). Siksi TG_AlustaHuone vaihtaa tilan ROMissa olevaan.
+TG_HuoneenTila = $7E1ADD
 
 org !ROM_TG_83_Alku
 TG_Ovi:                                 ; ei vie mihinkään: BR_OviKohde vaihtaa huoneen itse
@@ -123,7 +125,57 @@ TG_TeeTila:
     STZ.W TG_HuoneenTila+$16
     LDA.W #TG_SetupASM
     STA.W TG_HuoneenTila+$18
-    RTL
+    JSR TG_OnkoPomo
+    BNE +
+    LDA.W #$0101                                ; Kraid on kerroksessa 2: se ei seuraa kenttää
+    STA.W TG_HuoneenTila+$0C
+    LDA.W #RoomScrolls_Kraid
+    STA.W TG_HuoneenTila+$0E
+    JSR TG_PomonTila
+    TAX
+    LDA.L $8F0016,X                             ; taustan lataus siirtää myös HUDin merkit pois Kraidin kuvan alta
+    STA.W TG_HuoneenTila+$16
+    LDA.W #RTS_8F91D6                           ; koulun värejä ja laattoja ei ole tässä laatastossa
+    STA.W TG_HuoneenTila+$18
++   RTL
+
+; Pomohuone (asetus pomo). Palauttaa Z = 1, jos huoneessa on Kraid. A ja X muuttuvat.
+TG_OnkoPomo:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L $B80000+!TGT_Viholliset,X
+    CMP.W #EnemyPopulations_Kraid
+    RTS
+
+; A = pelin oma tila pankissa $8F: Kraid elossa tai kuollut.
+TG_PomonTila:
+    LDA.L TG_Paluulla
+    BNE +
+    LDA.W #RoomState_Kraid_0
+    RTS
++   LDA.W #RoomState_Kraid_1
+    RTS
+
+; Kraidin kuolinbitti: tyhjä huone, kun Samus tulee maaliovesta, muuten Kraid on elossa.
+; Alueen 0 bittiä 0 ei käytä mikään muu, ja BR_Tila 2 ei tallennu.
+TG_AsetaPomo:
+    JSR TG_OnkoPomo
+    BNE .paluu
+    LDA.L SRAMMirror_Boss
+    AND.W #$FFFE
+    ORA.L TG_Paluulla
+    STA.L SRAMMirror_Boss
+  .paluu:
+    RTS
+
+; Listaan palattaessa, myös tauolta (Dev_SiivoaPeli): muuten Kraid olisi kuollut tavallisessa pelissä.
+TG_PoistaPomo:
+    LDA.L TG_Tila
+    BEQ +
+    LDA.L SRAMMirror_Boss
+    AND.W #$FFFE
+    STA.L SRAMMirror_Boss
++   RTL
 
 ; === Huoneeseen =============================================================
 
@@ -337,6 +389,7 @@ TG_LataaAloituspaikka:
     STA.W SamusYPosition
     STA.W SamusPreviousYPosition
     STZ.W AreaIndex
+    JSR TG_AsetaPomo
     STZ.W LoadStationIndex
     STZ.W DisableMinimap
     JSL LoadMirrorOfCurrentAreasMapExplored
@@ -355,6 +408,12 @@ TG_AlustaHuone:
     STA.L TG_EiEnnatysta
     STA.L TG_MalliPyynto
     STA.L TG_OhjeNakyy
+    JSR TG_OnkoPomo                             ; latauksen jälkeen peli lukee tilasta vain taustan (tauolta palatessa) ja X-Rayn
+    BEQ +                                       ; erikoislohkot. Ne puuttuvat aloituskammiosta kuten muistakin kuin pomohuoneista
+    LDA.W #Tila_Aloitus
+    BRA ++
++   JSR TG_PomonTila
+++  STA.W RoomStatePointer
     LDA.W #$0001                                ; aloituksen fanfaari lukitsisi Samuksen
     JSL Run_Samus_Command
     JSL Clear_PaletteFXObjects                  ; ja latauksen sininen hehku jatkuisi 2 sekuntia
@@ -499,7 +558,13 @@ TG_Lahtoviiva:
     BCC .paluu
     JSR TG_AlunKorkeudella
     BCS .paluu
-    LDA.W #$0000
+    JSR TG_OnkoPomo                             ; pomoa ei voi palauttaa alkuun: yksi yritys latausta kohti
+    BNE +
+    LDA.L TG_Kesken
+    ORA.L TG_Maalissa
+    ORA.L TG_Paluulla
+    BNE .paluu
++   LDA.W #$0000
     STA.L TG_Aika
     STA.L TG_Maalissa
     STA.L TG_Paluulla                           ; särkyneet lohkot, laava ja piikit palaavat (TG_PLM_Paluu)
@@ -528,6 +593,8 @@ TG_PalautaViholliset:
     TAX
     LDA.L $B80000+!TGT_Viholliset,X
     CMP.W #!EiVihollisia
+    BEQ .paluu
+    CMP.W #EnemyPopulations_Kraid
     BEQ .paluu
     LDA.W EnemyIndex
     PHA
@@ -611,7 +678,15 @@ TG_Maali:
     CMP.L $B80000+!TGT_MaaliY1,X
     BEQ +
     BCS .paluu
-+   LDA.W #$0000
++   JSL TG_MaaliSaavutettu
+  .paluu:
+    RTS
+
+; Maali. Tekniikka kutsuu tätä itse, jos maali ei ole paikka vaan tapahtuma.
+TG_MaaliSaavutettu:
+    LDA.L TG_Kesken
+    BEQ .paluu
+    LDA.W #$0000
     STA.L TG_Kesken
     INC
     STA.L TG_Maalissa
@@ -623,7 +698,7 @@ TG_Maali:
     STA.L TG_Maalissa
 +   JSL TG_MaaliNaytto
   .paluu:
-    RTS
+    RTL
 
 ; Kaikki ruudun vahingot on jo otettu, mutta peli ei ole vielä katsonut, loppuiko energia.
 TG_Energia:

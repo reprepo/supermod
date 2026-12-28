@@ -33,7 +33,8 @@ BR_ValitutEsineet = $7FFB24 ; jalustalta otetut kyvyt
 BR_ValitutSateet  = $7FFB26
 BR_ViestiKyky     = $7FFB28 ; juuri otettu kyky, josta viesti on vielä näyttämättä
 BR_Ehdokkaita     = $7FFB2A ; arvonnan ehdokkaiden määrä
-BR_ValintaMuistiLoppu = $7FFB2C ; uusi kierros nollaa tähän asti
+BR_SpazerUusi     = $7FFB2C ; 1 = Spazer tuli Samukselle vasta Mother Brainiin: viesti kertoo sen
+BR_ValintaMuistiLoppu = $7FFB2E ; uusi kierros nollaa tähän asti
 BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonnan aina, kun se on ehdolla. 0 = satunnainen
 BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
 BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0
@@ -141,6 +142,7 @@ TG_Vesi          = $7FF04E  ; vedenpinta pikseleinä huoneen yläreunasta, 0 = h
 TG_VesiTaulut    = $7FF090  ; veden värin kaksi HDMA-taulukkoa, 16 tavua kumpikin
 TG_VesiOlio      = $7FF0B0  ; ja niitä näyttävä HDMA-olio
 TG_VesiVuoro     = $7FF0B2  ; 0 tai 16: taulukko, joka kirjoitetaan seuraavaksi
+TG_VesiEdTila    = $7FF0B4  ; GameState edellisellä ruudulla
 TG_PaluuKierros  = $7FF10C  ; kasvaa kahdella lähtöviivalla: särkyneet lohkot palaavat silloin (TG_PLM_Paluu)
 TG_Likaiset      = $7FF110  ; 22 sanaa: 1 = rivi on lähettämättä
 TG_Rivit         = $7FF200  ; BG3-rivit 5-26, 22 x 64 tavua
@@ -212,8 +214,8 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
-!ROM_TG_B8_Loppu      = $B8D3FF
-!ROM_TG_B8_3_Alku     = $B8D400
+!ROM_TG_B8_Loppu      = $B8D5FF
+!ROM_TG_B8_3_Alku     = $B8D600
 !ROM_TG_B8_3_Loppu    = $B8DFFF
 !ROM_TG_B8_2_Alku     = $B8E800  ; tässä ja lohkossa 3 ovat huoneiden tiedot
 !ROM_TG_B8_2_Loppu    = $B8FFFF
@@ -261,6 +263,14 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Data8_Loppu   = $ACFFFF
 !ROM_TG_Data9_Alku    = $B0EE00
 !ROM_TG_Data9_Loppu   = $B0FFFF
+!ROM_TG_Data10_Alku   = $92EE00
+!ROM_TG_Data10_Loppu  = $92FFFF
+!ROM_TG_Data11_Alku   = $99EE80
+!ROM_TG_Data11_Loppu  = $99FFFF
+!ROM_TG_Data12_Alku   = $B5F000
+!ROM_TG_Data12_Loppu  = $B5FFFF
+!ROM_TG_Data13_Alku   = $B6F200
+!ROM_TG_Data13_Loppu  = $B6FFFF
 
 ; Vaikeutetut pomot. Yhteinen pohja (v2/pohja.asm, v2/valo.asm):
 !ROM_V2_82_Alku       = $82FA80  ; valikon kytkin
@@ -352,13 +362,19 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_V2_DR_Oma_Alku  = $A5FC00
 !ROM_V2_DR_Oma_Loppu = $A5FFBF
 !ROM_V2_CR_89_Alku  = $89AF00  ; Crocomiren luuranko ja lentävä pää
-!ROM_V2_CR_89_Loppu = $89BAFF
+!ROM_V2_CR_89_Loppu = $89B7FF
+!ROM_V2_PH_89_Alku = $89B800  ; Phantoonin haamujen pienennys
+!ROM_V2_PH_89_Loppu = $89BAFF
 !ROM_V2_CR_Luu_Alku = $89BB00  ; Crocomiren luurangon halkeamat
 !ROM_V2_CR_Luu_Loppu = $89DBFF
 !ROM_V2_KR_Oma_Alku  = $A7FF82
 !ROM_V2_KR_Oma_Loppu = $A7FFBF
 !ROM_V2_PH_Oma_Alku  = $A7FFC0
 !ROM_V2_PH_Oma_Loppu = $A7FFFF
+!ROM_V2_PH_Oma2_Alku = $A78B2E  ; Kraidin kuvataulukoita, joita peli ei käytä
+!ROM_V2_PH_Oma2_Loppu = $A78C6B
+!ROM_V2_PH_AD_Alku  = $ADF444  ; Phantoonin haamujen piirto
+!ROM_V2_PH_AD_Loppu = $ADFBFF
 !ROM_V2_CR_Oma_Alku  = $A4F6C0
 !ROM_V2_CR_Oma_Loppu = $A4FFFF
 !ROM_V2_BO_Oma_Alku  = $B3ED77

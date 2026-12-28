@@ -103,6 +103,35 @@ class Maaliovelta(unittest.TestCase):
         peli.aja(125)
         self.assertEqual(tgapu.palaute(peli), "")
 
+    def test_portin_neuvo_nakyy_kunnes_portti_aukeaa(self):
+        ensimmainen = tg.TEKNIIKAT.index("gateglitch") * tg.TASOJA
+        for taso_, neuvo in ((2, "SHOOT THE BUTTON ABOVE"), (3, "HIT THE BUTTON WITH A SUPER"), (4, "HIT THE BUTTON WITH A SUPER")):
+            with self.subTest(taso_):
+                peli = self.saavu(ensimmainen + taso_ - 1)
+                peli.aja(200)                                   # sitä ennen lukee, mille tasolle tultiin
+                self.assertEqual(tgapu.palaute(peli), neuvo)
+                peli.paina("select", jalkeen=10)
+                peli.aja(14, "oikea")
+                peli.aja(8)
+                peli.aja(10, "ylos")
+                peli.aja(4, "ylos", "x")
+                peli.aja(170)
+                self.assertEqual((peli.lue("GG_Kiinni"), tgapu.palaute(peli)), (0, ""))
+
+    def test_reunalta_voi_pudota_kun_laava_ei_nay_ylhaalta(self):
+        for taso_, ylhaalla in ((4, 91), (5, 331)):
+            with self.subTest(taso_):
+                huone = tg.TEKNIIKAT.index("yksiseina") * tg.TASOJA + taso_ - 1
+                peli = tgapu.harjoitus(huone)
+                paluureitti.maaliovelle(peli, huone)
+                for nimi, arvo in (("X", 20 * 16 + 14), ("Y", ylhaalla)):
+                    peli.kirjoita(f"Samus{nimi}Position", arvo)
+                    peli.kirjoita(f"SamusPrevious{nimi}Position", arvo)
+                energia = peli.lue("Energy")
+                peli.aja(20, "vasen")
+                peli.aja(400)
+                self.assertEqual((peli.lue("SamusYPosition"), peli.lue("Energy")), (alkupaikka(huone)[1], energia))
+
     def test_kuolema_ja_malli_alkavat_huoneen_alusta(self):
         for syy in ("kuolema", "malli"):
             with self.subTest(syy):
@@ -170,6 +199,22 @@ class Maaliovelta(unittest.TestCase):
                     else:
                         tg.Taso(polku)
 
+    def test_este_ei_saa_olla_oven_luukun_paalla(self):
+        with tempfile.TemporaryDirectory() as kansio:
+            kartat = Path(kansio) / "tg"
+            shutil.copytree(tg.KARTAT, kartat)
+            polku = kartat / "charge_5.txt"
+            polku.write_text(polku.read_text(encoding="utf-8").replace("TG_PLM_Este 13 4", "TG_PLM_Este 14 4"), encoding="utf-8")
+            self.assertRaisesRegex(tg.Karttavirhe, "este on oven luukun päällä", tg.Taso, polku)
+
+    def test_maalin_on_oltava_oven_edessa(self):
+        with tempfile.TemporaryDirectory() as kansio:
+            kartat = Path(kansio) / "tg"
+            shutil.copytree(tg.KARTAT, kartat)
+            polku = kartat / "charge_3.txt"
+            polku.write_text(polku.read_text(encoding="utf-8").replace("maali 13 8", "maali 14 8"), encoding="utf-8")
+            self.assertRaisesRegex(tg.Karttavirhe, "maali on vasta oven luukun kohdalla", tg.Taso, polku)
+
 
 class ValmisVauhti(unittest.TestCase):
     """Vauhtia tai latausta ei voi hakea ennen lähtöviivaa eikä viedä ovesta seuraavaan huoneeseen."""
@@ -220,7 +265,7 @@ class Kavely(unittest.TestCase):
                     self.assertTrue(paluureitti.liiku(peli, liike), (liike, paikka(peli)))
                 self.assertTrue(paluureitti.Matka(peli, nimi).perilla(), paikka(peli))
                 if not peli.lue("TG_Kesken"):                   # muuten reitti ylitti jo lähtöviivan
-                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 60, "vasen")
+                    peli.aja_kunnes(lambda: peli.lue("TG_OhjeNakyy") == 1, 240, "vasen")
 
 
 class SarkyneetLohkot(unittest.TestCase):

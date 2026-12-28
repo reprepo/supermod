@@ -25,7 +25,7 @@ TG_murderbeam:
     %TG_Tekniikka(!HiJump, !MU_Kaikki, 0, 0, 0, MU_Ruutu, MU_Yritys)
     dw .o1, .o2, .o3
   .o1: db "FACE LEFT AND HOLD ",!N_Ammu,!N_Rivi,"LET GO WHEN FULLY CHARGED",!N_Rivi,"IT HITS ALL AROUND YOU",0
-  .o2: db "PAUSE, GO TO THE BOOTS",!N_Rivi,"PRESS ",!N_Vasen," AND A TOGETHER",!N_Rivi,"FOR SPAZER AND PLASMA",0
+  .o2: db "CROSS THE LINE AND PAUSE",!N_Rivi,"AT BOOTS PRESS ",!N_Vasen,"A TOGETHER",!N_Rivi,"TO USE SPAZER AND PLASMA",0
   .o3: db "ONE BEAM, BOTH ORBS",!N_Rivi,"SHOOT HALFWAY BETWEEN THEM",0
 
 ; Vaiheiden taulujen bitit. 0 = kaikki tehty.
@@ -249,7 +249,7 @@ MU_Neuvo:
     LDA.W EquippedBeams
     AND.W #!MU_Kaikki
     CMP.W #!MU_Kaikki
-    BNE .viesti
+    BNE .sateet
     LDY.W #MU_T_Vasemmalle
   .viesti:
     TYA
@@ -257,7 +257,18 @@ MU_Neuvo:
   .paluu:
     RTS
 
+; Tasolla 2 ohjepaneeli on jo poissa, kun Plasma pitää kytkeä, joten keino kerrotaan tässä.
+  .sateet:
+    JSL TG_OmatKaytossa
+    BNE .viesti
+    JSL TG_TasoX
+    CPX.W #1*2
+    BNE .viesti
+    LDY.W #MU_T_Kytke
+    BRA .viesti
+
 MU_T_Huti:       db "NOT ALL ORBS WERE HIT",0
 MU_T_Lataa:      db "CHARGE LONGER",0
 MU_T_Sateet:     db "ALL FIVE BEAMS ARE NEEDED",0
+MU_T_Kytke:      db "PAUSE, BOOTS, ",!N_Vasen,"A TOGETHER",0
 MU_T_Vasemmalle: db "SHOOT STRAIGHT LEFT",0
