@@ -454,10 +454,10 @@ SK_Seuraava:
     ASL
     TAX
     LDA.L SK_Huoneet,X
-    RTS
+    RTL
   .listaan:
     LDA.W #!TG_Listaan
-    RTS
+    RTL
 
 ; Samus koskee oveen. Vain eteenpäin, ja vasta, kun huone on läpäisty. Palauttaa C = 1 ja A = kohde, tai C = 0.
 SK_Ovi:
@@ -469,7 +469,7 @@ SK_Ovi:
     BEQ .kesken
     LDA.L TG_Siirto                             ; vuoro vaihtuu vain kerran
     BNE .ei
-    JSR SK_Seuraava
+    JSL SK_Seuraava
     SEC
     RTS
   .takaisin:

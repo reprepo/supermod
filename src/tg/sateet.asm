@@ -164,5 +164,3 @@ TG_LainaaKuvat:
     STA.L MU_Vari
   .paluu:
     RTL
-
-warnpc !ROM_TG_B8_Loppu+1

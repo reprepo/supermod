@@ -80,7 +80,7 @@ TG_MBVoitto:
     BEQ .listaan
     LDA.L TG_Siirto
     BNE .paluu
-    JSR SK_Seuraava
+    JSL SK_Seuraava
     LDX.W #$0000
     BRA +
   .listaan:
