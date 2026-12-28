@@ -90,17 +90,39 @@ BR_PaivitaKyvyt:
     EOR.W #$FFFF
     AND.L BR_PomoSateet,X
     ORA.L BR_ValitutSateet
+    CPX.W #(!BR_Pomoja-1)*2
+    BEQ .motherBrain
     BIT.W #!Plasma
-    BEQ +
+    BEQ .sateet
     AND.W #~!Spazer         ; Plasma tulee Spazerin tilalle. Jos Plasma puuttuu, Spazer jää
-+   PHA
+    BRA .sateet
+  .motherBrain:             ; Mother Brainissa Samuksella on aina myös Spazer (käyttäjän pyyntö 28.12.2026)
+    ORA.W #!Spazer
+    PHA
+    LDA.W CollectedBeams
+    BIT.W #!Spazer
+    BNE +
+    LDA.W #$0001
+    STA.L BR_SpazerUusi
++   PLA
+  .sateet:
+    PHA
     LDA.W CollectedBeams
     EOR.W #$FFFF
     AND.B $01,S
+    PHA                     ; uudet
     ORA.W EquippedBeams
-    AND.B $01,S             ; korvattu säde pois
+    AND.B $03,S             ; korvattu säde pois
     STA.W EquippedBeams
     PLA
+    BIT.W #!Spazer|!Plasma
+    BEQ +
+    LDA.B $01,S
+    BIT.W #!Plasma
+    BEQ +
+    LDA.W #!Spazer          ; uusina ne eivät tule päälle yhtä aikaa: Plasma jää. Muuten pelaajan valinta säilyy
+    TRB.W EquippedBeams
++   PLA
     STA.W CollectedBeams
     LDA.W CollectedItems
     BIT.W #!Grapple
@@ -167,8 +189,8 @@ BR_TarjoaKyky:
     CMP.W #!Kyky_Spazer
     BNE .ehdokas
     LDA.W CollectedBeams
-    BIT.W #!Plasma
-    BNE .seuraava           ; Plasma on jo sen tilalla
+    BIT.W #!Plasma|!Spazer
+    BNE .seuraava           ; Plasma on jo sen tilalla, tai Spazer tuli Mother Brainiin
   .ehdokas:
     LDA.B $01,S
     JSR BR_LisaaEhdokas
