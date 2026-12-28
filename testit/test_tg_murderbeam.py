@@ -199,6 +199,15 @@ class MotherBrain(unittest.TestCase):
         self.assertEqual(self.n.lue(self.peli.osoite("TG_Ennatykset") + 2 * TAISTELU), aika)
         self.assertLessEqual(tgapu.odota_lista(self.peli), 120)
 
+    def test_viiva_ei_aloita_uutta_taistelua_voiton_jalkeen(self):
+        """Säde osuu itsekseen, joten voitto voi tulla, kun Samus on viivan oikealla puolella."""
+        self.voita()
+        self.peli.kirjoita("SamusXPosition", 210)
+        self.n.aja(1)
+        self.n.kunnes(lambda: self.n.x < 180, "vasen", enintaan=60)
+        self.assertEqual((self.n.lue("TG_Siirto"), self.n.lue("TG_Maalissa")), (0, 2))
+        self.assertLessEqual(tgapu.odota_lista(self.peli), 260)
+
     def test_kuolema_aloittaa_nopeasti_alusta(self):
         self.peli.kirjoita("Energy", 0)
         self.assertLess(self.peli.aja_kunnes(lambda: self.peli.lue("TG_Siirto"), 5), 5)
