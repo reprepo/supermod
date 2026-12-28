@@ -9,6 +9,7 @@ from test_tg_kraidquick import Pelaaja
 from test_tg_loppu import kuole
 from test_tg_ovet import ovesta, puoli
 
+CLEAR = 3                                       # rivi TG_Riveissä
 SRAM, SRAM_LOPPU = 0x701880, 0x701900
 ALOITA, TASOT, KOODI, UUSI = range(4)           # SK_Kohta
 TASOLISTA = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")}
@@ -231,6 +232,40 @@ class Kulku(unittest.TestCase):
         peli.aja(20)
         siirra_ovelle(peli)
         self.assertEqual(nimi(ovesta(peli, tg.SEURAAVA)), "walljump_2")
+
+    def onnistu_vapaalla(self, vuoro):
+        """Mockballin vapaa taso mallin napeilla ensimmäiseen onnistumiseen asti."""
+        peli = aloita(sivu(koodi=1), ("mockball_1", "walljump_2"))
+        peli.kirjoita("SK_Vuoro", vuoro)
+        for ruutuja, bitit in tg.lue_nauha(tg.MALLIT / "mockball_1.txt"):
+            for _ in range(ruutuja):
+                peli.aja(1, *(n for n, bitti in tg.NAPIT.items() if bitit & bitti))
+                if peli.lue("TG_Maalissa"):
+                    return peli
+        self.fail("ei onnistunut")
+
+    def test_vapaan_tason_clear_havia_ennen_ovea(self):
+        peli = self.onnistu_vapaalla(0)
+        peli.aja(100)
+        self.assertEqual(tgapu.teksti(peli, CLEAR), "CLEAR")
+        peli.aja(30)
+        self.assertEqual([tgapu.teksti(peli, rivi) for rivi in range(1, 10)], [""] * 9, "paneeli peittää huoneen")
+        self.assertEqual(peli.lue("TG_Maalissa"), 1, "ovi on yhä auki")
+
+    def test_viimeisen_vapaan_tason_tulos_jaa_nakyviin(self):
+        peli = self.onnistu_vapaalla(9)
+        peli.aja(300)
+        self.assertEqual(tgapu.teksti(peli, CLEAR), "CLEAR")
+
+    def test_ohjeessa_lukee_monesko_huone(self):
+        peli = aloita(sivu(koodi=1), ("walljump_2", "walljump_3"))
+        rivit = []
+        for vuoro in (0, 8, 9):
+            peli.kirjoita("SK_Vuoro", vuoro)
+            tgapu.vaihda_huone(peli, tg.huoneen_numero("walljump_2"))
+            rivit.append(tgapu.teksti(peli, 3))
+        self.assertEqual([rivi[rivi.index("ROOM"):] for rivi in rivit], ["ROOM 1 OF 10", "ROOM 9 OF 10", "ROOM 10 OF 10"])
+        self.assertEqual(len({len(rivi) for rivi in rivit}), 1, "oikea reuna on samassa kohdassa")
 
     def test_mother_brainin_voitto_vie_seuraavaan(self):
         peli = mb.taistelu()

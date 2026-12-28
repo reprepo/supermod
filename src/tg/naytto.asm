@@ -353,7 +353,8 @@ TG_Naytto:
     BEQ +
   .kello:
     JSR TG_PiirraKelloRivi
-+   LDA.L TG_PalkkiAika
++   JSR SK_PaneeliPois
+    LDA.L TG_PalkkiAika
     BEQ +
     DEC
     STA.L TG_PalkkiAika

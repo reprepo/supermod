@@ -875,7 +875,7 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   X-Ray Climbin jatkotasot vain vaikeudella ALL. Kun huoneita lisätään uudessa versiossa, sama koodi antaa eri sarjan, ja vanhat
   sekoitusten ajat poistuvat.
 - Kello käy huoneesta toiseen kuten lopputasossa. Ovi vie eteenpäin vasta läpäistystä huoneesta eikä koskaan taaksepäin. Vapaalla
-  tasolla 1 riittää yksi onnistuminen. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa
+  tasolla 1 riittää yksi onnistuminen, ja CLEAR häviää siellä kahdessa sekunnissa, jotta se ei peitä matkaa ovelle. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa
   alusta.
 - Huoneiden omat ennätykset eivät muutu. Sekoituksen 28 viimeisintä parasta aikaa ovat osoitteessa `$701880`. Hidastus ja omat varusteet
   estävät ennätyksen.

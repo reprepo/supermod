@@ -33,6 +33,8 @@ SK_Arvotut   = !Seka_RAM_Alku+42        ; ja niiden tekniikat taulukon riveinä
 SK_Avain     = !Seka_RAM_Alku+62        ; koodi ja vaikeus yhtenä lukuna 1-30000
 SK_Paikat    = !Seka_RAM_Alku+64        ; ennätykset muistissa: avain ja aika, !SK_Ennatyksia kertaa
 !SK_PaikatKoko = !SK_Ennatyksia*4
+SK_PaneeliAika = !Seka_RAM_Alku+64+!SK_PaikatKoko     ; ruutuja, jotka CLEAR vielä näkyy vapaalla tasolla
+!SK_PaneelinKesto = 120
 
 ; Tallennus: "SK", taulukoiden tunniste, summa ja ennätykset uusimmasta vanhimpaan.
 !SK_Tunnus = $4B53
@@ -506,10 +508,33 @@ SK_Maali:
     RTS
 
 ; Vapaan tason suoritus onnistui. Siellä ei ole maalia, joten yksi onnistuminen avaa oven. Kutsu: TG_PutkiKasvaa.
+; Ovelle voi olla matkaa, joten CLEAR ei jää peittämään sitä. Viimeisessä huoneessa se on koko sekoituksen tulos ja jää näkyviin.
 SK_VapaaOnnistui:
     LDA.L TG_Malli
     BNE .paluu
+    LDA.L TG_Kesken
+    BEQ .paluu
     JSL TG_MaaliSaavutettu
+    LDA.L SK_Vuoro
+    CMP.W #!SK_Huoneita-1
+    BCS .paluu
+    LDA.W #!SK_PaneelinKesto
+    STA.L SK_PaneeliAika
+  .paluu:
+    RTS
+
+; Joka ruudulla pelin aikana. Kutsu: TG_Naytto.
+SK_PaneeliPois:
+    LDA.L SK_PaneeliAika
+    BEQ .paluu
+    LDA.L TG_Maalissa                           ; uusi yritys tai huone: paneelissa on jo muuta
+    BEQ +
+    LDA.L SK_PaneeliAika
+    DEC
+    BNE +
+    JSR TG_TyhjennaPaneeli
+    LDA.W #$0000
++   STA.L SK_PaneeliAika
   .paluu:
     RTS
 
@@ -539,7 +564,14 @@ SK_MaaliTeksti:
     LDX.W #TG_Paikka(12,10)
 ; X = kohta. "ROOM 3 OF 10". Kutsu myös: TG_NaytaOhje.
 SK_HuoneTeksti:
-    PHX
+    LDA.L SK_Vuoro
+    CMP.W #!SK_Huoneita-1
+    BCC +
+    DEX                                         ; merkin pidempi: oikea reuna pysyy paikallaan
+    DEX
+    LDA.W #SK_Tekstit_viimeinen
+    JMP TG_OmaTeksti
++   PHX
     LDA.W #SK_Tekstit_huone
     JSR TG_OmaTeksti
     PLA
@@ -548,11 +580,7 @@ SK_HuoneTeksti:
     TAX
     LDA.L SK_Vuoro
     INC
-    CMP.W #!SK_Huoneita
-    BCC +
-    LDA.W #SK_Tekstit_viimeinen
-    JMP TG_OmaTeksti
-+   ASL
+    ASL
     TAY
     LDA.W BR_Numerot_laatat,Y
     STA.L TG_Rivit,X
@@ -678,7 +706,7 @@ SK_Tekstit:
   .rivi:     db "ROOM MIX",0
   .riviArvo: db "10 ROOMS",0
   .huone:    db "ROOM   OF 10",0
-  .viimeinen: db "10",0
+  .viimeinen: db "ROOM 10 OF 10",0
   .eiViela:  db "CLEAR THE ROOM FIRST",0
   .eiTakaisin: db "NO WAY BACK IN A MIX",0
 

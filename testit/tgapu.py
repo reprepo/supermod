@@ -110,9 +110,14 @@ def nouse_askelmat(n, ylarivi, raja=48):
 
 
 def palaute(peli):
-    """Ohjeen paikalla näkyvä palauteteksti, isot kirjaimet ja numerot. Palautteen aikana pelin fontin merkit luetaan ROMista."""
+    """Ohjeen paikalla näkyvä palauteteksti."""
+    return teksti(peli, PALAUTERIVI)
+
+
+def teksti(peli, rivi):
+    """TG_Rivien rivin (ruudun rivi - 5) isot kirjaimet ja numerot. Pelin fontin merkit luetaan ROMista."""
     osoite = peli.osoite("TG_Merkit")
     kohta = (osoite >> 16 & 0x7F) * 0x8000 + (osoite & 0x7FFF)
     merkit = {peli._rom[kohta + ord(m) - 0x20]: m for m in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ "}
-    rivi = peli.lue_tavut(peli.osoite("TG_Rivit") + PALAUTERIVI * 64, 64)
-    return "".join(merkit.get(m, " ") for m in rivi[::2]).strip()
+    laatat = peli.lue_tavut(peli.osoite("TG_Rivit") + rivi * 64, 64)[::2]
+    return "".join(merkit.get(m, " ") for m in laatat).strip()
