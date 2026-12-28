@@ -20,35 +20,80 @@ org PreInstruction_MenuSelectionMissile_pointers+$04    ; osoittimen paikat
 org PreInstruction_MenuSelectionMissile_pointers+$16
     dw BR_ValikonOsoitin
 
-; Kielirivit ovat siirtyneet alas: ENGLISH riville 14 ja JAPANESE riville 16.
-org Set_Language_Text_Option_Highlight+$05
-    LDX.W #$0388
-org Set_Language_Text_Option_Highlight+$11
-    LDX.W #$03C8
-org Set_Language_Text_Option_Highlight+$1D
-    LDX.W #$0408
-org Set_Language_Text_Option_Highlight+$29
-    LDX.W #$0448
-org Set_Language_Text_Option_Highlight+$37
-    LDX.W #$0388
-org Set_Language_Text_Option_Highlight+$43
-    LDX.W #$03C8
-org Set_Language_Text_Option_Highlight+$4F
-    LDX.W #$0408
-org Set_Language_Text_Option_Highlight+$5B
-    LDX.W #$0448
+org PreInstruction_MenuSelectionMissile+$21     ; LDA MenuOptionIndex : ASL : ASL
+    JSR Puku_OsoittimenKohta
+    NOP #2
+
+; Kielirivit ovat siirtyneet alas: ENGLISH riville 14 ja JAPANESE riville 16, tai rivin alemmas, kun BLACK SUIT on näkyvissä.
+; Valittu kieli on kirkas ja toinen himmeä. Sama kuin alkuperäinen, mutta rivit tulevat laskettuna.
+org Set_Language_Text_Option_Highlight
+    LDX.W #(14*$40)+8
+    JSL Puku_OnkoAuki
+    BCC +
+    LDX.W #(15*$40)+8
++   LDA.W AltText
+    BEQ +
+    LDA.W #$0400
++   JSR .rivi                                   ; ENGLISH
+    EOR.W #$0400                                ; JAPANESE
+  .rivi:                                        ; kaksi laattariviä. X siirtyy seuraavaan tekstiin, A säilyy
+    JSR .puolikas
+  .puolikas:
+    PHX
+    PHA
+    LDY.W #$0032
+    JSR Set_GameOptionsMenu_TilePalettes
+    PLA
+    PLX
+    PHA
+    TXA
+    CLC
+    ADC.W #$0040
+    TAX
+    PLA
+    RTS
+warnpc Start_GameOptionsMenu_DissolveTransition
 
 org !ROM_Valikko_82_Alku
 
 BR_MuokkaaValikko:
     LDA.W #$0000
     STA.L BR_Tila
-    LDY.W #$0000
-  .rivi:
-    LDX.W .siirrot,Y
-    BMI .teksti
+    LDY.W #.siirrot
+    JSR BR_SiirraRivit
+    LDX.W #.bossRushLoppu-.bossRush-2
+-   LDA.W .bossRush,X
+    STA.L GameOptionsTilemap_Options+(8*$40)+8,X
+    LDA.W .bossRushLoppu,X
+    STA.L GameOptionsTilemap_Options+(9*$40)+8,X
+    DEX
+    DEX
+    BPL -
+    JSR TG_ValikonTeksti
+    JSR V2_ValikonTeksti
+    JSR Puku_ValikonTeksti
+    LDX.W #$07FE                                ; korvattu käsky
+    RTS
+
+  .siirrot:     ; lähde, kohde; rivi 3 on tyhjä
+    dw  6*$40, 5*$40,   7*$40, 6*$40,   3*$40, 7*$40    ; START GAME   6 -> 5
+    dw 22*$40,23*$40,  21*$40,22*$40,   3*$40,21*$40    ; SPECIAL     21 -> 22
+    dw 18*$40,20*$40,  17*$40,19*$40,   3*$40,18*$40    ; CONTROLLER  17 -> 19
+    dw 14*$40,17*$40,  13*$40,16*$40,   3*$40,13*$40    ; JAPANESE    13 -> 16
+    dw 11*$40,15*$40,  10*$40,14*$40                    ; ENGLISH     10 -> 14
+    dw  3*$40,10*$40                                    ; TRAINING GROUNDS tulee riville 11
+    dw $FFFF
+  .bossRush:    ; valikon fontin merkit ovat kahden laatan korkuisia
+    dw $000B,$0000,$002B,$002B,$000F,$000D,$002D,$002B,$0021
+  .bossRushLoppu:
+    dw $001B,$0010,$003B,$003B,$000F,$003A,$0010,$003B,$0031
+
+; Y = lista siirroista valikon pohjassa: lähde, kohde. $FFFF lopettaa.
+BR_SiirraRivit:
+    LDX.W $0000,Y
+    BMI .valmis
     PHY
-    LDA.W .siirrot+2,Y
+    LDA.W $0002,Y
     TAY
     LDA.W #$0020
     STA.B DP_Temp12
@@ -71,33 +116,9 @@ BR_MuokkaaValikko:
     INY
     INY
     INY
-    BRA .rivi
-  .teksti:
-    LDX.W #.bossRushLoppu-.bossRush-2
--   LDA.W .bossRush,X
-    STA.L GameOptionsTilemap_Options+(8*$40)+8,X
-    LDA.W .bossRushLoppu,X
-    STA.L GameOptionsTilemap_Options+(9*$40)+8,X
-    DEX
-    DEX
-    BPL -
-    JSR TG_ValikonTeksti
-    JSR V2_ValikonTeksti
-    LDX.W #$07FE                                ; korvattu käsky
+    BRA BR_SiirraRivit
+  .valmis:
     RTS
-
-  .siirrot:     ; lähde, kohde; rivi 3 on tyhjä
-    dw  6*$40, 5*$40,   7*$40, 6*$40,   3*$40, 7*$40    ; START GAME   6 -> 5
-    dw 22*$40,23*$40,  21*$40,22*$40,   3*$40,21*$40    ; SPECIAL     21 -> 22
-    dw 18*$40,20*$40,  17*$40,19*$40,   3*$40,18*$40    ; CONTROLLER  17 -> 19
-    dw 14*$40,17*$40,  13*$40,16*$40,   3*$40,13*$40    ; JAPANESE    13 -> 16
-    dw 11*$40,15*$40,  10*$40,14*$40                    ; ENGLISH     10 -> 14
-    dw  3*$40,10*$40                                    ; TRAINING GROUNDS tulee riville 11
-    dw $FFFF
-  .bossRush:    ; valikon fontin merkit ovat kahden laatan korkuisia
-    dw $000B,$0000,$002B,$002B,$000F,$000D,$002D,$002B,$0021
-  .bossRushLoppu:
-    dw $001B,$0010,$003B,$003B,$000F,$003A,$0010,$003B,$0031
 
 BR_ValikonNuolet:
     JSR V2_ValikonVaihto
@@ -109,6 +130,7 @@ BR_ValikonNuolet:
     BIT.W #$0400
     BEQ .valmis
   .siirra:
+    JSR Puku_ValikonNuolet
     PHX
     LDA.W #$0037
     JSL QueueSound_Lib1_Max6
@@ -122,9 +144,13 @@ BR_ValikonNuolet:
   .valmis:
     JMP GameOptionsMenu_3_OptionsMenu_checkB
   .seuraava:
-    db 5,2,3,4,0,6,1
+    db 5,2,3,4,0,6,1, 0,0                       ; täyte: Puku_ValikonNuolet siirtyy samalla luvulla molemmista taulukoista
   .edellinen:
     db 4,6,1,2,3,0,5
+  .seuraavaPuku:                                ; musta puku on voitettu: rivi 7 on BLACK SUIT, ja TRAINING GROUNDS on numero 8
+    db 5,2,3,4,0,8,1,1,7
+  .edellinenPuku:
+    db 4,7,1,2,3,0,5,8,5
 
 BR_ValikonToiminnot:
     dw GameOptionsMenu_StartGame
@@ -134,9 +160,14 @@ BR_ValikonToiminnot:
     dw Start_GameOptionsMenu_DissolveTransition
     dw BR_ValitseBossRush
     dw TG_ValikostaListaan
+    dw V2_ValikonVaihto_puku
+    dw TG_ValikostaListaan
 
 BR_ValikonOsoitin:
     dw $0018,$0030, $0018,$0078, $0018,$0088, $0018,$00A0, $0018,$00B8, $0018,$0048, $0018,$0060
+  .puku:                                        ; kun BLACK SUIT on näkyvissä
+    dw $0018,$0030, $0018,$0080, $0018,$0090, $0018,$00A8, $0018,$00B8, $0018,$0040, $0018,$0050
+    dw $0018,$0068, $0018,$0050
 
 ; Kierroksen alustaa BR_AloitaPeli, kun valikko on häipynyt.
 BR_ValitseBossRush:
@@ -186,6 +217,7 @@ BR_SivunVaihto:
     PLA                                         ; myöskään painikkeiden vilkkuvia kehyksiä ei piirretä
     RTS
 
+BR_Valikko82Loppu:                              ; tästä jatkaa varjo/puku.asm
 warnpc !ROM_Valikko_82_Loppu+1
 
 org GameState_D_Pausing_LoadingPauseScreen+$3D  ; $828D2C: JSR ContinueInitializingPauseMenu

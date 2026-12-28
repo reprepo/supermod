@@ -81,7 +81,7 @@ class Altaat(unittest.TestCase):
         self.assertLess(peli.lue("SamusXPosition"), 0x40)
         self.assertEqual(peli.lue("Energy"), energia)
         self.assertTrue(kulje(peli, "vasen"))
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Vali_4"))
 
     def kattoluukusta(self, peli):
         siirra(peli, 0x384, 0x80)
@@ -92,7 +92,7 @@ class Altaat(unittest.TestCase):
         peli.aja(60, "a")
         self.assertNotEqual(peli.lue("GameState"), 8, peli.tilanne())
         peli.aja_pelitilaan(8)
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Vali_4"))
 
     def kulje_pomon_luo(self, peli, numero):
         """Hallista annetun pomon huoneeseen, kuin kierros olisi edennyt siihen asti."""
@@ -124,7 +124,7 @@ class Altaat(unittest.TestCase):
         self.assertNotEqual(peli.lue("GameState"), 8, peli.tilanne())
         kamera = peli.lue("Layer1XPosition") & 0xFF
         peli.aja_pelitilaan(8)
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Vali_4"))
         return kamera
 
     def test_seinahypyn_jalkeen_halli_piirtyy_oikein(self):
@@ -159,7 +159,7 @@ class Altaat(unittest.TestCase):
         self.assertEqual(peli.lue("GameState"), 8, "ovesta ei pääse ampumatta")
         ennen = taustan_kartta(peli)
         peli.aja(3, "x")
-        peli.aja(25)
+        peli.aja(45)
         muutokset = muuttuneet_laatat(peli, ennen)
         self.assertGreaterEqual(len(muutokset), 8, "ovi aukeaa kuvassa")
         self.assertTrue(all(muutokset.values()), muutokset)

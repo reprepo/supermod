@@ -141,9 +141,10 @@ Sivun lopputaso ja suuri finaali (`LOPUT` tiedostossa `tyokalut/tg.py`) ovat lis
 ```
 PY=/home/reino/dev/supermod/tools/venv/bin/python
 $PY testit/mallitekija.py walljump 2 --kuvat <väliaikaiskansio>     # tekee nauhan ja kuvan 30 ruudun välein
-$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin
+$PY testit/haamutekija.py walljump_2                                # tekee mallista haamun (mallit/haamut/), ei pomohuoneisiin
+$PY testit/aja.py test_tg_mallit.Mallit.test_walljump               # nauha pääsee pelissä maaliin, ja haamu on sama kuin malli
 ```
 
-Kun huone tai varusteet muuttuvat, tee nauha uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
+Kun huone, varusteet tai nauha muuttuu, tee nauha ja haamu uudestaan. Jos huone muuttuu, hae myös kävelyreitti maaliovelta alkuun:
 `$PY testit/paluureitti.py walljump_2`. Jos reittiä ei löydy, avaa sitä asetuksella `paluu`. Tekniikan oma testitiedosto on `testit/test_tg_<nimi>.py`: ikkunan alku ja
 loppu, liian aikainen ja myöhäinen yritys sekä paluu alkuun ilman tekniikkaa. Apufunktiot: `testit/tgapu.py` ja `mallitekija.viivalla(huone)`.

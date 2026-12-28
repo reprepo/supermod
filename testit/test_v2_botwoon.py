@@ -205,25 +205,36 @@ class Raivo(unittest.TestCase):
         for nimi in ("InstListPointers_Botwoon", "InstListPointers_Botwoon_spit"):
             kohta = tiedostokohta(peli.osoite(nimi))
             kuvat |= {int.from_bytes(rom[kohta + 2 * n:][:2], "little"): n for n in range(8)}
-        paikat, vaarin, paa_vaarin = [paikka(peli)], 0, 0
         elossa(peli, 40)                                        # vartalo tulee vielä ulos reiästä
+        jaljet = [[] for _ in range(JASENIA + 1)]               # jokaisen jäsenen ja viimeisenä pään paikat ja kuvat
         for _ in range(1500):
             elossa(peli, 1)
-            paikat.append(paikka(peli))
-            if len(paikat) < 40:
+            kuva = kuvat[max(lista for lista in kuvat if lista <= peli.lue("Enemy_instList"))]
+            osat = jasenet(peli) + [(*paikka(peli), kuva)]
+            for osa, seuraava in zip(osat, osat[1:]):
+                self.assertLess(math.dist(osa[:2], seuraava[:2]), 15, "vartalo ei katkea")
+            for jalki, osa in zip(jaljet, osat):
+                jalki.append(osa)
+        paa = [osa[:2] for osa in jaljet[-1]]
+        askeleet = [math.dist(a, b) for a, b in zip(paa, paa[1:])]
+        self.assertLess(max(askeleet), 6, "pää ei hyppää")
+        self.assertGreater(min(sum(askeleet[n:n + 30]) for n in range(len(askeleet) - 30)), 30, "pomo ei pysähdy")
+        for numero, jalki in enumerate(jaljet):
+            self.assertEqual(self.vaaria_kuvia(jalki), [], f"jäsenen {numero} kuva osoittaa väärään suuntaan")
+
+    def vaaria_kuvia(self, jalki):
+        """Kuva saa käännöksessä osoittaa tulo- tai menosuuntaan. Suunta lasketaan vähintään kolmen pikselin matkasta."""
+        vaarat = []
+        for n, (x, y, kuva) in enumerate(jalki):
+            if y >= LATTIAN_ALLA:
                 continue
-            self.assertLess(math.dist(*paikat[-2:]), 6, "pää ei hyppää")
-            self.assertGreater(sum(math.dist(a, b) for a, b in zip(paikat[-31:], paikat[-30:])), 30, "pomo ei pysähdy")
-            osat = jasenet(peli)
-            for (x, y, kuva), seuraava in zip(osat, osat[1:] + [paikat[-1]]):
-                self.assertLess(math.dist((x, y), seuraava[:2]), 15, "vartalo ei katkea")
-                if y < LATTIAN_ALLA and (x, y) != seuraava[:2]:
-                    vaarin += ero(kuva, suunta((x, y), seuraava)) > 2
-            if paikat[-1][1] < LATTIAN_ALLA:
-                kuva = kuvat[max(lista for lista in kuvat if lista <= peli.lue("Enemy_instList"))]
-                paa_vaarin += ero(kuva, suunta(paikat[-5], paikat[-1])) > 2
-        self.assertEqual(vaarin, 0, "jäsenen kuva osoittaa väärään suuntaan")
-        self.assertEqual(paa_vaarin, 0, "pään kuva osoittaa väärään suuntaan")
+            kaukana = lambda osa: math.dist((x, y), osa[:2]) >= 3
+            tulo = next((osa for osa in reversed(jalki[max(0, n - 12):n]) if kaukana(osa)), None)
+            meno = next((osa for osa in jalki[n + 1:n + 13] if kaukana(osa)), None)
+            suunnat = [suunta(*vali) for vali in ((tulo, (x, y)), ((x, y), meno)) if None not in vali]
+            if suunnat and min(ero(kuva, s) for s in suunnat) > 2:
+                vaarat.append((n, (x, y), kuva, suunnat))
+        return vaarat
 
     def test_uusista_hyokkayksista_kuuluu_aani(self):
         peli = raivossa()

@@ -1,12 +1,12 @@
-"""Hallin valintajalustat: esineet, nimet, valitseminen ja se, ettei mitään valita vahingossa."""
+"""Välihuoneiden valintajalustat: esineet, nimet, valitseminen ja se, ettei mitään valita vahingossa."""
 import unittest
 
 from ajuri import rakenna
-from huoneapu import JALUSTAT, PELAAMINEN, HuonePeli, hyppaa_jalustalle
+from huoneapu import PELAAMINEN, SAMUKSEN_JALAT, HuonePeli, hyppaa_jalustalle, jalustat, vali_kartta
 from huoneet_kuva import tiedostokohta
 
-VALINTAHALLIT = (1, 2, 4, 5, 6, 7, 8, 9)   # 1, 5, 7 ja 9 vain vaikeutetuilla pomoilla
-KANSI, ESINEEN_RIVI = 0x8057, 7
+VALINTAHUONEET = (1, 2, 4, 5, 6, 7, 8, 9)  # 1, 5, 7 ja 9 vain vaikeutetuilla pomoilla
+KANSI = 0x8057
 VALKOINEN = (255, 255, 255)
 NIMET = ("MORPH", "BOMB", "CHARGE", "HI-JUMP", "SPAZER", "VARIA", "SPEED", "ICE", "WAVE", "GRAPPLE", "GRAVITY", "SPACE",
          "SPRING", "PLASMA", "SCREW", "X-RAY")
@@ -20,8 +20,23 @@ class Jalustat(unittest.TestCase):
     def setUpClass(cls):
         cls.peli = HuonePeli()
 
-    def laatta(self, sarake, rivi):
-        return self.peli.lue(self.peli.osoite("LevelData") + 2 * (rivi * 32 + sarake))
+    @property
+    def sarakkeet(self):
+        return jalustat(self.peli.lue("BR_Valihuone"))[0]
+
+    @property
+    def lattia(self):
+        """Seisovan Samuksen y jalustojen vieressä."""
+        return (jalustat(self.peli.lue("BR_Valihuone"))[1] + 5) * 16 - SAMUKSEN_JALAT
+
+    def laatta(self, sarake, alempana=0):
+        """Laatta esineiden rivillä tai sen alla."""
+        rivi = jalustat(self.peli.lue("BR_Valihuone"))[1] + alempana
+        return self.peli.lue(self.peli.osoite("LevelData") + 2 * (rivi * self.peli.lue("RoomWidthBlocks") + sarake))
+
+    def jalustan_alle(self, n=0):
+        """Ensimmäisen jalustan alla kaikki kolme näkyvät jo."""
+        self.peli.kavele_oikealle(self.sarakkeet[n] * 16 + 8)
 
     def nimet(self):
         """Nimet ruudulla vasemmalta oikealle: rivi alkaa kameran vasemmasta reunasta."""
@@ -32,7 +47,9 @@ class Jalustat(unittest.TestCase):
 
     def esineet(self):
         """Mitkä jalustat kantavat esinettä."""
-        return [n for n, x in enumerate(JALUSTAT, 1) if self.laatta(x, ESINEEN_RIVI) & 0xFFF != 0xFF]
+        n = self.peli.lue("BR_Valihuone")
+        tyhja = vali_kartta(n).etuala[jalustat(n)[1]]           # laatta kartassa: esimerkiksi putken lasia
+        return [k for k, x in enumerate(self.sarakkeet, 1) if self.laatta(x) & 0xFFF not in (0xFF, tyhja[x][0] & 0xFFF)]
 
     def kykykuva(self):
         """Tarjotun kyvyn kuva videomuistissa (pelin ensimmäinen esinepaikka)."""
@@ -41,29 +58,29 @@ class Jalustat(unittest.TestCase):
     def valittu(self):
         return self.peli.lue("BR_Valittu")
 
-    def test_esineet_ja_nimet_ovat_jokaisessa_valintahallissa(self):
-        for voitot in VALINTAHALLIT:
+    def test_esineet_ja_nimet_ovat_jokaisessa_valintahuoneessa(self):
+        for voitot in VALINTAHUONEET:
             with self.subTest(voitot=voitot):
-                self.peli.mene("Ovi_HuoneHalli", voitot, kyky=4)
-                self.assertEqual([self.laatta(x, ESINEEN_RIVI + 1) for x in JALUSTAT], [KANSI] * 3)
+                self.peli.mene_valiin(voitot, kyky=4)
+                self.assertEqual([self.laatta(x, 1) for x in self.sarakkeet], [KANSI] * 3)
                 self.assertEqual(self.esineet(), [1, 2, 3])
-                self.peli.kavele_oikealle(0xE8)             # ensimmäisen jalustan alla kaikki kolme näkyvät jo
+                self.jalustan_alle()
                 self.peli.aja(40)
                 self.assertEqual(self.nimet(), ["ENERGY", "AMMO", "HI-JUMP"])
                 kamera = self.peli.lue("Layer1XPosition")
-                self.assertTrue(kamera <= JALUSTAT[0] * 16 and JALUSTAT[2] * 16 + 16 <= kamera + 256, kamera)
+                self.assertTrue(kamera <= self.sarakkeet[0] * 16 and self.sarakkeet[2] * 16 + 16 <= kamera + 256, kamera)
 
     def nimet_kuvassa(self):
         """Kunkin jalustan yläpuolella näkyvät valkoiset pikselit suhteessa jalustaan."""
         kuva, kamera = self.peli.kuva(), self.peli.lue("Layer1XPosition")
         return [{(x, y) for x in range(-24, 40) for y in range(100, 109) if kuva.getpixel((sarake * 16 - kamera + x, y)) == VALKOINEN}
-                for sarake in JALUSTAT]
+                for sarake in self.sarakkeet]
 
     def test_nimet_nakyvat_kuvassa_omien_jalustojensa_ylla(self):
-        self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+        self.peli.mene_valiin(2, kyky=4)
         kuvat, kamerat = [], []
-        for x in (0xE8, 0x108):
-            self.peli.kavele_oikealle(x)
+        for siirto in (0, 0x20):
+            self.peli.kavele_oikealle(self.sarakkeet[0] * 16 + 8 + siirto)
             self.peli.aja(40)
             kamerat.append(self.peli.lue("Layer1XPosition"))
             kuvat.append(self.nimet_kuvassa())
@@ -77,16 +94,16 @@ class Jalustat(unittest.TestCase):
     def tarkista_nimet_joka_kameralla(self, voitot, kyky):
         """BG3-kartta on kuvan levyinen: reunan yli jäävä merkki näkyisi myös vastakkaisessa reunassa."""
         peli, ruudut = self.peli, {}
-        peli.mene("Ovi_HuoneHalli", voitot, kyky=kyky)
+        peli.mene_valiin(voitot, kyky=kyky)
         for x in range(0x30, 0x1D0):
             for _ in range(3):
                 peli.kirjoita("SamusXPosition", x)
-                peli.kirjoita("SamusYPosition", 0x40)               # nimien yläpuolella
+                peli.kirjoita("SamusYPosition", self.lattia)        # nimien alapuolella
                 peli.aja(1)
             kamera, kuva = peli.lue("Layer1XPosition"), peli.kuva()
             ruudut[kamera] = {kamera + px for px in range(256) for y in range(100, 109) if kuva.getpixel((px, y)) == VALKOINEN}
         self.assertEqual(set(ruudut), set(range(0x101)))
-        nimet = ruudut[0x90]                                        # kaikki nimet näkyvät kokonaan
+        nimet = ruudut[self.sarakkeet[1] * 16 - 0x78]                                        # kaikki nimet näkyvät kokonaan
         for kamera, sarakkeet in ruudut.items():
             self.assertLessEqual(sarakkeet, nimet, f"ylimääräistä tekstiä, kamera {kamera:#x}")
             self.assertLessEqual({x for x in nimet if kamera + 8 <= x < kamera + 248}, sarakkeet, f"nimi puuttuu, kamera {kamera:#x}")
@@ -95,12 +112,12 @@ class Jalustat(unittest.TestCase):
         self.tarkista_nimet_joka_kameralla(2, 4)
 
     def test_kahden_jalustan_nimet_eivat_nay_vaarassa_reunassa(self):
-        self.tarkista_nimet_joka_kameralla(8, 0)
+        self.tarkista_nimet_joka_kameralla(2, 0)
 
     def test_taydennyksesta_kuuluu_aani(self):
         for valinta, aani in ((1, 2), (2, 3)):                  # suuri energiapallo ja ohjus
             with self.subTest(valinta=valinta):
-                self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+                self.peli.mene_valiin(2, kyky=4)
                 hyppaa_jalustalle(self.peli, valinta)
                 self.peli.kirjoita_tavut("APU_SoundQueueLib2", bytes(16))
                 kuultu = set()
@@ -114,26 +131,26 @@ class Jalustat(unittest.TestCase):
         rom = rakenna.ROM.read_bytes()
         for kyky, (nimi, kuva) in enumerate(zip(NIMET, KUVAT), 1):
             with self.subTest(nimi):
-                self.peli.mene("Ovi_HuoneHalli", 2, kyky=kyky)
-                self.peli.kavele_oikealle(0x100)
+                self.peli.mene_valiin(2, kyky=kyky)
+                self.jalustan_alle()
                 self.peli.aja(1)
                 self.assertEqual(self.nimet()[-1], nimi)
                 kohta = tiedostokohta(self.peli.osoite(f"ItemPLMGFX_{kuva}"))
                 self.assertEqual(self.kykykuva(), rom[kohta:kohta + 0x100])
 
     def test_ilman_tarjottavaa_kykya_kolmatta_jalustaa_ei_ole(self):
-        self.peli.mene("Ovi_HuoneHalli", 6, kyky=0)
-        self.peli.kavele_oikealle(0xE0)
+        self.peli.mene_valiin(6, kyky=0)
+        self.jalustan_alle()
         self.peli.aja(1)
         self.assertEqual(self.esineet(), [1, 2])
-        self.assertEqual(self.laatta(JALUSTAT[2], ESINEEN_RIVI + 1) & 0xFFF, 0xFF)
+        self.assertEqual(self.laatta(self.sarakkeet[2], 1) & 0xFFF, 0xFF)
         self.assertEqual(self.nimet(), ["ENERGY", "AMMO"])
 
     def test_ilman_valintaa_ei_ole_jalustoja(self):
-        for voitot in (1, 3, 5, 7, 9):
-            self.peli.mene("Ovi_HuoneHalli", voitot)
+        for voitot in VALINTAHUONEET:
+            self.peli.mene_valiin(voitot)
             self.assertEqual(self.esineet(), [])
-            self.assertEqual([self.laatta(x, ESINEEN_RIVI + 1) & 0xFFF for x in JALUSTAT], [0xFF] * 3)
+            self.assertNotIn(KANSI, [self.laatta(x, 1) for x in self.sarakkeet])
             self.assertEqual(self.peli.lue("BG3XPosition"), 0)
 
     def test_huoneen_lapi_kulkeva_ei_valitse_mitaan(self):
@@ -141,19 +158,20 @@ class Jalustat(unittest.TestCase):
         for hyppy, tauko, juoksu in ((0, 1, False), (0, 1, True), (40, 40, False), (20, 20, False), (14, 15, False),
                                      (40, 40, True), (25, 10, True), (10, 10, True), (60, 5, True), (30, 3, False)):
             with self.subTest(hyppy=hyppy, tauko=tauko, juoksu=juoksu):
-                self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+                self.peli.mene_valiin(2, kyky=4)
+                ohi = self.sarakkeet[2] * 16 + 9            # viimeisen jalustan takana on heti askelma
                 for ruutu in range(500):
                     self.peli.aja(1, "oikea", *(("b",) if juoksu else ()), *(("a",) if ruutu % (hyppy + tauko) < hyppy else ()))
-                    if self.peli.lue("SamusXPosition") > 0x198:
+                    if self.peli.lue("SamusXPosition") >= ohi:
                         break
-                self.assertGreater(self.peli.lue("SamusXPosition"), 0x198)
+                self.assertGreaterEqual(self.peli.lue("SamusXPosition"), ohi)
                 self.assertEqual(self.valittu(), 0)
 
     def test_jalustalle_paasee_tavallisella_hypylla_ja_valinta_poistaa_muut(self):
-        for voitot in VALINTAHALLIT:
+        for voitot in VALINTAHUONEET:
             for valinta in (1, 2, 3):
                 with self.subTest(voitot=voitot, valinta=valinta):
-                    self.peli.mene("Ovi_HuoneHalli", voitot, kyky=4)
+                    self.peli.mene_valiin(voitot, kyky=4)
                     self.assertEqual(self.peli.lue("EquippedItems") & 0x0100, 0)    # ei Hi-Jumpia
                     hyppaa_jalustalle(self.peli, valinta)
                     self.assertEqual(self.valittu(), 0)     # laskeutuminen ei vielä riitä
@@ -162,10 +180,10 @@ class Jalustat(unittest.TestCase):
                     self.peli.aja(12)
                     self.assertEqual(self.esineet(), [])
                     self.assertEqual(self.nimet(), [])
-                    self.assertEqual([self.laatta(x, ESINEEN_RIVI + 1) for x in JALUSTAT], [KANSI] * 3)
+                    self.assertEqual([self.laatta(x, 1) for x in self.sarakkeet], [KANSI] * 3)
 
     def test_lyhyita_kaynteja_jalustalla_ei_lasketa_yhteen(self):
-        self.peli.mene("Ovi_HuoneHalli", 2, kyky=4)
+        self.peli.mene_valiin(2, kyky=4)
         hyppaa_jalustalle(self.peli, 1)
         for _ in range(3):
             self.peli.aja(8)
@@ -175,8 +193,8 @@ class Jalustat(unittest.TestCase):
         self.assertEqual(self.valittu(), 1)
 
     def test_tauko_ei_sotke_kuvia_eika_valitse(self):
-        self.peli.mene("Ovi_HuoneHalli", 8, kyky=9)
-        self.peli.kavele_oikealle(0xD0)
+        self.peli.mene_valiin(8, kyky=9)
+        self.peli.kavele_oikealle(self.sarakkeet[0] * 16 - 16)
         self.peli.aja(30)
         kuvat = self.kykykuva()
         self.assertTrue(any(kuvat))

@@ -442,7 +442,13 @@ TG_OnkoLoppu:
 TG_JatkuukoLoppu:
     LDA.L TG_LoppuKello
     CMP.W #$0001
+    BNE .ei
+    LDA.L SK_Kaynnissa
     BEQ TG_OnkoOsa
+    LDA.L SK_Vuoro                              ; sekoituksessa sama kuin lopputasossa: ensimmäinen huone aloittaa kellon alusta
+    CMP.W #$0001
+    RTS
+  .ei:
     CLC
     RTS
 
@@ -634,6 +640,7 @@ TG_AlustaHuone:
     LDA.W SamusXPosition
     STA.L TG_EdellinenX
     JSL TG_AlustaVesi
+    JSL Haamu_AlustaHuone
     JSL TG_AlustaNaytto
     JSL TG_AlustaMalli
     RTS
@@ -686,6 +693,7 @@ TG_Ruutu:
     JSR TG_OhjeAlussa
     JSR TG_Lahtoviiva
     JSR TG_Kello
+    JSL Haamu_Ruutu
     LDA.L TG_Malli
     CMP.W #$0003                                ; nauha loppui: napit irtoavat, eikä siitä saa tulla virheneuvoa
     BEQ +
@@ -754,8 +762,9 @@ TG_Lahtoviiva:
     JSR TG_OnkoMB
     BNE .oikealle
     LDA.L TG_Maalissa                           ; voitosta palataan listaan. Säde osuu itsekseen, joten Samus voi olla viivan takana
-    BNE .paluu
-    LDA.W SamusXPosition
+    BEQ +
+    RTS
++   LDA.W SamusXPosition
     CMP.L !TG_TiedotPankki+!TGT_Lahto,X
     BCS .paluu
     LDA.L TG_EdellinenX
@@ -800,6 +809,7 @@ TG_Lahtoviiva:
 +   LDY.W #!TGK_Yritys
     JSR TG_KutsuTekniikkaa
     JSL TG_YritysAlkoi
+    JSL Haamu_Alku
   .paluu:
     RTS
 
@@ -815,7 +825,14 @@ TG_KelloAlkuun:
     BEQ +
     LDA.W #$0001
 +   STA.L TG_EiEnnatysta
-    JSR TG_TasonNumero
+    LDA.L SK_Kaynnissa                          ; sekoitus ei muuta huoneiden ennätyksiä
+    BEQ +
+    LDA.W #$0001
+    STA.L TG_EiEnnatysta
+    LDA.L SK_Vuoro                              ; viimeisen huoneen jälkeen kello ei enää ole sekoituksen
+    BEQ .osa1
+    BRA .vauhti
++   JSR TG_TasonNumero
     TAY
     TXA
     JSR TG_OnkoLoppu
@@ -956,6 +973,10 @@ TG_MaaliSaavutettu:
     BCC +
     LDA.W #$0002
     STA.L TG_Maalissa
++   LDA.L SK_Kaynnissa
+    BEQ +
+    JSR SK_Maali
+    BRA ++
 +   LDA.L TG_HuoneTiedot                        ; lopputason viimeinen osa: kello pysähtyy. Malli ei lopeta pelaajan suoritusta
     TAX
     LDA.L !TG_TiedotPankki+!TGT_Seuraava,X
@@ -965,7 +986,8 @@ TG_MaaliSaavutettu:
     BNE +
     LDA.W #$0002
     STA.L TG_LoppuKello
-+   JSL TG_MaaliNaytto
++
+++  JSL TG_MaaliNaytto
   .paluu:
     RTL
 
@@ -977,6 +999,8 @@ TG_Energia:
   .loppui:
     LDA.W #$0001
     STA.W Energy
+    LDA.L SK_Kaynnissa
+    BNE .alusta
     JSR TG_TasonNumero
     CMP.W #$0003
     BCS .alusta
@@ -998,7 +1022,12 @@ TG_Energia:
 TG_OviOsuma:
     LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
     BNE .paluu
-    LDX.W CurrentBlockIndex
+    LDA.L SK_Kaynnissa
+    BEQ +
+    JSR SK_Ovi
+    BCS .mene
+    BRA .paluu
++   LDX.W CurrentBlockIndex
     LDA.L BTS,X
     AND.W #$007F
     BEQ .eteen

@@ -243,6 +243,7 @@ PH_Lentaa:
     JSL TG_MaaliSaavutettu
     LDA.W #$0001
     STA.L TGP_Auki
+  .lapi:
     JSR PH_Pois
     LDA.W #$0004
     JMP PH_Vaiheeseen
@@ -286,10 +287,13 @@ PH_Lentaa:
     JSL TG_VirheTeksti
 +   JSL TG_TasoX
     CPX.W #$0000
-    BNE +
+    BNE .haipyy
     LDA.W #$0001                                ; vapaalla tasolla ovelle pääsee ensimmäisen lennon jälkeen
     STA.L TGP_Auki
-+   LDA.W #$0003
+    LDA.L TG_Maalissa                           ; sekoituksessa vapaa taso on läpäisty: pomo jää piiloon
+    BNE .lapi
+  .haipyy:
+    LDA.W #$0003
     JMP PH_Vaiheeseen
 
 PH_Haipyy:
@@ -303,11 +307,8 @@ PH_Haipyy:
     RTS
 
 ; Läpäisyn jälkeen hän jää piiloon.
-PH_Lapi:
-    JSR PH_Piiloon
-    RTS
-
 ; C = 1, kun Phantoon on häipynyt. Hän pysyy piilossa, kunnes PH_Esiin kutsutaan. Vaiheen aika alkaa häipymisestä.
+PH_Lapi:
 PH_Piiloon:
     LDA.W Phantoon_function
     CMP.W #Function_Phantoon_HidingBeforeFigure8_Hiding

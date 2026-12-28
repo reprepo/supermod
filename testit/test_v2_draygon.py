@@ -276,19 +276,30 @@ class Johto(Taistelu):
 
     def test_vasemman_reunan_takaa_ei_vilahda_palaa_oikeaan_reunaan(self):
         peli = self.peli
-        reunassa, leikattuja = 0, []
+        reunassa, tutkittuja, leikattuja, laskettu, silloin = 0, 0, [], None, None
+        lue = lambda nimi: [peli.lue(nimi + k) for k in "XY"]
         for n in range(900):                                    # johto heiluu nopeasti vasemman reunan molemmin puolin
             vaihe = n % 60
             peli.kirjoita("Enemy_XPosition", peli.lue("Layer1XPosition") - 0x40 + 2 * min(vaihe, 60 - vaihe) & 0xFFFF)
             peli.kirjoita("Enemy_YPosition", 0x130)
             self.ruutu()
-            x = [x for x, _ in johdon_spritet(peli)]
-            reunassa += any(-16 < a < 0 for a in x)
-            riippuvat = [[peli.lue(peli.osoite("V2_DR_Sprite" + k) + 2 * i) - 0x100 - peli.lue(f"Layer1{k}Position") for k in "XY"]
-                         for i in range(peli.lue("V2_DR_Riippuvia") // 2)]
-            leikattuja += [(n, a, b) for a, b in riippuvat if -14 < a < -2 and 32 <= b < 0xE0 and not any(abs(a - c) <= 2 for c in x)]
-            self.assertFalse([a for a in x if a >= 224], n)
+            if not peli.lue("NMI_Request", 1):                  # peli ei ehtinyt valmiiksi: spritetaulukko on kesken eikä näy
+                continue
+            spritet = johdon_spritet(peli)
+            reunassa += any(-16 < x < 0 for x, _ in spritet)
+            pomo = [peli.lue(f"Enemy_{k}Position") for k in "XY"]
+            if lue("V2_DR_Laskettu") != laskettu:               # johto lasketaan joka toinen ruutu, ja välissä se seuraa pomoa
+                laskettu, silloin = lue("V2_DR_Laskettu"), pomo
+            for i in range(peli.lue("V2_DR_Riippuvia") // 2):
+                a, b = (etumerkilla(peli.lue(peli.osoite("V2_DR_Sprite" + k) + 2 * i) - 0x100 - peli.lue(f"Layer1{k}Position")
+                                    + nyt - ennen & 0xFFFF) for k, nyt, ennen in zip("XY", pomo, silloin))
+                if -14 < a < -2 and 32 <= b < 0xD8:
+                    tutkittuja += 1
+                    if not any(abs(a - c) <= 2 and abs(b - d) <= 2 for c, d in spritet):
+                        leikattuja.append((n, a, b))
+            self.assertFalse([x for x, _ in spritet if x >= 224], n)
         self.assertGreater(reunassa, 100)
+        self.assertGreater(tutkittuja, 50)
         self.assertEqual(leikattuja, [], "reunan yli menevä pala näkyy osittain")
 
     def test_johto_lahtee_takapuolesta_molemmissa_suunnissa(self):

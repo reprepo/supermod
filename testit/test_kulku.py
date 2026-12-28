@@ -2,6 +2,7 @@
 import unittest
 
 from ajuri import Peli, rakenna
+from huoneapu import vali_ovi_y
 from kierros import (AMMUKSET, ARVONNAT, ASEITA, CROCOMIRE, DRAYGON, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, ICE, KRAID, KYVYT,
                      MOTHER_BRAIN, PLASMA, POMOT, SPACE_JUMP, SPORE_SPAWN, TILA, UUSI_KYKY, VALINNAT, VARIA, aloita_kierros,
                      ammu_kunnes, ceresiin, huone, kaada, kokonaisaika, kulje, mene_ovesta, merkitse_puuttuviksi, odota_funktiota,
@@ -80,12 +81,13 @@ class Pomot(unittest.TestCase):
         self.assertEqual(ajat[numero], kokonaisaika(peli), "koko aika kuuluu tälle pomolle, myös matka ovelle")
         self.assertEqual(sum(ajat), ajat[numero])
         self.assertIn(peli.lue("SamusXPosition"), range(0x20, 0x31), "Samus on vasemman oven sisäpuolella")
-        self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
+        self.assertEqual(peli.lue("SamusYPosition"), 0x8B if numero == MOTHER_BRAIN else vali_ovi_y(numero + 1))
         self.assertEqual(peli.lue("PoseXDirection", 1), 8, "Samus katsoo oikealle, pois suljetusta ovesta")
         if numero == MOTHER_BRAIN:
             self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos"))
             return
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, f"Huone_Vali_{numero + 1}"))
+        self.assertEqual(peli.lue("BR_Valihuone"), numero + 1)
         puuttuu += (arvotaan,) if arvotaan else ()
         self.assertEqual(tila(peli, KYVYT), pomon_kyvyt(numero + 1, puuttuu))
         self.assertEqual(peli.lue("BR_Valinta"), int(numero + 1 in VALINNAT))
@@ -102,14 +104,10 @@ class Pomot(unittest.TestCase):
         for nimi, arvo in kulutettu(numero + 1).items():
             peli.kirjoita(nimi, arvo)
         self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 1)
-        self.assertFalse(kulje(peli, "vasen", 150), "hallin vasen ovi ei saa aueta")
-        self.assertTrue(kulje(peli, "oikea"))
-        self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 2, "halli kertoo uudet kyvyt")
-        if numero + 1 == MOTHER_BRAIN:
-            self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
-            self.assertEqual(peli.lue("BR_KelloKay"), 0)
-            self.assertFalse(kulje(peli, "vasen", 150))
-            self.assertTrue(kulje(peli, "oikea", 1500))
+        self.assertFalse(kulje(peli, "vasen", 150), "välihuoneen vasen ovi ei saa aueta")
+        self.assertEqual(peli.lue("BR_KelloKay"), 0)
+        self.assertTrue(kulje(peli, "oikea", 1500))
+        self.assertEqual(peli.lue("BR_ViestiNahty"), numero + 2, "välihuone kertoo uudet kyvyt")
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero + 1))
         self.assertEqual(peli.lue("BR_KelloKay"), 1)
         self.assertEqual(tila(peli), pomon_tila(numero + 1))
@@ -208,12 +206,12 @@ class Kierros(unittest.TestCase):
         peli = aloita_kierros(MOTHER_BRAIN)
         peli.kirjoita("BR_PaikkaX", 0x30)
         peli.kirjoita("BR_PaikkaY", 0x8B)
-        mene_ovesta(peli, "Ovi_HuoneKaytava")
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
-        siirra(peli, 0x3A0, 0x8B, askel=8)
+        mene_ovesta(peli, "Ovi_Vali_9")
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Vali_9"))
+        siirra(peli, 0x5A0, 0x8B, askel=8)
         for _ in range(3):
             peli.paina("x", jalkeen=20)                        # ovi auki
-        siirra(peli, 0x40, 0x8B, askel=8)
+        siirra(peli, 0x240, 0x8B, askel=8)          # käytävän alkuun: eteisessä on portaita
         puku = peli.lue_tavut(peli.osoite("Palettes") + 0x180, 32)
         while peli.lue("SamusBoostTimer") < 0x400:
             peli.aja(1, "oikea", "b")
@@ -302,7 +300,7 @@ class Kierros(unittest.TestCase):
                 self.assertEqual(peli.lue(luukku), kiinni)
                 self.assertTrue(kumahti, "lukittu ovi vastaa samalla äänellä kuin pelin omat")
 
-    def test_kraidin_oikea_ovi_vie_halliin_ja_pois_kytketty_kyky_pysyy_poissa(self):
+    def test_kraidin_oikea_ovi_vie_valihuoneeseen_ja_pois_kytketty_kyky_pysyy_poissa(self):
         peli = aloita_kierros(KRAID)
         peli.kirjoita("EquippedItems", 0x1004)                 # Hi-Jump pois päältä
         kulje(peli, "oikea")
@@ -312,8 +310,8 @@ class Kierros(unittest.TestCase):
         peli.kirjoita("SamusYPosition", 0x18B)
         peli.aja(120)
         self.assertTrue(kulje(peli, "oikea"))
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
-        self.assertEqual(peli.lue("SamusYPosition"), 0x8B)
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Vali_3"))
+        self.assertEqual(peli.lue("SamusYPosition"), vali_ovi_y(3))
         self.assertEqual(peli.lue("CollectedItems"), 0x3105)
         self.assertEqual(peli.lue("EquippedItems"), 0x3005)
 

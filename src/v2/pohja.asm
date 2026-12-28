@@ -1,18 +1,21 @@
 ; Vaikeutettujen pomojen kytkin valikossa ja kaikille pomoille yhteiset osat.
-; BR_Vaikea on 1 vain boss rushissa, kun HARD on valittu. Muuten peli käyttäytyy kuin ilman tätä kansiota.
+; BR_Vaikea on 1, kun HARD on valittu boss rushiin tai uuteen tavalliseen peliin. Muuten peli käyttäytyy kuin ilman tätä kansiota.
 
-!V2_RivinKohta   = 8*$40                    ; rivi BOSS RUSH
-!V2_NormalKohta  = !V2_RivinKohta+(15*2)
-!V2_HardKohta    = !V2_RivinKohta+(23*2)
+!V2_RivinKohta   = (8*$40)                  ; rivi BOSS RUSH
+!V2_PeliRivi     = (5*$40)                  ; rivi START GAME
+!V2_NormalKohta  = (!V2_RivinKohta+(15*2))
+!V2_HardKohta    = (!V2_RivinKohta+(23*2))
 !V2_BossRushRivi = 5                        ; MenuOptionIndex
 
 org !ROM_V2_82_Alku
 
 ; Valikon avaaminen palauttaa tavalliset pomot. Kutsu: BR_MuokkaaValikko, DB = $82.
+assert !Puku_SanojenVali == !V2_HardKohta-!V2_NormalKohta, "Mustan puvun kytkin ei ole samoissa sarakkeissa"
 V2_ValikonTeksti:
     LDA.W #$0000
     STA.L BR_Vaikea
     STA.L V2_Valinta
+    STA.L V2_PeliValinta
     LDX.W #.hard-.normal-2
 -   LDA.W .normal,X
     STA.L GameOptionsTilemap_Options+!V2_NormalKohta,X
@@ -31,6 +34,33 @@ V2_ValikonTeksti:
     DEX
     DEX
     BPL -
+; START GAME: uudelle pelille sama valinta. Tallennetun pelin vaikeus ei vaihdu: rivillä lukee HARD, jos peli on aloitettu sillä.
+    LDA.L SRAMMirror_LoadingGameState       ; 0 = tyhjä tallennuspaikka
+    BNE .tallennettu
+    LDX.W #!V2_HardKohta-!V2_NormalKohta+6
+-   LDA.L GameOptionsTilemap_Options+!V2_NormalKohta,X
+    STA.L GameOptionsTilemap_Options+!V2_NormalKohta-!V2_RivinKohta+!V2_PeliRivi,X
+    LDA.L GameOptionsTilemap_Options+!V2_NormalKohta+$40,X
+    STA.L GameOptionsTilemap_Options+!V2_NormalKohta-!V2_RivinKohta+!V2_PeliRivi+$40,X
+    DEX
+    DEX
+    BPL -
+    RTS
+  .tallennettu:
+    LDA.W SaveSlotSelected
+    JSL V2_OnkoHardTallennus
+    BCC .valmis
+    LDA.W #$0001
+    STA.L V2_PeliValinta
+    LDX.W #.normalAla-.hard-2
+-   LDA.W .hard,X
+    STA.L GameOptionsTilemap_Options+!V2_HardKohta-!V2_RivinKohta+!V2_PeliRivi,X
+    LDA.W .hardAla,X
+    STA.L GameOptionsTilemap_Options+!V2_HardKohta-!V2_RivinKohta+!V2_PeliRivi+$40,X
+    DEX
+    DEX
+    BPL -
+  .valmis:
     RTS
   .normal:
     dw $0027,$0000,$000D,$0026,$000A,$0025
@@ -41,29 +71,61 @@ V2_ValikonTeksti:
   .hardAla:
     dw $0031,$001A,$003A,$001D
 
-; Vasen ja oikea vaihtavat rivillä BOSS RUSH valintaa NORMAL / HARD.
+; Vasen ja oikea vaihtavat valintaa NORMAL / HARD riveillä BOSS RUSH ja START GAME, jälkimmäisellä vain uudelle pelille.
 V2_ValikonVaihto:
-    LDA.W MenuOptionIndex
-    CMP.W #!V2_BossRushRivi
-    BNE .valmis
     LDA.B DP_Controller1New
     BIT.W #$0300
     BEQ .valmis
-    LDA.W #$0037
-    JSL QueueSound_Lib1_Max6
+    LDA.W MenuOptionIndex
+    BEQ .peli
+    CMP.W #!Puku_ValikonRivi
+    BEQ .puku
+    CMP.W #!V2_BossRushRivi
+    BNE .valmis
     LDA.L V2_Valinta
     EOR.W #$0001
     STA.L V2_Valinta
+    TAY
+    LDX.W #!V2_NormalKohta
+    JSL Puku_OnkoAuki
+    BCC +
+    LDX.W #!V2_NormalKohta-$40              ; BLACK SUIT on näkyvissä, joten rivi on ylempänä
++   TYA
+    BRA .vaihda
+  .puku:                                    ; BLACK SUIT: myös A vaihtaa
+    JSL Puku_Vaihda
+    LDX.W #!V2_NormalKohta-!V2_RivinKohta+!Puku_RivinKohta
+    BRA .vaihda
+  .peli:
+    LDA.L SRAMMirror_LoadingGameState
+    BNE .valmis
+    LDA.L V2_PeliValinta
+    EOR.W #$0001
+    STA.L V2_PeliValinta
+    LDX.W #!V2_NormalKohta-!V2_RivinKohta+!V2_PeliRivi
+  .vaihda:                                  ; A = uusi valinta, X = sanan NORMAL kohta
+    PHX
+    PHA
+    LDA.W #$0037
+    JSL QueueSound_Lib1_Max6
+    PLA
+    PLX
     LDY.W #$0000                            ; valittu kirkkaana, toinen himmeänä
-    TAX
+    CMP.W #$0000
     BEQ +
     LDY.W #$0400
 +   TYA
-    LDX.W #!V2_NormalKohta
+    PHX
     LDY.W #6
     JSR .vari
     EOR.W #$0400
-    LDX.W #!V2_HardKohta
+    PLX
+    PHA
+    TXA
+    CLC
+    ADC.W #!V2_HardKohta-!V2_NormalKohta
+    TAX
+    PLA
     LDY.W #4
     JSR .vari
   .valmis:
@@ -104,18 +166,14 @@ V2_Vahinko:
     STA.B DP_Temp12
     LDA.L BR_Vaikea
     BEQ .valmis
-    LDA.L BR_Pomo
-    CMP.W #!BR_Pomoja
-    BCS .valmis
+    PHX
+    JSR V2_HuoneenPomo
+    BCC .paluu                  ; muualla kuin pomon huoneessa vahinko on tavallinen
     LDA.W NMI_FrameCounter      ; peli vähentäisi jokaisen samalla ruudulla osuvan pallon. Tässä vain ensimmäinen sattuu
     CMP.L V2_OsumaRuutu
     BEQ .yksiRiittaa
     STA.L V2_OsumaRuutu
-    LDA.L BR_Pomo
-    PHX
     PHY
-    ASL
-    TAX
     LDA.L V2_Kertoimet,X
     TAY
     LDA.W #$0000
@@ -130,13 +188,27 @@ V2_Vahinko:
     ORA.W #$0007
 +   STA.B DP_Temp12
     PLY
+  .paluu:
     PLX
   .valmis:
     LDA.W EquippedItems
     RTL
   .yksiRiittaa:
     STZ.B DP_Temp12
-    BRA .valmis
+    BRA .paluu
+
+; C = 1, kun Samus on pomon huoneessa, ja silloin X = pomon numero * 2. Huone kertoo pomon myös tavallisessa pelissä.
+V2_HuoneenPomo:
+    LDX.W #(!BR_Pomoja-1)*2
+-   LDA.L BR_PomoHuoneet,X
+    CMP.W RoomPointer
+    BEQ .paluu                  ; C = 1
+    DEX
+    DEX
+    BPL -
+    CLC
+  .paluu:
+    RTS
 
 ; Pomon oman koodin osuma Samukseen. A = vahinko ennen kerrointa ja pukua, Y = heiton suunta: 0 = vasemmalle, 1 = oikealle. X säilyy.
 V2_SatutaSamusta:

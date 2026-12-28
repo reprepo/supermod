@@ -14,13 +14,13 @@ BR_Pomo      = $7FFB02  ; monesko pomo on vuorossa, 0-9. Kirjoittaa kulku.
 BR_KelloKay  = $7FFB04  ; 1 = kello käy, 0 = pysähdyksissä. Kirjoittaa kulku.
 BR_Valmis    = $7FFB06  ; 1 = kierros voitettu (kulku), 2 = valo on palannut ja tulokset näkyvät (tuloshuone).
 
-; Kulku: $7FFB10-FB9F
+; Kulku: $7FFB10-FB5F
 BR_PaikkaX   = $7FFB10  ; Samuksen paikka oven siirtymän jälkeen, 0 = peli laskee sen itse
 BR_PaikkaY   = $7FFB12
 BR_OviSuunta = $7FFB14  ; suunta, johon huoneesta poistuttiin
 BR_ViestiNahty = $7FFB16 ; monennenko pomon kyvyt on jo kerrottu, 1-10. 0 = ei minkään
-; Hallin valinta. Kulku kirjoittaa ennen kuin halli latautuu, huoneet lukee ja kutsuu kosketuksesta BR_Valitse, A = 1-3.
-BR_Valinta     = $7FFB18 ; 0 = tässä hallissa ei ole valintaa, 1 = jalustat odottavat, 2 = valinta on tehty
+; Välihuoneen valinta. Kulku kirjoittaa ennen kuin huone latautuu, huoneet lukee ja kutsuu kosketuksesta BR_Valitse, A = 1-3.
+BR_Valinta     = $7FFB18 ; 0 = tässä huoneessa ei ole valintaa, 1 = jalustat odottavat, 2 = valinta on tehty
 BR_ValintaKyky = $7FFB1A ; jalustalla oleva kyky, 0 = ei mitään tarjottavaa. 1 Morph, 2 Bombs, 3 Charge, 4 Hi-Jump, 5 Spazer,
                          ; 6 Varia, 7 Speed, 8 Ice, 9 Wave, 10 Grapple, 11 Gravity, 12 Space Jump, 13 Spring Ball, 14 Plasma,
                          ; 15 Screw Attack, 16 X-Ray
@@ -39,10 +39,34 @@ BR_ArvontaLukko   = $7FFB2E ; testejä varten: kyvyn numero, joka voittaa arvonn
 BR_Ehdokkaat      = $7FFB30 ; 16 sanaa
 BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, enintään 5 ja lopuksi 0
 
+; V4: vihjeet ja reitti Varjo-Samukseen, $7FFB60-FB7F. Kirjoittaa vali/vihjeet.asm. BR_AlustaKierros nollaa alueen, joten kuolema ja
+; uusi kierros arpovat vihjeet uudestaan. Välihuoneet on numeroitu voitettujen pomojen mukaan: huone 1 on ennen Spore Spawnia,
+; huone 9 on viimeinen käytävä ennen Mother Brainia.
+!BR_Vihjeita_Kaikki = 3
+BR_Valihuone      = $7FFB60 ; välihuone, jossa Samus on: 1-9. 0 = muu huone
+BR_Vihjeita       = $7FFB62 ; löydettyjä vihjeitä 0-3
+BR_Reitti         = $7FFB64 ; 1 = kaikki kolme on löydetty: käytävän salainen ovi on auki. Tämän lukee Varjo-Samus
+BR_VihjeHuoneet   = $7FFB66 ; kolme sanaa: välihuoneet 1-8, joissa vihjeet ovat tällä kierroksella
+BR_VihjeLoydetyt  = $7FFB6C ; bitit 0-2: mitkä edellisistä on löydetty
+BR_VihjePaikka    = $7FFB6E ; tämän huoneen vihjeen paikka 0-2, $FFFF = huoneessa ei ole vihjettä tai se on löydetty
+BR_VarjoVilahti   = $7FFB70 ; huoneen varjo: 0 = seisoo paikallaan, 1 = pakenee, 2 = on kadonnut
+BR_VihjePaikat    = $7FFB72 ; kolme sanaa: monennessako paikassa (0-2) kunkin huoneen vihje on
+BR_VihjeLukko     = $7FFB78 ; testejä varten: paikka 1-3, johon jokaisen huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
+!BR_V4Muisti_Alku = $7FFB60
+!BR_V4MuistiKoko  = $18     ; BR_VihjeLukko jää yli
+; $7FFA02-FA7F on Varjo-Samuksen (lisays-5) ja säilyy huoneesta toiseen. perusta.asm nollaa siitä vain vahinkolaskurit.
+
+; V4: huoneen aikainen muisti. Sama alue on harjoitushuoneissa Training Groundsin (alla), mutta ne eivät ole koskaan yhtä aikaa päällä.
+; Ennätykset ($7FF800-) ja paluun tunniste ($7FF7C0-) eivät saa muuttua.
+!Vali_RAM_Alku    = $7FF000 ; välihuoneet, 1 kt. Nollautuu, kun välihuone latautuu
+!Vali_RAM_Koko    = $0400
+!Varjo_RAM_Alku   = $7FF400 ; Varjo-Samus, 960 tavua
+!Varjo_RAM_Koko   = $03C0
+
 ; Devmode: $7FFBA0-FBFF
 Dev_Tila       = $7FFBA0 ; 1 = listalta aloitettu taistelu on kesken. BR_Tila on silloin myös 1
-Dev_Kohta      = $7FFBA2 ; listan kohdistin, 0-14. Säilyy taistelun yli
-Dev_Pomo       = $7FFBA4 ; kokeiltava pomo, 0-9
+Dev_Kohta      = $7FFBA2 ; listan kohdistin, 0-15. Säilyy taistelun yli
+Dev_Pomo       = $7FFBA4 ; kokeiltava pomo, 0-9. Varjo-Samuksella 9
 Dev_Pelattu    = $7FFBA6 ; 1 = listalta on aloitettu jokin taistelu käynnistyksen jälkeen
 Dev_Loppu      = $7FFBA8 ; ruutuja voitosta, 0 = taistelu on kesken
 Dev_RaivoTehty = $7FFBAA ; 1 = Dev_RaivoAlku on jo kutsuttu tässä taistelussa
@@ -73,8 +97,8 @@ Huone_Varit      = $7FFD60  ; laataston paletit 4-6 täydellä kirkkaudella, 48 
 Huone_NimiRivi   = $7FFDC0  ; valintajalustojen nimet, 32 laattaa
 
 ; Vaikeutetut pomot (v2.asm): $7FFE00-FFFF
-BR_Vaikea        = $7FFE00  ; 1 = boss rush vaikeutetuilla pomoilla. Kirjoittaa valikko.
-V2_Valinta       = $7FFE02  ; valikossa valittu: 0 = NORMAL, 1 = HARD
+BR_Vaikea        = $7FFE00  ; 1 = vaikeutetut pomot. Boss rushissa kirjoittaa valikko, tavallisessa pelissä V2_HuoneVaihtuu.
+V2_Valinta       = $7FFE02  ; valikossa rivillä BOSS RUSH valittu: 0 = NORMAL, 1 = HARD
 V2_Pimea         = $7FFE04  ; ruutuja, jotka huone on vielä musta
 V2_ValoTaso      = $7FFE06  ; 0 = taistelun valo, 1 = raivovaiheen valo
 V2_Hiljaisuus    = $7FFE08  ; ruutuja, kunnes V2_Kappale alkaa
@@ -84,6 +108,7 @@ V2_Askeleet      = $7FFE0E  ; askelia edellisestä hyökkäyksestä. Ennen pomon
 V2_Hyokkays      = $7FFE10  ; viimeksi valittu hyökkäys
 V2_OsumaRuutu    = $7FFE12  ; ruutu, jolla Samukseen viimeksi osui
 V2_Kirkkaat      = $7FFE14  ; bitit 2-7: taustan paletit, jotka eivät himmene eivätkä sammu
+V2_PeliValinta   = $7FFE16  ; ja rivillä START GAME. Tallennetulla pelillä se on tallennuksen vaikeus eikä vaihdu
 !V2_PomonMuisti  = $7FFE20  ; 96 tavua vuorossa olevan pomon omia muuttujia. V2_NollaaPomo nollaa. Nimet ovat pomon tiedostossa
 !V2_PomonMuistiKoko = $60
 V2_Varit         = $7FFE80  ; paletit 2-7 taistelun ja raivovaiheen kirkkaudella, 2 x 192 tavua
@@ -165,12 +190,30 @@ TG_PaluuAsetukset = $7FF7C6 ; UpBinding-AimUpBinding, 11 sanaa
 TG_PaluuTekstit  = $7FF7DC  ; AltText ja Moonwalk
 TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 
+; Haamu ja sekoitus: Training Groundsin huoneessa vapaata, koska huoneen kenttä, lohkojen lisätiedot ja tausta loppuvat ennen näitä
+; (enintään 40 ruutua). $7FE800-EC5F on ennätysten.
+!Haamu_Puskuri       = $7F5002  ; nauhoitus, $7F5002-63FF. Huoneen lataus kirjoittaa päälle
+!Haamu_Puskuri_Loppu = $7F63FF
+!Haamu_RAM_Alku      = $7FEC60
+!Haamu_RAM_Loppu     = $7FECFF
+!Seka_RAM_Alku       = $7FED00
+!Seka_RAM_Loppu      = $7FEDFF
+; Tallennusmuisti: TG:n ennätykset loppuvat osoitteeseen $70187F, ja $701FE0-1FFF on pelin oma
+!Seka_SRAM_Alku      = $701880
+!Seka_SRAM_Loppu     = $7018FF
+!Haamu_SRAM_Alku     = $701900
+!Haamu_SRAM_Loppu    = $701FDF
+
 ; Samuksen paikka huoneen sisällä, kun hän on tullut vasemmasta ovesta (seisoo ovilaatikon korkeudella).
 !Huone_OviX = $0030
 !Huone_OviY = $008B
 ; Kierroksen aloituspaikka aloituskammiossa.
 !Huone_AlkuSamusY = $00BB
 !Huone_AlkuSamusX = $0010       ; ruudun keskeltä
+
+; Samuksen paikka Varjo-Samuksen huoneen vasemmalla ovella.
+!Varjo_SamusX = $0030
+!Varjo_SamusY = $00AB
 
 ; --- Vapaa ROM-tila --------------------------------------------------------
 ; Käyttö: org !ROM_x_Alku ... koodi ... warnpc !ROM_x_Loppu+1
@@ -217,10 +260,30 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Huoneet_83_Loppu = $83CFFF
 !ROM_Huoneet_84_Alku  = $84EFD3  ; PLM:t
 !ROM_Huoneet_84_Loppu = $84F1FF
+!ROM_Reitti_84_Alku   = $84F980  ; käytävän salaisen reitin PLM
+!ROM_Reitti_84_Loppu  = $84F9FF
 !ROM_Huoneet_8F_Alku  = $8FE99B  ; huoneiden otsikot
 !ROM_Huoneet_8F_Loppu = $8FEBFF
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
 !ROM_Huoneet_CE_Loppu = $CEBBFF
+
+; V4. Lohkot ovat eri pankeissa kuin Training Groundsin, jotta V3:n uudet erät eivät osu niihin
+!ROM_Vali_9B_Alku     = $9BCBFB  ; välihuoneet: JSL:llä kutsuttava koodi ja taulukot
+!ROM_Vali_9B_Loppu    = $9BDFFF
+!ROM_Vali_8C_Alku     = $8CF3E9  ; ja data
+!ROM_Vali_8C_Loppu    = $8CFFFF
+!ROM_Varjo_81_Alku    = $81EF1A  ; Varjo-Samus (lisays-5)
+!ROM_Varjo_81_Loppu   = $81FEFF
+!ROM_Varjo_A3_Alku    = $A3F311  ; vihollispankki
+!ROM_Varjo_A3_Loppu   = $A3FFFF
+!ROM_Varjo_A2_Alku    = $A2F498
+!ROM_Varjo_A2_Loppu   = $A2FFFF
+!ROM_Varjo_85_Alku    = $85FE00  ; HARD-merkintä tallennuspaikoille (v2/tallennus.asm)
+!ROM_Varjo_85_Loppu   = $85FFFF
+!ROM_Varjo_A0_Alku    = $A0FF00  ; vihollisotsikko
+!ROM_Varjo_A0_Loppu   = $A0FFFF
+!ROM_Varjo_B4_Alku    = $B4FFE8  ; haavoittuvuudet
+!ROM_Varjo_B4_Loppu   = $B4FFFF
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
@@ -238,7 +301,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_84_2_Alku     = $84F200  ; vapaa: paluureittien laatat ovat lohkossa ROM_TG_Tiedot
 !ROM_TG_84_2_Loppu    = $84F3FF
 !ROM_TG_84_3_Alku     = $84F880  ; vapaa
-!ROM_TG_84_3_Loppu    = $84F9FF
+!ROM_TG_84_3_Loppu    = $84F97F
 !ROM_TG_83_Alku       = $83E000  ; yhteinen ovi
 !ROM_TG_83_Loppu      = $83E0FF
 !ROM_TG_8F_Alku       = $8FEC00  ; huoneiden otsikot, yksi kutakin kokoa kohti (tyokalut/tg.py)
@@ -259,7 +322,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_A1_Alku       = $A1EBD1  ; huoneiden viholliset
 !ROM_TG_A1_Loppu      = $A1FFFF
 !ROM_TG_B4_Alku       = $B4FE00  ; ja niiden kuvat ja paletit
-!ROM_TG_B4_Loppu      = $B4FFFF
+!ROM_TG_B4_Loppu      = $B4FFE7
 ; Pakatut kentät ja mallisuoritukset, myös lohkot 14-: tyokalut/tg.py täyttää lohkot järjestyksessä
 !ROM_TG_Data1_Alku    = $CEBC00
 !ROM_TG_Data1_Loppu   = $CEFFFF
@@ -307,6 +370,20 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_Data21_Loppu  = $E8FFFF
 !ROM_TG_Data22_Alku   = $E98000
 !ROM_TG_Data22_Loppu  = $E9FFFF
+; Koodi pankeissa $C0-FF toimii, kun DB on pankki $80-BF: osoitteet $0000-1FFF luetaan DB:n kautta. Omat taulukot luetaan pitkällä
+; osoitteella.
+!ROM_Haamu_Alku       = $EA8000  ; haamun koodi
+!ROM_Haamu_Loppu      = $EAFFFF
+!ROM_Haamu_Data1_Alku  = $EB8000 ; mallisuoritusten haamut
+!ROM_Haamu_Data1_Loppu = $EBFFFF
+!ROM_Haamu_Data2_Alku  = $EC8000
+!ROM_Haamu_Data2_Loppu = $ECFFFF
+!ROM_Haamu_Data3_Alku  = $ED8000
+!ROM_Haamu_Data3_Loppu = $EDFFFF
+!ROM_Seka_Alku        = $EE8000  ; sekoitus
+!ROM_Seka_Loppu       = $EEFFFF
+!ROM_TG_EF_Alku       = $EF8000  ; Training Groundsin lisäkoodi (tyyli, sateet, motherbrain)
+!ROM_TG_EF_Loppu      = $EFFFFF
 !ROM_TG_Tiedot_Alku   = $E48000  ; huoneiden tiedot, PLM:t ja paluureittien laatat sekä lopputasojen vaatimukset: osoitteet ovat sanoja
 !ROM_TG_Tiedot_Loppu  = $E4FFFF
 !TG_TiedotPankki      = $E40000

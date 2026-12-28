@@ -1,0 +1,48 @@
+# Varjo-Samuksen peilisali. Huone on symmetrinen: varjo on Samuksen peilikuva (src/varjo/taistelu.asm).
+merkisto _tourian.txt
+koko 1 1
+laatasto D
+ovi vasen 8 0
+ovi oikea 8 0
+
+[kartta]
+0000000000000000
+0000000000000000
+TTTTTTTTTTTTTTTT
+T..............T
+T..............T
+T..............T
+T..............T
+T..............T
+................
+................
+................
+................
+TTTTTTTTTTTTTTTT
+HHHHHHHHHHHHHHHH
+0000000000000000
+0000000000000000
+
+[tausta]
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,zzzzzzzzzzzzzz,
+,|,,uU,||,Uu,,|,
+,[,,yY,||,Yy,,],
+,|,f,,,||,,,f,|,
+,|,F,vv||vv,F,|,
+,|,,,,,||,,,,,|,
+,|,,,,,||,,,,,|,
+,|,,,,,||,,,,,|,
+,zzzzzzzzzzzzzz,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+
+[leimaukset]
+4 3 valo
+11 3 valo
+2 3 putki_punainen
+13 3 putki_punainen

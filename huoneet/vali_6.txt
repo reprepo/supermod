@@ -1,0 +1,139 @@
+# Välihuone 6, ennen Draygonia: hiekkaan hautautunut sali ja rikkinäisiä tykkejä.
+koko 2 2
+laatasto B
+varjo 28 26
+ovi vasen 22 0
+ovi oikea 22 1
+jalustat 23 12 16 20
+pylvas 376 376 376
+viesti 8
+musiikki 1B 6
+tehoste hiekka
+# Helppo: pommi hiekkaan huoneen keskellä
+vihje 1 8 29
+# Perustekniikka: hylly oikean oven yllä, ja pommi sen seinään
+vihje 2 29 21
+# Vaikea: seinähyppyjä kuilussa ja ilmassa palloksi rakoon
+vihje 3 15 11
+
+[merkit]
+. FF
+# Tausta
+, 34E|34F
+a 2AF|2B5
+b 2B6|2AF
+c 2B5|2B6
+d 2AF|2B6
+e 2B0|2B1
+k 34E|34F
+p 2E8
+A 176 kiintea
+B 179 kiintea
+C 16E kiintea
+D 173 kiintea
+E 147 kiintea
+F 16D kiintea
+G 162 kiintea
+H 162h kiintea
+I 149 kiintea
+J 147v kiintea
+K 149v kiintea
+L 24A pommitettava 04
+M 37E kiintea
+N 356 kiintea
+P 211 kiintea
+Q 210 kiintea
+R 213 kiintea
+S 218 kiintea
+T 209h kiintea
+U 209 kiintea
+
+[leimat]
+tykki:
+. 245 37F 37E 374
+242 379/kiintea 37A/kiintea . .
+pylvas:
+376
+39E
+39F
+suu:
+245
+rikki:
+244 243
+248 247
+kasvi:
+2E6 2E7
+
+[kartta]
+AAAAAAAABBCCCCCCCCDDAAAAAAAABBBB
+DDDDDDDDCCBBBBBBBBAADDDDDDDDCCCC
+CCCCCCCCDDAAAAAAAABBCCCCCCCCDDDD
+BBBBBBBBAADDDDDDDDCCBBBBBBBBAAAA
+AAAAAAAABBCCCCCCCCDDAAAAAAAABBBB
+DDDEFEFDCCBBBBBBBBAADDDDDDDDCCCC
+CCG....HDDAAAAAAAABBCCCCCCCCDDDD
+BBG....HAADDDDDDDDCCBBBBBBBBAAAA
+AAG....HBBCCCCCCCCDDAAAAAAAABBBB
+DDG....HCCBBBBBBBBAADDDDDDDDCCCC
+CDG....IIFIIEIFFABABABDCCDBABAAB
+BAG.............HCDCDCABBACDCDDC
+ABG....JKJKJJKKJCDCDCDBAABDCDCCD
+DCG....HCDABDCCDBABABACDDCABABBA
+CDG....HDCBACDDCABABABDCCDEFBAAB
+BACK...HABCDBAABDCDCDCABBG..HDDC
+ABG....HBADCABBACDCDCDBAAG..HCCD
+DCG....HCDABDCCDBABABACIIE..HBBA
+CDG....HDCBACDDCABABABG.....HAAB
+BAG....HABFFIIIIEEFEIFI.....HDDC
+ABG....EFF..................HFCD
+FFF.........................L.FF
+........................MM.JIJ..
+................................
+................................
+................................
+JKKJNN..................NNNNKJJK
+BACDPQNN...........NNNNNRPQQCDDC
+ABDCCPPQNNLNNNNNNNNPQSSQSRDCDCCD
+DCABBPQT...USPPRSRPSRQPQPRABABBA
+BACDDRSSNNNPPQSSPSRSPPRSPPCDCDDC
+CDBAABDCDCBACDDCABABABDCCDBABAAB
+
+[tausta]
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,,,,,,,,k,,,,,,,,,,,,
+,,,,,,,,,kk,eeee,,,k,,,,,,,,eeee
+ee,,,,,,,kkebcdaee,k,,,,,,eebcda
+abeeee,,ekcdabcdabekee,,eecdabcd
+dabcdaeedabcdabcdabcdaeedabcdabc
+cdabcdabcdabcdabcdabcdabcdabcdab
+bcdabcdabcdabcdabcdabcdabcdabcda
+abcdabcdabcdabcdabcdabcdabcdabcd
+dabcdabcdabcdabcdabcdabcdabcdabc
+cdabcdabcdabcdabcdabcdabcdabcdab
+bcdabcdabcdabcdabcdabcdabcdabcda
+
+[leimaukset]
+25 23 pylvas
+23 22 suu
+6 25 rikki
+27 24 kasvi

@@ -12,10 +12,10 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
 - Energia ja ohjukset ovat alusta asti maksimissa, ja uusi ase tulee kerran täytenä. Sen jälkeen lisää saa vain taistelun
-  aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja hallin valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
-- Pomojen 2, 4, 6 ja 8 jälkeen hallissa on kolme jalustaa, joista saa valita yhden: 1500 energiaa, 100 ohjusta ja 50
+  aikaisista pudotuksista (ammutut liekit, itiöt ja muut) ja välihuoneiden valinnasta. Kuollut pomo ei pudota mitään (`BR_OnkoPomoKuollut`).
+- Pomojen 2, 4, 6 ja 8 jälkeen välihuoneessa on kolme jalustaa, joista saa valita yhden: 1500 energiaa, 100 ohjusta ja 50
   superohjusta tai yhden puuttuvan kyvyn. Energia ja superohjukset tulevat siis aina täyteen, mutta varatankit eivät täyty.
-  Ensimmäisessä hallissa ammuksista saa vain ohjukset, koska superohjukset tulevat Kraidiin joka tapauksessa täytenä.
+  Ensimmäisellä kerralla ammuksista saa vain ohjukset, koska superohjukset tulevat Kraidiin joka tapauksessa täytenä.
   Osa kyvyistä arvotaan puuttuviksi (alla, "Hallin valinta").
 - Mukana kymmenen pomoa alla olevassa järjestyksessä.
 - Tavallinen peli säilyy samassa ROMissa, ja tila valitaan valikosta.
@@ -29,8 +29,8 @@ Esittely ja käyttöohje pelaajalle: `README.md`.
 
 1. Pelaaja valitsee valikosta boss rushin.
 2. Kierros alkaa uudesta aloituskammiosta. Kello käynnistyy ensimmäisestä ovesta.
-3. Pomo voitetaan, ja ovi vie välihalliin.
-4. Välihalli antaa seuraavan pomon kyvyt ja aseet, paitsi puuttuviksi arvottuja kykyjä. Joka toisessa hallissa on valinta. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
+3. Pomo voitetaan, ja ovi vie välihuoneeseen.
+4. Välihuone antaa seuraavan pomon kyvyt ja aseet, paitsi puuttuviksi arvottuja kykyjä. Joka toisessa välihuoneessa on valinta. Uusi ase tulee täytenä, mutta energia ja muut ammukset eivät täyty. Kello on pysähdyksissä.
 5. Mother Brainin jälkeen kierros päättyy tuloshuoneeseen. Pakokohtausta ei ole.
 6. Kuolema: Game Over, ja kierros alkaa alusta. Kierrosta ei voi tallentaa eikä jatkaa.
 
@@ -84,8 +84,7 @@ Ceres-aseman Ridley jää pois, koska taistelua ei tarvitse voittaa. Välipomois
 | Huone | Tarkoitus | Tunnelma |
 |---|---|---|
 | Aloituskammio | Kierroksen alku | Hiljainen Chozo-huone, yksi valo |
-| Välihalli | Lepo pomojen välissä, joka toisella kerralla valinta | Sama huone, joka muuttuu voittojen myötä: valot sammuvat, seinät rapistuvat ja musiikki vaimenee |
-| Viimeinen käytävä | Ennen Mother Brainia | Pitkä, lähes pimeä, ei vihollisia |
+| Yhdeksän välihuonetta | Lepo pomojen välissä, joka toisella kerralla valinta | Jokainen seuraavan pomon alueelta: osio "Välihuoneet" (V4). Viimeinen on pitkä, lähes pimeä käytävä |
 | Tuloshuone | Aika ja lopetus | Valo palaa |
 
 Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa käytetään pelin omia laattoja, joten tyyli pysyy alkuperäisenä.
@@ -125,7 +124,7 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 
 - Pomot, niiden järjestys, ovet ja kyvyt ovat taulukoissa tiedostossa `src/kulku/pomot.asm`, yksittäisten pomojen muutokset
   tiedostossa `src/kulku/pomokorjaukset.asm`.
-- Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Halli` → … → Ridley → `Huone_Halli` → `Huone_Kaytava` → Mother Brain → `Huone_Tulos`.
+- Ovet: `Huone_Aloitus` → 1. pomo → `Huone_Vali_1` → … → Ridley → `Huone_Vali_9` → Mother Brain → `Huone_Tulos`.
   Pomon huoneesta pääsee pois vasta voittolipun jälkeen, mistä tahansa huoneen ovesta. Kello käy vain pomohuoneissa.
 - Kun ovesta lähdetään eri suuntaan kuin seuraavaan huoneeseen tullaan, modi asettaa Samuksen paikan itse, kääntää hänet pois
   tulo-ovesta ja lopettaa kesken jääneen liikkeen, esimerkiksi shinesparkin (`BR_KorjaaPaikka`). Muuten peli laskee paikan ovesta.
@@ -137,8 +136,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   Vaikutus tulee saman ruudun lopussa.
 - Aseen saamisen ratkaisee sen maksimi: kun se on 0, `BR_AnnaAseet` antaa aseen täytenä ja lisää sen HUDiin. Pomojen pudotusten
   arvonta ohittaa itsestään aseen, jonka määrä ja maksimi ovat 0.
-- Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja hallin
-  puolivälissä, tai jo ennen jalustoja, jos hallissa on valinta. Puuttuvaa kykyä ei mainita, ja jalustalta otetusta kerrotaan heti.
+- Uudet kyvyt ja aseet kerrotaan yhdessä viestiruudussa (`src/kulku/viesti.asm`) kerran pomoa kohti: aloituskammiossa ja
+  välihuoneessa kartan määräämässä kohdassa, aina ennen jalustoja. Puuttuvaa kykyä ei mainita, ja jalustalta otetusta kerrotaan heti.
   Ruutu ja nimet ovat pelin omat. Uusi napin painallus sulkee sen, eikä fanfaaria soiteta. Ennen Draygonia ei tule
   uutta, joten ei viestiäkään.
 - Pomohuoneiden esineet on merkitty kerätyiksi, jottei niistä saa lisää energiaa tai ammuksia. Spore Spawnin huoneen vihreä ovi on
@@ -169,6 +168,7 @@ Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan (`src/devmode.asm`).
 
 - **Avaaminen:** asetusvalikossa (OPTION MODE) L ja R pohjassa, sitten X.
 - **Lista:** A tai Start aloittaa taistelun tai vaihtaa kytkimen. Vasen ja oikea vaihtavat palstaa tai kytkintä. B poistuu.
+- **SHADOW SAMUS** on Varjo-Samus Mother Brainin varusteilla. Myös listalta saatu voitto avaa mustan puvun.
 - **Varusteet** ovat kuten kierroksella siinä kohdassa, energia ja ammukset täynnä. Mikään kyky ei puutu.
 - **Paluu listaan:** voitosta noin 2,5 sekunnin päästä, kuolemasta Game Overin sijaan ja tauolta painamalla Select. Kohdistin on
   samassa pomossa, ja kytkimet säilyvät, joten uusi yritys on yksi painallus. Kuolemasta uuteen taisteluun menee noin viisi
@@ -820,17 +820,189 @@ palautteen mukaan.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 
+## V4: suunnitelma uusille ominaisuuksille
+
+Käyttäjän valinnat 28.12.2026: Varjo-Samus, erilaiset välihuoneet, haamu, sekoitus ja HARD-pomot tavalliseen peliin. Toteutus alkoi
+28.12.2026 haarassa `feat/v4`. Haara pysyy paikallisena: sitä tai sen suunnitelmaa ei pushata eikä yhdistetä päähaaraan, ennen kuin
+käyttäjä on kokeillut V4:ää ja antanut luvan. README ei kerro Varjo-Samuksesta senkään jälkeen.
+
+Käyttäjän päätökset 28.12.2026:
+
+- **Reitti Varjo-Samukseen:** välihuoneisiin on piilotettu kolme vihjettä. Kun ne on löytänyt, viimeisessä käytävässä ennen Mother
+  Brainia aukeaa salainen reitti.
+- **Varjo seuraa:** Varjo-Samus vilahtaa välihuoneissa kierroksen aikana, joka kerta lähempänä.
+- **Varjo oppii:** se suosii asetta, jolla pelaaja on tehnyt kierroksella eniten vahinkoa.
+- **Salaisuudet:** välihuoneiden piiloissa on vain vihjeitä, ei energiaa eikä ammuksia. Vihjeiden paikat arvotaan joka kierroksella.
+  Osaan pääsee perustekniikoilla ja osaan vaikeilla, ja joskus vihje on helposti löydettävissä. Esimerkki vaikeasta: hajoavan
+  kattopalan takaa pääsee ylöspäin, ja siellä pitää tehdä mockball. Jokainen arvottu vihje on saatavissa niillä kyvyillä, jotka
+  pelaajalla sillä kierroksella on.
+- **Vihjeet kierroksella:** kaikki kolme on löydettävä samalla kierroksella. Kuolema nollaa ne.
+- **Välihuoneet:** kaikki yhdeksän tehdään, ja jokainen sopii pomon alkuperäisen alueen teemaan.
+- **Varjo-Samuksen taistelu:** NORMALissa hitaampi ja vähemmän vahinkoa, HARDissa lisäksi raivovaihe, jossa varjo irtoaa peilikuvasta
+  kokonaan. Kuolemasta kierros alkaa alusta. Voitosta energia ja ammukset täyttyvät ennen Mother Brainia.
+- **Valintajalustat** tulevat uusiin välihuoneisiin, ja nykyinen halli jää pois. Kierros ei pitene.
+- **HARD-pomot tavallisessa pelissä:** kaikki kuten boss rushin HARDissa, myös pimeys.
+- **Sekoituksen koodi:** koodi määrää huoneet, joten kaverit voivat pelata saman sarjan.
+- **Musta puku:** Varjo-Samuksen voittaja saa sen boss rushiin ja Training Groundsiin. Voiton jälkeen valikkoon ilmestyy kytkin, joka
+  tallentuu.
+- **Haamu:** listan kytkimessä on kolme asentoa: pois, oma paras suoritus ja mallisuoritus. Viimeisimpien ennätysten haamut
+  tallentuvat niin kauan kuin tilaa riittää, ja vanhimmat poistuvat. Ennätykset ja tavalliset tallennukset eivät saa muuttua.
+  - Tekniikka (`src/tg/haamu.asm`): paikka ja asento joka neljännellä ruudulla lähtöviivasta, toisto tasoittaa välit. Näyte on
+    vauhdin muutos, yleensä yksi tavu. Neljä ruutua oli malleilla mitattuna tihein väli, jolla tilaa kuluu vähän: noin 20 tavua sekunnissa.
+  - Tallennusmuistissa on 1752 tavua omalla summalla ($701900-): noin 90 sekuntia yhteensä. Sitä pidempi suoritus jää ilman haamua.
+    Haamu tulee vain uudesta ennätyksestä, ei vapaalta tasolta, lopputasoista eikä pomohuoneista.
+  - Kuva tulee Varjo-Samuksen piirrosta sinertävällä paletilla. Kraidin ja Mother Brainin huoneissa haamua ei ole: pomo tarvitsee
+    samat laatat ja paletit. Ohjeruutu kertoo, mikä haamu huoneessa on.
+  - Mallien haamut (`mallit/haamut/`) tekee `testit/haamutekija.py`, ja `test_tg_mallit` huomaa, jos malli muuttuu mutta haamu ei.
+- **Sekoituksen vaikeus:** pelaaja valitsee helpot (tasot 1–2), keskitason (1–4) tai kaikki tasot. Sama koodi ja vaikeus antavat
+  kaikille samat huoneet.
+
+Muut yksityiskohdat alla ovat ehdotuksia, kunnes käyttäjä on hyväksynyt ne.
+
+**Ehto (käyttäjä):** tavallinen peli pysyy alkuperäisenä. Ainoa poikkeus on erikseen valittava peli HARD-pomoilla.
+`testit/test_peruspeli.py` ajaa samat napit alkuperäiseen ROMiin ja modiin ja vertaa työmuistia ruutu ruudulta jokaisen kymmenen
+pomon huoneessa. Raja: modi voi hidastua raskaassa huoneessa muutaman ruudun enemmän (mitattu 28.12.2026: Kraid 4 ja Crocomire 2
+ruutua 1 500 ruudussa, muut 0). Testi ei kata pomojen kuolemia, loppuvaiheita eikä muita huoneita.
+
+| Ominaisuus | Ehdotus | Tekniikka |
+|---|---|---|
+| **Sekoitus** (Training Grounds) | Kymmenen arvottua huonetta peräkkäin yhdellä kellolla. Kuolema aloittaa huoneen alusta, kello käy | Lopputasojen osien ketju, kello ja ennätys käyvät pohjaksi |
+| **Haamu** (Training Grounds) | Paras suoritus juoksee vieressä läpikuultavana. Kytkin listalla. Vaihtoehtona mallisuorituksen haamu | Nauhoitetaan paikka ja asento. Tallennustiedostossa on tilaa vain noin yhdelle minuutille, joten vain viimeisimmät haamut säilyvät |
+| **Välihuoneet** | Yhdeksän väliä, jokaisella oma huone ja tunnelma, joka enteilee seuraavaa pomoa | Hallin ovi, valinta, jalustat ja valo siirtyvät uusiin huoneisiin ja toimivat huoneen numeron mukaan. Pankissa $8F on vähän tilaa: otsikko tehdään RAMiin kuten Training Groundsissa |
+| **HARD-pomot tavalliseen peliin** | Valinta uuden pelin alussa. Se tallentuu tallennuspaikkaan kuuluvana eikä vaihdu kesken pelin | Tehty, ks. "HARD-pomot tavallisessa pelissä" alla |
+| **Varjo-Samus** | Salainen 11. pomo viimeisessä käytävässä ennen Mother Brainia. Matkii ensin peilikuvana ja irtoaa ragessa. Käyttää pelaajan aseita ja suosii eniten käytettyä | Itsenäinen varjo onnistuu, ks. "Varjon piirtokoe" alla. Peilikuva jää taistelun alkuun ja NORMALiin |
+
+### Välihuoneet
+
+Huone noudattaa pomon alkuperäisen alueen ulkoasua. Jos kuvaus ja alueen teema ovat ristiriidassa, teema voittaa.
+
+| Ennen pomoa | Alue | Huone |
+|---|---|---|
+| Spore Spawn | Brinstar | Umpeen kasvanut Chozo-kasvihuone, itiöitä ilmassa |
+| Kraid | Brinstar, Kraidin luola | Luola, jonka lattia tärisee askelten tahdissa |
+| Crocomire | Norfair | Romahtanut silta, alhaalla hehkuva happo |
+| Phantoon | Wrecked Ship | Hylyn käytävä, jossa valot sammuvat yksi kerrallaan |
+| Botwoon | Maridia | Putki veden alla. Jokin pitkä ui lasin takana |
+| Draygon | Maridia | Hiekkaan hautautunut sali ja rikkinäisiä tykkejä |
+| Golden Torizo | Lower Norfair | Patsassali. Yksi patsas puuttuu jalustaltaan |
+| Ridley | Lower Norfair | Hissikuilu Norfairin syvyyksiin, kynnenjälkiä seinissä |
+| Mother Brain | Tourian | Nykyinen pimeä käytävä. Jalustat (HARD) ennen sitä. Salainen reitti Varjo-Samukseen |
+
+Huoneet eivät satuta, eikä kello käy niissä.
+
+Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset `huoneet/LUEMINUT.md`):
+
+- `BR_Pomo` on myös välihuoneen numero. Jalustat, viestin paikka, valo, musiikki, vihjeiden paikat ja tehoste tulevat kartasta.
+- **Vihjeet:** kierroksen alussa arvotaan kolme eri huonetta huoneista 1–8 ja se, missä niistä vihje on helpossa, missä
+  perustekniikan ja missä vaikeassa paikassa. Joka kierroksella on siis yksi kutakin. Testit lukitsevat paikan muuttujalla
+  `BR_VihjeLukko`.
+- Jokaiseen paikkaan pääsee ja sieltä pääsee pois ilman mitään arvottavaa kykyä. Hi-Jumpia ei tarvita missään.
+- **Salainen reitti:** kun kolmas vihje on löydetty, huoneen 9 lattia murenee Samuksen edestä, ja alempana on toinen ovi (`Ovi_Varjo`).
+  Sieltä pääsee tasoja pitkin takaisin, joten reitti ei pakota taisteluun.
+- **Varjon vilahdukset** (`vilahdus.asm`): varjo seisoo joka huoneessa ja pakenee, kun Samus tulee lähelle. Huoneessa 1 se lähtee
+  120 pikselin päästä ja huoneessa 9 vasta 36:n. Se ei koske Samukseen, eikä siihen voi osua.
+- Hylyn valot vain himmenevät, porras kerrallaan. Nopeaa välkyntää ei ole missään huoneessa, koska se on vaarallista valoherkille.
+
+### HARD-pomot tavallisessa pelissä
+
+- Uuden pelin vaikeus valitaan asetusvalikossa rivillä START GAME vasemmalla ja oikealla. Tallennetun pelin vaikeutta ei voi vaihtaa:
+  rivillä lukee HARD, jos peli on aloitettu sillä, ja muuten ei mitään. SAMUS DATA -ruudussa sana HARD on paikan nimen alla
+  (`V2_NaytaHardTallennukset`). Kopiointi- ja poistonäkymissä sitä ei ole.
+- `V2_PeliValinta` on koko pelin vaikeus. `BR_Vaikea` on 1 vain elossa olevan pomon huoneessa. Muualla, Ceresissä ja voitetun pomon
+  huoneessa peli on alkuperäinen.
+- Merkintä on osoitteessa `$701330`, 4 tavua tallennuspaikkaa kohti, paikkojen ulkopuolella. Se on sidottu paikan tarkistussummaan,
+  joten se lakkaa olemasta voimassa, jos muu ROM tallentaa samaan paikkaan. NORMAL-peli ei kirjoita tallennusmuistiin mitään uutta.
+- Vahingon kerroin ja yhden osuman raja päätellään huoneesta (`V2_HuoneenPomo`). Muissa huoneissa vahinko on tavallinen.
+- Power bomb hajottaa HARD-Spore Spawnin myrkkypilven. Räjähdys ja pilvi tarvitsevat samat HDMA-kanavat, ja ilman tätä räjähdys ei
+  näkynyt ja energialukema katosi. Boss rushissa power bombeja ei vielä ole Spore Spawnin aikaan.
+- Testit: `testit/test_hardpeli.py` (pomot) ja `testit/test_hardpeli_kulku.py` (tallennus aluksella pomojen välissä, pomohuoneiden
+  toiset ovet, pako ja lopputekstit). Kokonaista peliä ei ole pelattu HARDina alusta loppuun.
+
+### Varjo-Samuksen taistelu
+
+- Koodi on kansiossa `src/varjo/`, ja kaikki säädettävät arvot ovat tiedostossa `asetukset.asm`. Reitti on ovi `Ovi_Varjo`, joka vie
+  huoneeseen `Huone_Varjo` (`huoneet/varjo.txt`). Huone on symmetrinen, koska varjo on Samuksen peilikuva. Kello ei käy siellä.
+- Varjo on pelin tavallinen vihollinen, joten kaikki ammukset osuvat siihen tavalliseen tapaan. Kuvan piirtää huoneen koodi.
+- **Kulku:** peilikuva pimeässä, sitten valot ja musiikki. Varjo peilaa Samuksen liikkeet ja vastaa tämän laukauksiin. Valkoinen
+  välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa peilikuvaksi.
+  Jos Samus jää huoneen keskelle, peilikuva osuisi häneen. Varjo odottaa silloin hetken piilossa ja hyökkää seinän vierestä.
+- **NORMAL:** kunto 10 000, ja peilikuva laahaa 15 ruutua Samuksen perässä. Varjo hyppää lähestyvän laukauksen yli ja hyökkää heti sen
+  jälkeen, joten paikallaan ampuminen ei riitä. **HARD:** ei väistöä, mutta kunto 16 000, tarkka peilikuva, nopeammat
+  hyökkäykset ja kaksinkertainen vahinko. Kunnosta 7 000 alkaa raivo: valot sammuvat, varjo ei enää peilaa ja sillä on uusi syöksy.
+- **Ase:** säde, ohjus, superohjus tai pommit sen mukaan, millä pelaaja on tehnyt kierroksella eniten vahinkoa (`VS_AseVahinko`). Se
+  valitsee laukaukset ja painottaa hyökkäyksiä. Säde näyttää samalta kuin pelaajan oma. Tasatilanteessa ase on säde.
+- **Voitto:** energia, varatankit ja ammukset täyteen, ja ovi Mother Brainiin aukeaa. **Kuolema:** kierros alusta.
+- **Mitattu vaikeus** (28.12.2026): ohjain, joka näkee varjon 14 ruutua myöhässä. Keskiarvot, NORMAL 8 ja muut sarakkeet 5 taistelua:
+
+  | Ohjain ja ase | NORMAL | NORMAL ennen väistöä | HARD |
+  |---|---|---|---|
+  | Seisoo, ladattu säde | 45 s, vahinko 452 | 34 s, 300 | 56 s, 1362 |
+  | Seisoo, ohjukset | 67 s, 912 | 33 s, 467 | 73 s, 2346 |
+  | Seisoo, superohjukset | 46 s, 926 | 19 s, 451 | 57 s, 2374 |
+  | Väistää, ladattu säde | 72 s, 596 | 34 s, 251 | 109 s, 2626 |
+  | Väistää, ohjukset | 88 s, 894 | 50 s, 447 | 110 s, 2759 |
+  | Väistää, superohjukset | 67 s, 893 | 29 s, 459 | 93 s, 3348 |
+- **Musta puku** (`src/varjo/puku.asm`): ensimmäinen voitto pukee sen heti, ja asetusvalikkoon ilmestyy rivi BLACK SUIT. Silloin
+  valikon rivit ryhmittyvät tiiviimmin, jotta kaikki kahdeksan mahtuvat tasavälein. Valinta on osoitteessa `$70133C`, tallennuspaikkojen ulkopuolella. Pelin omaa palettia ei muuteta: NMI kirjoittaa sen päälle tumman kopion.
+- Testit: `testit/test_varjotaistelu.py`, `testit/test_puku.py` ja `testit/test_varjo.py` (piirto).
+
+### Sekoitus
+
+- Listan alin rivi ROOM MIX avaa oman sivun: aloitus, vaikeus, nelinumeroinen koodi, uusi koodi ja paras aika. Koodi `src/tg/sekoitus.asm`.
+- Koodi ja vaikeus määräävät huoneet: kymmenen eri tekniikkaa ja kustakin yksi taso. Lopputasot ja piilotetut tekniikat eivät ole mukana,
+  X-Ray Climbin jatkotasot vain vaikeudella ALL. Kun huoneita lisätään uudessa versiossa, sama koodi antaa eri sarjan, ja vanhat
+  sekoitusten ajat poistuvat.
+- Kello käy huoneesta toiseen kuten lopputasossa. Ovi vie eteenpäin vasta läpäistystä huoneesta eikä koskaan taaksepäin. Vapaalla
+  tasolla 1 riittää yksi onnistuminen, ja CLEAR häviää siellä kahdessa sekunnissa, jotta se ei peitä matkaa ovelle. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa
+  alusta.
+- Huoneiden omat ennätykset eivät muutu. Sekoituksen 28 viimeisintä parasta aikaa ovat osoitteessa `$701880`. Hidastus ja omat varusteet
+  estävät ennätyksen.
+- Testit: `testit/test_tg_sekoitus.py`. Arvonta on myös Pythonilla (`arvo_sekoitus` tiedostossa `tyokalut/tg.py`).
+
+### Varjon piirtokoe
+
+Toinen, itsenäisesti liikkuva Samus piirrettiin 600 ruudun ajan (28.12.2026, haara `feat/v4-varjokoe`, ei yhdistetä). Se vie 1 kt
+videomuistia ja siirron joka ruudulla.
+
+| Huone | Hidastuneita ruutuja ilman varjoa | Varjon kanssa |
+|---|---|---|
+| Viimeinen käytävä | 0 | 0 |
+| Bomb Torizo | 1 | 5 |
+| Ridley, HARD | 40 | 119 |
+
+Käytävässä laskenta kasvoi keskimäärin 99 juovasta 112:een ja siirrot päättyivät juovalla 249, kun raja on 261. **Rajaus:** varjo ei
+kuulu pomojen huoneisiin. Mother Brainin huoneesta ei ole kelvollista mittausta.
+
+### Järjestys ja työnjako
+
+- **lisays-4:** välihuoneet, jalustat, vihjeet ja varjon vilahdukset. Omistaa haaran `feat/v4`.
+- **lisays-5:** piirtokoe ja HARD-pomot tavalliseen peliin on tehty. Myös Varjo-Samus ja musta puku on tehty.
+- **lisays-1:** haamu ja sekoitus V3:n lopputasojen ja suuren finaalin jälkeen, ennen uusia speedrun-temppuja.
+
 ## Avoimet kysymykset
+
+V4:stä ei ole avoimia kysymyksiä. Vaikeus ja vihjeiden löydettävyys arvioidaan pelaamalla.
 
 Ei avoimia kysymyksiä V1:stä. Varatankkien mukanaolo on oletus, jonka voi muuttaa.
 
 Vaikeutetuista pomoista tutkimatta tai ilman testiä:
 
-- **Ilman ohjuksia:** HARD-Draygonia ei voi enää voittaa Grapplella. Testi todistaa, että pelkkä ladattu säde ilman Spazeria tehoaa ja
-  kirjaa voiton, mutta kokonaista taistelua ei ole pelattu niin.
-  Mother Brainin toista vaihetta ei ole pelattu kokonaan ilman ammuksia pelkillä napeilla.
-- **NORMAL samassa ROMissa:** testit eivät huomaa, jos Golden Torizo ei enää pysähdy osumasta ilmassa tai jättää pallon sylkemättä,
-  kun ammuksia on paljon. Nyt molemmat toimivat oikein.
+- **Ilman ammuksia:** HARD-Draygonia ei voi enää voittaa Grapplella, mutta ladattu säde riittää. Automaattinen pelaaja
+  (`testit/pelaajat.py`) voittaa HARD-Draygonin alusta loppuun ja HARD-Mother Brainin toisen vaiheen pelkillä napeilla, ja testit
+  (`testit/test_ilman_ammuksia.py`) todistavat sen. Mitattu 28.12.2026 niin, että energia (1499) ja varatankit (400) ovat taistelun
+  alussa täynnä:
+
+  | Taistelu | Säteet | Vahinko laukauksesta | Voitot | Kesto | Energiaa jäljellä |
+  |---|---|---|---|---|---|
+  | Draygon | Kaikki | 300 | 16/16 | 107-159 s | 510-1135 |
+  | Draygon | Spazer puuttuu | 180 | 6/6 | 165-233 s | 27-758 |
+  | Draygon | Spazer ja Ice puuttuvat | 150 | 5/6 | 194-265 s | 112-330 |
+  | Draygon | Spazer ja Wave puuttuvat | 90 | 0/6 | energia loppuu 252-300 s kohdalla, noin puolet kunnosta jäljellä | 0 |
+  | Mother Brain, 2. vaihe | Plasma | 900 | 24/24 | 43-94 s | 107-1351 |
+  | Mother Brain, 2. vaihe | Plasma puuttuu, Spazer | 300 | 0/4 | energia loppuu 98-122 s kohdalla, 4400-10100 kunnosta 20000:sta jäljellä | 0 |
+
+  Häviöt koskevat tätä pelaajaa, joka ei väistä kaikkea, eivätkä todista taistelua mahdottomaksi. Niissä kyky puuttuu ja kaikki ammukset
+  ovat loppu yhtä aikaa. Tasapainoa ei ole muutettu.
 - **Testien kattavuus:** HARD-pomojen koodia rikottiin tahallaan poistamalla aliohjelmakutsuja yksi kerrallaan, ja huomaamatta
   jääneille näkyville ja kuuluville vaikutuksille on lisätty testit. Haarojen ja muistiin tallennusten rikkomisia ei ole käyty läpi
   järjestelmällisesti.

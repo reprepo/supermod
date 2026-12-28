@@ -1,7 +1,8 @@
-"""Uudet huoneet pelissä: lataus, hallin vaiheet, ovet ja valo."""
+"""Uudet huoneet pelissä: lataus, ovet, musiikki ja valo."""
 import unittest
 
-from huoneapu import PELAAMINEN, HuonePeli, huoneet
+from huoneapu import PELAAMINEN, VALIHUONEITA, HuonePeli, huoneet, vali_kartta, vali_ovi_y, vali_tiedot
+from kierros import siirra
 
 
 def lue_kartta(nimi):
@@ -36,25 +37,23 @@ class Huoneet(unittest.TestCase):
         self.assertTrue(any(varit))
         self.assertEqual(self.peli.lue_tavut(self.peli.osoite("Palettes") + 0x80, 96), odotettu)
 
-    def test_hallin_vaihe_ja_valo_tulevat_voitoista(self):
-        kirkkaudet, kappaleet = [], []
-        for voitot, vaihe in enumerate((1, 1, 2, 2, 3, 3, 3, 4, 4), 1):
-            with self.subTest(voitot=voitot):
-                self.peli.mene("Ovi_HuoneHalli", voitot)
-                self.assertTrue(self.peli.on_huoneessa("Huone_Halli"))
-                self.assertEqual(self.peli.lue("RoomStatePointer"), self.peli.osoite(f"Tila_Halli_{vaihe}") & 0xFFFF)
-                self.tarkista_kentta(f"halli_{vaihe}", self.VASEN_LUUKKU)
-                kirkkaudet.append(self.peli.lue("Huone_ValoNyt"))
-                self.tarkista_valo(kirkkaudet[-1])
+    def test_valihuone_tulee_voitoista(self):
+        """Jokaisella välihuoneella on oma kenttänsä, valonsa ja musiikkinsa."""
+        for n in range(1, VALIHUONEITA + 1):
+            with self.subTest(n=n):
+                tiedot, _ = vali_tiedot(n)
+                self.peli.mene_valiin(n)
+                self.assertTrue(self.peli.on_huoneessa(f"Huone_Vali_{n}"))
+                self.assertEqual(self.peli.lue("BR_Valihuone"), n)
+                self.assertEqual(self.peli.lue("RoomStatePointer"), self.peli.osoite(f"Tila_Vali_{n}") & 0xFFFF)
+                rivi = next(y for puoli, y, _ in vali_kartta(n).ovien_paikat if puoli == "vasen")
+                self.tarkista_kentta(f"vali_{n}", [(1, y) for y in range(rivi, rivi + 4)])
+                self.assertEqual(self.peli.lue("Huone_ValoNyt"), int(tiedot.get("valo", ["16"])[0]))
+                self.tarkista_valo(self.peli.lue("Huone_ValoNyt"))
                 self.peli.aja(60)                               # musiikki vaihtuu jonosta viiveellä
                 kappale = self.peli.lue("MusicTrackIndex")
-                kappaleet.append((self.peli.lue("MusicDataIndex") if kappale else 0, kappale))
-        self.assertEqual(kirkkaudet, [16, 14, 13, 11, 15, 13, 11, 11, 8])
-        self.assertEqual(kappaleet, [(0x30, 6)] * 4 + [(0x30, 5)] * 3 + [(0, 0)] * 2)
-
-    def test_ylisuuri_voittomaara_ei_riko_hallia(self):
-        self.peli.mene("Ovi_HuoneHalli", 10)
-        self.assertEqual(self.peli.lue("RoomStatePointer"), self.peli.osoite("Tila_Halli_4") & 0xFFFF)
+                self.assertEqual((self.peli.lue("MusicDataIndex") if kappale else 0, kappale),
+                                 tuple(int(s, 16) for s in tiedot.get("musiikki", "00")))
 
     def test_ovet_vievat_huoneesta_toiseen(self):
         peli = self.peli
@@ -62,18 +61,17 @@ class Huoneet(unittest.TestCase):
         self.assertTrue(peli.on_huoneessa("Huone_Aloitus"))
         self.tarkista_kentta("aloitus")
         self.tarkista_valo(5)
-        for huone in ("Huone_Halli", "Huone_Kaytava", "Huone_Tulos"):
+        for huone in ("Huone_Vali_1", "Huone_Tulos"):
             peli.kulje_oikealle(huone)
             peli.aja(60)
             self.assertLess(peli.lue("SamusXPosition"), 0x80, huone)    # oven sisäpuolella, ei seinässä
             self.assertGreaterEqual(peli.lue("SamusXPosition"), 0x20, huone)
 
     def test_vasen_ovi_ei_aukea(self):
-        for ovi, huone, voitot in (("Ovi_HuoneHalli", "Huone_Halli", 1), ("Ovi_HuoneHalli", "Huone_Halli", 3),
-                                   ("Ovi_HuoneHalli", "Huone_Halli", 5), ("Ovi_HuoneHalli", "Huone_Halli", 8),
-                                   ("Ovi_HuoneKaytava", "Huone_Kaytava", 9), ("Ovi_HuoneTulos", "Huone_Tulos", 9)):
-            with self.subTest(huone, voitot=voitot):
-                self.peli.mene(ovi, voitot)
+        for ovi, huone, y in (*((f"Ovi_Vali_{n}", f"Huone_Vali_{n}", vali_ovi_y(n)) for n in range(1, VALIHUONEITA + 1)),
+                              ("Ovi_HuoneTulos", "Huone_Tulos", 0x8B)):
+            with self.subTest(huone):
+                self.peli.mene(ovi, 9, y=y)
                 for _ in range(6):
                     self.peli.aja(4, "vasen", "x")
                     self.peli.aja(20, "vasen")
@@ -81,14 +79,14 @@ class Huoneet(unittest.TestCase):
                 self.assertGreaterEqual(self.peli.lue("SamusXPosition"), 0x20)
 
     def test_kaytava_pimenee_kameran_mukana(self):
-        self.peli.mene("Ovi_HuoneKaytava", 9)
-        self.tarkista_kentta("kaytava", self.VASEN_LUUKKU)
+        self.peli.mene_valiin(9)
         kirkkaudet = [self.peli.lue("Huone_ValoNyt")]
-        for x in range(0x90, 0x3A0, 0x10):
-            self.peli.kavele_oikealle(x)
+        for x in range(0x90, 0x5A0, 0x10):
+            siirra(self.peli, x, 0x8B, askel=8)
+            self.peli.aja(1)
             if self.peli.lue("Huone_ValoNyt") != kirkkaudet[-1]:
                 kirkkaudet.append(self.peli.lue("Huone_ValoNyt"))
-        self.assertEqual(kirkkaudet, [10, 9, 8, 7, 6, 5, 4, 3])
+        self.assertEqual(kirkkaudet, [12, 11, 10, 9, 8, 7, 6, 5, 4, 3])
         self.tarkista_valo(3)
         # Himmennys koskee paletteja 4-6: ovet, lamput ja HUD säilyvät täysinä.
         varit = self.peli.lue_tavut("Palettes", 0x100)
@@ -113,18 +111,6 @@ class Huoneet(unittest.TestCase):
         self.assertEqual(self.peli.lue("BR_Valmis"), 2)     # lupa näyttää tulokset
         # Täysi kirkkaus on laataston oma paletti eikä pyöristetty versio siitä.
         self.assertEqual(self.peli.lue_tavut(self.peli.osoite("Palettes") + 0x80, 0x60), self.peli.lue_tavut("Huone_Varit", 0x60))
-
-    def test_halli_valkkyy_vain_neljalla_voitolla(self):
-        for voitot in (3, 4, 8):
-            self.peli.mene("Ovi_HuoneHalli", voitot)
-            valot = []
-            for _ in range(520):
-                self.peli.aja(1)
-                valot.append(self.peli.lue("Huone_ValoNyt"))
-            self.assertEqual(set(valot), {3: {13}, 4: {11, 7, 8}, 8: {11}}[voitot])
-            # Nopea välkyntä on vaarallista valoherkille: kaksi himmennystä noin neljän sekunnin välein, ei enempää.
-            himmennykset = [k for k in range(1, len(valot)) if valot[k] < valot[k - 1]]
-            self.assertTrue(all(kolmas - eka > 200 for eka, kolmas in zip(himmennykset, himmennykset[2:])), himmennykset)
 
     def tauko(self):
         self.peli.paina("start", pohjassa=8)
@@ -151,17 +137,18 @@ class Huoneet(unittest.TestCase):
         self.peli.aja(440)
 
     def test_tauko_xray_ja_power_bomb_eivat_sotke_muuttuvaa_valoa(self):
-        for ovi, voitot, valmis in (("Ovi_HuoneTulos", 9, 16), ("Ovi_HuoneHalli", 4, 11)):
-            self.peli.mene(ovi, voitot)
+        for ovi, valmis in (("Ovi_HuoneTulos", 16), ("Ovi_Vali_9", 6)):
+            self.peli.mene(ovi, 9)
             for nimi in ("CollectedItems", "EquippedItems"):
                 self.peli.kirjoita(nimi, 0xF104)                    # mukana Morph Ball ja X-Ray
             self.peli.kirjoita("PowerBombs", 10)
             self.peli.kirjoita("MaxPowerBombs", 10)
-            if voitot == 9:
+            if valmis == 16:
                 self.peli.aja_kunnes(lambda: self.peli.lue("Huone_ValoNyt") >= 6, 300, "oikea")
             else:
-                self.peli.aja(12, "oikea")
-                self.peli.aja_kunnes(lambda: self.peli.lue("Huone_ValoNyt") == 7, 300)
+                self.peli.kirjoita("BR_ViestiNahty", 10)            # uusien kykyjen viesti ei tule väliin
+                self.peli.aja(4, "oikea")                           # aloitusasennossa röntgen ja pallo eivät toimi
+                siirra(self.peli, 0x420, 0x8B, askel=8)             # käytävän valo riippuu kamerasta
             self.peli.aja(1)
             kesken = self.peli.tallenna()
             for tehoste in (self.tauko, self.xray, self.power_bomb):

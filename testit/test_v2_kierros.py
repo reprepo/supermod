@@ -1,11 +1,11 @@
 """HARD-kierros pomosta toiseen: jokaisen vaikeutetun pomon voi voittaa, ja kierros etenee tuloksiin asti."""
 import unittest
 
-from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulje, pomon_huone, poistu, valitse
+from kierros import AMMUKSET, CROCOMIRE, MOTHER_BRAIN, POMOT, huone, kaada, kulje, pomon_huone, poistu, valitse, voitettu
 from test_v2_crocomire import OHJUS, hajota_luuranko, kestaa, luuranko_esiin, osu, sulata
 from v2apu import pomohuoneeseen
 
-VALINNAT = (1, 2, 4, 5, 6, 7, 8, 9)                             # voitettuja pomoja, kun hallissa saa valita
+VALINNAT = (1, 2, 4, 5, 6, 7, 8, 9)                             # voitettuja pomoja, kun välihuoneessa saa valita
 
 
 def kaada_vaikea_crocomire(peli):
@@ -14,11 +14,11 @@ def kaada_vaikea_crocomire(peli):
     luuranko_esiin(peli)
     hajota_luuranko(peli)
     osu(peli, OHJUS, vahinko=9999)
-    peli.aja_kunnes(lambda: kestaa(peli) and peli.lue("BR_Pomo") > CROCOMIRE, 400)
+    peli.aja_kunnes(lambda: kestaa(peli) and voitettu(peli, CROCOMIRE), 400)
 
 
 class Pomot(unittest.TestCase):
-    """Jokainen pomo erikseen: voitto, matka hallin läpi ja seuraavan pomon huone. Yhdessä ne kattavat koko kierroksen."""
+    """Jokainen pomo erikseen: voitto, matka välihuoneen läpi ja seuraavan pomon huone. Yhdessä ne kattavat koko kierroksen."""
 
     def kulje_pomon_yli(self, numero):
         peli = pomohuoneeseen(numero, 1)
@@ -33,14 +33,11 @@ class Pomot(unittest.TestCase):
         if numero == MOTHER_BRAIN:
             self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos"))
             return
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Halli"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, f"Huone_Vali_{numero + 1}"))
         self.assertEqual(peli.lue("BR_Valinta"), int(numero + 1 in VALINNAT))
         if numero + 1 in VALINNAT:
             valitse(peli, AMMUKSET)
-        self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
-        if numero + 1 == MOTHER_BRAIN:
-            self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
-            self.assertTrue(kulje(peli, "oikea", 1500), peli.tilanne())
+        self.assertTrue(kulje(peli, "oikea", 1500), peli.tilanne())
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, numero + 1))
         self.assertEqual(peli.lue("BR_Vaikea"), 1)
         self.assertLess(peli.lue("V2_Vaihe"), 2, "edellisen pomon kuolema tai raivo jäi voimaan")

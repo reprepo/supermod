@@ -32,6 +32,8 @@ Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `
 1. Vaihda pomon otsikosta (`EnemyHeaders_...`) alustus `+$12`, tekoäly `+$18` tai osuma `+$1C` omaan rutiiniin. Se kutsuu ensin
    alkuperäistä. Muuta alkuperäistä koodia keskeltä vain, jos on pakko.
 2. Jokainen uusi haara koodissa alkaa näin: `LDA.L BR_Vaikea : BEQ .tavallinen`. Kun se on 0, kaikki on kuten V1:ssä.
+   Tavallisessa HARD-pelissä se on 1 vain elossa olevan pomon huoneessa. Älä lue pomon koodissa muuttujaa `BR_Pomo` tai `BR_Tila`:
+   ne kuuluvat boss rushiin.
 3. Alustuksessa: `JSL V2_NollaaPomo`, sitten kunto, `V2_Kirkkaat` ja `LDA.W #valo : LDY.W #raivovalo : JSL V2_ValoAlusta`.
    Alustus ajetaan oven aikana, joten siinä ei saa käyttää kerto- eikä jakolaskurekistereitä ($4202-$4206, $4214-$4217): oven
    keskeytys käyttää niitä taustan vieritykseen, ja tulos olisi satunnaisesti väärä.
@@ -71,6 +73,7 @@ Esimerkit: `bomb_torizo.asm` (vaiheittainen liike, pomon kuva ylösalaisin) ja `
   avulla: käytä `!`-nimiä.
 - Kutsuttavissa käskylistoissa on asetettava paluuosoite (`Torizo_linkInstruction`), tai peli jää jumiin.
 - `BR_Vaikea` kirjoitetaan testeissä suoraan ennen oven avaamista: `pomohuoneeseen(numero, 1)`.
+  Tavallisessa pelissä kirjoitetaan `V2_PeliValinta`: `pomon_luokse(numero, 1)` (`testit/hardpeliapu.py`).
 
 ## Valmis, kun
 

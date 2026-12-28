@@ -1,0 +1,180 @@
+# Välihuone 5, ennen Botwoonia: lasiputki veden alla. Jokin pitkä ui lasin takana.
+koko 2 2
+laatasto B
+varjo 27 26
+ovi vasen 22 0
+ovi oikea 22 1
+jalustat 23 12 16 20
+pylvas 376 376 376
+viesti 8
+musiikki 1B 5
+tehoste uija
+# Helppo: ammuttava lohko oikean oven edessä katossa
+vihje 1 28 19
+# Perustekniikka: pommi seinään lasiputken vasemmassa päässä
+vihje 2 3 27
+# Vaikea: vino bomb jump matalassa käytävässä aukon yli
+vihje 3 29 15
+
+[merkit]
+. FF
+# Tausta
+, 34E|34F
+a 2EF
+b 2F0
+c 2F1
+d 2F2
+e 2F3
+f 2F4
+g 2F5
+h 2F6
+i 2F9
+j 2FA
+. 1D4
+* 1D3
++ 1DF
+A 11D kiintea
+B 1A2v kiintea
+C 1A3v kiintea
+D 180v kiintea
+E 186v kiintea
+F 1A6h kiintea
+G 1A0v kiintea
+H 19Ah kiintea
+I 1A6 kiintea
+J 1A3 kiintea
+K 1A0 kiintea
+L 180 kiintea
+M 186 kiintea
+N 1A2 kiintea
+P 326hv kiintea
+Q 327hv kiintea
+R 328hv kiintea
+S 329hv kiintea
+T 32Ahv kiintea
+U 32Av kiintea
+V 329v kiintea
+W 328v kiintea
+X 327v kiintea
+Y 326v kiintea
+Z 320
+a 32B
+d 32C
+e 32D
+f 32E
+g 32F
+h 32Fh
+i 32Eh
+j 32Dh
+k 32Ch
+l 32Bh
+m 320h
+n 321
+q 330
+r 331
+t 332
+u 333
+v 334
+w 334h
+x 333h
+y 332h
+z 331h
+Ä 330h
+Ö 321h
+Å 184 ammuttava 04
+ä 321v
+ö 321hv
+å 335
+1 336
+2 337
+3 338
+4 339
+5 339h
+6 338h
+7 337h
+8 336h
+9 335h
++ 10E pommitettava 04
+- 320v
+= 33A
+/ 33B
+\ 33C
+| 33D
+< 33E
+> 33Eh
+^ 33Dh
+~ 33Ch
+* 33Bh
+: 33Ah
+; 320hv
+! 35E kiintea
+? 35F kiintea
+% 35Eh kiintea
+
+[kartta]
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AABBBBBAAAAAAAAAAAAAAAAAAAAAAAAA
+AACCDCCEBEBEEBAAAAAAABBEEAAABEAA
+AF.....GCCCGCGAAAAAAACDCCAAADGAA
+AH............IEEBEBF....IBF..IA
+AF............DCCCDDC....DCG..IA
+AH............................IA
+AF............................IA
+AH.....JKKKLKJKJLLLLJ....LLJJJAA
+AF.....IMNMNNMMNNMNMH....IMNMNAA
+AH.....IBEBEEBBEEBEBF....IAAGAAA
+AAKJ...GPQRSTTTTUUUUVWXY.IAH.IAA
+EBH....ZadefgggghhhhijklmIBF.IEB
+CGC....nqrtuvvvvwwwwxyzÄÖGGGÅCGD
+.....LLn................Ö.......
+.......n................Ö.......
+.......n................Ö.......
+.......ä................ö.......
+JKKJJK.äå123444455556789ö.KLLKLJ
+NMF..+.-=/\|<<<<>>>>^~*:;.INMNNM
+AAAKJALL!??????????????%LJAAAAAA
+AAANNAMNMNMNNMMNNMNMNMMNNMAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+[tausta]
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+b,,d,,b,,d,,b,,d,,b,,d,,b,,d,,b,
+bgchdiejfbgchdiejfbgchdiejfbgchd
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

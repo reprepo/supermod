@@ -33,7 +33,7 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 - Kaikki testit rinnakkain: `/home/reino/dev/supermod/tools/venv/bin/python testit/aja.py`
 - Kuvakaappaus: `/home/reino/dev/supermod/tools/venv/bin/python testit/ajuri.py <kuva.png> --missa peli --ruutuja 300`
   (`--missa`: `alku`, `valikko`, `asetukset` tai `peli`). Muut tilanteet: oma skripti luokalla `Peli`, ohje `testit/ajuri.py`:n alussa.
-- Kuvat kaikista uusista huoneista ja hallin vaiheista: `/home/reino/dev/supermod/tools/venv/bin/python testit/huoneapu.py <kansio>`
+- Kuvat kaikista uusista huoneista: `/home/reino/dev/supermod/tools/venv/bin/python testit/huoneapu.py <kansio>`
 - ROMin tarkistus: `sha1sum "/home/reino/dev/supermod/ROM/Super Metroid (Japan, USA) (En,Ja).sfc"`
   → `da957f0d63d14cb441d215462904c4fa8519c613`
 - Pelaaminen: `"/home/reino/dev/supermod/Emulator core/snes9x" <rakennettu.sfc>`
@@ -47,10 +47,12 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/muisti.asm` | Modin RAM-muuttujat, osien välinen rajapinta ja vapaan ROM-tilan jako. Kukin osa muokkaa vain omaa lohkoaan |
 | `src/perusta.asm` | Modin RAMin nollaus käynnistyksessä |
 | `src/kulku.asm` | Kierroksen kulku. Vain `incsrc`-rivit, koodi on kansiossa `src/kulku/` |
-| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `valinta.asm` (kykyjen ja aseiden anto, puuttuvien arvonta, hallin valinta), `viesti.asm` (uudet kyvyt ja aseet) |
+| `src/kulku/` | `pomot.asm` (järjestys, kyvyt, aseet, ovet), `aloitus.asm` (alkutila, kuolema, tallennuksen esto), `ovet.asm`, `pomokorjaukset.asm`, `valinta.asm` (kykyjen ja aseiden anto, puuttuvien arvonta, välihuoneen valinta), `viesti.asm` (uudet kyvyt ja aseet) |
+| `src/varjo.asm`, `src/varjo/` | Varjo-Samus: piirto, taistelu, säädöt ja musta puku |
 | `src/valikko.asm` | Valikko, tauko, kello, tulosten näyttö, Game Over -tekstit |
 | `src/devmode.asm` | Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan. Käyttö: `SUUNNITELMA.md`, osio "Devmode" |
-| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, hallin tilan valinta, valintajalustat ja valo |
+| `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, valintajalustat ja valo |
+| `src/vali.asm`, `src/vali/` | Välihuoneet 1-9: pohja, tehosteet, vihjeet ja varjon vilahdukset. Kartat `huoneet/vali_<n>.txt` |
 | `src/v2.asm`, `src/v2/` | Vaikeutetut pomot (HARD): säädöt `src/v2/asetukset.asm`, kevyt ruudun kulku `src/v2/ruutu.asm`, ohje `src/v2/LUEMINUT.md` |
 | `src/tg.asm`, `src/tg/` | Training Grounds: runko, lista, varustesivu, näyttö, mallisuoritus ja `tekniikat/<nimi>.asm`. Uusi tekniikka tai huone: `src/tg/LUEMINUT.md` |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md`. Training Groundsin huoneet: `huoneet/tg/<tekniikka>_<taso>.txt` |
@@ -61,8 +63,9 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `huoneet.py`, `tg.py` ja `luuranko.py` kansioon `rakennus/generoitu` |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
-| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta |
+| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/hardpeliapu.py`, `testit/varjoapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta, tavallinen peli HARD-pomoilla, Varjo-Samuksen taistelu |
 | `testit/v2apu.py`, `testit/v2ruutu.py` | HARD-pomojen testien apufunktiot ja kevyen ruudun kulun vertailu pelin omiin rutiineihin |
+| `testit/pelaajat.py` | Automaattiset pelaajat, jotka voittavat HARD-Draygonin ja HARD-Mother Brainin toisen vaiheen pelkillä napeilla ilman ammuksia |
 | `testit/tgapu.py`, `testit/mallitekija.py`, `testit/paluureitti.py`, `testit/mallit/` | Training Groundsin testien apufunktiot, paluureittien haku ja mallisuoritusten pelaajat |
 
 - `src/muisti.asm` jakaa vapaan ROM-tilan, ja rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
@@ -128,10 +131,10 @@ bugijahti, katselmus, testaaja, siistijä, dokumentoija, suorituskykyvahti ja de
 
 Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perustelut: `SUUNNITELMA.md`):
 
-- Energia ja ammukset eivät täyty pomojen välissä itsestään. Lisää saa taistelun aikaisista pudotuksista ja hallin valinnasta.
+- Energia ja ammukset eivät täyty pomojen välissä itsestään. Lisää saa taistelun aikaisista pudotuksista ja välihuoneen valinnasta.
   Kuolleet pomot eivät pudota mitään.
-- Osa kyvyistä puuttuu satunnaisesti: joka kierroksella arvotaan yksi ennen pomoja 3, 4 ja 8. Pomojen 2, 4, 6 ja 8 jälkeen hallissa
-  saa valita yhden: 1500 energiaa, 100 ohjusta ja 50 superohjusta (ensimmäisessä hallissa vain ohjukset) tai puuttuvan kyvyn. Ennen
+- Osa kyvyistä puuttuu satunnaisesti: joka kierroksella arvotaan yksi ennen pomoja 3, 4 ja 8. Pomojen 2, 4, 6 ja 8 jälkeen välihuoneessa
+  saa valita yhden: 1500 energiaa, 100 ohjusta ja 50 superohjusta (ensimmäisellä kerralla vain ohjukset) tai puuttuvan kyvyn. Ennen
   Draygonia kyky voi tulla etuajassa.
   Ovi aukeaa vasta valinnan jälkeen, ja jalustalla on seistävä 0,2 sekuntia, jotta läpi hyppivä ei valitse vahingossa.
 - Kraid vaatii ilman Hi-Jumpia seinähypyn tai nousun vatsapiikin päältä. Askelmaa ei lisätä (käyttäjän päätös 27.12.2026).

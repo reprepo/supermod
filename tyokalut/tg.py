@@ -8,6 +8,7 @@ Muodot on kuvattu tiedostossa src/tg/LUEMINUT.md.
 import argparse
 import re
 import sys
+import zlib
 from pathlib import Path
 
 import huoneet
@@ -17,6 +18,7 @@ from huoneet_pakkaus import pakkaa
 REPO = Path(__file__).resolve().parent.parent
 KARTAT = REPO / "huoneet/tg"
 MALLIT = REPO / "mallit"
+HAAMUT = MALLIT / "haamut"             # mallien paikat ja asennot: testit/haamutekija.py
 KOODI = REPO / "src/tg/tekniikat"
 # Tekniikan nimi koodissa ja listassa (enintään 18 merkkiä). Järjestys on sama kuin tallennuksessa: sitä ei saa muuttaa julkaisun jälkeen.
 # Paikat 34- ovat luettelosta "Kaikki speedrunien tekniikat" (SUUNNITELMA.md). Tekniikka näkyy listassa vasta, kun sen koodi on olemassa.
@@ -93,6 +95,33 @@ SIVUT = {
     "TOURIAN": ("zebetiteskip", "zebetitekill", "babyskip", "standup"),
     "GLITCHES": ("xmode", "superjump", "rmode", "gmode", "grappleteleport", "gtcode", "doorskip", "spacetime", "chainsaw"),
 }
+SEKOITUS = 2, 4, 5              # sekoituksen vaikeudet: vaikein mukana oleva taso
+# Glitchiä vaativat tekniikat: nämä eivät tule helpoimpaan (1-2 EASY) sekoitukseen.
+GLITCHIT = (
+    "gateglitch", "xrayclimb", "iceclip", "murderbeam",
+    "spikesuit", "crystalspark", "moonfall",
+    "wraparound", "xplasma", "kago", "hitboxing",
+    "speedkeep", "tempblue", "chainblue",
+    "bluesuit", "flashsuit", "grapplehang", "standup",
+    *SIVUT["CLIPS"], *SIVUT["GLITCHES"],
+)
+# Sekoituksen koodin etukirjain (A1234) valitsee erän, joten vanhat koodit antavat aina samat kymmenen huonetta, vaikka myöhemmin
+# lisättäisiin uusia tekniikoita tai tasoja. Kukin julkaistu erä jäädytetään tähän tupleksi: (tekniikka, tasoja). Kun uusia
+# huoneita tulee, sekoituksen_erat lisää niille automaattisesti seuraavan kirjaimen (B, C, ...).
+SEKOITUS_ERAT = (
+    (
+        ("walljump", 5), ("bombjump", 5), ("mockball", 5), ("shinespark", 5), ("shortcharge", 5),
+        ("yksiseina", 5), ("vinobomb", 5), ("springball", 5), ("gateglitch", 5), ("xrayclimb", 5),
+        ("crystalflash", 5), ("charge", 5), ("crouchjump", 5), ("midairmorph", 5), ("damageboost", 5),
+        ("gravityjump", 5), ("doublebomb", 5), ("speedball", 5), ("cwj", 5), ("cwbj", 5),
+        ("moonfall", 5), ("grapplejump", 5), ("kraidquick", 5), ("tempblue", 5), ("spikesuit", 4),
+        ("crystalspark", 3), ("iceclip", 2), ("murderbeam", 4), ("armpump", 3), ("stopdime", 3),
+        ("quickdrop", 3), ("gapskip", 4), ("cornerjump", 4), ("whomple", 4), ("bounceball", 4),
+        ("sidebomb", 5), ("lavadive", 5), ("pseudoscrew", 4), ("heroshot", 4), ("bombspread", 4),
+        ("wraparound", 3), ("hitboxing", 4), ("kago", 3), ("xplasma", 3), ("midairspark", 4),
+        ("sparkcarry", 5), ("speedkeep", 3), ("chainblue", 4), ("phantoon", 4),
+    ),
+)
 SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
@@ -321,10 +350,10 @@ class Taso:
                 f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.pinta or 0) + LAAVA * (self.laava is not None)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
 
 
-def lue_lohkot():
+def lue_lohkot(etuliite="ROM_TG_"):
     """Vapaan tilan jako tiedostosta src/muisti.asm: nimi -> (alku, loppu)."""
     luvut = {nimi: int(arvo, 16) for nimi, arvo in
-             re.findall(r"^!(ROM_TG_\w+)\s*=\s*\$([0-9A-F]{6})", (REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M)}
+             re.findall(rf"^!({etuliite}\w+)\s*=\s*\$([0-9A-F]{{6}})", (REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M)}
     return {nimi[:-5]: (arvo, luvut[nimi[:-5] + "_Loppu"]) for nimi, arvo in luvut.items() if nimi.endswith("_Alku")}
 
 
@@ -439,6 +468,77 @@ def listan_taulukot(olemassa, tasot):
             f'  .numerot: db "{numerot:10}",0']
 
 
+def _nykyiset_sekoitukseen(tasot):
+    return tuple((t, m) for t in TEKNIIKAT
+                 if (m := sum(f"{t}_{k}" in tasot for k in range(1, TASOJA + 1))) and t not in (*LOPUT, *PIILOSSA))
+
+
+def _luettelot_erasta(era):
+    luettelot = []
+    for vaikeus, katto in enumerate(SEKOITUS):
+        luettelo = []
+        for tekniikka, tasoja in era:
+            maara = min(tasoja, katto)
+            jatko = tekniikka in JATKOT.values()            # tasot 6- ovat mukana vain, kun kaikki ovat
+            if maara and not (jatko and katto < TASOJA) and not (vaikeus == 0 and tekniikka in GLITCHIT):
+                luettelo.append((huoneen_numero(f"{tekniikka}_1"), maara))
+        luettelot.append(luettelo)
+    return luettelot
+
+
+def sekoituksen_erat(tasot):
+    """Kaikki sekoituksen erät kirjaimittain: [(kirjain, luettelot), ...]. Viimeinen vastaa aina nykyisiä huoneita."""
+    erat = list(SEKOITUS_ERAT)
+    nykyiset = _nykyiset_sekoitukseen(tasot)
+    if not erat or erat[-1] != nykyiset:
+        erat.append(nykyiset)
+    return [(chr(ord("A") + k), _luettelot_erasta(era)) for k, era in enumerate(erat)]
+
+
+def sekoituksen_luettelot(tasot):
+    """Uusimman erän huoneet vaikeuksittain: [[(ensimmäinen huone, tasoja), ...], ...] tekniikoittain. Lopputasot eivät ole mukana."""
+    return sekoituksen_erat(tasot)[-1][1]
+
+
+def sekoituksen_taulukot(tasot):
+    """SK_Listat (src/tg/sekoitus.asm): (kirjain * 3 + vaikeus) -> taulukko. Rivin koko on 4 tavua, ja ensimmäistä edeltää määrä."""
+    erat = sekoituksen_erat(tasot)
+    if len(erat) > 26:
+        raise Karttavirhe("sekoituksessa voi olla enintään 26 kirjainta (A-Z)")
+    for kirjain, luettelot in erat:
+        if min(map(len, luettelot)) < 10 or max(map(len, luettelot)) > 255:
+            raise Karttavirhe(f"sekoituksen erään {kirjain} tarvitaan 10-255 tekniikkaa")
+    asm = ["; Tehty työkalulla tyokalut/tg.py. Älä muokkaa.",
+           f"!SK_Kirjaimia = {len(erat)}",
+           "!SK_TaulukkoTunniste = $0002",
+           "SK_Listat: dw " + ", ".join(f".{kirjain}{k}" for kirjain, _ in erat for k in range(len(SEKOITUS)))]
+    for kirjain, luettelot in erat:
+        for k, luettelo in enumerate(luettelot):
+            asm += [f"  .{kirjain}{k}: dw {len(luettelo)}", *(f"    dw {huone}, {maara}" for huone, maara in luettelo)]
+    return asm
+
+
+def arvo_sekoitus(luettelot, koodi, vaikeus):
+    """Sama arvonta kuin pelissä (SK_ArvoHuoneet): kymmenen huoneen numerot."""
+    luku = vaikeus * 10000 + koodi + 1
+
+    def arvo():
+        nonlocal luku
+        luku ^= luku << 7 & 0xFFFF
+        luku ^= luku >> 9
+        luku ^= luku << 8 & 0xFFFF
+        return luku
+    for _ in range(4):
+        arvo()
+    luettelo, arvotut, huoneet_ = luettelot[vaikeus], [], []
+    while len(huoneet_) < 10:
+        if (rivi := arvo() % len(luettelo)) not in arvotut:
+            arvotut.append(rivi)
+            eka, maara = luettelo[rivi]
+            huoneet_.append(eka + arvo() % maara)
+    return huoneet_
+
+
 def kaanna(tulos):
     tulos = Path(tulos)
     tulos.mkdir(parents=True, exist_ok=True)
@@ -513,14 +613,38 @@ def kaanna(tulos):
     asm += listan_taulukot(olemassa, tasot) + ["warnpc !ROM_TG_B8_2_Loppu+1"]
     for tekniikka, (paikka, koko) in koodin_paikat({t: tila(KOODI / f"{t}.asm") for t in olemassa}, lohkot).items():
         asm += [f"!TG_Alku = ${paikka:06X}", "org !TG_Alku", f'incsrc "tg/tekniikat/{tekniikka}.asm"', f"warnpc ${paikka + koko:06X} ; {koko} tavua"]
+    (tulos / "tg_sekoitus.asm").write_text("\n".join(sekoituksen_taulukot(tasot)) + "\n", encoding="utf-8")
     (tulos / "tg_huoneet.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
+
+
+def lue_haamu(polku):
+    """Mallin haamu heksoina (testit/haamutekija.py), muoto: src/tg/haamu.asm."""
+    return bytes.fromhex("".join(r.split("#")[0] for r in polku.read_text(encoding="utf-8").splitlines()))
+
+
+def kaanna_haamut(tulos):
+    """Mallien haamut lohkoihin ROM_Haamu_Data ja taulukko, jossa on jokaisen huoneen haamun osoite tai 0."""
+    kappaleet, huoneet_ = [], {}
+    for polku in sorted(HAAMUT.glob("*.txt")):
+        if (KARTAT / polku.name).is_file():
+            tavut = lue_haamu(polku)
+            (tulos / f"tg_haamu_{polku.stem}.bin").write_bytes(tavut)
+            kappaleet.append(([f"Haamu_{polku.stem}:", f'incbin "tg_haamu_{polku.stem}.bin" ; {len(tavut)} tavua'], len(tavut)))
+            huoneet_[huoneen_numero(polku.stem)] = f"Haamu_{polku.stem}"
+    asm = ["; Tehty työkalulla tyokalut/tg.py. Älä muokkaa.", f"!Haamu_Taulukko = !ROM_Haamu_Loppu+1-{3 * PAIKKOJA * TASOJA}",
+           "warnpc !Haamu_Taulukko", "org !Haamu_Taulukko", "Haamu_Mallit:"]
+    asm += [f"    dl {huoneet_.get(k, 0)}" for k in range(PAIKKOJA * TASOJA)] + ["warnpc !ROM_Haamu_Loppu+1"]
+    asm += sijoita(kappaleet, sorted(lue_lohkot("ROM_Haamu_Data").items()), "mallien haamut")
+    (tulos / "tg_haamut.asm").write_text("\n".join(asm) + "\n", encoding="utf-8")
 
 
 def main():
     parseri = argparse.ArgumentParser(description="Tekee Training Groundsin huoneet ja mallisuoritukset asm-muotoon.")
     parseri.add_argument("--ulos", required=True)
     try:
-        kaanna(parseri.parse_args().ulos)
+        ulos = Path(parseri.parse_args().ulos)
+        kaanna(ulos)
+        kaanna_haamut(ulos)
     except Karttavirhe as virhe:
         sys.exit(f"Virhe kartassa: {virhe}")
 

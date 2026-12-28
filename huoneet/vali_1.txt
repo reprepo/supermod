@@ -1,0 +1,159 @@
+# Välihuone 1, ennen Spore Spawnia: umpeen kasvanut Chozo-kasvihuone.
+koko 2 2
+laatasto 6
+varjo 28 26
+ovi vasen 22 0
+ovi oikea 22 1
+jalustat 23 14 18 22
+pylvas 19D 19D 19D
+viesti 10
+musiikki F 5
+tehoste itiot
+# Helppo: ammuttava lohko oikean oven kynnyksen alla, takana pallokolo
+vihje 1 29 27
+# Perustekniikka: pommi lattiaan, ja sen alla käytävä
+vihje 2 5 29
+# Vaikea: vasemman oven yllä ammuttava katto, seinähypyillä ylös ja mockball murenevan lattian yli
+vihje 3 29 12
+
+[merkit]
+. FF
+# Tausta
+, 80
+a 2AB|2AC
+b 2CB|2CC
+v 2C7
+w 2E7
+l 2D4|2D5|2D6|2D7
+k 2D8|2D9|2DA
+y 2B4|2B5|2B6|2B7
+Y 2B8|2B9
+* 2A0
++ 2A1
+0 81 kiintea
+A 192h kiintea
+B 18Fv kiintea
+C 192 kiintea
+D 193v kiintea
+E 16E kiintea
+F 170 kiintea
+G 193hv kiintea
+H 196 kiintea
+I 196h kiintea
+J 16F kiintea
+K 16Fh kiintea
+L 16C kiintea
+M 16B kiintea
+N 16A kiintea
+P 1AA murtuva 00
+Q 1A9 murtuva 00
+R 193h kiintea
+S 18F kiintea
+T 193 kiintea
+U 17Bh kiintea
+V 17B kiintea
+W 1B9 ammuttava 04
+X 16Ch kiintea
+Y 1AB pommitettava 04
+
+[leimat]
+chozo:
+. 45 46
+64 65 66
+47 48 49
+allas:
+. 2C1 2E0 2C4 .
+2A6h 2F0 2F0 2F0 2A6
+kukka:
+2C2
+2C3
+2E3
+kukat:
+2C1 2E2 2E3
+sienet:
+300 303 302
+koynnos:
+175
+195
+koynnos2:
+176 177
+196 197
+
+[kartta]
+00000000000000000000000000000000
+00000000000000000000000000000000
+0000ABBBBBBBBBBBBBBC000000000000
+0ABBDEEEEEEEEEEEEEFGBC0000000000
+BDEEEEEHIHHHIHIIHFEEEGBC00000000
+EEEEHHH..........HHEEEEGBBBBBBBB
+FFFH...............IHFFFFFFFEEEE
+EEJ..................KEEEEEHHHEE
+EEJ..................KEEEEH...KE
+EEJ..................KEEEJ....KF
+FEJ..................KEFFJ....KE
+EEJ..................IHIHH....KF
+EEJ...........................KE
+EFJ...LMNMLMMNNMMLMLMPPQQPLMLMEE
+FEJ...KFEFEEFEEFEEEEJ.....KEEEEE
+EEJ...KEEEFEEERSSTEFJ.....KERSSS
+EEJ...KEEEEFEEU00VFEJ.....KFU000
+EFJ...KEFEEEEFGBBDEEJ.....KEGC00
+FEJ...KFHHHHFEEFEEEEH.....KEEGBB
+EEFWWWHI....IHHIHHHH......HEFEEF
+EEJ........................IIFFE
+HHI..........................HIH
+................................
+................................
+................................
+................................
+NMMLLX....................LLMLLM
+EEFEEFLX..................W...KF
+SSTFFHHIYLMNLMMLNMNMNMMLLMENMNFE
+00VEJ....KEEEFFEEEEEEEFEEFEEEEEE
+00VEENLMLEFRSSSSSSSSSSSSSSSSSSSS
+00VEEEEFEFEU00000000000000000000
+
+[tausta]
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbb*
+aaaaaaawaa+aaaaawaaaaaawaaaawaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaa*aa
+bbbbbbbv+bbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbb*vbbb
+aaaaaa+waaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaaaawa*aawaaa
+byyy+byyybbyyybbyyybbyyybbyyybby
+llllllllllllllllllllllllllllllll
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aa+aaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaa*awaaaawaaa
++bbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbb*bbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaaw*aaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbb*vbbbbbbvbbbbvbbb
+ayyyaayyyaayyyaayyyaayyyaayyyaay
+llllllllllllllllllllllllllllllll
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+aaaaaaawaaaaaaaawaaaaaawaaaawaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+
+[leimaukset]
+9 25 chozo
+24 26 kukat
+11 27 kukat
+1 25 kukat
+27 25 kukat h
+9 11 allas
+15 10 kukka
+27 10 kukka
+7 11 kukat
