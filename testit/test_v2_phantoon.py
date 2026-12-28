@@ -5,7 +5,7 @@ from PIL import ImageChops
 
 from kierros import huone, kaada, poistu, siirra
 from test_pudotukset import Seuranta, pudotukset, vajaaksi
-from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, taustan_kirkkaus, varatankki_tayttyy
 
 PHANTOON = 4
 OSUMA = 35                              # haamun kosketus Varialla: 20 x kerroin 7/4
@@ -495,6 +495,30 @@ class Haamut(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("GameState") == 8, 300)
         peli.aja(2)
         self.assertEqual(bytes(peli.vram())[laatat], ennen)
+
+    def test_haamut_nakyvat_kun_varatankki_tayttyy(self):
+        """Aika seisoo täytön ajan, joten jokaisen ruudun pitää näyttää samat haamut kuin ruutu ennen sitä."""
+        peli = haamuissa()
+        siirra(peli, 0x80, 0xBB)
+        for _ in range(3):
+            peli.kirjoita("SamusInvincibilityTimer", 9)
+            for n, paikka in enumerate(((0x38, 0x50), (0x80, 330), (0xC8, 0x40))):
+                peli.kirjoita(peli.osoite("V2_PH_Nopeus") + 2 * n, 0)
+                aseta(peli, n, *paikka)
+            peli.aja(1)
+
+        def haamut():
+            kuva = peli.kuva().convert("RGB")
+            return [kuva.crop((x - 32, y - 16, x + 32, y + 48)) for x, y in ((0x38, 0x50), (0xC8, 0x40))]
+        ennen = haamut()
+        varatankki_tayttyy(peli)
+        for _ in range(40):
+            peli.aja(1)
+            self.assertEqual(peli.lue("GameState"), 0x1B)
+            for a, b in zip(ennen, haamut()):
+                self.assertIsNone(ImageChops.difference(a, b).getbbox())
+        peli.aja_kunnes(lambda: peli.lue("GameState") == 8, 60)
+        self.assertNotEqual(peli.lue("V2_PH_Haamut"), 0, "taistelu jatkuu samasta kohdasta")
 
     def test_kuolema_kesken_haamujen(self):
         peli = haamuissa()
