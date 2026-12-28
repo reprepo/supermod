@@ -57,6 +57,17 @@ WH_Ruutu:
   .hyppaa:
     LDA.W #WH_T_Hyppaa
     BRA .virhe
++   TXA
+    CLC
+    ADC.W #8                                    ; Samuksen oikea reuna on jo maalitasanteella (x >= maali - 8)
+    PHA
+    JSL TG_TasoX
+    PLA
+    CMP.W WH_Maalit,X
+    BCC +
+    LDA.W SamusYPosition
+    CMP.W #192                                  ; maalitasanteella (rivi 12 = 192, kuopassa alempana)
+    BCC .onnistui
 +   LDA.W #WH_T_Laskeutui
   .virhe:
     JSL TG_VirheTeksti
@@ -99,6 +110,7 @@ WH_Ruutu:
     PLA
     CMP.W WH_Maalit,X
     BCC .paluu
+  .onnistui:
     CPX.W #0*2
     BEQ +
     LDA.W #$0001
