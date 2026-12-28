@@ -6,7 +6,7 @@ TGP_Hyokkays = !TG_TekniikanMuisti+$36   ; 1 = charge-hyökkäys on käynnissä
 TGP_Taulut  = !TG_TekniikanMuisti+$38    ; bitit: osutut taulut
 TGP_Esilla  = !TG_TekniikanMuisti+$3A    ; bitit: näkyvät taulut
 TGP_Kiinni  = !TG_TekniikanMuisti+$3C    ; 1 = X-Ray-ovi on sulkeutunut Samuksen päälle
-TGP_Auki    = !TG_TekniikanMuisti+$3E    ; 1 = esteet ja X-Ray-ovi ovat auki
+TGP_Auki    = !TG_TekniikanMuisti+$3E    ; 1 = esteet ja X-Ray-ovi ovat auki, 2 = vain esteet
 
 !TG_XrayOvi_Viive = 20          ; ruutuja oviaukossa ennen sulkeutumista
 !TG_EsteLaatta = $8334          ; vaalea kivi, Samuksen takana
@@ -67,7 +67,8 @@ TGP_Kuva_Ovi2:
 ; X = PLM. Samus on oviaukossa, kun hänen keskikohtansa on oven sarakkeessa ja riveillä eikä hän ole pallona.
 TGP_Esi_OviAuki:
     LDA.L TGP_Auki
-    BNE .pois
+    DEC
+    BEQ .pois
     LDA.W SamusYRadius
     CMP.W #16
     BCC .poissa
@@ -100,7 +101,8 @@ TGP_Esi_OviAuki:
 ; Aukeaa, kun Samus on yli laatan päässä oven vasemmalla puolella tai kun tehtävä on tehty.
 TGP_Esi_OviKiinni:
     LDA.L TGP_Auki
-    BNE .pois
+    DEC
+    BEQ .pois
     JSR TGP_Etaisyys
     CMP.W #-16
     BPL .paluu

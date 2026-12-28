@@ -4,6 +4,7 @@ import unittest
 
 import tgapu
 from mallitekija import Nauhoitin
+from yksiseina import kiipea        # mallitekija lisää kansion testit/mallit polkuun
 
 HUONE, OVI = 45, 9 * 16                 # vapaa taso ja oviaukon vasen reuna
 LATTIALLA, ASKEL = 171, 5
@@ -82,6 +83,39 @@ class XrayClimb(unittest.TestCase):
         self.n.aja(8, "vasen")
         self.n.aja(20)
         self.assertEqual((self.n.lue("TGP_Kiinni"), self.n.liike), (1, 5))
+
+
+class Ohitus(unittest.TestCase):
+    """Seinän ohi pääsee yhden seinän wall jumpeilla sen yläpuolelle, mutta pylväs seinän päällä aukeaa vain X-Raylla."""
+
+    def tarkista(self, taso, hyppyja, ylareuna):
+        n = Nauhoitin(tgapu.lista(), HUONE + taso - 1)
+        n.kunnes(lambda: n.x >= 78, "oikea")
+        n.aja(20, "oikea", "a")
+        n.kunnes(lambda: n.liike in (0, 1), "oikea")
+        n.kunnes(lambda: n.x <= 100, "vasen")               # vauhtia seinää kohti
+        tila, korkein = n.tallenna(), n.y
+        for pois in (8, 11, 14):
+            with self.subTest(pois=pois):
+                n.lataa(tila)
+                try:
+                    kiipea(n, hyppyja, pois=pois)
+                except TimeoutError:                        # seinä loppui kesken
+                    pass
+                korkein = min(korkein, n.y)
+                n.aja(60, "oikea")
+                self.assertLess(n.x, OVI + 4)
+                self.assertEqual(n.lue("TGP_Auki"), 0)
+        self.assertLess(korkein, ylareuna * 16)
+
+    def test_taso_3(self):
+        self.tarkista(3, 6, 14)
+
+    def test_taso_4(self):
+        self.tarkista(4, 9, 16)
+
+    def test_taso_5(self):
+        self.tarkista(5, 5, 18)
 
 
 if __name__ == "__main__":
