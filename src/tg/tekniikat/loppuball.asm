@@ -11,7 +11,7 @@ TG_loppuball:
     %TG_Osa(!Morph|!Bombs, 0, 0, 0, 0, LB_Ruutu3, LB_Yritys3, 4, .o3)
   .o1: db "MOCKBALL OVER THE FLOOR",!N_Rivi,"THEN MORPH IN MID-AIR",!N_Rivi,"INTO THE GAP",0
   .o2: db "SPEEDBALL PAST THE LAVA",!N_Rivi,"THEN BOMB JUMP UP",0
-  .o3: db "ROLL OFF THE BOMBS",!N_Rivi,"AND CROSS THE LAVA",!N_Rivi,"NINE FAST LIFTS TO GO UP",0
+  .o3: db "DIAGONAL BOMB JUMP TWICE",!N_Rivi,"THEN DOUBLE BOMB JUMP",!N_Rivi,"NINE FAST LIFTS IN A ROW",0
 
 ; Osa 3. Pylväs laskee nopeita nousuja putkesta (TG_Putki), joten rakojen onnistumiset nollataan ennen kuilua.
 LB_Yritys3:
