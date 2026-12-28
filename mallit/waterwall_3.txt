@@ -1,0 +1,133 @@
+# Tehty: testit/mallitekija.py
+216 oikea
+83 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+3 oikea a
+5 vasen a
+2 vasen
+3 vasen a
+10 oikea a
+2 vasen
+2 vasen a
+7 oikea a
+2 vasen
+2 vasen a
+7 oikea a
+2 vasen
+2 vasen a
+7 oikea a
+2 vasen
+2 vasen a
+7 oikea a
+2 vasen
+2 vasen a
+7 oikea a
+2 vasen
+7 vasen a
+68 oikea a

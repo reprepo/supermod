@@ -1,0 +1,227 @@
+# Tehty: testit/mallitekija.py
+175 oikea
+110 vasen
+59 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+3 vasen a
+5 oikea a
+2 oikea
+3 oikea a
+33 vasen a
+2 oikea
+20 oikea a
+146 oikea
