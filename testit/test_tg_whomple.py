@@ -1,0 +1,101 @@
+"""Whomple jump: lähdöt, rytmit, neuvot ja se, ettei muu kuin yhtenäinen voltti kelpaa."""
+import functools
+import unittest
+
+import tgapu
+from mallitekija import Nauhoitin
+import whomple                  # mallitekija lisää kansion testit/mallit polkuun
+import tg
+
+VAPAA, HELPPO, MATALA, PORTIT = (tg.TEKNIIKAT.index("whomple") * tg.TASOJA + k for k in range(4))
+
+
+@functools.cache
+def viivalla(huone):
+    n = Nauhoitin(tgapu.lista(), huone)
+    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
+    return n, n.tallenna()
+
+
+class Whomple(unittest.TestCase):
+    def lento(self, huone, kavely=0, hyppy=478, raja=0x290, pito=9):
+        """Koko matka samalla rytmillä."""
+        self.n, tila = viivalla(huone)
+        n = self.n
+        n.lataa(tila)
+        n.kunnes(lambda: n.x >= kavely, "oikea", enintaan=400)
+        n.kunnes(lambda: n.x >= hyppy, "oikea", "b", enintaan=400)
+        n.aja(pito, "oikea", "b", "a")
+        whomple.portille(n, 1430, raja, pito)
+        n.aja(3, "oikea", "b")
+        return self.tulos()
+
+    def tulos(self):
+        return self.n.lue("TGP_Auki"), tgapu.palaute(self.n.peli)
+
+    def test_onnistuu_eri_lahdoista(self):
+        for huone in (HELPPO, MATALA):
+            for kavely, hyppy in ((0, 440), (0, 478), (150, 440), (150, 478)):
+                with self.subTest(huone=huone, kavely=kavely, hyppy=hyppy):
+                    self.assertEqual(self.lento(huone, kavely, hyppy), (1, ""))
+
+    def test_portit_vaativat_korkeuden_saatelya(self):
+        """Mikään yhtenäinen rytmi ei vie kaikkien porttien läpi. Mallisuoritus näyttää, että vaihtelemalla pääsee."""
+        n, tila = viivalla(PORTIT)
+        for raja in (0x290, 0x3C0, 0x4A0):
+            for pito in (4, 9, 14):
+                with self.subTest(raja=raja, pito=pito):
+                    n.lataa(tila)
+                    whomple.lahto(n, pito)
+                    whomple.portille(n, 1200, raja, pito)
+                    whomple.portille(n, 2070, raja, pito)
+                    self.assertEqual(n.lue("TGP_Auki"), 0)
+
+    def test_lyhyt_vauhti(self):
+        self.n, tila = viivalla(HELPPO)
+        self.n.lataa(tila)
+        self.n.kunnes(lambda: self.n.x >= 380, "oikea", enintaan=400)
+        whomple.lahto(self.n, 14)
+        self.n.kunnes(lambda: self.n.x >= 510, "oikea", "b", enintaan=60)
+        self.n.aja(3, "oikea", "b")
+        self.assertEqual(self.tulos(), (0, "RUN FROM THE DOOR"))
+
+    def test_juosten_reunan_yli(self):
+        self.n, tila = viivalla(HELPPO)
+        self.n.lataa(tila)
+        self.n.kunnes(lambda: self.n.x >= 510, "oikea", "b", enintaan=400)
+        self.n.aja(10, "oikea", "b")
+        self.assertEqual(self.tulos(), (0, "JUMP AT THE EDGE"))
+
+    def test_laskeutuminen(self):
+        self.n, tila = viivalla(HELPPO)
+        self.n.lataa(tila)
+        whomple.lahto(self.n, 4)
+        self.n.kunnes(lambda: self.n.liike != 3, "oikea", "b", enintaan=200)
+        self.n.aja(10)
+        auki, neuvo = self.tulos()
+        self.assertEqual(auki, 0)
+        self.assertIn(neuvo, ("DO NOT LAND ON THE WAY", "YOU HIT A WALL"))
+
+    def test_voltti_ei_saa_katketa(self):
+        self.n, tila = viivalla(HELPPO)
+        self.n.lataa(tila)
+        whomple.lahto(self.n, 14)
+        self.n.kunnes(lambda: self.n.x >= 560, "oikea", "b", enintaan=100)
+        self.n.aja(4, "oikea", "b", "x")
+        self.n.aja(6, "oikea", "b")
+        self.assertEqual(self.tulos(), (0, "KEEP SPINNING"))
+
+    def test_uusi_yritys_radalta(self):
+        """Virheen jälkeen mikään ei kelpaa, ennen kuin Samus on taas radalla."""
+        self.test_juosten_reunan_yli()
+        n = self.n
+        self.assertEqual(n.lue("WH_Tila"), 2)
+        n.peli.kirjoita("SamusXPosition", 300)
+        n.peli.kirjoita("SamusYPosition", 170)
+        n.aja(30)
+        self.assertEqual((n.lue("WH_Tila"), n.lue("WH_Voltti")), (0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()
