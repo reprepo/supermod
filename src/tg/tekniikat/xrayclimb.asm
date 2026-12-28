@@ -27,6 +27,20 @@ TG_xrayclimb:
   .o4: db "TWO SCREENS OF WALL",!N_Rivi,"FIND A STEADY RHYTHM",0
   .o5: db "CLIMB THE WALL",!N_Rivi,"THEN WALL JUMP OUT",0
 
+;
+; Seinän päällä on pylväs, koska seinän ohi pääsisi muuten yhden seinän wall jumpeilla. Se aukeaa, kun X-Ray-askel onnistuu tämän
+; rivin yläpuolella: puolitoista laattaa seinän yläreunan alla. 0 = ei pylvästä. Viimeisenä lopputaso.
+XR_Pylvas: dw 0, 0, (14*16)+24, (16*16)+24, (18*16)+24, (26*16)+24
+
+XR_AvaaPylvas:
+    JSL TG_TasoX
+    LDA.W XR_Pylvas,X
+    CMP.W SamusYPosition
+    BCC +
+    LDA.W #$0002
+    STA.L TGP_Auki
++   RTS
+
 XR_T_Valitse: db "SELECT X-RAY",0
 
 XR_Yritys:
@@ -156,6 +170,7 @@ XR_Ruutu:
     LDA.W #!XR_Leveys-1
 +   LDX.W #!XR_Leveys
     JSL TG_Onnistui
+    JSR XR_AvaaPylvas
     RTL
   .ohi:
     JSR .kohta

@@ -134,7 +134,7 @@ BR_OviKohde:
     LDA.W RoomPointer
     CMP.W #Huone_Aloitus
     BEQ .pomoon
-    JSL Vali_Numero         ; myös käytävän salainen ovi, Ovi_Varjo, vie vielä Mother Brainiin
+    JSL Vali_Numero
     BCS .pomoon
     CMP.W #Huone_Varjo-Huone_Vali_1     ; Vali_Numero jättää A:han etäisyyden ensimmäisestä välihuoneesta
     BNE +

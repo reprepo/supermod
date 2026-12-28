@@ -25,14 +25,25 @@ def puoli(huone, numero):
     return next(p for p, _, n in taso(huone).kartta.ovien_paikat if n == numero)
 
 
-def ovesta(peli, numero):
+def suljettu(huone):
+    """Mother Brainin areenalla ei ole ovia: edellisen tason ovesta pääsee sisään, ja voitto vie listaan."""
+    return taso(huone).pomo == "motherbrain"
+
+
+def ovesta(peli, numero, odota=tgapu.odota_huone):
     """Kävelee lähellä olevalle ovelle, ampuu sen auki ja menee läpi. Palauttaa huoneen, johon tuli."""
     suunta = puoli(peli.lue("TG_Huone"), numero)
-    peli.aja(60, suunta)
+    siirtyi = peli.lue("TG_Siirto")
+    for _ in range(60):
+        siirtyi = siirtyi or peli.lue("TG_Siirto")
+        peli.aja(1, *() if siirtyi else (suunta,))
+    if siirtyi:                                                 # ovi oli jo auki
+        odota(peli)
+        return peli.lue("TG_Huone")
     peli.aja(10)
     peli.paina("x", jalkeen=25)
     peli.aja_kunnes(lambda: peli.lue("TG_Siirto"), 300, suunta)
-    tgapu.odota_huone(peli)
+    odota(peli)
     return peli.lue("TG_Huone")
 
 
@@ -58,7 +69,10 @@ class Ovet(unittest.TestCase):
                 peli = tgapu.harjoitus(edellinen)
                 varusteet = [peli.lue(nimi) for nimi in VARUSTEET]
                 tgapu.vaihda_huone(peli, huone)
-                self.assertEqual(ovesta(peli, tg.EDELLINEN), edellinen)
+                if suljettu(huone):
+                    tgapu.vaihda_huone(peli, edellinen | 0x100)
+                else:
+                    self.assertEqual(ovesta(peli, tg.EDELLINEN), edellinen)
                 for ruutuja in (1, 60):         # Samus pysyy paikallaan eikä kello käynnisty
                     peli.aja(ruutuja)
                     self.assertEqual(paikka(peli), ovipaikka(edellinen))
@@ -67,13 +81,14 @@ class Ovet(unittest.TestCase):
                 self.assertEqual([peli.lue(nimi) for nimi in VARUSTEET], varusteet)
                 self.assertEqual(peli.lue("TG_Taso"), edellinen % tg.TASOJA)
                 self.assertEqual(ovesta(peli, tg.SEURAAVA), huone)
-                self.assertEqual(paikka(peli), alkupaikka(huone))
+                x, y = alkupaikka(huone)
+                self.assertEqual(paikka(peli), (x, y + 8 * suljettu(huone)))    # areenan lattia on puolikasta laattaa kuten pelissä
                 self.assertEqual(peli.lue_tavut("TG_Ennatykset", 360), bytes(360))
 
 
 def _lisaa():
     for k, nimi in enumerate(tg.TEKNIIKAT):
-        if tasoja(k):
+        if tasoja(k) and nimi not in tg.LOPUT:          # lopputasossa ei ole ovia taaksepäin: test_tg_loppu
             setattr(Ovet, f"test_{nimi}", lambda self, k=k: self.molempiin_suuntiin(k))
 
 
@@ -102,6 +117,15 @@ class Maaliovelta(unittest.TestCase):
         self.assertEqual(tgapu.palaute(peli), "BACK TO 4 HARD")
         peli.aja(125)
         self.assertEqual(tgapu.palaute(peli), "")
+
+    def test_lattia_nakyy_heti(self):
+        """Kamera pysyy paikallaan, kunnes pelaaja hyppää, joten Samus ei saa seistä aivan kuvan alareunassa."""
+        for polku in sorted(tg.KARTAT.glob("*_[0-9].txt")):
+            with self.subTest(huone=polku.stem):
+                ovi = tg.Taso(polku).tiedot(False, 0, 0)[0][3]
+                _, samus_y, _, kamera_y, _ = map(int, ovi.split("dw")[1].split(","))
+                self.assertGreaterEqual(samus_y - kamera_y, 56, "HUDin alla")
+                self.assertLessEqual(samus_y + tg.LATTIASTA - kamera_y, 224 - tg.RUUTU, "lattian ylin rivi kuvassa")
 
     def test_portin_neuvo_nakyy_kunnes_portti_aukeaa(self):
         ensimmainen = tg.TEKNIIKAT.index("gateglitch") * tg.TASOJA
@@ -256,6 +280,8 @@ class Kavely(unittest.TestCase):
         peli = tgapu.lista()
         tgapu.huoneeseen(peli, tekniikka * tg.TASOJA)
         for huone in range(tekniikka * tg.TASOJA, tekniikka * tg.TASOJA + tasoja(tekniikka)):
+            if suljettu(huone):
+                continue
             nimi = f"{tg.TEKNIIKAT[tekniikka]}_{huone % tg.TASOJA + 1}"
             with self.subTest(nimi):
                 paluureitti.maaliovelle(peli, huone)
@@ -310,7 +336,8 @@ class SarkyneetLohkot(unittest.TestCase):
 
 
 for _k, _nimi in enumerate(tg.TEKNIIKAT):
-    setattr(Kavely, f"test_{_nimi}", lambda self, k=_k: self.kavele(k))
+    if _nimi not in tg.LOPUT:                           # lopputason maaliovelle ei tulla takaisin
+        setattr(Kavely, f"test_{_nimi}", lambda self, k=_k: self.kavele(k))
 
 
 if __name__ == "__main__":

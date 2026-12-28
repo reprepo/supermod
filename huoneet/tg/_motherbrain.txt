@@ -1,0 +1,16 @@
+# Mother Brainin huone (laatasto E), kun lasi ja putket ovat poissa. Taustan piirtää pelin oma rutiini.
+[merkit]
+. FF
+0 044 kiintea
+x 319 kiintea
+a 2F9v kiintea
+b 30Fv kiintea
+c 2E8v kiintea
+d 2E8 kiintea
+e 30F kiintea
+f 2F9 kiintea
+g 2FF kiintea
+h 340 kiintea
+i 2E0 kiintea
+j 2E1 kiintea
+k 2E2 kiintea

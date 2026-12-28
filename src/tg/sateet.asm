@@ -68,4 +68,49 @@ TG_TurvallisetSateet:
     LDA.W EquippedBeams
     RTS
 
+; Z = 1 ja X = indeksi, jos murder beam on huoneessa.
+TG_EtsiMurderBeam:
+    LDX.W #$0008
+-   LDA.W SamusProjectile_Types,X
+    AND.W #$101F
+    CMP.W #$101F
+    BEQ +
+    DEX
+    DEX
+    BPL -
++   RTL
+
+TG_PoistaSateet:
+    LDX.W #$0008
+-   LDA.W SamusProjectile_Types,X
+    BEQ +
+    JSL Clear_Projectile
++   DEX
+    DEX
+    BPL -
+    RTL
+
+; Pelillä ei ole kaikkien viiden säteen yhdistelmälle kuvia eikä värejä: ne lainataan Plasman, Icen ja Waven yhdistelmältä.
+; Pelin tauko lataa väärät värit takaisin, joten paletti tarkistetaan joka ruudulla.
+TG_LainaaKuvat:
+    LDA.W EquippedBeams
+    AND.W #!TGS_Kaikki
+    CMP.W #!TGS_Kaikki
+    BNE .paluu
+    LDA.L MU_Vari
+    BEQ +
+    CMP.L Palettes_SpriteP6+2
+    BEQ .paluu
++   LDA.W EquippedBeams
+    PHA
+    AND.W #$FFFF-!Spazer
+    STA.W EquippedBeams
+    JSL Update_Beam_Tiles_and_Palette
+    PLA
+    STA.W EquippedBeams
+    LDA.L Palettes_SpriteP6+2
+    STA.L MU_Vari
+  .paluu:
+    RTL
+
 warnpc !ROM_TG_B8_Loppu+1

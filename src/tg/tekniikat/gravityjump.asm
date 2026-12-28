@@ -17,9 +17,8 @@ GJ_Odottaa  = !TG_TekniikanMuisti+8     ; ruutuja tauon lopusta + 1, kun hyppy j
 
 TG_gravityjump:
     %TG_Tekniikka(!Gravity, 0, 0, 0, 0, GJ_Ruutu, GJ_Yritys)
-    dw .o1, .o2, .o3, .o4, .o5
+    dw .o1, .o1, .o3, .o4, .o5
   .o1: db "PAUSE, THEN HOLD ",!N_Hyppy," AS IT",!N_Rivi,"FADES. TAKE GRAVITY OFF",!N_Rivi,"HOLD ",!N_Hyppy," AS IT RETURNS",0
-  .o2: db "PAUSE, THEN HOLD ",!N_Hyppy," AS IT",!N_Rivi,"FADES. TAKE GRAVITY OFF",!N_Rivi,"HOLD ",!N_Hyppy," AS IT RETURNS",0
   .o3: db "THE LATER YOU JUMP IN THE",!N_Rivi,"FADE THE HIGHER YOU GO",0
   .o4: db "JUMP LATE IN THE FADE",!N_Rivi,"MIND THE SPIKES",0
   .o5: db "WALL JUMP UP, THEN",!N_Rivi,"GRAVITY JUMP OVER THE LAVA",0

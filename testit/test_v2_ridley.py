@@ -10,6 +10,7 @@ TASANNE = 0x19B                         # Samuksen korkeus tasanteella
 SARAKKEET = [0x48 + 16 * n for n in range(9)]
 LAAVA_ALHAALLA, LAAVA_YLHAALLA = 0x1B8, 0x1A2
 RAIVORAJA = 9000
+KARJUNTA = 0x59                         # ääniefektien kirjasto 2
 
 
 def funktio(peli):
@@ -148,6 +149,45 @@ class Taistelu(Alku):
         self.kunnes(lambda: not liekit(peli, "V2_RI_LiekkiPutoaa"), 100)
         self.assertFalse(liekit(peli, "V2_RI_LiekkiPalaa"), "liekit jäävät palamaan vasta raivossa")
 
+    def test_liekki_vie_energiaa_ja_aukossa_on_turvassa(self):
+        """Gravity Suit on päällä. Ridley on sateen ajan poissa kuvasta, joten vain liekit voivat osua."""
+        peli = self.peli
+        self.hyokkaykseen(0)
+        self.kunnes(lambda: len(liekit(peli, "V2_RI_LiekkiRoikkuu")) == 6, 250)
+        alku = peli.tallenna()
+        for turvassa in (False, True):
+            with self.subTest(turvassa=turvassa):
+                peli.lataa(alku)
+                paikat = {ammus(peli, n, "XPositions") for n in liekit(peli, "V2_RI_LiekkiRoikkuu")}
+                aukko = [x for x in SARAKKEET if x not in paikat]
+                siirra(peli, aukko[1] if turvassa else sorted(paikat)[0], TASANNE, askel=0x100)
+                peli.kirjoita("SamusInvincibilityTimer", 0)
+                peli.kirjoita("Energy", 1000)
+                self.kunnes_ilman_apua(lambda: not liekit(peli, "V2_RI_LiekkiPutoaa") and not liekit(peli, "V2_RI_LiekkiRoikkuu"))
+                self.assertEqual(1000 - peli.lue("Energy"), 0 if turvassa else 22)
+
+    def kunnes_ilman_apua(self, ehto, enintaan=150):
+        """Kuin kunnes(), mutta Samukseen voi osua."""
+        for _ in range(enintaan):
+            self.peli.aja(1)
+            if ehto():
+                return
+        self.fail("ei toteutunut: " + self.peli.tilanne())
+
+    def test_lattialla_palavan_liekin_voi_ampua(self):
+        peli = self.peli
+        self.raivoon()
+        self.kunnes(lambda: liekit(peli, "V2_RI_LiekkiPalaa"), 400)
+        palo = liekit(peli, "V2_RI_LiekkiPalaa")[0]
+        x = ammus(peli, palo, "XPositions")
+        suunta, paikka = ("vasen", x + 0x28) if x > 0x80 else ("oikea", x - 0x28)
+        for ruutu in range(60):                                 # itsestään palo sammuu 200 ruudussa
+            siirra(peli, paikka, TASANNE, askel=0x100)
+            self.ruutu(suunta, "l", *(("x",) if ruutu % 8 < 4 else ()))
+            if palo not in liekit(peli, "V2_RI_LiekkiPalaa"):
+                return
+        self.fail("palo ei sammunut")
+
     def ridley_piiloon(self):
         """Sade on käynnissä, ja Ridley on ylhäällä poissa kuvasta."""
         self.hyokkaykseen(0)
@@ -240,6 +280,18 @@ class Taistelu(Alku):
         self.kunnes(lambda: peli.lue("V2_RI_LaavaTila") == 0, 100)
         self.assertGreater(peli.lue("V2_RI_Laava"), 600, "seuraavaan nousuun on aikaa")
 
+    def test_laava_ja_valo_etenevat_osumien_aikana(self):
+        """Osuman vilkkuessa peli ajaa pomolle eri rutiinin. Jatkuva ampuminen ei saa pysäyttää laavaa eikä jättää huonetta mustaksi."""
+        peli = self.peli
+        self.kunnes(lambda: not peli.lue("V2_Pimea"), 200)
+        peli.kirjoita("V2_Pimea", 60)
+        laava = peli.lue("V2_RI_Laava")
+        for _ in range(40):
+            peli.kirjoita("Enemy_flashTimer", 8)
+            peli.kirjoita("Enemy_AI", peli.lue("Enemy_AI") | 2)
+            self.ruutu()
+        self.assertEqual((peli.lue("V2_Pimea"), laava - peli.lue("V2_RI_Laava")), (20, 40))
+
     def test_laava_ei_vie_kaikkea_energiaa(self):
         """Laavan yläpuolelle pääsee hypyillä. Paikallaankin seisova menettää vain osan energiastaan."""
         peli = self.peli
@@ -267,6 +319,22 @@ class Taistelu(Alku):
         self.assertLess(takaseina(peli), valo)
         self.assertGreater(takaseina(peli), 0)
         self.kunnes(lambda: palava not in liekit(peli, "V2_RI_LiekkiPalaa"), 260)
+
+    def test_varoituksesta_kuuluu_karjunta(self):
+        self.peli.kirjoita("V2_Hyokkays", 0)
+        self.peli.kirjoita("V2_Askeleet", 9)
+        self.peli.kirjoita("Ridley_function", osoite(self.peli, "Function_Ridley_DecideAction"))
+        self.assertIn(KARJUNTA, self.aanet(2, 3))
+
+    def test_raivo_keskeyttaa_loikan_ja_laskee_laavan(self):
+        peli = self.peli
+        self.laavaan()
+        self.hyokkaykseen(1)
+        self.assertNotEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.raivoon()
+        self.assertEqual(funktio(peli), osoite(peli, "V2_RI_F_Sade"))
+        self.assertEqual(peli.lue("V2_RI_LaavaTila"), 2)
+        self.kunnes(lambda: peli.lue("FX_BaseYPosition") >= LAAVA_ALHAALLA, 300)
 
     def test_loikan_jalki_palaa_raivossa(self):
         peli = self.peli

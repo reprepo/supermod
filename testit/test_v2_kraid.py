@@ -3,11 +3,12 @@ import unittest
 
 from ajuri import rakenna, symbolit
 from kierros import KRAID, ammu_kunnes, aseta_funktio, aseta_kyvyt, odota_funktiota, poistu, siirra
-from v2apu import ammukset, ammus, osoite, pomohuoneeseen, taustan_kirkkaus
+from v2apu import ammukset, ammus, kuuntele, osoite, pomohuoneeseen, spriteoliot, taustan_kirkkaus
 
 KIVI = "V2_Ammus_KraidinKivi"
 VASEN, OIKEA = 7, 14                                             # tasanteiden vasemmat sarakkeet rivillä 18
 SEINAHYPPY = [(("vasen",), 2), (("a", "vasen"), 14), (("vasen",), 3), (("oikea",), 3), (("a", "oikea"), 31), (("oikea",), 25)]
+KIVEN_AANI = 0x1E                                                # ääniefektien kirjasto 3
 EHJA, POISSA = [0x8109] * 3, [0x130, 0x131]
 TARINA = 0x146                                                   # tärisevän tasanteen lohko
 
@@ -186,6 +187,12 @@ class Taistelu(unittest.TestCase):
         self.kunnes(lambda: not tasanne(self.peli)[0] & 0x8000, 200)
         self.assertIn(self.poissaolo(), range(145, 151))
 
+    def test_hajoava_tasanne_polyaa_samuksen_jaloista(self):
+        peli = self.peli
+        self.seiso(0x88)
+        self.kunnes(lambda: tasanne(peli) != EHJA, 100)
+        self.assertTrue([x for x, y in spriteoliot(peli) if abs(x - peli.lue("SamusXPosition")) < 16 and 0x110 < y < 0x140])
+
     def test_tarisevan_tasanteen_kuva_on_sama_mutta_alempana(self):
         kuva = self.peli.vram()
 
@@ -297,6 +304,86 @@ class Taistelu(unittest.TestCase):
                     putosi += 1
         self.assertGreaterEqual(putosi, 4)
         self.assertGreaterEqual(eniten, 3)
+
+    def polya(self, x, y):
+        return any(abs(a - x) < 10 and abs(b - y) < 24 for a, b in spriteoliot(self.peli))
+
+    def test_kivesta_kuuluu_aani_ja_se_polyaa_ennen_putoamista_ja_lattialla(self):
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x38, 0x18B)
+        for _ in range(900):
+            kuultu = kuuntele(peli, 3, 1, self.ruutu)
+            if ammukset(peli, KIVI):
+                break
+        self.assertIn(KIVEN_AANI, kuultu)
+        kivi = ammukset(peli, KIVI)[0]
+        x, y = ammus(peli, kivi, "XPositions"), ammus(peli, kivi, "YPositions")
+        for _ in range(6):
+            self.ruutu()
+        self.assertTrue(self.polya(x, y), "pöly varoittaa katossa")
+        viimeksi = y
+        while kivi in ammukset(peli, KIVI) and ammus(peli, kivi, "XPositions") == x:
+            viimeksi = ammus(peli, kivi, "YPositions")
+            self.ruutu()
+        self.assertGreater(viimeksi, y + 40)
+        self.assertTrue(self.polya(x, viimeksi), "pöly näkyy, kun kivi osuu maahan")
+
+    def raivon_valoon(self):
+        self.raivoon()
+        self.kunnes(lambda: not self.peli.lue("V2_Pimea"), 300)
+
+    def osuman_vahinko(self, n):
+        """Montako energiaa ammus n vie Samukselta. Kynnet pidetään poissa tieltä."""
+        peli = self.peli
+        for _ in range(20):
+            for kynsi in (6, 7):
+                peli.kirjoita(peli.osoite("Enemy_XPosition") + 0x40 * kynsi, 0x1F0)
+            siirra(peli, ammus(peli, n, "XPositions"), ammus(peli, n, "YPositions"), askel=0x400)
+            peli.kirjoita("SamusInvincibilityTimer", 0)
+            peli.kirjoita("Energy", 1000)
+            peli.aja(1)
+            if peli.lue("Energy") != 1000:
+                break
+        return 1000 - peli.lue("Energy")
+
+    def test_putoava_kivi_ja_sylki_vievat_energiaa(self):
+        """Varia Suitia ei vielä ole: kivi vie 50 ja sylki 30."""
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x60, 0x18B)
+        for nimi, vahinko in ((KIVI, 50), ("EnemyProjectile_KraidRockSpit", 30)):
+            with self.subTest(nimi):
+                osuvat = lambda: [n for n in ammukset(peli, nimi)
+                                  if ammus(peli, n, "Properties") & 0x8000 and ammus(peli, n, "XPositions") < 0xC0]
+                self.kunnes(osuvat, 900)
+                self.assertEqual(self.osuman_vahinko(osuvat()[0]), vahinko)
+
+    def test_kiven_voi_ampua(self):
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x60, 0x18B)
+        self.kunnes(lambda: ammukset(peli, KIVI), 900)
+        kivi = ammukset(peli, KIVI)[0]
+        siirra(peli, ammus(peli, kivi, "XPositions"), 0x18B)
+        for ruutu in range(100):
+            if not ammukset(peli, KIVI).count(kivi):
+                break
+            korkeus = ammus(peli, kivi, "YPositions")
+            self.ruutu("ylos", *(("x",) if ruutu % 8 < 4 else ()))
+        self.assertLess(korkeus, 0x160, "hajoaa ilmassa eikä lattiassa")
+
+    def test_kivet_eivat_putoa_seinan_sisaan(self):
+        peli = self.peli
+        self.raivon_valoon()
+        siirra(peli, 0x28, 0x18B)
+        paikat = set()
+        for _ in range(700):
+            peli.kirjoita("SamusXPosition", 0x28)
+            self.ruutu()
+            paikat |= {ammus(peli, n, "XPositions") for n in ammukset(peli, KIVI)}
+        self.assertGreaterEqual(len(paikat), 4)
+        self.assertGreaterEqual(min(paikat), 0x38)
 
     def test_ilman_hi_jumpia_paasee_tasanteelle_ja_osuu_suuhun(self):
         peli = self.peli

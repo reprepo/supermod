@@ -1,4 +1,5 @@
 """Training Groundsin karttatyökalu: tasojen järjestys, jatko, viholliset ja vesi. Ei tarvitse peliä."""
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +16,10 @@ class Ketjut(unittest.TestCase):
                                              "springball", "gateglitch", "xrayclimb", "crystalflash", "charge"))
         self.assertLessEqual(len(tg.TEKNIIKAT), tg.PAIKKOJA)
         self.assertEqual(len(set(tg.TEKNIIKAT)), len(tg.TEKNIIKAT))
+        self.assertEqual(tg.TEKNIIKAT[12:], ("crouchjump", "midairmorph", "damageboost", "gravityjump", "doublebomb", "speedball",
+                                             "cwj", "cwbj", "ceilingbomb", "moonfall", "grapplejump", "kraidquick", "tempblue",
+                                             "spikesuit", "crystalspark", "iceclip", "murderbeam", "loppujumps", "loppuball",
+                                             "loppuspeed", "lopputricks", "finaali"), "paikka on ennätysten paikka")
 
     def test_jatko_tulee_viidennen_tason_peraan(self):
         nimet = {f"xrayclimb_{k}" for k in range(1, 6)} | {"iceclip_1", "iceclip_2", "spikesuit_1", "spikesuit_2"}
@@ -49,6 +54,19 @@ class Huone(unittest.TestCase):
         for asetus in ("vihollinen Zoomer 4", "vihollinen Zoomer 400 5", "vihollinen Zoomer 4 5 G 0 0 0 0", "vesi 999"):
             with self.subTest(asetus), self.assertRaises(huoneet.Karttavirhe):
                 self.lue(asetus)
+
+
+
+class Muisti(unittest.TestCase):
+    def test_muuttujilla_on_omat_paikat(self):
+        """Rinnakkain tehdyt haarat voivat ottaa saman vapaan paikan, eikä asar huomaa sitä."""
+        paikat = {}
+        for nimi, osoite in re.findall(r"^!?(\w+)\s*= \$(7[EF][0-9A-F]{4})", (tg.REPO / "src/muisti.asm").read_text(encoding="utf-8"), re.M):
+            # Rajat eivät ole muuttujia: Dev_Kytkimet = kytkinten alku, BR_ValintaMuistiLoppu = valinnan muuttujien loppu
+            if nimi not in ("Dev_Kytkimet", "BR_ValintaMuistiLoppu") and not nimi.endswith(("_Alku", "_Loppu")):
+                paikat.setdefault(osoite, []).append(nimi)
+        self.assertGreater(len(paikat), 50)
+        self.assertEqual([nimet for nimet in paikat.values() if len(nimet) > 1], [])
 
 
 if __name__ == "__main__":

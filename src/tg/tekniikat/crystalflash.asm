@@ -9,12 +9,13 @@
 !CF_Energia   = 50              ; suurin energia, jolla onnistuu
 !CF_Odotus    = 100             ; ruutuja viestistä huoneen alkuun
 
-CF_Rajahti   = !TG_TekniikanMuisti+0     ; PowerBombExplosionStatus edellisellä ruudulla
-CF_Kaynnissa = !TG_TekniikanMuisti+2     ; 1 = Crystal Flash on käynnissä
-CF_Loppu     = !TG_TekniikanMuisti+4     ; ruutuja huoneen alkuun, 0 = ei tulossa
-CF_Alkanut   = !TG_TekniikanMuisti+6     ; 1 = lähtöviiva on ylitetty huoneen latauksen jälkeen
+; Charge-hyökkäysten muuttujien jälkeen: TRICKS-sivun lopputaso käyttää molempia samassa huoneessa.
+CF_Rajahti   = !TG_TekniikanMuisti+32    ; PowerBombExplosionStatus edellisellä ruudulla
+CF_Kaynnissa = !TG_TekniikanMuisti+34    ; 1 = Crystal Flash on käynnissä
+CF_Loppu     = !TG_TekniikanMuisti+36    ; ruutuja huoneen alkuun, 0 = ei tulossa
+CF_Alkanut   = !TG_TekniikanMuisti+38    ; 1 = lähtöviiva on ylitetty huoneen latauksen jälkeen
 
-CF_Annettu   = !TG_TekniikanMuisti+8     ; 1 = huoneen omat ammukset on annettu latauksen jälkeen
+CF_Annettu   = !TG_TekniikanMuisti+40    ; 1 = huoneen omat ammukset on annettu latauksen jälkeen
 
 TG_crystalflash:
     %TG_Tekniikka(!Morph|!Bombs, 0, 10, 10, 11, CF_Ruutu, CF_Yritys)
@@ -24,9 +25,9 @@ TG_crystalflash:
   .o4: db "ENERGY MUST BE 50 OR LESS",!N_Rivi,"TAKE ONE HIT ON THE WAY",0
   .o5: db "EVERYTHING AT ONCE",!N_Rivi,"FLASH ON THE LEDGE",0
 
-; Superohjukset ja power bombit tasoittain. Ohjuksia on aina 10.
-CF_Superit: dw 10, 10, 11, 10, 11
-CF_Pommit:  dw 11, 11, 12, 11, 12
+; Superohjukset ja power bombit tasoittain, viimeisenä lopputaso. Ohjuksia on aina 10.
+CF_Superit: dw 10, 10, 11, 10, 11, 10
+CF_Pommit:  dw 11, 11, 12, 11, 12, 13
 
 CF_Ammukset:
     JSL TG_TasoX
