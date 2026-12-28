@@ -1,0 +1,8 @@
+# Tehty: testit/mallitekija.py
+112 oikea
+4 vasen a
+70
+4 ylos a
+25 ylos
+66 oikea
+20

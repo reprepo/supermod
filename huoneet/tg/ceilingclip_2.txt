@@ -1,0 +1,52 @@
+# Ceiling clip, helppo: Ripper liikkuu pystysuunnassa ja on jäädytettävä oikealle korkeudelle.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+ovi oikea 4 0
+alku 2 13
+lahto 4
+maali 28 4 29 7
+paluu 9 4 10 7 .
+ovi vasen 9 1
+vihollinen Ripper 312px 188px 0 2000 0 0 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBB
+B........BBCCCCCCCCCCCCCCCCCCCCB
+B........BB....................B
+B........BB....................B
+B........BB....................B
+B........BB....................B
+B........CCFFFFFFFKKKFFFFFFFLllB
+B........................BBBBBBB
+B........................BBBBBBB
+B........................BBBBBBB
+B........................BBBBBBB
+BFFFLFFFFFFFFFFFFFFFFFFFFBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 4 9 viiva
+tausta 28 4 viiva
+0 4 taso2

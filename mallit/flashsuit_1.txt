@@ -1,0 +1,6 @@
+# Tehty: testit/mallitekija.py
+48 oikea
+12
+4 a
+40 ylos a
+76

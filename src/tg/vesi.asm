@@ -1,8 +1,9 @@
-; Vesi tai laava huoneessa, kartan asetus "vesi RIVI" tai "laava RIVI".
+; Vesi tai laava huoneessa tai kuuma huone, kartan asetus "vesi RIVI", "laava RIVI" tai "kuuma".
 ;
 ; Pelin oma vesi piirtyy BG3:lle, jossa ovat harjoituksen tekstit. Siksi käytössä on vain sen fysiikka: peli vertaa Samuksen
 ; paikkaa muuttujaan FX_YPosition. Vesi näkyy siitä, että pinnan alapuolelle lisätään sinistä (HDMA rekisteriin $2132).
 ; Laava on samanlainen: pelin oma fysiikka ja energian kuluminen muuttujasta FX_LavaAcidYPosition, ja sävy on punainen.
+; Kuumassa huoneessa vahinko ja Samuksen hehku tulevat pelin omasta paletti-oliosta, ja sävy peittää koko kuvan.
 
 !TGV_VesiHUD   = 32             ; HUDin ruuturivit, joiden päälle väri ei tule
 !TGV_VesiSini  = $88            ; sininen 8 ja ...
@@ -12,6 +13,9 @@
 !TGV_ReunaRiveja = 3            ; BG3-rivit, jotka jäävät tekstirivien (naytto.asm) ulkopuolelle mutta näkyvät kuvassa
 !TGV_VesiKoko  = 16             ; tavua taulukossa
 !TGV_Laava     = $0002          ; FX_Type
+!TGV_Vesi      = $0006
+!TGV_KuumaPuna = $28            ; punainen 8 ja ...
+!TGV_KuumaVihrea = $42          ; ... vihreä 2
 
 org TG_PaluunLoppu
 
@@ -20,19 +24,29 @@ TG_AlustaVesi:
     LDA.L TG_HuoneTiedot
     TAX
     LDA.L !TG_TiedotPankki+!TGT_Vesi,X
-    AND.W #!TGT_Laava-1
+    AND.W #!TGT_Kuuma-1
     STA.L TG_Vesi
-    BEQ .paluu
+    BNE +
+    RTL
++   LDA.W #$0000
+    STA.L TG_KuumaEnergia
     LDA.L !TG_TiedotPankki+!TGT_Vesi,X
     BMI +
+    BIT.W #!TGT_Kuuma
+    BEQ .vesi
+    LDY.W #PaletteFXObjects_Norfair1_Tourian1
+    JSL Spawn_PaletteFXObject
+    BRA .savy
+  .vesi:
     STA.W FX_YPosition
-    LDA.W #$0006                                ; vesi
+    LDA.W #!TGV_Vesi
     BRA ++
 +   LDA.L TG_Vesi
     STA.W FX_LavaAcidYPosition
     LDA.W #!TGV_Laava
 ++  STA.W FX_Type
     STZ.W FX_LiquidOptions
+  .savy:
     LDA.W #$0000
     STA.L TG_VesiVuoro
     JSR TG_VedenTaulu
@@ -54,6 +68,7 @@ TG_VedenRuutu:
     LDA.L TG_Vesi
     BEQ .paluu
     JSR TG_VedenTaulu
+    JSR TG_KuumaRuutu
     LDA.L TG_VesiOlio
     TAX
     LDA.L TG_VesiVuoro
@@ -95,6 +110,38 @@ TG_VedenRuutu:
   .paluu:
     RTL
 
+; Kuumassa huoneessa energia pysyy, kun kello ei käy.
+TG_KuumaRuutu:
+    LDA.L TG_HuoneTiedot
+    TAX
+    LDA.L !TG_TiedotPankki+!TGT_Vesi,X
+    BMI .paluu
+    BIT.W #!TGT_Kuuma
+    BEQ .paluu
+    LDA.L TG_Ruudut                             ; hehkun 16 vaihetta. Pelissä ne tulevat Norfairin taustan paletista
+    LSR
+    LSR
+    LSR
+    AND.W #$000F
+    STA.W PaletteFXObject_SamusInHeatIndex
+    LDA.L TG_Kesken
+    BEQ .pidetaan
+    LDA.W SamusXPosition
+    CMP.L !TG_TiedotPankki+!TGT_Lahto,X
+    BCC .pidetaan
+  .kuluu:
+    LDA.W Energy
+    STA.L TG_KuumaEnergia
+    RTS
+  .pidetaan:
+    LDA.L TG_KuumaEnergia
+    BEQ .kuluu
+    STA.W Energy
+    LDA.W #$FFFF                                ; seuraavan ruudun vahinko ei ylitä yhtä energiaa
+    STA.W SubUnitEnergy
+  .paluu:
+    RTS
+
 ; Pelin tyhjä BG3-laatta on musta, ja sen kohdalle väri ei tule. Rivit vaihdetaan läpinäkyviksi samassa tahdissa kuin tekstirivit,
 ; jolloin ne palaavat myös tauon jälkeen.
 TG_VedenReunat: dw $5800+(4*$20), $5800+(27*$20), $5800+(28*$20)
@@ -132,9 +179,16 @@ TG_VedenTaulu:
     LDA.W FX_Type
     CMP.B #!TGV_Laava
     BEQ .laava
+    CMP.B #!TGV_Vesi
+    BNE .kuuma
     LDA.B #!TGV_VesiSini
     STA.L TG_VesiTaulut+1,X
     LDA.B #!TGV_VesiVihrea
+    BRA +
+  .kuuma:
+    LDA.B #!TGV_KuumaPuna
+    STA.L TG_VesiTaulut+1,X
+    LDA.B #!TGV_KuumaVihrea
     BRA +
   .laava:
     LDA.B #!TGV_LaavaPuna

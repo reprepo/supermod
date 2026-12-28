@@ -1,0 +1,85 @@
+# Underwater wall jump, vaikea: hyppy veden alla tappavan kuilun yli seinään ja nousu pintaan (Hi-Jump).
+merkisto _koulu.txt
+koko 2 2
+laatasto A
+alku 2 11
+lahto 5
+vesi 12
+maali 28 7 29 10
+paluu 11 7 12 10 .
+paluu 8 11 25 11 F
+ovi oikea 7 0
+ovi vasen 7 1
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCBBCCCCCCCCCCCCCCCCCCB
+B..........BB..................B
+B..........BB..................B
+B..........BB..................B
+B..........BB..................B
+B..........BB..................B
+B..........BB..................B
+B..........BB..................B
+B..........BB..................B
+BFFFFLFF...BB.............KFLllB
+BBBBBBBB...BB.............VWBBBB
+BBBBBBBB...CC.............VWBBBB
+BBBBBBBB..................VWBBBB
+BBBBBBBBFF................VWBBBB
+BBBBBBBB..................VWBBBB
+BBBBBBBB..................VWBBBB
+BBBBBBBB.FF...............VWBBBB
+BBBBBBBB..................VWBBBB
+BBBBBBBB..................VWBBBB
+BBBBBBBBFFFFFFFF..........VWBBBB
+BBBBBBBBBBBBBBBB..........VWBBBB
+BBBBBBBBBBBBBBBB..........VWBBBB
+BBBBBBBBBBBBBBBB..........VWBBBB
+BBBBBBBBBBBBBBBB~~~~~~~~~~BBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 7 viiva
+tausta 28 7 viiva
+0 2 taso4

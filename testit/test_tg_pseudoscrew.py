@@ -41,6 +41,12 @@ class PseudoScrew(unittest.TestCase):
             with self.subTest(lataus=lataus):
                 self.assertEqual(self.voltti(lataus, *napit), (0, True, "CHARGE FULLY AND SPIN"))
 
+    def test_laavasta_neuvotaan_erikseen(self):
+        n = self.alku(LIIKKUVAT)
+        n.kunnes(lambda: n.lue("SamusKnockbackTimer"), "oikea", enintaan=200)
+        n.aja(2)
+        self.assertEqual(tgapu.palaute(n.peli), "MIND THE LAVA")
+
     def test_laukaukset_eivat_tehoa(self):
         n = self.alku(YKSI)
         pseudoscrew.paikalle(n, 186)

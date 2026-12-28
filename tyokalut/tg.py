@@ -69,11 +69,10 @@ FINAALI = LOPUT[-1]
 OSIA = {"loppujumps": 4, "loppuball": 4, "loppuspeed": 3, "lopputricks": 5, "finaali": 4}     # keskeneräinen ei näy listassa, 0 = määrä on auki
 VAADITTU_TASO = 4
 # Huoneet ovat valmiina, mutta tekniikka ei ole listassa eikä lopputason vaatimuksissa. Ennätyspaikka säilyy.
-# Ceiling bomb jump odottaa käyttäjän päätöstä: vaaditaanko se BALLin lopputasoon (silloin se poistuu EI_VAADITAsta).
-PIILOSSA = ("ceilingbomb",)
+PIILOSSA = ()
 # Listassa, mutta ei lopputason vaatimuksissa: selvästi muita vaikeampi, tai tullut sen jälkeen, kun lopputaso julkaistiin. Muuten uusi
-# tekniikka lukitsisi lopputason niiltä, jotka ovat jo avanneet sen.
-EI_VAADITA = ("ceilingbomb",)
+# tekniikka lukitsisi lopputason niiltä, jotka ovat jo avanneet sen mutta eivät ole läpäisseet siitä yhtään osaa.
+EI_VAADITA = ()
 # Tekniikan tasot jatkuvat toisessa tekniikassa: sama rivi listassa, tasot 6- ja ovi tasolta 5. Ennätyspaikka ja koodi ovat omat.
 # Listan tekstit (TG_Jatkonimet, src/tg/lista.asm) riittävät yhdelle jatkolle.
 JATKOT = {"xrayclimb": "iceclip"}
@@ -102,7 +101,7 @@ GLITCHIT = (
     "spikesuit", "crystalspark", "moonfall",
     "wraparound", "xplasma", "kago", "hitboxing",
     "speedkeep", "tempblue", "chainblue",
-    "bluesuit", "flashsuit", "grapplehang", "standup",
+    "bluesuit", "flashsuit", "slopespark", "grapplehang", "standup",
     *SIVUT["CLIPS"], *SIVUT["GLITCHES"],
 )
 # Sekoituksen koodin etukirjain (A1234) valitsee erän, joten vanhat koodit antavat aina samat kymmenen huonetta, vaikka myöhemmin
@@ -121,13 +120,28 @@ SEKOITUS_ERAT = (
         ("wraparound", 3), ("hitboxing", 4), ("kago", 3), ("xplasma", 3), ("midairspark", 4),
         ("sparkcarry", 5), ("speedkeep", 3), ("chainblue", 4), ("phantoon", 4),
     ),
+    (
+        ("walljump", 5), ("bombjump", 5), ("mockball", 5), ("shinespark", 5), ("shortcharge", 5),
+        ("yksiseina", 5), ("vinobomb", 5), ("springball", 5), ("gateglitch", 5), ("xrayclimb", 5),
+        ("crystalflash", 5), ("charge", 5), ("crouchjump", 5), ("midairmorph", 5), ("damageboost", 5),
+        ("gravityjump", 5), ("doublebomb", 5), ("speedball", 5), ("cwj", 5), ("cwbj", 5),
+        ("ceilingbomb", 3), ("moonfall", 5), ("grapplejump", 5), ("kraidquick", 5), ("tempblue", 5),
+        ("spikesuit", 4), ("crystalspark", 3), ("iceclip", 2), ("murderbeam", 4), ("armpump", 3),
+        ("stopdime", 3), ("quickdrop", 3), ("gapskip", 4), ("cornerjump", 4), ("whomple", 4),
+        ("bounceball", 4), ("sidebomb", 5), ("lavadive", 5), ("hellrun", 4), ("waterwall", 5),
+        ("pseudoscrew", 4), ("heroshot", 4), ("bombspread", 4), ("wraparound", 3), ("hitboxing", 4),
+        ("kago", 3), ("xplasma", 3), ("mochtroidclip", 3), ("ceilingclip", 3), ("midairspark", 4),
+        ("sparkcarry", 5), ("speedkeep", 3), ("chainblue", 4), ("bluesuit", 4), ("flashsuit", 4),
+        ("slopespark", 3), ("phantoon", 4), ("crocomire", 4),
+    ),
 )
 SIVURIVI = 24                   # merkkejä sivujen nimille: loput näkyvät, kun siirtyy niihin
 TASOJA = 5                      # enintään: tekniikalla voi olla vähemmänkin
 SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
 # Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo ja TG_OmaPomo (src/tg/pohja.asm).
 POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": ("TG_Viholliset_motherbrain", "EnemySets_MotherBrain_0_1"),
-         "phantoon": ("EnemyPopulations_Phantoon_0", "EnemySets_Phantoon_0")}
+         "phantoon": ("EnemyPopulations_Phantoon_0", "EnemySets_Phantoon_0"),
+         "crocomire": ("EnemyPopulations_Crocomire", "EnemySets_Crocomire")}
 # Seisova Mother Brain ilman lasia, putkia ja Rinkoja: vartalo ja pää kuten pelin omassa luettelossa. Tekniikan rutiini nostaa hänet.
 MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
                  "    dw $FFFF : db 0"], 35)
@@ -139,6 +153,7 @@ ENITEN_RUUTUJA = 40
 LATTIASTA = 21                  # seisovan Samuksen keskikohta on näin paljon lattian yläpuolella
 OLETUSENERGIA = 99
 LAAVA = 0x8000                  # !TGT_Laava: pinta on laavan eikä veden
+KUUMA = 0x4001                  # !TGT_Kuuma: koko huone on kuuma, joten sävy alkaa huoneen yläreunasta
 SEURAAVA, EDELLINEN = 0, 1      # ovien numerot kartassa
 KUVASSA = 99, 187              # seisovan Samuksen korkeus kuvassa: ovi on kellon alla, ja lattian ylin rivi näkyy
 TIETOJEN_KOKO = 53              # huoneen tiedot tavuina: !TGT_-siirrot tiedostossa src/tg/pohja.asm
@@ -200,7 +215,7 @@ class Taso:
         self.kartta = kartta = huoneet.lue_kartta(polku)
         self.alku = self.lahto = self.maali = None
         self.energia, self.plmt, self.esineet = OLETUSENERGIA, [], TEKNIIKAN_ESINEET
-        self.vesi, self.laava, self.viholliset, self.pomo = None, None, [], None
+        self.vesi, self.laava, self.viholliset, self.pomo, self.kuuma = None, None, [], None, False
         self.paluut = []                    # (x, y, laatat maaliovesta tultaessa, kartan laatat)
         leveys, korkeus = kartta.laattoja
         for missa, sanat in kartta.lisat:
@@ -213,6 +228,11 @@ class Taso:
                 if sanat[1:] not in [[p] for p in POMOT]:
                     raise Karttavirhe(f"{missa}: pomot ovat {', '.join(POMOT)}")
                 self.pomo = sanat[1]
+                continue
+            if sanat[0] == "kuuma":
+                if len(sanat) > 1:
+                    raise Karttavirhe(f"{missa}: asetuksella kuuma ei ole arvoja")
+                self.kuuma = True
                 continue
             if sanat[0] == "vihollinen":
                 self._lue_vihollinen(missa, sanat[1:])
@@ -263,8 +283,8 @@ class Taso:
                     raise Karttavirhe(f"{polku.name}: maali on vasta oven luukun kohdalla, joten kello kävisi, kunnes ovi aukeaa")
             if any(kartta.etuala[rivi][vieressa][0] >> 12 for rivi in range(ylin, ylin + 4)):
                 raise Karttavirhe(f"{polku.name}: rivin {ylin} oven edessä on kiveä, joten ovelle ei pääse")
-        if self.vesi is not None and self.laava is not None:
-            raise Karttavirhe(f"{polku.name}: huoneessa voi olla vettä tai laavaa, ei molempia")
+        if (self.vesi is not None) + (self.laava is not None) + self.kuuma > 1:
+            raise Karttavirhe(f"{polku.name}: huoneessa voi olla vain yksi näistä: vesi, laava, kuuma")
         self.pinta = self.vesi if self.vesi is not None else self.laava
         if self.pinta is not None and not 1 <= self.pinta < korkeus:
             raise Karttavirhe(f"{polku.name}: veden tai laavan pinta on huoneen ulkopuolella")
@@ -295,7 +315,8 @@ class Taso:
         """Vihollisten luettelo pankkiin $A1 ja niiden kuvat pankkiin $B4: kaksi (rivit, koko) -paria tai None."""
         if not self.viholliset:
             return None
-        lajit = list(dict.fromkeys(v[0] for v in self.viholliset))
+        # hissin kuva on aina muistissa, eikä sitä ole pelinkään joukoissa: lataus osoitteesta 0 sotkisi tekstit
+        lajit = list(dict.fromkeys(v[0] for v in self.viholliset if v[0] != "Elevator"))
         rivit = [f"    dw EnemyHeaders_{nimi}, {x}, {y}, " + ", ".join(f"${int(a, 16):04X}" for a in arvot)
                  for nimi, x, y, arvot in self.viholliset]
         joukko = [f"    dw EnemyHeaders_{nimi}, {paletti}" for nimi, paletti in zip(lajit, VIHOLLISPALETIT)]
@@ -347,7 +368,7 @@ class Taso:
         return [f"TG_Tiedot_{self.nimi}:", f"    dw {self.otsikko()}, " + ", ".join(map(str, luvut)),
                 f"    dl {'TG_Nauha_' + self.nimi if malli else '0'}", "    dw " + ", ".join(map(str, ovi)),
                 f"    dl Kentta_{self.nimi} : db ${self.kartta.laatasto:02X}",
-                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {RUUTU * (self.pinta or 0) + LAAVA * (self.laava is not None)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
+                f"    dw {', '.join(viholliset)}, TG_PLM_{self.nimi}, {KUUMA if self.kuuma else RUUTU * (self.pinta or 0) + LAAVA * (self.laava is not None)}, ${seuraava:04X}, ${edellinen:04X}"], TIETOJEN_KOKO
 
 
 def lue_lohkot(etuliite="ROM_TG_"):

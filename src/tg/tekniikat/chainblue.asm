@@ -1,4 +1,4 @@
-; tila 704
+; tila 768
 ; Chain temporary blue: sininen tila alkaa speedballista ilman latauksen odotusta, ja samalla tilalla noustaan monen vauhtilohkorivin
 ; läpi. Hyppyjen ketju on sama kuin tekniikassa tempblue, ja sen rutiini tunnistaa hypyt ja avaukset.
 ;
@@ -27,6 +27,7 @@ TG_chainblue:
   .o4: db "THREE ROWS AND A WALL",!N_Rivi,"DO NOT LAND IN THE SPIKES",0
 CT_T_Tahtaa: db "HOLD AIM AS YOU UNMORPH",0
 CT_T_Eteen:  db "LET GO OF FORWARD SOONER",0
+CT_T_Pallo:  db "ROLL A SPEEDBALL INSTEAD",0
 CT_T_Seina:  db "UNMORPH BEFORE THE WALL",0
 CT_T_Portti: db "STAY BLUE THROUGH EVERY ROW",0
 
@@ -50,6 +51,7 @@ CT_Ruutu:
     LDA.L TB_Hyppy
     PHA
     %TG_Kutsu(TB_Ruutu)
+    JSR CT_Kyykysta
     LDA.W MovementType
     AND.W #$00FF
     TAY
@@ -69,6 +71,22 @@ CT_Ruutu:
     LDA.L CT_Auki
     STA.L TGP_Auki
 +   RTL
+
+; Sininen loppui kyykyssä, jossa on lataus: Samus kyykistyi juoksusta eikä avannut palloa. Tempbluen neuvo tähtäyksestä ei auta tässä
+CT_Kyykysta:
+    LDA.L CT_EdSininen
+    BEQ .rts
+    LDA.L TB_EdSininen
+    BNE .rts
+    LDA.L CT_EdLiike
+    CMP.W #$0005
+    BNE .rts
+    LDA.W SpecialPaletteTimer
+    BEQ .rts
+    LDA.W #CT_T_Pallo
+    JSL TG_VirheTeksti
+  .rts:
+    RTS
 
 ; Samus nousi tällä ruudulla kyykystä siniseen hyppyyn
 CT_HyppyAlkoi:

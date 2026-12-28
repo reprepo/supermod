@@ -38,6 +38,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
 - `esineet morph speed`: tämän huoneen varusteet tekniikan varusteiden sijaan. Nimet: `ESINEET` tiedostossa `tyokalut/tg.py`.
 - `vesi RIVI`: vedenpinta tämän laattarivin yläreunassa. Vesi hidastaa ilman Gravity-pukua ja näkyy sinisenä sävynä.
 - `laava RIVI`: sama pelin omalle laavalle. Se hidastaa kuten vesi, vie energiaa (15 sekunnissa Varian kanssa, 30 ilman) ja näkyy punaisena.
+- `kuuma`: Norfairin kuumuus. Ilman Variaa ja Gravitya energiaa kuluu 15 sekunnissa, mutta vain kellon käydessä: lähtöviivan takana ja
+  maalin jälkeen energia pysyy. Samus hehkuu, ja koko huoneessa on oranssi sävy. Ei samassa huoneessa veden tai laavan kanssa.
 - `vihollinen NIMI X Y [alku ominaisuudet lisa p1 p2]`: nimi kuten disassemblyn `EnemyHeaders_<nimi>`, paikka laattana tai pikselinä
   (`197px`) ja viisi heksalukua pelin omassa muodossa. Enintään neljä eri vihollista. Lähtöviiva palauttaa viholliset: paikka, kunto ja
   jäätyminen, ja kuollut tulee takaisin. Jäätyneenä pysyvä vihollinen: tekniikan rutiini asettaa muuttujan `Enemy_freezeTimer` joka ruudulla.
@@ -52,6 +54,8 @@ Muoto on `huoneet/LUEMINUT.md`:ssä. Harjoitushuoneen omat asetukset:
   huonetta ei ladata uudestaan ja viivan voi ylittää takaisin kesken taistelun. Tällaiset pomot luettelee `TG_OmaPomo` (`src/tg/pohja.asm`).
   Tekniikka pitää pomon piilossa, kunnes yritys alkaa, tyhjentää taustakerroksen rutiinilla `TG_PomonTausta` eikä anna pomon kuolla: silloin
   voittolippu ei tule eikä alueen tila muutu.
+- `pomo crocomire`: pelin oma Crocomire (merkistö `_crocomire.txt`, lattia rivillä 11, ei `maali`-riviä). Tekniikka valitsee hänen paikkansa,
+  avaa kameran rajat eikä päästä häntä pelin sillalle (x 1600), joten kuolinnäytös ja voittolippu eivät tule.
 - `energia N`: aloitusenergia, oletus 99. `plm NIMI X Y ARVO`: PLM-olio, esimerkiksi portti.
 - Viivan ylitys oikealle nollaa kellon, varusteet, energian, täyden vauhdin ja shinespark-latauksen. Myös ovi nollaa kaiken: se lataa huoneen
   kuten pelin alussa, joten mikään Samuksen tila ei siirry huoneesta toiseen. Huoneen saa kokonaan alkutilaan vain lataus (kuolema, malli, lista).

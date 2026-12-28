@@ -1,0 +1,8 @@
+# Tehty: testit/mallitekija.py
+48 oikea
+6
+80 oikea
+79 oikea a
+60 oikea
+87 oikea a
+89 oikea

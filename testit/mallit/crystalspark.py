@@ -17,7 +17,7 @@ def pommin_y(n):
     return None
 
 
-def laske_pommi(n, lattia, *suunta):
+def laske_pommi(n, lattia, *suunta, hypyt=(2, 3, 4, 6, 8), odotukset=(4, 8, 12, 16)):
     """Hyppää, muuttuu ilmassa palloksi ja laskee pommin tarkalleen oikealle korkeudelle. Etsii painallusten ruudut."""
     tavoite = lattia - KORKEUS
 
@@ -30,7 +30,7 @@ def laske_pommi(n, lattia, *suunta):
         n.aja(lasku)
         n.aja(1, "x")
         n.aja(2)
-    n.kokeile([lambda h=h, o=o, k=k: yritys(h, o, k) for h in (2, 3, 4, 6, 8) for o in (4, 8, 12, 16) for k in range(3, 26)],
+    n.kokeile([lambda h=h, o=o, k=k: yritys(h, o, k) for h in hypyt for o in odotukset for k in range(3, 26)],
               lambda: pommin_y(n) == tavoite)
 
 

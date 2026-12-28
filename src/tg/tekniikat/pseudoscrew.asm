@@ -7,6 +7,7 @@
 
 !PS_Enintaan  = 4               ; vihollisia huoneessa
 !PS_Kestava   = 1000            ; vapaan tason vihollisen kunto: se ei kuole vaan katoaa osumasta hetkeksi
+!PS_Laava     = 200             ; jalat näin alhaalla: Samus on lattian (192) alla laavassa (208), ei vihollisessa
 !PS_Odotus    = 60              ; ruutuja, joiden jälkeen se palaa
 !PS_Poissa    = $0500           ; Enemy_properties: näkymätön, eikä siihen voi osua
 
@@ -118,7 +119,14 @@ PS_Ruutu:
     BNE .muista
     LDA.W SamusKnockbackTimer
     BEQ .muista
-    LDA.W #PS_T_Osuma
+    LDX.W #PS_T_Osuma
+    LDA.W SamusYPosition
+    CLC
+    ADC.W SamusYRadius
+    CMP.W #!PS_Laava
+    BCC +
+    LDX.W #PS_T_Laava
++   TXA
     JSL TG_VirheTeksti
 
   .muista:
@@ -127,6 +135,7 @@ PS_Ruutu:
     RTL
 
 PS_T_Osuma:   db "CHARGE FULLY AND SPIN",0
+PS_T_Laava:   db "MIND THE LAVA",0
 
 ; Ripper, jonka haavoittuvuudet ovat Namihen: vain screw attack ja sen ladattu korvike tehoavat
 pushpc

@@ -51,6 +51,12 @@ class StopDime(unittest.TestCase):
         n.aja(20, "r")
         self.assertEqual(self.tulos(), (0, "RUN FASTER BEFORE YOU STOP"))
 
+    def test_kyykky_ei_ole_sama_temppu(self):
+        n = self.alku(YKSI)
+        stopdime.pysahdy(n, 604, "alas")
+        self.assertRegex(tgapu.palaute(n.peli), "AND DO NOT CROUCH$")
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+
     def test_merkin_reunat(self):
         for x, auki in ((560, 0), (592, 1), (604, 1), (620, 1), (640, 0)):
             with self.subTest(x=x):

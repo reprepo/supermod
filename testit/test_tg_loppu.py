@@ -135,18 +135,20 @@ class Lista(unittest.TestCase):
 class Piilossa(unittest.TestCase):
     def test_piilotettu_ei_ole_listassa_eika_vaatimuksissa_mutta_pitaa_paikkansa(self):
         tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")} | {"loppujumps_1"}
-        for tekniikka in tg.PIILOSSA:
-            self.assertFalse(tg.listalla(tekniikka, tasot))
+        for tekniikka in ("ceilingbomb",):
+            self.assertTrue(tg.listalla(tekniikka, tasot))
+            with mock.patch.object(tg, "PIILOSSA", (tekniikka,)):
+                self.assertFalse(tg.listalla(tekniikka, tasot))
+                vaaditut = {nimi[:-2] for loppu in tg.LOPUT[:-1] for ryhma in tg.vaatimukset(loppu, tasot) for nimi in ryhma}
+            self.assertNotIn(tekniikka, vaaditut)
             self.assertIn(tekniikka, tg.TEKNIIKAT)
             huone = tg.huoneen_numero(f"{tekniikka}_1")
             self.assertEqual(huone, tg.TEKNIIKAT.index(tekniikka) * tg.TASOJA)
-            for loppu in tg.LOPUT[:-1]:
-                self.assertNotIn(tekniikka, {nimi[:-2] for ryhma in tg.vaatimukset(loppu, tasot) for nimi in ryhma})
 
 
-class EiVaadita(unittest.TestCase):
-    def test_uusi_tekniikka_ei_lukitse_avattua_lopputasoa(self):
-        """Ennätykset, joilla BALL FINAL aukesi versiossa 3.4.0, riittävät yhä: ceiling bomb jumpista ei ole yhtään."""
+class UusiVaatimus(unittest.TestCase):
+    def test_ceiling_bomb_jump_vaaditaan_ellei_lopputasosta_ole_ennatysta(self):
+        """Käyttäjän päätös 28.12.2026: ceiling bomb jump kuuluu BALL FINALin vaatimuksiin versiosta 3.9.0 alkaen."""
         tasot = {p.stem for p in tg.KARTAT.glob("[a-z]*.txt")}
         self.assertIn("ceilingbomb_1", tasot)
         peli = tgapu.lista()
@@ -154,11 +156,19 @@ class EiVaadita(unittest.TestCase):
             for taso in (4, 5):
                 if tekniikka in tg.SIVUT["BALL"] and f"{tekniikka}_{taso}" in tasot:
                     ennatys(peli, tg.huoneen_numero(f"{tekniikka}_{taso}"), 500)
-        rivilla(peli, tg.TEKNIIKAT.index("loppuball"))
-        self.assertEqual(peli.lue("TG_LoppuTehty"), peli.lue("TG_LoppuTarve"))
-        peli.paina("a")
-        peli.aja(120)
-        self.assertNotEqual(peli.lue("GameState"), 2)
+        alku = peli.tallenna()
+        for lisaksi, auki in ((None, False), ("ceilingbomb_2", False), ("ceilingbomb_3", True), ("loppuball_1", True)):
+            with self.subTest(lisaksi=lisaksi):
+                peli.lataa(alku)
+                if lisaksi:
+                    ennatys(peli, tg.huoneen_numero(lisaksi), 500)
+                rivilla(peli, tg.TEKNIIKAT.index("loppuball"))
+                peli.aja(2)
+                if not auki:
+                    self.assertEqual(peli.lue("TG_LoppuTehty"), peli.lue("TG_LoppuTarve") - 1)
+                peli.paina("a")
+                peli.aja(120)
+                self.assertEqual(peli.lue("GameState") != 2, auki)
 
 
 class Kello(unittest.TestCase):

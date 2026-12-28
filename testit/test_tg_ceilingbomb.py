@@ -8,7 +8,7 @@ from mallitekija import Nauhoitin
 from mallit import ceilingbomb as malli, mockball
 
 IKKUNA = range(17, 19)          # ruutua edellisestä pommista
-RAOT = {2: 19 * 16, 3: 24 * 16}         # raon toinen reuna
+RAOT = {2: 17 * 16, 3: 24 * 16}         # raon toinen reuna
 
 
 def huone(taso):
@@ -46,8 +46,26 @@ class Rytmi(unittest.TestCase):
                 self.assertEqual(self.pommit(18, vali), (tulos, kohta & 0xFFFF))
                 self.assertEqual(self.n.lue("SamusProjectile_BombCounter"), 3 if vali >= 16 else 2)    # jäähy hylkää pommin
 
-    def test_putki_kasvaa_vasta_raon_kohdalla(self):
-        n = self.n
+    def test_tasolla_1_muutama_pommi_tunnelissa_riittaa(self):
+        self.pommit(*[18] * 5)
+        self.assertEqual(self.n.lue("TG_Putki"), 5)
+        self.n.aja(1)
+        self.assertIn("GOOD RHYTHM  NOW GO RIGHT", tgapu.palaute(self.n.peli))
+        self.assertEqual(self.pommit(14)[0], 0)
+        self.assertEqual(self.n.lue("TG_Putki"), 0)
+
+    def test_neuvo_raolle_pysyy_nakyvissa_rytmin_jatkuessa(self):
+        self.pommit(*[18] * 5)
+        self.n.aja(1)
+        for _ in range(3):
+            for ruutu in range(18):
+                self.n.aja(1, *(["x"] if ruutu == 16 else []))
+                self.assertIn("NOW GO RIGHT", tgapu.palaute(self.n.peli))
+        self.assertEqual(self.n.lue("TG_Putki"), 8)
+
+    def test_muilla_tasoilla_putki_kasvaa_vasta_raon_kohdalla(self):
+        n = huone(2)
+        malli.tunneliin(n)
         malli.ketju(n, lambda n: n.x >= malli.REUNA - 2)
         self.assertEqual(n.lue("TG_Putki"), 0)
         malli.ketju(n, lambda n: n.x >= malli.REUNA + 6, paikallaan=0)
@@ -130,13 +148,13 @@ class Pelaaja(unittest.TestCase):
 
 
 class Portti(unittest.TestCase):
-    def test_vauhdilla_ei_paase_yli(self):
+    def test_vauhdilla_portti_ei_aukea(self):
+        """Mockballin vauhti kantaa kolmen laatan yli raon toiselle puolelle, mutta ilman ketjua siitä alkaa uusi yritys."""
         n = huone(2)
         mockball.juokse(n, 90)
         mockball.mockball(n)
         n.kunnes(lambda: n.lue("CL_Putoaa"), "oikea", enintaan=400)
         self.assertFalse(n.lue("TGP_Auki"))
-        self.assertLess(n.x, RAOT[2])
         uusi_yritys(n)
 
     def test_toiselle_puolelle_ilman_ketjua(self):

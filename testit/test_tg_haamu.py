@@ -364,7 +364,8 @@ class Kytkin(unittest.TestCase):
         merkit = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         for huone, kytkin, teksti in ((WJ3, MALLI, "GHOST DEMO"), (WJ3, PARAS, "GHOST NONE YET"), (WJ3, POIS, ""),
                                       (WJ3 - 2, PARAS, "NO GHOST IN THIS ROOM"),
-                                      (tg.huoneen_numero("kraidquick_2"), MALLI, "NO GHOST IN THIS ROOM")):
+                                      (tg.huoneen_numero("kraidquick_2"), MALLI, "NO GHOST IN THIS ROOM"),
+                                      (tg.huoneen_numero("crocomire_2"), MALLI, "NO GHOST IN THIS ROOM")):
             with self.subTest(huone=huone, kytkin=kytkin):
                 peli = huoneeseen(huone, kytkin)
                 rivi = peli.lue_tavut(peli.osoite("TG_Rivit") + (9 - 5) * 64 + 6, 48)[::2]

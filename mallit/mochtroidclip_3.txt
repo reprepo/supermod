@@ -1,0 +1,39 @@
+# Tehty: testit/mallitekija.py
+95 oikea
+4 alas
+24
+2 r
+2 x r
+14 r
+2 x r
+14 r
+2 x r
+14 r
+2 x r
+16 r
+2 a
+8 alas a
+20 alas
+4 ylos
+4
+14 a
+24
+4 alas
+6
+2 r
+2 x r
+14 r
+2 x r
+14 r
+2 x r
+14 r
+2 x r
+16 r
+2 a
+8 alas a
+20 alas
+4 ylos
+4
+14 a
+19
+67 oikea

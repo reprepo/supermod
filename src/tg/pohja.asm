@@ -36,6 +36,7 @@
 !TGT_Plmt    = 45             ; pankissa !TG_TiedotPankki
 !TGT_Vesi    = 47             ; veden tai laavan pinta pikseleinä, 0 = ei kumpaakaan
 !TGT_Laava   = $8000          ; tämä bitti pinnan lisäksi = laava
+!TGT_Kuuma   = $4000          ; koko huone on kuuma, pinta = 1
 !TGT_Seuraava = 49            ; TG_Kohde maaliovesta, !TG_Listaan = listaan
 !TGT_Edellinen = 51           ; ja toisesta ovesta
 
@@ -224,7 +225,7 @@ TG_OnkoMB:
     CMP.W #TG_Viholliset_motherbrain
     RTS
 
-; Pomot, joiden tekniikka aloittaa taistelun itse alusta, joten huonetta ei ladata uudestaan. C = 1 ja A = pelin oma tila
+; Pomot, joiden taistelua tekniikka ohjaa itse: se aloittaa uuden yrityksen tai lataa huoneen (TG_UusiYritys). C = 1 ja A = pelin oma tila
 ; pankissa $8F, jos huoneessa on sellainen. A ja X muuttuvat.
 TG_OmaPomo:
     LDA.L TG_HuoneTiedot
@@ -233,6 +234,11 @@ TG_OmaPomo:
     CMP.W #EnemyPopulations_Phantoon_0
     BNE +
     LDA.W #RoomState_Phantoon_0
+    SEC
+    RTS
++   CMP.W #EnemyPopulations_Crocomire
+    BNE +
+    LDA.W #RoomState_Crocomire_0
     SEC
     RTS
 +   CLC
@@ -912,7 +918,16 @@ TG_PoistaVauhti:
   .paluu:
     RTS
   .lento:
-    LDA.W #$0001
+    CMP.W #$0007                                ; keskeytynyt Crystal Flash: spark on varastossa (flashsuit.asm)
+    BNE +
+    LDA.W MovementType
+    AND.W #$00FF
+    CMP.W #$001B
+    BEQ +
+    LDA.W #$FFFF                                ; peli lopettaa flashin itse ja palauttaa värit
+    STA.W SpecialPaletteTimer
+    RTS
++   LDA.W #$0001
     STA.L TG_EiEnnatysta
     RTS
 

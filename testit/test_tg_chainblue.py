@@ -75,6 +75,14 @@ class Avaus(unittest.TestCase):
         n.lataa(avattu(2)[1])
         self.assertEqual((n.lue("TB_Linkit"), n.lue("TG_Putki")), (0, 0))
 
+    def test_juoksusta_kyykistynyt_saa_neuvon_pallosta(self):
+        for taso in range(1, 5):
+            with self.subTest(taso=taso):
+                n = Nauhoitin(tgapu.lista(), HUONE + taso - 1)
+                taysi_vauhti(n)
+                n.aja(30, "alas")
+                self.assertEqual((sininen(n), tgapu.palaute(n.peli)), (False, "ROLL A SPEEDBALL INSTEAD"))
+
     def test_seinaan_rullannut_pallo(self):
         n, tila = pallona(3)
         n.lataa(tila)

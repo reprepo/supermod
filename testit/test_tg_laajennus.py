@@ -74,6 +74,21 @@ class Vesi(unittest.TestCase):
                 self.assertEqual((peli.lue("FX_Type"), peli.lue("FX_YPosition") >> 15), (2, 1))
 
 
+class Kuuma(unittest.TestCase):
+    def test_samus_hehkuu_ja_savy_peittaa_kuvan(self):
+        for huone in huoneet_joissa(lambda t: t.kuuma)[:1]:
+            peli = tgapu.harjoitus(huone)
+            with self.subTest(huone=huone):
+                puvut = set()
+                for _ in range(16):
+                    peli.aja(8)
+                    puvut.add(peli.lue_tavut(peli.osoite("Palettes") + 0x180, 32))
+                self.assertGreater(len(puvut), 4)
+                self.assertEqual(peli.lue("FX_Type"), 0)
+                kuva = peli.kuva()
+                self.assertGreater(kuva.getpixel((60, 212))[0], kuva.getpixel((60, 212))[2] + 30)
+
+
 class Viholliset(unittest.TestCase):
     def test_lahtoviiva_palauttaa_viholliset(self):
         """Myös kuollut ja jäätynyt palaavat, oikean värisinä."""
