@@ -24,7 +24,7 @@ class Ketjut(unittest.TestCase):
         for nimi, paikka in {"armpump": 34, "stopdime": 35, "quickdrop": 36, "bounceball": 42,
                              "pseudoscrew": 49, "heroshot": 50, "bombspread": 51, "midairspark": 61,
                              "gapskip": 37, "whomple": 40, "sidebomb": 43, "lavadive": 44, "sparkcarry": 62, "speedkeep": 63,
-                             "chainblue": 64, "wraparound": 52, "hitboxing": 53}.items():
+                             "chainblue": 64, "wraparound": 52, "hitboxing": 53, "kago": 54}.items():
             self.assertEqual(tg.TEKNIIKAT.index(nimi), paikka, f"{nimi}: paikka on ennätysten paikka")
         self.assertEqual([n for n in tg.NIMET.values() if len(n) > 18], [], "nimi ei mahdu listalle")
 
