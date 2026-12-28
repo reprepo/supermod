@@ -139,8 +139,14 @@ Haamu_AlustaHuone:
     LDA.L $A10000,X                             ; ensimmäisen vihollisen EnemyHeader (pankissa $A1)
     CMP.W #EnemyHeaders_Zebetite                ; Zebetite/Rinka kovakoodaavat paletin 2 ja vievät Mother Brainin laattoja
     BEQ .paluu
+    CMP.W #EnemyHeaders_BabyMetroid
+    BEQ .baby
     LDY.W #!Haamu_VihLaatta|$0400               ; huoneen vihollisella on laatat $7000 ja paletti 1, haamulla $7C00 ja paletti 2
     LDX.W #Palettes_SpriteP1+$20
+    BRA +
+  .baby:
+    LDY.W #!Haamu_VihLaatta|$0600               ; Baby Metroid päivittää palettia 2: haamu palettiin 3
+    LDX.W #Palettes_SpriteP1+$40
 +   TYA
     STA.L Varjo_Maareet
     LDA.W #$0001
