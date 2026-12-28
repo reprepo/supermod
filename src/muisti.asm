@@ -53,7 +53,7 @@ BR_VarjoVilahti   = $7FFB70 ; 0 = varjo ei ole vielä näkynyt tässä huoneessa
 BR_VihjeLukko     = $7FFB72 ; testejä varten: paikka 1-3, johon tämän huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
 !BR_V4Muisti      = $7FFB60
 !BR_V4MuistiKoko  = $12     ; BR_VihjeLukko jää yli
-Varjo_Muisti      = $7FFB80 ; 32 tavua Varjo-Samuksen omia muuttujia, jotka säilyvät huoneesta toiseen (lisays-5)
+; $7FFA02-FA7F on Varjo-Samuksen (lisays-5) ja säilyy huoneesta toiseen. perusta.asm ei nollaa sitä.
 
 ; V4: huoneen aikainen muisti. Sama alue on harjoitushuoneissa Training Groundsin (alla), mutta ne eivät ole koskaan yhtä aikaa päällä.
 ; Ennätykset ($7FF800-) ja paluun tunniste ($7FF7C0-) eivät saa muuttua.
@@ -244,8 +244,12 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Varjo_81_Loppu   = $81FEFF
 !ROM_Varjo_A3_Alku    = $A3F311  ; vihollispankki
 !ROM_Varjo_A3_Loppu   = $A3FFFF
-!ROM_Varjo_93_Alku    = $93F61D  ; ammusten pankki
-!ROM_Varjo_93_Loppu   = $93FFFF
+!ROM_Varjo_A2_Alku    = $A2F498
+!ROM_Varjo_A2_Loppu   = $A2FFFF
+!ROM_Varjo_85_Alku    = $85FE00
+!ROM_Varjo_85_Loppu   = $85FFFF
+!ROM_Varjo_A0_Alku    = $A0FF00  ; vihollisotsikko
+!ROM_Varjo_A0_Loppu   = $A0FFFF
 
 ; Training Grounds
 !ROM_TG_B8_Alku       = $B8B000  ; runko
