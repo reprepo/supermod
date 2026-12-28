@@ -117,6 +117,8 @@ KJ_Ruutu:
     RTS
 
   .ilmassa:                                     ; laskeutuiko seuraavalle tasanteelle?
+    CPY.W #$0014                                ; seinähyppy kuopasta ei ole corner jump
+    BEQ .hyppyOhi
     LDA.W SamusYDirection
     BNE .paluu
     CPY.W #$0003
@@ -136,6 +138,9 @@ KJ_Ruutu:
     CMP.W $0006,X
     BCS .ohi
     JMP KJ_Onnistui
+  .hyppyOhi:
+    LDA.W #$0000
+    STA.L KJ_Hyppy
   .ohi:
     LDA.W #KJ_T_Takaisin
     BRA .neuvo

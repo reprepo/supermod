@@ -106,6 +106,22 @@ class CornerJump(unittest.TestCase):
         n.aja(2)
         self.assertEqual(n.lue("TGP_Auki"), 1)
 
+    def test_seinahyppy_kuopasta_ei_kelpaa(self):
+        """Kuoppaan putoaminen ja seinähypyllä tasanteelle kiipeäminen ei avaa estettä."""
+        n = self.aloita(YKSI)
+        cornerjump.reunalle(n, 496, 2)
+        n.aja(4, "vasen")
+        n.aja(4, "vasen", "a")
+        n.kunnes(lambda: n.x >= 550 or n.lue("SamusYDirection") == 0, "oikea", enintaan=60)
+        n.aja(2, "vasen")
+        n.aja(10, "vasen", "a")
+        n.kunnes(lambda: n.x <= 506 or n.lue("SamusYDirection") == 0, "vasen", "a", enintaan=30)
+        n.aja(2, "oikea")
+        n.aja(35, "oikea", "a")
+        n.kunnes(lambda: n.lue("SamusYDirection") == 0 and n.liike != 3, "oikea", enintaan=80)
+        n.aja(3)
+        self.assertEqual(n.lue("TGP_Auki"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
