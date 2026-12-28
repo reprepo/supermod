@@ -9,12 +9,14 @@
 !KQ_Odotus = 60                         ; ruutuja ennen nousua lattiasta, pelissä 300. Pelin oma esittely käyttää samaa arvoa
 !KQ_Leveys = 10
 !KQ_Merkki = 12                         ; merkki annetaan näin monta ruutua silmän sammumisen alusta, 20 ruutua ennen suun aukeamista
+!KQ_Uusinta = 90                        ; ammusten loputtua huone alkaa alusta tämän ajan päästä. Viimeinen ammus ehtii osua
 !KQ_Vasen  = 48                         ; vapaa taso: tämän vasemmalla puolella huone alkaa alusta, kun Kraid on jo noussut
 
 KQ_Vaihe    = !TG_TekniikanMuisti       ; 0 = ensimmäinen ruutu, 1 = taistelu, 2 = nousu alkoi, 3 = kuollut
 KQ_EdSuu    = !TG_TekniikanMuisti+2     ; suun käskyosoitin edellisellä ruudulla
 KQ_EdAika   = !TG_TekniikanMuisti+4     ; ja sen ajastin
 KQ_Noussut  = !TG_TekniikanMuisti+6     ; 1 = Kraid kasvaa täyteen korkeuteen
+KQ_Tyhjana  = !TG_TekniikanMuisti+10    ; ruutuja siitä, kun ammukset loppuivat
 KQ_Sammuu   = !TG_TekniikanMuisti+8     ; ruutuja siitä, kun Kraidin silmä alkoi sammua. Suu aukeaa heti sen jälkeen
 
 TG_kraidquick:
@@ -26,6 +28,7 @@ TG_kraidquick:
   .o4: db "ONLY FOUR SUPERS",!N_Rivi,"EVERY ONE MUST HIT",0
   .o5: db "TWO MISSILES FIRST",!N_Rivi,"THE SECOND ONE IN TIME",!N_Rivi,"THEN THREE SUPERS",0
 KQ_Nyt:    db "JUMP AND FIRE!",0
+KQ_Loppu:  db "OUT OF AMMO",0
 KQ_Alkuun: db "GO LEFT TO TRY AGAIN",0
 
 KQ_Ohjuksia: dw 10, 10, 2, 0, 2
@@ -54,6 +57,7 @@ KQ_Ruutu:
     JMP .kamera
 +   LDA.L TG_Paluulla
     BNE .paluu
+    JSR .ammuksia
     LDA.W Kraid_function
     CMP.W #Function_Kraid_RestrictSamusXPositionToFirstScreen
     BNE .taistelu
@@ -150,18 +154,55 @@ KQ_Ruutu:
     CMP.W #!KQ_Vasen
     BCS .paluu2
   .alusta:
-    LDX.W #$0000
-    JSL TG_Uudestaan
+    JSL TG_UusiYritys
     RTL
 
+; Ilman ammuksia osumaa ei enää tule. Jos nousu on jo alkanut, huone alkaa alusta Kraidin kasvaessa.
+  .ammuksia:
+    LDA.L KQ_Vaihe
+    CMP.W #$0001
+    BNE +
+    LDA.L TG_Kesken
+    BEQ +
+    LDA.W Missiles
+    ORA.W SuperMissiles
+    BEQ ++
++   LDA.W #$0000
+    STA.L KQ_Tyhjana
+    RTS
+++  LDA.L KQ_Tyhjana
+    INC
+    STA.L KQ_Tyhjana
+    CMP.W #!KQ_Uusinta
+    BNE +
+    JSL TG_UusiYritys
+    RTS
++   CMP.W #!KQ_Uusinta/3
+    BNE +
+    LDA.W #KQ_Loppu
+    JSL TG_VirheTeksti
++   RTS
+
   .kamera:                                      ; peli vapauttaa kameran vasta kasvaessa, joten oikea ovi jäisi kuvan ulkopuolelle
-    LDA.W Kraid_function
+    JSL TG_TasoX                                ; vapaalla tasolla ei ole maalia, joten viiva ei aloita alusta
+    CPX.W #$0000
+    BNE +
+    LDA.W SamusXPosition
+    CMP.W #!KQ_Vasen
+    BCC .alusta
++   LDA.W Kraid_function
     CMP.W #Function_Kraid_FadeInRegularBG_SetToDead_KraidWasAlive
-    BNE .paluu2
+    BNE .paluu3
+    CPX.W #$0000
+    BNE +
+    LDA.W #KQ_Alkuun
+    JSL TG_Palaute
++
     LDA.W #$0202
     STA.L Scrolls
     LDA.W #$0101
     STA.L Scrolls+2
+  .paluu3:
     RTL
 
 ; Tasot 1 ja 2: merkki niin ajoissa, että siihen ehtii reagoida. Ammus lentää 12 ruutua, ja hypystä suun korkeudelle kestää 12.
