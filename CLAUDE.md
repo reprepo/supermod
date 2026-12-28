@@ -53,20 +53,20 @@ Aja nämä oman työpuusi juuressa. Tulokset menevät työpuun kansioon `rakennu
 | `src/devmode.asm` | Piilotettu lista, josta voi kokeilla yhtä pomoa kerrallaan. Käyttö: `SUUNNITELMA.md`, osio "Devmode" |
 | `src/huoneet.asm` | Uudet huoneet: otsikot, ovet, valintajalustat ja valo |
 | `src/vali.asm`, `src/vali/` | Välihuoneet 1-9: pohja, tehosteet, vihjeet ja varjon vilahdukset. Kartat `huoneet/vali_<n>.txt` |
-| `src/v2.asm`, `src/v2/` | Vaikeutetut pomot (HARD): säädöt `src/v2/asetukset.asm`, kevyt ruudun kulku `src/v2/ruutu.asm`, ohje `src/v2/LUEMINUT.md` |
-| `src/tg.asm`, `src/tg/` | Training Grounds: runko, lista, varustesivu, näyttö, mallisuoritus ja `tekniikat/<nimi>.asm`. Uusi tekniikka tai huone: `src/tg/LUEMINUT.md` |
+| `src/v2.asm`, `src/v2/` | Vaikeutetut pomot (HARD): säädöt `src/v2/asetukset.asm`, tavallisen pelin tallennus `src/v2/tallennus.asm`, kevyt ruudun kulku `src/v2/ruutu.asm`, ohje `src/v2/LUEMINUT.md` |
+| `src/tg.asm`, `src/tg/` | Training Grounds: runko, lista, varustesivu, näyttö, mallisuoritus, `haamu.asm`, `sekoitus.asm` ja `tekniikat/<nimi>.asm`. Uusi tekniikka tai huone: `src/tg/LUEMINUT.md` |
 | `huoneet/` | Huoneiden tekstikartat, muoto: `huoneet/LUEMINUT.md`. Training Groundsin huoneet: `huoneet/tg/<tekniikka>_<taso>.txt` |
-| `mallit/` | Mallisuoritusten nauhat. Tehdään työkalulla `testit/mallitekija.py`, ei käsin |
-| `tyokalut/tg.py` | Kääntää Training Groundsin huoneet ja nauhat ja tarkistaa ne |
+| `mallit/` | Mallisuoritusten nauhat (`testit/mallitekija.py`) ja haamut `mallit/haamut/` (`testit/haamutekija.py`), ei käsin |
+| `tyokalut/tg.py` | Kääntää Training Groundsin huoneet, nauhat, haamut ja sekoitustaulukot ja tarkistaa ne |
 | `tyokalut/huoneet*.py` | Karttojen kääntäjä, pelin pakkausmuoto ja piirto ilman peliä |
 | `tyokalut/luuranko.py` | Tekee HARD-Crocomiren luurangon halkeamamaskit ja käännetyt pään laatat |
 | `tyokalut/rakenna.py` | Rakennus. Ajaa ensin `huoneet.py`, `tg.py` ja `luuranko.py` kansioon `rakennus/generoitu` |
 | `testit/aja.py` | Testien rinnakkainen ajo |
 | `testit/ajuri.py` | Pelin ajo snes9x-ytimellä: napit, RAM, tilatallennukset, kuvat |
-| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/hardpeliapu.py`, `testit/varjoapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotusten seuranta, tavallinen peli HARD-pomoilla, Varjo-Samuksen taistelu |
+| `testit/kierros.py`, `testit/huoneapu.py`, `testit/pudotukset.py`, `testit/valiapu.py`, `testit/valireitit.py`, `testit/hardpeliapu.py`, `testit/varjoapu.py` | Testien apufunktiot: kierroksen aloitus ja pomojen kaataminen, meno suoraan uusiin huoneisiin, pudotukset, välihuoneiden reitit, tavallinen peli HARD-pomoilla, Varjo-Samuksen taistelu |
 | `testit/v2apu.py`, `testit/v2ruutu.py` | HARD-pomojen testien apufunktiot ja kevyen ruudun kulun vertailu pelin omiin rutiineihin |
 | `testit/pelaajat.py` | Automaattiset pelaajat, jotka voittavat HARD-Draygonin ja HARD-Mother Brainin toisen vaiheen pelkillä napeilla ilman ammuksia |
-| `testit/tgapu.py`, `testit/mallitekija.py`, `testit/paluureitti.py`, `testit/mallit/` | Training Groundsin testien apufunktiot, paluureittien haku ja mallisuoritusten pelaajat |
+| `testit/tgapu.py`, `testit/mallitekija.py`, `testit/haamutekija.py`, `testit/paluureitti.py`, `testit/mallit/` | Training Groundsin testien apufunktiot, paluureittien haku, haamujen teko ja mallisuoritusten pelaajat |
 
 - `src/muisti.asm` jakaa vapaan ROM-tilan, ja rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
 - Assemblyssä disassemblyn nimet toimivat sellaisinaan (`JSL WaitForNMI`, `LDA.W Energy`), structien piste on alaviiva
@@ -140,14 +140,14 @@ Näitä ei raportoida bugeina eikä muuteta ilman käyttäjän pyyntöä (perust
 - Kraid vaatii ilman Hi-Jumpia seinähypyn tai nousun vatsapiikin päältä. Askelmaa ei lisätä (käyttäjän päätös 27.12.2026).
 - Crocomiren kattoluukkuun tarvitaan Hi-Jump tai seinähyppy. Vasemmalle ovelle ja pois happoaltaista pääsee ilman kumpaakin.
 - Kuolemasta koko kierros alkaa alusta, eikä kierrosta voi tallentaa.
-- Mother Brainia vastaan Samuksella on sekä Plasma että Spazer. Niiden yhtäaikainen käyttö valikkoglitchillä saa kaataa pelin, kunhan
+- Mother Brainia ja Varjo-Samusta vastaan Samuksella on sekä Plasma että Spazer. Niiden yhtäaikainen käyttö valikkoglitchillä saa kaataa pelin, kunhan
   tallennukset ja ennätykset säilyvät. Glitchiä ei korjata eikä estetä (käyttäjän päätös 28.12.2026).
 - Kyvyt ja aseet annetaan pomoittain, ja Plasma tulee Spazerin tilalle. Superohjukset saa vasta Kraidiin ja power bombit vasta
   Crocomireen: ennen sitä niitä ei ole HUDissa eikä pudotuksissa. Uusi ase tulee kerran täytenä.
 - Ceres-aseman Ridley ja pakokohtaus puuttuvat.
 - Boss rushissa Mother Brainin sateenkaarisäde jättää yhden energian, hänen huoneensa Rinkat pudottavat ohjuksia, kun ne ovat
   vähissä, Golden Torizon A+B+X+Y-huijaus ei toimi ja tauko avaa vain SAMUS-sivun.
-- Devmodesta ei kerrota README:ssä. Sen kytkimet nollautuvat, kun listalta poistutaan taistelun jälkeen.
+- Devmodesta ja Varjo-Samuksesta (sekä mustasta puvusta) ei kerrota README:ssä eikä julkaisuteksteissä. Devmoden kytkimet nollautuvat, kun listalta poistutaan taistelun jälkeen, ja `SHADOW SAMUS` kuuluu piilotettuun listaan. Kello ei käy Varjo-Samuksen huoneessa, ja musta puku tulee voiton jälkeen heti päälle.
 - V2:n (vaikeutetut pomot) ja V3:n asioita ei tuoda V1:een.
 
 ### Sudenkuopat

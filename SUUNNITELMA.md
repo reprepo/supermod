@@ -1,13 +1,14 @@
 # Super Metroid -boss rush -modi: suunnitelma
 
-Päivitetty 28.12.2026. Tila: V1, V2 (HARD) ja V3:n ensimmäiset 48 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) ovat valmiit ja julkaistu
-versiona 3.8.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
+Päivitetty 28.12.2026. Tila: V1, V2 (HARD), V3:n ensimmäiset 48 tekniikkaa, neljä lopputasoa ja suuri finaali (Training Grounds) sekä
+V4 (yhdeksän välihuonetta, HARD-pomot tavalliseen peliin, haamu, sekoitus ja Varjo-Samus) ovat valmiit ja julkaistu
+versiona 4.0.0 GitHub Releases -sivulla. Seuraavaksi tulevat loput speedrunien tekniikat.
 Esittely ja käyttöohje pelaajalle: `README.md`.
 
 ## Päätetyt asiat
 
 - **V1:** perus boss rush. **V2:** vaikeutetut pomot, valinnaisina. **V3:** Training Grounds,
-  harjoittelutila tekniikoille.
+  harjoittelutila tekniikoille. **V4:** yhdeksän välihuonetta, HARD-pomot tavalliseen peliin, haamu, sekoitus ja Varjo-Samus.
 - Kyvyt ja aseet annetaan pomoittain: vain ne, jotka normaalisti olisi siinä vaiheessa. Superohjukset tulevat Kraidiin ja power
   bombit Crocomireen. Alkuperäisessä pelissä superohjukset ovat heti Spore Spawnin jälkeen ja power bombit Red Brinstarissa
   Kraidin jälkeen.
@@ -99,7 +100,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
   voittoa kirjata. Boss rushissa reunan ulkopuoli lasketaan reunaksi, joten kuolinkohtaus menee aina loppuun.
 - **Ovet:** ovien kohde vaihdetaan ajon aikana vain boss rush -tilassa. Tavallinen peli pysyy ennallaan samassa ROMissa.
 - **Aloitus:** uuden pelin latausrutiini (`GameState_6…`, pankki $82) ohjataan aloituskammioon.
-- **Tila:** huonepankissa $8F on vapaana 5 733 tavua, mikä riittää neljän huoneen otsikoille. Kenttädata menee pankkiin $CE.
+- **Tila:** aloituskammion, tuloshuoneen ja Varjo-Samuksen huoneen otsikot ovat pankissa $8F ja kenttädata pankissa $CE.
+  Välihuoneiden 1–9 otsikot kootaan RAMiin (`src/vali/pohja.asm`).
 - **Huoneet:** kuvataan tekstikarttoina, jotka Python-skripti pakkaa pelin muotoon.
 
 ### Valikko, kello ja tulokset
@@ -820,11 +822,10 @@ palautteen mukaan.
 - **Hidastus** ei saa hukata painalluksia, jotka osuvat ohitettuun ruutuun. Musiikki soi normaalilla nopeudella.
 - **Takaisin käveleminen** voi olla hidasta korkeissa huoneissa. Tasot pidetään lyhyinä, ja asia arvioidaan jo vaiheessa 1.
 
-## V4: suunnitelma uusille ominaisuuksille
+## V4: uudet ominaisuudet (4.0.0)
 
-Käyttäjän valinnat 28.12.2026: Varjo-Samus, erilaiset välihuoneet, haamu, sekoitus ja HARD-pomot tavalliseen peliin. Toteutus alkoi
-28.12.2026 haarassa `feat/v4`. Haara pysyy paikallisena: sitä tai sen suunnitelmaa ei pushata eikä yhdistetä päähaaraan, ennen kuin
-käyttäjä on kokeillut V4:ää ja antanut luvan. README ei kerro Varjo-Samuksesta senkään jälkeen.
+Käyttäjän valinnat 28.12.2026: Varjo-Samus, erilaiset välihuoneet, haamu, sekoitus ja HARD-pomot tavalliseen peliin. Toteutettu ja
+julkaistu versiona 4.0.0. README ja julkaisuteksti eivät kerro Varjo-Samuksesta.
 
 Käyttäjän päätökset 28.12.2026:
 
@@ -856,8 +857,6 @@ Käyttäjän päätökset 28.12.2026:
   - Mallien haamut (`mallit/haamut/`) tekee `testit/haamutekija.py`, ja `test_tg_mallit` huomaa, jos malli muuttuu mutta haamu ei.
 - **Sekoituksen vaikeus:** pelaaja valitsee helpot (tasot 1–2), keskitason (1–4) tai kaikki tasot. Sama koodi ja vaikeus antavat
   kaikille samat huoneet.
-
-Muut yksityiskohdat alla ovat ehdotuksia, kunnes käyttäjä on hyväksynyt ne.
 
 **Ehto (käyttäjä):** tavallinen peli pysyy alkuperäisenä. Ainoa poikkeus on erikseen valittava peli HARD-pomoilla.
 `testit/test_peruspeli.py` ajaa samat napit alkuperäiseen ROMiin ja modiin ja vertaa työmuistia ruutu ruudulta jokaisen kymmenen
@@ -893,6 +892,7 @@ Huoneet eivät satuta, eikä kello käy niissä.
 Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset `huoneet/LUEMINUT.md`):
 
 - `BR_Pomo` on myös välihuoneen numero. Jalustat, viestin paikka, valo, musiikki, vihjeiden paikat ja tehoste tulevat kartasta.
+  Valintahuoneen oikea ovi on harmaa, kunnes jalustalta on valittu; sitten siitä tulee tavallinen sininen ovi.
 - **Vihjeet:** kierroksen alussa arvotaan kolme eri huonetta huoneista 1–8 ja se, missä niistä vihje on helpossa, missä
   perustekniikan ja missä vaikeassa paikassa. Joka kierroksella on siis yksi kutakin. Testit lukitsevat paikan muuttujalla
   `BR_VihjeLukko`.
@@ -900,7 +900,8 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - **Salainen reitti:** kun kolmas vihje on löydetty, huoneen 9 lattia murenee Samuksen edestä, ja alempana on toinen ovi (`Ovi_Varjo`).
   Sieltä pääsee tasoja pitkin takaisin, joten reitti ei pakota taisteluun.
 - **Varjon vilahdukset** (`vilahdus.asm`): varjo seisoo joka huoneessa ja pakenee, kun Samus tulee lähelle. Huoneessa 1 se lähtee
-  120 pikselin päästä ja huoneessa 9 vasta 36:n. Se ei koske Samukseen, eikä siihen voi osua.
+  120 pikselin päästä ja huoneessa 9 vasta 36:n. Huoneessa 9 varjo putoaa aukkoon, kun salainen reitti on auennut. Se ei koske
+  Samukseen, eikä siihen voi osua.
 - Hylyn valot vain himmenevät, porras kerrallaan. Nopeaa välkyntää ei ole missään huoneessa, koska se on vaarallista valoherkille.
 
 ### HARD-pomot tavallisessa pelissä
@@ -926,7 +927,7 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - **Kulku:** peilikuva pimeässä, sitten valot ja musiikki. Varjo peilaa Samuksen liikkeet ja vastaa tämän laukauksiin. Valkoinen
   välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa peilikuvaksi.
   Jos Samus jää huoneen keskelle, peilikuva osuisi häneen. Varjo odottaa silloin hetken piilossa ja hyökkää seinän vierestä.
-- **NORMAL:** kunto 10 000, ja peilikuva laahaa 15 ruutua Samuksen perässä. Varjo hyppää lähestyvän laukauksen yli ja hyökkää heti sen
+- **NORMAL:** kunto 10 000, ja peilikuva laahaa 14 ruutua Samuksen perässä. Varjo hyppää lähestyvän laukauksen yli ja hyökkää heti sen
   jälkeen, joten paikallaan ampuminen ei riitä. **HARD:** ei väistöä, mutta kunto 16 000, tarkka peilikuva, nopeammat
   hyökkäykset ja kaksinkertainen vahinko. Kunnosta 7 000 alkaa raivo: valot sammuvat, varjo ei enää peilaa ja sillä on uusi syöksy.
 - **Ase:** säde, ohjus, superohjus tai pommit sen mukaan, millä pelaaja on tehnyt kierroksella eniten vahinkoa (`VS_AseVahinko`). Se
@@ -948,15 +949,19 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 
 ### Sekoitus
 
-- Listan alin rivi ROOM MIX avaa oman sivun: aloitus, vaikeus, nelinumeroinen koodi, uusi koodi ja paras aika. Koodi `src/tg/sekoitus.asm`.
+- Listan alin rivi ROOM MIX avaa oman sivun: aloitus, vaikeus (`1-2 EASY`, `1-4 MEDIUM` tai `ALL`), koodi (eräkirjain ja neljä numeroa,
+  esim. `A1234`), uusi koodi ja paras aika. Koodi `src/tg/sekoitus.asm`.
 - Koodi ja vaikeus määräävät huoneet: kymmenen eri tekniikkaa ja kustakin yksi taso. Lopputasot ja piilotetut tekniikat eivät ole mukana,
-  X-Ray Climbin jatkotasot vain vaikeudella ALL. Kun huoneita lisätään uudessa versiossa, sama koodi antaa eri sarjan, ja vanhat
-  sekoitusten ajat poistuvat.
+  X-Ray Climbin jatkotasot vain vaikeudella `ALL`, ja glitchiä vaativat tekniikat (`GLITCHIT` tiedostossa `tyokalut/tg.py`) jäävät pois
+  helpoimmasta vaikeudesta (`1-2 EASY`).
+- Etukirjain (`A`–`Z`) valitsee jäädytetyn huone-erän (`SEKOITUS_ERAT` tiedostossa `tyokalut/tg.py`), joten vanhat koodit antavat aina
+  samat kymmenen huonetta ja niiden ajat säilyvät, vaikka myöhemmissä versioissa lisätään uusia tekniikoita (uudet saavat seuraavan
+  kirjaimen).
 - Kello käy huoneesta toiseen kuten lopputasossa. Ovi vie eteenpäin vasta läpäistystä huoneesta eikä koskaan taaksepäin. Vapaalla
-  tasolla 1 riittää yksi onnistuminen, ja CLEAR häviää siellä kahdessa sekunnissa, jotta se ei peitä matkaa ovelle. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa
-  alusta.
-- Huoneiden omat ennätykset eivät muutu. Sekoituksen 28 viimeisintä parasta aikaa ovat osoitteessa `$701880`. Hidastus ja omat varusteet
-  estävät ennätyksen.
+  tasolla 1 riittää yksi onnistuminen (paitsi `kraidquick_1`, joka vaatii Kraidin kaadon), ja CLEAR häviää siellä kahdessa sekunnissa,
+  jotta se ei peitä matkaa ovelle. Kuolema aloittaa huoneen alusta myös tasoilla 1-3, ja ensimmäisessä huoneessa myös kello alkaa alusta.
+- Huoneiden omat ennätykset eivät muutu. Sekoituksen 20 viimeisintä parasta aikaa (6 tavua kukin: avain, kirjain ja aika) ovat
+  osoitteessa `$701880`. Hidastus ja omat varusteet estävät ennätyksen.
 - Testit: `testit/test_tg_sekoitus.py`. Arvonta on myös Pythonilla (`arvo_sekoitus` tiedostossa `tyokalut/tg.py`).
 
 ### Varjon piirtokoe
@@ -972,12 +977,6 @@ videomuistia ja siirron joka ruudulla.
 
 Käytävässä laskenta kasvoi keskimäärin 99 juovasta 112:een ja siirrot päättyivät juovalla 249, kun raja on 261. **Rajaus:** varjo ei
 kuulu pomojen huoneisiin. Mother Brainin huoneesta ei ole kelvollista mittausta.
-
-### Järjestys ja työnjako
-
-- **lisays-4:** välihuoneet, jalustat, vihjeet ja varjon vilahdukset. Omistaa haaran `feat/v4`.
-- **lisays-5:** piirtokoe ja HARD-pomot tavalliseen peliin on tehty. Myös Varjo-Samus ja musta puku on tehty.
-- **lisays-1:** haamu ja sekoitus V3:n lopputasojen ja suuren finaalin jälkeen, ennen uusia speedrun-temppuja.
 
 ## Avoimet kysymykset
 

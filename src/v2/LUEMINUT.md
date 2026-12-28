@@ -12,7 +12,7 @@ Jokaisella pomolla on kaksikirjaiminen tunnus: BT, SS, KR, CR, PH, BO, DR, GT, R
 | `src/v2/asetukset.asm` | Oma lohko: kunto, kerroin `!V2_xx_Vahinko` (neljäsosina, 4 = tavallinen), nopeudet, valo |
 | `testit/test_v2_<pomo>.py` | Omat testit. Apufunktiot: `testit/v2apu.py` |
 
-Yhteisiä tiedostoja ovat `src/muisti.asm`, `src/v2.asm`, `src/v2/pohja.asm`, `src/v2/valo.asm`, `src/v2/ruutu.asm` sekä `testit/v2apu.py` ja `testit/v2ruutu.py`.
+Yhteisiä tiedostoja ovat `src/muisti.asm`, `src/v2.asm`, `src/v2/pohja.asm`, `src/v2/valo.asm`, `src/v2/ruutu.asm`, `src/v2/tallennus.asm` sekä `testit/v2apu.py` ja `testit/v2ruutu.py`.
 
 Raivoraja on aina nimellä `!V2_xx_RaivoRaja` = kunto, jossa raivovaihe alkaa. `V2_RaivoRajat` kokoaa ne taulukoksi.
 
