@@ -1,20 +1,12 @@
 """Pseudo screw attack: vain täysi lataus ja voltti tehoavat, osuma kuluttaa latauksen, ja este aukeaa vasta viimeisestä."""
-import functools
 import unittest
 
 import tgapu
-from mallitekija import Nauhoitin
+from mallitekija import viivalla
 import pseudoscrew              # mallitekija lisää kansion testit/mallit polkuun
 import tg
 
 VAPAA, YKSI, KOLME, LIIKKUVAT = (tg.TEKNIIKAT.index("pseudoscrew") * tg.TASOJA + k for k in range(4))
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 class PseudoScrew(unittest.TestCase):

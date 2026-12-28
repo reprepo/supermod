@@ -1,20 +1,12 @@
 """Stop on a dime: vain kulmanapilla lyhentynyt liuku täydestä juoksusta kelpaa, ja merkit tehdään järjestyksessä."""
-import functools
 import unittest
 
 import tgapu
-from mallitekija import Nauhoitin
+from mallitekija import viivalla
 import stopdime                 # mallitekija lisää kansion testit/mallit polkuun
 import tg
 
 VAPAA, YKSI, KOLME = (tg.TEKNIIKAT.index("stopdime") * tg.TASOJA + k for k in range(3))
-
-
-@functools.cache
-def viivalla(huone):
-    n = Nauhoitin(tgapu.lista(), huone)
-    n.kunnes(lambda: n.lue("TG_Kesken"), "oikea")
-    return n, n.tallenna()
 
 
 class StopDime(unittest.TestCase):
