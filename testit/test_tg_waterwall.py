@@ -236,6 +236,26 @@ class TasotJaPaluu(unittest.TestCase):
         n.aja(2)
         self.assertEqual(tgapu.palaute(n.peli), "HOLD AWAY FROM THE WALL")
 
+    def test_kuiva_seinahyppy_ei_kasvata_putkea_eika_lapaise_sekoitusta(self):
+        """Vedenpinnan yläpuolella tehty seinähyppy ei saa kasvattaa putkea eikä läpäistä waterwall_1:tä sekoituksessa."""
+        import test_tg_sekoitus as sk
+        peli = sk.aloita(sk.sivu(koodi=1), ("waterwall_1", "walljump_2"))
+        sk.viivan_yli(peli)
+        # Juokse takaisin vasemman seinän luo kuivalla (y < 192) ja tee kuiva seinähyppy
+        peli.aja_kunnes(lambda: peli.lue("SamusXPosition") <= 40, 120, "vasen")
+        peli.aja(20, "vasen", "a")
+        peli.aja(2, "oikea")
+        osui = False
+        for _ in range(15):
+            peli.aja(1, "oikea", "a")
+            if (peli.lue("MovementType") & 0xFF) == 0x14:
+                osui = True
+                break
+        self.assertTrue(osui, "kuivan seinähypyn olisi pitänyt lähteä")
+        self.assertLess(peli.lue("SamusYPosition"), peli.lue("FX_YPosition"))
+        peli.aja(5)
+        self.assertEqual((peli.lue("TG_Putki"), peli.lue("TG_Maalissa")), (0, 0))
+
 
 if __name__ == "__main__":
     unittest.main()
