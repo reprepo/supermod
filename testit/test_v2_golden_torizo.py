@@ -15,6 +15,7 @@ HUUTO = 0x27                                                    # ääniefektien
 TAISTELUMUSIIKKI = 5
 AMMUKSIA_ENINTAAN = 4                                           # asetukset.asm
 BOMBIN_KUNTO = 6000
+PALLOJA = 6                                                     # yhdessä hyökkäyksessä
 
 
 def torizo(peli, kumpi, kentta):
@@ -568,6 +569,64 @@ class Tavallinen(unittest.TestCase):
         peli.aja_kunnes(lambda: peli.lue("Torizo_function") == osoite(peli, "Function_GoldenTorizo_NormalMovement"), 100)
         kaskylista(peli, "InstList_GoldenTorizo_CaughtSuper_FacingLeft_LeftLegFwd")
         peli.aja_kunnes(lambda: ammukset(peli, "EnemyProjectile_GoldenTorizoSuperMissile"), 60)
+
+    def eri_hetkista(self):
+        """Sama taistelu eri satunnaisluvuilla ja eri kohdista: tulos ei saa riippua niistä."""
+        peli = taisteluun(0)
+        alku = peli.tallenna()
+        for siemen in (0x0061, 0x1234, 0x7B0D, 0xC5A3):
+            peli.lataa(alku)
+            peli.kirjoita("RandomNumberSeed", siemen)
+            for _ in range(20 + siemen % 50):
+                peli.kirjoita("Energy", 1499)
+                peli.aja(1)
+            yield peli
+
+    def test_ilman_kytkinta_kaikki_pallot_tulevat_vaikka_ammuksia_on_paljon(self):
+        """Vaikeutettuna pomo jättää ammuksen väliin, kun niitä on jo neljä."""
+        for peli in self.eri_hetkista():
+            peli.kirjoita_tavut("EnemyProjectile_ID", bytes(36))
+            kaskylista(peli, "InstList_GoldenTorizo_SpewChozoOrbs_FaceLeft_RightFootFwd_0")
+            eniten = 0
+            for _ in range(80):
+                peli.kirjoita("Energy", 1499)
+                peli.aja(1)
+                eniten = max(eniten, len(ammukset(peli, "EnemyProjectile_GoldenTorizoChozoOrbs")))
+            self.assertEqual(eniten, PALLOJA)
+
+    def test_ilman_kytkinta_osuma_pysayttaa_pomon_ilmaan(self):
+        """Pomo pysähtyy kahdeksaksi ruuduksi, ja sen jälkeen hyppy jatkuu samasta kohdasta."""
+        def paikka():
+            return [peli.lue(nimi) for nimi in ("Enemy_XPosition", "Enemy_YPosition", "Torizo_XVelocity", "Torizo_YVelocity")]
+        for peli in self.eri_hetkista():
+            peli.aja_kunnes(lambda: peli.lue("Torizo_movementFunction") == osoite(peli, "Function_GoldenTorizo_Movement_Walking"), 600)
+            peli.kirjoita("Enemy_XPosition", 0x100)
+            peli.kirjoita("Torizo_stepCounter", 8)                      # näin monen askeleen jälkeen pomo hyppää aina taaksepäin
+            kaskylista(peli, "InstList_GoldenTorizo_WalkingLeft_RightLegMoving")
+            lattia = peli.lue("Enemy_YPosition")
+            peli.aja_kunnes(lambda: peli.lue("Enemy_YPosition") < lattia - 16, 60)
+            kunto = peli.lue("Enemy_health")
+            for ruutu in range(20):                                     # ladattu laukaus: ohjus ei tehoa
+                peli.aja(1, *(("x",) if ruutu % 6 < 2 else ()))
+                for n in range(0, 10, 2):
+                    tyyppi = peli.osoite("SamusProjectile_Types") + n
+                    if peli.lue(tyyppi):
+                        peli.kirjoita(tyyppi, peli.lue(tyyppi) | 0x10)
+                        for suunta in "XY":
+                            peli.kirjoita(peli.osoite(f"SamusProjectile_{suunta}Positions") + n, peli.lue(f"Enemy_{suunta}Position"))
+                if peli.lue("Enemy_health") < kunto:
+                    break
+            self.assertLess(peli.lue("Enemy_health"), kunto)
+            self.assertLess(peli.lue("Enemy_YPosition"), lattia, "pomo on ilmassa")
+            osuma, pysahdyksissa = paikka(), 0
+            while peli.lue("Enemy_AI") & 2:                             # hurtAI on vuorossa mainAI:n sijaan
+                self.assertEqual(paikka(), osuma)
+                pysahdyksissa += 1
+                peli.aja(1)
+            self.assertEqual(pysahdyksissa, 8)
+            peli.aja(4)
+            self.assertNotEqual(paikka(), osuma, "hyppy jatkuu")
+            peli.aja_kunnes(lambda: peli.lue("Enemy_YPosition") >= lattia, 120)
 
 
 if __name__ == "__main__":
