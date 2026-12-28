@@ -12,7 +12,7 @@ PALLON_PERAAN = 13
 
 
 def vaihe(n):
-    return n.lue("CC_Vaihe")
+    return n.lue("CR_Vaihe")
 
 
 def etaisyys(n):
@@ -33,7 +33,7 @@ def suu_auki(n, muisti={}):
 
 
 def perantyy(n):
-    return n.lue("CC_Taakse") != 0
+    return n.lue("CR_Taakse") != 0
 
 
 def seuraa(n, *muut, ero=ETAISYYS, paikallaan=False):
@@ -80,7 +80,7 @@ def sarja(n, laukauksia=2, super_viive=0, reaktio=REAKTIO, vali=VALI, ero=ETAISY
             seuraa(n, ero=ero)
         reaktio = PALLON_PERAAN
     laukaukset = [0, super_viive] if super_viive else [vali * i for i in range(laukauksia)]
-    for ruutu in range(-reaktio, laukaukset[-1] + 25):
+    for ruutu in range(-reaktio, laukaukset[-1] + 28):
         napit = ["x"] * any(k <= ruutu < k + 3 for k in laukaukset)
         napit += ["select"] * (super_viive > 0 and ruutu in (4, 5))
         seuraa(n, *napit, ero=ero, paikallaan=ruutu <= laukaukset[-1] + 3)
@@ -94,7 +94,7 @@ def taistele(n, enintaan=60, **kwargs):
         if vaihe(n) != 2:
             break
         sarja(n, **kwargs)
-    return n.lue("CC_Tyonnot")
+    return n.lue("CR_Tyonnot")
 
 
 def taso_1(n):

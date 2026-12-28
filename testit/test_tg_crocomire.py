@@ -11,8 +11,8 @@ from test_tg_kraidquick import Pelaaja
 C1 = tg.TEKNIIKAT.index("crocomire") * tg.TASOJA
 TASOT = 2, 3, 4
 RAJA = {2: 9, 3: 15, 4: 7}
-AMMUKSIA = {2: (30, 0), 3: (45, 0), 4: (12, 10)}
-ALKU = {1: 300, 2: 480, 3: 300, 4: 300}
+AMMUKSIA = {2: (30, 0), 3: (45, 0), 4: (15, 12)}
+ALKU = {1: 300, 2: 480, 3: 300, 4: 260}
 
 
 def taistelu(taso):
@@ -82,7 +82,7 @@ class Vaarin(unittest.TestCase):
         for siemen in siemenet(peli, *arvot):
             with self.subTest(taso=taso, siemen=siemen):
                 tapa(n)
-                self.assertEqual(peli.lue("TG_Maalissa"), 0, peli.lue("CC_Tyonnot"))
+                self.assertEqual(peli.lue("TG_Maalissa"), 0, peli.lue("CR_Tyonnot"))
                 if malli.vaihe(n) == 6:
                     self.assertIn(tgapu.palaute(peli), ("OUT OF PUSHES", "OUT OF AMMO"))
 
@@ -110,7 +110,7 @@ class Yritykset(unittest.TestCase):
             with self.subTest(taso):
                 n, peli = taistelu(taso)
                 self.assertEqual((peli.lue("Missiles"), peli.lue("SuperMissiles")), AMMUKSIA[taso])
-                self.assertEqual((peli.lue("Enemy_XPosition"), peli.lue("CC_Tyonnot")), (ALKU[taso], 0))
+                self.assertEqual((peli.lue("Enemy_XPosition"), peli.lue("CR_Tyonnot")), (ALKU[taso], 0))
 
     def test_ammusten_loppuminen_lataa_huoneen(self):
         n, peli = taistelu(2)
@@ -120,12 +120,12 @@ class Yritykset(unittest.TestCase):
         n.kunnes(lambda: peli.lue("TG_Siirto"), enintaan=200)
         tgapu.odota_huone(peli)
         peli.aja(5)
-        self.assertEqual([peli.lue(x) for x in ("TG_Huone", "CC_Vaihe", "CC_Tyonnot", "Missiles", "Enemy_XPosition")],
+        self.assertEqual([peli.lue(x) for x in ("TG_Huone", "CR_Vaihe", "CR_Tyonnot", "Missiles", "Enemy_XPosition")],
                          [C1 + 1, 1, 0, 30, 480])
 
     def test_tyontojen_loppuminen(self):
         n, peli = taistelu(3)
-        peli.kirjoita("CC_Tyonnot", 14)
+        peli.kirjoita("CR_Tyonnot", 14)
         malli.sarja(n)
         n.kunnes(lambda: malli.vaihe(n) == 6, enintaan=200)
         self.assertEqual(tgapu.palaute(peli), "OUT OF PUSHES")
@@ -248,24 +248,32 @@ class Jaljet(unittest.TestCase):
 
 
 class Satunnaiset(unittest.TestCase):
-    def test_satunnaiset_napit_eivat_vie_maaliin(self):
+    def aja_taso(self, taso):
         """Pelaaja tähtää ja liikkuu miten sattuu, mutta ampuu paljon."""
-        for taso in TASOT:
-            for siemen in range(3):
-                with self.subTest(taso=taso, siemen=siemen):
-                    arpa = random.Random(100 * taso + siemen)
-                    n, peli = taistelu(taso)
-                    napit, jaljella = (), 0
-                    for ruutu in range(5000):
-                        if not jaljella:
-                            napit = ["r"] * (arpa.random() < .8) + ["a"] * (arpa.random() < .2)
-                            napit += [arpa.choice(("vasen", "oikea", "oikea"))] * (arpa.random() < .6)
-                            jaljella = arpa.randint(5, 40)
-                        jaljella -= 1
-                        peli.aja(1, *napit, *["x"] * (arpa.random() < .3), *["select"] * (arpa.random() < .01))
-                        if peli.lue("TG_Maalissa"):
-                            break
-                    self.assertEqual(peli.lue("TG_Maalissa"), 0, f"ruutu {ruutu}")
+        for siemen in range(3):
+            with self.subTest(taso=taso, siemen=siemen):
+                arpa = random.Random(100 * taso + siemen)
+                n, peli = taistelu(taso)
+                napit, jaljella = (), 0
+                for ruutu in range(5000):
+                    if not jaljella:
+                        napit = ["r"] * (arpa.random() < .8) + ["a"] * (arpa.random() < .2)
+                        napit += [arpa.choice(("vasen", "oikea", "oikea"))] * (arpa.random() < .6)
+                        jaljella = arpa.randint(5, 40)
+                    jaljella -= 1
+                    peli.aja(1, *napit, *["x"] * (arpa.random() < .3), *["select"] * (arpa.random() < .01))
+                    if peli.lue("TG_Maalissa"):
+                        break
+                self.assertEqual(peli.lue("TG_Maalissa"), 0, f"ruutu {ruutu}")
+
+    def test_satunnaiset_taso_2(self):
+        self.aja_taso(2)
+
+    def test_satunnaiset_taso_3(self):
+        self.aja_taso(3)
+
+    def test_satunnaiset_taso_4(self):
+        self.aja_taso(4)
 
 
 if __name__ == "__main__":

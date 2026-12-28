@@ -8,89 +8,89 @@
 ;
 ; Huoneessa ei ole siltaa: perille työnnetty Crocomire uppoaa lattian taakse. Pelin kuolinnäytös ja voittolippu eivät tule.
 
-!CC_Askel   = 20                        ; pikseliä askelta kohti
-!CC_Perilla = 740
-!CC_Vara    = 48                        ; näin paljon alkupaikastaan hän voi astua eteenpäin
-!CC_Uusinta = 90
-!CC_Tyhjana = 120                       ; ruutuja ammusten loppumisesta: viimeinen ehtii osua
-!CC_Vasen   = 48                        ; vapaa taso: tämän vasemmalla puolella huone alkaa alusta, kun hän on poissa
+!CR_Askel   = 20                        ; pikseliä askelta kohti
+!CR_Perilla = 740
+!CR_Vara    = 48                        ; näin paljon alkupaikastaan hän voi astua eteenpäin
+!CR_Uusinta = 90
+!CR_Tyhjana = 120                       ; ruutuja ammusten loppumisesta: viimeinen ehtii osua
+!CR_Vasen   = 48                        ; vapaa taso: tämän vasemmalla puolella huone alkaa alusta, kun hän on poissa
 
-CC_Vaihe    = !TG_TekniikanMuisti       ; 0 = alustus, 1 = odottaa viivaa, 2 = taistelu, 3 = uppoaa, 4 = häviää, 5 = poissa, 6 = epäonnistui
-CC_Aika     = !TG_TekniikanMuisti+2     ; ruutuja vaiheen alusta
-CC_Tyonnot  = !TG_TekniikanMuisti+4
-CC_Osumat   = !TG_TekniikanMuisti+6     ; askelia, jotka on ansaittu edellisen työnnön jälkeen
-CC_EdLaskuri = !TG_TekniikanMuisti+8
-CC_Taakse   = !TG_TekniikanMuisti+10    ; hän on perääntymässä
-CC_Loppu    = !TG_TekniikanMuisti+12    ; ruutuja siitä, kun ammukset loppuivat
+CR_Vaihe    = !TG_TekniikanMuisti       ; 0 = alustus, 1 = odottaa viivaa, 2 = taistelu, 3 = uppoaa, 4 = häviää, 5 = poissa, 6 = epäonnistui
+CR_Aika     = !TG_TekniikanMuisti+2     ; ruutuja vaiheen alusta
+CR_Tyonnot  = !TG_TekniikanMuisti+4
+CR_Osumat   = !TG_TekniikanMuisti+6     ; askelia, jotka on ansaittu edellisen työnnön jälkeen
+CR_EdLaskuri = !TG_TekniikanMuisti+8
+CR_Taakse   = !TG_TekniikanMuisti+10    ; hän on perääntymässä
+CR_Loppu    = !TG_TekniikanMuisti+12    ; ruutuja siitä, kun ammukset loppuivat
 
 TG_crocomire:
-    %TG_Tekniikka(!Morph, 0, 30, 0, 0, CC_Ruutu, CC_Yritys)
+    %TG_Tekniikka(!Morph, 0, 30, 0, 0, CR_Ruutu, CR_Yritys)
     dw .o1, .o2, .o3, .o4, 0
   .o1: db "SHOOT HIS OPEN MOUTH.",!N_Rivi,"HIT IT WITH TWO MISSILES",!N_Rivi,"BEFORE IT CLOSES",0
   .o2: db "TWO MISSILES EACH TIME",!N_Rivi,"THE MOUTH OPENS.",!N_Rivi,"YOU HAVE 9 PUSHES",0
   .o3: db "NOW THE WHOLE WAY.",!N_Rivi,"15 PUSHES, 45 MISSILES",0
   .o4: db "ONLY 7 PUSHES. FIRE",!N_Rivi,"A MISSILE AND A SUPER",!N_Rivi,"RIGHT AFTER IT",0
-CC_Askelia:                             ; 13 tavua kukin
+CR_Askelia:                             ; 13 tavua kukin
     db "STEPS BACK 1",0,"STEPS BACK 2",0,"STEPS BACK 3",0,"STEPS BACK 4",0,"STEPS BACK 5",0,"STEPS BACK 6",0
-CC_Jaljella:                            ; 15 tavua kukin
+CR_Jaljella:                            ; 15 tavua kukin
     db "PUSHES LEFT  0",0,"PUSHES LEFT  1",0,"PUSHES LEFT  2",0,"PUSHES LEFT  3",0,"PUSHES LEFT  4",0,"PUSHES LEFT  5",0
     db "PUSHES LEFT  6",0,"PUSHES LEFT  7",0,"PUSHES LEFT  8",0,"PUSHES LEFT  9",0,"PUSHES LEFT 10",0,"PUSHES LEFT 11",0,"PUSHES LEFT 12",0,"PUSHES LEFT 13",0,"PUSHES LEFT 14",0
-CC_EiTyontoja: db "OUT OF PUSHES",0
-CC_EiAmmuksia: db "OUT OF AMMO",0
-CC_Alkuun:     db "GO LEFT TO TRY AGAIN",0
+CR_EiTyontoja: db "OUT OF PUSHES",0
+CR_EiAmmuksia: db "OUT OF AMMO",0
+CR_Alkuun:     db "GO LEFT TO TRY AGAIN",0
 
-CC_Alkupaikat: dw 300, 480, 300, 300
-CC_Raja:       dw 0, 9, 15, 7           ; työntöjä
-CC_Ohjuksia:   dw 30, 30, 45, 12
-CC_Supereita:  dw 10, 0, 0, 10
+CR_Alkupaikat: dw 300, 480, 300, 260
+CR_Raja:       dw 0, 9, 15, 7           ; työntöjä
+CR_Ohjuksia:   dw 30, 30, 45, 15
+CR_Supereita:  dw 10, 0, 0, 12
 
-CC_Yritys:
+CR_Yritys:
     LDA.W #$0002
-    JSR CC_Vaiheeseen
-CC_Ammukset:
+    JSR CR_Vaiheeseen
+CR_Ammukset:
     JSL TG_TasoX
-    LDA.W CC_Ohjuksia,X
+    LDA.W CR_Ohjuksia,X
     STA.W Missiles
     STA.W MaxMissiles
-    LDA.W CC_Supereita,X
+    LDA.W CR_Supereita,X
     STA.W SuperMissiles
     STA.W MaxSuperMissiles
     RTL
 
 ; A = uusi vaihe.
-CC_Vaiheeseen:
-    STA.L CC_Vaihe
+CR_Vaiheeseen:
+    STA.L CR_Vaihe
     LDA.W #$0000
-    STA.L CC_Aika
+    STA.L CR_Aika
     RTS
 
-CC_Ruutu:
+CR_Ruutu:
     LDA.W #$0101                                ; Crocomire sulkee huoneensa kaksi ensimmäistä ruutua ja siirtää kameraa
     STA.L Scrolls
     STA.L Scrolls+2
     STZ.W CameraDistanceIndex
-    LDA.L CC_Vaihe
+    LDA.L CR_Vaihe
     ASL
     TAX
     JSR.W (.vaiheet,X)
-    LDA.L CC_Aika
+    LDA.L CR_Aika
     INC
-    STA.L CC_Aika
+    STA.L CR_Aika
     RTL
   .vaiheet:
-    dw CC_Alustus, CC_Odottaa, CC_Taistelu, CC_Uppoaa, CC_Haviaa, CC_Poissa, CC_Epaonnistui
+    dw CR_Alustus, CR_Odottaa, CR_Taistelu, CR_Uppoaa, CR_Haviaa, CR_Poissa, CR_Epaonnistui
 
-CC_Alustus:
-    LDA.L CC_Aika
+CR_Alustus:
+    LDA.L CR_Aika
     BNE .toinen
-    JSL CC_Ammukset
-    LDA.W CC_Alkupaikat,X
+    JSL CR_Ammukset
+    LDA.W CR_Alkupaikat,X
     STA.W Enemy_XPosition
     LDA.L TG_Paluulla                           ; maaliovelta tultaessa hän on jo poissa
     BEQ +
     LDA.W #$0004
-    STA.L CC_Vaihe
-    JMP CC_Haviaa
+    STA.L CR_Vaihe
+    JMP CR_Haviaa
 +   LDA.W #$0000
     JSL TG_PomonTausta
     RTS
@@ -98,15 +98,15 @@ CC_Alustus:
     LDA.W #$0001
     JSL TG_PomonTausta
     LDA.W #$0001
-    STA.L CC_Vaihe
-CC_Odottaa:
+    STA.L CR_Vaihe
+CR_Odottaa:
     RTS
 
-CC_Taistelu:
+CR_Taistelu:
     JSL TG_TasoX
     CPX.W #$0000
     BNE +
-    JSL CC_Ammukset
+    JSL CR_Ammukset
 +   CPX.W #$0004                                ; tasoilla 1 ja 2 hän ei sylje tulipalloja, jotka pysäyttävät ohjukset
     BCS +
     LDA.W Crocomire_fightFunctionIndex
@@ -118,69 +118,72 @@ CC_Taistelu:
     STA.W Enemy_instList
     LDA.W #$0001
     STA.W Enemy_instTimer
-+   LDA.W CC_Alkupaikat,X
++   LDA.W CR_Alkupaikat,X
     SEC
-    SBC.W #!CC_Vara
+    SBC.W #!CR_Vara
     CMP.W Enemy_XPosition
     BCC +
     STA.W Enemy_XPosition
 +   LDA.W Enemy_XPosition
-    CMP.W #!CC_Perilla
+    CMP.W #!CR_Perilla
     BCC +
     JMP .perilla
 +   LDA.W Crocomire_stepCounter
     TAY
     SEC
-    SBC.L CC_EdLaskuri
+    SBC.L CR_EdLaskuri
     BMI +
     CLC
-    ADC.L CC_Osumat
-    STA.L CC_Osumat
+    ADC.L CR_Osumat
+    STA.L CR_Osumat
 +   TYA
-    STA.L CC_EdLaskuri
+    STA.L CR_EdLaskuri
     LDA.W Enemy_instList
     CMP.W #InstList_Crocomire_StepBack
     BCC .eiTaakse
     CMP.W #InstList_Crocomire_WaitForFirstSecondDamage
     BCS .eiTaakse
-    LDA.L CC_Taakse
+    LDA.L CR_Taakse
     BNE .paluu
-    INC
-    STA.L CC_Taakse
-    JMP CC_Tyonto
+    LDA.W Enemy_instList
+    CMP.W #InstList_Crocomire_SteppingBack+4    ; vasta kun suu on jo kiinni, jotta kaikki saman avautumisen osumat ehtivät mukaan
+    BCC .paluu
+    LDA.W #$0001
+    STA.L CR_Taakse
+    JMP CR_Tyonto
   .eiTaakse:
     LDA.W #$0000
-    STA.L CC_Taakse
+    STA.L CR_Taakse
     CPX.W #$0000
     BEQ .paluu
-    LDY.W #CC_EiTyontoja
-    LDA.L CC_Tyonnot
-    CMP.W CC_Raja,X
+    LDY.W #CR_EiTyontoja
+    LDA.L CR_Tyonnot
+    CMP.W CR_Raja,X
     BCS .virhe
     LDA.W Missiles
     ORA.W SuperMissiles
     BEQ +
     LDA.W #$0000
-    STA.L CC_Loppu
+    STA.L CR_Loppu
     RTS
-+   LDA.L CC_Loppu
++   LDA.L CR_Loppu
     INC
-    STA.L CC_Loppu
-    CMP.W #!CC_Tyhjana
+    STA.L CR_Loppu
+    CMP.W #!CR_Tyhjana
     BCC .paluu
-    LDY.W #CC_EiAmmuksia
+    LDY.W #CR_EiAmmuksia
   .virhe:
     TYA
     JSL TG_VirheTeksti
     LDA.W #$0006
-    JMP CC_Vaiheeseen
+    JMP CR_Vaiheeseen
   .paluu:
     RTS
 
   .perilla:
     CPX.W #$0000
     BNE +
-    LDA.W #CC_Alkuun
+    LDA.W #CR_Alkuun
     JSL TG_Palaute
     BRA ++
 +   JSL TG_MaaliSaavutettu
@@ -195,18 +198,18 @@ CC_Taistelu:
     LDA.W #$0025
     JSL QueueSound_Lib2_Max6
     LDA.W #$0003
-    JMP CC_Vaiheeseen
+    JMP CR_Vaiheeseen
 
 ; Hän lähti perääntymään: yksi työntö. X = taso.
-CC_Tyonto:
-    LDA.L CC_Tyonnot
+CR_Tyonto:
+    LDA.L CR_Tyonnot
     INC
-    STA.L CC_Tyonnot
+    STA.L CR_Tyonnot
     CPX.W #$0000
     BEQ .vapaa
-    LDA.W CC_Raja,X
+    LDA.W CR_Raja,X
     SEC
-    SBC.L CC_Tyonnot
+    SBC.L CR_Tyonnot
     STA.B DP_Temp12
     ASL
     ASL
@@ -215,11 +218,11 @@ CC_Tyonto:
     SEC
     SBC.B DP_Temp12
     CLC
-    ADC.W #CC_Jaljella
+    ADC.W #CR_Jaljella
     JSL TG_Palaute
     BRA .nollaa
   .vapaa:
-    LDA.L CC_Osumat
+    LDA.L CR_Osumat
     BEQ .nollaa
     CMP.W #$0007
     BCC +
@@ -234,9 +237,9 @@ CC_Tyonto:
     CLC
     ADC.B DP_Temp12
     CLC
-    ADC.W #CC_Askelia
+    ADC.W #CR_Askelia
     PHA
-    CMP.W #CC_Askelia+13
+    CMP.W #CR_Askelia+13
     BCC +
     JSL TG_Suoritus
     BRA ++
@@ -245,10 +248,10 @@ CC_Tyonto:
     JSL TG_Palaute
   .nollaa:
     LDA.W #$0000
-    STA.L CC_Osumat
+    STA.L CR_Osumat
     RTS
 
-CC_Uppoaa:
+CR_Uppoaa:
     LDA.W Enemy_YPosition
     CLC
     ADC.W #$0003
@@ -260,19 +263,19 @@ CC_Uppoaa:
     LDX.W #$0000
     JSL UpdateCrocomireBG2Scroll
     PLB
-    LDA.L CC_Aika
+    LDA.L CR_Aika
     CMP.W #42
     BCC .paluu
     LDA.W #$0004
-    STA.L CC_Vaihe
-    LDA.W #$FFFF                                ; CC_Ruutu kasvattaa sen nollaan
-    STA.L CC_Aika
+    STA.L CR_Vaihe
+    LDA.W #$FFFF                                ; CR_Ruutu kasvattaa sen nollaan
+    STA.L CR_Aika
   .paluu:
     RTS
 
 ; Taustakerros tyhjäksi kahdessa osassa, ja vihollinen pois.
-CC_Haviaa:
-    LDA.L CC_Aika
+CR_Haviaa:
+    LDA.L CR_Aika
     BNE .toinen
     LDA.W Enemy_properties
     ORA.W #$0700
@@ -295,23 +298,23 @@ CC_Haviaa:
     LDA.W #$0001
     JSL TG_PomonTausta
     LDA.W #$0005
-    STA.L CC_Vaihe
+    STA.L CR_Vaihe
     RTS
 
 ; Vapaalla tasolla ei ole maalia, joten viiva ei aloita alusta.
-CC_Poissa:
+CR_Poissa:
     LDA.L TG_Kesken
     BEQ .paluu
     LDA.W SamusXPosition
-    CMP.W #!CC_Vasen
+    CMP.W #!CR_Vasen
     BCS .paluu
     JSL TG_UusiYritys
   .paluu:
     RTS
 
-CC_Epaonnistui:
-    LDA.L CC_Aika
-    CMP.W #!CC_Uusinta
+CR_Epaonnistui:
+    LDA.L CR_Aika
+    CMP.W #!CR_Uusinta
     BNE .paluu
     JSL TG_UusiYritys
   .paluu:
@@ -319,7 +322,7 @@ CC_Epaonnistui:
 
 ; Pelissä hän syöksyy jokaisella askeleella, kun piikkiseinä on lähellä (x < 768). Harjoitteluhuoneessa ei ole piikkejä.
 ; Palauttaa N = 1, jos syöksy alkaa.
-CC_Piikkiseina:
+CR_Piikkiseina:
     LDA.L TG_Tila
     BEQ +
     LDA.W #$0000
@@ -330,7 +333,7 @@ CC_Piikkiseina:
 
 pushpc
 org FightAI_Crocomire_6_SteppingForward_step    ; LDA.W Enemy.XPosition : CMP.W CrocomireConstants_XThresholdSpikeWall
-    JSL CC_Piikkiseina
+    JSL CR_Piikkiseina
     NOP
     NOP
 warnpc FightAI_Crocomire_6_SteppingForward_step+6
