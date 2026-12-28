@@ -513,6 +513,11 @@ Käyttäjän päätökset 27.12.2026. Nykyiset 12 tekniikkaa julkaistaan ensin. 
   takaisin sen viereen, ja nousun huipulla lasketaan toinen pommi. Ensimmäinen pommi antaa heikon työnnön, joka vie pallon toisen luo,
   ja se nostaa kunnolla. Kaksi työntöä vie noin 42 pikseliä ylös ja eteen, eikä ketjulla ole ylärajaa. Toisen pommin ikkuna on 8 ruutua
   (23–30 työnnöstä), pitkässä ketjussa viimeiset 5. Tasot vaativat ilmassa 2, 4, 4 ja 6 työntöä, ja portti laskee ne.
+- **Continuous wall jump** (mitattu pelissä): pilarin yli hypännyt Samus potkaisee sen takareunasta eteenpäin, joten vauhti säilyy. Peli
+  hyväksyy potkun vain, jos asento on vaihtunut pyörimisen aikana: Samus osuu kattoon, kuten The Moatissa, tai eteen-nuoli päästetään ja
+  painetaan uudestaan. Huoneiden katto on 7 tai 8 laatan korkeudella ja pilari kaksi laattaa tasannetta korkeampi. Silloin seinän vierestä
+  hyppyyn jää 4–6 ruutua ja potkuun 1–6 ruutua sen mukaan, kuinka aikaisin hyppää. Kaksi potkua samalla hypyllä jätettiin pois: millään
+  mitoilla molempiin ei jäänyt kahta ruutua. Raon voi ylittää juosten, joten maalin pylvään avaa vain potku jokaisesta pilarista.
 
 ### Lopputasot
 
