@@ -49,7 +49,7 @@ BR_Reitti         = $7FFB64 ; 1 = kaikki kolme on löydetty: käytävän salaine
 BR_VihjeHuoneet   = $7FFB66 ; kolme sanaa: välihuoneet 1-8, joissa vihjeet ovat tällä kierroksella
 BR_VihjeLoydetyt  = $7FFB6C ; bitit 0-2: mitkä edellisistä on löydetty
 BR_VihjePaikka    = $7FFB6E ; tämän huoneen vihjeen paikka 0-2, $FFFF = huoneessa ei ole vihjettä tai se on löydetty
-BR_VarjoVilahti   = $7FFB70 ; 0 = varjo ei ole vielä näkynyt tässä huoneessa, 1 = näkyy, 2 = on kadonnut
+BR_VarjoVilahti   = $7FFB70 ; huoneen varjo: 0 = seisoo paikallaan, 1 = pakenee, 2 = on kadonnut
 BR_VihjePaikat    = $7FFB72 ; kolme sanaa: monennessako paikassa (0-2) kunkin huoneen vihje on
 BR_VihjeLukko     = $7FFB78 ; testejä varten: paikka 1-3, johon jokaisen huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
 !BR_V4Muisti      = $7FFB60
@@ -236,6 +236,8 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Huoneet_83_Loppu = $83CFFF
 !ROM_Huoneet_84_Alku  = $84EFD3  ; PLM:t
 !ROM_Huoneet_84_Loppu = $84F1FF
+!ROM_Reitti_84_Alku   = $84F980  ; käytävän salaisen reitin PLM
+!ROM_Reitti_84_Loppu  = $84F9FF
 !ROM_Huoneet_8F_Alku  = $8FE99B  ; huoneiden otsikot
 !ROM_Huoneet_8F_Loppu = $8FEBFF
 !ROM_Huoneet_CE_Alku  = $CEB22E  ; pakattu kenttädata
@@ -273,7 +275,7 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_84_2_Alku     = $84F200  ; paluureittien piirtolistat (tyokalut/tg.py)
 !ROM_TG_84_2_Loppu    = $84F3FF
 !ROM_TG_84_3_Alku     = $84F880
-!ROM_TG_84_3_Loppu    = $84F9FF
+!ROM_TG_84_3_Loppu    = $84F97F
 !ROM_TG_83_Alku       = $83E000  ; yhteinen ovi
 !ROM_TG_83_Loppu      = $83E0FF
 !ROM_TG_8F_Alku       = $8FEC00  ; huoneiden otsikot ja PLM-luettelot (tyokalut/tg.py)

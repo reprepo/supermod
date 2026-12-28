@@ -2,7 +2,7 @@
 import unittest
 
 from ajuri import Peli
-from huoneapu import JALUSTAT, hyppaa_jalustalle
+from huoneapu import hyppaa_jalustalle, jalustat, oikealla_ovella, viestin_eteen, viestin_paikka
 from kierros import (AMMUKSET, ARVONNAT, CROCOMIRE, ENERGIA, GOLDEN_TORIZO, GRAPPLE, HI_JUMP, KRAID, KYKY, KYVYT, MOTHER_BRAIN,
                      PLASMA, POMOT, SCREW, SPACE_JUMP, SPAZER, SPRING_BALL, UUSI_KYKY, VALINNAT, VALINNAT_HARD, VARIA,
                      aloita_kierros, aseta_kyvyt, huone, kaada, kulje, merkitse_puuttuviksi, poistu, pomon_aseet, pomon_huone, pomon_kyvyt,
@@ -98,7 +98,7 @@ class Ovella:
             raise AssertionError("ovi ei vienyt halliin: " + peli.tilanne())
         if perille:
             peli.aja_pelitilaan(8)
-            assert peli.lue("RoomPointer") == huone(peli, "Huone_Halli")
+            assert peli.lue("RoomPointer") == huone(peli, f"Huone_Vali_{pomo}")
         return peli
 
 
@@ -177,7 +177,7 @@ class Arvonta(unittest.TestCase):
 
     def kulje_viestiin(self, peli):
         nahty = peli.lue("BR_ViestiNahty")
-        siirra(peli, 0x98 if peli.lue("BR_Valinta") == 1 else 0xF8, 0x8B)
+        viestin_eteen(peli)
         peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
         for _ in range(200):
             if peli.lue("BR_ViestiNahty") != nahty:
@@ -185,7 +185,7 @@ class Arvonta(unittest.TestCase):
             peli.aja(1, "oikea")
         self.assertNotEqual(peli.lue("BR_ViestiNahty"), nahty)
         if peli.lue("BR_Valinta") == 1:
-            self.assertLess(peli.lue("SamusXPosition"), JALUSTAT[0] * 16 - 16, "viesti ei pysäytä hyppyä jalustalle")
+            self.assertLess(peli.lue("SamusXPosition"), jalustat(peli.lue("BR_Valihuone"))[0][0] * 16 - 16, "viesti ei pysäytä hyppyä jalustalle")
         peli.aja(40)
 
     def test_viesti_ja_tauko_eivat_nayta_puuttuvaa(self):
@@ -199,13 +199,13 @@ class Arvonta(unittest.TestCase):
         self.assertEqual(viesti(peli), ["GRAPPLING BEAM"])
 
         peli = ovella.halliin(4, (GRAPPLE,), BR_ViestiNahty=4) # ainoa uusi kyky puuttuu: viestiä ei tule
-        siirra(peli, 0xF8, 0x8B)
+        viestin_eteen(peli)
         peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
         for _ in range(30):
             peli.aja(1, "oikea")
         self.assertEqual(peli.lue("BR_ViestiNahty"), 5)
         self.assertEqual(viesti(peli), [])
-        self.assertGreater(peli.lue("SamusXPosition"), 0x104, "mikään ei pysäytä Samusta")
+        self.assertGreater(peli.lue("SamusXPosition"), viestin_paikka(4) + 4, "mikään ei pysäytä Samusta")
 
         sivut = []
         for puuttuu in ((), (HI_JUMP,)):
@@ -293,7 +293,7 @@ class VaikeaKierros(unittest.TestCase):
                 for nimi, arvo in (("Energy", 100), ("Missiles", 100), ("SuperMissiles", 10)):
                     peli.kirjoita(nimi, arvo)
                 odotettu, alku = tila(peli), peli.tallenna()
-                siirra(peli, 0x1C0, 0x8B, askel=8)
+                siirra(peli, *oikealla_ovella(peli.lue("BR_Valihuone")), askel=8)
                 self.assertFalse(kulje(peli, "oikea", 300))
                 for mita, muutos in ((ENERGIA, {"Energy": 850}), (AMMUKSET, {"Missiles": 150, "SuperMissiles": 35}),
                                      (UUSI_KYKY, {})):
@@ -306,8 +306,8 @@ class VaikeaKierros(unittest.TestCase):
                         peli.aja(60)
                     self.assertEqual(tila(peli), odotettu | muutos)
                     self.assertEqual(HI_JUMP in puuttuvat(peli), mita != UUSI_KYKY)
-                self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
-                self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava") if pomo == 9 else pomon_huone(peli, pomo))
+                self.assertTrue(kulje(peli, "oikea", 1500), peli.tilanne())
+                self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, pomo))
 
     def test_ensimmaisen_pomon_jalkeen_saa_taydennyksen_tai_kyvyn_etuajassa(self):
         ovella = Ovella()
@@ -323,7 +323,7 @@ class VaikeaKierros(unittest.TestCase):
                 peli.kirjoita("Energy", 100)
                 peli.kirjoita("Missiles", 20)
                 odotettu, kyvyt, alku = tila(peli) | muutos, pomon_kyvyt(1), peli.tallenna()
-                siirra(peli, 0x1C0, 0x8B, askel=8)
+                siirra(peli, *oikealla_ovella(peli.lue("BR_Valihuone")), askel=8)
                 self.assertFalse(kulje(peli, "oikea", 300), "ovi odottaa valintaa")
                 peli.lataa(alku)
                 peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
@@ -387,8 +387,8 @@ class VaikeaKierros(unittest.TestCase):
         hyppaa_jalustalle(peli, ENERGIA)
         peli.aja(13)
         self.assertEqual(peli.lue("Energy"), 850)
-        self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
+        self.assertTrue(kulje(peli, "oikea", 1500), peli.tilanne())
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, MOTHER_BRAIN))
 
 
 class Valinta(unittest.TestCase):
@@ -485,7 +485,7 @@ class Valinta(unittest.TestCase):
             if tehty:
                 valitse(peli, ENERGIA)
             peli.kirjoita("BR_ViestiNahty", 5)
-            siirra(peli, 0x1C0, 0x8B, askel=8)
+            siirra(peli, *oikealla_ovella(peli.lue("BR_Valihuone")), askel=8)
             self.assertEqual(kulje(peli, "oikea", 400), tehty)
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 4))
 
@@ -554,13 +554,11 @@ class PahinTapaus(unittest.TestCase):
             self.assertEqual(peli.lue("Energy"), energia, "Samus ei käy hapossa")
         else:
             self.assertTrue(poistu(peli, numero), peli.tilanne())
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos" if numero == MOTHER_BRAIN else "Huone_Halli"))
+        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Tulos" if numero == MOTHER_BRAIN else f"Huone_Vali_{numero + 1}"))
 
     def test_kaytavasta_mother_brainin_luo(self):
         peli = Ovella().halliin(9, tuple(k for k in KAIKKI))
         self.assertEqual(peli.lue("BR_Valinta"), 0)
-        self.assertTrue(kulje(peli, "oikea", 1500))
-        self.assertEqual(peli.lue("RoomPointer"), huone(peli, "Huone_Kaytava"))
         self.assertTrue(kulje(peli, "oikea", 1500))
         self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, MOTHER_BRAIN))
 

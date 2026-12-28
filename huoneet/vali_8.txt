@@ -1,2 +1,123 @@
-# Välihuone 8 (väliaikainen)
-pohja vali_1.txt
+# Välihuone 8, ennen Ridleytä: hissikuilu Norfairin syvyyksiin. Seinissä on kynnenjälkiä.
+koko 3 2
+laatasto A
+varjo 43 26
+ovi vasen 6 0
+ovi oikea 22 1
+jalustat 23 29 33 37
+pylvas 1A2 1A2 1A2
+viesti 24
+musiikki 18 5
+tehoste kipinat
+# Helppo: syvennys kuilun oikeassa seinässä matkalla alas
+vihje 1 12 15
+# Perustekniikka: seinähypyillä ylös kapeaa kuilua
+vihje 2 28 9
+# Vaikea: leveä seinähyppykuilu huoneen keskellä
+vihje 3 17 6
+
+[merkit]
+. FF
+# Tausta
+a 3C0|3C1
+b 3C2|3C3
+c 3E0|3E1
+d 3E2|3E3
+p 29B
+q 2C0
+r 2C1
+, 80
+A 10D kiintea
+B 100 kiintea
+C 101 kiintea
+D 102 kiintea
+E 114h kiintea
+F 107 kiintea
+G 107h kiintea
+H 114 kiintea
+I 105h kiintea
+J 105 kiintea
+K 191 kiintea
+L 113 kiintea
+
+[leimat]
+kynnet:
+13E 13E 13E
+
+[kartta]
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AABBCBCBBDCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+EF.........GHADDDCCDAADBBBBCCAAAAAAAAAAAAAAAAAAA
+DC.........IHJ......IJ.......GHAAAAAAAAAAAAAAAAA
+...........GHF......GF.......IHAAAAAAAAAAAAAAAAA
+...........IHJ......IJ.......GHAAAAAAAAAAAAAAAAA
+...........GHF......GF.......IHAAAAAAAAAAAAAAAAA
+...........IHJ......IJ.......GHAAAAAAAAAAAAAAAAA
+KKKKK......GHJ......GJ...KKKKAAAAAAAAAAAAAAAAAAA
+LLDCB......IHF......IF...GLLLAAAAAAAAAAAAAAAAAAA
+EJ.........CBJ......GJ...IHAAAAAAAAAAAAAAAAAAAAA
+EF...........G......IF...GHAAAAAAAAAAAAAAAAAAAAA
+EJ...........I......GJ...IHAAAAAAAAAAAAAAAAAAAAA
+EF...........G......IF...GHAAAAAAAAAAAAAAAAAAAAA
+EJ.........KKJ......GJ...IHAAAAAAAAAAAAAAAAAAAAA
+EF.........ILF......IF...GHAAAAAAAAAAAAAAAAAAAAA
+EJ.........GHJ......GJ...IHDCDDDCDCCDCDCBDCDBCAA
+EF.........IHF......IF...GF...................GH
+EJ......KK.GHJ......GJ...IJ...................IH
+EF.........IHF......IF...BC...................CB
+EJ.........GHJ......GJ..........................
+EF.........BBC......CC..........................
+AAKKK...........................................
+EF..............................................
+EJ........................................KKKKKK
+EF........................................GLLLLL
+AAKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKAAAAAA
+AALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+[tausta]
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+cdcdcdpdpdcdcdcrcdcrcdcdcdcrcdcdcdcrcdcdcrcdcdcd
+bababapapabababqbabqbabababqbabababqbababqbababa
+
+[leimaukset]
+4 13 kynnet
+3 14 kynnet
+6 21 kynnet
+5 22 kynnet
+16 10 kynnet
+15 11 kynnet
+39 21 kynnet
+38 22 kynnet

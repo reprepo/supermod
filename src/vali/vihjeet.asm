@@ -122,8 +122,14 @@ Vihje_Alusta:
     JMP.W Vali_LuoPLM
 
 ; PLM:n jokainen ruutu. X = PLM. Kun Samus koskee vihjeeseen, merkitsee sen löydetyksi, kertoo määrän ja palauttaa C = 1.
+; Tauon häivytyksissä PLM:t pyörivät yhä: vihje odottaa, kunnes peli jatkuu, jotta viesti ei aukea pimenevään kuvaan.
 Vihje_Kosketus:
-    PHX
+    LDA.W GameState
+    CMP.W #$0008
+    BEQ +
+    CLC
+    RTL
++   PHX
     JSL Calculate_PLM_Block_Coordinates
     LDA.W PLM_XBlock
     LDX.W SamusXPosition

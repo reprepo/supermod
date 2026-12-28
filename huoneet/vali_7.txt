@@ -1,2 +1,117 @@
-# Välihuone 7 (väliaikainen)
-pohja vali_1.txt
+# Välihuone 7, ennen Golden Torizoa: patsassali. Yksi patsas puuttuu jalustaltaan.
+koko 2 2
+laatasto 9
+varjo 12 26
+ovi vasen 22 0
+ovi oikea 22 1
+jalustat 23 16 20 24
+pylvas 1A2 1A2 1A2
+viesti 8
+musiikki 18 5
+tehoste ei
+# Helppo: ammuttava lohko tyhjässä jalustassa
+vihje 1 12 27
+# Perustekniikka: pommi seinään patsaan takana
+vihje 2 3 27
+# Vaikea: mockball murenevan lattian yli suoraan seinähyppykuiluun
+vihje 3 23 6
+
+[merkit]
+. FF
+# Tausta
+, 80
+p 2C0
+q 2C1
+a 2D8
+b 2BB
+c 2BC
+d 2DB
+r 300
+s 301
+0 81 kiintea
+A 1EF kiintea
+B 1CB kiintea
+C 1A2h kiintea
+D 1A2 kiintea
+E 191 kiintea
+F 1FD murtuva 00
+G 1FA pommitettava 04
+H 1CF ammuttava 04
+
+[leimat]
+chozo:
+. 45 46
+64 65 66
+47 48 49
+
+[kartta]
+0000000000000000000AAAAAAAAAAAAA
+0000000000000000000AAABBBBBBBAAA
+0000000000000000000AAC.......DAA
+0000000000000000000AAC.......DAA
+0000000000000000000AAC.......DAA
+0000000000000000000AAC.......DAA
+0000000000000000000AAC.......DAA
+0000000000000000000AAAEEEE...DAA
+0000000000000000000AAAAAAC...DAA
+0000000000000000000AAAAAAC...DAA
+00000000000000000000000AAC...DAA
+AAAAAAAAAAAAAAAAAAAAAAAAAC...DAA
+AAAAAAAAAAAAAAAAAAAAAAAAAC...DAA
+AAABBBBBBBBBBBBBBBBBBAAAAC...DAA
+AAC..................DAAAC...DAA
+AAC..................DAAAC...DAA
+AAC..................BBBBB...DAA
+AAC..........................DAA
+AAC....EEEEEEEEEEEEEEFFFFFEEEAAA
+AAC....BBBBBBBBBBBBBB.....DAAAAA
+AAC.......................DAAAAA
+BBB.......................BBBBBB
+...BB...........................
+................................
+................................
+................................
+EEEEEEE....BBB............EEEEEE
+AAC...G....H.B............DAAAAA
+AAAEEEAEEEEAEAEEEEEEEEEEEEAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA000
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA000
+00000000000000000000000000000000
+
+[tausta]
+ddqdddddqdddddqdddddqdddddqddddd
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+ddpdddddpdddddpdddddpdddddpddddd
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+ddqdddddqdddddqdddddqdddddqddddd
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+ddpdddddpdddddpdddddpdddddpddddd
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+ddqdddddqdddddqdddddqdddddqddddd
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+aapaaaaapaaaaapaaaaapaaaaapaaaaa
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+ddqdddddqdddddqdddddqdddddqddddd
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+aapaaaaapaaaaapaaaaapaaaaapaaaaa
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+ddqdddddqdddddqdddddqdddddqddddd
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+ddpdddddpdddddpdddddpdddddpddddd
+,,q,,,,,q,,,,,q,,,,,q,,,,,q,,,,,
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+ddqdddddqdddddqdddddqdddddqddddd
+,,p,,,,,p,,,,,p,,,,,p,,,,,p,,,,,
+
+[leimaukset]
+7 25 chozo
+14 15 chozo

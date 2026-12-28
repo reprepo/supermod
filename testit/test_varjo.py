@@ -13,6 +13,7 @@ class VarjoPeli(HuonePeli):
     def __init__(self):
         super().__init__()
         self.mene("Ovi_Vali_9", 9)
+        self.kirjoita("BR_VarjoVilahti", 2)             # huoneen oma vilahdus on ohi eikä koske varjoon
         self.aja(120)
         self.kutsu("Varjo_Alusta")
         self.aja(1)

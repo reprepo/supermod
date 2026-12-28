@@ -5,6 +5,7 @@ org !ROM_Vali_9B_Alku
 incsrc "vali/pohja.asm"         ; huoneen alustus, tiedot, valo ja ruudun kulku
 incsrc "vali/nimet.asm"         ; valintajalustojen nimet
 incsrc "vali/vihjeet.asm"       ; vihjeiden arvonta ja keräys
+incsrc "vali/vilahdus.asm"      ; varjon vilahdukset
 incsrc "vali/tehosteet.asm"     ; huoneiden omat tehosteet
 warnpc !ROM_Vali_9B_Loppu+1
 
