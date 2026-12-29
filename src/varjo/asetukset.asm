@@ -27,8 +27,9 @@
 !VS_Varoitus_N      = 50        ; välähdys ennen hyökkäystä
 !VS_Varoitus_H      = 32
 !VS_Varoitus_R      = 22        ; raivossa
-!VS_Paluu           = 28        ; varjo katoaa vilkkuen ja ilmestyy peilikuvana
-!VS_Piilossa        = 75        ; jos Samus jää keskelle, varjo odottaa näin kauan ja hyökkää sitten seinän vierestä
+!VS_PaluuNopeus     = 5         ; pikseliä ruudussa kohti peilipaikkaa tai seinää
+!VS_PaluuKeskella   = 36        ; jos Samus pysyy keskellä näin kauan, varjo hyökkää seinän vierestä
+!VS_PaluuEnintaan   = 90        ; enimmäisaika paluulle, ettei jatkuva väistely lukitse paluutilaan
 
 ; Juoksu
 !VS_Juoksu_N        = $0220

@@ -49,7 +49,7 @@ VS_Otsikko:
     dw $0066, 0, VS_InitAI, 1, 0                ; huuto osumasta, pomo, alustus, osia, -
     dw VS_MainAI, CommonA3_GrappleAI_CancelGrappleBeam, VS_MainAI, VS_MainAI
     dw 0, 0 : dd 0
-    dw CommonA3_NormalEnemyPowerBombAI_NoDeathCheck, 0 : dd 0
+    dw VS_PowerBombAI, 0 : dd 0
     dw VS_TouchAI, VS_ShotAI, 0
     dl Tiles_Boyon
     db 5
@@ -197,6 +197,14 @@ VS_InitAI:
 VS_ShotAI:
     JSL NormalEnemyShotAI_NoDeathCheck_NoEnemyShotGraphic_External
     RTL
+
+VS_PowerBombAI:
+    LDX.W EnemyIndex
+    LDA.W Enemy_properties,X
+    BIT.W #$0400                        ; aineeton varjo ei ota vahinkoa power bombistakaan
+    BNE +
+    JSL NormalEnemyPowerBombAI_NoDeathCheck_External
++   RTL
 
 VS_TouchAI:
     LDA.W SamusInvincibilityTimer
@@ -433,6 +441,10 @@ VS_AloitaPeili:
     BNE +
     LDA.W #$0002                        ; NORMAL: kuva laahaa perässä, joten varjolla on oma asento
     STA.L Varjo_Peili
+    LDA.W Pose
+    STA.L Varjo_Asento
+    LDA.W SamusAnimationFrame
+    STA.L Varjo_Ruutu
     LDX.W #$00F8
 -   JSR VS_RenkaaseenX
     TXA
@@ -493,6 +505,13 @@ VS_Vaista:                              ; hyppy ylös. Varoitus kestää ainakin
     STA.L VS_KVY
     LDA.W #$0001
     STA.L VS_Ilmassa
+    LDA.L VS_KY
+    CMP.W #!VS_Lattia-19
+    BCC +
+    LDA.W #!VS_Lattia-19
+    STA.L VS_KY
++   LDY.W #VS_A_Putoaa
+    JSR VS_Asento
     RTS
 
 VS_Peili_ammu:
@@ -642,10 +661,23 @@ VS_ValitseHyokkays:
     STA.L Varjo_Peili
     INC
     STA.L VS_Valahdys
-    STA.L VS_Ilmassa
     STA.L Varjo_Nakyy
     JSR VS_Pysahdy
     JSR VS_KatsoSamukseen
+    LDA.L VS_KY
+    CMP.W #!VS_Lattia-22
+    BCC .ilmassa
+    LDA.W #$0000
+    STA.L VS_Ilmassa
+    LDY.W #VS_A_Kyykky
+    BRA .asento
+  .ilmassa:
+    LDA.W #$0001
+    STA.L VS_Ilmassa
+    LDY.W #VS_A_Putoaa
+  .asento:
+    JSR VS_Asento
+    JSR VS_Liiku
     LDA.W #!T_Varoitus
     JMP VS_Tilaan
   .hyokkaykset:                         ; säde, ohjus, superohjus, pommit
@@ -928,38 +960,130 @@ VS_Syoksy:
     LDA.W #!T_Syoksy
     JMP VS_Tilaan
 
-; Varjo vilkkuu pois ja ilmestyy peilikuvana, kun Samus ei ole huoneen keskellä, jossa peilikuva osuisi häneen. Jos Samus jää
-; keskelle, varjo ei odota loputtomiin vaan hyökkää.
+; Varjo siirtyy näkyvästi peilipaikkaan ilman katoamista tai teleporttausta. Jos Samus jää huoneen keskelle, jossa peilikuva
+; osuisi häneen, varjo siirtyy kauemmalle sivulle ja hyökkää sieltä.
+; DP_Temp12 = kohde X, DP_Temp14 = kohde Y, DP_Temp16 = 1 jos Samus on keskellä, DP_Temp18 = liikkui vaakasuunnassa.
 VS_Paluu:
-    LDA.L VS_Aika
-    LSR
-    AND.W #$0001
+    LDA.W #$0001
     STA.L Varjo_Nakyy
-    LDA.L VS_Aika
-    CMP.W #!VS_Paluu
-    BCC .paluu
+    STZ.B DP_Temp16
+    STZ.B DP_Temp18
     LDA.W SamusXPosition
     SEC
     SBC.W #$0080-32
     CMP.W #$0040
-    BCC .piilossa
-    JMP VS_AloitaPeili
-  .piilossa:
+    BCC .keskella
     LDA.W #$0000
-    STA.L Varjo_Nakyy
-    LDA.L VS_Aika
-    CMP.W #!VS_Paluu+!VS_Piilossa
-    BCC .paluu
-    LDA.W SamusXPosition                ; keskellä ei voi olla turvassa: hyökkäys kauempaa seinältä
+    STA.L VS_Ajastin
+    LDA.W #$0100
+    SEC
+    SBC.W SamusXPosition
+    STA.B DP_Temp12
+    LDA.W SamusYPosition
+    STA.B DP_Temp14
+    BRA .siirry
+  .keskella:
+    INC.B DP_Temp16
+    LDA.L VS_Ajastin
+    INC
+    STA.L VS_Ajastin
+    LDA.W SamusXPosition
     CMP.W #$0080
     LDA.W #$0040
     BCS +
     LDA.W #$00C0
-+   STA.L VS_KX
++   STA.B DP_Temp12
+    LDA.W #!VS_Lattia-21
+    STA.B DP_Temp14
+  .siirry:
+    LDA.B DP_Temp12
+    SEC
+    SBC.L VS_KX
+    BEQ .y
+    BMI .vasemmalle
+    STZ.B DP_Temp1A
+    CMP.W #!VS_PaluuNopeus+1
+    BCC .aseta_x
+    LDA.W #!VS_PaluuNopeus
+    BRA .aseta_x
+  .vasemmalle:
+    CMP.W #-!VS_PaluuNopeus
+    BCS +
+    LDA.W #-!VS_PaluuNopeus
++   LDY.W #$0002
+    STY.B DP_Temp1A
+  .aseta_x:
+    CLC
+    ADC.L VS_KX
+    STA.L VS_KX
+    LDA.B DP_Temp1A
+    STA.L VS_Suunta
+    INC.B DP_Temp18
+  .y:
+    LDA.B DP_Temp14
+    SEC
+    SBC.L VS_KY
+    BEQ .tarkista
+    BMI .ylos
+    CMP.W #!VS_PaluuNopeus+1
+    BCC .aseta_y
+    LDA.W #!VS_PaluuNopeus
+    BRA .aseta_y
+  .ylos:
+    CMP.W #-!VS_PaluuNopeus
+    BCS .aseta_y
+    LDA.W #-!VS_PaluuNopeus
+  .aseta_y:
+    CLC
+    ADC.L VS_KY
+    STA.L VS_KY
+  .tarkista:
+    LDA.L VS_KX
+    CMP.B DP_Temp12
+    BNE .liikkeessa
+    LDA.L VS_KY
+    CMP.B DP_Temp14
+    BNE .liikkeessa
+    LDA.B DP_Temp16
+    BEQ .peiliin
+    LDA.L VS_Ajastin
+    CMP.W #!VS_PaluuKeskella
+    BCC .liikkeessa
+  .hyokkaa:
     LDA.W #!VS_Liikkuu
     JSR VS_Ominaisuudet
     JMP VS_ValitseHyokkays
-  .paluu:
+  .peiliin:
+    JMP VS_AloitaPeili
+  .liikkeessa:
+    LDA.L VS_Aika
+    CMP.W #!VS_PaluuEnintaan
+    BCC .asento
+    LDA.L VS_KX
+    SEC
+    SBC.W SamusXPosition
+    BPL +
+    EOR.W #$FFFF
+    INC
++   CMP.W #$0018
+    BCS .hyokkaa
+  .asento:
+    LDA.L VS_KY
+    CMP.W #!VS_Lattia-24
+    BCC .kierre
+    LDA.B DP_Temp18
+    BNE .juoksu
+    JSR VS_KatsoSamukseen
+    LDY.W #VS_A_Seisoo
+    BRA .animoi
+  .juoksu:
+    LDY.W #VS_A_Juoksee
+    BRA .animoi
+  .kierre:
+    LDY.W #VS_A_Kierre
+  .animoi:
+    JSR VS_Asento
+    JSL Varjo_Animoi
     RTS
 
 VS_AloitaRaivo:
@@ -1028,6 +1152,7 @@ VS_Kuolema:
     AND.W #$001F
     SEC
     SBC.W #$0010
+    CLC
     ADC.L VS_KX
     STA.B DP_Temp12
     LDA.W RandomNumberSeed+1

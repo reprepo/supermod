@@ -238,6 +238,53 @@ class Keskella(unittest.TestCase):
                         hyokkayksia += 1
                     self.assertEqual(hyokkayksia, 3)
 
+    def test_paluu_ei_katoa_eika_teleporttaa(self):
+        """Hyökkäyksen jälkeen varjo siirtyy näkyvästi takaisin peilikuvaan ilman katoamista, teleporttausta tai yhden ruudun väärää asentoa."""
+        for vaikea in (0, 1):
+            with self.subTest(vaikea=vaikea):
+                taistelu = Varjotaistelu(vaikea)
+                peli = taistelu.peli
+                taistelu.odota(PEILI)
+                paluita = 0
+                for _ in range(2):
+                    while taistelu.tila != PALUU:
+                        peli.kirjoita("SamusInvincibilityTimer", 60)
+                        peli.kirjoita("Energy", ENERGIA)
+                        peli.aja(1, "vasen")
+                    edellinen = (peli.lue("Varjo_X"), peli.lue("Varjo_Y"))
+                    ruutuja = 0
+                    while taistelu.tila == PALUU:
+                        peli.kirjoita("SamusInvincibilityTimer", 60)
+                        peli.kirjoita("Energy", ENERGIA)
+                        peli.aja(1, "vasen")
+                        nyt = (peli.lue("Varjo_X"), peli.lue("Varjo_Y"))
+                        self.assertEqual(peli.lue("Varjo_Nakyy"), 1, "varjo ei katoa paluussa")
+                        self.assertLessEqual(abs(nyt[0] - edellinen[0]), 6, f"x hyppäsi {edellinen} -> {nyt}")
+                        self.assertLessEqual(abs(nyt[1] - edellinen[1]), 12, f"y hyppäsi {edellinen} -> {nyt}")
+                        edellinen = nyt
+                        ruutuja += 1
+                        self.assertLess(ruutuja, 120, "paluu jäi jumiin")
+                    self.assertEqual(taistelu.tila, PEILI)
+                    self.assertEqual(peli.lue("Varjo_Nakyy"), 1)
+                    if not vaikea:
+                        self.assertEqual(peli.lue("Varjo_Asento"), peli.lue("Pose"), "ensimmäisellä peiliruudulla oikea asento")
+                    paluita += 1
+                self.assertEqual(paluita, 2)
+
+    def test_varoitus_ei_vilauta_vanhaa_asentoa(self):
+        """Siirtymä peilikuvasta varoitukseen vaihtaa heti kyykkyyn/putoamiseen eikä käännä peiliasentoa väärin päin."""
+        for vaikea in (0, 1):
+            with self.subTest(vaikea=vaikea):
+                taistelu = Varjotaistelu(vaikea)
+                peli = taistelu.peli
+                taistelu.odota(PEILI)
+                while taistelu.tila == PEILI:
+                    peli.kirjoita("SamusInvincibilityTimer", 60)
+                    peli.aja(1, "oikea")
+                self.assertEqual(taistelu.tila, VAROITUS)
+                self.assertIn(peli.lue("Varjo_Asento"), (0x27, 0x28, 0x29, 0x2A))
+                self.assertEqual(peli.lue("Varjo_Peili"), 0)
+
     def pysy(self, taistelu, x):
         taistelu.peli.kirjoita("SamusXPosition", x)
         taistelu.peli.kirjoita("SamusInvincibilityTimer", 60)
@@ -335,6 +382,18 @@ class Vahingot(unittest.TestCase):
                 break
         self.assertEqual(kunto - taistelu.kunto, 200)
         self.assertEqual(peli.lue(taistelu.muuttuja("VS_AseVahinko", 6)), 25)
+
+    def test_power_bomb_ei_vahingoita_aineetonta_varjoa(self):
+        """Aineeton varjo (alku, paluu, raivoon) ei ota vahinkoa power bombista."""
+        taistelu = Varjotaistelu(1)
+        peli = taistelu.peli
+        self.assertEqual(taistelu.tila, ALKU)
+        kunto = taistelu.kunto
+        peli.kirjoita("SelectedHUDItem", 3)
+        for _ in range(2):
+            peli.paina("alas", jalkeen=8)
+        peli.paina("x", jalkeen=100)
+        self.assertEqual(taistelu.kunto, kunto, "alkupimeydessä aineeton varjo ei ota vahinkoa")
 
     def test_hard_on_kaksinkertainen(self):
         """Paikallaan seisovaan Samukseen osuu sama säde kummallakin vaikeudella. Puku jakaa vahingon neljällä."""

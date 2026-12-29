@@ -998,8 +998,9 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   huoneeseen `Huone_Varjo` (`huoneet/varjo.txt`). Huone on symmetrinen, koska varjo on Samuksen peilikuva. Kello ei käy siellä.
 - Varjo on pelin tavallinen vihollinen, joten kaikki ammukset osuvat siihen tavalliseen tapaan. Kuvan piirtää huoneen koodi.
 - **Kulku:** peilikuva pimeässä, sitten valot ja musiikki. Varjo peilaa Samuksen liikkeet ja vastaa tämän laukauksiin. Valkoinen
-  välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa peilikuvaksi.
-  Jos Samus jää huoneen keskelle, peilikuva osuisi häneen. Varjo odottaa silloin hetken piilossa ja hyökkää seinän vierestä.
+  välähdys varoittaa, ja varjo irtoaa hyökkäykseen: juoksu, hypyt, sarjatuli tai pallo ja pommit. Sen jälkeen se palaa näkyvästi
+  liikkuen peilikuvaksi (ei katoa eikä teleporttaa). Jos Samus jää huoneen keskelle, peilikuva osuisi häneen, joten varjo siirtyy
+  sivulle seinän viereen ja hyökkää sieltä.
 - **NORMAL:** kunto 10 000, ja peilikuva laahaa 14 ruutua Samuksen perässä. Varjo hyppää lähestyvän laukauksen yli ja hyökkää heti sen
   jälkeen, joten paikallaan ampuminen ei riitä. **HARD:** ei väistöä, mutta kunto 16 000, tarkka peilikuva, nopeammat
   hyökkäykset ja kaksinkertainen vahinko. Kunnosta 7 000 alkaa raivo: valot sammuvat, varjo ei enää peilaa ja sillä on uusi syöksy.

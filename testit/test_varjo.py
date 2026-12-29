@@ -99,6 +99,38 @@ class Piirto(unittest.TestCase):
             self.assertEqual(varjo, samus)
             self.assertEqual(peli.lue("Varjo_KuvaAsento"), 0xFFFF, "peilikuva ei siirrä laattoja")
 
+    def test_peilikuva_ei_katoa_laskeutumisessa_eika_vilkussa(self):
+        """Laskeutumisasennoissa ($A4-$A7) SamusSpritemapYPositionissa on pelin oma 16-bittinen bugi, eikä varjo saa kadota siihen."""
+        peli = VarjoPeli()
+        nahdyt_laskeutumiset = set()
+        for suunta in ("oikea", "vasen"):
+            peli.kirjoita("SamusInvincibilityTimer", 90)
+            for n in range(70):
+                peli.nayta(0, peili=1, dx=0)
+                napit = (suunta, "a") if n < 12 else (suunta,) if n < 24 else ()
+                peli.piirra(*napit)
+                asento = peli.lue("Pose")
+                varjo = peli.spritet(True)
+                self.assertTrue(varjo, f"varjo katosi asennossa {hex(asento)} (inv={peli.lue('SamusInvincibilityTimer')})")
+                if 0xA4 <= asento <= 0xA7:
+                    nahdyt_laskeutumiset.add(asento)
+                for _, y, *_ in varjo:
+                    self.assertLess(abs(y - peli.lue("Varjo_Y")), 48)
+        self.assertTrue(nahdyt_laskeutumiset, "yhtään laskeutumisasentoa ($A4-$A7) ei nähty")
+
+    def test_vaakasyoksy_piirtaa_alaosan_ja_pystysyoksy_ei(self):
+        """Vaakasuora shinespark ($C9/$CA) piirtää myös jalat, pystysuora ($CB/$CC) ei, eikä tyhjä osoitin ($D7/0) piirrä roskaa."""
+        peli = VarjoPeli()
+        for asento, odotettu in ((0xC9, 9), (0xCA, 9), (0xCB, 5), (0xCC, 5)):
+            peli.nayta(asento, ruutu=0, dx=0)
+            peli.piirra()
+            self.assertEqual(len(peli.spritet(True)), odotettu, hex(asento))
+        peli.kirjoita(0x7E0000, 0x0010)
+        peli.nayta(0xD7, ruutu=0, dx=0)
+        peli.piirra()
+        self.assertGreater(len(peli.spritet(True)), 0)
+        self.assertLess(len(peli.spritet(True)), 12)
+
     def test_nakymaton_varjo_ei_piirra_eika_siirra(self):
         """Muistissa on roskaa ennen alustusta: Varjo_Alusta tekee siitä näkymättömän varjon."""
         peli = VarjoPeli()

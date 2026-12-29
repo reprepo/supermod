@@ -204,17 +204,9 @@ Varjo_Piirra:
     RTL
 
 ; Palauttaa A = spritekuvan siirto pystysuunnassa asennon paikasta. Samat säännöt kuin pelissä: Calculate_SamusSpritemapPosition.
+; Ei lueta SamusSpritemapYPositionia edes peilikuvassa (Varjo_Peili == 1): pelin omassa laskeutumisrutiinissa ($A4-$A7) on
+; 16-bittinen latausbugi ilman AND #$00FF -maskia, ja haavoittumattomuusvilkun pimeillä ruuduilla arvo jää päivittämättä.
 Varjo_KuvanKorkeus:
-    LDA.L Varjo_Peili
-    CMP.W #$0001
-    BNE .oma
-    LDA.W SamusSpritemapYPosition       ; peilikuva seuraa Samuksen kuvaa kaikissa asennoissa
-    CLC
-    ADC.W Layer1YPosition
-    SEC
-    SBC.W SamusYPosition
-    RTS
-  .oma:
     LDA.L Varjo_Asento
     BEQ .kameraan
     CMP.W #$009B
@@ -263,6 +255,10 @@ Varjo_KuvanKorkeus:
 ; C = 1, jos asennon alaosa on oma spritensä. Samat säännöt kuin pelissä: Draw_Samus_pointers.
 Varjo_OnkoAlaosaa:
     LDA.L Varjo_Asento
+    CMP.W #$00CB                        ; pystysyöksy (shinespark): ei alaosaa
+    BEQ .ei
+    CMP.W #$00CC
+    BEQ .ei
     ASL #3
     TAX
     LDA.L PoseDefinitions_movementType,X
@@ -308,7 +304,7 @@ Varjo_OnkoAlaosaa:
 ; Liikelajin kuvat, joissa alaosaa ei ole: alin <= kuva < ylin. $FFFF = katso ensin asento
   .alin:
     dw $00FF,$00FF,$00FF,$FFFF,$0000,$00FF,$00FF,$0000,$0000,$0000,$00FF,$00FF,$00FF,$00FF
-    dw $00FF,$FFFF,$00FF,$0000,$0000,$0000,$0003,$00FF,$00FF,$00FF,$00FF,$0002,$00FF,$0000
+    dw $00FF,$FFFF,$00FF,$0000,$0000,$0000,$0003,$00FF,$00FF,$00FF,$00FF,$0002,$00FF,$00FF
   .ylin:
     dw $00FF,$00FF,$00FF,$000B,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$00FF
     dw $00FF,$0000,$00FF,$00FF,$00FF,$00FF,$000D,$00FF,$00FF,$00FF,$00FF,$0009,$00FF,$00FF
@@ -318,6 +314,8 @@ Varjo_Sprite:
     ASL
     TAX
     LDY.W SamusSpritemapTable,X
+    BNE .osoite
+    RTS
   .osoite:
     LDA.B DP_Temp1C
     BNE .oma
