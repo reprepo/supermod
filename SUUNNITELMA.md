@@ -114,7 +114,8 @@ Kauhu tehdään valolla, hiljaisuudella ja odotuksella, ei verellä. Huoneissa k
 - `BR_Valmis`: kulku kirjoittaa 1, kun viimeinen pomo on voitettu. Tuloshuone kirjoittaa 2, kun valo on palannut, ja vasta silloin
   tulokset tulevat näkyviin. Vain Start vie alkuruutuun, koska A on hyppynappi.
 - Boss rushissa Start avaa suoraan taukovalikon SAMUS-sivun. Karttaa ei ole, joten L ja R eivät tee mitään ja niiden painikkeet
-  puuttuvat. Tavallisen pelin taukovalikko on ennallaan.
+  puuttuvat. Alareunassa näytetään ohje (`SELECT / MAIN MENU`, `START / RESUME`), ja Select palaa tauolta asetusvalikkoon
+  (OPTION MODE). Tavallisen pelin taukovalikko on ennallaan.
 - Game Over kertoo, monesko pomo oli vuorossa ja paljonko kello näytti. YES aloittaa kierroksen alusta, NO vie alkuruutuun.
 - HARD-kierroksella tulosten otsikko on HARD CLEAR eikä CLEAR TIME, ja Game Overin tilannerivi alkaa sanalla HARD.
 - Pomon aika on kellon kulku siitä, kun ovi hänen huoneeseensa aukeaa, siihen, kun kello pysähtyy hänen jälkeensä: yleensä

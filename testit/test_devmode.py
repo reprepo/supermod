@@ -621,16 +621,23 @@ class EiJaaPaalle(unittest.TestCase):
         odota_ohjaus(peli)
         self.tarkista_kierros(peli)
 
-    def test_tauon_select_ei_tee_mitaan_tavallisissa_peleissa(self):
-        for alku in (aloita_kierros, self.tavallinen):
-            peli = alku()
-            peli.paina("start")
-            peli.aja_pelitilaan(15)
-            peli.aja(5)
-            self.assertNotEqual(hud(peli, 1), "SELECT")
-            peli.paina("select")
-            peli.aja(30)
-            self.assertEqual(peli.lue("GameState"), 15)
+    def test_tauon_select_ei_vie_listalle_tavallisissa_peleissa(self):
+        peli = self.tavallinen()
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        self.assertNotEqual(hud(peli, 1), "SELECT")
+        peli.paina("select")
+        peli.aja(30)
+        self.assertEqual(peli.lue("GameState"), 15)
+
+        peli = aloita_kierros()
+        peli.paina("start")
+        peli.aja_pelitilaan(15)
+        peli.aja(5)
+        self.assertNotEqual(hud(peli, 1), "SELECT")
+        peli.paina("select")
+        peli.aja_kunnes(lambda: (peli.lue("GameState"), peli.lue("GameOptionsMenuIndex")) == (2, ASETUKSET), 900)
 
     def tavallinen(self):
         peli = Peli()

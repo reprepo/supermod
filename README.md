@@ -64,7 +64,8 @@ Hyvä tietää:
 - Kun välihuoneessa on kolme jalustaa, valitse hyppäämällä yhden päälle ja seisomalla siinä hetki paikallasi. Muut katoavat, ja ovi
   eteenpäin aukeaa vasta sitten.
 - Pikkukartan paikalla näkyy, monesko pomo on menossa ja paljonko aikaa on kulunut. Himmeä kello on pysähdyksissä.
-- Start avaa suoraan SAMUS-sivun, jolla kykyjä voi kytkeä päälle ja pois. Karttaa ei ole.
+- Start avaa suoraan SAMUS-sivun, jolla kykyjä voi kytkeä päälle ja pois. Karttaa ei ole. Tauolta pääsee takaisin valikkoon
+  Selectillä.
 - Kuoleman jälkeen YES aloittaa kierroksen alusta ja NO vie alkuruutuun.
 - Tuloksista pääsee alkuruutuun Startilla.
 

@@ -177,7 +177,8 @@ BR_ValitseBossRush:
     JMP GameOptionsMenu_StartGame_fadeScreen
 
 ; === Tauko: vain SAMUS-sivu =================================================
-; Boss rushissa ei ole karttaa, joten Start avaa suoraan kykysivun. L ja R painikkeineen puuttuvat.
+; Boss rushissa ei ole karttaa, joten Start avaa suoraan kykysivun. L ja R painikkeineen puuttuvat,
+; ja alareunassa kerrotaan SELECT (MAIN MENU) ja START (RESUME).
 
 !Tauko_TyhjaLaatta = $2801      ; painikerivin tausta
 !Tauko_Painikkeet  = PauseMenuTilemap+(25*$40)    ; taulukon rivit 25 ja 26, jotka peli lähettää joka ruudulla
@@ -204,7 +205,7 @@ BR_LataaTauko:
     DEX
     DEX
     BPL -
-    JSL TG_TaukoPainikkeet
+    JSL BR_TaukoPainikkeet
     JSR Update_PauseMenu_L_R_Start_VRAMTilemap
   .valmis:
     RTS
@@ -317,12 +318,82 @@ BR_TaukoRuutu:
     BEQ +                                       ; jo himmeä
     JSR BR_HimmennaKello
 +   JSL Dev_Tauko
-    PLB
+    LDA.L Dev_Tila
+    BNE +
+    JSR BR_Tauko
++   PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
   .harjoitus:
     JSL TG_Tauko
     BRA .valmis
+
+; Boss rushin taukovalikon alareuna: pelin EXIT- ja START-painikkeiden tilalla kerrotaan SELECT (MAIN MENU) ja START (RESUME).
+; Training Grounds piirtää omansa (TG_TaukoPainikkeet), ja devmode säilyttää pelin oman painikkeen.
+!BRP_Rivi   = PauseMenuTilemap+(25*$40)+2       ; sarakkeet 1-30 riveillä 25 ja 26
+!BRP_Tyhja  = $2801
+!BRP_Nappi  = $2800                             ; valkoinen
+!BRP_Teksti = $2400                             ; kulta
+
+BR_TaukoPainikkeet:
+    LDA.L TG_Tila
+    BEQ +
+    JML TG_TaukoPainikkeet
++   LDA.L Dev_Tila
+    BNE .paluu
+    PHB
+    PHK
+    PLB
+    JSR BR_PiirraTaukoPainikkeet
+    PLB
+  .paluu:
+    RTL
+
+BR_Tauko:
+    JSR BR_PiirraTaukoPainikkeet
+    STZ.W PauseMenu_ButtonPressedHighlightTimer ; ei kehystä START-painikkeelle, jota ei ole
+    LDA.W GameState
+    CMP.W #$000F                                ; ei enää, jos Start on jo sulkemassa taukoa
+    BNE .paluu
+    LDA.B DP_Controller1New
+    BIT.W #$2000
+    BEQ .paluu
+    JSR Dev_PalaaValikkoon
+  .paluu:
+    RTS
+
+BR_PiirraTaukoPainikkeet:
+    LDX.W #(20*2)-2
+    LDY.W #20-1
+-   LDA.W .napit,X
+    STA.L !BRP_Rivi,X
+    LDA.W .tekstit,Y
+    AND.W #$00FF
+    CMP.W #' '
+    BNE +
+    LDA.W #!BRP_Tyhja
+    BRA ++
++   CLC
+    ADC.W #!BRP_Teksti+$30-'A'
+++  STA.L !BRP_Rivi+$40,X
+    DEX
+    DEX
+    DEY
+    BPL -
+    LDX.W #(10*2)-2                             ; tyhjennetään myös oikea puoli: Start vaihtaa senkin paletin
+    LDA.W #!BRP_Tyhja
+-   STA.L !BRP_Rivi+(20*2),X
+    STA.L !BRP_Rivi+$40+(20*2),X
+    DEX
+    DEX
+    BPL -
+    RTS
+  .napit:                                       ; pelin pienet sanat SELECT ja START ovat kolme laattaa
+    dw !BRP_Nappi|$70,!BRP_Nappi|$71,!BRP_Nappi|$72
+    dw !BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja
+    dw !BRP_Nappi|$73,!BRP_Nappi|$74,!BRP_Nappi|$75,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja,!BRP_Tyhja
+  .tekstit:
+    db "MAIN MENU   RESUME  "
 
 BR_LaskeAikaa:
     LDA.L BR_Valmis

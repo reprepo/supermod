@@ -896,6 +896,20 @@ Dev_NollaaObjektit:
     BPL -
     RTS
 
+; Boss rushin tauolta suoraan OPTION MODE -valikkoon: sama pimeneminen ja puhdas paluu kuin Training Groundsin listalta.
+Dev_PalaaValikkoon:
+    JSR Dev_NollaaObjektit
+    LDA.W #$0001
+    STA.L Dev_Pelattu
+    STA.L TG_Valikossa
+    LDA.W #$0002
+    STA.W GameState
+    LDA.W #!Dev_TilaPoistu
+    STA.W GameOptionsMenuIndex
+    STZ.W ScreenFadeDelay
+    STZ.W ScreenFadeCounter
+    RTS
+
 ; === Taistelun aikana =======================================================
 
 ; Joka ruudulla, kun Dev_Tila = 1.

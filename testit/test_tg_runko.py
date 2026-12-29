@@ -287,10 +287,10 @@ class Tauko(unittest.TestCase):
         self.assertEqual((peli.lue("GameState"), self.painikkeet(peli)), (0x10, napit))
         self.assertEqual(peli.lue("PauseMenu_ButtonPressedHighlightTimer"), 0)
 
-    def test_boss_rushin_tauolla_on_pelin_oma_painike(self):
+    def test_boss_rushin_tauolla_on_valikon_painikkeet(self):
         peli = aloita_kierros()
         self.tauolle(peli)
-        self.assertEqual(self.painikkeet(peli), " " * 12 + "?" * 8 + " " * 12)
+        self.assertEqual(self.painikkeet(peli), " MAIN MENU   RESUME             ")
 
     def test_x_kaynnistaa_mallin_ja_nappi_lopettaa_sen(self):
         peli = harjoitus(WJ2)
