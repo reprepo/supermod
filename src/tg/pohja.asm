@@ -1012,7 +1012,12 @@ TG_Energia:
     BEQ .loppui
     BPL .paluu
   .loppui:
-    LDA.W #$0001
+    LDA.W ReserveTankMode                       ; automaattinen varatankki laukeaa kuten alkuperäisessä pelissä (R-Mode / G-Mode)
+    BIT.W #$0001
+    BEQ +
+    LDA.W ReserveEnergy
+    BNE .paluu
++   LDA.W #$0001
     STA.W Energy
     LDA.L SK_Kaynnissa
     BNE .alusta
@@ -1033,9 +1038,18 @@ TG_Energia:
     JML TG_Uudestaan
 
 ; Samus koskee oveen. Ovi 0: seuraavan tason alkuun, tai listaan, jos sitä ei ole. Ovi 1: edellisen tason maaliovelle.
-; Kutsu: BR_OviKohde. Ovi on Samukselle seinä.
+; Ovi 2: sisäinen Doorskip-harjoitusovi, joka aloittaa aidon GameState 9 -siirtymän (kumoutuu GameState 12:n lopussa).
+; Kutsu: BR_OviKohde. Ovet 0 ja 1 ovat Samukselle seiniä.
 TG_OviOsuma:
-    LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
+    LDX.W CurrentBlockIndex
+    LDA.L BTS,X
+    AND.W #$007F
+    CMP.W #$0002
+    BNE +
+    LDA.W #TG_Ovi
+    CLC
+    RTL
++   LDA.L TG_Malli                              ; malli ei vaihda huonetta, vaikka Samus liukuisi maalista oveen
     BNE .paluu
     LDA.L SK_Kaynnissa
     BEQ +

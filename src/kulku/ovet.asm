@@ -95,7 +95,13 @@ BR_OviOsuma:
     JSL BR_OviKohde
     BCS .kiinni
     STA.W DoorPointer
+    CMP.W #TG_Ovi
+    BEQ .doorskip
     LDA.W #DoorTransitionFunction_HandleElevator
+    BRA .siirtyma
+  .doorskip:
+    LDA.W #TG_DoorskipSiirtyma
+  .siirtyma:
     STA.W DoorTransitionFunction
     LDA.W #$0009
     STA.W GameState

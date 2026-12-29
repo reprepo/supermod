@@ -1,0 +1,53 @@
+# R-Mode, helppo: aktivoi R-Mode kynnyksellä avataksesi esteen maaliin.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+energia 99
+ovi oikea 9 0
+ovi vasen 9 1
+alku 2 13
+lahto 5
+maali 25 9 29 12
+plm TG_PLM_Este 20 9 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCBCCCCCCCCCCB
+B...................B..........B
+B...................B..........B
+B...................B..........B
+B...................B..........B
+B...................B..........B
+B...................B..........B
+B..............................B
+B..............................B
+B..............................B
+B..............................B
+BFFFFLFFFFLFFFFFFFFFBFFFFLLLLLLB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 9 viiva
+tausta 10 9 viiva
+tausta 25 9 viiva
+0 4 taso2

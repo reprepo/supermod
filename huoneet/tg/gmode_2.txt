@@ -1,0 +1,55 @@
+# G-Mode, helppo: aktivoi G-Mode kuivalla kynnyksellä, herää Ripperistä ja ylitä 14 laatan vedenalainen murtuva silta.
+merkisto _koulu.txt
+koko 3 1
+laatasto A
+energia 99
+vesi 10
+ovi oikea 6 0
+ovi vasen 6 1
+alku 2 10
+lahto 5
+maali 38 6 42 9
+paluu 18 12 31 12 F
+vihollinen Ripper 15 8 0 2800 0 8 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCBCCCCCCCCCCCCCCBCCCCCCCCCCCCCCB
+B................B..............B..............B
+B................B..............B..............B
+B................B..............B..............B
+B................B..............B..............B
+B................BBBBBBBBBBBBBBBB..............B
+B.................BBBBBBBBBBBBBB...............B
+B..............................................B
+BFFFFLFFFFLFFFF.....................FFFFLLLLLLFB
+BFFFFFFFFFFFFFFF...................FFFFFFFFFFFFB
+BFFFFFFFFFFFFFFFFFmmmmmmmmmmmmmmFFFFFFFFFFFFFFFB
+BFFFFFFFFFFFFFFFFF..............FFFFFFFFFFFFFFFB
+BFFFFFFFFFFFFFFFFF^^^^^^^^^^^^^^FFFFFFFFFFFFFFFB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 6 viiva
+tausta 10 6 viiva
+tausta 38 6 viiva
+0 4 taso2

@@ -51,6 +51,16 @@ BR_VaratankitTauolla:
   .laukaise:
     LDA.W ReserveEnergy
     RTS
+
+; Doorskip-harjoituksen testiovi: jos GameState 9 ei kumoutunut tauon kirkastumisessa (GameState 12), siirtymä keskeytetään
+; ja tekniikan rutiini antaa ajoituspalautteen (TGP_Kiinni = 1).
+TG_DoorskipSiirtyma:
+    LDA.W #$0008
+    STA.W GameState
+    LDA.W #$0001
+    STA.L TGP_Kiinni
+    CLC
+    RTS
 warnpc !ROM_Kulku_82_Loppu+1
 
 org RoomState_Crocomire_0+$18   ; Crocomiren huoneen alustus: dw RTS_8F91F6
@@ -129,10 +139,12 @@ org $A9C592                 ; Mother Brainin sateenkaarisäde, energia loppuu: C
 
 org BR_OvetLoppu
 
-; Z = huijausnäppäimet ovat pohjassa. Boss rushissa aina ei: varusteet tulevat vain kierroksesta.
+; Z = huijausnäppäimet ovat pohjassa. Boss rushissa (1) aina ei: varusteet tulevat vain kierroksesta.
+; Tavallisessa pelissä (0) ja Training Groundsissa (2) alkuperäinen GT Code toimii.
 BR_GTHuijaus:
     LDA.L BR_Tila
-    BNE .paluu
+    CMP.W #$0001
+    BEQ .paluu
     LDA.B DP_Controller1Input
     CMP.W #$C0C0
   .paluu:

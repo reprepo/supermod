@@ -29,6 +29,8 @@ TG_Silmukka:
     BEQ .himmenee
     CMP.W #$0012
     BEQ .himmenee
+    CMP.W #$001B                                ; automaattinen varatankki: R-Mode/G-Mode-nauha ohjaa X-Rayta täytön aikana
+    BEQ .himmenee
     CMP.W #$0008
     BNE .muuTila
     LDA.L TG_Hidastus                           ; joka toinen ruutu jää väliin. Sillä painettu nappi siirtyy seuraavalle

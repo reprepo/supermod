@@ -1,0 +1,56 @@
+# G-Mode, normaali: aktivoi G-Mode ja ylitä kaksi pitkää vedenalaista murtuvaa siltaa piikkien yläpuolelta.
+merkisto _koulu.txt
+koko 4 1
+laatasto A
+energia 99
+vesi 11
+ovi oikea 6 0
+ovi vasen 6 1
+alku 2 10
+lahto 5
+maali 53 6 57 9
+paluu 18 12 29 12 F
+paluu 35 12 46 12 F
+vihollinen Ripper 15 8 0 2800 0 8 0
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCBCCCCCCCCCCCCBCCCCBCCCCCCCCCCCCBCCCCCCCCCCCCCCB
+B................B............B....B............B..............B
+B................B............B....B............B..............B
+B................B............B....B............B..............B
+B................B............B....B............B..............B
+B................BBBBBBBBBBBBBB....BBBBBBBBBBBBBB..............B
+B.................BBBBBBBBBBBB......BBBBBBBBBBBB...............B
+B..............................................................B
+BFFFFLFFFFLFFFF...................................FFFFLLLLLLLLFB
+BFFFFFFFFFFFFFFF.................................FFFFFFFFFFFFFFB
+BFFFFFFFFFFFFFFFFFmmmmmmmmmmmmFFFFFmmmmmmmmmmmmFFFFFFFFFFFFFFFFB
+BFFFFFFFFFFFFFFFFF............FFFFF............FFFFFFFFFFFFFFFFB
+BFFFFFFFFFFFFFFFFF^^^^^^^^^^^^FFFFF^^^^^^^^^^^^FFFFFFFFFFFFFFFFB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 6 viiva
+tausta 10 6 viiva
+tausta 53 6 viiva
+0 4 taso3
