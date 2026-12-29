@@ -46,7 +46,7 @@ BR_ViestiLista    = $7FFB50 ; viestiin tulevien nimien osoitteet pankissa $85, e
 BR_Valihuone      = $7FFB60 ; välihuone, jossa Samus on: 1-9. 0 = muu huone
 BR_Vihjeita       = $7FFB62 ; löydettyjä vihjeitä 0-3
 BR_Reitti         = $7FFB64 ; 1 = kaikki kolme on löydetty: käytävän salainen ovi on auki. Tämän lukee Varjo-Samus
-BR_VihjeHuoneet   = $7FFB66 ; kolme sanaa: välihuoneet 1-8, joissa vihjeet ovat tällä kierroksella
+BR_VihjeHuoneet   = $7FFB66 ; kolme sanaa: välihuoneet (1, 4 ja 8), joissa vihjeet ovat tällä kierroksella
 BR_VihjeLoydetyt  = $7FFB6C ; bitit 0-2: mitkä edellisistä on löydetty
 BR_VihjePaikka    = $7FFB6E ; tämän huoneen vihjeen paikka 0-2, $FFFF = huoneessa ei ole vihjettä tai se on löydetty
 BR_VarjoVilahti   = $7FFB70 ; huoneen varjo: 0 = seisoo paikallaan, 1 = pakenee, 2 = on kadonnut
@@ -54,6 +54,18 @@ BR_VihjePaikat    = $7FFB72 ; kolme sanaa: monennessako paikassa (0-2) kunkin hu
 BR_VihjeLukko     = $7FFB78 ; testejä varten: paikka 1-3, johon jokaisen huoneen vihje tulee aina. 0 = arvottu. Ei nollaudu itsestään
 !BR_V4Muisti_Alku = $7FFB60
 !BR_V4MuistiKoko  = $18     ; BR_VihjeLukko jää yli
+
+; Peruspelin HARD-lisät (hardpeli.asm): $7FFB80-FB9F
+HP_AsemaHinta     = $7FFB80 ; täyttöaseman hinta (ohjuksia tai energiaa)
+HP_AsemaMaara     = $7FFB82 ; täyttöaseman täyttämä määrä
+HP_AsemaTyyppi    = $7FFB84 ; 0 = energia-asema, 1 = ohjusasema
+HP_LoppuKuolemat  = $7FFB86 ; 3 sanaa: sadat, kymmenet, ykköset loppuruudulle
+HP_Kuolemat       = $7FFB8C ; käynnissä olevan HARD-pelin kuolemat, 0-999
+HP_ValoRuutu      = $7FFB8E ; vaarallisten alueiden valopulssin ruutulaskuri
+HP_ValkeaSade     = $7FFB90 ; bittimaski: Samuksen ammukset 0-4, jotka ammuttiin 100 % energialla
+!HP_KuolematSRAM  = $701340 ; 3 paikkaa, 4 tavua kukin: kuolemat EOR avain ja käänteinen
+!HP_KuolemaAvain  = $4B4C
+!HP_LoppuSRAM     = $70134C ; 4 tavua: loppuvideon alussa talteen otettu HARD-lippu ja kuolemat (loppuvideo ylikirjoittaa $7F:n)
 ; $7FFA02-FA7F on Varjo-Samuksen (lisays-5) ja säilyy huoneesta toiseen. perusta.asm nollaa siitä vain vahinkolaskurit.
 
 ; V4: huoneen aikainen muisti. Sama alue on harjoitushuoneissa Training Groundsin (alla), mutta ne eivät ole koskaan yhtä aikaa päällä.
@@ -247,7 +259,9 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Kulku_84_Alku    = $84F800  ; PLM:t
 !ROM_Kulku_84_Loppu   = $84F87F
 !ROM_Kulku_85_Alku    = $859643  ; viestiruutu
-!ROM_Kulku_85_Loppu   = $859FFF
+!ROM_Kulku_85_Loppu   = $8599FF
+!ROM_HardPeli_85_Alku = $859A00  ; peruspelin HARD: täyttöasemien vahvistusviestit
+!ROM_HardPeli_85_Loppu = $859FFF
 !ROM_Kulku_8F_Alku    = $8FF800  ; huoneiden ja ovien rutiinit
 !ROM_Kulku_8F_Loppu   = $8FF8FF
 !ROM_Kulku_94_Alku    = $94B19F  ; ovien törmäykset
@@ -273,7 +287,9 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Vali_9B_Alku     = $9BCBFB  ; välihuoneet: JSL:llä kutsuttava koodi ja taulukot
 !ROM_Vali_9B_Loppu    = $9BDFFF
 !ROM_Vali_8C_Alku     = $8CF3E9  ; ja data
-!ROM_Vali_8C_Loppu    = $8CFFFF
+!ROM_Vali_8C_Loppu    = $8CF4FF
+!ROM_HardPeli_8C_Alku = $8CF500  ; loppuruudun DEATHS-spritemap
+!ROM_HardPeli_8C_Loppu = $8CF6FF
 !ROM_Varjo_81_Alku    = $81EF1A  ; Varjo-Samus (lisays-5)
 !ROM_Varjo_81_Loppu   = $81FEFF
 !ROM_Varjo_A3_Alku    = $A3F311  ; vihollispankki
@@ -302,8 +318,10 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_TG_84_Loppu      = $84F7FF
 !ROM_TG_84_2_Alku     = $84F200  ; vapaa: paluureittien laatat ovat lohkossa ROM_TG_Tiedot
 !ROM_TG_84_2_Loppu    = $84F3FF
-!ROM_TG_84_3_Alku     = $84F880  ; vapaa
+!ROM_TG_84_3_Alku     = $84F880  ; peruspelin HARD: täyttöasemien PLM-koukut
 !ROM_TG_84_3_Loppu    = $84F97F
+!ROM_HardPeli_84_Alku = !ROM_TG_84_3_Alku
+!ROM_HardPeli_84_Loppu = !ROM_TG_84_3_Loppu
 !ROM_TG_83_Alku       = $83E000  ; yhteinen ovi
 !ROM_TG_83_Loppu      = $83E0FF
 !ROM_TG_8F_Alku       = $8FEC00  ; huoneiden otsikot, yksi kutakin kokoa kohti (tyokalut/tg.py)
@@ -504,5 +522,17 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_V2_MB_Oma_Alku  = $A9FB70
 !ROM_V2_MB_Oma_Loppu = $A9FFFF
 
-; Jakamatta: $80:CD8E-CDFF, $80:FE00-FFBF, $85:FE00-FFFF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Peruspelin HARD-lisät (src/hardpeli/)
+!ROM_HardPeli_80_Alku  = $80FE00  ; NMI-valopulssi ja pakoajat
+!ROM_HardPeli_80_Loppu = $80FEFF
+!ROM_HardPeli_8B_Alku  = $8BF760  ; loppuruudun kuolemalaskuri
+!ROM_HardPeli_8B_Loppu = $8BFFFF
+!ROM_HardPeli_93_Alku  = $93F61D  ; valkean säteen piirron nopea tarkistus pankissa $93
+!ROM_HardPeli_93_Loppu = $93F6FF
+!ROM_HardPeli_A0_Alku  = $A0F7D3  ; vihollisten 1,125x nopeuden apukutsu pankissa $A0
+!ROM_HardPeli_A0_Loppu = $A0FAFF
+!ROM_HardPeli_F0_Alku  = $F08000  ; pääkoodi ja taulukot laajennetussa ROMissa
+!ROM_HardPeli_F0_Loppu = $F0FFFF
+
+; Jakamatta: $80:CD8E-CDFF, $80:FF00-FFBF ja muiden pankkien loput (disassemblyn Freespace_*).
 ; Rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.

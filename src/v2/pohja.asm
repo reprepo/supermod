@@ -165,7 +165,11 @@ org !ROM_V2_85_Alku
 V2_Vahinko:
     STA.B DP_Temp12
     LDA.L BR_Vaikea
-    BEQ .valmis
+    BNE .pomo
+    JSL HP_VihollisVahinko
+    LDA.W EquippedItems
+    RTL
+  .pomo:
     PHX
     JSR V2_HuoneenPomo
     BCC .paluu                  ; muualla kuin pomon huoneessa vahinko on tavallinen

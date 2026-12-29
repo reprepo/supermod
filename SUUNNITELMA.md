@@ -964,11 +964,26 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
 - Uuden pelin vaikeus valitaan asetusvalikossa rivillä START GAME vasemmalla ja oikealla. Tallennetun pelin vaikeutta ei voi vaihtaa:
   rivillä lukee HARD, jos peli on aloitettu sillä, ja muuten ei mitään. SAMUS DATA -ruudussa sana HARD on paikan nimen alla
   (`V2_NaytaHardTallennukset`). Kopiointi- ja poistonäkymissä sitä ei ole.
-- `V2_PeliValinta` on koko pelin vaikeus. `BR_Vaikea` on 1 vain elossa olevan pomon huoneessa. Muualla, Ceresissä ja voitetun pomon
-  huoneessa peli on alkuperäinen.
+- `V2_PeliValinta` on koko pelin vaikeus. `BR_Vaikea` on 1 vain elossa olevan pomon huoneessa (HARD-pomotaisteluissa). Muualla
+  peruspelissä ovat käytössä alla olevat peruspelin HARD-ominaisuudet.
 - Merkintä on osoitteessa `$701330`, 4 tavua tallennuspaikkaa kohti, paikkojen ulkopuolella. Se on sidottu paikan tarkistussummaan,
   joten se lakkaa olemasta voimassa, jos muu ROM tallentaa samaan paikkaan. NORMAL-peli ei kirjoita tallennusmuistiin mitään uutta.
-- Vahingon kerroin ja yhden osuman raja päätellään huoneesta (`V2_HuoneenPomo`). Muissa huoneissa vahinko on tavallinen.
+- Pomon vahingon kerroin ja yhden osuman raja päätellään huoneesta (`V2_HuoneenPomo`); tavallisten vihollisten vahinkokerroin toimii
+  erikseen sen ulkopuolella.
+- **Tavalliset viholliset (vahinko ja HP):** 1,75× vahinko (osumat ja ammukset, ei ympäristövahinko) ja 0,9× HP. Poikkeukset:
+  10 pomoa, pomohuoneiden apuviholliset, Ceresin Ridley, Mini-Kraid ja Tourianin Metroidit.
+- **Tavallisten vihollisten nopeus:** liike ja tekoäly 1,125× nopeampia. Koskee myös Mini-Kraidia ja Tourianin Metroideja liikkeessä;
+  ei pomohuoneita, ei Ceresin Ridleytä, ei hissejä, alusta, eläimiä eikä välivideoita.
+- **Täyden energian sädebonus:** täydellä pääenergialla (100 %, ei vaadi varatankkeja) lataamattomat ja ladatut säteet välkkyvät
+  valkoisina ja tekevät 1,25× vahinkoa laukaisuhetken mukaan. Ei käytössä HARD-pomotaisteluissa.
+- **Vaaralliset alueet (Norfair, Wrecked Ship, Maridia, Tourian):** kaikkien värien hidas valoisuuspulssi 1,0× ja 0,85× välillä.
+  Ei käytössä HARD-pomotaisteluissa.
+- **Täyttöasemat:** kysyvät vahvistuksen (YES/NO) ja kertovat hinnan. Energy Recharge maksaa 1 ohjuksen per 3 HP, ja Missile Reload
+  maksaa 1 HP per tavallinen ohjus ja pysähtyy 1 HP:hen. Alus täyttää yhä ilmaiseksi.
+- **Pakoajat:** Ceres 0:45 (1:00 sijaan) ja Zebes 2:00 (3:00 sijaan).
+- **Kuolemalaskuri (0–999):** tallentuu heti kuolemassa SRAMiin, nollautuu uudessa pelissä ja poistossa sekä kopioituu kopioinnissa.
+  Näkyy SAMUS DATA -ruudussa, taukovalikossa ja loppuruudussa.
+- **Muuttumattomat tilat:** NORMAL-peli, Boss Rush, Training Grounds ja HARD-pomotaistelut pysyvät muuttumattomina.
 - Power bomb hajottaa HARD-Spore Spawnin myrkkypilven. Räjähdys ja pilvi tarvitsevat samat HDMA-kanavat, ja ilman tätä räjähdys ei
   näkynyt ja energialukema katosi. Boss rushissa power bombeja ei vielä ole Spore Spawnin aikaan.
 - Testit: `testit/test_hardpeli.py` (pomot) ja `testit/test_hardpeli_kulku.py` (tallennus aluksella pomojen välissä, pomohuoneiden

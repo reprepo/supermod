@@ -17,4 +17,5 @@ incsrc "varjo.asm"    ; Varjo-Samuksen piirto
 incsrc "vali.asm"     ; pomojen välissä olevat huoneet: alustus, vihjeet ja tehosteet
 incsrc "huoneet.asm"  ; uudet huoneet
 incsrc "v2.asm"       ; vaikeutetut pomot
+incsrc "hardpeli.asm" ; peruspelin HARD-lisäsäännöt
 incsrc "tg.asm"       ; Training Grounds

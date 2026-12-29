@@ -82,12 +82,26 @@ vasemmalla tai oikealla NORMAL tilaan **HARD**. Aloita sitten kierros kuten tava
 
 ### HARD tavallisessa pelissä
 
-Samat vaikeutetut pomot saa myös tavalliseen peliin. Kun aloitat uuden pelin, vaihda rivillä START GAME vasemmalla tai oikealla
-NORMAL tilaan **HARD**.
+HARD-tilan saa myös tavalliseen peliin. Kun aloitat uuden pelin, vaihda rivillä START GAME vasemmalla tai oikealla NORMAL tilaan
+**HARD**.
 
-- Vain modin kymmenen pomoa muuttuvat. Muu peli on alkuperäinen, ja tallentaminen toimii kuten ennenkin.
-- Vaikeutta ei voi vaihtaa kesken pelin. Tallennetun HARD-pelin tunnistaa siitä, että rivillä START GAME lukee HARD.
-- NORMAL-peli on täsmälleen alkuperäinen.
+- **Vaikeutetut pomot:** modin kymmenen pomoa toimivat samoin kuin boss rushin HARD-tilassa.
+- **Tavalliset viholliset:** tekevät 1,75× vahinkoa (osumat ja ammukset, ei ympäristövahinko) ja niillä on 0,9× HP. Tämä ei koske
+  kymmentä pomoa, pomohuoneiden apuvihollisia, Ceresin Ridleytä, Mini-Kraidia eikä Tourianin Metroideja. Lisäksi tavallisten
+  vihollisten liike ja tekoäly ovat 1,125× nopeampia (koskee myös Mini-Kraidia ja Tourianin Metroideja liikkeessä; ei pomohuoneita,
+  Ceresin Ridleytä, hissejä, alusta, eläimiä eikä välivideoita).
+- **Täyden energian sädebonus:** kun pääenergia on 100 % (varatankkeja ei vaadita), lataamattomat ja ladatut säteet välkkyvät
+  valkoisina ja tekevät 1,25× vahinkoa laukaisuhetken mukaan (ei HARD-pomotaisteluissa).
+- **Vaaralliset alueet:** Norfairissa, Wrecked Shipissä, Maridiassa ja Tourianissa kaikkien värien valoisuus sykkii hitaasti
+  1,0× ja 0,85× välillä (ei HARD-pomotaisteluissa).
+- **Täyttöasemat:** kysyvät vahvistuksen (YES/NO) ja kertovat hinnan. Energy Recharge maksaa yhden ohjuksen per 3 HP, ja Missile
+  Reload maksaa 1 HP per tavallinen ohjus ja pysähtyy 1 HP:hen. Alus täyttää yhä ilmaiseksi.
+- **Tiukemmat pakoajat:** Ceres 0:45 (1:00 sijaan) ja Zebes 2:00 (3:00 sijaan).
+- **Kuolemalaskuri (0–999):** tallentuu heti kuolemassa, nollautuu uudessa pelissä ja poistossa, kopioituu tallennusta kopioitaessa
+  ja näkyy SAMUS DATA -ruudussa, taukovalikossa ja loppuruudussa.
+- **Tallennus ja muut tilat:** tallentaminen toimii kuten ennenkin, eikä vaikeutta voi vaihtaa kesken pelin. Tallennetun HARD-pelin
+  tunnistaa siitä, että rivillä START GAME lukee HARD. NORMAL-peli, Boss Rush, Training Grounds ja HARD-pomotaistelut pysyvät
+  muuttumattomina.
 
 ## Harjoittelutila: Training Grounds
 

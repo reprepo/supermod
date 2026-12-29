@@ -48,6 +48,8 @@ V2_HuoneVaihtuu:
     PLX
   .valmis:
     STA.L BR_Vaikea
+    LDA.W #$0000
+    STA.L HP_ValkeaSade
     RTL
 
 ; A = tallennuspaikka 0-2, johon peli juuri tallennettiin.
@@ -120,6 +122,7 @@ V2_KopioiMerkinta:
     STA.L V2_PeliValinta
     LDA.W TitleMenu_FileCopyDestSlot
     JSL V2_MerkitseTallennus
+    JSL HP_KopioiKuolemat
     PLA
     STA.L V2_PeliValinta
     INC.W PauseMenu_MenuIndex   ; korvatut käskyt
@@ -149,6 +152,7 @@ V2_NaytaHardTallennukset:
     STA.L MenuTilemap+4,X
     LDA.W #$206D
     STA.L MenuTilemap+6,X
+    JSL HP_NaytaKuolematValikossa
   .seuraava:
     DEY
     BPL .paikka

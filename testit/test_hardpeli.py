@@ -231,8 +231,10 @@ class Tallennus(unittest.TestCase):
         tallenna(peli, 1)
         sram = peli.sram()
         malli, ruutu = (self.ruudun_laatat(self.tallennuspaikkoihin(sram, rom)) for rom in (rakenna.ALKUP_ROM, None))
-        self.assertEqual({n: b for n, (a, b) in enumerate(zip(malli, ruutu)) if a != b},
-                         {7 * 32 + 3 + n: 0x206A + ord(kirjain) - ord("A") for n, kirjain in enumerate("HARD")})
+        odotetut = {7 * 32 + 3 + n: 0x206A + ord(kirjain) - ord("A") for n, kirjain in enumerate("HARD")}
+        odotetut.update({7 * 32 + 21 + n: 0x206A + ord(kirjain) - ord("A") for n, kirjain in enumerate("DEATHS")})
+        odotetut[7 * 32 + 30] = 0x2060
+        self.assertEqual({n: b for n, (a, b) in enumerate(zip(malli, ruutu)) if a != b}, odotetut)
 
         peli = self.tallennuspaikkoihin(sram)
         self.tallennusvalikko(peli, 4, 0x16, 0x18, 0x1A)            # DATA CLEAR, paikka A
@@ -324,9 +326,11 @@ class Vahinko(unittest.TestCase):
         self.assertEqual(self.osuma(peli), 40 * kerroin(numero) // 4)
 
     def test_muualla_vahinko_on_tavallinen(self):
+        """Peruspelin HARDissa muualla on 1,75x vihollisvahinko; NORMALissa tavallinen (ja pomokerroin ei karkaa ulos)."""
+        self.assertEqual(self.osuma(pelissa(0)), 40)
         peli = pelissa(1)
-        self.assertEqual(self.osuma(peli), 40)
-        peli.kirjoita("BR_Vaikea", 1)                               # vaikka kytkin jäisi päälle
+        self.assertEqual(self.osuma(peli), 70)
+        peli.kirjoita("BR_Vaikea", 1)                               # pomokerroin ei karkaa pomohuoneen ulkopuolelle
         self.assertEqual(self.osuma(peli), 40)
 
 

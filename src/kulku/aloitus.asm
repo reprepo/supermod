@@ -28,6 +28,7 @@ BR_AloitaPeli:
     BPL +
     STZ.W DisableMinimap
 +   LDA.L SRAMMirror_LoadingGameState
+    JSL HP_AloitaTaiLataa
     RTL
 
 
@@ -118,6 +119,7 @@ BR_LataaAloituspaikka:
     LDA.L BR_Tila
     BNE .bossRush
     STA.L BR_Vaikea         ; kuoleman jälkeen: tallennushuoneessa ei ole pomoa (V2_HuoneVaihtuu)
+    JSL HP_LataaKuolemat
     JML LoadFromLoadStation
   .bossRush:
     LDA.L TG_Tila

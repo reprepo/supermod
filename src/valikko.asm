@@ -187,7 +187,10 @@ BR_ValitseBossRush:
 BR_LataaTauko:
     JSR ContinueInitializingPauseMenu           ; korvattu käsky
     LDA.L BR_Tila
-    BEQ .valmis
+    BNE .bossRushTauko
+    JSL HP_TaukoKuolemat
+    RTS
+  .bossRushTauko:
     JSR EquipmentScreen_SetupReserveMode_and_DetermineInitialSelect
     JSL EquipmentScreen_TransferBG1Tilemap
     LDA.W #$0001
@@ -301,8 +304,13 @@ BR_PeliRuutu:
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
   .muu:                                         ; 0 = tavallinen peli, 2 = harjoitushuone
-    BMI .valmis
+    BMI .tavallinen
     JSL TG_HUD
+    BRA .valmis
+  .tavallinen:
+    LDA.L V2_PeliValinta
+    BEQ .valmis
+    JSL HP_ValoPulssi
     BRA .valmis
 
 BR_TaukoRuutu:
