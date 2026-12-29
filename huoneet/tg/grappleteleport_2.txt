@@ -1,0 +1,56 @@
+# Grapple Teleport, haaste: umpinainen seinä ja piikkikuoppa. Teleporttaa seinän ja kuopan yli maaliin.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+energia 99
+ovi oikea 9 0
+ovi vasen 9 1
+alku 2 13
+lahto 5
+maali 25 9 29 12
+paluu 19 9 19 12 .
+paluu 20 13 23 13 F
+
+[merkit]
+G 9B tartunta 00
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCBCCCCCCCCCCCB
+B..................B...........B
+B..................B...........B
+B..................B...........B
+B..................B...........B
+B..................B...........B
+B.................GB.....G.....B
+B..................B...........B
+B..................B...........B
+B..................B...........B
+B..................B...........B
+BFFFFLFFFFFFFFFFFFFB....FLLLLLLB
+BBBBBBBBBBBBBBBBBBBB^^^^BBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+
+[leimaukset]
+tausta 5 9 viiva
+tausta 25 9 viiva
+0 4 taso2

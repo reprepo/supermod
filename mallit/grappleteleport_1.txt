@@ -1,0 +1,8 @@
+# Tehty: testit/mallitekija.py
+76 oikea
+8
+3 r
+25 x r
+6 oikea x
+10
+15 oikea

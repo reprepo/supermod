@@ -4,6 +4,7 @@
 ; Kaikissa muissa laukauksissa Plasma jää pois, eikä charge-hyökkäystä tule. Training Groundsin ulkopuolella suojat eivät muuta mitään.
 
 !TGS_Molemmat    = $000C         ; Spazer ja Plasma
+!TGS_Chainsaw    = $000D         ; Wave, Spazer ja Plasma (ilman Icea: Chainsaw Beam)
 !TGS_Kaikki      = $100F         ; Charge, Wave, Ice, Spazer ja Plasma
 !TGS_Vasemmalle  = $0007         ; SamusProjectile_Directions
 
@@ -24,7 +25,25 @@ org FireSBA_powerBombsSelected              ; $90CCCA: LDA.W EquippedBeams : AND
 pullpc
 
 TG_LataamatonSade:
+    LDA.L TG_Tila
+    BEQ .salli
+    LDA.L TG_Tekniikka
+    CMP.W #TG_chainsaw
+    BNE .suojaa
+    LDA.L TG_Tekniikka+2
+    AND.W #$00FF
+    CMP.W #TG_chainsaw>>16
+    BNE .suojaa
+    LDA.W EquippedBeams
+    AND.W #$100F
+    CMP.W #!TGS_Chainsaw                        ; Chainsaw Beam -huoneessa sallitaan lataamaton $000D (Wave+Spazer+Plasma)
+    BEQ .salli
+  .suojaa:
     JSR TG_TurvallisetSateet
+    BRA .loppu
+  .salli:
+    LDA.W EquippedBeams
+  .loppu:
     ORA.W #$8000
     RTL
 
