@@ -15,11 +15,11 @@ from test_puku import KAYTOSSA, aseta, tallessa
 from test_v2_kierros import kaada_vaikea_crocomire
 from test_valikko import tulosrivi
 from test_varjotaistelu import ammu_varjo
-from valiapu import Ohjain, pahimmat_kyvyt
+from valiapu import VIHJEHUONEET, Ohjain, pahimmat_kyvyt
 from valireitit import REITIT
 from varjoapu import PEILI, VALMIS, Varjotaistelu
 
-VIHJEET = {0: {2: 3, 5: 1, 8: 2}, 1: {1: 2, 4: 3, 7: 1}}        # vaikeus -> välihuone -> paikka 1-3
+VIHJEET = {0: {1: 3, 4: 1, 8: 2}, 1: {1: 2, 4: 3, 8: 1}}        # vaikeus -> välihuone -> paikka 1-3
 PUUTTUVAT = {KRAID: HI_JUMP, CROCOMIRE: VARIA, 7: PLASMA}       # kun Samus menee välihuoneeseen, jossa on voitettu näin monta
 LOYDETYT = ("BR_Vihjeita", "BR_VihjeLoydetyt", "BR_Reitti")
 ENNATYKSET = 0x701400                                           # !TGE_Lohko1
@@ -46,9 +46,9 @@ class Jatkaja(Ohjain):
 
 
 def vihjeita_oikein(peli):
-    """Arvonnan tulos: kolme eri huonetta, ja yksi helppo, yksi perustekniikka ja yksi vaikea paikka."""
+    """Arvonnan tulos: vihjehuoneet (1, 4, 8), ja yksi helppo, yksi perustekniikka ja yksi vaikea paikka."""
     huoneet = sanat(peli, "BR_VihjeHuoneet")
-    return len(set(huoneet)) == 3 and set(huoneet) <= set(range(1, 9)) and sorted(sanat(peli, "BR_VihjePaikat")) == [0, 1, 2]
+    return set(huoneet) == set(VIHJEHUONEET) and sorted(sanat(peli, "BR_VihjePaikat")) == [0, 1, 2]
 
 
 def hae_vihje(peli, n, paikka):

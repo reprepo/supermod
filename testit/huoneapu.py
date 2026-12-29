@@ -144,8 +144,8 @@ def kuvaa(kansio):
     peli = HuonePeli()
     peli.mene_aloitukseen()
     peli.kuva(kansio / "aloitus.png")
-    # HARD-kierroksella jalustoja on muuallakin kuin huoneissa 2, 4, 6 ja 8, mutta huoneessa 3 niitä ei ole koskaan.
-    for n, kyky in zip(range(1, VALIHUONEITA + 1), (4, 4, None, 9, 6, 12, 13, 15, 14)):
+    # HARD-kierroksella jalustoja on muuallakin kuin huoneissa 2, 4, 6 ja 8, mutta huoneissa 1 ja 3 niitä ei ole koskaan.
+    for n, kyky in zip(range(1, VALIHUONEITA + 1), (None, 4, None, 9, 6, 12, 13, 15, 14)):
         peli.mene_valiin(n, kyky=kyky)
         peli.kuva(kansio / f"vali_{n}_vasen.png")
         x, y = oikealla_ovella(n)

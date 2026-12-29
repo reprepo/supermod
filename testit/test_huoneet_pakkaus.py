@@ -202,9 +202,9 @@ class Kartat(unittest.TestCase):
         Vinon bomb jumpin tunnelit ovat matalia tarkoituksella: niissä ollaan pallona, eikä raon yli voi hypätä.
         Mid-air morphin rakojen suut ovat matalia, jotta niihin pääsee vain pallona. Sama rako on BALL-sivun lopputasossa.
         Ceiling clipin tasolla 3 tasanteelta rullataan pallona matalaan rakoon X-Ray-nousua varten.
-        Välihuoneessa 5 on myös vinon bomb jumpin tunneli."""
+        Välihuoneissa 1 ja 5 on myös pommihyppytunneli, ja huoneessa 2 luolan kallion koristeet ovat pelaajan ulottumattomissa."""
         for kartta in KAIKKI_KARTAT:
-            if kartta.nimi.startswith(("vinobomb_", "midairmorph_", "loppuball_", "ceilingclip_3", "vali_5")):
+            if kartta.nimi.startswith(("vinobomb_", "midairmorph_", "loppuball_", "ceilingclip_3", "vali_1", "vali_2", "vali_5")):
                 continue
             leveys, korkeus = kartta.laattoja
             ilmaa = [[s >> 12 == huoneet.TYYPIT["ilma"] for s, _ in rivi] for rivi in kartta.etuala]
@@ -246,8 +246,8 @@ class Kartat(unittest.TestCase):
                 self.assertTrue(lattiat & {0x314, 0x316, 0x330}, (kartta.nimi, x, y))
 
     def test_tausta_ei_peita_samusta(self):
-        """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle. Välihuoneen 5 lasiputki tekee niin tarkoituksella."""
-        lasi = {f"{x:X}" for x in range(0x32B, 0x33F)}
+        """Etummainen (prioriteetti 1) taustalaatta piirtyisi Samuksen päälle. Välihuoneen 1 piilotunneli ja huoneen 5 lasiputki tekevät niin tarkoituksella."""
+        sallitut = {"vali_1": {"16A", "16E", "196"}, "vali_5": {f"{x:X}" for x in range(0x32B, 0x33F)}}
         rom = rakenna.ALKUP_ROM.read_bytes()
         for kartta in KAIKKI_KARTAT:
             laatasto = Laatasto(rom, kartta.laatasto)
@@ -255,7 +255,7 @@ class Kartat(unittest.TestCase):
             taulu = laatasto.taulu
             etummaiset = {f"{s & 0x3FF:X}" for rivi in kartta.tausta or () for s, _ in rivi
                           if any(taulu[(s & 0x3FF) * 8 + k] & 0x20 for k in (1, 3, 5, 7))}
-            self.assertEqual(etummaiset - (lasi if kartta.nimi == "vali_5" else set()), set(), kartta.nimi)
+            self.assertEqual(etummaiset - sallitut.get(kartta.nimi, set()), set(), kartta.nimi)
 
 
 if __name__ == "__main__":

@@ -1,20 +1,20 @@
 # Välihuone 1, ennen Spore Spawnia: umpeen kasvanut Chozo-kasvihuone.
-koko 2 2
+koko 3 2
 laatasto 6
-varjo 28 26
+varjo 44 27
 ovi vasen 22 0
-ovi oikea 22 1
-jalustat 23 14 18 22
+ovi oikea 23 1
 pylvas 19D 19D 19D
 viesti 10
 musiikki F 5
 tehoste itiot
 # Helppo: ammuttava lohko oikean oven kynnyksen alla, takana pallokolo
-vihje 1 29 27
+vihje 1 16 15
 # Perustekniikka: pommi lattiaan, ja sen alla käytävä
-vihje 2 5 29
+vihje 2 1 2
 # Vaikea: vasemman oven yllä ammuttava katto, seinähypyillä ylös ja mockball murenevan lattian yli
-vihje 3 29 12
+vihje 3 41 11
+valo 16
 
 [merkit]
 . FF
@@ -55,6 +55,23 @@ V 17B kiintea
 W 1B9 ammuttava 04
 X 16Ch kiintea
 Y 1AB pommitettava 04
+O 1E6 rinne
+Z 1E5 rinne
+c 1E7 rinne
+d 1E8 rinne
+s 169 rinne
+t 189 rinne
+e FFh rinne 56
+f FF rinne 12
+g 56 piikki
+h 58 pommitettava
+i 58 pommitettava 04
+j 16B ammuttava 04
+m 16B pommitettava 04
+n 16B ammuttava
+o 16A murtuva
+p 16A ammuttava
+q 16B murtuva
 
 [leimat]
 chozo:
@@ -80,80 +97,80 @@ koynnos2:
 196 197
 
 [kartta]
-00000000000000000000000000000000
-00000000000000000000000000000000
-0000ABBBBBBBBBBBBBBC000000000000
-0ABBDEEEEEEEEEEEEEFGBC0000000000
-BDEEEEEHIHHHIHIIHFEEEGBC00000000
-EEEEHHH..........HHEEEEGBBBBBBBB
-FFFH...............IHFFFFFFFEEEE
-EEJ..................KEEEEEHHHEE
-EEJ..................KEEEEH...KE
-EEJ..................KEEEJ....KF
-FEJ..................KEFFJ....KE
-EEJ..................IHIHH....KF
-EEJ...........................KE
-EFJ...LMNMLMMNNMMLMLMPPQQPLMLMEE
-FEJ...KFEFEEFEEFEEEEJ.....KEEEEE
-EEJ...KEEEFEEERSSTEFJ.....KERSSS
-EEJ...KEEEEFEEU00VFEJ.....KFU000
-EFJ...KEFEEEEFGBBDEEJ.....KEGC00
-FEJ...KFHHHHFEEFEEEEH.....KEEGBB
-EEFWWWHI....IHHIHHHH......HEFEEF
-EEJ........................IIFFE
-HHI..........................HIH
-................................
-................................
-................................
-................................
-NMMLLX....................LLMLLM
-EEFEEFLX..................W...KF
-SSTFFHHIYLMNLMMLNMNMNMMLLMENMNFE
-00VEJ....KEEEFFEEEEEEEFEEFEEEEEE
-00VEENLMLEFRSSSSSSSSSSSSSSSSSSSS
-00VEEEEFEFEU00000000000000000000
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBC
+VNMMMMMMMMMMMMMMMMMMMMMLKEEEEEEEEEEEEEEEEEEEEEEU
+V.......................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEE........NMMMMMMMML..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEEggggggggKEEEEEEEEJ..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEEEEEEEEEEEEEEEEEEEJ..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEEIHIHHHHHHHHHHHHHHH..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................NMMMMMMMMMMMMMMMMLKEEEEU
+VEEJ......................................KEEEEU
+VEEJ..NMMMMMMMMMMMMMMMMMqqqqqqqML....NNNNNKEEEEU
+VEEJ..KEEEEEEEEEEEEEEEEJ.......KJ....KEEEEEEEEEU
+VEEE..KEEEEEEEEEEEEEEEEJ.......KJ....KEEEEEEEEEU
+VEEE..m..........EEEEEEJ.......KJ....KEEEEEEEEEU
+VEEE..KEEEEEEEEEEEEEEEEJ.......KJ....KEEEEEEEEEU
+VEEE..KEEEEEEEEEEEEEEEEJ.......KJ....KEEEEEEEEEU
+VEEE..KEEEEEEEEEEEEEEEEJ.......KJ....KEEEEEEEEEU
+VHHIppIHIHIHIHHIIIHIHIIIoooooooIHooooHIIHIHHHHHU
+V.......aaaaa..................................U
+V..............................................U
+...............................................U
+................................................
+................................................
+................................................
+MMMMMMMLe.................fXMMMMMMML............
+EEEEEEEEMMMML............XMEEEEEEEEEMMMMMMMMMMMM
+EEEEEEEEEEEEEXMMMMMMMMMMLEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 
 [tausta]
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbb*
-aaaaaaawaa+aaaaawaaaaaawaaaawaaa
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa*aa
-bbbbbbbv+bbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbb*vbbb
-aaaaaa+waaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaaaawa*aawaaa
-byyy+byyybbyyybbyyybbyyybbyyybby
-llllllllllllllllllllllllllllllll
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aa+aaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaa*awaaaawaaa
-+bbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbb*bbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaaw*aaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbb*vbbbbbbvbbbbvbbb
-ayyyaayyyaayyyaayyyaayyyaayyyaay
-llllllllllllllllllllllllllllllll
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
-aaaaaaawaaaaaaaawaaaaaawaaaawaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbb
+bbbbbbbwaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbb*aaaaaavaaaaavaaa
+ab+aaaawaab*aaaawaa*aaawaaaavaaaaaaaaavaaaaavaaa
+baabbbbvbbbbbbbbvbbbbbbvbbbavaaaaaaaaavaa*aavaaa
+abaaaaavaaaaaaaavaaaaa*vaaaav*aaaaaaaavaaaaavaaa
++babbbbv+bbbbbbbvbbbbbbvbbbbvbbbaaaaaava*aaavaaa
+bbabaaawaaaaaaaawaaa*aawaaaawaaaaaaaaavaaaaavaaa
+bbabbbbvbbbbbbbbvbbbbbbvbbb*vbbbaaaaaavaaaaavaaa
+bbabaa+waaaaaaaawaaa*aawaaaawaaaaaaaaavaaaaavaaa
+bbbbbbbvbbbb*bbbvbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
+bbbbbbbwaaaaaaaawaaaa*awa*aawaaaaaaaaavaaaaavaaa
+bbbb+bbwbbbbbbbbw*bbbbbwbbaavaaaaaa*aava*aaavaaa
+bbbbbbbvaaaaaaaavaa*aaavaaaavaaaaaaaaavaaaaavaaa
+bbbbbbbvbbabbbbbvbbbbbbvIHHIIHIbaaaaaava*aaavaaa
+ab+baabvaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
+bbbbbbbEEEEEEEEE*bbbbbbvbbbbvb*baaaaaavaaaaavaaa
+aaaba*bvaaaaaaaawaaaa*awaaaawaaaaaaaaavaaaaavaaa
++bbbbbbvbbbbbbbbvbbbbbbv*bbbvbbbaaaa*avaaaaavaaa
+aaabaabwaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
+Nbbbaabvbbbabbbbvbb*bbbvbbbbvbbbaaaaaavaaaaavaaa
+aa*aaaawaaaaaa*awaaaaaawaaaawaaaaaaaa*vaaaa*vaaa
+bbbbbbbvb*bbbbbbvbbbb*bvbb*bvb*baa*aaavaaaaav*aa
+aaaaaaawaaaaaaaav*aaaaawaaaawaaaaaaaaavaaaaavaaa
+bb*bbbbvbbbbbbbbvbbbbbbvbbbbvbbb*aaaaavaa*aavaaa
+aaaaaaawaaaaaaaawaaaa*awbbbbwaaaaaa*aavaaaaavaaa
+bbbbb*bvbaaaabb*vbbbbbbvbbbbvb*baaaaaavaaaaavaaa
+aaaaaaavaaaaaaaavbbbbbbvbbbbvaaaaaaaaavaaa*av*aa
+aaaaaaavaaaaa*aavb*bbbbvbbbbv,aaaaaaaavaaaaavaaa
+aaaaaaavaaaaaaaawaaaaaawaaaavaaaaaaaaavaaaaavaaa
+bbbbbabvbbbbbbbbvbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
+aaaaaaawaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
+bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
 
 [leimaukset]
-9 25 chozo
-24 26 kukat
-11 27 kukat
-1 25 kukat
-27 25 kukat h
-9 11 allas
-15 10 kukka
-27 10 kukka
-7 11 kukat
+8 26 kukat
+19 27 kukat
+25 24 kukka
+4 23 kukka
+31 25 kukat
+8 11 kukat
+20 11 kukat
+37 11 kukat
+13 2 kukat

@@ -5,7 +5,7 @@ from ajuri import rakenna
 from huoneapu import PELAAMINEN, SAMUKSEN_JALAT, HuonePeli, hyppaa_jalustalle, jalustat, vali_kartta
 from huoneet_kuva import tiedostokohta
 
-VALINTAHUONEET = (1, 2, 4, 5, 6, 7, 8, 9)  # 1, 5, 7 ja 9 vain vaikeutetuilla pomoilla
+VALINTAHUONEET = (2, 4, 5, 6, 7, 8, 9)  # 5, 7 ja 9 vain vaikeutetuilla pomoilla
 KANSI = 0x8057
 VALKOINEN = (255, 255, 255)
 NIMET = ("MORPH", "BOMB", "CHARGE", "HI-JUMP", "SPAZER", "VARIA", "SPEED", "ICE", "WAVE", "GRAPPLE", "GRAVITY", "SPACE",

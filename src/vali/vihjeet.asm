@@ -1,42 +1,14 @@
-; Vihjeet: kolme joka kierroksella, eri huoneissa. Yksi on helpossa paikassa, yksi vaatii perustekniikan ja yksi vaikean, ja
-; arvonta päättää, mikä on missäkin. Jokainen paikka onnistuu kyvyillä, jotka Samuksella on siinä huoneessa aina.
-
-!Vihje_Huoneita = 8             ; vihjeitä on huoneissa 1-8. Huone 9 on käytävä, jossa reitti aukeaa
+; Vihjeet: kolme joka kierroksella välihuoneissa 1, 4 ja 8. Yksi on helpossa paikassa, yksi vaatii perustekniikan ja yksi
+; vaikean, ja arvonta päättää, mikä on missäkin. Jokainen paikka onnistuu kyvyillä, jotka Samuksella on siinä huoneessa aina.
 
 ; Uuden kierroksen arvonta. BR_AlustaKierros on nollannut muuttujat.
 Vihje_Arvo:
-    LDA.W #!Vihje_Huoneita
-    JSR Vihje_Satunnainen
-    INC
+    LDA.W #1
     STA.L BR_VihjeHuoneet
-    LDA.W #!Vihje_Huoneita-1    ; toinen: ensimmäinen hypätään yli
-    JSR Vihje_Satunnainen
-    INC
-    CMP.L BR_VihjeHuoneet
-    BCC +
-    INC
-+   STA.L BR_VihjeHuoneet+2
-    CMP.L BR_VihjeHuoneet
-    BCS .jarjestyksessa
-    STA.B DP_Temp12             ; pienempi ja suurempi kahdesta
-    LDA.L BR_VihjeHuoneet
-    STA.B DP_Temp14
-    BRA .kolmas
-  .jarjestyksessa:
-    STA.B DP_Temp14
-    LDA.L BR_VihjeHuoneet
-    STA.B DP_Temp12
-  .kolmas:
-    LDA.W #!Vihje_Huoneita-2
-    JSR Vihje_Satunnainen
-    INC
-    CMP.B DP_Temp12
-    BCC +
-    INC
-+   CMP.B DP_Temp14
-    BCC +
-    INC
-+   STA.L BR_VihjeHuoneet+4
+    LDA.W #4
+    STA.L BR_VihjeHuoneet+2
+    LDA.W #8
+    STA.L BR_VihjeHuoneet+4
     LDA.W #6
     JSR Vihje_Satunnainen
     ASL
@@ -98,8 +70,13 @@ Vihje_Alusta:
 
   .lukittu:
     LDA.L BR_Valihuone
-    CMP.W #!Vihje_Huoneita+1
-    BCS .seuraava
+    CMP.W #1
+    BEQ .lukittu_ok
+    CMP.W #4
+    BEQ .lukittu_ok
+    CMP.W #8
+    BNE .seuraava
+  .lukittu_ok:
     LDA.L BR_VihjeLukko
     DEC
     BRA .luo

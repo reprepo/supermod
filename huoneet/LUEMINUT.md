@@ -67,9 +67,9 @@ Huone n on n:nnen voitetun pomon jälkeen. Nämä rivit tulevat ennen osiota `[k
 
 | Rivi | Merkitys |
 |---|---|
-| `jalustat <rivi> <x1> <x2> <x3>` | Valinnan esineiden rivi ja sarakkeet: energia, ammukset ja kyky. Lattian on oltava viisi riviä alempana. Pakollinen muissa paitsi huoneessa 3 |
+| `jalustat <rivi> <x1> <x2> <x3>` | Valinnan esineiden rivi ja sarakkeet: energia, ammukset ja kyky. Lattian on oltava viisi riviä alempana. Pakollinen muissa paitsi huoneissa 1 ja 3 |
 | `pylvas <laatta> <laatta> <laatta>` | Jalustan pylväs ylhäältä alas |
-| `vihje <1-3> <x> <y>` | Vihjeen paikka: 1 = helppo, 2 = perustekniikka, 3 = vaikea. Kaikki kolme tarvitaan huoneissa 1–8, ja paikan on oltava ilmaa |
+| `vihje <1-3> <x> <y>` | Vihjeen paikka: 1 = helppo, 2 = perustekniikka, 3 = vaikea. Kaikki kolme tarvitaan huoneissa 1, 4 ja 8, ja paikan on oltava ilmaa |
 | `varjo <x> <rivi>` | Lattian kohta, jolla varjo seisoo, kunnes Samus tulee lähelle (`src/vali/vilahdus.asm`). Yläpuolella on oltava kolme laattaa tilaa |
 | `viesti <x>` | Sarake, jonka jälkeen uudet kyvyt kerrotaan |
 | `valo <0-16>` | Kirkkaus, kun huone latautuu |

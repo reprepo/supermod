@@ -46,13 +46,12 @@ class Vihjeet(unittest.TestCase):
         return tulokset
 
     def test_kuolema_arpoo_vihjeet_uudestaan(self):
-        tulokset = self.arvo(aloita_kierros(), 6)
+        tulokset = self.arvo(aloita_kierros(), 10)
         for vihjeet in tulokset:
             huoneet, paikat = zip(*vihjeet)
-            self.assertEqual(len(set(huoneet)), 3, vihjeet)
-            self.assertLessEqual(set(huoneet), set(VIHJEHUONEET))
+            self.assertEqual(set(huoneet), set(VIHJEHUONEET), vihjeet)
             self.assertEqual(sorted(paikat), [0, 1, 2], "yksi helppo, yksi perustekniikka ja yksi vaikea")
-        self.assertGreater(len(set(map(tuple, tulokset))), 3)
+        self.assertGreater(len(set(map(tuple, tulokset))), 2)
 
     def test_roska_muistissa_ei_haittaa(self):
         """Käynnistys ei nollaa välihuoneiden aluetta."""

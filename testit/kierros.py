@@ -30,7 +30,7 @@ ARVONNAT = {KRAID: (HI_JUMP, SPAZER), CROCOMIRE: (VARIA, SPEED, ICE, WAVE, GRAPP
             GOLDEN_TORIZO: (SPACE_JUMP, SPRING_BALL, PLASMA, SCREW)}
 VALIHUONEET = tuple(f"Huone_Vali_{n}" for n in range(1, 10))
 VALINNAT = (2, 4, 6, 8)                 # BR_Pomo välihuoneissa, joissa on valinta
-VALINNAT_HARD = (1, 2, 4, 5, 6, 7, 8, 9)
+VALINNAT_HARD = (2, 4, 5, 6, 7, 8, 9)
 ENERGIA, AMMUKSET, UUSI_KYKY = 1, 2, 3    # BR_Valittu
 KYVYT = ("CollectedItems", "EquippedItems", "CollectedBeams", "EquippedBeams")
 

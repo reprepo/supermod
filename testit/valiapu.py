@@ -5,7 +5,7 @@ from kierros import CROCOMIRE, KRAID
 VASTAKKAINEN = {"vasen": "oikea", "oikea": "vasen"}
 MORPH, BOMBS, GRAVITY, CHARGE = 0x0004, 0x1000, 0x0020, 0x1000
 PAIKKOJA = (1, 2, 3)                        # helppo, perustekniikka, vaikea
-VIHJEHUONEET = range(1, 9)
+VIHJEHUONEET = (1, 4, 8)
 
 
 def pahimmat_kyvyt(n):

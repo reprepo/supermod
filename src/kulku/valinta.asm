@@ -5,7 +5,7 @@
 !Valinta_Energiaa      = 1500    ; täyttää tavalliset tankit aina: maksimi on 1499. Varatankit eivät täyty
 !Valinta_Ohjuksia      = 100
 !Valinta_OhjuksiaAlussa = 100    ; ensimmäinen valinta, ennen Kraidia: superohjukset tulevat silloin joka tapauksessa täytenä
-!Valinta_EkaHuone      = 2      ; BR_Pomo ensimmäisessä valintahuoneessa. HARDissa valinta on jo huoneessa 1, ja siihen pätee sama
+!Valinta_EkaHuone      = 2      ; BR_Pomo ensimmäisessä valintahuoneessa
 !Valinta_Superohjuksia = 50      ; sama kuin maksimi
 
 org BR_PomokorjauksetLoppu
@@ -162,10 +162,10 @@ BR_AnnaAseet:
 
 ; Missä välihuoneissa on valinta, voitettujen pomojen mukaan 0-10: 0 = ei, 1 = aina, 2 = vain vaikeutetuilla pomoilla (HARD).
 BR_Valintahuoneet:
-    db 0, 2,1,0,1,2, 1,2,1,2,0
+    db 0, 0,1,0,1,2, 1,2,1,2,0
 
-; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi kyky etuajassa: Bomb Torizon jälkeen Hi-Jump tai
-; Spazer, muulloin yksi pomojen 8-9 kyvyistä. Jos Samuksella on jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
+; Kykyjalustalle tulee jokin puuttuvista. Jos mitään ei puutu, siinä on yksi pomojen 8-9 kyvyistä etuajassa.
+; Jos Samuksella on jo nekin, BR_ValintaKyky jää nollaksi eikä kolmatta jalustaa tule.
 BR_TarjoaKyky:
     LDA.L BR_Pomo
     TAX
@@ -200,12 +200,8 @@ BR_TarjoaKyky:
     BNE .puuttuvat
     JSR BR_Arvo
     BNE .tarjoa
-    LDX.W #BR_Arvonta1
-    LDA.L BR_Pomo
-    DEC
-    BEQ +
     LDX.W #BR_Arvonta4
-+   JSR BR_KeraaEhdokkaat
+    JSR BR_KeraaEhdokkaat
     JSR BR_Arvo
   .tarjoa:
     STA.L BR_ValintaKyky

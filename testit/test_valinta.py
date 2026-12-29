@@ -273,7 +273,7 @@ class MotherBraininSpazer(unittest.TestCase):
 
 
 class VaikeaKierros(unittest.TestCase):
-    """Vaikeutetuilla pomoilla valinta on jokaisessa hallissa paitsi kolmannen pomon jälkeen."""
+    """Vaikeutetuilla pomoilla valinta on jokaisessa hallissa paitsi huoneissa 1 ja 3."""
 
     def halliin(self, ovella, pomo, otetut=(), **muut):
         """otetut = jalustalta etuajassa valitut kyvyt."""
@@ -289,7 +289,7 @@ class VaikeaKierros(unittest.TestCase):
 
     def tarjotut(self, ovella, pomo, otetut=(), puuttuu=()):
         return {self.halliin(ovella, pomo, otetut, puuttuu=puuttuu, viive=viive, perille=False).lue("BR_ValintaKyky")
-                for viive in range(25)}
+                for viive in range(50)}
 
     def test_tarjolla_on_puuttuva_tai_etuajassa_tai_ei_mitaan(self):
         ovella = Ovella()
@@ -313,38 +313,13 @@ class VaikeaKierros(unittest.TestCase):
                     peli.kirjoita(nimi, arvo)
                 jalustat_toimivat(self, peli, pomo, {"Energy": 850}, {"Missiles": 150, "SuperMissiles": 35})
 
-    def test_ensimmaisen_pomon_jalkeen_saa_taydennyksen_tai_kyvyn_etuajassa(self):
+    def test_ensimmaisen_pomon_jalkeen_ei_ole_valintaa(self):
         ovella = Ovella()
-        self.assertEqual(self.tarjotut(ovella, 1), {HI_JUMP, SPAZER})
-        for kyky, mita, muutos in ((HI_JUMP, ENERGIA, {"Energy": 850}), (HI_JUMP, AMMUKSET, {"Missiles": 120}),
-                                   (HI_JUMP, UUSI_KYKY, {}), (SPAZER, UUSI_KYKY, {})):
-            nimi, esine, sade = KYKY[kyky]
-            with self.subTest(mita=mita, kyky=nimi):
-                peli = self.halliin(ovella, 1, lukko=kyky)
-                self.assertEqual((puuttuvat(peli), peli.lue("BR_Valinta"), peli.lue("BR_ValintaKyky")), (set(), 1, kyky))
-                self.assertEqual((peli.lue("SuperMissiles"), peli.lue("MaxSuperMissiles")), (0, 0))
-                peli.kirjoita("BR_ViestiNahty", 2)
-                peli.kirjoita("Energy", 100)
-                peli.kirjoita("Missiles", 20)
-                odotettu, kyvyt, alku = tila(peli) | muutos, pomon_kyvyt(1), peli.tallenna()
-                siirra(peli, *oikealla_ovella(peli.lue("BR_Valihuone")), askel=8)
-                self.assertFalse(kulje(peli, "oikea", 300), "ovi odottaa valintaa")
-                peli.lataa(alku)
-                peli.kirjoita_tavut("MessageBoxTilemap", bytes(0x180))
-                hyppaa_jalustalle(peli, mita)
-                peli.aja(13)
-                if mita == UUSI_KYKY:
-                    peli.aja(60)
-                    self.assertEqual(viesti(peli), [nimi])
-                    peli.paina("a")
-                    peli.aja(60)
-                    for muuttuja in KYVYT:
-                        kyvyt[muuttuja] |= esine if muuttuja.endswith("Items") else sade
-                self.assertEqual(tila(peli), odotettu)
-                self.assertEqual(tila(peli, KYVYT), kyvyt)
-                self.assertTrue(kulje(peli, "oikea"), peli.tilanne())
-                self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 1))
-                self.assertEqual(tila(peli, KYVYT), kyvyt)
+        peli = self.halliin(ovella, 1)
+        self.assertEqual((peli.lue("BR_Valinta"), peli.lue("BR_ValintaKyky")), (0, 0))
+        peli.kirjoita("BR_ViestiNahty", 2)
+        self.assertTrue(kulje(peli, "oikea", 1500), peli.tilanne())
+        self.assertEqual(peli.lue("RoomPointer"), pomon_huone(peli, 1))
 
     def test_etuajassa_otettu_ei_puutu_ja_toinen_on_tarjolla_seuraavassa_hallissa(self):
         ovella = Ovella()

@@ -26,86 +26,129 @@ def pommi_viereen(s, suunta):
     s.putoa()
 
 
+def kiipea_1(s):
+    """Huone 1: katto auki (sarakkeet 4-5), seinähyppy vasemmalta seinältä kuiluun ja ylös riville 12."""
+    s.x_kohtaan(4 * 16 + 8)
+    s.ammu("ylos")
+    s.x_kohtaan(5 * 16 + 8)
+    s.ammu("ylos")
+    s.aja(3, "vasen")
+    s.aja(1, "vasen", "a")
+    s.seinahyppy("vasen")
+    s.kunnes(lambda: s.x >= 4 * 16 + 8 and s.y < 19 * 16, "oikea", "a", enintaan=60)
+    suunta = "oikea"
+    for _ in range(10):
+        s.seinahyppy(suunta)
+        suunta = valiapu.VASTAKKAINEN[suunta]
+        if suunta == "oikea" and s.y < 12 * 16 - 21 + 72:
+            s.kunnes(lambda: s.maassa, "oikea", "a")
+            return
+    raise TimeoutError(f"ei noussut riville 12: {s.tilanne()}")
+
+
+def hbj_yli(s, suunta, tavoite_x, askel=4, jakso=18):
+    """Vaakapommihyppy piikkikuilun yli: kolmen pommin ketju pysyy vanhimman pommin kantamalla."""
+    pommit = []
+    for t in range(1800):
+        valmis = (s.x <= tavoite_x) if suunta == "vasen" else (s.x >= tavoite_x)
+        if valmis and s.y <= 44:
+            return
+        pommi = (t % jakso == 0)
+        if pommi:
+            pommit.append(s.x)
+        liiku = (t >= 52) and len(pommit) >= 3 and abs(s.x - pommit[-3]) < askel
+        s.aja(1, *(("x",) if pommi else ()), *((suunta,) if liiku else ()))
+    raise TimeoutError(f"vaakapommihyppy ({suunta}) ei päässyt perille: {s.tilanne()}")
+
+
 def huone_1_1(s):
-    """Ammuttava lohko oikean oven kynnyksen alla."""
-    s.x_kohtaan(26 * 16 - 14, enintaan=400)
-    s.aja(4)
-    s.aja(8, "alas")
-    s.ammu()
-    s.aja(3, "alas")
-    s.aja(12)
+    """Katon kautta kuiluun, pommi oikean seinän lohkoon (6, 15) ja kaksoispommihyppy pallokoloon."""
+    kiipea_1(s)
+    s.aja(280)
+    s.x_kohtaan(5 * 16 + 4)
+    s.putoa()
+    s.asetu(5 * 16 + 6)
+    s.kunnes(lambda: s.y <= 15 * 16 + 10, "a", enintaan=30)
+    s.aja(1, "alas", "a")
+    s.aja(1, "a")
+    s.aja(1, "alas", "a")
+    s.kunnes(lambda: s.liike == 8, "alas", "a", enintaan=15)
+    s.kunnes(lambda: 15 * 16 + 4 <= s.y <= 15 * 16 + 14, enintaan=120)
+    s.aja(2, "x", "oikea")
+    s.putoa()
+    s.aja(65)
+    s.aja(1, "x")
+    s.kunnes(lambda: s.lue("SamusYDirection") == 1, enintaan=90)
+    s.aja(1, "x")
+    s.aja(32)
+    s.aja(1, "x")
+    s.kunnes(lambda: s.x > 6 * 16 + 8, "oikea", enintaan=90)
     s.kunnes(lambda: s.loytyi, "oikea")
     s.kiitos()
-    s.x_kohtaan(24 * 16)
+    s.x_kohtaan(5 * 16)
+    s.putoa()
+    if s.y < 350:
+        s.aja(2, "x")
+        s.kunnes(lambda: s.y > 350, enintaan=180)
+        s.putoa()
     s.nouse()
 
 
 def huone_1_2(s):
-    """Pommi lattiaan ja sen alla olevaan käytävään."""
-    s.x_kohtaan(8 * 16 + 8)
-    s.palloksi()
-    s.pommi()
-    s.putoa()
+    """Seinähypyillä yläkuiluun, ilmassa palloksi ylätunneliin ja vaakapommihypyillä piikkien yli."""
+    kiipea_1(s)
+    s.x_kohtaan(22 * 16 + 8)
+    s.aja(3, "oikea")
+    s.aja(1, "oikea", "a")
+    s.seinahyppy("oikea")
+    s.aja(8, "vasen", "a")
+    s.seinahyppy("vasen")
+    s.aja(6, "oikea")
+    s.seinahyppy("oikea")
+    s.aja(1, "alas", "a")
+    s.aja(1, "vasen", "a")
+    s.aja(1, "alas", "a")
+    s.kunnes(lambda: s.x < 21 * 16 + 4 and s.y < 52, "vasen", "a", enintaan=35)
+    s.x_kohtaan(12 * 16 + 6)
+    s.asetu(12 * 16 + 4)
+    hbj_yli(s, "vasen", 3 * 16 + 8)
     s.kunnes(lambda: s.loytyi, "vasen")
     s.kiitos()
-    s.x_kohtaan(8 * 16 + 8)
+    s.x_kohtaan(3 * 16 + 10)
+    s.asetu(3 * 16 + 10)
+    hbj_yli(s, "oikea", 12 * 16 + 8)
+    s.x_kohtaan(22 * 16 + 8)
+    s.putoa(enintaan=200)
+    s.x_kohtaan(25 * 16)
+    s.putoa(enintaan=300)
     s.nouse()
 
 
 def huone_1_3(s):
-    """Katto auki, seinähypyillä kuilua ylös ja mockball murenevan lattian yli."""
-    s.x_kohtaan(4 * 16)
-    for x in (3 * 16 + 6, 4 * 16 + 8, 5 * 16 + 8):
-        s.x_kohtaan(x)
-        s.ammu("ylos")
-    s.aja(4)
-    seinilla_ylos(s, 13, "vasen", "oikea")
+    """Mockball murenevan lattian yli, kuilun pohjalta seinähypyillä ylös ja ilmassa palloksi vihjeelle."""
+    kiipea_1(s)
     s.x_kohtaan(7 * 16)
-    s.aja(4)
-    s.x_kohtaan(231, "b")
+    s.aja(6)
+    s.x_kohtaan(17 * 16, "b")
     s.mockball()
-    s.kunnes(lambda: s.loytyi, "oikea", "b")
-    s.kiitos()
-    s.x_kohtaan(24 * 16)                    # takaisin murenevalle lattialle, josta putoaa huoneeseen
-    s.putoa()
-    s.nouse()
-
-
-def huone_2_1(s):
-    """Ammuttava lohko oikean oven edessä katossa."""
-    s.x_kohtaan(20 * 16 - 8, enintaan=400)
-    s.hyppaa("oikea", 26, 22 * 16)
-    s.x_kohtaan(28 * 16 + 8)
-    s.ammu("ylos")
-    s.kunnes(lambda: s.loytyi, "a", enintaan=60)
-    s.kiitos()
-    s.putoa()
-
-
-def huone_2_2(s):
-    """Seinähypyillä katon aukkoon ja ylätasanteelle."""
-    s.x_kohtaan(9 * 16 + 8, enintaan=400)
-    s.putoa()
-    seinilla_ylos(s, 8, "vasen", "oikea")
+    s.kunnes(lambda: s.x >= 32 * 16, "oikea", "b", enintaan=60)
+    s.x_kohtaan(34 * 16)
+    s.aja(2, "ylos")
+    s.aja(4)
+    s.aja(2, "ylos")
+    s.kunnes(lambda: s.maassa, enintaan=120)
+    s.aja(2, "vasen")
+    s.aja(1, "vasen", "a")
+    s.seinahyppy("vasen")
+    s.seinahyppy("oikea")
+    s.aja(2, "alas", "a")
+    s.aja(2, "a")
+    s.aja(2, "alas", "a")
+    s.kunnes(lambda: s.x > 37 * 16 + 8, "oikea", "a", enintaan=50)
     s.kunnes(lambda: s.loytyi, "oikea")
     s.kiitos()
-    s.x_kohtaan(10 * 16)
-    s.putoa()
-
-
-def huone_2_3(s):
-    """Superohjus kattoon ja pommeilla kapeaa kuilua ylös."""
-    s.x_kohtaan(20 * 16 - 8, enintaan=400)
-    s.hyppaa("oikea", 26, 22 * 16)
-    s.asetu(23 * 16 + 8)
-    s.valitse_ase(2)
-    s.ammu("ylos")
-    s.palloksi()
-    s.pommihypyt(12 * 16 + 8)
-    s.kunnes(lambda: s.loytyi, "oikea")
-    s.kiitos()
-    s.x_kohtaan(23 * 16 + 8)
-    s.putoa()
+    s.x_kohtaan(35 * 16)
+    s.putoa(enintaan=300)
     s.nouse()
 
 
@@ -424,7 +467,8 @@ def huone_8_3(s):
     s.putoa()
 
 
-REITIT = {(int(n), int(p)): f for nimi, f in list(globals().items()) if nimi.startswith("huone_") for _, n, p in [nimi.split("_")]}
+REITIT = {(int(n), int(p)): f for nimi, f in list(globals().items()) if nimi.startswith("huone_")
+          for _, n, p in [nimi.split("_")] if int(n) in valiapu.VIHJEHUONEET}
 
 
 if __name__ == "__main__":
