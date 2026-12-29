@@ -1,0 +1,227 @@
+SUPERMOD — JATKO-OHJEET (4.2.0)
+Päivitetty: 2026-12-29
+Päähaara (origin/main): 69e22e0 (versio 4.1.0, dokumentoitu)
+
+Tämä tiedosto on tallennettu haaraan wip/jatko-4.2.0 ja kaikki 4.2.0:n
+keskeneräiset sekä valmiit työhaarat on pushattu GitHubiin (origin), jotta
+työtä voi jatkaa suoraan toisella koneella. Päähaara (main) on jätetty
+puhtaaksi julkaistuun 4.1.0-tilaan.
+
+
+===============================================================================
+1. ALOITUS TOISELLA KONEELLA
+===============================================================================
+
+1. Kloonaa repo (tai hae tuoreet haarat):
+     git clone https://github.com/reprepo/supermod.git
+     cd supermod
+     git fetch --all --prune
+
+2. Siirrä erikseen tiedostot, joita EI ole julkisessa GitHub-repossa
+   (ohitettu .gitignore:ssa — älä koskaan committaa näitä repoon!):
+   - Alkuperäinen NTSC-ROM (ei headeria):
+       ROM/Super Metroid (Japan, USA) (En,Ja).sfc
+       SHA-1: da957f0d63d14cb441d215462904c4fa8519c613
+   - Työkalut ja emulaattorit:
+       tools/          (asar 1.81: tools/src/sm_disassembly/tools/asar-standalone,
+                        disassembly: tools/src/sm_disassembly/src/,
+                        flips: tools/bin/flips,
+                        Python-venv + Pillow: tools/venv/bin/python,
+                        mesen: tools/bin/mesen)
+       Emulator core/  (snes9x_libretro.so, snes9x)
+   - Jos polku toisella koneella ei ole /home/reino/dev/supermod, päivitä
+     työkalupolut tai luo symlink / huomioi CLAUDE.md:n polut.
+
+3. Erillinen paikallinen kenttäeditori (EI ole GitHubissa):
+   - /home/reino/dev/superedit on oma paikallinen git-reponsa (commit c89c2d9,
+     ei etärepoa). Lisäksi siinä on käyttäjän tallentamaton muutos tiedostossa
+     huoneet/vali_1.txt. Kopioi kansio erikseen, jos haluat sen toiselle koneelle.
+
+4. Päähaaran tarkistus ja työpuiden teko:
+   - Pidä pääkopio (main) puhtaana; tee työpuut aina erillisiin kansioihin
+     (esim. git worktree add ../supermod-<nimi> origin/<haara> -b <haara>).
+   - Voit käynnistää agenttitiimin komennolla /tiimi ja antaa ohjeeksi lukea
+     tämä tiedosto (git show origin/wip/jatko-4.2.0:JATKO-OHJEET.txt).
+
+
+===============================================================================
+2. VALMIIT JA TESTAAJAN VARMISTAMAT HAARAT (6 KPL — VALMIITA 4.2.0-ERÄÄN)
+===============================================================================
+
+Nämä 6 haaraa on toteutettu, käyty läpi bugijahdissa (korjaukset mukana) ja
+vahvistettu oikeassa pelissä testaajan toimesta. Ne voidaan yhdistää mainiin
+yhtenä eränä, kun yhdistetyn version koko testisarja (testit/aja.py) on vihreä.
+(Alkuperäiset feat/sr-hypo, feat/sr-botwoon, feat/sr-ridley, feat/glitches ja
+feat/sr-frozen sisältyvät sellaisinaan vastaaviin fix/bugijahti-*-haaroihin.)
+
+1) origin/fix/bugijahti-hypo (1df5a23)
+   - Hypo jump (MOVES, 3 tasoa) + 5 bugijahtikorjausta (pylvään katto,
+     seinämaski, $0B-ikkuna, suuntaneuvo, tason 1 kartta).
+   - Testaaja vahvistanut: 9/9 testiä, 3 mallia ja kuvakaappaukset puhtaat.
+
+2) origin/fix/bugijahti-botwoon (76c3e8a)
+   - Botwoon X-factor ja D-factor (BOSSES, 4 tasoa) + Wave SBA -tunnistuksen
+     tarkennus (ProjectilePreInstruction_WaveSBA).
+   - Testaaja vahvistanut: 11/11 testiä ja 4 mallia läpi.
+
+3) origin/fix/bugijahti-ridley (2434b7f)
+   - Ridley: alkuosumat ja X-factor (BOSSES, 4 tasoa, mukana tason 4 ohjeen
+     suljekorjaus 4067a62) + 7 bugijahtikorjausta (grab-vapautus, AI-pysäytys,
+     t4 kuolinsekvenssisuoja, X-Ray, Wave SBA -tunnistus, TG_Ajoitus, PB-laskuri).
+   - Testaaja vahvistanut: 13/13 testiä, 4 mallia ja tason 4 ohje siisti.
+
+4) origin/fix/bugijahti-glitches (37d397b)
+   - Glitch Batch 1: X-Mode (3 tasoa) ja Superjump (2 tasoa) + 6 korjausta
+     (TG_Putki/LATE-ajoitus, superjump_1 paluuaukko+yläkatto, OOB-rajoitin,
+     XM_Spark-nollaus, XM_EsteX, paluureitit).
+   - Testaaja vahvistanut: 11/11 testiä, 5 mallia ja kuvakaappaukset puhtaat.
+
+5) origin/fix/bugijahti-frozen (ab411fe)
+   - Climbing with frozen enemies (ROUTES, 5 tasoa) + 5 bugijahtikorjausta
+     (pylväiden kattoseinät t2-5, t3/5 Zeela-pudotusehto, Morph/kyykky,
+     omien varusteiden HP, 1 px off-by-one).
+   - Testaaja vahvistanut: 9/9 testiä, 5 mallia ja pylväskattoseinät kunnossa.
+
+6) origin/feat/siistija-17 (1927dc1)
+   - Testien siistintä: heroshot, pseudoscrew ja stopdime käyttävät yhteistä
+     viivalla-funktiota (ei käytösmuutoksia).
+
+
+===============================================================================
+3. TOTEUTETUT HAARAT, JOISSA ON KORJATTAVIA BUGILÖYTÖJÄ (3 KPL)
+===============================================================================
+
+Korjaa alla luetellut varmistetut viat omiin haaroihinsa, aja kohdistetut testit
+virallisella komennolla `python testit/aja.py <testi>` (ILMAN ylimääräistä
+PYTHONPATHia!) ja tarkistuta korjaukset bugijahdilla + testaajalla.
+
+A) origin/feat/sr-tourian (2415620)
+   Sisältö: Zebetite skip (4 tasoa), 10-missile Zebetite kill (3 tasoa) ja
+   Baby skip (3 tasoa). Zebetite-temput 100 % OK bugijahdissa.
+   Korjattavat viat (2 kpl, Baby skip):
+   1. [VAKAVA JUUSTO] src/tg/tekniikat/babyskip.asm r. 103-118 (.jaiKiinni):
+      kiinnijäämisen jälkeen Baby poistetaan ja Samus vapautetaan 45 ruudun
+      ajaksi nollaamatta TG_Kesken:tä -> Samus voi juosta vapaasti maaliin
+      tasoilla 2 ja 3 (myös sekoituksessa!) saaden CLEAR + NEW BEST samalla
+      kun CAUGHT BY THE BABY näkyy. Korjaus: nollaa TG_Kesken=0 (tai lukitse
+      Samus) kohdassa .jaiKiinni.
+   2. src/tg/tekniikat/babyskip.asm r. 114-115 (.jaiKiinni + BK_Yritys):
+      Baby kutsuu Run_Samus_Command #$0012 (EnableSamusBlueFlashing), mutta
+      .jaiKiinni kutsuu vain #$0001 eikä #$0013 (DisableSamusBlueFlashing) ->
+      sininen sähkövälkkyminen jää päälle.
+
+B) origin/feat/glitches-2 (a7abe57)
+   Sisältö: Glitch Batch 2 — gtcode (1), spacetime (1), doorskip (2),
+   rmode (3), gmode (3) — 10 huonetta + haamut.
+   Korjattavat viat (12 bugijahdista + 1 testaajalta):
+   1. [KRIITTINEN REGRESSIO] src/kulku/pomokorjaukset.asm BR_GTHuijaus:
+      `CMP #$0001 : BEQ .paluu` jättää Z=1 -> Boss Rushin Golden Torizossa
+      GT Code laukeaa AINA automaattisesti ilman nappeja (MaxEnergy 1499->700,
+      Beams=$100F). Varmista korjaus myös Boss Rush Golden Torizo -testillä!
+   2. spacetime.asm + src/tg/sateet.asm: ammus $000E jää vapaaksi ST_Tehty=1:n
+      jälkeen (maaliovea ammuttaessa ovi ei aukene, WRAM korruptoituu ja Samus
+      putoaa lattian läpi) sekä ennen lähtöviivaa.
+   3. src/tg/pohja.asm TG_Lataa / TG_AnnaVarusteet: ReserveEnergy,
+      MaxReserveEnergy ja ReserveTankMode nollataan nyt vain TG_AloitaListalta-
+      rutiinissa -> varatankki vuotaa gtcode/rmode/gmode-huoneista seuraavaan
+      huoneeseen sekoituksessa.
+   4. testit/test_tg_{doorskip,gmode,rmode}.py rivi 4: importtaavat
+      mallimoduulin ennen `from mallitekija import Nauhoitin` -> virallinen
+      testit/aja.py kaatuu ModuleNotFoundErroriin.
+   5. huoneet/tg/spacetime_1.txt: esteen yli pääsee Hi-Jumpilla ilman
+      Spacetime Beamiä.
+   6. doorskip_1: yläkautta paluuaukosta saa DOORSKIP + CLEAR (myös sekoitus).
+   7. gmode_2 & gmode_3: vedenalaiset murtuvat sillat voi hyppiä maaliin
+      ilman G-Modea.
+   8. gtcode_1: (a) omat varusteet läpäisee ilman nappeja; (b) GT Coden
+      aktivoituessa HUDin Missile/Super/PB-kuvakkeet puuttuvat (vain numerot
+      100 20 20 näkyvät).
+   9. doorskip.asm & gmode.asm: TG_Palaute pyyhkii TG_Ajoitus-palkin samalla
+      ruudulla (+ doorskip A=1).
+  10. spacetime_1: $000E nollaa Palettes_SpriteP6:n mustaksi (TG_LainaaKuvat
+      puuttuu eikä tue $000E:tä).
+  11. rmode_3: standup onnistuu kääntymättä aloittamalla vasemmalle.
+  12. gmode_1: omilla varusteilla Morph Ball normaalilla lattialla (rivi 13)
+      laukaisee !GM_KuoppaY:n.
+
+C) origin/feat/glitches-3 (7d1eb2c)
+   Sisältö: Glitch Batch 3 — chainsaw (1) ja grappleteleport (2), 3 huonetta +
+   haamut. (HUOM mergeen: sekä feat/glitches-2 että feat/glitches-3 muokkaavat
+   src/tg/sateet.asm TG_LataamatonSade-rutiinia [$000E vs $000D] — yhdistä
+   samaan rutiiniin.)
+   Korjattavat viat (8 kpl, sis. testaajan 3 löytöä):
+   1. testit/test_tg_chainsaw.py & test_tg_grappleteleport.py rivi 4: import
+      ennen mallitekijaa -> testit/aja.py ModuleNotFoundError.
+   2. Chainsaw Beam ($000D) korruptoi Sprite Palette 6:n ja Sprite-VRAMin
+      65816-konekielellä (ei kutsu TG_LainaaKuvat eikä se tue $000D:tä).
+   3. chainsaw_1: Plasma puuttuu CollectedBeamsistä ennen lähtöviivaa (lisää
+      %TG_Tekniikka-riviin kuten spacetime.asm), CS_Ruutu ei tarkista
+      TG_Kesken, ja CS_Yritys lisää Plasman myös omilla varusteilla.
+   4. chainsaw_1: este aukeaa ilman laukausta spin jumpissa / Morph Ballissa /
+      X-Ray / Grapple valittuna.
+   5. grappleteleport_1 [JUUSTO]: yhdellä Hi-Jumpilla paluuaukosta seinän yli
+      läpäisee huoneen ilman Grapplea (tarkista GTL_Siirretty != 0).
+   6. grappleteleport_1 [OOB]: tarttuminen oikeaan palikkaan seinän päältä
+      siirtää ankkurin x=519 (>512 OOB).
+   7. grappleteleport_1 & 2: GTL_Siirretty jää arvoon 1 seinän vasemmalla
+      puolella -> uudet teleportit eivät toimi.
+   8. grappleteleport: GTL_Yritys valitsee SelectedHUDItem=4 vaikka omissa
+      varusteissa ei ole Grapplea.
+
+
+===============================================================================
+4. KESKENERÄISET WIP-HAARAT (2 KPL)
+===============================================================================
+
+1) origin/feat/sr-suitless (3ea832f)
+   - Suitless Maridia (ROUTES, 4 tasoa): huoneet suitless_1..4, mallinauhat,
+     haamut, paluureitit, suitless.asm, testit ja SUUNNITELMA-päivitys on
+     kirjoitettu, mutta testit ja ohjekuvat jäivät kesken.
+   - Tekemättä: aja testit (testit/aja.py test_tg_suitless, mallit, ovet,
+     ohitus, haamu, tyokalu), tarkista kuvakaappaukset, bugijahti, testaaja.
+
+2) origin/feat/sr-draygongrapple (f384bf4)
+   - Draygon grapple kill (BOSSES, 3 tasoa): draygongrapple_1..3, _draygon,
+     draygongrapple.asm, mallin tekijä ja testi kirjoitettu.
+   - Tekemättä: mallinauhat (mallit/), 4.0.0-haamut (mallit/haamut/),
+     paluureitit (testit/paluureitit.json), testiajo, kuvakaappaukset,
+     SUUNNITELMA.md-päivitys, bugijahti, testaaja.
+
+
+===============================================================================
+5. ALOITTAMATTOMAT 4.2.0-TEMPUT (SUUNNITELMA.md)
+===============================================================================
+
+- BOSSES:
+  * Draygon: blue suit -spark ja X-factor (4 tasoa)
+  * Golden Torizo quick kill (3 tasoa)
+  * Pause abuse (3 tasoa)
+- TOURIAN:
+  * Mother Brain standup glitch (3 tasoa)
+- MOVES / CLIPS / SPARKS:
+  * Down-grab (MOVES)
+  * Moondance ja ice moondance (CLIPS, 2 tasoa)
+  * Grapple-bomb hanging (SPARKS, 3 tasoa)
+  * Yellow suit (SPARKS, erillään flash suitista)
+- Valinnaiset (ilman lähdettä ihmisen ajosta — mitataan, voivat jäädä pois):
+  * Grapple clip (CLIPS)
+  * Frog Speedway with Wave and Spazer (CLIPS)
+
+
+===============================================================================
+6. SUOSITELTU JATKOJÄRJESTYS
+===============================================================================
+
+1. Julkaise (tai yhdistä yhteiseen 4.2.0-julkaisuhaaraan) ensin osion 2
+   kuusi jo varmistettua haaraa, aja koko testisarja (`testit/aja.py`) ja
+   tarkista ettei repoon tule kiellettyjä tiedostoja (`git diff --stat`).
+2. Korjaa osion 3 kolme haaraa (feat/sr-tourian, feat/glitches-2,
+   feat/glitches-3) ja varmista ne bugijahdilla + testaajalla.
+3. Viimeistele osion 4 WIP-haarat (feat/sr-suitless, feat/sr-draygongrapple).
+4. Toteuta halutut osion 5 temput.
+5. Ennen 4.2.0-julkaisua: katselmus, designer (uudet huoneet ja valikkosivut),
+   siistijä, dokumentoija (SUUNNITELMA.md, README.md — muista: devmodesta ja
+   Varjo-Samuksesta ei kerrota README:ssä eikä julkaisuteksteissä!), koko
+   testisarja vihreäksi ja tagi v4.2.0.
+6. Poista väliaikainen haara wip/jatko-4.2.0 (paikallisesti ja originista)
+   kun sitä ei enää tarvita.
