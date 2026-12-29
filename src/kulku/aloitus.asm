@@ -12,6 +12,9 @@ org $818000                 ; SaveToSRAM: PHP : REP #$30 : PHB
 org $81915D                 ; Game Over, "jatka peliä": LDA.L SRAMMirror_LoadingGameState
     JML BR_GameOverJatka
 
+org GameState_1E_22_25_Intro_CeresGoesBoom_SamusGoesToZebes ; $828B0E: alkuintro ja lento Zebesille
+    JSL BR_IntroRuutu
+
 
 org BR_KoodiAlku
 
@@ -187,4 +190,83 @@ BR_GameOverJatka:
     STA.W GameState
     JML $81917B             ; RTS
 
+
+; Alkuintron ($1E) ja Ceresin räjähdyksen ($22) ohitus Startilla suoraan Zebesin laskeutumispaikalle.
+; $25 (Samus kuoli Ceresillä) ei ohitu. Jos Startia ei paineta, intro ja Ceres toimivat täysin alkuperäisesti.
 BR_AloitusLoppu:
+
+org !ROM_Kulku_80_Alku
+
+BR_IntroRuutu:
+    JSL GameState_1E_22_25_Intro_CeresGoesBoom_SamusGoesToZebes_8B
+    PHP
+    REP #$30
+    LDA.W GameState
+    CMP.W #$001E
+    BEQ .tarkistaNappi
+    CMP.W #$0022
+    BNE .paluu
+  .tarkistaNappi:
+    LDA.B DP_Controller1New
+    BIT.W #$1000            ; Start
+    BNE .ohita
+  .paluu:
+    PLP
+    RTL
+  .ohita:
+    LDA.W GameState
+    CMP.W #$001E
+    BNE .laskeutumispaikalle
+    ; CinematicFunction_Intro_Initial tallensi napit (BackupControllerBindingsDemo) ja antoi 900 ohjusta.
+    LDX.W #$000C
+  .palautaNapit:
+    LDA.W BackupControllerBindingsDemo,X
+    STA.W ShotBinding,X
+    DEX
+    DEX
+    BPL .palautaNapit
+    STZ.W MaxMissiles
+    STZ.W Missiles
+  .laskeutumispaikalle:
+    LDA.W MaxEnergy
+    STA.W Energy
+    SEP #$20
+    LDA.B #$80              ; kuva mustaksi heti, ettei Mode 7 -tila vilahda ennen huoneen latausta
+    STA.B DP_Brightness
+    REP #$20
+    JSL EnableNMI
+    JSL Wait_End_VBlank_Clear_HDMA
+    JSL DisableHVCounterInterrupts
+    STZ.W ScreenFadeDelay
+    STZ.W ScreenFadeCounter
+    STZ.B DP_BG2XScroll
+    STZ.B DP_BG3XScroll
+    STZ.B DP_BG2YScroll
+    STZ.B DP_BG3YScroll
+    STZ.W CeresStatus
+    STZ.W TimerStatus
+    STZ.B DP_IRQCmd
+    STZ.B DP_NextIRQCmd
+    LDA.W #MessageBoxIndex-2-Mode7TransformationAngle
+    TAX
+  .nollaaIntro:
+    STZ.W Mode7TransformationAngle,X
+    DEX
+    DEX
+    BPL .nollaaIntro
+    STZ.W AreaIndex
+    STZ.W LoadStationIndex
+    JSL LoadMirrorOfCurrentAreasMapExplored
+    LDA.L SRAMMirror_UsedSaveStationsElevators
+    ORA.W #$0001
+    STA.L SRAMMirror_UsedSaveStationsElevators
+    LDA.W #$0005
+    STA.L SRAMMirror_LoadingGameState
+    LDA.W SaveSlotSelected
+    JSL SaveToSRAM
+    LDA.W #$0006
+    STA.W GameState
+    PLP
+    RTL
+
+warnpc !ROM_Kulku_80_Loppu+1

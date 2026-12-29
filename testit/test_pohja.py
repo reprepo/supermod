@@ -83,6 +83,65 @@ class Kaynnistys(unittest.TestCase):
         self.assertEqual(peli.lue_tavut("BR_Tila", 0x300), merkki)
 
 
+class IntroOhitus(unittest.TestCase):
+    def _introon(self, peli, hard=False):
+        peli.asetusvalikkoon()
+        if hard:
+            peli.paina("oikea")
+            self.assertEqual(peli.lue("V2_PeliValinta"), 1)
+        peli.paina("a")
+        peli.aja_pelitilaan(0x1E)
+        peli.aja(60)
+        self.assertEqual(peli.lue("GameState"), 0x1E)
+
+    def test_start_ohittaa_alkuintron_laskeutumispaikalle(self):
+        peli = Peli()
+        peli.asetusvalikkoon()
+        # Varmistetaan myös, että pelaajan näppäinasetukset palautuvat (intro vaihtaa ne oletuksiin).
+        peli.kirjoita("ShotBinding", 0x0080)
+        peli.kirjoita("JumpBinding", 0x0040)
+        peli.paina("a")
+        peli.aja_pelitilaan(0x1E)
+        peli.aja(60)
+        self.assertEqual(peli.lue("GameState"), 0x1E)
+        peli.paina("start")
+        peli.aja_pelitilaan(8, enintaan=600)
+        self.assertEqual(peli.lue("RoomPointer"), 0x91F8)          # Crateria Landing Site
+        self.assertEqual(peli.lue("AreaIndex"), 0)
+        self.assertEqual(peli.lue("Energy"), 99)
+        self.assertEqual(peli.lue("MaxEnergy"), 99)
+        self.assertEqual(peli.lue("Missiles"), 0)
+        self.assertEqual(peli.lue("MaxMissiles"), 0)
+        self.assertEqual(peli.lue("SRAMMirror_LoadingGameState"), 5)
+        self.assertTrue(peli.lue("SRAMMirror_UsedSaveStationsElevators") & 1)
+        self.assertEqual(peli.lue("ShotBinding"), 0x0080)
+        self.assertEqual(peli.lue("JumpBinding"), 0x0040)
+        peli.aja(420)
+        self.assertGreater(len(peli.kuva().getcolors(65536)), 20)
+        x = peli.lue("SamusXPosition")
+        peli.aja(60, "vasen")
+        self.assertNotEqual(peli.lue("SamusXPosition"), x)
+
+    def test_ilman_startia_intro_jatkuu_normaalisti(self):
+        peli = Peli()
+        self._introon(peli)
+        peli.paina("a")
+        peli.aja(120)
+        self.assertEqual(peli.lue("GameState"), 0x1E)
+
+    def test_hard_tavallinen_peli_sailyy_ja_tallentuu_ohituksessa(self):
+        peli = Peli()
+        self._introon(peli, hard=True)
+        peli.paina("start")
+        peli.aja_pelitilaan(8, enintaan=600)
+        self.assertEqual(peli.lue("V2_PeliValinta"), 1)
+        self.assertEqual(peli.lue("RoomPointer"), 0x91F8)
+        # Tallennuspaikka 0 on merkitty HARDiksi SRAMiin ($701330 = tarkistussumma ^ $4844).
+        summa = peli.lue("SRAM_Checksum0")
+        self.assertEqual(peli.lue(0x701330), summa ^ 0x4844)
+        self.assertEqual(peli.lue(0x701332), (summa ^ 0x4844) ^ 0xFFFF)
+
+
 class Ajuri(unittest.TestCase):
     def test_tilan_lataus_palauttaa_pelin(self):
         peli = Peli()

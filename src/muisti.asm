@@ -268,6 +268,8 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_Kulku_94_Loppu   = $94C7FF
 !ROM_Kulku_A5_Alku    = $A5FFC0  ; Draygonin kuolema. $A5F95A-FFBF on vaikeutettujen pomojen
 !ROM_Kulku_A5_Loppu   = $A5FFFF
+!ROM_Kulku_80_Alku    = $80FF00  ; alkuintron ohitus
+!ROM_Kulku_80_Loppu   = $80FFBF
 
 ; Huoneet
 !ROM_Huoneet_B8_Alku  = $B8E000
@@ -534,5 +536,5 @@ TG_PaluuPeruutus = $7FF7E0  ; IconCancel
 !ROM_HardPeli_F0_Alku  = $F08000  ; pääkoodi ja taulukot laajennetussa ROMissa
 !ROM_HardPeli_F0_Loppu = $F0FFFF
 
-; Jakamatta: $80:CD8E-CDFF, $80:FF00-FFBF ja muiden pankkien loput (disassemblyn Freespace_*).
+; Jakamatta: $80:CD8E-CDFF ja muiden pankkien loput (disassemblyn Freespace_*).
 ; Rakennus pysähtyy, jos kaksi lohkoa menee päällekkäin.
