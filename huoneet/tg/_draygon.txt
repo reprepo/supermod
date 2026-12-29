@@ -1,0 +1,16 @@
+# Draygonin luola (laatasto 1C): oma sommitelma pelin huoneen mitoilla (2x2 ruutua, lattia rivillä 29).
+# Pomo, tykkien PLM:t ja taustakerros tulevat asetuksesta pomo draygon ja huoneen plm-riveistä.
+[merkit]
+. 0FF
+K 081 kiintea
+L 122h kiintea
+l 121h kiintea
+R 122 kiintea
+r 121 kiintea
+C 146|147 kiintea
+c 126|127 kiintea
+F 10D|10E|14B|14C kiintea
+M 14A kiintea
+g 152
+b 16A
+a 1ACh

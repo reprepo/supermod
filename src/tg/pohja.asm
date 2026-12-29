@@ -181,8 +181,18 @@ TG_TeeTila:
 TG_LuoPLMt:
     JSR TG_OmaPomo
     BCC ++
+    CMP.W #RoomState_Draygon_0                  ; Draygonin laatastossa $300 on tyhjä; $122 on metalliseinä
+    BEQ .draygon
     LDX.W #$0006                                ; esteen kivi on koulun oma: tässä laatastossa sen tilalle tulee huoneen seinä
 -   LDA.L TileTable+($300*8),X
+    STA.L TileTable+($334*8),X
+    DEX
+    DEX
+    BPL -
+    BRA ++
+  .draygon:
+    LDX.W #$0006
+-   LDA.L TileTable+($122*8),X
     STA.L TileTable+($334*8),X
     DEX
     DEX
@@ -239,6 +249,11 @@ TG_OmaPomo:
 +   CMP.W #EnemyPopulations_Crocomire
     BNE +
     LDA.W #RoomState_Crocomire_0
+    SEC
+    RTS
++   CMP.W #EnemyPopulations_Draygon_0
+    BNE +
+    LDA.W #RoomState_Draygon_0
     SEC
     RTS
 +   CLC

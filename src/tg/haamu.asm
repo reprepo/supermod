@@ -133,6 +133,8 @@ Haamu_AlustaHuone:
     BEQ .paluu
     CMP.W #EnemyPopulations_Crocomire
     BEQ .paluu
+    CMP.W #EnemyPopulations_Draygon_0
+    BEQ .paluu
     LDY.W #!Varjo_Laatta|$0200                  ; paletti 1
     LDX.W #$001E
     CMP.W #!EiVihollisia

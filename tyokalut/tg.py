@@ -141,7 +141,8 @@ SIVULLA = 9                     # rivejä listan sivulla (!TG_Sivulla)
 # Asetus pomo: pelin oma vihollisluettelo ja kuvat. Rungon poikkeukset näille huoneille: TG_OnkoPomo ja TG_OmaPomo (src/tg/pohja.asm).
 POMOT = {"kraid": ("EnemyPopulations_Kraid", "EnemySets_Kraid"), "motherbrain": ("TG_Viholliset_motherbrain", "EnemySets_MotherBrain_0_1"),
          "phantoon": ("EnemyPopulations_Phantoon_0", "EnemySets_Phantoon_0"),
-         "crocomire": ("EnemyPopulations_Crocomire", "EnemySets_Crocomire")}
+         "crocomire": ("EnemyPopulations_Crocomire", "EnemySets_Crocomire"),
+         "draygon": ("EnemyPopulations_Draygon_0", "EnemySets_Draygon_0")}
 # Seisova Mother Brain ilman lasia, putkia ja Rinkoja: vartalo ja pää kuten pelin omassa luettelossa. Tekniikan rutiini nostaa hänet.
 MOTHER_BRAIN = (["TG_Viholliset_motherbrain:", *(f"    dw EnemyHeaders_MotherBrain{osa}, $0081, $006F, 0, $2800, 4, 0, 0" for osa in ("Body", "Head")),
                  "    dw $FFFF : db 0"], 35)
