@@ -188,13 +188,14 @@ class TavallinenPeli(unittest.TestCase):
         for nimi, a, b in zip(("kartta", "SAMUS", "kartta uudestaan"), modi, alkuperainen):
             self.assertTrue(a == b, nimi)
 
-    def test_select_ei_poistu_tauolta(self):
+    def test_select_tauolla_palaa_alkuruutuun(self):
         peli = Peli()
         peli.alkuun(samus_ohjattavissa)
         tauolle(peli)
         peli.paina("select")
-        peli.aja(30)
-        self.assertEqual(peli.lue("GameState"), 0x0F)
+        peli.aja_pelitilaan(1, enintaan=300)
+        self.assertEqual(peli.lue("GameState"), 1)
+        self.assertEqual(peli.lue("BR_Tila"), 0)
 
 
 if __name__ == "__main__":

@@ -315,7 +315,7 @@ BR_PeliRuutu:
 
 BR_TaukoRuutu:
     LDA.L BR_Tila
-    BEQ .valmis
+    BEQ .peruspeli
     LDA.L TG_Tila
     BNE .harjoitus
     PHB
@@ -332,6 +332,17 @@ BR_TaukoRuutu:
 +   PLB
   .valmis:
     JML HandleHUDTilemap_PausedAndRunning
+  .peruspeli:                                   ; tavallinen peli: Select tauolla palaa alkuruutuun
+    LDA.W GameState
+    CMP.W #$000F
+    BNE .valmis
+    LDA.W APU_UploadingFlag
+    BNE .valmis
+    LDA.B DP_Controller1New
+    BIT.W #$2000
+    BEQ .valmis
+    STZ.W DisableSounds
+    JML SoftReset
   .harjoitus:
     JSL TG_Tauko
     BRA .valmis
