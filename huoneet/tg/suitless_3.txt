@@ -1,0 +1,52 @@
+# Suitless Maridia, normaali: uppoa juoksuhiekkaan, morphää ja pommita seinän alainen tie auki.
+merkisto _koulu.txt
+koko 2 1
+laatasto A
+alku 2 10
+lahto 5
+vesi 2
+ovi vasen 6 1
+ovi oikea 6 0
+maali 25 6 28 9
+paluu 11 10 15 10 B
+paluu 15 6 19 9 .
+
+[merkit]
+h 333 erikoisilma 80
+p 58 pommitettava 04
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................B
+B...............BBBB...........B
+B...............BBBB...........B
+B...............BBBB...........B
+B...............BBBB...........B
+B...............BBBB...........B
+FFFFFLFFFFBhhhhhBBBB...FFllllFFB
+BBBBBBBBBBBhhhhhBBBB...BBBBBBBBB
+BBBBBBBBBBBhhhhhp......BBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddd
+bbbpqddddddpqddddddpqddddddpqddd
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,

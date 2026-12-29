@@ -1,0 +1,86 @@
+# Suitless Maridia, vaikea: juoksuhiekka, jäädytetty Ripper kiipeilyaskelmana, ja hiekkapommitus tunnelin läpi.
+merkisto _koulu.txt
+koko 3 2
+laatasto A
+alku 2 27
+lahto 5
+vesi 4
+ovi vasen 23 1
+ovi oikea 12 0
+maali 41 12 44 15
+plm TG_PLM_Este 40 12 0
+vihollinen Ripper 20 22 0 2800 0 10 0
+paluu 31 16 34 16 B
+paluu 34 12 37 15 .
+
+[merkit]
+h 333 erikoisilma 80
+p 58 pommitettava 04
+
+[kartta]
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+B..............................................B
+B..............................................B
+B..............................................B
+B.................................BBBB.........B
+B.................................BBBB.........B
+B.................................BBBB.........B
+B.................................BBBB.........B
+B.........................=FFFFBhhBBBB...llllFFB
+B.........................VBBBBBhhBBBB...BBBBBBB
+B.........................VBBBBBhhp......BBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+B.........................VBBBBBBBBBBBBBBBBBBBBB
+FFFFFLFFBhhhhhhhhBFFFFFFFFBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBhhhhhhhhBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+[tausta]
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqddddddpqddddddpqddd
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,bbb,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+dddpqddddddpqddddddpqddddddpqddddddpqddddddpqddd
+bbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbbbbbpqbbb
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,
+,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,,,,pq,,,

@@ -23,7 +23,7 @@ class Ketjut(unittest.TestCase):
         # versiosta 3.5.0 alkaen. Lisää tähän jokaisen version uudet tekniikat ennen julkaisua (src/tg/LUEMINUT.md)
         for nimi, paikka in {"armpump": 34, "stopdime": 35, "quickdrop": 36, "bounceball": 42,
                              "pseudoscrew": 49, "heroshot": 50, "bombspread": 51, "midairspark": 61,
-                             "gapskip": 37, "cornerjump": 38, "whomple": 40, "sidebomb": 43, "lavadive": 44, "hellrun": 45, "waterwall": 47,
+                             "gapskip": 37, "cornerjump": 38, "whomple": 40, "sidebomb": 43, "lavadive": 44, "hellrun": 45, "suitless": 46, "waterwall": 47,
                              "sparkcarry": 62, "speedkeep": 63, "chainblue": 64, "wraparound": 52, "hitboxing": 53, "kago": 54, "xplasma": 55,
                              "mochtroidclip": 56, "ceilingclip": 57, "phantoon": 69, "crocomire": 70,
                              "bluesuit": 65, "flashsuit": 66, "slopespark": 67}.items():
