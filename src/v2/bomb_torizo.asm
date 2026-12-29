@@ -233,7 +233,13 @@ V2_BT_Alusta:
     JML Spawn_BombTorizoHaze
   .vaikea:                              ; ei usvaa: musta jää mustaksi
     LDX.W EnemyIndex
+    LDA.L BR_Tila
+    BEQ .perusKunto
     LDA.W #!V2_BT_Kunto
+    BRA .asetaKunto
+  .perusKunto:
+    LDA.W #!V2_BT_PerusKunto
+  .asetaKunto:
     STA.W Enemy_health,X
     JSL V2_NollaaPomo
     LDA.W #!V2_BT_Valo
@@ -286,8 +292,14 @@ V2_BT_VertaaVatsa:
   .vaikea:
     LDA.W AreaIndex
     BNE V2_BT_EiHajoa
+    LDA.L BR_Tila
+    BEQ .perus
     LDA.W Enemy_health,X
     CMP.W #!V2_BT_RaivoRaja
+    RTL
+  .perus:
+    LDA.W Enemy_health,X
+    CMP.W #!V2_BT_PerusRaivoRaja
     RTL
 V2_BT_EiHajoa:                          ; Golden Torizon huoneessa: laatat ovat molempien yhteiset
     SEC
@@ -302,8 +314,14 @@ V2_BT_VertaaPaa:
   .vaikea:
     LDA.W AreaIndex
     BNE V2_BT_EiHajoa
+    LDA.L BR_Tila
+    BEQ .perus
     LDA.W Enemy_health,X
     CMP.W #!V2_BT_PaaRaja
+    RTL
+  .perus:
+    LDA.W Enemy_health,X
+    CMP.W #!V2_BT_PerusPaaRaja
     RTL
 
 ; Vatsa hajosi: musiikki vaikenee ja huone on musta, sitten palaa himmeämpi valo.

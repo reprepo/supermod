@@ -970,6 +970,9 @@ Tekniikka (koodi kansiossa `src/vali/`, kartat `huoneet/vali_<n>.txt`, asetukset
   joten se lakkaa olemasta voimassa, jos muu ROM tallentaa samaan paikkaan. NORMAL-peli ei kirjoita tallennusmuistiin mitään uutta.
 - Pomon vahingon kerroin ja yhden osuman raja päätellään huoneesta (`V2_HuoneenPomo`); tavallisten vihollisten vahinkokerroin toimii
   erikseen sen ulkopuolella.
+- **Bomb Torizo peruspelin HARDissa (käyttäjän päätös 29.12.2026):** kevyempi kuin Boss Rushissa (`BR_Tila == 0`): vahinko 2×
+  (kosketus, pallo ja pommi 16, ääniaalto 20), kunto 1200, raivo/vatsa 500 ja pää 150. Kattoliikkeet ja katosta pudotusraja (400)
+  pysyvät samoina. Boss Rush HARD, Devmode ja Golden Torizon huoneen Bomb Torizo eivät muutu.
 - **Tavalliset viholliset (vahinko ja HP):** 1,75× vahinko (osumat ja ammukset, ei ympäristövahinko) ja 0,9× HP. Poikkeukset:
   10 pomoa, pomohuoneiden apuviholliset, Ceresin Ridley, Mini-Kraid ja Tourianin Metroidit.
 - **Tavallisten vihollisten nopeus:** liike ja tekoäly 1,125× nopeampia. Koskee myös Mini-Kraidia ja Tourianin Metroideja liikkeessä;

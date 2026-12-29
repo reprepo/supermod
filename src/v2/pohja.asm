@@ -178,7 +178,15 @@ V2_Vahinko:
     BEQ .yksiRiittaa
     STA.L V2_OsumaRuutu
     PHY
+    CPX.W #$0000                ; Bomb Torizo: peruspelissä (BR_Tila == 0) oma kerroin
+    BNE .kerroin
+    LDA.L BR_Tila
+    BNE .kerroin
+    LDA.W #!V2_BT_PerusVahinko
+    BRA .laske
+  .kerroin:
     LDA.L V2_Kertoimet,X
+  .laske:
     TAY
     LDA.W #$0000
     CLC

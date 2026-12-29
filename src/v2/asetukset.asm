@@ -6,12 +6,17 @@
 ; Jokainen pomo muokkaa vain omaa lohkoaan.
 
 ; --- Bomb Torizo ---
-; Käyttäjän hyväksymä vaikeus: älä muuta.
+; Käyttäjän hyväksymä vaikeus (Boss Rush): älä muuta.
 !V2_BT_Vahinko      = 24        ; osuma ja pallo vievät tavallisena 8 ja ääniaalto 10
 ; Tavallisena: kunto 800, vatsa hajoaa alle 350:ssä ja pää alle 100:ssa. Ohjus vie 100.
 !V2_BT_Kunto        = 2400
 !V2_BT_RaivoRaja    = 1000      ; vatsa hajoaa ja raivovaihe alkaa
 !V2_BT_PaaRaja      = 300       ; pää hajoaa
+; Peruspelin HARD: kevyemmät arvot (käyttäjän päätös 29.12.2026). Kattoliikkeet ja pudotusraja pysyvät samoina.
+!V2_BT_PerusVahinko   = 8       ; 2x: osuma, pallo ja pommi 16, ääniaalto 20
+!V2_BT_PerusKunto     = 1200
+!V2_BT_PerusRaivoRaja = 500     ; vatsa hajoaa ja raivovaihe alkaa
+!V2_BT_PerusPaaRaja   = 150     ; pää hajoaa
 !V2_BT_Valo         = 10        ; huoneen valo taistelussa
 !V2_BT_RaivoValo    = 5         ; huoneen valo raivovaiheessa
 !V2_BT_RaivonHiljaisuus = 170   ; musiikki vaikenee ja huone on musta raivovaiheen alussa
