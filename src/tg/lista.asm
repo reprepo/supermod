@@ -147,6 +147,7 @@ TG_AlustaLista:
     BPL -
     STA.L TG_Kohta
     STA.L TG_Taso
+    STA.L Dev_TGLoput
     INC
     STA.L TG_NaytaNapit
     LDA.W #!TG_KaikkiEsineet
@@ -156,6 +157,16 @@ TG_AlustaLista:
     JSL TG_LueEnnatykset
     JSR SK_Alusta
     JSL Haamu_Alusta
+    RTL
+
+; Devmodesta avattuna: kaikki lopputasot ovat auki ilman ennätyksiä ja kohdistin alkaa ensimmäisestä lopputasosta.
+TG_AvaaDevLoput:
+    JSL TG_AlustaLista
+    LDA.W #$0001
+    STA.L Dev_TGLoput
+    STA.L TG_Valikossa
+    LDA.W #!TG_LoppuEka
+    STA.L TG_Kohta
     RTL
 
 ; Kuva on pimeä.
@@ -760,6 +771,12 @@ TG_LaskeLoppu:
     SEC
     RTS
 +   PHA
+    LDA.L Dev_TGLoput
+    BEQ +
+    PLA
+    SEC
+    RTS
++   LDA 1,S
     ASL
     ASL
     ADC 1,S

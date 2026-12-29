@@ -5,12 +5,13 @@
 ; sen. Asetusvalikon avaaminen nollaa sen, eikä taistelun jälkeen pääse listalta muualle kuin pelin käynnistykseen. Siksi mikään
 ; ei voi jäädä päälle tavalliseen peliin tai kierrokseen. Harjoittelusta palataan asetusvalikkoon: tg/paluu.asm.
 
-; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus, 11-14 muut kytkimet ja
-; 15 Varjo-Samus, joka on vasemman palstan alimpana.
+; Listan kohdat (Dev_Kohta): 0-4 pomot vasemmassa ja 5-9 oikeassa palstassa, 10 vaikeus, 11-14 muut kytkimet,
+; 15 Varjo-Samus vasemman palstan alimpana ja 16 Training Groundsin lopputasot oikean palstan alimpana.
 !Dev_Palsta      = 5
 !Dev_EkaKytkin   = 10
 !Dev_VikaKytkin  = 14
 !Dev_Varjo       = 15
+!Dev_TGLoput     = 16
 !Dev_VarjonRivi  = 14           ; laattarivejä
 !Dev_KytkinRivi  = 16
 
@@ -88,6 +89,7 @@ Dev_Asetusvalikko:
     BEQ Dev_Asetusvalikko_tavallinen
     LDA.W #$0000
     STA.L TG_Valikossa
+    STA.L Dev_TGLoput
 Dev_AvaaLista:                                  ; TG_Valikossa = kumpi lista
     LDA.W #$0038
     JSL QueueSound_Lib1_Max6
@@ -176,6 +178,8 @@ Dev_ListaTila:
 Dev_PoistuTila:
     JSR Dev_Pimenna
     BEQ +
+    LDA.W #$0000
+    STA.L Dev_TGLoput
     LDA.L Dev_Pelattu
     BNE .kaynnistys
     LDA.W #$0001
@@ -206,7 +210,11 @@ Dev_OsoitinPaikka:                              ; X = objekti
 +
     LDY.W #$0010                                ; tekstin vasemmalla puolella
     LDA.L Dev_Kohta
-    CMP.W #!Dev_EkaKytkin
+    CMP.W #!Dev_TGLoput
+    BNE +
+    LDY.W #$0080
+    BRA .rivi
++   CMP.W #!Dev_EkaKytkin
     BCS .rivi
     CMP.W #!Dev_Palsta
     BCC .rivi
@@ -229,7 +237,7 @@ while !i < 5
     db (!Dev_KytkinRivi+(!i*2))*8+4
     !i #= !i+1
 endif
-    db !Dev_VarjonRivi*8+4
+    db !Dev_VarjonRivi*8+4, !Dev_VarjonRivi*8+4
 
 ; Joka ruudulla ennen kuin peli katsoo, loppuiko energia. Palauttaa A = energia ja sen liput.
 Dev_Energia:
@@ -400,7 +408,7 @@ Dev_PiirraLista:
     CLC
     ADC.W #$0006
     TAY
-    CPY.W #(!Dev_Varjo+1)*6
+    CPY.W #(!Dev_TGLoput+1)*6
     BNE .rivi
     JSR Dev_PiirraArvot
     PLB
@@ -423,6 +431,7 @@ Dev_PiirraLista:
     %Dev_Nimi(22, !Dev_VasenX, raivo)
     %Dev_Nimi(24, !Dev_VasenX, kunto)
     %Dev_Nimi(14, !Dev_VasenX, varjo)
+    %Dev_Nimi(14, !Dev_OikeaX, tgLoput)
 
   .bombTorizo:   dw "BOMB TORIZO"
   .bombTorizoLoppu:
@@ -456,6 +465,8 @@ Dev_PiirraLista:
   .kuntoLoppu:
   .varjo:        dw "SHADOW SAMUS"
   .varjoLoppu:
+  .tgLoput:      dw "TG FINALS"
+  .tgLoputLoppu:
 
 ; BOSS SELECT valikon isoilla kirjaimilla, yhtä leveä kuin OPTION MODE, joten sama kehys sopii
   .otsikko:
@@ -524,26 +535,36 @@ Dev_Lista:
     TAY
     LDA.B DP_Controller1New
     BIT.W #$8000
-    BNE .poistu
-    BIT.W #$1080                                ; Start tai A
+    BEQ +
+    JMP .poistu
++   BIT.W #$1080                                ; Start tai A
     BNE .valitse
     BIT.W #$0C00                                ; ylös tai alas
     BNE .siirra
     BIT.W #$0300                                ; vasen tai oikea: toinen palsta tai kytkimen vaihto
     BEQ .paluu
-    CPY.W #!Dev_Varjo                           ; sen vieressä ei ole mitään
-    BEQ .paluu
+    CPY.W #!Dev_Varjo
+    BCS .siirra
     CPY.W #!Dev_EkaKytkin
     BCS .vaihda
   .siirra:
     JSR Dev_UusiKohta
     TYA
     STA.L Dev_Kohta
+    CPY.W #!Dev_Varjo
+    BCS .palstaAlarivi
     CPY.W #!Dev_EkaKytkin
     BCS .aani
     LDA.W #$0000
     CPY.W #!Dev_Palsta
     BCC +
+    LDA.W #!Dev_Palsta
++   STA.L Dev_PalstanAlku
+    BRA .aani
+  .palstaAlarivi:
+    LDA.W #$0000
+    CPY.W #!Dev_Varjo
+    BEQ +
     LDA.W #!Dev_Palsta
 +   STA.L Dev_PalstanAlku
   .aani:
@@ -554,6 +575,8 @@ Dev_Lista:
     RTL
 
   .valitse:
+    CPY.W #!Dev_TGLoput
+    BEQ .tgLoput
     LDX.W #!Dev_TilaTaistelu
     CPY.W #!Dev_EkaKytkin
     BCC .tilaan
@@ -570,6 +593,11 @@ Dev_Lista:
     STA.L Dev_Kytkimet,X
     JSR Dev_PiirraArvot
     BRA .aani
+
+  .tgLoput:
+    JSL TG_AvaaDevLoput
+    LDX.W #!Dev_TilaHaivytys
+    BRA .tilaan
 
   .poistu:
     LDX.W #!Dev_TilaPoistu
@@ -596,7 +624,15 @@ Dev_UusiKohta:
     BIT.W #$0400
     BNE .alas
     TYA
-    CMP.W #!Dev_Palsta
+    CMP.W #!Dev_Varjo
+    BNE +
+    LDY.W #!Dev_TGLoput
+    RTS
++   CMP.W #!Dev_TGLoput
+    BNE +
+    LDY.W #!Dev_Varjo
+    RTS
++   CMP.W #!Dev_Palsta
     BCC +
     SBC.W #!Dev_Palsta
     TAY
@@ -610,6 +646,10 @@ Dev_UusiKohta:
     BNE +
     LDY.W #!Dev_Palsta-1
     RTS
++   CPY.W #!Dev_TGLoput
+    BNE +
+    LDY.W #(!Dev_Palsta*2)-1
+    RTS
 +   CPY.B DP_Temp12
     BEQ .palstanLoppuun
     DEY
@@ -621,7 +661,7 @@ Dev_UusiKohta:
     LDY.W #!Dev_Varjo
     LDA.L Dev_PalstanAlku
     BEQ +
-    LDY.W #(!Dev_Palsta*2)-1
+    LDY.W #!Dev_TGLoput
 +   RTS
   .viimeiseen:
     LDY.W #!Dev_VikaKytkin
@@ -629,7 +669,7 @@ Dev_UusiKohta:
 
   .alas:
     CPY.W #!Dev_Varjo
-    BEQ .kytkimiin
+    BCS .kytkimiin
     INY
     CPY.W #!Dev_VikaKytkin+1
     BEQ .palstanAlkuun
@@ -638,8 +678,9 @@ Dev_UusiKohta:
     LDY.W #!Dev_Varjo
     RTS
 +   CPY.W #!Dev_Palsta*2
-    BEQ .kytkimiin
-    RTS
+    BNE +
+    LDY.W #!Dev_TGLoput
++   RTS
   .palstanAlkuun:
     LDA.L Dev_PalstanAlku
     TAY

@@ -95,6 +95,7 @@ TG_OnkoApuja:
     LDA.L TG_OmatVarusteet
     ORA.L TG_Hidastus
     ORA.L TG_Malli
+    ORA.L Dev_TGLoput
     RTS
 
 ; A = aika. Palauttaa C = 1, kun se on uusi ennätys.

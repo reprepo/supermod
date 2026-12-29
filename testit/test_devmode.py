@@ -11,7 +11,7 @@ import varjoapu
 from varjoapu import Varjotaistelu
 
 LISTA, ASETUKSET = 0x10, 3                  # GameOptionsMenuIndex
-VAIKEUS, KUOLEMATON, AMMUKSET, RAIVO, KUNTO, VARJO = range(10, 16)     # Dev_Kohta
+VAIKEUS, KUOLEMATON, AMMUKSET, RAIVO, KUNTO, VARJO, TG_LOPUT = range(10, 17)     # Dev_Kohta
 BOMB_TORIZO, PHANTOON, BOTWOON, RIDLEY = 0, 4, 5, 8
 # Kunto raivovaiheesta aloitettaessa. Crocomirella ei ole kuntoa ja Mother Brainilla on oma testi.
 RAIVORAJAT = {0: 300, 1: 380, 2: 250, 4: 620, 5: 740, 6: 1490, 7: 3300, 8: 4500}
@@ -48,7 +48,7 @@ def kohtaan(peli, kohta):
         nyt = peli.lue("Dev_Kohta")
         if nyt == kohta:
             return
-        peli.paina("oikea" if max(nyt, kohta) < 10 and nyt // 5 != kohta // 5 else "alas")
+        peli.paina("oikea" if (max(nyt, kohta) < 10 and nyt // 5 != kohta // 5) or (nyt, kohta) == (VARJO, TG_LOPUT) else "alas")
     raise AssertionError(f"kohtaan {kohta} ei pääse")
 
 
@@ -81,9 +81,9 @@ class Lista(unittest.TestCase):
 
     def test_kohdistin_kulkee_palstoja_ja_kytkimia(self):
         peli = pomolista()
-        reitit = (("alas", [1, 2, 3, 4, VARJO, 10, 11, 12, 13, 14, 0]), ("oikea", [5]), ("alas", [6, 7, 8, 9, 10, 11, 12, 13, 14, 5]),
-                  ("ylos", [14, 13, 12, 11, 10, 9, 8, 7, 6, 5]), ("vasen", [0]),
-                  ("ylos", [14, 13, 12, 11, 10, VARJO]), ("oikea", [VARJO]), ("vasen", [VARJO]), ("ylos", [4, 3, 2, 1, 0]))
+        reitit = (("alas", [1, 2, 3, 4, VARJO, 10, 11, 12, 13, 14, 0]), ("oikea", [5]), ("alas", [6, 7, 8, 9, TG_LOPUT, 10, 11, 12, 13, 14, 5]),
+                  ("ylos", [14, 13, 12, 11, 10, TG_LOPUT, 9, 8, 7, 6, 5]), ("vasen", [0]),
+                  ("ylos", [14, 13, 12, 11, 10, VARJO]), ("oikea", [TG_LOPUT]), ("vasen", [VARJO]), ("ylos", [4, 3, 2, 1, 0]))
         for nappi, kohdat in reitit:
             for kohta in kohdat:
                 peli.paina(nappi)
@@ -107,6 +107,40 @@ class Lista(unittest.TestCase):
         peli.paina("b")
         peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == ASETUKSET)
         self.assertEqual(peli.lue_tavut("GameOptionsMenuTilemap", 0x800), valikko)
+
+    def test_tg_loput_aukeavat_devmodesta_ilman_ennatyksia(self):
+        import tg
+        import tgapu
+
+        peli = pomolista()
+        kohtaan(peli, TG_LOPUT)
+        peli.paina("a")
+        peli.aja(20)
+        odota_lista(peli)
+        self.assertEqual((peli.lue("TG_Valikossa"), peli.lue("Dev_TGLoput")), (1, 1))
+        self.assertEqual(peli.lue("TG_Kohta"), tg.TEKNIIKAT.index(tg.LOPUT[0]))
+        # Poistuminen nollaa Dev_TGLoput, jotta tavalliseen Training Groundsiin ei jää mitään
+        alku = peli.tallenna()
+        peli.paina("b")
+        peli.aja_kunnes(lambda: peli.lue("GameOptionsMenuIndex") == ASETUKSET)
+        self.assertEqual(peli.lue("Dev_TGLoput"), 0)
+
+        # Kaikki viisi lopputasoa ovat auki, vaikka ennätyksiä ei ole; käynnistetään JUMPS FINAL ja GRAND FINAL
+        for nimi in (tg.LOPUT[0], tg.FINAALI):
+            with self.subTest(nimi):
+                peli.lataa(alku)
+                kohta = tg.TEKNIIKAT.index(nimi)
+                sivu = next(k for k, s in enumerate(tg.SIVUT.values()) if nimi in s)
+                for _ in range(sivu):
+                    peli.paina("r")
+                while peli.lue("TG_Kohta") != kohta:
+                    peli.paina("alas")
+                peli.paina("a")
+                peli.aja_kunnes(lambda: peli.lue("GameState") != 2, 300)
+                tgapu.odota_huone(peli)
+                self.assertEqual(peli.lue("TG_Huone"), kohta * tg.TASOJA)
+                peli.aja_kunnes(lambda: peli.lue("TG_Kesken"), 200, "oikea")
+                self.assertEqual(peli.lue("TG_EiEnnatysta"), 1)
 
 
 class Alku(unittest.TestCase):
